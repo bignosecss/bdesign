@@ -11,7 +11,7 @@ export default defineConfig({
     colorScheme: "light",
     viewport: { width: 1280, height: 900 },
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [{ name: "chrome", use: { ...devices["Desktop Chrome"], channel: "chrome" } }],
   webServer: {
     command: "node scripts/serve.mjs",
     url: "http://127.0.0.1:4173/bdesign/",
