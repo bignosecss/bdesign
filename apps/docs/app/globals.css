@@ -1,0 +1,61 @@
+@import "tailwindcss";
+@import "../../../packages/tokens/src/tailwind.css";
+@import "../../../packages/tokens/src/styles.css";
+@import "../../../packages/react/src/md-state.css";
+
+@source "../../../packages/react/src";
+@source "../components";
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    margin: 0;
+    background-color: var(--surface-page);
+    color: var(--content-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: var(--accent-container);
+    color: var(--accent-container-foreground);
+  }
+}
+
+/* Shiki emits --shiki-light / --shiki-dark on every token. */
+.shiki {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  background: var(--surface-muted) !important;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.shiki code {
+  font-family: var(--font-mono);
+}
+.shiki span {
+  color: var(--shiki-light);
+}
+html.dark .shiki {
+  background: var(--surface-raised) !important;
+}
+html.dark .shiki span {
+  color: var(--shiki-dark);
+}
+
+/* Pagefind UI, mapped onto bdesign tokens. */
+.pagefind-ui {
+  --pagefind-ui-primary: var(--accent-text);
+  --pagefind-ui-text: var(--content-primary);
+  --pagefind-ui-background: var(--surface-default);
+  --pagefind-ui-border: var(--border-default);
+  --pagefind-ui-tag: var(--surface-muted);
+  --pagefind-ui-border-radius: var(--radius-md);
+  --pagefind-ui-font: var(--font-sans);
+}
