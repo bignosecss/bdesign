@@ -1,0 +1,26 @@
+{
+  "name": "Textarea",
+  "category": "Forms",
+  "status": "stable",
+  "since": "0.1.0",
+  "description": "多行文本输入。",
+  "whenToUse": "描述、备注、评论等多行输入。",
+  "whenNotToUse": [
+    { "case": "一行即可容纳", "useInstead": "Input" },
+    { "case": "固定选项", "useInstead": "Select" }
+  ],
+  "variants": {},
+  "sizes": { "sm": "80px 起，密集表单。", "md": "96px 起，默认。" },
+  "limits": { "resize": "vertical-only", "placeholderIsNotLabel": true },
+  "aliases": ["多行输入", "Text area"],
+  "replaces": ["<textarea> 手写边框和 focus ring"],
+  "example": "<Field label=\"备注\"><Textarea rows={4} /></Field>",
+  "tokens": [
+    "--input-bg",
+    "--input-fg",
+    "--input-border",
+    "--input-placeholder",
+    "--input-focus-ring",
+    "--error"
+  ]
+}

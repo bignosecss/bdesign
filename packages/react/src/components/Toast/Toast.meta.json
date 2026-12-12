@@ -1,0 +1,31 @@
+{
+  "name": "Toast",
+  "category": "Feedback",
+  "status": "stable",
+  "since": "0.1.0",
+  "description": "非阻塞的短暂通知；live region、暂停与滑动关闭由底座负责。",
+  "whenToUse": "动作完成后的一次性确认，或不需要用户立即处理的问题。",
+  "whenNotToUse": [
+    { "case": "必须让用户确认或补充信息", "useInstead": "Dialog" },
+    { "case": "页面上常驻的状态", "useInstead": "Badge 或 Banner（Phase C）" },
+    { "case": "表单字段错误", "useInstead": "Field 的 error" }
+  ],
+  "variants": {},
+  "parts": {
+    "Toast.Provider": "放在应用根部；包含 viewport 与 live region。",
+    "Toast.useToast": "返回 add / close / update / promise。",
+    "Toast.Action": "可选的操作按钮。"
+  },
+  "limits": { "visible": 3, "timeoutMs": 5000, "textChars": 60 },
+  "aliases": ["通知", "Snackbar"],
+  "replaces": ["手写 role=status + 定时器"],
+  "example": "<Toast.Provider><App /></Toast.Provider>；const toast = Toast.useToast(); toast.add({ title: \"已保存\" })",
+  "tokens": [
+    "--surface-default",
+    "--border-default",
+    "--shadow-overlay",
+    "--content-primary",
+    "--content-secondary",
+    "--focus-ring"
+  ]
+}

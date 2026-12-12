@@ -1,0 +1,32 @@
+{
+  "name": "Text",
+  "category": "Typography",
+  "status": "stable",
+  "since": "0.1.0",
+  "description": "正文与辅助文字的语义包装。",
+  "whenToUse": "正文、说明、标签等成段或成行的文字。",
+  "whenNotToUse": [
+    { "case": "页面或区块标题", "useInstead": "Heading" },
+    { "case": "单个状态的短标签", "useInstead": "Badge" },
+    { "case": "可点击的动作", "useInstead": "Button" }
+  ],
+  "variants": {},
+  "sizes": {
+    "body-lg": "阅读面正文，16/24。",
+    "body-md": "默认正文，14/20。",
+    "body-sm": "密集元数据，12/16。",
+    "label-md": "表单标签，14/20 中等字重。",
+    "label-sm": "小号标签，12/16 半粗。",
+    "caption": "仅保留给旧的 11px 用法。"
+  },
+  "tones": {
+    "primary": "正文与可操作文字。",
+    "secondary": "说明与元数据。",
+    "tertiary": "可跳过的信息；不要放在 raised 表面上。"
+  },
+  "limits": { "tertiaryOnRaisedSurfaces": "forbidden" },
+  "aliases": ["正文", "Paragraph"],
+  "replaces": ["<p> 手写颜色", "<span> 手写字号"],
+  "example": "<Text tone=\"secondary\" size=\"body-sm\">最近更新 3 分钟前</Text>",
+  "tokens": ["--content-primary", "--content-secondary", "--content-tertiary"]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Avatar",
+  "category": "Content",
+  "status": "stable",
+  "since": "0.1.0",
+  "description": "人物或实体的身份标识，缺图时回退到首字母。",
+  "whenToUse": "用户、团队、项目所有者的身份展示。",
+  "whenNotToUse": [
+    { "case": "展示状态", "useInstead": "Dot" },
+    { "case": "展示分类", "useInstead": "Badge" },
+    { "case": "需要点击进入资料页", "useInstead": "IconButton 或 Button 包住 Avatar" }
+  ],
+  "variants": {},
+  "sizes": { "sm": "32px，列表内。", "md": "40px，默认。", "lg": "48px，详情页。" },
+  "limits": { "fallbackChars": 2, "alt": "required" },
+  "aliases": ["头像", "Profile image"],
+  "replaces": ["<img className=\"rounded-full\"> 无回退"],
+  "example": "<Avatar alt=\"安冉\" fallback=\"安\" src=\"/me.png\" />",
+  "tokens": ["--accent-container", "--accent-container-foreground"]
+}

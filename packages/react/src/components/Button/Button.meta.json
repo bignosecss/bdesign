@@ -1,0 +1,40 @@
+{
+  "name": "Button",
+  "category": "Actions",
+  "status": "stable",
+  "since": "0.1.0",
+  "description": "触发一个动作；导航请用链接。",
+  "whenToUse": "提交表单、确认操作，或触发一个明确的状态变化。",
+  "whenNotToUse": [
+    { "case": "只是跳转到另一个页面", "useInstead": "路由的 <Link>，或 <Button asChild> 包住它" },
+    { "case": "空间很窄的纯图标动作", "useInstead": "IconButton" },
+    { "case": "在多个选项之间切换", "useInstead": "Chip 或 Tabs" }
+  ],
+  "variants": {
+    "filled": "页面上唯一最重要的动作，每屏最多 1 个。",
+    "tonal": "次要动作，默认选择。",
+    "text": "低强调动作，如取消、重置。",
+    "outlined": "需要边框区隔的次要动作。",
+    "ghost": "工具栏或菜单内的无底色动作。"
+  },
+  "sizes": { "sm": "紧凑工具栏", "md": "默认", "lg": "页头主操作" },
+  "limits": {
+    "labelChars": 16,
+    "filledPerView": 1,
+    "children": "text-only",
+    "minTouchTargetPx": 48
+  },
+  "aliases": ["CTA", "主按钮"],
+  "replaces": ["<button>", "<a role=button>"],
+  "example": "<Button variant=\"filled\">保存</Button>",
+  "tokens": [
+    "--button-primary-bg",
+    "--button-primary-fg",
+    "--button-secondary-bg",
+    "--button-secondary-fg",
+    "--button-ghost-fg",
+    "--accent-text",
+    "--border-strong",
+    "--focus-ring"
+  ]
+}

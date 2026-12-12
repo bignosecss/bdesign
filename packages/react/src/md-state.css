@@ -1,0 +1,41 @@
+/*
+ * MD3-style state layer: hover 8% / focus 10% / active 12% of the ink color.
+ * Shared by the compiled package stylesheet and the docs app.
+ */
+@layer components {
+  .md-state {
+    position: relative;
+    isolation: isolate;
+  }
+  .md-state::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--overlay-color, currentColor) 0%, transparent);
+    transition: background-color 150ms ease;
+  }
+  .md-state:disabled::after,
+  .md-state[aria-disabled="true"]::after {
+    display: none;
+  }
+  .md-state:hover::after {
+    background: color-mix(in srgb, var(--overlay-color, currentColor) 8%, transparent);
+  }
+  .md-state:focus-visible::after {
+    background: color-mix(in srgb, var(--overlay-color, currentColor) 10%, transparent);
+  }
+  .md-state:active::after {
+    background: color-mix(in srgb, var(--overlay-color, currentColor) 12%, transparent);
+  }
+  .md-state > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .md-state::after {
+      transition: none;
+    }
+  }
+}

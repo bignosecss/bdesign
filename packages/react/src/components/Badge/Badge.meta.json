@@ -1,0 +1,34 @@
+{
+  "name": "Badge",
+  "category": "Content",
+  "status": "stable",
+  "since": "0.1.0",
+  "description": "不可交互的短状态标签。",
+  "whenToUse": "一两个词的状态：进行中、已归档、需要确认。",
+  "whenNotToUse": [
+    { "case": "用户可以点击或筛选", "useInstead": "Chip" },
+    { "case": "需要移除的标记", "useInstead": "Chip 带 onRemove" },
+    { "case": "一句话的错误提示", "useInstead": "Banner 或 Field 的 error" }
+  ],
+  "variants": {},
+  "tones": {
+    "neutral": "默认状态，无情绪。",
+    "accent": "品牌相关或当前选中。",
+    "success": "已完成、通过。",
+    "warning": "需要留意但没有失败。",
+    "info": "中性提示。",
+    "error": "失败或阻塞。"
+  },
+  "limits": { "chars": 12, "lines": 1, "interactive": false },
+  "aliases": ["标签", "Status pill"],
+  "replaces": ["<span> 手写圆角背景"],
+  "example": "<Badge tone=\"success\">已完成</Badge>",
+  "tokens": [
+    "--surface-muted",
+    "--accent-container",
+    "--success-container",
+    "--warning-container",
+    "--info-container",
+    "--error-container"
+  ]
+}

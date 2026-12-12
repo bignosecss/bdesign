@@ -1,0 +1,27 @@
+import { Heading } from "./Heading";
+
+export const Levels = () => (
+  <div className="flex flex-col gap-2">
+    <Heading level={1} size="lg">
+      页面标题
+    </Heading>
+    <Heading level={2}>区块标题</Heading>
+    <Heading level={3} size="sm">
+      小节标题
+    </Heading>
+  </div>
+);
+
+export const Sizes = () => (
+  <div className="flex flex-col gap-2">
+    <Heading level={2} size="lg">
+      24/32
+    </Heading>
+    <Heading level={2} size="md">
+      18/28
+    </Heading>
+    <Heading level={2} size="sm">
+      16/24
+    </Heading>
+  </div>
+);

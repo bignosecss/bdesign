@@ -1,0 +1,58 @@
+"use client";
+
+import { cva, type VariantProps } from "class-variance-authority";
+import { forwardRef, type ButtonHTMLAttributes } from "react";
+import { cn } from "../../lib/cn";
+import { Slot } from "../../lib/slot";
+
+export const iconButtonVariants = cva(
+  [
+    "md-state inline-flex shrink-0 items-center justify-center rounded-full",
+    "font-sans transition-colors",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+    "disabled:cursor-not-allowed disabled:opacity-50",
+  ].join(" "),
+  {
+    variants: {
+      variant: {
+        filled:
+          "bg-button-primary-bg text-button-primary-fg [--overlay-color:var(--button-primary-fg)]",
+        tonal:
+          "bg-button-secondary-bg text-button-secondary-fg [--overlay-color:var(--button-secondary-fg)]",
+        text: "bg-transparent text-accent-text [--overlay-color:var(--accent-text)]",
+        outlined:
+          "border border-border-strong bg-transparent text-accent-text [--overlay-color:var(--accent-text)]",
+        ghost: "bg-transparent text-button-ghost-fg [--overlay-color:var(--button-ghost-fg)]",
+      },
+      size: {
+        sm: "size-10",
+        md: "size-12",
+        lg: "size-14",
+      },
+    },
+    defaultVariants: { variant: "ghost", size: "md" },
+  },
+);
+
+export type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-label"> &
+  VariantProps<typeof iconButtonVariants> & {
+    /** Accessible name. Required: an icon alone carries no text. */
+    label: string;
+    asChild?: boolean;
+  };
+
+/** An icon-only action. `label` is mandatory and becomes `aria-label`. */
+export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
+  { variant, size, label, asChild = false, className, type, ...props },
+  ref,
+) {
+  const classes = cn(iconButtonVariants({ variant, size }), className);
+
+  if (asChild) {
+    return <Slot ref={ref} aria-label={label} className={classes} {...props} />;
+  }
+
+  return (
+    <button ref={ref} type={type ?? "button"} aria-label={label} className={classes} {...props} />
+  );
+});

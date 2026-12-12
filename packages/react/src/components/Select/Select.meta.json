@@ -1,0 +1,36 @@
+{
+  "name": "Select",
+  "category": "Forms",
+  "status": "stable",
+  "since": "0.1.0",
+  "description": "从固定选项中选择一个值；列表导航、typeahead 与 portal 由底座负责。",
+  "whenToUse": "5 个以上固定选项，或需要保持表单行高一致。",
+  "whenNotToUse": [
+    { "case": "只有 2-4 个选项且希望一眼看全", "useInstead": "Chip 组或 radio 组" },
+    { "case": "需要同时选择多个值", "useInstead": "Checkbox 列表（Phase C）" },
+    { "case": "选项来自远程搜索", "useInstead": "Combobox（Phase C）" }
+  ],
+  "variants": {},
+  "parts": {
+    "Select.Trigger": "触发按钮；placeholder 在未选时显示。",
+    "Select.Content": "Portal + Positioner + Popup。",
+    "Select.Item": "一个选项；需要 ItemText 提供文本。",
+    "Select.ItemIndicator": "选中标记。",
+    "Select.Group": "选项分组。",
+    "Select.GroupLabel": "分组标题。"
+  },
+  "limits": { "options": 20, "valueType": "string", "placeholderIsNotLabel": true },
+  "aliases": ["下拉选择", "Dropdown select"],
+  "replaces": ["<select> 手写样式，或手写 listbox"],
+  "example": "<Select defaultValue=\"todo\"><Select.Trigger aria-label=\"状态\" /><Select.Content><Select.Item value=\"todo\"><Select.ItemText>待办</Select.ItemText></Select.Item></Select.Content></Select>",
+  "tokens": [
+    "--input-bg",
+    "--input-fg",
+    "--border-control",
+    "--input-focus-ring",
+    "--surface-default",
+    "--surface-muted",
+    "--shadow-overlay",
+    "--accent-text"
+  ]
+}

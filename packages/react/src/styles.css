@@ -1,0 +1,20 @@
+/*
+ * Authoring entry for the compiled stylesheet.
+ *
+ * Compiles to dist/styles.css, which contains:
+ *   - bdesign tokens (:root / .dark / component tokens / aliases)
+ *   - the Tailwind utilities actually used by bdesign components
+ *   - the .md-state layer
+ *
+ * Preflight is intentionally not imported: a component library must not reset the
+ * consumer's page.
+ */
+@layer theme, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "../../tokens/src/tailwind.css";
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@import "../../tokens/src/styles.css";
+@import "./md-state.css";
+
+@source "./components";

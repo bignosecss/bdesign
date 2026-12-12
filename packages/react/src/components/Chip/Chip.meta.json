@@ -1,0 +1,29 @@
+{
+  "name": "Chip",
+  "category": "Content",
+  "status": "stable",
+  "since": "0.1.0",
+  "description": "可选中、可选移除的筛选标记。",
+  "whenToUse": "筛选条件、已选标签、可切换的短选项。",
+  "whenNotToUse": [
+    { "case": "纯展示状态", "useInstead": "Badge" },
+    { "case": "在页面之间切换", "useInstead": "Tabs" },
+    { "case": "触发一次性动作", "useInstead": "Button" }
+  ],
+  "variants": {},
+  "states": {
+    "selected": "选中时使用 accent 容器色，并通过 aria-pressed 暴露状态。",
+    "unselected": "未选中时是中性边框，不抢视觉。"
+  },
+  "limits": { "chars": 12, "touchTargetPx": 28, "removableNeedsLabel": true },
+  "aliases": ["筛选标签", "Filter pill"],
+  "replaces": ["<button> 手写选中态背景"],
+  "example": "<Chip selected>已完成</Chip>",
+  "tokens": [
+    "--accent-container",
+    "--accent-container-foreground",
+    "--border-default",
+    "--surface-default",
+    "--content-secondary"
+  ]
+}

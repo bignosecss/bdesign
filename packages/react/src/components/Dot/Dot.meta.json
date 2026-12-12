@@ -1,0 +1,27 @@
+{
+  "name": "Dot",
+  "category": "Content",
+  "status": "stable",
+  "since": "0.1.0",
+  "description": "极小的状态圆点，默认纯装饰。",
+  "whenToUse": "列表行、时间线、在线状态等需要一个小色点的地方。",
+  "whenNotToUse": [
+    { "case": "需要文字说明状态", "useInstead": "Badge" },
+    { "case": "需要用户操作", "useInstead": "Chip 或 Button" },
+    { "case": "没有文字或 aria-label 解释颜色含义", "useInstead": "Badge（颜色不能是唯一信息）" }
+  ],
+  "variants": {},
+  "tones": {
+    "neutral": "未知或中性。",
+    "accent": "品牌相关。",
+    "success": "在线、正常。",
+    "warning": "需要注意。",
+    "info": "提示。",
+    "error": "异常。"
+  },
+  "limits": { "colorOnlyInformation": "forbidden", "labelWhenMeaningful": true },
+  "aliases": ["状态点", "Status dot"],
+  "replaces": ["<span className=\"size-2 rounded-full bg-green-500\">"],
+  "example": "<Dot tone=\"success\" label=\"在线\" />",
+  "tokens": ["--content-tertiary", "--accent", "--success", "--warning", "--info", "--error"]
+}

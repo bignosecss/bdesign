@@ -1,0 +1,24 @@
+{
+  "name": "Heading",
+  "category": "Typography",
+  "status": "stable",
+  "since": "0.1.0",
+  "description": "区块与页面标题；层级结构与视觉字号分开控制。",
+  "whenToUse": "页面标题、区块标题，需要进入文档大纲的位置。",
+  "whenNotToUse": [
+    { "case": "正文强调", "useInstead": "Text 配合合适的 tone" },
+    { "case": "卡片内的短标题", "useInstead": "CardTitle" },
+    { "case": "按钮或标签文字", "useInstead": "Button 或 Badge" }
+  ],
+  "variants": {},
+  "sizes": {
+    "lg": "24/32，页面主标题。",
+    "md": "18/28，默认区块标题。",
+    "sm": "16/24，卡片或小节标题。"
+  },
+  "limits": { "levelsPerPage": { "h1": 1 } },
+  "aliases": ["标题", "H1-H6"],
+  "replaces": ["<h1>-<h6> 手写字号"],
+  "example": "<Heading level={2} size=\"md\">项目</Heading>",
+  "tokens": ["--content-primary", "--text-heading-lg", "--text-heading-md", "--text-heading-sm"]
+}
