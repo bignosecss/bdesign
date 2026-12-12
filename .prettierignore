@@ -3,6 +3,10 @@ dist
 .next
 out
 coverage
+playwright-report
+test-results
+.agents
+.claude/skills
 pnpm-lock.yaml
 packages/tokens/src
 apps/docs/content/generated

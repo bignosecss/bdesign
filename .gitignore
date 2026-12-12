@@ -7,6 +7,9 @@ out/
 coverage/
 playwright-report/
 test-results/
+# Installed agent artifacts (see scripts/setup-agent-guidance.mjs)
+.agents/skills/
+.claude/skills/
 .DS_Store
 .env
 .env.*

@@ -17,6 +17,8 @@
     "docs:dev": "pnpm --filter @bignosecss/docs run dev",
     "docs:build": "pnpm --filter @bignosecss/docs run build",
     "lint:design": "node scripts/lint-design.mjs",
+    "agents:setup": "node scripts/setup-agent-guidance.mjs",
+    "agents:check": "node scripts/setup-agent-guidance.mjs --check",
     "dev": "pnpm --filter @bignosecss/docs run dev"
   },
   "devDependencies": {
