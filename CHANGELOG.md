@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.2
+
+### Patch Changes
+
+- Honour `prefers-reduced-motion: reduce` in Menu, Select, Dialog and Toast. Under reduced motion
+  the overlays skip their scale/translate/opacity transitions and render the final state
+  immediately; normal motion is unchanged.
+- Add per-frame Playwright regression coverage for normal and reduced motion.
+- Expose Modern Web Guidance to Claude Code, Codex, pi and opencode through a single `AGENTS.md`
+  source and an idempotent setup script.
+
 ## 0.2.1
 
 ### Patch Changes
