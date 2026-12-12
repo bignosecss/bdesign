@@ -1,5 +1,20 @@
 # @bignosecss/bdesign-react
 
+## 0.2.1
+
+### Patch Changes
+
+- 9d0d542: Fix janky overlay enter and exit animations.
+
+  Tailwind v4 compiles `scale-*` and `translate-*` to the individual `scale` and
+  `translate` CSS properties, but Menu, Select, Dialog and Toast transitioned
+  `transform` instead. The geometry therefore snapped into place in a single
+  frame while only opacity faded. Transition the properties that actually change
+  so overlays scale and slide smoothly on enter and exit.
+
+- Updated dependencies [9d0d542]
+  - @bignosecss/bdesign@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes

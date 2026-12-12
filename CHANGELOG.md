@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+### Patch Changes
+
+- Fix janky overlay enter and exit animations. Menu, Select, Dialog and Toast now transition the
+  `scale` / `translate` properties that Tailwind v4 emits, instead of `transform`, so their
+  geometry moves smoothly alongside opacity.
+
 ## 0.2.0
 
 ### Minor Changes
