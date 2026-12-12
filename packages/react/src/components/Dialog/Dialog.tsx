@@ -28,8 +28,9 @@ const Backdrop = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.Back
       <Primitive.Backdrop
         ref={ref}
         className={cn(
-          "fixed inset-0 z-40 bg-scrim transition-opacity duration-150",
+          "fixed inset-0 z-40 bg-scrim transition-opacity duration-150 motion-reduce:transition-none",
           "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
+          "motion-reduce:data-[starting-style]:opacity-100",
           className as string,
         )}
         {...props}
@@ -52,9 +53,10 @@ const Content = forwardRef<HTMLDivElement, DialogContentProps>(function Content(
         className={cn(
           "fixed left-1/2 top-1/2 z-50 w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2",
           "rounded-lg border border-border-default bg-surface-default p-5 shadow-overlay outline-none",
-          "transition-[opacity,scale] duration-150",
+          "scale-100 transition-[opacity,scale] duration-150 motion-reduce:transition-none",
           "data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
           "data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
+          "motion-reduce:data-[starting-style]:scale-100 motion-reduce:data-[starting-style]:opacity-100",
           className as string,
         )}
         {...props}

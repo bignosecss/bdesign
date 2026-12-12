@@ -21,9 +21,10 @@ function ToastList() {
       toast={toast}
       className={cn(
         "rounded-lg border border-border-default bg-surface-default p-3 shadow-overlay",
-        "transition-[opacity,translate] duration-150",
+        "translate-y-0 transition-[opacity,translate] duration-150 motion-reduce:transition-none",
         "data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0",
         "data-[ending-style]:translate-y-2 data-[ending-style]:opacity-0",
+        "motion-reduce:data-[starting-style]:translate-y-0 motion-reduce:data-[starting-style]:opacity-100",
       )}
     >
       <Primitive.Content className="flex items-start gap-2">

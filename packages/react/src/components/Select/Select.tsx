@@ -57,9 +57,10 @@ const Content = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.Popup
           ref={ref}
           className={cn(
             "max-h-64 min-w-[var(--anchor-width)] overflow-y-auto rounded-lg border border-border-default bg-surface-default p-1 shadow-overlay outline-none",
-            "transition-[opacity,scale] duration-150",
+            "scale-100 transition-[opacity,scale] duration-150 motion-reduce:transition-none",
             "data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
             "data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
+            "motion-reduce:data-[starting-style]:scale-100 motion-reduce:data-[starting-style]:opacity-100",
             className as string,
           )}
           {...props}
