@@ -1,0 +1,31 @@
+{
+  "name": "@bignosecss/bdesign",
+  "version": "0.1.0",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "exports": {
+    "./styles.css": "./src/styles.css",
+    "./tailwind.css": "./src/tailwind.css",
+    "./tokens.json": "./src/tokens.json",
+    "./tokens.d.ts": "./src/tokens.d.ts",
+    ".": {
+      "types": "./src/tokens.d.ts",
+      "default": "./src/tokens.json"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "colorjs.io": "^0.5.2",
+    "yaml": "^2.6.0"
+  }
+}

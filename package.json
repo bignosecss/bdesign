@@ -1,0 +1,28 @@
+{
+  "name": "bdesign",
+  "version": "0.1.0",
+  "private": true,
+  "description": "bdesign \u2014 an independent, verifiable, self-documenting design system.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm --filter @bignosecss/bdesign run build && pnpm --filter @bignosecss/bdesign-react run build",
+    "check": "pnpm --filter @bignosecss/bdesign run check && pnpm --filter @bignosecss/bdesign-react run check && pnpm --filter @bignosecss/docs run check",
+    "test": "pnpm --filter @bignosecss/bdesign run test && pnpm --filter @bignosecss/bdesign-react run test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:e2e": "pnpm --filter @bignosecss/docs run test:e2e",
+    "docs:dev": "pnpm --filter @bignosecss/docs run dev",
+    "docs:build": "pnpm --filter @bignosecss/docs run build"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.27.0",
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "prettier": "^3.3.0",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.0.0"
+  }
+}

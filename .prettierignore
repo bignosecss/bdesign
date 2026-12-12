@@ -1,0 +1,11 @@
+node_modules
+dist
+.next
+out
+coverage
+pnpm-lock.yaml
+packages/tokens/src
+apps/docs/content/generated
+apps/docs/lib/registry.ts
+apps/docs/lib/demo-map.ts
+ARCHITECTURE.md
