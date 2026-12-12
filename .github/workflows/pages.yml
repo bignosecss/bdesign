@@ -1,9 +1,12 @@
 name: pages
 
+# GitHub Pages for a private repository requires GitHub Pro (or an organization plan).
+# The repository owner's current plan rejects Pages creation, so this workflow is manual
+# until the plan changes. Re-enable the push trigger when Pages is available.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+  # push:
+  #   branches: [main]
 
 permissions:
   contents: read

@@ -131,3 +131,17 @@ This is stated in `Select.meta.json` (`limits.valueType`).
 Playwright screenshots depend on font rendering. The `visual` CI job runs on `macos-latest` so it
 matches the committed baselines; a Linux runner would produce false diffs. If the project later
 needs Linux CI, move the baselines into a pinned container image.
+
+## D18 — GitHub Pages is blocked by the repository plan
+
+**Blocker.** `POST /repos/bignosecss/bdesign/pages` returns HTTP 422: _"Your current plan does not
+support GitHub Pages for this repository."_ GitHub Pages on a private repository requires GitHub
+Pro or an organization plan. The repository stays private as agreed, so no docs URL can be
+produced.
+
+**What exists.** `.github/workflows/pages.yml` builds the static export and deploys it through
+`actions/configure-pages` + `actions/deploy-pages`. Its trigger is `workflow_dispatch` only, so a
+red deploy job does not pollute every commit; the push trigger is commented out with the reason.
+
+**To finish deployment.** Upgrade the account (or move the repository to a plan that includes
+Pages), enable Pages with "GitHub Actions" as the source, then uncomment the `push` trigger.
