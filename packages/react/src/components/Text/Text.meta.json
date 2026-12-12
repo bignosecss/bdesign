@@ -6,9 +6,18 @@
   "description": "正文与辅助文字的语义包装。",
   "whenToUse": "正文、说明、标签等成段或成行的文字。",
   "whenNotToUse": [
-    { "case": "页面或区块标题", "useInstead": "Heading" },
-    { "case": "单个状态的短标签", "useInstead": "Badge" },
-    { "case": "可点击的动作", "useInstead": "Button" }
+    {
+      "case": "页面或区块标题",
+      "useInstead": "Heading"
+    },
+    {
+      "case": "单个状态的短标签",
+      "useInstead": "Badge"
+    },
+    {
+      "case": "可点击的动作",
+      "useInstead": "Button"
+    }
   ],
   "variants": {},
   "sizes": {
@@ -24,9 +33,15 @@
     "secondary": "说明与元数据。",
     "tertiary": "可跳过的信息；不要放在 raised 表面上。"
   },
-  "limits": { "tertiaryOnRaisedSurfaces": "forbidden" },
+  "limits": {
+    "tertiaryOnRaisedSurfaces": "forbidden"
+  },
   "aliases": ["正文", "Paragraph"],
   "replaces": ["<p> 手写颜色", "<span> 手写字号"],
   "example": "<Text tone=\"secondary\" size=\"body-sm\">最近更新 3 分钟前</Text>",
-  "tokens": ["--content-primary", "--content-secondary", "--content-tertiary"]
+  "tokens": ["--content-primary", "--content-secondary", "--content-tertiary"],
+  "defaults": {
+    "size": "body-md",
+    "tone": "primary"
+  }
 }

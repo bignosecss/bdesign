@@ -6,22 +6,40 @@
   "description": "单行文本输入。",
   "whenToUse": "一行的文本、数字、邮箱、密码等输入。",
   "whenNotToUse": [
-    { "case": "多行文本", "useInstead": "Textarea" },
-    { "case": "从固定选项中选择", "useInstead": "Select" },
-    { "case": "没有可见标签的场景", "useInstead": "Input 加 aria-label" }
+    {
+      "case": "多行文本",
+      "useInstead": "Textarea"
+    },
+    {
+      "case": "从固定选项中选择",
+      "useInstead": "Select"
+    },
+    {
+      "case": "没有可见标签的场景",
+      "useInstead": "Input 加 aria-label"
+    }
   ],
   "variants": {},
-  "sizes": { "sm": "36px，密集表单。", "md": "40px，默认。" },
-  "limits": { "placeholderIsNotLabel": true, "minFontSizePx": 14 },
+  "sizes": {
+    "sm": "36px，密集表单。",
+    "md": "40px，默认。"
+  },
+  "limits": {
+    "placeholderIsNotLabel": true,
+    "minFontSizePx": 14
+  },
   "aliases": ["文本框", "Text field"],
   "replaces": ["<input> 手写边框和 focus ring"],
   "example": "<Field label=\"名称\"><Input placeholder=\"项目名称\" /></Field>",
   "tokens": [
     "--input-bg",
     "--input-fg",
-    "--input-border",
-    "--input-placeholder",
-    "--input-focus-ring",
-    "--error"
-  ]
+    "--border-control",
+    "--content-secondary",
+    "--focus-ring",
+    "--error-base"
+  ],
+  "defaults": {
+    "size": "md"
+  }
 }

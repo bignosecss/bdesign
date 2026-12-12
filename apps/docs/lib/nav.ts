@@ -1,5 +1,5 @@
 export const foundations = [
-  { slug: "color", title: "颜色", hint: "primitives、语义角色、对比度" },
+  { slug: "color", title: "颜色", hint: "palette、语义角色、对比度" },
   { slug: "typography", title: "字体", hint: "字体栈与 type scale" },
   { slug: "spacing", title: "间距", hint: "4px 基础与页面布局" },
   { slug: "radius", title: "圆角", hint: "尺寸与嵌套规则" },
@@ -9,6 +9,5 @@ export const foundations = [
 
 export const resources = [
   { href: "/resources/design-md", title: "DESIGN.md" },
-  { href: "/resources/migration", title: "迁移" },
   { href: "/resources/changelog", title: "更新日志" },
 ] as const;

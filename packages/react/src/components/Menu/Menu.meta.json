@@ -6,9 +6,18 @@
   "description": "附加在触发控件上的命令菜单；键盘导航与 typeahead 由底座负责。",
   "whenToUse": "一组针对当前对象的次要动作，例如“重命名 / 复制 / 删除”。",
   "whenNotToUse": [
-    { "case": "在几个互斥选项中选择一个值", "useInstead": "Select" },
-    { "case": "页面级导航", "useInstead": "侧边栏链接或 Tabs" },
-    { "case": "只有一个动作", "useInstead": "Button" }
+    {
+      "case": "在几个互斥选项中选择一个值",
+      "useInstead": "Select"
+    },
+    {
+      "case": "页面级导航",
+      "useInstead": "侧边栏链接或 Tabs"
+    },
+    {
+      "case": "只有一个动作",
+      "useInstead": "Button"
+    }
   ],
   "variants": {},
   "parts": {
@@ -19,7 +28,10 @@
     "Menu.GroupLabel": "分组标题。",
     "Menu.Separator": "分组之间的分隔线。"
   },
-  "limits": { "items": 8, "nesting": "no-submenus-in-v0.1" },
+  "limits": {
+    "items": 8,
+    "nesting": "no-submenus-in-v0.1"
+  },
   "aliases": ["Dropdown", "下拉菜单"],
   "replaces": ["手写 popover + roving tabindex"],
   "example": "<Menu><Menu.Trigger asChild><Button>更多</Button></Menu.Trigger><Menu.Content><Menu.Item>重命名</Menu.Item></Menu.Content></Menu>",
@@ -27,7 +39,8 @@
     "--surface-default",
     "--surface-muted",
     "--border-default",
-    "--shadow-overlay",
+    "--elevation-overlay-shadow",
     "--focus-ring"
-  ]
+  ],
+  "counterExample": "<Menu><Menu.Trigger>状态</Menu.Trigger><Menu.Content><Menu.Item>已完成</Menu.Item></Menu.Content></Menu>"
 }

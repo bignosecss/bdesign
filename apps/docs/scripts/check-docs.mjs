@@ -41,6 +41,9 @@ const files = ROOTS.flatMap((root) =>
   existsSync(join(APP_DIR, root)) ? walk(join(APP_DIR, root)) : [],
 );
 for (const file of files) {
+  // Generated registry data mirrors meta.json, including documented counter-examples
+  // that intentionally show a raw color as the wrong thing to do.
+  if (file.endsWith("lib/registry.ts")) continue;
   const source = readFileSync(file, "utf8");
   const match = source.match(RAW_COLOR);
   if (match) {
@@ -60,7 +63,6 @@ const routes = new Set([
   "/patterns/forms",
   "/patterns/feedback",
   "/resources/design-md",
-  "/resources/migration",
   "/resources/changelog",
   ...slugs.map((slug) => `/components/${slug}`),
   ...foundationSlugs.map((slug) => `/foundations/${slug}`),

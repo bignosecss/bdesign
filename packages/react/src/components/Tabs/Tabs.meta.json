@@ -6,25 +6,44 @@
   "description": "在同级视图之间切换；roving tabindex 与 aria-controls 由底座负责。",
   "whenToUse": "同一对象下的并列视图，例如“日常 / 周报”。",
   "whenNotToUse": [
-    { "case": "页面之间的导航", "useInstead": "路由链接" },
-    { "case": "一次只选一个筛选值", "useInstead": "Chip 或 Select" },
-    { "case": "需要同时展示两组内容", "useInstead": "并排的 Card" }
+    {
+      "case": "页面之间的导航",
+      "useInstead": "路由链接"
+    },
+    {
+      "case": "一次只选一个筛选值",
+      "useInstead": "Chip 或 Select"
+    },
+    {
+      "case": "需要同时展示两组内容",
+      "useInstead": "并排的 Card"
+    }
   ],
   "variants": {
     "filled": "分段控件外观，适合 2-4 个短标签。",
     "underlined": "下划线外观，适合内容型页面。"
   },
   "sizes": {},
-  "states": { "active": "data-active 由底座设置，不要手写选中态。" },
-  "limits": { "tabs": 6, "labelChars": 10, "deepLink": "use-value" },
+  "states": {
+    "active": "data-active 由底座设置，不要手写选中态。"
+  },
+  "limits": {
+    "tabs": 6,
+    "labelChars": 10,
+    "deepLink": "use-value"
+  },
   "aliases": ["分段控件", "Segmented control"],
   "replaces": ["手写 aria-selected + 键盘方向键"],
   "example": "<Tabs defaultValue=\"daily\" variant=\"filled\"><Tabs.List><Tabs.Tab value=\"daily\">日常</Tabs.Tab></Tabs.List><Tabs.Panel value=\"daily\">…</Tabs.Panel></Tabs>",
   "tokens": [
     "--surface-muted",
     "--surface-default",
-    "--accent",
+    "--accent-base",
     "--content-secondary",
     "--focus-ring"
-  ]
+  ],
+  "defaults": {
+    "variant": "filled"
+  },
+  "counterExample": "<Tabs.Tab value=\"/settings\">设置</Tabs.Tab>"
 }

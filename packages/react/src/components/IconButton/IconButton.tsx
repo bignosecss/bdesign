@@ -22,7 +22,7 @@ export const iconButtonVariants = cva(
         text: "bg-transparent text-accent-text [--overlay-color:var(--accent-text)]",
         outlined:
           "border border-border-strong bg-transparent text-accent-text [--overlay-color:var(--accent-text)]",
-        ghost: "bg-transparent text-button-ghost-fg [--overlay-color:var(--button-ghost-fg)]",
+        ghost: "bg-transparent text-content-primary [--overlay-color:var(--content-primary)]",
       },
       size: {
         sm: "size-10",

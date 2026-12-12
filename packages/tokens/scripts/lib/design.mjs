@@ -1,10 +1,10 @@
 /**
  * DESIGN.md -> token model -> generated files.
  *
+ * The document follows the open DESIGN.md specification: markdown prose plus YAML
+ * design tokens in the front matter and in fenced blocks inside their sections.
  * This module is pure: it reads DESIGN.md and returns file contents as strings.
  * `build.mjs` writes them; `check.mjs` compares them against what is on disk.
- * Keeping both callers on the same function is what makes the freshness check
- * meaningful.
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -20,19 +20,36 @@ export const SRC_DIR = join(ROOT, "packages/tokens/src");
 export const DESIGN_PATH = join(ROOT, "DESIGN.md");
 export const GENERATED_FILES = ["styles.css", "tailwind.css", "tokens.json", "tokens.d.ts"];
 
-const REQUIRED_SECTIONS = [
+const ALLOWED_TOP_LEVEL = new Set([
+  "version",
+  "name",
+  "description",
+  "omitted",
   "colors",
-  "aliases",
   "typography",
   "spacing",
-  "radius",
-  "shadow",
+  "rounded",
   "motion",
   "components",
-];
+]);
+
+const REQUIRED_SECTIONS = ["colors", "typography", "spacing", "rounded", "motion", "components"];
+
+const TYPOGRAPHY_FIELDS = ["fontFamily", "fontSize", "fontWeight", "lineHeight"];
+
+const COMPONENT_PROPERTIES = {
+  backgroundColor: "bg",
+  textColor: "fg",
+  rounded: "radius",
+  padding: "padding",
+  size: "size",
+  height: "height",
+  width: "width",
+  boxShadow: "shadow",
+};
 
 const HEX_RE = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-const COLOR_FN_RE = /^(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/i;
+const COLOR_FN_RE = /^(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color-mix)\(/i;
 
 /* -------------------------------------------------------------------------- */
 /* Reading and parsing                                                        */
@@ -43,12 +60,36 @@ export function readDesign() {
 }
 
 export function parseDesign(md) {
-  const blocks = [...md.matchAll(/```yaml\r?\n([\s\S]*?)```/g)].map((match) => match[1]);
-  if (blocks.length === 0) {
-    throw new Error("DESIGN.md contains no ```yaml token blocks");
+  const tokens = {};
+  const advisories = [];
+
+  const merge = (parsed, origin) => {
+    if (!parsed || typeof parsed !== "object") return;
+    for (const [key, value] of Object.entries(parsed)) {
+      if (!ALLOWED_TOP_LEVEL.has(key)) {
+        throw new Error(
+          `${origin}: unknown top-level key "${key}" (not part of the DESIGN.md schema)`,
+        );
+      }
+      if (Object.hasOwn(tokens, key)) {
+        throw new Error(`token section "${key}" is defined more than once`);
+      }
+      tokens[key] = value;
+    }
+  };
+
+  const frontMatter = md.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  if (frontMatter) {
+    let parsed;
+    try {
+      parsed = YAML.parse(frontMatter[1]);
+    } catch (error) {
+      throw new Error(`DESIGN.md front matter is invalid: ${error.message}`);
+    }
+    merge(parsed, "front matter");
   }
 
-  const tokens = {};
+  const blocks = [...md.matchAll(/```yaml\r?\n([\s\S]*?)```/g)].map((match) => match[1]);
   blocks.forEach((block, index) => {
     let parsed;
     try {
@@ -56,28 +97,49 @@ export function parseDesign(md) {
     } catch (error) {
       throw new Error(`DESIGN.md yaml block #${index + 1} is invalid: ${error.message}`);
     }
-    if (!parsed || typeof parsed !== "object") {
-      throw new Error(`DESIGN.md yaml block #${index + 1} is empty`);
-    }
-    for (const [key, value] of Object.entries(parsed)) {
-      if (Object.hasOwn(tokens, key)) {
-        throw new Error(`duplicate token section "${key}" in DESIGN.md`);
-      }
-      tokens[key] = value;
-    }
+    merge(parsed, `yaml block #${index + 1}`);
   });
 
+  if (typeof tokens.name !== "string" || tokens.name.trim() === "") {
+    throw new Error('DESIGN.md must define a "name" in the front matter or a yaml block');
+  }
   for (const section of REQUIRED_SECTIONS) {
     if (!Object.hasOwn(tokens, section)) {
       throw new Error(`DESIGN.md is missing the "${section}" section`);
     }
   }
-  return tokens;
+
+  for (const [name, spec] of Object.entries(tokens.typography)) {
+    for (const field of TYPOGRAPHY_FIELDS) {
+      if (!Object.hasOwn(spec, field)) {
+        throw new Error(`typography.${name} is missing "${field}"`);
+      }
+    }
+  }
+  if (!Object.hasOwn(tokens.typography, "body-md")) {
+    throw new Error('typography must define "body-md" (it supplies the interface font)');
+  }
+  if (!Object.hasOwn(tokens.typography, "code")) {
+    throw new Error('typography must define "code" (it supplies the monospace font)');
+  }
+
+  for (const [name, props] of Object.entries(tokens.components)) {
+    for (const [property, value] of Object.entries(props)) {
+      if (!Object.hasOwn(COMPONENT_PROPERTIES, property)) {
+        advisories.push(`components.${name}.${property} is not a documented component property`);
+      }
+      if (value === null || value === undefined) {
+        throw new Error(`components.${name}.${property} has no value`);
+      }
+    }
+  }
+
+  return { tokens, advisories };
 }
 
 export function flatten(node, prefix = [], out = []) {
   for (const [key, value] of Object.entries(node)) {
-    const segments = key === "DEFAULT" ? prefix : [...prefix, key];
+    const segments = [...prefix, key];
     if (value && typeof value === "object" && !Array.isArray(value)) {
       flatten(value, segments, out);
     } else {
@@ -91,11 +153,8 @@ export function findLeaf(tokens, dottedPath) {
   let current = tokens;
   for (const segment of dottedPath.split(".")) {
     if (current == null || typeof current !== "object") return undefined;
-    if (Object.hasOwn(current, segment)) current = current[segment];
-    else return undefined;
-  }
-  if (current && typeof current === "object" && Object.hasOwn(current, "DEFAULT")) {
-    return current.DEFAULT;
+    if (!Object.hasOwn(current, segment)) return undefined;
+    current = current[segment];
   }
   return current;
 }
@@ -113,7 +172,7 @@ function fmt(number) {
   return String(Object.is(rounded, -0) ? 0 : rounded);
 }
 
-/** Convert any CSS color to an oklch() string with 5 decimal places. */
+/** Convert any CSS color to an oklch() string with five decimal places. */
 export function toOklch(raw) {
   const color = new Color(raw).to("oklch");
   const [lightness, chroma, hue] = color.coords;
@@ -144,11 +203,25 @@ export function hasAlpha(raw) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* CSS variable names                                                         */
+/* Token layout and CSS names                                                 */
 /* -------------------------------------------------------------------------- */
 
-export function primitiveVar(segments) {
-  return `--primitive-${segments.slice(2).join("-")}`;
+/** Split colors into the mode-agnostic palette and the two adaptive maps. */
+export function colorScopes(tokens) {
+  const palette = {};
+  for (const [key, value] of Object.entries(tokens.colors)) {
+    if (key === "light" || key === "dark") continue;
+    palette[key] = value;
+  }
+  return {
+    palette: flatten(palette, ["colors"]),
+    light: flatten(tokens.colors.light, ["colors", "light"]),
+    dark: flatten(tokens.colors.dark, ["colors", "dark"]),
+  };
+}
+
+export function paletteVar(segments) {
+  return `--${segments.slice(1).join("-")}`;
 }
 
 export function roleVar(segments) {
@@ -156,19 +229,22 @@ export function roleVar(segments) {
 }
 
 export function componentVar(segments) {
-  return `--${segments.slice(1).join("-")}`;
+  const [, component, property] = segments;
+  const short = COMPONENT_PROPERTIES[property];
+  return `--${component}-${short ?? property.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase()}`;
 }
 
 function refVar(ref) {
   const inner = ref.slice(1, -1).trim();
-  if (inner.startsWith("colors.primitives.")) {
-    return `--primitive-${inner.slice("colors.primitives.".length).replaceAll(".", "-")}`;
+  const parts = inner.split(".");
+  if (parts[0] === "colors") {
+    // A component token points at the light schema path; runtime CSS resolves the
+    // same role variable in both modes.
+    const rest = parts[1] === "light" || parts[1] === "dark" ? parts.slice(2) : parts.slice(1);
+    return `--${rest.join("-")}`;
   }
-  if (inner.startsWith("colors.light.") || inner.startsWith("colors.dark.")) {
-    throw new Error(`token reference {${inner}} must target a role, not a mode`);
-  }
-  if (inner.startsWith("colors.")) {
-    return `--${inner.slice("colors.".length).replaceAll(".", "-")}`;
+  if (parts[0] === "rounded") {
+    return `--rounded-${parts.slice(1).join("-")}`;
   }
   throw new Error(`unsupported token reference {${inner}}`);
 }
@@ -178,9 +254,18 @@ function resolveColorValue(value, tokens, mode = "light") {
   const ref = value.match(/^\{([^}]+)\}$/);
   if (ref) {
     const inner = ref[1];
-    const leaf = inner.startsWith("colors.primitives.")
-      ? findLeaf(tokens, inner)
-      : findLeaf(tokens.colors[mode], inner.slice("colors.".length));
+    let refMode = mode;
+    let rolePath = inner.startsWith("colors.") ? inner.slice("colors.".length) : "";
+    if (rolePath.startsWith("light.")) {
+      refMode = "light";
+      rolePath = rolePath.slice("light.".length);
+    } else if (rolePath.startsWith("dark.")) {
+      refMode = "dark";
+      rolePath = rolePath.slice("dark.".length);
+    }
+    if (rolePath.startsWith("brand.")) rolePath = "";
+    let leaf = rolePath ? findLeaf(tokens.colors[refMode], rolePath) : undefined;
+    if (leaf === undefined) leaf = findLeaf(tokens, inner);
     if (leaf === undefined) throw new Error(`unresolved color reference {${inner}}`);
     return resolveColorValue(leaf, tokens, mode);
   }
@@ -223,12 +308,6 @@ function assertRoundTrip(leaf) {
   }
 }
 
-export function assertRoundTripAll(generated) {
-  for (const leaf of [...generated.primitives, ...generated.light, ...generated.dark]) {
-    assertRoundTrip(leaf);
-  }
-}
-
 /* -------------------------------------------------------------------------- */
 /* CSS generation                                                             */
 /* -------------------------------------------------------------------------- */
@@ -255,18 +334,16 @@ function cssValue(raw, knownVars, context) {
 }
 
 function generateStyles(tokens, knownVars) {
-  const primitives = flatten(tokens.colors.primitives, ["colors", "primitives"]);
-  const light = flatten(tokens.colors.light, ["colors", "light"]);
-  const dark = flatten(tokens.colors.dark, ["colors", "dark"]);
+  const { palette, light, dark } = colorScopes(tokens);
   const components = flatten(tokens.components, ["components"]);
 
   const root = [];
-  root.push("  /* Primitives */");
-  for (const leaf of primitives) {
-    root.push(`  ${primitiveVar(leaf.segments)}: ${cssValue(leaf.value, knownVars, leaf.path)};`);
+  root.push("  /* Palette */");
+  for (const leaf of palette) {
+    root.push(`  ${paletteVar(leaf.segments)}: ${cssValue(leaf.value, knownVars, leaf.path)};`);
   }
 
-  root.push("", "  /* Semantic color roles - light */");
+  root.push("", "  /* Semantic roles - light */");
   for (const leaf of light) {
     root.push(`  ${roleVar(leaf.segments)}: ${cssValue(leaf.value, knownVars, leaf.path)};`);
   }
@@ -276,45 +353,31 @@ function generateStyles(tokens, knownVars) {
     root.push(`  ${componentVar(leaf.segments)}: ${cssValue(leaf.value, knownVars, leaf.path)};`);
   }
 
-  root.push("", "  /* Legacy aliases (v0.1) */");
-  for (const [name, value] of Object.entries(tokens.aliases)) {
-    root.push(`  ${name}: ${cssValue(value, knownVars, name)};`);
-  }
-
-  root.push("", "  /* Radius */");
-  for (const [name, value] of Object.entries(tokens.radius)) {
-    root.push(`  --radius-${name}: ${value};`);
+  root.push("", "  /* Rounded */");
+  for (const [name, value] of Object.entries(tokens.rounded)) {
+    root.push(`  --rounded-${name}: ${value};`);
   }
 
   root.push("", "  /* Typography */");
-  for (const [name, spec] of Object.entries(tokens.typography.scale)) {
+  for (const [name, spec] of Object.entries(tokens.typography)) {
     root.push(`  --text-${name}: ${spec.fontSize};`);
     root.push(`  --text-${name}--line-height: ${spec.lineHeight};`);
     root.push(`  --text-${name}--font-weight: ${spec.fontWeight};`);
+    if (spec.letterSpacing) root.push(`  --text-${name}--letter-spacing: ${spec.letterSpacing};`);
   }
-  for (const [name, stack] of Object.entries(tokens.typography.family)) {
-    root.push(`  --font-${name}: ${stack};`);
-  }
+  root.push(`  --font-sans: ${tokens.typography["body-md"].fontFamily};`);
+  root.push(`  --font-mono: ${tokens.typography.code.fontFamily};`);
 
   root.push("", "  /* Spacing */");
-  for (const [name, value] of Object.entries(tokens.spacing.scale)) {
-    root.push(`  --space-${name.replaceAll(".", "-")}: ${value};`);
-  }
-  for (const leaf of flatten(tokens.spacing.layout)) {
-    root.push(`  --layout-${leaf.path.replaceAll(".", "-")}: ${leaf.value};`);
-  }
-
-  root.push("", "  /* Elevation */");
-  for (const [name, value] of Object.entries(tokens.shadow)) {
-    root.push(`  --shadow-${name}: ${value};`);
+  for (const [name, value] of Object.entries(tokens.spacing)) {
+    root.push(`  --spacing-${name}: ${value};`);
   }
 
   root.push("", "  /* Motion */");
-  for (const [name, value] of Object.entries(tokens.motion.duration)) {
-    root.push(`  --duration-${name}: ${value};`);
-  }
-  for (const [name, value] of Object.entries(tokens.motion.easing)) {
-    root.push(`  --ease-${name}: ${value};`);
+  for (const [name, spec] of Object.entries(tokens.motion)) {
+    root.push(`  --motion-${name}-duration: ${spec.duration};`);
+    root.push(`  --motion-${name}-delay: ${spec.delay};`);
+    root.push(`  --motion-${name}-timing-function: ${spec.timingFunction};`);
   }
 
   const darkLines = [];
@@ -329,79 +392,57 @@ ${root.join("\n")}
 }
 
 .dark {
-  /* Semantic color roles - dark */
+  /* Semantic roles - dark */
 ${darkLines.join("\n")}
 }
 `;
 }
 
-const COMPONENT_UTILITIES = [
-  ["--color-btn-primary-bg", "--button-primary-bg"],
-  ["--color-btn-primary-fg", "--button-primary-fg"],
-  ["--color-btn-secondary-bg", "--button-secondary-bg"],
-  ["--color-btn-secondary-fg", "--button-secondary-fg"],
-  ["--color-btn-ghost-fg", "--button-ghost-fg"],
-  ["--color-card-bg", "--card-bg"],
-  ["--color-card-fg", "--card-fg"],
-  ["--color-field-bg", "--input-bg"],
-  ["--color-field-fg", "--input-fg"],
-  ["--color-field-placeholder", "--input-placeholder"],
-];
-
-function isColorAlias(value) {
-  return isColor(value) || /^\{colors\..+\}$/.test(value);
-}
-
 function generateTailwind(tokens) {
-  const light = flatten(tokens.colors.light, ["colors", "light"]);
+  const { light } = colorScopes(tokens);
+  const components = flatten(tokens.components, ["components"]);
   const lines = [];
 
-  lines.push("  /* Semantic colors (canonical utilities) */");
+  lines.push("  /* Semantic color utilities */");
   for (const leaf of light) {
     const utility = leaf.segments.slice(2).join("-");
     lines.push(`  --color-${utility}: var(${roleVar(leaf.segments)});`);
   }
 
-  lines.push("", "  /* Legacy color utilities (consumer compatibility) */");
-  for (const [name, value] of Object.entries(tokens.aliases)) {
-    if (!isColorAlias(value)) continue;
-    lines.push(`  --color-${name.replace(/^--/, "")}: var(${name});`);
-  }
-  lines.push("  --color-outline: var(--border-strong);");
-  lines.push("  --color-outline-variant: var(--border-default);");
-
   lines.push("", "  /* Component color utilities */");
-  for (const [utility, cssVar] of COMPONENT_UTILITIES) {
-    lines.push(`  ${utility}: var(${cssVar});`);
-  }
-  for (const leaf of flatten(tokens.components, ["components"])) {
-    const utility = leaf.segments.slice(1).join("-");
-    lines.push(`  --color-${utility}: var(${componentVar(leaf.segments)});`);
+  for (const leaf of components) {
+    const property = leaf.segments[2];
+    if (property !== "backgroundColor" && property !== "textColor") continue;
+    lines.push(
+      `  --color-${leaf.segments[1]}-${COMPONENT_PROPERTIES[property]}: var(${componentVar(leaf.segments)});`,
+    );
   }
 
-  lines.push("", "  /* Radius */");
-  for (const [name, value] of Object.entries(tokens.radius)) {
-    lines.push(`  --radius-${name}: ${value};`);
+  lines.push("", "  /* Rounded */");
+  for (const name of Object.keys(tokens.rounded)) {
+    lines.push(`  --radius-${name}: var(--rounded-${name});`);
   }
 
   lines.push("", "  /* Typography */");
-  for (const [name, spec] of Object.entries(tokens.typography.scale)) {
+  for (const [name, spec] of Object.entries(tokens.typography)) {
     lines.push(`  --text-${name}: ${spec.fontSize};`);
     lines.push(`  --text-${name}--line-height: ${spec.lineHeight};`);
     lines.push(`  --text-${name}--font-weight: ${spec.fontWeight};`);
+    if (spec.letterSpacing) lines.push(`  --text-${name}--letter-spacing: ${spec.letterSpacing};`);
   }
-  for (const [name, stack] of Object.entries(tokens.typography.family)) {
-    lines.push(`  --font-${name}: ${stack};`);
-  }
+  lines.push(`  --font-sans: ${tokens.typography["body-md"].fontFamily};`);
+  lines.push(`  --font-mono: ${tokens.typography.code.fontFamily};`);
 
   lines.push("", "  /* Elevation */");
-  for (const [name, value] of Object.entries(tokens.shadow)) {
-    lines.push(`  --shadow-${name}: ${value};`);
+  for (const leaf of components) {
+    if (leaf.segments[2] !== "boxShadow") continue;
+    const suffix = leaf.segments[1].replace(/^elevation-/, "");
+    lines.push(`  --shadow-${suffix}: var(${componentVar(leaf.segments)});`);
   }
 
   lines.push("", "  /* Motion */");
-  for (const [name, value] of Object.entries(tokens.motion.easing)) {
-    lines.push(`  --ease-${name}: ${value};`);
+  for (const [name] of Object.entries(tokens.motion)) {
+    lines.push(`  --ease-${name}: var(--motion-${name}-timing-function);`);
   }
 
   return `${HEADER}
@@ -416,15 +457,13 @@ ${lines.join("\n")}
 /* JSON and TypeScript generation                                             */
 /* -------------------------------------------------------------------------- */
 
-function colorSection(tokens, scope, leaves) {
+function colorEntries(tokens, leaves, varName, mode) {
   const out = {};
   for (const leaf of leaves) {
-    const key = leaf.segments.slice(2).join(".");
-    const entry = {
-      value: leaf.value,
-      cssVar: scope === "primitives" ? primitiveVar(leaf.segments) : roleVar(leaf.segments),
-    };
-    const resolved = resolveColorValue(leaf.value, tokens, scope === "dark" ? "dark" : "light");
+    const key =
+      varName === paletteVar ? leaf.segments.slice(1).join(".") : leaf.segments.slice(2).join(".");
+    const entry = { value: leaf.value, cssVar: varName(leaf.segments) };
+    const resolved = resolveColorValue(leaf.value, tokens, mode);
     if (resolved) Object.assign(entry, resolved);
     out[key] = entry;
   }
@@ -432,33 +471,30 @@ function colorSection(tokens, scope, leaves) {
 }
 
 function generateJson(tokens, sourceHash) {
+  const { palette, light, dark } = colorScopes(tokens);
+  const components = flatten(tokens.components, ["components"]);
+
   const payload = {
     meta: {
       generator: "packages/tokens/scripts/build.mjs",
       source: "DESIGN.md",
       sourceSha256: sourceHash,
-      formatVersion: 1,
+      formatVersion: 2,
     },
     colors: {
-      primitives: colorSection(
-        tokens,
-        "primitives",
-        flatten(tokens.colors.primitives, ["colors", "primitives"]),
-      ),
-      light: colorSection(tokens, "light", flatten(tokens.colors.light, ["colors", "light"])),
-      dark: colorSection(tokens, "dark", flatten(tokens.colors.dark, ["colors", "dark"])),
+      palette: colorEntries(tokens, palette, paletteVar, "light"),
+      light: colorEntries(tokens, light, roleVar, "light"),
+      dark: colorEntries(tokens, dark, roleVar, "dark"),
     },
-    components: {},
     typography: tokens.typography,
     spacing: tokens.spacing,
-    radius: tokens.radius,
-    shadow: tokens.shadow,
+    rounded: tokens.rounded,
     motion: tokens.motion,
-    aliases: tokens.aliases,
+    components: {},
   };
 
-  for (const leaf of flatten(tokens.components, ["components"])) {
-    const key = leaf.segments.slice(1).join(".");
+  for (const leaf of components) {
+    const key = `${leaf.segments[1]}.${COMPONENT_PROPERTIES[leaf.segments[2]] ?? leaf.segments[2]}`;
     payload.components[key] = {
       value: leaf.value,
       cssVar: componentVar(leaf.segments),
@@ -471,28 +507,25 @@ function generateJson(tokens, sourceHash) {
 
 function collectVarNames(tokens) {
   const names = new Set();
-  for (const leaf of flatten(tokens.colors.primitives, ["colors", "primitives"]))
-    names.add(primitiveVar(leaf.segments));
-  for (const leaf of flatten(tokens.colors.light, ["colors", "light"]))
-    names.add(roleVar(leaf.segments));
+  const { palette, light } = colorScopes(tokens);
+  for (const leaf of palette) names.add(paletteVar(leaf.segments));
+  for (const leaf of light) names.add(roleVar(leaf.segments));
   for (const leaf of flatten(tokens.components, ["components"]))
     names.add(componentVar(leaf.segments));
-  for (const name of Object.keys(tokens.aliases)) names.add(name);
-  for (const name of Object.keys(tokens.radius)) names.add(`--radius-${name}`);
-  for (const name of Object.keys(tokens.typography.scale)) {
+  for (const name of Object.keys(tokens.rounded)) names.add(`--rounded-${name}`);
+  for (const name of Object.keys(tokens.typography)) {
     names.add(`--text-${name}`);
     names.add(`--text-${name}--line-height`);
     names.add(`--text-${name}--font-weight`);
   }
-  for (const name of Object.keys(tokens.typography.family)) names.add(`--font-${name}`);
-  for (const name of Object.keys(tokens.spacing.scale))
-    names.add(`--space-${name.replaceAll(".", "-")}`);
-  for (const leaf of flatten(tokens.spacing.layout)) {
-    names.add(`--layout-${leaf.path.replaceAll(".", "-")}`);
+  names.add("--font-sans");
+  names.add("--font-mono");
+  for (const name of Object.keys(tokens.spacing)) names.add(`--spacing-${name}`);
+  for (const name of Object.keys(tokens.motion)) {
+    names.add(`--motion-${name}-duration`);
+    names.add(`--motion-${name}-delay`);
+    names.add(`--motion-${name}-timing-function`);
   }
-  for (const name of Object.keys(tokens.shadow)) names.add(`--shadow-${name}`);
-  for (const name of Object.keys(tokens.motion.duration)) names.add(`--duration-${name}`);
-  for (const name of Object.keys(tokens.motion.easing)) names.add(`--ease-${name}`);
   return [...names].sort();
 }
 
@@ -518,29 +551,32 @@ export declare const colorTokens: readonly Token[];
 
 export function generate() {
   const md = readDesign();
-  const tokens = parseDesign(md);
+  const { tokens, advisories } = parseDesign(md);
   const sourceHash = createHash("sha256").update(md).digest("hex");
 
-  const primitives = flatten(tokens.colors.primitives, ["colors", "primitives"]);
-  const light = flatten(tokens.colors.light, ["colors", "light"]);
-  const dark = flatten(tokens.colors.dark, ["colors", "dark"]);
+  const { palette, light, dark } = colorScopes(tokens);
   const components = flatten(tokens.components, ["components"]);
 
   assertParity(light, dark);
 
   const knownVars = new Set([
-    ...primitives.map((leaf) => primitiveVar(leaf.segments)),
+    ...palette.map((leaf) => paletteVar(leaf.segments)),
     ...light.map((leaf) => roleVar(leaf.segments)),
     ...components.map((leaf) => componentVar(leaf.segments)),
+    ...Object.keys(tokens.rounded).map((name) => `--rounded-${name}`),
   ]);
 
-  const generated = { tokens, primitives, light, dark, components };
-  assertRoundTripAll(generated);
+  for (const leaf of [...palette, ...light, ...dark]) assertRoundTrip(leaf);
 
   const json = generateJson(tokens, sourceHash);
 
   return {
-    ...generated,
+    tokens,
+    palette,
+    light,
+    dark,
+    components,
+    advisories,
     json,
     files: {
       "styles.css": generateStyles(tokens, knownVars),

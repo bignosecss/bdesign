@@ -6,9 +6,18 @@
   "description": "模态对话框：焦点陷阱、Escape、滚动锁定与 aria-modal 由底座负责。",
   "whenToUse": "需要用户确认、补充信息或完成一个打断式任务。",
   "whenNotToUse": [
-    { "case": "只是一条不需要回应的提示", "useInstead": "Toast" },
-    { "case": "一个不打断上下文的浮层", "useInstead": "Popover（Phase C）或 Menu" },
-    { "case": "页面之间的导航", "useInstead": "路由 <Link>" }
+    {
+      "case": "只是一条不需要回应的提示",
+      "useInstead": "Toast"
+    },
+    {
+      "case": "一个不打断上下文的浮层",
+      "useInstead": "Popover（Phase C）或 Menu"
+    },
+    {
+      "case": "页面之间的导航",
+      "useInstead": "路由 <Link>"
+    }
   ],
   "variants": {},
   "parts": {
@@ -19,9 +28,20 @@
     "Dialog.Close": "关闭控件，支持 asChild。",
     "Dialog.Footer": "底部动作区。"
   },
-  "limits": { "title": "required", "filledButtons": 1, "escapeCloses": true },
+  "limits": {
+    "title": "required",
+    "filledButtons": 1,
+    "escapeCloses": true
+  },
   "aliases": ["Modal", "弹窗"],
   "replaces": ["手写 role=dialog + focus trap"],
   "example": "<Dialog><Dialog.Trigger asChild><Button>删除</Button></Dialog.Trigger><Dialog.Content><Dialog.Title>确认删除？</Dialog.Title></Dialog.Content></Dialog>",
-  "tokens": ["--scrim", "--surface-default", "--border-default", "--shadow-overlay", "--focus-ring"]
+  "tokens": [
+    "--scrim",
+    "--surface-default",
+    "--border-default",
+    "--elevation-overlay-shadow",
+    "--focus-ring"
+  ],
+  "counterExample": "<Dialog.Content>此操作不可撤销。</Dialog.Content>"
 }

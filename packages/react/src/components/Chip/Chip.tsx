@@ -13,7 +13,7 @@ export const chipVariants = cva(
   {
     variants: {
       selected: {
-        true: "border-accent bg-accent-container text-accent-container-foreground",
+        true: "border-accent-base bg-accent-container text-accent-container-foreground",
         false: "border-border-default bg-surface-default text-content-secondary",
       },
     },

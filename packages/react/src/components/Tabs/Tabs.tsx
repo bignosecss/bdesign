@@ -33,7 +33,7 @@ const TAB_CLASSES: Record<TabsVariant, string> = {
   filled:
     "rounded-full px-3 py-1 text-label-md text-content-secondary outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring data-[active]:bg-surface-default data-[active]:text-content-primary data-[active]:shadow-sm data-[disabled]:opacity-50",
   underlined:
-    "border-b-2 border-transparent px-1 py-2 text-label-md text-content-secondary outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring data-[active]:border-accent data-[active]:text-content-primary data-[disabled]:opacity-50",
+    "border-b-2 border-transparent px-1 py-2 text-label-md text-content-secondary outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring data-[active]:border-accent-base data-[active]:text-content-primary data-[disabled]:opacity-50",
 };
 
 const List = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.List>>(function List(

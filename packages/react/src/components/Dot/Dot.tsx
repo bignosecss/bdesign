@@ -8,11 +8,11 @@ export const dotVariants = cva("inline-block shrink-0 rounded-full", {
   variants: {
     tone: {
       neutral: "bg-content-tertiary",
-      accent: "bg-accent",
-      success: "bg-success",
-      warning: "bg-warning",
-      info: "bg-info",
-      error: "bg-error",
+      accent: "bg-accent-base",
+      success: "bg-success-base",
+      warning: "bg-warning-base",
+      info: "bg-info-base",
+      error: "bg-error-base",
     },
     size: {
       sm: "size-1.5",

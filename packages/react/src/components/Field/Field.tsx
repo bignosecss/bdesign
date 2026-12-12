@@ -54,7 +54,7 @@ export const Field = forwardRef<HTMLDivElement, FieldProps>(function Field(
       <label htmlFor={controlId} className="text-label-md text-content-primary">
         {label}
         {required ? (
-          <span aria-hidden="true" className="text-error">
+          <span aria-hidden="true" className="text-error-base">
             {" "}
             *
           </span>
@@ -71,7 +71,7 @@ export const Field = forwardRef<HTMLDivElement, FieldProps>(function Field(
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} role="alert" className="text-body-sm text-error">
+        <p id={errorId} role="alert" className="text-body-sm text-error-base">
           {error}
         </p>
       ) : null}

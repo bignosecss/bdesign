@@ -19,8 +19,8 @@ for (const file of GENERATED_FILES) {
 }
 
 const roles = Object.keys(result.json.colors.light).length;
-const primitives = Object.keys(result.json.colors.primitives).length;
+const palette = Object.keys(result.json.colors.palette).length;
 
 console.log(`bdesign tokens: wrote ${GENERATED_FILES.length} files to packages/tokens/src`);
-console.log(`  ${primitives} primitives, ${roles} semantic roles x 2 modes`);
+console.log(`  ${palette} palette colors, ${roles} semantic roles x 2 modes`);
 console.log(`  every color round-trips exactly to its authored hex`);

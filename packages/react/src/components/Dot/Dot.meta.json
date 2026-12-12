@@ -6,9 +6,18 @@
   "description": "极小的状态圆点，默认纯装饰。",
   "whenToUse": "列表行、时间线、在线状态等需要一个小色点的地方。",
   "whenNotToUse": [
-    { "case": "需要文字说明状态", "useInstead": "Badge" },
-    { "case": "需要用户操作", "useInstead": "Chip 或 Button" },
-    { "case": "没有文字或 aria-label 解释颜色含义", "useInstead": "Badge（颜色不能是唯一信息）" }
+    {
+      "case": "需要文字说明状态",
+      "useInstead": "Badge"
+    },
+    {
+      "case": "需要用户操作",
+      "useInstead": "Chip 或 Button"
+    },
+    {
+      "case": "没有文字或 aria-label 解释颜色含义",
+      "useInstead": "Badge（颜色不能是唯一信息）"
+    }
   ],
   "variants": {},
   "tones": {
@@ -19,9 +28,28 @@
     "info": "提示。",
     "error": "异常。"
   },
-  "limits": { "colorOnlyInformation": "forbidden", "labelWhenMeaningful": true },
+  "limits": {
+    "colorOnlyInformation": "forbidden",
+    "labelWhenMeaningful": true
+  },
   "aliases": ["状态点", "Status dot"],
   "replaces": ["<span className=\"size-2 rounded-full bg-green-500\">"],
   "example": "<Dot tone=\"success\" label=\"在线\" />",
-  "tokens": ["--content-tertiary", "--accent", "--success", "--warning", "--info", "--error"]
+  "tokens": [
+    "--content-tertiary",
+    "--accent-base",
+    "--success-base",
+    "--warning-base",
+    "--info-base",
+    "--error-base"
+  ],
+  "defaults": {
+    "tone": "neutral",
+    "size": "md"
+  },
+  "counterExample": "<Dot tone=\"error\" />",
+  "sizes": {
+    "sm": "6px",
+    "md": "8px"
+  }
 }

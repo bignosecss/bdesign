@@ -8,18 +8,20 @@
   },
   "scripts": {
     "build": "pnpm --filter @bignosecss/bdesign run build && pnpm --filter @bignosecss/bdesign-react run build",
-    "check": "pnpm --filter @bignosecss/bdesign run check && pnpm --filter @bignosecss/bdesign-react run check && pnpm --filter @bignosecss/docs run check",
+    "check": "pnpm --filter @bignosecss/bdesign run check && pnpm --filter @bignosecss/bdesign-react run check && pnpm --filter @bignosecss/docs run check && pnpm lint:design",
     "test": "pnpm --filter @bignosecss/bdesign run test && pnpm --filter @bignosecss/bdesign-react run test",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:e2e": "pnpm --filter @bignosecss/docs run test:e2e",
     "docs:dev": "pnpm --filter @bignosecss/docs run dev",
-    "docs:build": "pnpm --filter @bignosecss/docs run build"
+    "docs:build": "pnpm --filter @bignosecss/docs run build",
+    "lint:design": "node scripts/lint-design.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.0",
     "@eslint/js": "^9.0.0",
+    "@google/design.md": "0.5.0",
     "eslint": "^9.0.0",
     "prettier": "^3.3.0",
     "typescript": "^5.6.0",

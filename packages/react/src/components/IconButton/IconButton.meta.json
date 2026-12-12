@@ -6,9 +6,18 @@
   "description": "只有图标的动作按钮，必须提供无障碍名称。",
   "whenToUse": "工具栏、头部、卡片角落等空间很窄的动作。",
   "whenNotToUse": [
-    { "case": "动作有文字标签", "useInstead": "Button" },
-    { "case": "在选项间切换", "useInstead": "Chip 或 Tabs" },
-    { "case": "只是展示状态", "useInstead": "Dot 或 Badge" }
+    {
+      "case": "动作有文字标签",
+      "useInstead": "Button"
+    },
+    {
+      "case": "在选项间切换",
+      "useInstead": "Chip 或 Tabs"
+    },
+    {
+      "case": "只是展示状态",
+      "useInstead": "Dot 或 Badge"
+    }
   ],
   "variants": {
     "ghost": "默认；工具栏内不抢视觉。",
@@ -17,7 +26,11 @@
     "text": "低强调，如关闭。",
     "outlined": "需要边框区隔。"
   },
-  "sizes": { "sm": "40px", "md": "48px", "lg": "56px" },
+  "sizes": {
+    "sm": "40px",
+    "md": "48px",
+    "lg": "56px"
+  },
   "limits": {
     "minTouchTargetPx": 40,
     "label": "required",
@@ -29,9 +42,13 @@
   "tokens": [
     "--button-primary-bg",
     "--button-secondary-bg",
-    "--button-ghost-fg",
+    "--content-primary",
     "--accent-text",
     "--border-strong",
     "--focus-ring"
-  ]
+  ],
+  "defaults": {
+    "variant": "ghost",
+    "size": "md"
+  }
 }

@@ -7,9 +7,9 @@ import { cn } from "../../lib/cn";
 const headingVariants = cva("font-sans font-bold text-content-primary", {
   variants: {
     size: {
-      lg: "text-heading-lg",
-      md: "text-heading-md",
-      sm: "text-heading-sm",
+      lg: "text-headline-lg",
+      md: "text-headline-md",
+      sm: "text-headline-sm",
     },
   },
   defaultVariants: { size: "md" },

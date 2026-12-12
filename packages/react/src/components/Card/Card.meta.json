@@ -6,9 +6,18 @@
   "description": "把相关内容放进一个有边界的表面；结构由 compound 部件表达。",
   "whenToUse": "一组需要被看成整体的内容：项目、设置分组、摘要。",
   "whenNotToUse": [
-    { "case": "只是页面分区，不需要边界", "useInstead": "Heading + Text + 间距" },
-    { "case": "浮在页面上、可关闭的层", "useInstead": "Dialog" },
-    { "case": "一条短状态", "useInstead": "Badge" }
+    {
+      "case": "只是页面分区，不需要边界",
+      "useInstead": "Heading + Text + 间距"
+    },
+    {
+      "case": "浮在页面上、可关闭的层",
+      "useInstead": "Dialog"
+    },
+    {
+      "case": "一条短状态",
+      "useInstead": "Badge"
+    }
   ],
   "variants": {},
   "parts": {
@@ -18,9 +27,12 @@
     "CardContent": "主体内容。",
     "CardFooter": "底部动作区。"
   },
-  "limits": { "nestedCards": "avoid", "shadow": "none" },
+  "limits": {
+    "nestedCards": "avoid",
+    "shadow": "none"
+  },
   "aliases": ["卡片", "Panel"],
   "replaces": ["<div className=\"rounded border bg-white\">"],
   "example": "<Card><CardHeader><CardTitle>项目</CardTitle></CardHeader><CardContent>…</CardContent></Card>",
-  "tokens": ["--card-bg", "--card-fg", "--card-border", "--card-radius"]
+  "tokens": ["--card-bg", "--card-fg", "--card-radius", "--border-default"]
 }

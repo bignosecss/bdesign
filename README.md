@@ -2,9 +2,14 @@
 
 An independent, verifiable, self-documenting design system.
 
-`DESIGN.md` is the single source of truth. It compiles to CSS custom properties, a Tailwind v4
-theme bridge, machine-readable JSON and TypeScript token types. Semantic React components and a
-documentation site built with those same components complete the system.
+`DESIGN.md` is the single source of truth, written in the open
+[DESIGN.md format](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md): markdown
+prose plus YAML design tokens. It compiles to CSS custom properties, a Tailwind v4 theme bridge,
+machine-readable JSON and TypeScript token types. Semantic React components and a documentation
+site built with those same components complete the system.
+
+- Documentation: <https://bignosecss.github.io/bdesign/>
+- Repository: <https://github.com/bignosecss/bdesign>
 
 ## Layout
 
@@ -37,12 +42,12 @@ pnpm test:e2e       # Playwright visual regression (requires a built docs site)
 
 ## Token pipeline
 
-1. `DESIGN.md` holds three layers: primitives, semantic roles (light/dark, identical names) and
-   component tokens, plus a legacy alias map.
-2. `build.mjs` resolves `{colors.*}` references, converts every color to OKLCH and asserts each
-   value round-trips to its authored sRGB hex exactly.
-3. `check.mjs` regenerates in memory and fails on stale files, missing dark roles, missing prose,
-   or a contrast pair below WCAG AA (4.5:1 text, 3:1 UI).
+1. `DESIGN.md` follows the DESIGN.md schema: `colors`, `typography`, `spacing`, `rounded`,
+   `motion` and `components`. Adaptive roles live under `light` and `dark` with identical names.
+2. `build.mjs` resolves `{colors.*}` and `{rounded.*}` references, converts every color to OKLCH
+   and asserts each value round-trips to its authored sRGB hex exactly.
+3. `check.mjs` regenerates in memory and fails on stale files, unknown top-level keys, missing
+   dark roles, missing prose, or a contrast pair below WCAG AA (4.5:1 text, 3:1 UI).
 4. Generated files are committed so consumers on a git tag do not need the build toolchain.
 
 ## Components
@@ -69,5 +74,4 @@ import "@bignosecss/bdesign-react/styles.css";
 import { Button } from "@bignosecss/bdesign-react";
 ```
 
-v0.1 is consumed by git tag, not npm. See `DECISIONS.md` for deviations from `ARCHITECTURE.md`
-and the Base UI adaptations.
+v0.1 is consumed by git tag, not npm. See `DECISIONS.md` for implementation decisions.

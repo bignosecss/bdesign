@@ -4,13 +4,13 @@ import tokens from "@bignosecss/bdesign/tokens.json";
 export const metadata = { title: "DESIGN.md" };
 
 const counts = [
-  ["Primitives", Object.keys(tokens.colors.primitives).length],
+  ["Palette", Object.keys(tokens.colors.palette).length],
   ["语义角色（每套）", Object.keys(tokens.colors.light).length],
   ["组件 token", Object.keys(tokens.components).length],
-  ["Legacy alias", Object.keys(tokens.aliases).length],
-  ["Type scale", Object.keys(tokens.typography.scale).length],
-  ["Radius", Object.keys(tokens.radius).length],
-  ["Shadow", Object.keys(tokens.shadow).length],
+  ["Type scale", Object.keys(tokens.typography).length],
+  ["Spacing", Object.keys(tokens.spacing).length],
+  ["Rounded", Object.keys(tokens.rounded).length],
+  ["Motion", Object.keys(tokens.motion).length],
 ] as const;
 
 export default function DesignMdPage() {

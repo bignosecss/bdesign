@@ -30,6 +30,7 @@ try {
 }
 
 const design = readDesign();
+advisories.push(...result.advisories);
 
 /* -------------------------------------------------------------------------- */
 /* 1. Generated files are fresh                                               */
@@ -38,11 +39,11 @@ const design = readDesign();
 for (const file of GENERATED_FILES) {
   const target = join(SRC_DIR, file);
   if (!existsSync(target)) {
-    fail(`${file} is missing — run \`pnpm --filter @bignosecss/bdesign build\``);
+    fail(`${file} is missing - run \`pnpm --filter @bignosecss/bdesign build\``);
     continue;
   }
   if (readFileSync(target, "utf8") !== result.files[file]) {
-    fail(`${file} is stale — run \`pnpm --filter @bignosecss/bdesign build\``);
+    fail(`${file} is stale - run \`pnpm --filter @bignosecss/bdesign build\``);
   }
 }
 
@@ -86,17 +87,15 @@ const SURFACES = [
   "surface.raised-high",
   "surface.raised-highest",
   "surface.muted",
-  "surface.subtle",
 ];
 
 const TEXT_ROLES = ["content.primary", "content.secondary", "accent.text"];
 const FOREGROUND_PAIRS = [
-  ["accent", "accent.foreground"],
+  ["accent.base", "accent.foreground"],
   ["accent.container", "accent.container-foreground"],
-  ["accent.muted", "accent.muted-foreground"],
   ["accent.muted-container", "accent.muted-container-foreground"],
-  ...["success", "warning", "info", "error", "tertiary"].flatMap((family) => [
-    [family, `${family}.foreground`],
+  ...["success", "warning", "info", "error"].flatMap((family) => [
+    [`${family}.base`, `${family}.foreground`],
     [`${family}.container`, `${family}.container-foreground`],
   ]),
 ];
@@ -154,12 +153,6 @@ for (const mode of ["light", "dark"]) {
     }
   }
 }
-
-/* -------------------------------------------------------------------------- */
-/* 4. Advisory: hue drift across feedback families                            */
-/* -------------------------------------------------------------------------- */
-
-advisories.push("hue-drift check is advisory in v0.1 (no authored ramps yet)");
 
 /* -------------------------------------------------------------------------- */
 /* Report                                                                     */

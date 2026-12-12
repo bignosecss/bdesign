@@ -72,7 +72,7 @@ const Title = forwardRef<HTMLHeadingElement, ComponentProps<typeof Primitive.Tit
   return (
     <Primitive.Title
       ref={ref}
-      className={cn("text-heading-md text-content-primary", className as string)}
+      className={cn("text-headline-md text-content-primary", className as string)}
       {...props}
     />
   );

@@ -23,7 +23,7 @@
   "tokens": [
     "--surface-default",
     "--border-default",
-    "--shadow-overlay",
+    "--elevation-overlay-shadow",
     "--content-primary",
     "--content-secondary",
     "--focus-ring"

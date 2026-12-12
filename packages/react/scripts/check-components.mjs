@@ -39,27 +39,25 @@ const tokensJson = existsSync(TOKENS_JSON)
   : { components: {}, aliases: {} };
 
 const knownVars = new Set([
-  ...Object.values(tokensJson.colors?.primitives ?? {}).map((entry) => entry.cssVar),
+  ...Object.values(tokensJson.colors?.palette ?? {}).map((entry) => entry.cssVar),
   ...Object.values(tokensJson.colors?.light ?? {}).map((entry) => entry.cssVar),
   ...Object.values(tokensJson.components ?? {}).map((entry) => entry.cssVar),
-  ...Object.keys(tokensJson.aliases ?? {}),
 ]);
 
-for (const name of Object.keys(tokensJson.radius ?? {})) knownVars.add(`--radius-${name}`);
-for (const name of Object.keys(tokensJson.shadow ?? {})) knownVars.add(`--shadow-${name}`);
-for (const name of Object.keys(tokensJson.typography?.scale ?? {})) {
+for (const name of Object.keys(tokensJson.rounded ?? {})) knownVars.add(`--rounded-${name}`);
+for (const name of Object.keys(tokensJson.typography ?? {})) {
   knownVars.add(`--text-${name}`);
   knownVars.add(`--text-${name}--line-height`);
   knownVars.add(`--text-${name}--font-weight`);
 }
-for (const name of Object.keys(tokensJson.typography?.family ?? {}))
-  knownVars.add(`--font-${name}`);
-for (const name of Object.keys(tokensJson.spacing?.scale ?? {})) {
-  knownVars.add(`--space-${name.replaceAll(".", "-")}`);
+knownVars.add("--font-sans");
+knownVars.add("--font-mono");
+for (const name of Object.keys(tokensJson.spacing ?? {})) knownVars.add(`--spacing-${name}`);
+for (const name of Object.keys(tokensJson.motion ?? {})) {
+  knownVars.add(`--motion-${name}-duration`);
+  knownVars.add(`--motion-${name}-delay`);
+  knownVars.add(`--motion-${name}-timing-function`);
 }
-for (const name of Object.keys(tokensJson.motion?.duration ?? {}))
-  knownVars.add(`--duration-${name}`);
-for (const name of Object.keys(tokensJson.motion?.easing ?? {})) knownVars.add(`--ease-${name}`);
 
 const REQUIRED_META = [
   "name",
@@ -121,14 +119,51 @@ for (const dir of dirs) {
 
   const source = readFileSync(files.tsx, "utf8");
 
-  for (const [index, key] of Object.keys(meta.variants ?? {}).entries()) {
-    const pattern = new RegExp(
-      `(^|[\\s"'])${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']?\\s*:`,
+  // The documented variant/size/tone sets must match the cva unions exactly.
+  // An undocumented value is a bug; a documented value that does not exist is a lie.
+  const enumKeys = (prop) => {
+    const block = source.match(new RegExp(`${prop}:\\s*\\{([^}]*)\\}`));
+    if (!block) return null;
+    return [...block[1].matchAll(/(?:^|\n)\s+["']?([A-Za-z][\w-]*)["']?\s*:/g)].map(
+      (match) => match[1],
     );
-    if (!pattern.test(source)) {
-      errors.push(
-        `${dir}: variant "${key}" (index ${index}) is documented but absent from ${dir}.tsx`,
-      );
+  };
+
+  for (const [prop, metaKey] of [
+    ["variant", "variants"],
+    ["size", "sizes"],
+    ["tone", "tones"],
+  ]) {
+    const documented = Object.keys(meta[metaKey] ?? {});
+    const fromSource = enumKeys(prop);
+    if (fromSource === null) {
+      for (const key of documented) {
+        const pattern = new RegExp(
+          `(^|[\\s"'])${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']?\\s*:`,
+        );
+        if (!pattern.test(source)) {
+          errors.push(`${dir}: ${prop} "${key}" is documented but absent from ${dir}.tsx`);
+        }
+      }
+      continue;
+    }
+    const actual = new Set(fromSource);
+    for (const key of documented) {
+      if (!actual.has(key)) {
+        errors.push(`${dir}: ${metaKey} documents "${key}" but the source does not define it`);
+      }
+    }
+    for (const key of actual) {
+      if (!documented.includes(key)) {
+        errors.push(`${dir}: source defines ${prop} "${key}" but ${metaKey} does not document it`);
+      }
+    }
+  }
+
+  for (const [prop, value] of Object.entries(meta.defaults ?? {})) {
+    const map = { variant: meta.variants, size: meta.sizes, tone: meta.tones }[prop];
+    if (map && Object.keys(map).length > 0 && !Object.hasOwn(map, value)) {
+      errors.push(`${dir}: default ${prop} "${value}" is not a documented option`);
     }
   }
 

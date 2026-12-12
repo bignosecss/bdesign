@@ -27,10 +27,10 @@
     "--input-bg",
     "--input-fg",
     "--border-control",
-    "--input-focus-ring",
+    "--focus-ring",
     "--surface-default",
     "--surface-muted",
-    "--shadow-overlay",
+    "--elevation-overlay-shadow",
     "--accent-text"
   ]
 }

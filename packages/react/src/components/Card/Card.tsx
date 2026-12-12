@@ -29,7 +29,7 @@ export const CardHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivEleme
 export const CardTitle = forwardRef<HTMLHeadingElement, HTMLAttributes<HTMLHeadingElement>>(
   function CardTitle({ className, ...props }, ref) {
     return (
-      <h3 ref={ref} className={cn("text-heading-sm text-content-primary", className)} {...props} />
+      <h3 ref={ref} className={cn("text-headline-sm text-content-primary", className)} {...props} />
     );
   },
 );

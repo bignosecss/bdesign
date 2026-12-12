@@ -7,7 +7,7 @@ import { cn } from "../../lib/cn";
 const Root = Primitive.Root;
 
 const TRIGGER_CLASSES =
-  "flex h-10 w-full items-center justify-between gap-2 rounded-md border border-border-control bg-input-bg px-3 text-body-md text-input-fg outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-input-focus-ring disabled:cursor-not-allowed disabled:opacity-50";
+  "flex h-10 w-full items-center justify-between gap-2 rounded-md border border-border-control bg-input-bg px-3 text-body-md text-input-fg outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50";
 
 export type SelectTriggerProps = ComponentProps<typeof Primitive.Trigger> & {
   /** Shown when no value is selected. */
@@ -23,7 +23,7 @@ const Trigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(function Trigg
       <Primitive.Value>
         {(value) =>
           value === null || value === undefined || value === "" ? (
-            <span className="text-input-placeholder">{placeholder}</span>
+            <span className="text-content-secondary">{placeholder}</span>
           ) : (
             String(value)
           )

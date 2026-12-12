@@ -6,9 +6,18 @@
   "description": "把 label、description、error 与一个表单控件关联起来。",
   "whenToUse": "任何需要可见标签的 Input、Textarea 或 Select。",
   "whenNotToUse": [
-    { "case": "只有搜索框且已有 aria-label", "useInstead": "Input 加 aria-label" },
-    { "case": "一组单选或多选", "useInstead": "Fieldset 结构 + 各自的 radio/checkbox" },
-    { "case": "非表单的说明文字", "useInstead": "Text" }
+    {
+      "case": "只有搜索框且已有 aria-label",
+      "useInstead": "Input 加 aria-label"
+    },
+    {
+      "case": "一组单选或多选",
+      "useInstead": "Fieldset 结构 + 各自的 radio/checkbox"
+    },
+    {
+      "case": "非表单的说明文字",
+      "useInstead": "Text"
+    }
   ],
   "variants": {},
   "limits": {
@@ -18,5 +27,6 @@
   "aliases": ["FormField", "表单项"],
   "replaces": ["手拼 htmlFor / aria-describedby / aria-invalid"],
   "example": "<Field label=\"项目名称\" description=\"用于看板展示\"><Input /></Field>",
-  "tokens": ["--content-primary", "--content-secondary", "--error"]
+  "tokens": ["--content-primary", "--content-secondary", "--error-base"],
+  "counterExample": "<Input placeholder=\"邮箱\" />"
 }

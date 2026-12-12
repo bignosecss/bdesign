@@ -69,10 +69,14 @@ export const registry: RegistryEntry[] = [
       "example": "<Heading level={2} size=\"md\">项目</Heading>",
       "tokens": [
         "--content-primary",
-        "--text-heading-lg",
-        "--text-heading-md",
-        "--text-heading-sm"
-      ]
+        "--text-headline-lg",
+        "--text-headline-md",
+        "--text-headline-sm"
+      ],
+      "defaults": {
+        "level": 2,
+        "size": "md"
+      }
     },
     "props": [
       {
@@ -158,7 +162,11 @@ export const registry: RegistryEntry[] = [
         "--content-primary",
         "--content-secondary",
         "--content-tertiary"
-      ]
+      ],
+      "defaults": {
+        "size": "body-md",
+        "tone": "primary"
+      }
     },
     "props": [
       {
@@ -255,11 +263,16 @@ export const registry: RegistryEntry[] = [
         "--button-primary-fg",
         "--button-secondary-bg",
         "--button-secondary-fg",
-        "--button-ghost-fg",
         "--accent-text",
+        "--content-primary",
         "--border-strong",
         "--focus-ring"
-      ]
+      ],
+      "defaults": {
+        "variant": "filled",
+        "size": "md"
+      },
+      "counterExample": "<Button bg=\"#ffcbf1\" paddingX={24}>保存</Button>"
     },
     "props": [
       {
@@ -361,11 +374,15 @@ export const registry: RegistryEntry[] = [
       "tokens": [
         "--button-primary-bg",
         "--button-secondary-bg",
-        "--button-ghost-fg",
+        "--content-primary",
         "--accent-text",
         "--border-strong",
         "--focus-ring"
-      ]
+      ],
+      "defaults": {
+        "variant": "ghost",
+        "size": "md"
+      }
     },
     "props": [
       {
@@ -453,8 +470,9 @@ export const registry: RegistryEntry[] = [
       "tokens": [
         "--content-primary",
         "--content-secondary",
-        "--error"
-      ]
+        "--error-base"
+      ],
+      "counterExample": "<Input placeholder=\"邮箱\" />"
     },
     "props": [
       {
@@ -546,11 +564,14 @@ export const registry: RegistryEntry[] = [
       "tokens": [
         "--input-bg",
         "--input-fg",
-        "--input-border",
-        "--input-placeholder",
-        "--input-focus-ring",
-        "--error"
-      ]
+        "--border-control",
+        "--content-secondary",
+        "--focus-ring",
+        "--error-base"
+      ],
+      "defaults": {
+        "size": "md"
+      }
     },
     "props": [
       {
@@ -633,10 +654,10 @@ export const registry: RegistryEntry[] = [
         "--input-bg",
         "--input-fg",
         "--border-control",
-        "--input-focus-ring",
+        "--focus-ring",
         "--surface-default",
         "--surface-muted",
-        "--shadow-overlay",
+        "--elevation-overlay-shadow",
         "--accent-text"
       ]
     },
@@ -830,11 +851,14 @@ export const registry: RegistryEntry[] = [
       "tokens": [
         "--input-bg",
         "--input-fg",
-        "--input-border",
-        "--input-placeholder",
-        "--input-focus-ring",
-        "--error"
-      ]
+        "--border-control",
+        "--content-secondary",
+        "--focus-ring",
+        "--error-base"
+      ],
+      "defaults": {
+        "size": "md"
+      }
     },
     "props": [
       {
@@ -904,7 +928,11 @@ export const registry: RegistryEntry[] = [
       "tokens": [
         "--accent-container",
         "--accent-container-foreground"
-      ]
+      ],
+      "defaults": {
+        "size": "md"
+      },
+      "counterExample": "<Avatar alt=\"\" fallback=\"安\" />"
     },
     "props": [
       {
@@ -1004,7 +1032,16 @@ export const registry: RegistryEntry[] = [
         "--warning-container",
         "--info-container",
         "--error-container"
-      ]
+      ],
+      "defaults": {
+        "tone": "neutral",
+        "size": "sm"
+      },
+      "counterExample": "<Badge onClick={() => setFilter(\"doing\")}>进行中</Badge>",
+      "sizes": {
+        "sm": "20px，默认。",
+        "md": "24px，行高更宽松时。"
+      }
     },
     "props": [
       {
@@ -1082,8 +1119,8 @@ export const registry: RegistryEntry[] = [
       "tokens": [
         "--card-bg",
         "--card-fg",
-        "--card-border",
-        "--card-radius"
+        "--card-radius",
+        "--border-default"
       ]
     },
     "props": [],
@@ -1150,7 +1187,11 @@ export const registry: RegistryEntry[] = [
         "--border-default",
         "--surface-default",
         "--content-secondary"
-      ]
+      ],
+      "defaults": {
+        "selected": false
+      },
+      "counterExample": "<Chip>进行中</Chip>"
     },
     "props": [
       {
@@ -1240,12 +1281,21 @@ export const registry: RegistryEntry[] = [
       "example": "<Dot tone=\"success\" label=\"在线\" />",
       "tokens": [
         "--content-tertiary",
-        "--accent",
-        "--success",
-        "--warning",
-        "--info",
-        "--error"
-      ]
+        "--accent-base",
+        "--success-base",
+        "--warning-base",
+        "--info-base",
+        "--error-base"
+      ],
+      "defaults": {
+        "tone": "neutral",
+        "size": "md"
+      },
+      "counterExample": "<Dot tone=\"error\" />",
+      "sizes": {
+        "sm": "6px",
+        "md": "8px"
+      }
     },
     "props": [
       {
@@ -1335,9 +1385,10 @@ export const registry: RegistryEntry[] = [
         "--surface-default",
         "--surface-muted",
         "--border-default",
-        "--shadow-overlay",
+        "--elevation-overlay-shadow",
         "--focus-ring"
-      ]
+      ],
+      "counterExample": "<Menu><Menu.Trigger>状态</Menu.Trigger><Menu.Content><Menu.Item>已完成</Menu.Item></Menu.Content></Menu>"
     },
     "props": [
       {
@@ -1501,10 +1552,14 @@ export const registry: RegistryEntry[] = [
       "tokens": [
         "--surface-muted",
         "--surface-default",
-        "--accent",
+        "--accent-base",
         "--content-secondary",
         "--focus-ring"
-      ]
+      ],
+      "defaults": {
+        "variant": "filled"
+      },
+      "counterExample": "<Tabs.Tab value=\"/settings\">设置</Tabs.Tab>"
     },
     "props": [
       {
@@ -1618,9 +1673,10 @@ export const registry: RegistryEntry[] = [
         "--scrim",
         "--surface-default",
         "--border-default",
-        "--shadow-overlay",
+        "--elevation-overlay-shadow",
         "--focus-ring"
-      ]
+      ],
+      "counterExample": "<Dialog.Content>此操作不可撤销。</Dialog.Content>"
     },
     "props": [
       {
@@ -1754,7 +1810,7 @@ export const registry: RegistryEntry[] = [
       "tokens": [
         "--surface-default",
         "--border-default",
-        "--shadow-overlay",
+        "--elevation-overlay-shadow",
         "--content-primary",
         "--content-secondary",
         "--focus-ring"

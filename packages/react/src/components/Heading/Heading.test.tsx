@@ -22,7 +22,7 @@ describe("Heading", () => {
       </Heading>,
     );
     const heading = screen.getByRole("heading", { level: 2 });
-    expect(heading).toHaveClass("text-heading-sm");
+    expect(heading).toHaveClass("text-headline-sm");
   });
 
   it("has no serious accessibility violations", async () => {

@@ -20,10 +20,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 function tokenHref(token: string): string {
   if (token.startsWith("--text-") || token.startsWith("--font-")) return "/foundations/typography";
-  if (token.startsWith("--radius-")) return "/foundations/radius";
-  if (token.startsWith("--shadow-")) return "/foundations/elevation";
-  if (token.startsWith("--duration-") || token.startsWith("--ease-")) return "/foundations/motion";
-  if (token.startsWith("--space-") || token.startsWith("--layout-")) return "/foundations/spacing";
+  if (token.startsWith("--rounded-")) return "/foundations/radius";
+  if (token.startsWith("--elevation-")) return "/foundations/elevation";
+  if (token.startsWith("--motion-")) return "/foundations/motion";
+  if (token.startsWith("--spacing-")) return "/foundations/spacing";
   return "/foundations/color";
 }
 
@@ -67,6 +67,8 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
     aliases?: string[];
     replaces?: string[];
     example?: string;
+    counterExample?: string;
+    defaults?: Record<string, string | number>;
     tokens?: string[];
   };
 
@@ -77,6 +79,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
     })),
   );
   const exampleHtml = meta.example ? await highlight(meta.example) : null;
+  const counterHtml = meta.counterExample ? await highlight(meta.counterExample) : null;
   const notes = a11yNotes[entry.name];
 
   return (
@@ -137,7 +140,10 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
                 key={name}
                 className="flex flex-wrap gap-x-4 border-b border-border-default pb-2"
               >
-                <dt className="w-24 shrink-0 font-mono text-body-sm text-accent-text">{name}</dt>
+                <dt className="flex w-24 shrink-0 flex-wrap items-center gap-1 font-mono text-body-sm text-accent-text">
+                  {name}
+                  {meta.defaults?.variant === name ? <Badge tone="accent">默认</Badge> : null}
+                </dt>
                 <dd className="min-w-0 flex-1">
                   <Text size="body-sm" tone="secondary">
                     {description}
@@ -161,7 +167,13 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
                   key={name}
                   className="flex flex-wrap gap-x-4 border-b border-border-default pb-2"
                 >
-                  <dt className="w-24 shrink-0 font-mono text-body-sm text-accent-text">{name}</dt>
+                  <dt className="flex w-24 shrink-0 flex-wrap items-center gap-1 font-mono text-body-sm text-accent-text">
+                    {name}
+                    {meta.defaults?.[key === "sizes" ? "size" : key === "tones" ? "tone" : key] ===
+                    name ? (
+                      <Badge tone="accent">默认</Badge>
+                    ) : null}
+                  </dt>
                   <dd className="min-w-0 flex-1">
                     <Text size="body-sm" tone="secondary">
                       {description}
@@ -219,6 +231,9 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
         </div>
         <div className="flex flex-col gap-2">
           <Heading level={2}>Don&apos;t</Heading>
+          {counterHtml ? (
+            <CodeBlock html={counterHtml} code={meta.counterExample ?? ""} title="incorrect" />
+          ) : null}
           <ul className="flex flex-col gap-2">
             {(meta.whenNotToUse ?? []).map((item) => (
               <li key={item.case}>
