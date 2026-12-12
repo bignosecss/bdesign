@@ -21,7 +21,7 @@ function ToastList() {
       toast={toast}
       className={cn(
         "rounded-lg border border-border-default bg-surface-default p-3 shadow-overlay",
-        "transition-[opacity,transform] duration-150",
+        "transition-[opacity,translate] duration-150",
         "data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0",
         "data-[ending-style]:translate-y-2 data-[ending-style]:opacity-0",
       )}
