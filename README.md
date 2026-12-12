@@ -1,77 +1,149 @@
 # bdesign
 
-An independent, verifiable, self-documenting design system.
+**A small, verifiable, self-documenting design system for product interfaces.**
+Semantic tokens, role-based React components, and a documentation site built with the system itself.
 
-`DESIGN.md` is the single source of truth, written in the open
-[DESIGN.md format](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md): markdown
-prose plus YAML design tokens. It compiles to CSS custom properties, a Tailwind v4 theme bridge,
-machine-readable JSON and TypeScript token types. Semantic React components and a documentation
-site built with those same components complete the system.
+English · [简体中文](README.zh-CN.md)
 
-- Documentation: <https://bignosecss.github.io/bdesign/>
-- Repository: <https://github.com/bignosecss/bdesign>
+[![Docs](https://img.shields.io/badge/docs-live-8c4382?style=flat-square)](https://bignosecss.github.io/bdesign/)
+[![check](https://github.com/bignosecss/bdesign/actions/workflows/check.yml/badge.svg)](https://github.com/bignosecss/bdesign/actions/workflows/check.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![release](https://img.shields.io/github/v/tag/bignosecss/bdesign?label=release)](https://github.com/bignosecss/bdesign/tags)
 
-## Layout
+## Why bdesign
 
-```text
-bdesign/
-├── DESIGN.md                     single source of truth (tokens + usage prose)
-├── packages/
-│   ├── tokens/                   @bignosecss/bdesign
-│   │   ├── scripts/build.mjs     DESIGN.md -> CSS / JSON / d.ts
-│   │   ├── scripts/check.mjs     structure, parity, contrast, prose, freshness
-│   │   └── src/                  generated (committed)
-│   └── react/                    @bignosecss/bdesign-react
-│       ├── src/components/       component + meta.json + demo + test + index
-│       ├── scripts/check-components.mjs
-│       └── dist/                 ESM + d.ts + compiled styles.css
-└── apps/docs/                    @bignosecss/docs (Next.js, static export)
+- **One source of truth.** [`DESIGN.md`](DESIGN.md) follows the open
+  [DESIGN.md format](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md):
+  markdown prose plus YAML tokens. CSS, a Tailwind bridge, JSON and TypeScript types are generated
+  from it, and the gate fails when they drift.
+- **Semantic components.** Components expose roles (`variant`, `size`, `tone`, `state`), never
+  `color`, `padding` or `fontSize`. Every color comes from a semantic or component token.
+- **Verifiable.** One `pnpm check` validates structure, light/dark parity, WCAG contrast, prose
+  coverage, generated-file freshness, component contracts and the official DESIGN.md linter.
+- **Dogfooded.** The documentation site is built with bdesign components and tokens. The site
+  defaults to the system color scheme and can be switched to light or dark.
+
+## Documentation
+
+**<https://bignosecss.github.io/bdesign/>**
+
+Foundations generated from `tokens.json`, one page per component with usage rules, live demos,
+TypeScript-derived props tables, tokens used, accessibility notes and a correct/incorrect example.
+Search is static (Pagefind) and works offline after load.
+
+## Packages
+
+| Package                                       | Contents                                                                  |
+| --------------------------------------------- | ------------------------------------------------------------------------- |
+| [`@bignosecss/bdesign`](packages/tokens)      | Design tokens: `styles.css`, `tailwind.css`, `tokens.json`, `tokens.d.ts` |
+| [`@bignosecss/bdesign-react`](packages/react) | 17 React components, ESM + types + compiled `styles.css`                  |
+| [`@bignosecss/docs`](apps/docs)               | The documentation site (private, not published)                           |
+
+Both published packages share one version and are released together with Changesets.
+
+## Quick start
+
+v0.2 is consumed from this repository; it is not on npm yet. Node >= 22 and pnpm 12 are required.
+
+### Use it in an app
+
+```bash
+git clone https://github.com/bignosecss/bdesign.git
+cd bdesign
+pnpm install
+pnpm build
+
+pnpm --filter @bignosecss/bdesign pack --pack-destination /tmp/bdesign
+pnpm --filter @bignosecss/bdesign-react pack --pack-destination /tmp/bdesign
 ```
 
-## Commands
+Then install the two tarballs in your app:
+
+```bash
+pnpm add /tmp/bdesign/bignosecss-bdesign-0.2.0.tgz /tmp/bdesign/bignosecss-bdesign-react-0.2.0.tgz
+```
+
+```tsx
+import "@bignosecss/bdesign-react/styles.css";
+import { Button, Field, Input } from "@bignosecss/bdesign-react";
+
+export function SaveForm() {
+  return (
+    <form>
+      <Field label="项目名称" description="用于看板展示">
+        <Input placeholder="例如：移动端改版" />
+      </Field>
+      <Button variant="filled">保存</Button>
+    </form>
+  );
+}
+```
+
+Tailwind is not required. If you want token utilities in your own code, also import
+`@bignosecss/bdesign/tailwind.css` after `@import "tailwindcss"`.
+
+### Work on the system
 
 ```bash
 pnpm install
-pnpm build          # tokens, then the React package (JS + compiled CSS)
-pnpm check          # tokens, component contracts, docs registry, links, raw colors
+pnpm dev            # docs at http://localhost:3000/bdesign/ (alias for docs:dev)
+pnpm check          # tokens, component contracts, docs, official DESIGN.md lint
 pnpm test           # token round-trip + 50 component tests (vitest + axe)
-pnpm docs:dev       # documentation site on localhost:3000/bdesign/
 pnpm docs:build     # static export + Pagefind index in apps/docs/out
 pnpm test:e2e       # Playwright visual regression (requires a built docs site)
 ```
 
-## Token pipeline
-
-1. `DESIGN.md` follows the DESIGN.md schema: `colors`, `typography`, `spacing`, `rounded`,
-   `motion` and `components`. Adaptive roles live under `light` and `dark` with identical names.
-2. `build.mjs` resolves `{colors.*}` and `{rounded.*}` references, converts every color to OKLCH
-   and asserts each value round-trips to its authored sRGB hex exactly.
-3. `check.mjs` regenerates in memory and fails on stale files, unknown top-level keys, missing
-   dark roles, missing prose, or a contrast pair below WCAG AA (4.5:1 text, 3:1 UI).
-4. Generated files are committed so consumers on a git tag do not need the build toolchain.
-
 ## Components
 
-v0.1 ships 17 components:
+| Category   | Components                                                                                                                                                                                                                                                                                                                        |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Typography | [Text](https://bignosecss.github.io/bdesign/components/text/) · [Heading](https://bignosecss.github.io/bdesign/components/heading/)                                                                                                                                                                                               |
+| Actions    | [Button](https://bignosecss.github.io/bdesign/components/button/) · [IconButton](https://bignosecss.github.io/bdesign/components/icon-button/)                                                                                                                                                                                    |
+| Forms      | [Field](https://bignosecss.github.io/bdesign/components/field/) · [Input](https://bignosecss.github.io/bdesign/components/input/) · [Textarea](https://bignosecss.github.io/bdesign/components/textarea/) · [Select](https://bignosecss.github.io/bdesign/components/select/)                                                     |
+| Content    | [Card](https://bignosecss.github.io/bdesign/components/card/) · [Badge](https://bignosecss.github.io/bdesign/components/badge/) · [Chip](https://bignosecss.github.io/bdesign/components/chip/) · [Avatar](https://bignosecss.github.io/bdesign/components/avatar/) · [Dot](https://bignosecss.github.io/bdesign/components/dot/) |
+| Navigation | [Tabs](https://bignosecss.github.io/bdesign/components/tabs/) · [Menu](https://bignosecss.github.io/bdesign/components/menu/)                                                                                                                                                                                                     |
+| Overlays   | [Dialog](https://bignosecss.github.io/bdesign/components/dialog/)                                                                                                                                                                                                                                                                 |
+| Feedback   | [Toast](https://bignosecss.github.io/bdesign/components/toast/)                                                                                                                                                                                                                                                                   |
 
-- Typography: `Text`, `Heading`
-- Actions: `Button`, `IconButton`
-- Forms: `Field`, `Input`, `Textarea`, `Select`
-- Content: `Card`, `Badge`, `Chip`, `Avatar`, `Dot`
-- Navigation: `Tabs`, `Menu`
-- Overlays: `Dialog`
-- Feedback: `Toast`
+## How it works
 
-Each directory contains the implementation, a `meta.json` usage contract, a demo rendered in the
-docs, a test with an axe assertion, and an `index.ts`. `check-components.mjs` enforces the contract.
-
-## Distribution
-
-Consumers import one stylesheet and the package; Tailwind is not required:
-
-```tsx
-import "@bignosecss/bdesign-react/styles.css";
-import { Button } from "@bignosecss/bdesign-react";
+```text
+DESIGN.md
+  ├─ YAML tokens + prose (the only source)
+  ↓  build.mjs
+  ├─ styles.css      OKLCH custom properties, light/dark, component tokens
+  ├─ tailwind.css    @theme inline bridge for Tailwind v4
+  ├─ tokens.json     machine-readable values with hex + OKLCH
+  └─ tokens.d.ts     token name union
+        ↓
+  React components (cva + tokens)  →  dist ESM + d.ts + compiled styles.css
+        ↓
+  docs site (Next.js static export, generated from meta + tokens)
 ```
 
-v0.1 is consumed by git tag, not npm. See `DECISIONS.md` for implementation decisions.
+`check.mjs` regenerates every output in memory and compares it with disk. It also enforces
+identical light/dark role sets, a WCAG contrast matrix (4.5:1 text, 3:1 UI), prose for every
+semantic role, and no raw colors in docs. `check-components.mjs` requires metadata, a demo, a test
+and an index for every component, verifies that documented variants match the source exactly, and
+verifies that every listed token exists.
+
+## Repository guide
+
+- [`DESIGN.md`](DESIGN.md) — the design system specification and token source.
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — architecture decisions and phases.
+- [`DECISIONS.md`](DECISIONS.md) — implementation decisions and known constraints.
+- [`CHANGELOG.md`](CHANGELOG.md) — release history.
+
+## Contributing
+
+A component is a directory under `packages/react/src/components/` with five files: implementation,
+`meta.json`, demo, test and index. Add the directory, run `pnpm check && pnpm test`, then
+`pnpm docs:build`. If you change a token, edit `DESIGN.md` and run `pnpm build`; never edit
+generated files.
+
+Visual tests use the system Chrome on macOS. Update snapshots with
+`pnpm --filter @bignosecss/docs exec playwright test --update-snapshots`.
+
+## License
+
+[MIT](LICENSE)

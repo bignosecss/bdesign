@@ -1,14 +1,31 @@
 # Changelog
 
+## 0.2.0
+
+### Minor Changes
+
+- Adopt the official [DESIGN.md specification](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md).
+- **Breaking:** remove the alias layer. Every token has one canonical name: `accent.base`,
+  `accent.text`, `surface.page`, `content.primary`, `border.control`, and so on. Legacy names
+  such as `--primary`, `--background`, `--ring`, `--surface-container` and `--input` no longer
+  exist.
+- Rename the `radius` token group to `rounded`; motion tokens are purpose-named objects with
+  `duration`, `delay` and `timingFunction`.
+- Add a Voice & Content Strategy section with real copy rules.
+- Component metadata documents the default option and a concrete incorrect example. The contract
+  checker compares documented variant/size/tone sets with the component source in both
+  directions.
+- Add the official `@google/design.md` linter to `pnpm check` (0 errors).
+- Publish the documentation site at <https://github.com/bignosecss/bdesign> Pages.
+
 ## 0.1.0
 
 ### Minor Changes
 
 - Initial release of `@bignosecss/bdesign` and `@bignosecss/bdesign-react`.
-- `DESIGN.md` is the single source of truth for primitives, semantic roles, component tokens,
-  typography, spacing, radius, elevation and motion.
-- 12 semantic React components: Text, Heading, Button, IconButton, Field, Input, Textarea, Card,
-  Badge, Chip, Avatar, Dot.
-- Interactive components (Dialog, Menu, Tabs, Toast, Select) built on Base UI.
-- Documentation site with generated foundations pages, component contracts, props tables and
-  static search.
+- `DESIGN.md` as the single source of truth, compiled to OKLCH CSS, a Tailwind v4 bridge,
+  `tokens.json` and token types.
+- A checker that enforces structure, light/dark parity, WCAG contrast, prose coverage and
+  generated-file freshness.
+- 17 semantic components, including Base UI-backed Dialog, Menu, Tabs, Select and Toast.
+- A dogfooded documentation site with generated foundations pages, props tables and static search.

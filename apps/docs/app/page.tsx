@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { CodeBlock } from "@/components/code-block";
 import { highlight } from "@/lib/highlight";
+import { releaseVersion } from "@/lib/release";
 
 const qualities = [
   {
@@ -45,7 +46,7 @@ export default async function HomePage() {
   return (
     <div className="flex flex-col gap-16 pb-10">
       <section className="flex flex-col gap-5 pt-8">
-        <Badge tone="accent">v0.1.0</Badge>
+        <Badge tone="accent">v{releaseVersion}</Badge>
         <Heading level={1} size="lg">
           一套能自我验证的设计系统
         </Heading>

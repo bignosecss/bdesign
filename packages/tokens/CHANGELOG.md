@@ -1,5 +1,20 @@
 # @bignosecss/bdesign
 
+## 0.2.0
+
+### Minor Changes
+
+- Adopt the official DESIGN.md specification and remove the alias layer.
+
+  - Breaking: every legacy token name and alias is gone. Use `accent.base` (not
+    `--primary`), `accent.text`, `border.control`, `surface.page`, `content.primary`, etc.
+  - `radius` is now `rounded`; motion tokens are purpose-named objects with `duration`,
+    `delay` and `timingFunction`.
+  - Component metadata documents the default option and a concrete incorrect example.
+    The contract checker compares documented variant/size/tone sets with the component
+    source in both directions.
+  - The documentation site is deployed at https://bignosecss.github.io/bdesign/.
+
 ## 0.1.0
 
 ### Minor Changes
