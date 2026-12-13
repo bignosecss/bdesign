@@ -95,4 +95,33 @@ export const a11yNotes: Record<string, A11yNote> = {
     keyboard: ["不可聚焦。"],
     semantics: ["默认 `aria-hidden`；颜色有含义时必须提供 `label`。"],
   },
+  Chat: {
+    keyboard: [
+      "`ChatMessageList` 是 `role=region` 的可聚焦滚动区域，Tab 进入后可用方向键与 Page Up/Down 滚动。",
+      "消息操作在悬停或键盘聚焦时出现；隐藏时 `inert`，不进入 tab 顺序。",
+      "工具卡触发器使用 Enter / Space 展开；引用胶囊悬停或聚焦时打开来源卡。",
+      "`ChatArtifactPanel` 在用户触发开关后把焦点送到面板或主列。",
+    ],
+    semantics: [
+      "`ChatMessage.from` 决定发送者语义；`state=streaming` 在气泡上标记 `aria-busy`。",
+      "`ChatStatus` 把循环和状态词绑定；`ChatApproval` 的结果使用 `role=status`。",
+      "错误消息保留已生成文本，Retry 是行内按钮而不是 toast。",
+      "产物面板关闭时同时 `inert` 与 `aria-hidden`。",
+    ],
+  },
+  Skeleton: {
+    keyboard: ["不可聚焦。"],
+    semantics: [
+      "始终 `aria-hidden`；加载状态必须由文字或 live region 说明。",
+      "`variant` 只表达形状角色，宽度由布局类提供。",
+    ],
+  },
+  Progress: {
+    keyboard: ["不可聚焦。"],
+    semantics: [
+      "使用原生 `role=progressbar`，并暴露 `aria-valuenow` / `aria-valuemax`。",
+      "`label` 是必需的，通过 `aria-labelledby` 关联。",
+      "只支持确定进度；不确定工作用 `ChatStatus`。",
+    ],
+  },
 };

@@ -22,6 +22,8 @@ function categoryLabel(id: ChatCategoryId) {
 
 function buildWithHref(item: string) {
   if (item.startsWith("--motion-")) return "/foundations/motion";
+  // Chat parts are documented on the family page, not as standalone entries.
+  if (item.startsWith("Chat")) return "/components/chat";
   const slug = item
     .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
     .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
@@ -82,8 +84,8 @@ function TermCard({
         data-demo={term.id}
         data-playing={demoPlaying}
         className={cn(
-          "relative flex min-h-[186px] items-center justify-center overflow-hidden rounded-md border border-border-default bg-surface-muted p-5",
-          term.wide && "min-h-[230px]",
+          "relative flex min-h-44 items-center justify-center overflow-hidden rounded-md border border-border-default bg-surface-muted p-5",
+          term.wide && "min-h-56",
         )}
       >
         {Demo ? (
@@ -106,18 +108,12 @@ function TermCard({
         {term.impl}
       </p>
 
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         <span className="text-label-sm text-content-tertiary">Build with</span>
         {term.buildWith.map((item) => (
-          <Link
-            key={item}
-            href={buildWithHref(item)}
-            className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-          >
-            <Badge tone="neutral" size="sm">
-              {item}
-            </Badge>
-          </Link>
+          <Button key={item} asChild variant="outlined" size="xs" className="font-mono">
+            <Link href={buildWithHref(item)}>{item}</Link>
+          </Button>
         ))}
       </div>
 
@@ -208,7 +204,7 @@ function VocabularyGridInner() {
 
       {reducedMotion ? (
         <p className="text-body-sm text-content-secondary">
-          检测到系统开启了“减少动态”，演示已暂停；按“播放演示”可以手动查看。
+          检测到系统开启了“减少动态”，演示已暂停；按“播放所有演示”可以手动查看。
         </p>
       ) : null}
 

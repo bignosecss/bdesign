@@ -57,8 +57,9 @@ export default function AiChatPattern() {
         </Text>
         <Text size="body-sm" tone="secondary" className="max-w-2xl">
           这些词来自对 T3 Code 等 agent chat UI 的观察。每张卡把效果、术语、状态语义、实现参数和
-          bdesign 的 token 放在一起；所有颜色与动效都走设计系统，明暗主题和 reduced-motion
-          都有对应分支。
+          bdesign 的 token 放在一起。颜色、字体、间距、圆角和交互组件都来自 bdesign，动效节奏来自
+          DESIGN.md 的 motion token；演示自身的编排延迟（何时插入下一块、何时重播）由各 demo
+          的状态机负责。明暗主题和 reduced-motion 都有对应分支。
         </Text>
       </header>
 

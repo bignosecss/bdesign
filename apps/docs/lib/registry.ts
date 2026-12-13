@@ -239,6 +239,7 @@ export const registry: RegistryEntry[] = [
         "ghost": "工具栏或菜单内的无底色动作。"
       },
       "sizes": {
+        "xs": "行内引用、密集消息工具栏；不要用于主操作。",
         "sm": "紧凑工具栏",
         "md": "默认",
         "lg": "页头主操作"
@@ -283,7 +284,7 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "size",
-        "type": "\"sm\" | \"md\" | \"lg\"",
+        "type": "\"xs\" | \"sm\" | \"md\" | \"lg\"",
         "required": false,
         "description": ""
       },
@@ -306,7 +307,7 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "Sizes",
-        "code": "export const Sizes = () => (\n  <div className=\"flex flex-wrap items-center gap-3\">\n    <Button size=\"sm\">小</Button>\n    <Button size=\"md\">默认</Button>\n    <Button size=\"lg\">大</Button>\n  </div>\n);"
+        "code": "export const Sizes = () => (\n  <div className=\"flex flex-wrap items-center gap-3\">\n    <Button size=\"xs\">行内</Button>\n    <Button size=\"sm\">小</Button>\n    <Button size=\"md\">默认</Button>\n    <Button size=\"lg\">大</Button>\n  </div>\n);"
       },
       {
         "name": "AsLink",
@@ -1333,6 +1334,180 @@ export const registry: RegistryEntry[] = [
     ]
   },
   {
+    "name": "Chat",
+    "slug": "chat",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.3.0",
+    "description": "Agent 对话的布局、消息、输入、状态、工具与产物组件家族。",
+    "meta": {
+      "name": "Chat",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.3.0",
+      "description": "Agent 对话的布局、消息、输入、状态、工具与产物组件家族。",
+      "whenToUse": "构建一个有流式回答、工具调用、引用和产物的 agent 对话界面。",
+      "whenNotToUse": [
+        {
+          "case": "只是展示一段静态聊天记录截图",
+          "useInstead": "Card + Text"
+        },
+        {
+          "case": "需要全屏的富文本编辑器",
+          "useInstead": "Textarea 或应用自己的编辑器"
+        },
+        {
+          "case": "只需要一次性的通知",
+          "useInstead": "Toast"
+        }
+      ],
+      "variants": {
+        "user": "ChatMessage.from：用户消息，右对齐、raised 表面。",
+        "assistant": "ChatMessage.from：助手消息，默认的表面与边框。",
+        "system": "ChatMessage.from：系统提示，居中、无气泡。",
+        "complete": "ChatMessage.state：完成态。",
+        "streaming": "ChatMessage.state：生成中，气泡标记 aria-busy。",
+        "error": "ChatMessage.state / ChatStatus.state / 工具状态：失败；保留已有文本并使用 error 色。",
+        "idle": "ChatComposer.state / ChatApproval.result：空闲或等待授权。",
+        "generating": "ChatComposer.state：生成中，发送按钮切换为停止。",
+        "approved": "ChatApproval.result：已允许，结果用 role=status 播报。",
+        "denied": "ChatApproval.result：已拒绝，结果用 role=status 播报。",
+        "dots": "ChatStatus.variant：三点等待循环。",
+        "shimmer": "ChatStatus.variant：状态词扫光。",
+        "ticker": "ChatStatus.variant：带秒数的计时器。",
+        "phase": "ChatStatus.variant：阶段名，用 swap-out / swap-in 交叉淡化。",
+        "thinking": "ChatStatus.state：思考中。",
+        "working": "ChatStatus.state：执行中。",
+        "done": "ChatMessage.state / ChatStatus.state / 工具状态：完成，停止循环。",
+        "fade": "ChatStreamingText.variant：新块按 stream-in 淡入。",
+        "caret": "ChatStreamingText.variant：流式文本末尾的方块光标。",
+        "typewriter": "ChatStreamingText.variant：短句逐字显示。",
+        "markdown": "ChatStreamingText.variant：已提交的 markdown 片段。",
+        "queued": "工具状态：等待执行。",
+        "running": "工具状态：正在执行，显示旋转弧。",
+        "push": "ChatArtifactPanel.mode：挤压主列，保留上下文。",
+        "overlay": "ChatArtifactPanel.mode：覆盖在主列上，使用 overlay 阴影。"
+      },
+      "states": {
+        "streaming": "新 markdown 块用 stream-in；块内继续增长的文字不重复动画。",
+        "error": "保留已生成的部分，在行内给出 Retry。",
+        "reduced-motion": "循环停止、相位即时替换、流式文本直接显示完整内容。"
+      },
+      "parts": {
+        "Chat": "布局根：flex min-h-0 flex-col gap-3。",
+        "ChatMessageList": "可聚焦的滚动区域（role=region）；stickToBottom 时提供 Jump to latest。",
+        "ChatMessage": "语义 from、state、actions 与 onRetry。",
+        "ChatComposer": "受控输入、Chip 附件、IconButton 发送/停止。",
+        "ChatCitation": "全圆角引用胶囊 + 悬停/聚焦来源卡（elevation-overlay）。",
+        "ChatToolCall": "Base UI Collapsible；展开即时布局，只动 opacity/translate。",
+        "ChatToolTimeline": "带竖轨的有序工具行；running → done 使用 swap token 交叉淡化。",
+        "ChatApproval": "内联授权卡；Allow / Deny 两个等权动作。",
+        "ChatStatus": "dots / shimmer / ticker / phase，状态词必填。",
+        "ChatStreamingText": "fade / caret / typewriter / markdown 四种流式呈现。",
+        "ChatArtifactPanel": "push / overlay 产物面板；push 用 scope View Transition 重排，面板本身用 translate。"
+      },
+      "limits": {
+        "messageActions": "固定行高；隐藏时 inert；不得改变气泡高度。",
+        "filledPerView": 1,
+        "citationPill": "内联胶囊，标签不超过 12 字符；来源卡不是可聚焦的第二个动作。",
+        "statusWord": "loops 必须和状态词成对出现。",
+        "durations": "不允许传入任意 duration；节奏只能来自 motion token。",
+        "panelFocus": "用户触发开关时把焦点送到面板或主列。"
+      },
+      "aliases": [
+        "conversation",
+        "agent chat",
+        "transcript"
+      ],
+      "replaces": [
+        "手写 role=region 滚动区",
+        "手写 button 图标发送键",
+        "手写 citation popover"
+      ],
+      "example": "<Chat><ChatMessageList label=\"Conversation\"><ChatMessage from=\"assistant\">…</ChatMessage></ChatMessageList><ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
+      "counterExample": "<button onClick={send}><svg aria-hidden=\"true\" /></button>（图标按钮没有无障碍名称）",
+      "tokens": [
+        "--surface-default",
+        "--surface-raised",
+        "--surface-muted",
+        "--border-default",
+        "--border-strong",
+        "--content-primary",
+        "--content-secondary",
+        "--accent-base",
+        "--accent-container",
+        "--accent-container-foreground",
+        "--success-base",
+        "--error-base",
+        "--focus-ring",
+        "--elevation-overlay-shadow",
+        "--rounded-full",
+        "--motion-state-change-duration",
+        "--motion-stream-in-duration",
+        "--motion-swap-out-duration",
+        "--motion-swap-in-duration",
+        "--motion-row-in-duration",
+        "--motion-panel-duration",
+        "--motion-spin-duration",
+        "--motion-shimmer-duration",
+        "--motion-skeleton-duration",
+        "--motion-typing-dots-duration",
+        "--motion-typing-dots-delay",
+        "--motion-caret-blink-duration",
+        "--motion-typewriter-duration",
+        "--motion-markdown-flash-duration",
+        "--motion-shake-duration"
+      ]
+    },
+    "props": [],
+    "demos": [
+      {
+        "name": "Conversation",
+        "code": "export const Conversation = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n\n  return (\n    <Chat className=\"w-full max-w-md\">\n      <ChatMessageList label=\"Conversation\" className=\"h-64\">\n        <ChatMessage from=\"user\">What is the strongest angle for Wrenfield?</ChatMessage>\n        <ChatMessage\n          from=\"assistant\"\n          actions={\n            <>\n              <Button variant=\"text\" size=\"xs\">\n                Copy\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Retry\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Good\n              </Button>\n            </>\n          }\n        >\n          Battery life is the strongest angle. I drafted three ads around it.\n        </ChatMessage>\n        <ChatMessage from=\"assistant\" state=\"streaming\">\n          Prompt volumes exceed 5,000 a week\n        </ChatMessage>\n      </ChatMessageList>\n      <ChatComposer\n        label=\"Message\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => setValue(\"\")}\n      />\n    </Chat>\n  );\n};"
+      },
+      {
+        "name": "Composer",
+        "code": "export const Composer = () => {\n  const [value, setValue] = useState(\"\");\n  const [attachments, setAttachments] = useState([{ id: \"brief\", label: \"brief.pdf\" }]);\n\n  return (\n    <ChatComposer\n      className=\"max-w-md\"\n      label=\"Message\"\n      value={value}\n      onValueChange={setValue}\n      onSubmit={() => setValue(\"\")}\n      attachments={attachments}\n      onRemoveAttachment={(id) =>\n        setAttachments((current) => current.filter((item) => item.id !== id))\n      }\n    />\n  );\n};"
+      },
+      {
+        "name": "ComposerGenerating",
+        "code": "export const ComposerGenerating = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n  const [attachments, setAttachments] = useState([{ id: \"brief\", label: \"brief.pdf\" }]);\n  const [generating, setGenerating] = useState(true);\n\n  return (\n    <ChatComposer\n      className=\"max-w-md\"\n      label=\"Message\"\n      value={value}\n      onValueChange={setValue}\n      onSubmit={() => setGenerating(true)}\n      onStop={() => setGenerating(false)}\n      state={generating ? \"generating\" : \"idle\"}\n      attachments={attachments}\n      onRemoveAttachment={(id) =>\n        setAttachments((current) => current.filter((item) => item.id !== id))\n      }\n    />\n  );\n};"
+      },
+      {
+        "name": "Citations",
+        "code": "export const Citations = () => (\n  <p className=\"max-w-md text-body-sm leading-6 text-content-primary\">\n    Battery life{\" \"}\n    <ChatCitation\n      label=\"Source 1: wrenfield.com\"\n      domain=\"wrenfield.com\"\n      title=\"E-bike battery life and health: the 2026 buyer guide\"\n    >\n      1\n    </ChatCitation>{\" \"}\n    is the strongest angle for Wrenfield.\n  </p>\n);"
+      },
+      {
+        "name": "ToolCalls",
+        "code": "export const ToolCalls = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-2\">\n    <ChatToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>\n      <ul className=\"flex flex-col gap-2\">\n        <li>\n          <b className=\"font-medium text-content-primary\">wrenfield.com</b> — Battery life guide\n        </li>\n        <li>\n          <b className=\"font-medium text-content-primary\">ebike-review.com</b> — Range in cold\n          weather\n        </li>\n        <li>\n          <b className=\"font-medium text-content-primary\">reddit.com</b> — r/ebikes battery thread\n        </li>\n      </ul>\n    </ChatToolCall>\n    <ChatToolCall title=\"Scrubbing YouTube videos\" status=\"running\" meta=\"3 sources\" />\n  </div>\n);"
+      },
+      {
+        "name": "ToolTimeline",
+        "code": "export const ToolTimeline = () => (\n  <DemoPlayback>\n    <ChatToolTimeline\n      label=\"Tool activity\"\n      heading=\"Running 2 tools\"\n      className=\"max-w-md\"\n      items={[\n        { id: \"brainstorm\", title: \"Brainstorm capabilities\", status: \"done\" },\n        { id: \"youtube\", title: \"Scrubbing YouTube videos\", status: \"running\" },\n        { id: \"draft\", title: \"Writing capabilities\", status: \"queued\" },\n      ]}\n    />\n  </DemoPlayback>\n);"
+      },
+      {
+        "name": "Approval",
+        "code": "export const Approval = () => {\n  const [result, setResult] = useState<\"idle\" | \"approved\" | \"denied\">(\"idle\");\n\n  return (\n    <ChatApproval\n      title=\"Publish 3 drafts to Wrenfield?\"\n      description=\"This makes them public on your blog and newsletter.\"\n      result={result}\n      onAllow={() => setResult(\"approved\")}\n      onDeny={() => setResult(\"denied\")}\n    />\n  );\n};"
+      },
+      {
+        "name": "Status",
+        "code": "export const Status = () => (\n  <DemoPlayback>\n    <div className=\"flex flex-col gap-3\">\n      <ChatStatus variant=\"dots\" label=\"Assistant is thinking\" />\n      <ChatStatus variant=\"shimmer\" label=\"Thinking about your request…\" />\n      <ChatStatus variant=\"ticker\" label=\"Working 3s\" state=\"working\" />\n      <ChatStatus variant=\"phase\" label=\"Reading 3 sources\" state=\"working\" />\n      <ChatStatus variant=\"ticker\" label=\"Worked for 12s\" state=\"done\" />\n      <ChatStatus variant=\"phase\" label=\"The request failed\" state=\"error\" />\n    </div>\n  </DemoPlayback>\n);"
+      },
+      {
+        "name": "Streaming",
+        "code": "export const Streaming = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-4\">\n    <ChatStreamingText\n      variant=\"fade\"\n      blocks={[\n        \"Based on your marketing meeting, I noticed that battery life is a major focus for the SEO team.\",\n        \"Prompt volumes exceed 5,000 a week, so it is a good one to focus on.\",\n      ]}\n    />\n    <ChatStreamingText variant=\"caret\" text=\"I pulled the top 25 videos\" streaming />\n    <ChatStreamingText variant=\"typewriter\" text=\"I can help with that. Let me pull the numbers.\" />\n    <ChatStreamingText\n      variant=\"markdown\"\n      segments={[\n        { id: \"lead\", content: \"The strongest angle is \" },\n        { id: \"commit\", content: \"battery life\", emphasis: true },\n        { id: \"tail\", content: \" — it drives 40% of buyer questions.\" },\n      ]}\n    />\n  </div>\n);"
+      },
+      {
+        "name": "ArtifactPanel",
+        "code": "export const ArtifactPanel = () => {\n  const [open, setOpen] = useState(true);\n  const panelRef = useRef<ChatArtifactPanelHandle>(null);\n\n  return (\n    <div className=\"flex w-full max-w-xl flex-col gap-2\">\n      <ChatArtifactPanel\n        ref={panelRef}\n        open={open}\n        onOpenChange={setOpen}\n        label=\"Artifact\"\n        className=\"h-48\"\n        panel={\n          <div className=\"flex flex-col gap-2\">\n            <Text size=\"label-sm\">25 New Blogs</Text>\n            <Text size=\"caption\" tone=\"secondary\">\n              Drafts grouped by search intent.\n            </Text>\n            <div className=\"flex flex-col gap-2\">\n              <span className=\"h-2 w-11/12 rounded-full bg-border-default\" />\n              <span className=\"h-2 w-3/4 rounded-full bg-border-default\" />\n              <span className=\"h-2 w-4/5 rounded-full bg-border-default\" />\n            </div>\n          </div>\n        }\n      >\n        <div className=\"flex flex-col gap-2 p-3\">\n          <Text size=\"label-sm\">Battery life and health</Text>\n          <Text size=\"body-sm\" tone=\"secondary\">\n            Battery life is now the strongest angle for Wrenfield. I drafted 25 blog topics from the\n            top cited videos.\n          </Text>\n        </div>\n      </ChatArtifactPanel>\n      <Button\n        variant=\"outlined\"\n        size=\"sm\"\n        className=\"self-start\"\n        onClick={() => panelRef.current?.requestOpen(!open, { focus: true })}\n      >\n        {open ? \"Close panel\" : \"Open artifact\"}\n      </Button>\n    </div>\n  );\n};"
+      },
+      {
+        "name": "StickToBottom",
+        "code": "export const StickToBottom = () => (\n  <ChatMessageList\n    label=\"Conversation messages\"\n    stickToBottom\n    className=\"h-56 w-full max-w-md rounded-lg border border-border-default bg-surface-default\"\n  >\n    {[\n      \"I pulled the top 25 videos cited for this topic.\",\n      \"Three of them are from the same channel.\",\n      \"Draft 1: Do e-bike batteries lose range in cold weather?\",\n      \"Draft 2: How long should a charge really last?\",\n      \"Draft 3: Five habits that quietly drain your battery.\",\n      \"I grouped them by search intent.\",\n      \"Informational queries dominate the set.\",\n      \"Commercial queries are a smaller but warmer segment.\",\n    ].map((line, index) => (\n      <ChatMessage key={line} from={index % 3 === 0 ? \"user\" : \"assistant\"}>\n        {line}\n      </ChatMessage>\n    ))}\n  </ChatMessageList>\n);"
+      }
+    ]
+  },
+  {
     "name": "Menu",
     "slug": "menu",
     "category": "Navigation",
@@ -1761,6 +1936,199 @@ export const registry: RegistryEntry[] = [
     ]
   },
   {
+    "name": "Progress",
+    "slug": "progress",
+    "category": "Feedback",
+    "status": "stable",
+    "since": "0.3.0",
+    "description": "可测量的确定进度环或进度条；value 与 label 必填。",
+    "meta": {
+      "name": "Progress",
+      "category": "Feedback",
+      "status": "stable",
+      "since": "0.3.0",
+      "description": "可测量的确定进度环或进度条；value 与 label 必填。",
+      "whenToUse": "任务有真实的完成比例，并且这个比例会更新，例如索引来源或上传文件。",
+      "whenNotToUse": [
+        {
+          "case": "完成度不可测量",
+          "useInstead": "ChatStatus（状态词 + spin / typing dots）"
+        },
+        {
+          "case": "只是占位布局",
+          "useInstead": "Skeleton"
+        },
+        {
+          "case": "需要步骤而不是百分比",
+          "useInstead": "ChatToolTimeline"
+        }
+      ],
+      "variants": {
+        "bar": "水平进度条，适合表格行或页面宽度。",
+        "ring": "紧凑的进度环，中间显示百分比，适合卡片角落。"
+      },
+      "limits": {
+        "determinateOnly": true,
+        "label": "required",
+        "value": "0 到 max；超出会被夹紧。",
+        "valueText": "使用 tabular-nums，避免数字宽度跳动。"
+      },
+      "aliases": [
+        "progress bar",
+        "progress ring",
+        "determinate loader"
+      ],
+      "replaces": [
+        "手写 <div style={{ width: percent }}> 进度条"
+      ],
+      "example": "<Progress value={64} label=\"Indexing 25 sources\" variant=\"ring\" />",
+      "counterExample": "<Progress value={null} label=\"Loading\" />（不确定进度用 ChatStatus）",
+      "tokens": [
+        "--surface-muted",
+        "--border-default",
+        "--accent-base",
+        "--content-primary",
+        "--content-secondary",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function",
+        "--rounded-full"
+      ],
+      "defaults": {
+        "variant": "bar"
+      }
+    },
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "description": "Current value. Always determinate; indeterminate progress is a status word."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "defaultValue": "100",
+        "description": "Maximum value. Defaults to 100."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Visible and accessible label. Required."
+      },
+      {
+        "name": "variant",
+        "type": "undefined | \"bar\" | \"ring\"",
+        "required": false,
+        "defaultValue": "bar",
+        "description": "Bar for linear work, ring for a compact single value."
+      }
+    ],
+    "demos": [
+      {
+        "name": "Bar",
+        "code": "export const Bar = () => <Progress value={64} label=\"Indexing 25 sources\" className=\"max-w-sm\" />;"
+      },
+      {
+        "name": "Ring",
+        "code": "export const Ring = () => (\n  <Progress value={64} label=\"Indexing 25 sources\" variant=\"ring\" className=\"max-w-xs\" />\n);"
+      },
+      {
+        "name": "Complete",
+        "code": "export const Complete = () => (\n  <div className=\"flex w-full max-w-sm flex-col gap-4\">\n    <Progress value={100} label=\"Uploading brief.pdf\" />\n    <Progress value={100} label=\"Uploading brief.pdf\" variant=\"ring\" />\n  </div>\n);"
+      },
+      {
+        "name": "Clamped",
+        "code": "export const Clamped = () => (\n  <Progress value={140} max={100} label=\"Clamped to the maximum\" className=\"max-w-sm\" />\n);"
+      }
+    ]
+  },
+  {
+    "name": "Skeleton",
+    "slug": "skeleton",
+    "category": "Feedback",
+    "status": "stable",
+    "since": "0.3.0",
+    "description": "结构已知时的占位块；扫光来自 skeleton motion token。",
+    "meta": {
+      "name": "Skeleton",
+      "category": "Feedback",
+      "status": "stable",
+      "since": "0.3.0",
+      "description": "结构已知时的占位块；扫光来自 skeleton motion token。",
+      "whenToUse": "列表、卡片或固定布局正在加载，形状已经可以预测时。",
+      "whenNotToUse": [
+        {
+          "case": "AI 回答的长度和结构都未知",
+          "useInstead": "ChatStatus（状态词 + typing dots / shimmer）"
+        },
+        {
+          "case": "需要展示可测量的完成度",
+          "useInstead": "Progress"
+        },
+        {
+          "case": "空状态而不是加载状态",
+          "useInstead": "Text + 一个创建动作的 Button"
+        }
+      ],
+      "variants": {
+        "text": "一行文字占位，高 8px、全圆角。",
+        "block": "块级内容占位，高 64px。",
+        "circle": "头像或图标占位，40×40px。"
+      },
+      "limits": {
+        "ariaHidden": "始终装饰性；加载状态必须另有文字或 live region。",
+        "reducedMotion": "停止扫光，显示静态 surface.muted 块。",
+        "radius": "只能使用 rounded-* token；不要手写 px 圆角。"
+      },
+      "aliases": [
+        "placeholder",
+        "内容占位"
+      ],
+      "replaces": [
+        "手写灰色 div + gradient 扫光"
+      ],
+      "example": "<Skeleton variant=\"text\" className=\"w-48\" />",
+      "counterExample": "<div style={{ width: 192, height: 8, background: \"#e1e3e3\" }} />",
+      "tokens": [
+        "--surface-raised",
+        "--surface-muted",
+        "--motion-skeleton-duration",
+        "--motion-skeleton-timing-function",
+        "--rounded-full",
+        "--rounded-md"
+      ]
+    },
+    "props": [
+      {
+        "name": "variant",
+        "type": "undefined | \"text\" | \"block\" | \"circle\"",
+        "required": false,
+        "defaultValue": "text",
+        "description": "Shape role. `text` is a line, `block` a surface, `circle` an avatar."
+      }
+    ],
+    "demos": [
+      {
+        "name": "TextLines",
+        "code": "export const TextLines = () => (\n  <SkeletonPlayback>\n    <div className=\"flex flex-col gap-2\">\n      <Skeleton variant=\"text\" className=\"w-full\" />\n      <Skeleton variant=\"text\" className=\"w-10/12\" />\n      <Skeleton variant=\"text\" className=\"w-3/4\" />\n      <Skeleton variant=\"text\" className=\"w-2/5\" />\n    </div>\n  </SkeletonPlayback>\n);"
+      },
+      {
+        "name": "Block",
+        "code": "export const Block = () => (\n  <SkeletonPlayback>\n    <Skeleton variant=\"block\" className=\"h-24 w-full\" />\n  </SkeletonPlayback>\n);"
+      },
+      {
+        "name": "Circle",
+        "code": "export const Circle = () => (\n  <SkeletonPlayback>\n    <div className=\"flex items-center gap-3\">\n      <Skeleton variant=\"circle\" />\n      <div className=\"flex flex-1 flex-col gap-2\">\n        <Skeleton variant=\"text\" className=\"w-1/3\" />\n        <Skeleton variant=\"text\" className=\"w-2/3\" />\n      </div>\n    </div>\n  </SkeletonPlayback>\n);"
+      },
+      {
+        "name": "Composition",
+        "code": "export const Composition = () => (\n  <SkeletonPlayback>\n    <div className=\"flex w-full flex-col gap-3 rounded-lg border border-border-default bg-surface-default p-4\">\n      <div className=\"flex items-center gap-3\">\n        <Skeleton variant=\"circle\" className=\"size-10\" />\n        <div className=\"flex flex-1 flex-col gap-2\">\n          <Skeleton variant=\"text\" className=\"w-2/5\" />\n          <Skeleton variant=\"text\" className=\"w-1/4\" />\n        </div>\n      </div>\n      <Skeleton variant=\"block\" className=\"h-16\" />\n      <Skeleton variant=\"text\" className=\"w-full\" />\n      <Skeleton variant=\"text\" className=\"w-3/4\" />\n    </div>\n  </SkeletonPlayback>\n);"
+      }
+    ]
+  },
+  {
     "name": "Toast",
     "slug": "toast",
     "category": "Feedback",
@@ -1874,6 +2242,12 @@ export const categories: { name: string; components: string[] }[] = [
     ]
   },
   {
+    "name": "Conversation",
+    "components": [
+      "chat"
+    ]
+  },
+  {
     "name": "Navigation",
     "components": [
       "menu",
@@ -1889,6 +2263,8 @@ export const categories: { name: string; components: string[] }[] = [
   {
     "name": "Feedback",
     "components": [
+      "progress",
+      "skeleton",
       "toast"
     ]
   }
