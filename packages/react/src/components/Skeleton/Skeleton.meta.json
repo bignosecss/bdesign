@@ -1,0 +1,44 @@
+{
+  "name": "Skeleton",
+  "category": "Feedback",
+  "status": "stable",
+  "since": "0.3.0",
+  "description": "结构已知时的占位块；扫光来自 skeleton motion token。",
+  "whenToUse": "列表、卡片或固定布局正在加载，形状已经可以预测时。",
+  "whenNotToUse": [
+    {
+      "case": "AI 回答的长度和结构都未知",
+      "useInstead": "ChatStatus（状态词 + typing dots / shimmer）"
+    },
+    {
+      "case": "需要展示可测量的完成度",
+      "useInstead": "Progress"
+    },
+    {
+      "case": "空状态而不是加载状态",
+      "useInstead": "Text + 一个创建动作的 Button"
+    }
+  ],
+  "variants": {
+    "text": "一行文字占位，高 8px、全圆角。",
+    "block": "块级内容占位，高 64px。",
+    "circle": "头像或图标占位，40×40px。"
+  },
+  "limits": {
+    "ariaHidden": "始终装饰性；加载状态必须另有文字或 live region。",
+    "reducedMotion": "停止扫光，显示静态 surface.muted 块。",
+    "radius": "只能使用 rounded-* token；不要手写 px 圆角。"
+  },
+  "aliases": ["placeholder", "内容占位"],
+  "replaces": ["手写灰色 div + gradient 扫光"],
+  "example": "<Skeleton variant=\"text\" className=\"w-48\" />",
+  "counterExample": "<div style={{ width: 192, height: 8, background: \"#e1e3e3\" }} />",
+  "tokens": [
+    "--surface-raised",
+    "--surface-muted",
+    "--motion-skeleton-duration",
+    "--motion-skeleton-timing-function",
+    "--rounded-full",
+    "--rounded-md"
+  ]
+}

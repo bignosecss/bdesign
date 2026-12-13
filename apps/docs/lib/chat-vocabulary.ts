@@ -53,7 +53,7 @@ export const chatTerms: ChatTerm[] = [
       "Fade each newly inserted markdown block in over 600ms with @starting-style; keep opacity only and don't animate every token.",
     impl: "opacity 0→1 · 600ms ease-out · @starting-style · block-level · no filter",
     related: ["streaming-caret", "progressive-markdown", "typewriter"],
-    buildWith: ["Text", "--motion-stream-in"],
+    buildWith: ["ChatStreamingText", "--motion-stream-in"],
   },
   {
     id: "streaming-caret",
@@ -64,9 +64,9 @@ export const chatTerms: ChatTerm[] = [
     note: "比“三点”更有文本在场感。它只该出现在流式文本里，不该出现在按钮或标题上。",
     sayThis:
       "Keep a blinking block caret at the end of the text while the answer streams, and remove it when done.",
-    impl: "1s steps(1) blink · caret 7×14px · hide on done",
+    impl: "motion.caret-blink · 8×16px · hide on done",
     related: ["streaming-blur-in", "typewriter"],
-    buildWith: ["Text", "--motion-state-change"],
+    buildWith: ["ChatStreamingText", "--motion-caret-blink"],
   },
   {
     id: "typewriter",
@@ -76,9 +76,9 @@ export const chatTerms: ChatTerm[] = [
     zh: "固定节奏、逐字符显示；它是审美选择，不是加载状态。",
     note: "用户会等它“打完”，所以只适合短句、开场白或营销页；长回答会让人不耐烦。",
     sayThis: "Reveal the intro line with a typewriter at 45ms per character, with no blur.",
-    impl: "34–50ms/char · fixed cadence · steps(1) caret",
+    impl: "motion.typewriter cadence · fixed cadence · steps(1) caret",
     related: ["streaming-caret", "streaming-blur-in"],
-    buildWith: ["Text", "--motion-state-change"],
+    buildWith: ["ChatStreamingText", "--motion-typewriter"],
   },
   {
     id: "progressive-markdown",
@@ -89,9 +89,9 @@ export const chatTerms: ChatTerm[] = [
     note: "难点不是渲染，是半截语法：** 只到一半时整段会跳一下。只在安全边界提交。",
     sayThis:
       "Stream markdown progressively, but only commit bold and links at safe token boundaries.",
-    impl: "incremental parse · commit on boundary · 200ms settle flash",
+    impl: "incremental parse · commit on boundary · motion.markdown-flash",
     related: ["streaming-blur-in", "citation-chip"],
-    buildWith: ["Text", "--motion-state-change"],
+    buildWith: ["ChatStreamingText", "--motion-markdown-flash"],
   },
   {
     id: "shimmer-label",
@@ -101,9 +101,9 @@ export const chatTerms: ChatTerm[] = [
     zh: "一道高光扫过 “Thinking…”，表示模型正在工作。",
     note: "用状态词 + 扫光，而不是无限 spinner。文字本身在告诉你“在做什么”。",
     sayThis: "Show a ‘Thinking…’ label with a slow shimmer sweep instead of a spinner.",
-    impl: "background-clip:text · 260% gradient · 1.8s linear infinite",
+    impl: "background-clip:text · 260% gradient · motion.shimmer",
     related: ["phase-label", "typing-dots"],
-    buildWith: ["Text", "--motion-spin"],
+    buildWith: ["ChatStatus", "--motion-shimmer"],
   },
   {
     id: "typing-dots",
@@ -113,9 +113,9 @@ export const chatTerms: ChatTerm[] = [
     zh: "三个点依次上浮，最经典的“对方正在输入”。",
     note: "适合短等待和聊天感；长文本生成时，它会被 shimmer / ticker 取代。",
     sayThis: "Use three-dot typing dots for short waits, not for long generations.",
-    impl: "3 × 6px dots · 1.2s ease-in-out · 150ms stagger",
+    impl: "3 × 6px dots · motion.typing-dots · 150ms stagger",
     related: ["shimmer-label", "status-ticker"],
-    buildWith: ["Dot", "--motion-state-change"],
+    buildWith: ["ChatStatus", "--motion-typing-dots"],
   },
   {
     id: "status-ticker",
@@ -127,7 +127,7 @@ export const chatTerms: ChatTerm[] = [
     sayThis: "Show elapsed time as ‘Working 3s’, then switch to ‘Worked for 12s’ when it finishes.",
     impl: "900ms tick · tabular-nums · Working → Worked",
     related: ["phase-label", "tool-timeline"],
-    buildWith: ["Dot", "--motion-state-change"],
+    buildWith: ["ChatStatus", "Dot"],
   },
   {
     id: "phase-label",
@@ -138,9 +138,9 @@ export const chatTerms: ChatTerm[] = [
     note: "阶段名要短、具体、可验证：Searching、Reading 3 sources、Drafting。",
     sayThis:
       "Name the current phase — ‘Searching the web’, ‘Reading 3 sources’, ‘Drafting’ — instead of a generic spinner.",
-    impl: "1.9s per phase · 260ms fade-blur · verb + object",
+    impl: "1.9s per phase · swap-out 280ms / swap-in 320ms · verb + object",
     related: ["status-ticker", "tool-timeline"],
-    buildWith: ["Dot", "Text", "--motion-swap-in"],
+    buildWith: ["ChatStatus", "Dot", "--motion-swap-out", "--motion-swap-in"],
   },
   {
     id: "tool-timeline",
@@ -150,9 +150,9 @@ export const chatTerms: ChatTerm[] = [
     zh: "工具行沿竖线逐条出现：空心点 → 旋转弧 → 对勾。",
     note: "竖线是时间轴隐喻，stagger 由真实事件驱动而不是装饰。计数标签 “Running N tools” 让人知道规模。",
     sayThis: "Render each tool call on a vertical timeline: queued dot, spinning arc, checkmark.",
-    impl: "event-driven stagger · 950ms/row · rail 1px · spinner 800ms linear",
+    impl: "event-driven stagger · 950ms/row · rail 1px · motion.spin",
     related: ["tool-call-card", "status-ticker", "crossfade-swap"],
-    buildWith: ["Card", "Badge", "--motion-spin", "--motion-stream-in"],
+    buildWith: ["ChatToolTimeline", "--motion-row-in", "--motion-spin"],
   },
   {
     id: "crossfade-swap",
@@ -163,9 +163,9 @@ export const chatTerms: ChatTerm[] = [
     note: "用于“运行中 → 已完成”这类状态切换。退场要比入场快 20–30%，否则会觉得拖。",
     sayThis:
       "Crossfade the running tool list into the result card; make the exit faster than the enter.",
-    impl: "exit 280ms ease-out · enter 320ms cubic-bezier(.32,.72,0,1) · blur 2px as glue",
+    impl: "exit 280ms ease-out · enter 320ms cubic-bezier(.32,.72,0,1) · opacity/translate",
     related: ["tool-call-card", "tool-timeline"],
-    buildWith: ["Card", "Badge", "--motion-swap-out", "--motion-swap-in"],
+    buildWith: ["ChatToolTimeline", "Card", "--motion-swap-out", "--motion-swap-in"],
   },
   {
     id: "tool-call-card",
@@ -176,9 +176,9 @@ export const chatTerms: ChatTerm[] = [
     note: "比把 JSON 倒进对话里干净。折叠态给结论，展开态给证据。",
     sayThis:
       "Collapse each tool call into a one-line card that expands to show its input and output.",
-    impl: "grid-template-rows 0fr→1fr · 280ms ease-out · chevron rotate",
+    impl: "instant layout · opacity/translate motion.row-in · chevron rotate",
     related: ["tool-timeline", "approval-card"],
-    buildWith: ["Card", "Button", "Badge"],
+    buildWith: ["ChatToolCall", "Card"],
   },
   {
     id: "approval-card",
@@ -188,9 +188,9 @@ export const chatTerms: ChatTerm[] = [
     zh: "需要人类授权的动作，用内联卡片问，不用 modal。",
     note: "保留上下文、明确后果、给出 Allow / Deny 两个对等选项。",
     sayThis: "Ask for permission with an inline approval card, not a blocking modal.",
-    impl: "blur-in 300ms · inline · two equal actions",
+    impl: "row-in motion · inline · two equal actions",
     related: ["tool-call-card", "error-retry"],
-    buildWith: ["Card", "Button", "Badge"],
+    buildWith: ["ChatApproval", "Button", "--motion-row-in"],
   },
   {
     id: "skeleton-shimmer",
@@ -200,9 +200,9 @@ export const chatTerms: ChatTerm[] = [
     zh: "灰块占位 + 一道扫光，内容到达后交叉淡化。",
     note: "只适合结构已知的加载（列表、卡片）。AI 文本流通常不用 skeleton，因为长度和结构都未知。",
     sayThis: "Use a shimmering skeleton only for known structures, then crossfade to content.",
-    impl: "400% gradient sweep · 1.4s ease infinite · crossfade 300ms",
+    impl: "400% gradient sweep · motion.skeleton · crossfade motion.swap-in",
     related: ["shimmer-label", "determinate-progress"],
-    buildWith: ["Card", "--motion-swap-in"],
+    buildWith: ["Skeleton", "--motion-skeleton", "--motion-swap-in"],
   },
   {
     id: "determinate-progress",
@@ -212,9 +212,9 @@ export const chatTerms: ChatTerm[] = [
     zh: "只有当进度真实可测量时，才用确定进度环 / 条。",
     note: "假进度条会透支信任；不确定时用 indeterminate spinner 或阶段词。",
     sayThis: "Show a determinate progress ring only when you can report real completion.",
-    impl: "stroke-dashoffset · 50ms updates · tabular-nums",
+    impl: "stroke-dashoffset · motion.state-change · tabular-nums",
     related: ["skeleton-shimmer", "phase-label"],
-    buildWith: ["Card", "--motion-state-change"],
+    buildWith: ["Progress", "--motion-state-change"],
   },
   {
     id: "citation-chip",
@@ -224,9 +224,9 @@ export const chatTerms: ChatTerm[] = [
     zh: "行内小胶囊标注来源，悬停展开来源卡片。",
     note: "阅读流不中断；脚注会把视线拉到页尾。hover card 从 chip 的位置长出来。",
     sayThis: "Use inline citation chips that open a source hover card on hover or focus.",
-    impl: "scale .97→1 + fade · 150ms · origin at chip",
+    impl: "full-radius pill · hover/focus card · motion.state-change · elevation-overlay",
     related: ["progressive-markdown", "message-actions"],
-    buildWith: ["Badge", "--motion-state-change"],
+    buildWith: ["ChatCitation", "--motion-state-change", "--elevation-overlay"],
   },
   {
     id: "message-actions",
@@ -236,9 +236,9 @@ export const chatTerms: ChatTerm[] = [
     zh: "复制、重试、反馈这些操作，悬停或聚焦时才出现。",
     note: "常驻会制造噪音；但出现时不能改变气泡高度，否则会抖。",
     sayThis: "Reveal copy, retry, and feedback actions on message hover and keyboard focus.",
-    impl: "opacity 0→1 · translateY 2px · 150ms · hover/focus",
+    impl: "opacity/translate · motion.state-change · hover/focus · fixed row",
     related: ["citation-chip", "composer-states"],
-    buildWith: ["Button", "IconButton", "--motion-state-change"],
+    buildWith: ["ChatMessage", "Button", "--motion-state-change"],
   },
   {
     id: "composer-states",
@@ -249,9 +249,9 @@ export const chatTerms: ChatTerm[] = [
     note: "停止按钮必须和发送按钮同位置，用户才能“按住同一个地方”中止。",
     sayThis:
       "Morph the send button into a stop square while generating, and show attachments as removable chips.",
-    impl: "morph 150ms · chip blur-in 280ms · 16px input",
+    impl: "morph motion.state-change · chip swap-in · Input body-md",
     related: ["message-actions", "stick-to-bottom"],
-    buildWith: ["Textarea", "Chip", "IconButton", "--motion-state-change"],
+    buildWith: ["ChatComposer", "IconButton", "Chip", "Input", "--motion-state-change"],
   },
   {
     id: "error-retry",
@@ -261,9 +261,9 @@ export const chatTerms: ChatTerm[] = [
     zh: "失败时保留已生成的部分，给行内 Retry，而不是 toast 或清空重来。",
     note: "清空重来是最伤信任的处理；用户会失去已经读到的内容。",
     sayThis: "On failure, keep the partial answer and show an inline Retry instead of a toast.",
-    impl: "shake 300ms · inline retry · keep partial text",
+    impl: "motion.shake · inline retry · keep partial text",
     related: ["approval-card", "status-ticker"],
-    buildWith: ["Card", "Button", "Badge"],
+    buildWith: ["ChatMessage", "Button", "--motion-shake"],
   },
   {
     id: "push-drawer",
@@ -274,9 +274,9 @@ export const chatTerms: ChatTerm[] = [
     note: "叫 push 而不是 overlay，因为它挤压主内容、保留上下文。生产实现用 FLIP，别直接过渡 width。",
     sayThis:
       "Push the chat column narrower as the artifact panel slides in from the right; don’t overlay it.",
-    impl: "translateX(100%)→0 · 380ms cubic-bezier(.32,.72,0,1) · overflow clip",
+    impl: "translateX(100%)→0 · motion.panel · scoped View Transition · overflow clip",
     related: ["stick-to-bottom", "message-actions"],
-    buildWith: ["Card", "Button", "--motion-panel"],
+    buildWith: ["ChatArtifactPanel", "Button", "--motion-panel"],
     wide: true,
   },
   {
@@ -288,9 +288,9 @@ export const chatTerms: ChatTerm[] = [
     note: "只在“接近底部”时粘住，否则就是 scroll hijacking。离开底部时给一个 Jump to latest。",
     sayThis:
       "Stick to the newest message while streaming, but stop if the user scrolls up and show a jump pill.",
-    impl: "threshold 40px · scrollTop sync · rAF throttle",
+    impl: "threshold 40px · scroll event · Jump to latest",
     related: ["push-drawer", "status-ticker"],
-    buildWith: ["Button", "--motion-state-change"],
+    buildWith: ["ChatMessageList", "Button"],
     wide: true,
   },
 ];

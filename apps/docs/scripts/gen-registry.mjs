@@ -25,6 +25,7 @@ const CATEGORY_ORDER = [
   "Actions",
   "Forms",
   "Content",
+  "Conversation",
   "Navigation",
   "Overlays",
   "Feedback",

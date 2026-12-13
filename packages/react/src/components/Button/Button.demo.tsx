@@ -14,6 +14,7 @@ export const Variants = () => (
 
 export const Sizes = () => (
   <div className="flex flex-wrap items-center gap-3">
+    <Button size="xs">行内</Button>
     <Button size="sm">小</Button>
     <Button size="md">默认</Button>
     <Button size="lg">大</Button>

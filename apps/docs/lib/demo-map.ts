@@ -15,9 +15,12 @@ import * as BadgeDemos from "../../../packages/react/src/components/Badge/Badge.
 import * as CardDemos from "../../../packages/react/src/components/Card/Card.demo";
 import * as ChipDemos from "../../../packages/react/src/components/Chip/Chip.demo";
 import * as DotDemos from "../../../packages/react/src/components/Dot/Dot.demo";
+import * as ChatDemos from "../../../packages/react/src/components/Chat/Chat.demo";
 import * as MenuDemos from "../../../packages/react/src/components/Menu/Menu.demo";
 import * as TabsDemos from "../../../packages/react/src/components/Tabs/Tabs.demo";
 import * as DialogDemos from "../../../packages/react/src/components/Dialog/Dialog.demo";
+import * as ProgressDemos from "../../../packages/react/src/components/Progress/Progress.demo";
+import * as SkeletonDemos from "../../../packages/react/src/components/Skeleton/Skeleton.demo";
 import * as ToastDemos from "../../../packages/react/src/components/Toast/Toast.demo";
 
 export const demoMap: Record<string, Record<string, ComponentType>> = {
@@ -34,8 +37,11 @@ export const demoMap: Record<string, Record<string, ComponentType>> = {
   Card: CardDemos as unknown as Record<string, ComponentType>,
   Chip: ChipDemos as unknown as Record<string, ComponentType>,
   Dot: DotDemos as unknown as Record<string, ComponentType>,
+  Chat: ChatDemos as unknown as Record<string, ComponentType>,
   Menu: MenuDemos as unknown as Record<string, ComponentType>,
   Tabs: TabsDemos as unknown as Record<string, ComponentType>,
   Dialog: DialogDemos as unknown as Record<string, ComponentType>,
+  Progress: ProgressDemos as unknown as Record<string, ComponentType>,
+  Skeleton: SkeletonDemos as unknown as Record<string, ComponentType>,
   Toast: ToastDemos as unknown as Record<string, ComponentType>,
 };

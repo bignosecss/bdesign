@@ -16,5 +16,6 @@
 
 @import "../../tokens/src/styles.css";
 @import "./md-state.css";
+@import "./chat.css";
 
 @source "./components";

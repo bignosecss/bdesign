@@ -1,0 +1,199 @@
+/*
+ * Chat-family motion and shared surfaces.
+ *
+ * Every duration and timing function comes from a motion token in DESIGN.md.
+ * Consumers get these utilities through the compiled package stylesheet; the
+ * docs app imports this file directly so its demos use the same definitions.
+ */
+@theme {
+  --animate-chat-shimmer: chat-shimmer var(--motion-shimmer-duration)
+    var(--motion-shimmer-timing-function) infinite;
+  --animate-chat-skeleton: chat-skeleton var(--motion-skeleton-duration)
+    var(--motion-skeleton-timing-function) infinite;
+  --animate-chat-typing: chat-typing var(--motion-typing-dots-duration)
+    var(--motion-typing-dots-timing-function) infinite;
+  --animate-chat-pulse: chat-pulse var(--motion-typing-dots-duration)
+    var(--motion-typing-dots-timing-function) infinite;
+  --animate-chat-caret: chat-caret var(--motion-caret-blink-duration)
+    var(--motion-caret-blink-timing-function) infinite;
+  --animate-chat-markdown-flash: chat-markdown-flash var(--motion-markdown-flash-duration)
+    var(--motion-markdown-flash-timing-function) both;
+  --animate-chat-row-in: chat-row-in var(--motion-row-in-duration)
+    var(--motion-row-in-timing-function) both;
+  --animate-chat-shake: chat-shake var(--motion-shake-duration) var(--motion-shake-timing-function);
+  --animate-chat-phase-in: chat-phase-in var(--motion-swap-in-duration)
+    var(--motion-swap-in-timing-function) both;
+  --animate-chat-phase-out: chat-phase-out var(--motion-swap-out-duration)
+    var(--motion-swap-out-timing-function) forwards;
+  --animate-chat-spin: chat-spin var(--motion-spin-duration) var(--motion-spin-timing-function)
+    infinite;
+
+  @keyframes chat-shimmer {
+    from {
+      background-position: 160% 0;
+    }
+
+    to {
+      background-position: -60% 0;
+    }
+  }
+
+  @keyframes chat-skeleton {
+    from {
+      background-position: 100% 0;
+    }
+
+    to {
+      background-position: -100% 0;
+    }
+  }
+
+  @keyframes chat-typing {
+    0%,
+    60%,
+    100% {
+      opacity: 0.4;
+      translate: 0 0;
+    }
+
+    30% {
+      opacity: 1;
+      translate: 0 -4px;
+    }
+  }
+
+  @keyframes chat-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @keyframes chat-caret {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes chat-markdown-flash {
+    from {
+      background-color: var(--accent-container);
+    }
+
+    to {
+      background-color: transparent;
+    }
+  }
+
+  @keyframes chat-row-in {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes chat-shake {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+
+    25% {
+      translate: -4px 0;
+    }
+
+    75% {
+      translate: 4px 0;
+    }
+  }
+
+  @keyframes chat-phase-in {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes chat-phase-out {
+    from {
+      opacity: 1;
+      translate: 0 0;
+    }
+
+    to {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+
+  @keyframes chat-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * The dim stops deliberately use content.secondary. content.tertiary drops
+   * below 4.5:1 on surface.muted, where the shimmer label is rendered.
+   */
+  .bds-chat-shimmer-text {
+    background-image: linear-gradient(
+      90deg,
+      var(--content-secondary) 0%,
+      var(--content-secondary) 36%,
+      var(--content-primary) 50%,
+      var(--content-secondary) 64%,
+      var(--content-secondary) 100%
+    );
+    background-size: 260% 100%;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .bds-chat-skeleton-surface {
+    background-image: linear-gradient(
+      90deg,
+      var(--surface-raised) 25%,
+      var(--surface-muted) 37%,
+      var(--surface-raised) 63%
+    );
+    background-size: 400% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bds-chat-shimmer-text {
+    background-image: none;
+    color: var(--content-secondary);
+    -webkit-text-fill-color: var(--content-secondary);
+  }
+
+  .bds-chat-skeleton-surface {
+    background-image: none;
+    background-color: var(--surface-muted);
+  }
+
+  /* Belt and braces: the component also skips startViewTransition entirely. */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
