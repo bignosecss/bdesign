@@ -127,9 +127,9 @@
   --motion-arrival-duration: 2200ms;
   --motion-arrival-delay: 0ms;
   --motion-arrival-timing-function: ease-out;
-  --motion-stream-in-duration: 520ms;
+  --motion-stream-in-duration: 600ms;
   --motion-stream-in-delay: 0ms;
-  --motion-stream-in-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-stream-in-timing-function: ease-out;
   --motion-swap-out-duration: 280ms;
   --motion-swap-out-delay: 0ms;
   --motion-swap-out-timing-function: ease-out;

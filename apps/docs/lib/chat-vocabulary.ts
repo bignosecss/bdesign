@@ -45,13 +45,13 @@ export const chatTerms: ChatTerm[] = [
   {
     id: "streaming-blur-in",
     term: "Streaming blur-in",
-    aliases: ["de-blur reveal", "token fade-in"],
+    aliases: ["block fade-in", "de-blur reveal"],
     category: "streaming",
-    zh: "新到的文字先模糊、半透明，再在半秒内变清晰。",
-    note: "它把 chunk 的到达边界抹平，让“网络分块”看起来像“正在写”。这是 AI 回复最标志性的动效。",
+    zh: "新插入的文本块先透明，再在 600ms 内淡入；块内继续增长的文字不再逐个做动画。",
+    note: "T3 Code 的源码不是逐词 filter: blur：它给新插入的 markdown block 加 opacity 0→1、600ms ease-out 和 @starting-style。录屏里的“模糊”更多是半透明 + 视频压缩的观感。",
     sayThis:
-      "Stream the answer token by token; each new chunk should fade in from 4px blur in about 450ms.",
-    impl: "opacity .15→1 · blur(4px)→0 · 520ms cubic-bezier(.32,.72,0,1)",
+      "Fade each newly inserted markdown block in over 600ms with @starting-style; keep opacity only and don't animate every token.",
+    impl: "opacity 0→1 · 600ms ease-out · @starting-style · block-level · no filter",
     related: ["streaming-caret", "progressive-markdown", "typewriter"],
     buildWith: ["Text", "--motion-stream-in"],
   },

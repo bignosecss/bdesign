@@ -110,12 +110,33 @@
 /* 1. Streaming blur-in ----------------------------------------------------- */
 
 .streamCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   max-width: 100%;
   margin: 0;
 }
 
-.token {
-  display: inline;
+.streamCopy > p {
+  margin: 0;
+}
+
+/*
+ * T3 Code's streaming reveal is a block-level opacity fade, not a per-token
+ * blur: each newly inserted markdown block transitions from opacity 0 over
+ * 600ms. Text that grows inside an existing block does not animate again.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .streamSmooth[data-streaming="true"] > p {
+    transition: opacity var(--motion-stream-in-duration, 600ms)
+      var(--motion-stream-in-timing-function, ease-out);
+  }
+
+  @starting-style {
+    .streamSmooth[data-streaming="true"] > p {
+      opacity: 0;
+    }
+  }
 }
 
 /* 2 + 3. Streaming caret and typewriter ------------------------------------ */
@@ -1174,12 +1195,6 @@
  */
 
 @media (prefers-reduced-motion: no-preference) {
-  .tokenNew {
-    will-change: opacity, filter;
-    animation: tokenIn var(--motion-stream-in-duration, 520ms)
-      var(--motion-stream-in-timing-function, cubic-bezier(0.32, 0.72, 0, 1)) both;
-  }
-
   .caret {
     animation: caretBlink 1s steps(1, end) infinite;
   }
@@ -1379,18 +1394,6 @@
     background-image: none;
     color: var(--content-secondary);
     -webkit-text-fill-color: var(--content-secondary);
-  }
-}
-
-@keyframes tokenIn {
-  from {
-    opacity: 0.15;
-    filter: blur(4px);
-  }
-
-  to {
-    opacity: 1;
-    filter: blur(0);
   }
 }
 

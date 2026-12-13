@@ -68,11 +68,15 @@ export function usePlayback() {
  * leaves the band pauses and resumes from its current state.
  */
 export function useInView(ref: RefObject<Element | null>, rootMargin = "-10% 0px -10% 0px") {
-  const [inView, setInView] = useState(true);
+  const [inView, setInView] = useState(false);
 
   useEffect(() => {
     const node = ref.current;
-    if (!node || typeof IntersectionObserver === "undefined") return;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries.at(-1);
