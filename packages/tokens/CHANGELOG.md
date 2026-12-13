@@ -1,5 +1,23 @@
 # @bignosecss/bdesign
 
+## 0.3.0
+
+### Minor Changes
+
+- 47e2831: Add motion tokens for agent chat interfaces: `stream-in`, `swap-out`, `swap-in`,
+  `panel` and `spin`. `stream-in` is a 600ms block-level opacity fade with
+  `ease-out`, matching how T3 Code reveals a newly inserted markdown block. The
+  tokens are documented in DESIGN.md and generated into `styles.css`,
+  `tailwind.css`, `tokens.json` and `tokens.d.ts`.
+- d215fcf: Add the Chat component family (`Chat`, `ChatMessageList`, `ChatMessage`, `ChatComposer`,
+  `ChatCitation`, `ChatToolCall`, `ChatToolTimeline`, `ChatApproval`, `ChatStatus`,
+  `ChatStreamingText`, `ChatArtifactPanel`), plus `Skeleton` and `Progress`. Add motion tokens for
+  shimmer, skeleton, typing dots, caret blink, typewriter cadence, markdown flash, row arrival and
+  error shake, and an `xs` Button size for inline controls such as citations.
+
+  The AI chat pattern page now composes these published components instead of hand-built controls,
+  and its demos use the new motion tokens for every loop and transition.
+
 ## 0.2.2
 
 ### Patch Changes
