@@ -32,6 +32,7 @@ function Frame({
   onReplay,
   children,
   wide = false,
+  align = "center",
   segments,
 }: {
   term: string;
@@ -39,11 +40,14 @@ function Frame({
   onReplay: () => void;
   children: ReactNode;
   wide?: boolean;
+  align?: "center" | "start";
   segments?: ReactNode;
 }) {
   return (
     <div
-      className={`${styles.root} ${wide ? styles.rootWide : ""}`}
+      className={`${styles.root} ${wide ? styles.rootWide : ""} ${
+        align === "start" ? styles.rootStart : ""
+      }`}
       data-playing={playing ? "true" : "false"}
     >
       <div className={styles.content}>{children}</div>
@@ -116,15 +120,20 @@ function useStreamingText({
 }) {
   const [count, setCount] = useState(() => seedRef.current);
   const [showCaret, setShowCaret] = useState(true);
+  const countRef = useRef(seedRef.current);
+  const replayRef = useRef(replayKey);
 
   useEffect(() => {
     if (!playing) return;
 
-    let index = seedRef.current;
+    const isReplay = replayRef.current !== replayKey;
+    replayRef.current = replayKey;
+    let index = isReplay ? seedRef.current : countRef.current;
     let interval: ReturnType<typeof setInterval> | undefined;
     let timeouts: Array<ReturnType<typeof setTimeout>> = [];
     let cancelled = false;
 
+    countRef.current = index;
     setCount(index);
     setShowCaret(true);
 
@@ -133,7 +142,8 @@ function useStreamingText({
       setShowCaret(true);
       interval = setInterval(() => {
         index += 1;
-        setCount(Math.min(index, text.length));
+        countRef.current = Math.min(index, text.length);
+        setCount(countRef.current);
 
         if (index >= text.length) {
           if (interval) {
@@ -149,6 +159,7 @@ function useStreamingText({
             setTimeout(() => {
               if (cancelled) return;
               index = 0;
+              countRef.current = 0;
               setCount(0);
               start();
             }, restartDelayMs),
@@ -181,17 +192,11 @@ function StreamingToken({
 }) {
   const [fresh, setFresh] = useState(animate);
 
-  useEffect(() => {
-    if (!animate) {
-      setFresh(false);
-      return;
-    }
-    const timer = setTimeout(() => setFresh(false), 560);
-    return () => clearTimeout(timer);
-  }, [animate]);
-
   return (
-    <span className={`${styles.token} ${fresh ? styles.tokenNew : ""}`}>
+    <span
+      className={`${styles.token} ${fresh ? styles.tokenNew : ""}`}
+      onAnimationEnd={() => setFresh(false)}
+    >
       {leadingSpace ? " " : ""}
       {text}
     </span>
@@ -295,32 +300,24 @@ const BLUR_WORDS = BLUR_TEXT.split(" ");
 function StreamingBlurIn({ playing }: ChatDemoProps) {
   const [mode, setMode] = useState<"smooth" | "raw">("smooth");
   const [visible, setVisible] = useState(8);
-  const seedRef = useRef(8);
+  const countRef = useRef(8);
   const { replayKey, replay } = useReplayKey();
 
   useEffect(() => {
     if (!playing) return;
 
-    let current = seedRef.current;
+    let current = countRef.current;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let cancelled = false;
 
     setVisible(current);
 
     const step = () => {
-      if (cancelled) return;
-      if (current >= BLUR_WORDS.length) {
-        timer = setTimeout(() => {
-          current = 0;
-          setVisible(0);
-          step();
-        }, 2800);
-        return;
-      }
-
+      if (cancelled || current >= BLUR_WORDS.length) return;
       current += 1;
+      countRef.current = current;
       setVisible(current);
-      timer = setTimeout(step, 92);
+      timer = setTimeout(step, 60);
     };
 
     timer = setTimeout(step, 0);
@@ -331,14 +328,10 @@ function StreamingBlurIn({ playing }: ChatDemoProps) {
     };
   }, [playing, replayKey, mode]);
 
-  const chooseMode = (next: "smooth" | "raw") => {
-    seedRef.current = 6;
-    setMode(next);
-    replay();
-  };
-
-  const handleReplay = () => {
-    seedRef.current = 0;
+  const restart = (nextMode: "smooth" | "raw") => {
+    countRef.current = 0;
+    setVisible(0);
+    setMode(nextMode);
     replay();
   };
 
@@ -346,7 +339,8 @@ function StreamingBlurIn({ playing }: ChatDemoProps) {
     <Frame
       term="streaming blur-in"
       playing={playing}
-      onReplay={handleReplay}
+      onReplay={() => restart(mode)}
+      align="start"
       segments={
         <Segmented
           label="Streaming mode"
@@ -355,17 +349,17 @@ function StreamingBlurIn({ playing }: ChatDemoProps) {
             { value: "smooth", label: "Smooth" },
             { value: "raw", label: "Raw" },
           ]}
-          onChange={chooseMode}
+          onChange={restart}
         />
       }
     >
-      <p className={`${styles.streamCopy} text-body-sm leading-6 text-content-primary`}>
+      <p className={`${styles.streamCopy} text-body-md leading-6 text-content-primary`}>
         {BLUR_WORDS.slice(0, visible).map((word, index) => (
           <StreamingToken
-            key={index}
+            key={`${mode}-${replayKey}-${index}`}
             text={word}
             leadingSpace={index > 0}
-            animate={playing && mode === "smooth"}
+            animate={mode === "smooth" && index === visible - 1}
           />
         ))}
       </p>
@@ -399,7 +393,7 @@ function StreamingCaret({ playing }: ChatDemoProps) {
   };
 
   return (
-    <Frame term="streaming caret" playing={playing} onReplay={handleReplay}>
+    <Frame term="streaming caret" playing={playing} onReplay={handleReplay} align="start">
       <p className={`${styles.caretLine} text-body-sm leading-6 text-content-primary`}>
         <span>{CARET_TEXT.slice(0, count)}</span>
         {showCaret ? <span className={styles.caret} aria-hidden="true" /> : null}
@@ -433,7 +427,7 @@ function Typewriter({ playing }: ChatDemoProps) {
   };
 
   return (
-    <Frame term="typewriter" playing={playing} onReplay={handleReplay}>
+    <Frame term="typewriter" playing={playing} onReplay={handleReplay} align="start">
       <p className={`${styles.caretLine} text-body-sm leading-6 text-content-primary`}>
         <span>{TYPE_TEXT.slice(0, count)}</span>
         {showCaret ? <span className={styles.caret} aria-hidden="true" /> : null}
@@ -490,7 +484,7 @@ function ProgressiveMarkdown({ playing }: ChatDemoProps) {
   };
 
   return (
-    <Frame term="progressive markdown" playing={playing} onReplay={handleReplay}>
+    <Frame term="progressive markdown" playing={playing} onReplay={handleReplay} align="start">
       <p className={`${styles.mdCopy} text-body-sm leading-6 text-content-primary`}>
         {chunks >= 1 ? "The strongest angle is " : null}
         {chunks >= 2 ? <strong className={styles.mdCommit}>battery life</strong> : null}

@@ -63,11 +63,11 @@ export function usePlayback() {
 }
 
 /**
- * Pauses auto-looping demos while their stage is offscreen. The observer starts
- * slightly before the stage enters the viewport so a demo is already at its
- * seeded state when the user scrolls to it.
+ * Plays demos only while their stage sits in the middle band of the viewport.
+ * The negative margins keep pre-start and offscreen work low; a demo that
+ * leaves the band pauses and resumes from its current state.
  */
-export function useInView(ref: RefObject<Element | null>, rootMargin = "200px") {
+export function useInView(ref: RefObject<Element | null>, rootMargin = "-10% 0px -10% 0px") {
   const [inView, setInView] = useState(true);
 
   useEffect(() => {
