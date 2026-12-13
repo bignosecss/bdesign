@@ -215,8 +215,15 @@ test.describe("ChatArtifactPanel", () => {
     await page.getByRole("button", { name: "Open artifact" }).first().click();
     const samples = await readSamples(page);
 
-    // The push reflow is an element-scoped View Transition when supported.
-    expect(await page.evaluate(() => window.__scopedViewTransitions ?? 0)).toBeGreaterThan(0);
+    // The push reflow is an element-scoped View Transition when supported;
+    // older browsers take the instant fallback and the panel still slides.
+    const supportsScopedViewTransition = await page.evaluate(() => {
+      const proto = Element.prototype as unknown as { startViewTransition?: unknown };
+      return typeof proto.startViewTransition === "function";
+    });
+    const transitionCount = await page.evaluate(() => window.__scopedViewTransitions ?? 0);
+    if (supportsScopedViewTransition) expect(transitionCount).toBeGreaterThan(0);
+    else expect(transitionCount).toBe(0);
 
     expect(samples.length).toBeGreaterThan(2);
     const property = samples[0]?.transitionProperty ?? "";
