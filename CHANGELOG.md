@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0
+
+### Minor Changes
+
+- Add the Chat component family: `Chat`, `ChatMessageList`, `ChatMessage`, `ChatComposer`,
+  `ChatCitation`, `ChatToolCall`, `ChatToolTimeline`, `ChatApproval`, `ChatStatus`,
+  `ChatStreamingText` and `ChatArtifactPanel`, plus `Skeleton`, `Progress` and an `xs` Button size
+  for inline controls such as citations.
+- Add motion tokens for agent chat interfaces: `stream-in`, `swap-out`, `swap-in`, `panel` and
+  `spin`, plus shimmer, skeleton, typing dots, caret blink, typewriter cadence, markdown flash,
+  row arrival and error shake.
+- The AI chat pattern page now composes the published Chat components and uses the new motion
+  tokens for every loop and transition.
+
 ## 0.2.2
 
 ### Patch Changes

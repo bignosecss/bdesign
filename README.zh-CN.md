@@ -33,14 +33,14 @@ props 表、使用的 token、无障碍说明，以及正确/错误示例。搜�
 | 包                                            | 内容                                                                   |
 | --------------------------------------------- | ---------------------------------------------------------------------- |
 | [`@bignosecss/bdesign`](packages/tokens)      | 设计 token：`styles.css`、`tailwind.css`、`tokens.json`、`tokens.d.ts` |
-| [`@bignosecss/bdesign-react`](packages/react) | 17 个 React 组件，ESM + 类型 + 编译后的 `styles.css`                   |
+| [`@bignosecss/bdesign-react`](packages/react) | 20 个 React 组件，ESM + 类型 + 编译后的 `styles.css`                   |
 | [`@bignosecss/docs`](apps/docs)               | 文档站（私有，不发布）                                                 |
 
 两个发布包共享同一个版本，由 Changesets 一起发布。
 
 ## 快速开始
 
-v0.2 从本仓库消费，暂未发布到 npm。需要 Node >= 22 与 pnpm 12。
+v0.3 从本仓库消费，暂未发布到 npm。需要 Node >= 22 与 pnpm 12。
 
 ### 在应用中使用
 
@@ -57,7 +57,7 @@ pnpm --filter @bignosecss/bdesign-react pack --pack-destination /tmp/bdesign
 然后在你的应用里安装这两个 tarball：
 
 ```bash
-pnpm add /tmp/bdesign/bignosecss-bdesign-0.2.0.tgz /tmp/bdesign/bignosecss-bdesign-react-0.2.0.tgz
+pnpm add /tmp/bdesign/bignosecss-bdesign-0.3.0.tgz /tmp/bdesign/bignosecss-bdesign-react-0.3.0.tgz
 ```
 
 ```tsx

@@ -36,14 +36,14 @@ Search is static (Pagefind) and works offline after load.
 | Package                                       | Contents                                                                  |
 | --------------------------------------------- | ------------------------------------------------------------------------- |
 | [`@bignosecss/bdesign`](packages/tokens)      | Design tokens: `styles.css`, `tailwind.css`, `tokens.json`, `tokens.d.ts` |
-| [`@bignosecss/bdesign-react`](packages/react) | 17 React components, ESM + types + compiled `styles.css`                  |
+| [`@bignosecss/bdesign-react`](packages/react) | 20 React components, ESM + types + compiled `styles.css`                  |
 | [`@bignosecss/docs`](apps/docs)               | The documentation site (private, not published)                           |
 
 Both published packages share one version and are released together with Changesets.
 
 ## Quick start
 
-v0.2 is consumed from this repository; it is not on npm yet. Node >= 22 and pnpm 12 are required.
+v0.3 is consumed from this repository; it is not on npm yet. Node >= 22 and pnpm 12 are required.
 
 ### Use it in an app
 
@@ -60,7 +60,7 @@ pnpm --filter @bignosecss/bdesign-react pack --pack-destination /tmp/bdesign
 Then install the two tarballs in your app:
 
 ```bash
-pnpm add /tmp/bdesign/bignosecss-bdesign-0.2.0.tgz /tmp/bdesign/bignosecss-bdesign-react-0.2.0.tgz
+pnpm add /tmp/bdesign/bignosecss-bdesign-0.3.0.tgz /tmp/bdesign/bignosecss-bdesign-react-0.3.0.tgz
 ```
 
 ```tsx
