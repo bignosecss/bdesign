@@ -86,7 +86,7 @@ export default function AiChatPattern() {
           词汇表
         </Heading>
         <Text size="body-sm" tone="secondary" className="max-w-2xl">
-          20 张卡按状态语义分组。每张卡的 demo 会自动循环；顶部的暂停控制停止所有循环，Replay
+          20 张卡按状态语义分组。每张卡的 demo 进入视口后自动播放；顶部的暂停控制冻结动效，Replay
           只重播当前卡。
         </Text>
         <VocabularyGrid />
