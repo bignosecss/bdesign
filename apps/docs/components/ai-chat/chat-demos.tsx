@@ -181,28 +181,6 @@ function useStreamingText({
   return { count, showCaret };
 }
 
-function StreamingToken({
-  text,
-  leadingSpace,
-  animate,
-}: {
-  text: string;
-  leadingSpace: boolean;
-  animate: boolean;
-}) {
-  const [fresh, setFresh] = useState(animate);
-
-  return (
-    <span
-      className={`${styles.token} ${fresh ? styles.tokenNew : ""}`}
-      onAnimationEnd={() => setFresh(false)}
-    >
-      {leadingSpace ? " " : ""}
-      {text}
-    </span>
-  );
-}
-
 function CheckIcon({ size = 10 }: { size?: number }) {
   return (
     <svg
@@ -293,15 +271,27 @@ function ToolIcon({ name }: { name: "search" | "video" | "pen" | "doc" }) {
 /* 1. Streaming blur-in                                                        */
 /* -------------------------------------------------------------------------- */
 
-const BLUR_TEXT =
-  "Based on your marketing meeting, I noticed that battery life is a major focus for the SEO team. Prompt volumes exceed 5,000 a week, so it is a good one to focus on.";
-const BLUR_WORDS = BLUR_TEXT.split(" ");
+const BLUR_FIRST_WORDS =
+  "Based on your marketing meeting, I noticed that battery life is a major focus for the SEO team.".split(
+    " ",
+  );
+const BLUR_SECOND_WORDS =
+  "Prompt volumes exceed 5,000 a week, so it is a good one to focus on.".split(" ");
+const BLUR_WORD_COUNT = BLUR_FIRST_WORDS.length + BLUR_SECOND_WORDS.length;
 
 function StreamingBlurIn({ playing }: ChatDemoProps) {
   const [mode, setMode] = useState<"smooth" | "raw">("smooth");
   const [visible, setVisible] = useState(8);
+  const [runKey, setRunKey] = useState(0);
   const countRef = useRef(8);
+  const startedRef = useRef(false);
   const { replayKey, replay } = useReplayKey();
+
+  useEffect(() => {
+    if (!playing || startedRef.current) return;
+    startedRef.current = true;
+    setRunKey((key) => key + 1);
+  }, [playing]);
 
   useEffect(() => {
     if (!playing) return;
@@ -313,7 +303,7 @@ function StreamingBlurIn({ playing }: ChatDemoProps) {
     setVisible(current);
 
     const step = () => {
-      if (cancelled || current >= BLUR_WORDS.length) return;
+      if (cancelled || current >= BLUR_WORD_COUNT) return;
       current += 1;
       countRef.current = current;
       setVisible(current);
@@ -353,16 +343,18 @@ function StreamingBlurIn({ playing }: ChatDemoProps) {
         />
       }
     >
-      <p className={`${styles.streamCopy} text-body-md leading-6 text-content-primary`}>
-        {BLUR_WORDS.slice(0, visible).map((word, index) => (
-          <StreamingToken
-            key={`${mode}-${replayKey}-${index}`}
-            text={word}
-            leadingSpace={index > 0}
-            animate={mode === "smooth" && index === visible - 1}
-          />
-        ))}
-      </p>
+      <div
+        key={`${mode}-${replayKey}-${runKey}`}
+        className={`${styles.streamCopy} ${
+          mode === "smooth" ? styles.streamSmooth : ""
+        } text-body-md leading-6 text-content-primary`}
+        data-streaming={playing && mode === "smooth" ? "true" : undefined}
+      >
+        {visible > 0 ? <p>{BLUR_FIRST_WORDS.slice(0, visible).join(" ")}</p> : null}
+        {visible > BLUR_FIRST_WORDS.length ? (
+          <p>{BLUR_SECOND_WORDS.slice(0, visible - BLUR_FIRST_WORDS.length).join(" ")}</p>
+        ) : null}
+      </div>
     </Frame>
   );
 }

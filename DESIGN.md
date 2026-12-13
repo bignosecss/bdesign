@@ -342,9 +342,9 @@ Motion carries state, not decoration.
   feels broken.
 - **Arrival** is the one-shot "this just landed" highlight. It fires once, never loops, and is
   the only non-looping motion allowed to last longer than a second.
-- **Stream-in** is for content that arrives in chunks from a network. New text starts at low
-  opacity with a 4px blur and resolves in 520ms. It may repeat for as long as the stream lasts,
-  but only on the text that just arrived.
+- **Stream-in** is for content that arrives in chunks from a network. New blocks start at opacity
+  0 and resolve in 600ms with `ease-out`; apply it to the inserted block, not to every token.
+  It may repeat for as long as the stream lasts, but only on content that just arrived.
 - **Phase swap** replaces one state with another: the old state exits in 280ms and the new one
   enters in 320ms with a short overlap. Exit faster than enter, or the change feels stuck.
 - **Panel** is a surface that changes the layout beside it. Move the panel with `translate` and
@@ -371,9 +371,9 @@ motion:
     delay: 0ms
     timingFunction: ease-out
   stream-in:
-    duration: 520ms
+    duration: 600ms
     delay: 0ms
-    timingFunction: cubic-bezier(0.32, 0.72, 0, 1)
+    timingFunction: ease-out
   swap-out:
     duration: 280ms
     delay: 0ms
