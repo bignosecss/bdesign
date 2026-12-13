@@ -108,4 +108,12 @@
   --ease-swap-in: var(--motion-swap-in-timing-function);
   --ease-panel: var(--motion-panel-timing-function);
   --ease-spin: var(--motion-spin-timing-function);
+  --ease-shimmer: var(--motion-shimmer-timing-function);
+  --ease-skeleton: var(--motion-skeleton-timing-function);
+  --ease-typing-dots: var(--motion-typing-dots-timing-function);
+  --ease-caret-blink: var(--motion-caret-blink-timing-function);
+  --ease-typewriter: var(--motion-typewriter-timing-function);
+  --ease-markdown-flash: var(--motion-markdown-flash-timing-function);
+  --ease-row-in: var(--motion-row-in-timing-function);
+  --ease-shake: var(--motion-shake-timing-function);
 }

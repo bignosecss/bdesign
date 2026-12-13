@@ -142,6 +142,30 @@
   --motion-spin-duration: 800ms;
   --motion-spin-delay: 0ms;
   --motion-spin-timing-function: linear;
+  --motion-shimmer-duration: 1800ms;
+  --motion-shimmer-delay: 0ms;
+  --motion-shimmer-timing-function: linear;
+  --motion-skeleton-duration: 1400ms;
+  --motion-skeleton-delay: 0ms;
+  --motion-skeleton-timing-function: ease-in-out;
+  --motion-typing-dots-duration: 1200ms;
+  --motion-typing-dots-delay: 150ms;
+  --motion-typing-dots-timing-function: ease-in-out;
+  --motion-caret-blink-duration: 1000ms;
+  --motion-caret-blink-delay: 0ms;
+  --motion-caret-blink-timing-function: steps(1, end);
+  --motion-typewriter-duration: 45ms;
+  --motion-typewriter-delay: 0ms;
+  --motion-typewriter-timing-function: steps(1, end);
+  --motion-markdown-flash-duration: 700ms;
+  --motion-markdown-flash-delay: 0ms;
+  --motion-markdown-flash-timing-function: ease-out;
+  --motion-row-in-duration: 300ms;
+  --motion-row-in-delay: 0ms;
+  --motion-row-in-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-shake-duration: 300ms;
+  --motion-shake-delay: 0ms;
+  --motion-shake-timing-function: ease-in-out;
 }
 
 .dark {
