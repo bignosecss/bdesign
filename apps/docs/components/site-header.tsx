@@ -23,6 +23,11 @@ export function SiteHeader() {
               组件
             </Text>
           </Link>
+          <Link href="/patterns/ai-chat" className="no-underline">
+            <Text as="span" size="label-md" tone="secondary">
+              模式
+            </Text>
+          </Link>
           <SearchDialog />
           <ThemeToggle />
         </nav>

@@ -103,4 +103,9 @@
   /* Motion */
   --ease-state-change: var(--motion-state-change-timing-function);
   --ease-arrival: var(--motion-arrival-timing-function);
+  --ease-stream-in: var(--motion-stream-in-timing-function);
+  --ease-swap-out: var(--motion-swap-out-timing-function);
+  --ease-swap-in: var(--motion-swap-in-timing-function);
+  --ease-panel: var(--motion-panel-timing-function);
+  --ease-spin: var(--motion-spin-timing-function);
 }

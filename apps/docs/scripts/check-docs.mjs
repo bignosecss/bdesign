@@ -62,6 +62,7 @@ const routes = new Set([
   "/foundations",
   "/patterns/forms",
   "/patterns/feedback",
+  "/patterns/ai-chat",
   "/resources/design-md",
   "/resources/changelog",
   ...slugs.map((slug) => `/components/${slug}`),

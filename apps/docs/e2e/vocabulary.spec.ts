@@ -1,0 +1,82 @@
+import { expect, test } from "@playwright/test";
+
+/**
+ * The AI chat vocabulary page is a gallery of looping demos. These tests cover
+ * the parts that can regress without a visual diff: filtering, the WCAG pause
+ * control, reduced-motion startup, and the push-drawer interaction.
+ */
+
+test.describe("AI chat vocabulary", () => {
+  test("filters the gallery by category", async ({ page }) => {
+    await page.goto("/bdesign/patterns/ai-chat/", { waitUntil: "networkidle" });
+
+    await expect(page.getByRole("heading", { name: "AI 对话界面词汇表", level: 1 })).toBeVisible();
+    await expect(page.locator("article[data-term]")).toHaveCount(20);
+
+    await page.getByRole("button", { name: "Streaming", exact: true }).click();
+    await expect(page.locator("article[data-term]")).toHaveCount(4);
+    await expect(page.getByText("4 terms")).toBeVisible();
+
+    await page.getByRole("button", { name: "Loading", exact: true }).click();
+    await expect(page.locator("article[data-term]")).toHaveCount(2);
+
+    await page.getByRole("button", { name: "All", exact: true }).click();
+    await expect(page.locator("article[data-term]")).toHaveCount(20);
+  });
+
+  test("pauses and resumes every demo", async ({ page }) => {
+    await page.goto("/bdesign/patterns/ai-chat/", { waitUntil: "networkidle" });
+
+    const gallery = page.getByTestId("chat-vocabulary");
+    await expect(gallery).toHaveAttribute("data-playing", "true");
+
+    await page.getByRole("button", { name: "暂停所有演示" }).click();
+    await expect(gallery).toHaveAttribute("data-playing", "false");
+    await expect(page.getByRole("button", { name: "播放所有演示" })).toBeVisible();
+
+    await page.getByRole("button", { name: "播放所有演示" }).click();
+    await expect(gallery).toHaveAttribute("data-playing", "true");
+  });
+
+  test("starts paused under prefers-reduced-motion and runs no CSS animations", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/bdesign/patterns/ai-chat/", { waitUntil: "networkidle" });
+
+    const gallery = page.getByTestId("chat-vocabulary");
+    await expect(gallery).toHaveAttribute("data-playing", "false");
+    await expect(page.getByText("检测到系统开启了“减少动态”")).toBeVisible();
+    await expect(page.getByRole("button", { name: "播放所有演示" })).toBeVisible();
+
+    const running = await page.evaluate(() => {
+      return [...document.querySelectorAll("[data-demo] *")].filter((node) => {
+        const style = getComputedStyle(node);
+        return style.animationName !== "none" && style.animationPlayState === "running";
+      }).length;
+    });
+    expect(running).toBe(0);
+  });
+
+  test("every demo button has an accessible name", async ({ page }) => {
+    await page.goto("/bdesign/patterns/ai-chat/", { waitUntil: "networkidle" });
+
+    const unnamed = await page.evaluate(() => {
+      return [...document.querySelectorAll("button")].filter((button) => {
+        const label = button.getAttribute("aria-label") ?? button.textContent?.trim() ?? "";
+        return label.length === 0;
+      }).length;
+    });
+    expect(unnamed).toBe(0);
+  });
+
+  test("opens the artifact push drawer", async ({ page }) => {
+    await page.goto("/bdesign/patterns/ai-chat/", { waitUntil: "networkidle" });
+
+    await page.getByRole("button", { name: "Layout", exact: true }).click();
+    const drawer = page.locator('[data-demo="push-drawer"]');
+    await drawer.getByRole("button", { name: /open artifact/i }).click();
+    await expect(drawer.getByText("25 New Blogs")).toBeVisible();
+    await expect(drawer.getByRole("button", { name: /close panel/i })).toBeVisible();
+  });
+});

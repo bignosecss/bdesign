@@ -1,7 +1,7 @@
 "use client";
 
 import { categories, registry } from "@/lib/registry";
-import { foundations, resources } from "@/lib/nav";
+import { foundations, patterns, resources } from "@/lib/nav";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
@@ -63,6 +63,17 @@ export function DocsSidebar() {
                   })}
                 </ul>
               </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <p className="px-3 pb-1 text-label-sm text-content-tertiary">模式</p>
+          <ul className="flex flex-col gap-0.5">
+            {patterns.map((pattern) => (
+              <Item key={pattern.href} href={pattern.href}>
+                {pattern.title}
+              </Item>
             ))}
           </ul>
         </section>

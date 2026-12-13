@@ -127,6 +127,21 @@
   --motion-arrival-duration: 2200ms;
   --motion-arrival-delay: 0ms;
   --motion-arrival-timing-function: ease-out;
+  --motion-stream-in-duration: 520ms;
+  --motion-stream-in-delay: 0ms;
+  --motion-stream-in-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-swap-out-duration: 280ms;
+  --motion-swap-out-delay: 0ms;
+  --motion-swap-out-timing-function: ease-out;
+  --motion-swap-in-duration: 320ms;
+  --motion-swap-in-delay: 0ms;
+  --motion-swap-in-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-panel-duration: 380ms;
+  --motion-panel-delay: 0ms;
+  --motion-panel-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-spin-duration: 800ms;
+  --motion-spin-delay: 0ms;
+  --motion-spin-timing-function: linear;
 }
 
 .dark {
