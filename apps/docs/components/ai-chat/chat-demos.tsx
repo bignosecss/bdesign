@@ -788,7 +788,7 @@ function CrossfadeSwap({ playing }: ChatDemoProps) {
         >
           <ChatToolTimeline
             label="Running tools"
-            heading="Running 4 tools"
+            heading="Running 2 tools"
             items={CROSSFADE_RUNNING}
           />
         </div>
@@ -804,7 +804,7 @@ function CrossfadeSwap({ playing }: ChatDemoProps) {
         >
           <ChatToolTimeline
             label="Executed tools"
-            heading="Executed 4 tools"
+            heading="Executed 2 tools"
             items={CROSSFADE_DONE}
           />
           <Card className="flex items-center gap-2 p-2">
@@ -985,32 +985,37 @@ function SkeletonShimmer({ playing }: ChatDemoProps) {
 
   return (
     <Frame term="skeleton shimmer" playing={playing} onReplay={replay}>
-      <div className="relative h-28 w-full max-w-sm">
-        <div
-          aria-hidden="true"
-          className={cn(
-            "absolute inset-0 flex flex-col justify-center gap-3",
-            "transition-opacity duration-[var(--motion-swap-out-duration)] ease-[var(--motion-swap-out-timing-function)] motion-reduce:transition-none",
-            showReal ? "opacity-0" : "opacity-100",
-          )}
-        >
-          <Skeleton variant="text" className="w-11/12" />
-          <Skeleton variant="text" className="w-9/12" />
-          <Skeleton variant="text" className="w-10/12" />
-          <Skeleton variant="text" className="w-2/5" />
-        </div>
-        <div
-          aria-hidden={!showReal}
-          className={cn(
-            "absolute inset-0 flex flex-col justify-center",
-            "transition-opacity duration-[var(--motion-swap-in-duration)] ease-[var(--motion-swap-in-timing-function)] motion-reduce:transition-none",
-            showReal ? "opacity-100" : "opacity-0",
-          )}
-        >
-          <Text as="p" size="body-sm" className="leading-6 text-content-primary">
-            Battery life is the strongest angle for Wrenfield right now. Three drafts are ready for
-            review.
-          </Text>
+      <div className="flex w-full max-w-sm flex-col gap-3">
+        <Text as="p" role="status" size="caption" tone="secondary">
+          {showReal ? "Drafts ready" : "Loading drafts"}
+        </Text>
+        <div className="relative h-28 w-full">
+          <div
+            aria-hidden="true"
+            className={cn(
+              "absolute inset-0 flex flex-col justify-center gap-3",
+              "transition-opacity duration-[var(--motion-swap-out-duration)] ease-[var(--motion-swap-out-timing-function)] motion-reduce:transition-none",
+              showReal ? "opacity-0" : "opacity-100",
+            )}
+          >
+            <Skeleton variant="text" className="w-11/12" />
+            <Skeleton variant="text" className="w-9/12" />
+            <Skeleton variant="text" className="w-10/12" />
+            <Skeleton variant="text" className="w-2/5" />
+          </div>
+          <div
+            aria-hidden={!showReal}
+            className={cn(
+              "absolute inset-0 flex flex-col justify-center",
+              "transition-opacity duration-[var(--motion-swap-in-duration)] ease-[var(--motion-swap-in-timing-function)] motion-reduce:transition-none",
+              showReal ? "opacity-100" : "opacity-0",
+            )}
+          >
+            <Text as="p" size="body-sm" className="leading-6 text-content-primary">
+              Battery life is the strongest angle for Wrenfield right now. Three drafts are ready
+              for review.
+            </Text>
+          </div>
         </div>
       </div>
     </Frame>
@@ -1198,7 +1203,8 @@ function MessageActions({ playing }: ChatDemoProps) {
     <Frame term="message actions" playing={playing} onReplay={handleReplay}>
       <ChatMessage
         from="assistant"
-        actionsVisible={show}
+        actionsOpen={show}
+        onActionsOpenChange={setShow}
         label="Assistant message with actions"
         className="w-full max-w-sm"
         actions={

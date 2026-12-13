@@ -239,7 +239,7 @@ export const registry: RegistryEntry[] = [
         "ghost": "工具栏或菜单内的无底色动作。"
       },
       "sizes": {
-        "xs": "行内引用、密集消息工具栏；不要用于主操作。",
+        "xs": "28px 高的行内引用、密集消息工具栏；不要用于主操作。",
         "sm": "紧凑工具栏",
         "md": "默认",
         "lg": "页头主操作"
@@ -248,7 +248,9 @@ export const registry: RegistryEntry[] = [
         "labelChars": 16,
         "filledPerView": 1,
         "children": "text-only",
-        "minTouchTargetPx": 48
+        "minTouchTargetPx": 48,
+        "xsMinTouchTargetPx": 28,
+        "xsUse": "inline citations and dense message toolbars only; never a primary action"
       },
       "aliases": [
         "CTA",
@@ -1391,12 +1393,13 @@ export const registry: RegistryEntry[] = [
       "states": {
         "streaming": "新 markdown 块用 stream-in；块内继续增长的文字不重复动画。",
         "error": "保留已生成的部分，在行内给出 Retry。",
+        "actionsOpen": "受控展开消息操作；不传时由 hover / focus 控制，隐藏时 inert。",
         "reduced-motion": "循环停止、相位即时替换、流式文本直接显示完整内容。"
       },
       "parts": {
         "Chat": "布局根：flex min-h-0 flex-col gap-3。",
         "ChatMessageList": "可聚焦的滚动区域（role=region）；stickToBottom 时提供 Jump to latest。",
-        "ChatMessage": "语义 from、state、actions 与 onRetry。",
+        "ChatMessage": "语义 from、state、actionsOpen、actions 与 onRetry。",
         "ChatComposer": "受控输入、Chip 附件、IconButton 发送/停止。",
         "ChatCitation": "全圆角引用胶囊 + 悬停/聚焦来源卡（elevation-overlay）。",
         "ChatToolCall": "Base UI Collapsible；展开即时布局，只动 opacity/translate。",

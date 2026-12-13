@@ -516,7 +516,9 @@ Need to show status?
 **Limits** (also machine-readable in each `meta.json`): one `filled` Button per view;
 `filledPerView` is advisory, `labelChars` is a soft limit. Icon-only actions must use
 `IconButton` with an accessible label. `Button` also ships an `xs` size for inline controls
-such as citations and dense message toolbars; it is not for primary actions.
+such as citations and dense message toolbars; it is not for primary actions. `xs` is 28px high
+and is an explicit inline exception to the 48px primary target; it still meets WCAG 2.5.8's
+24px minimum. Never use `xs` for the main action on a view.
 
 ### Design Tokens
 

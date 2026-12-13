@@ -340,12 +340,16 @@ export type ChatMessageProps = Omit<HTMLAttributes<HTMLDivElement>, "actions"> &
   state?: "complete" | "streaming" | "error";
   /** Toolbar slot. Kept in the DOM at a fixed height and inert while hidden. */
   actions?: ReactNode;
-  /** Force the actions row visible (documentation, screenshots); hover and focus still reveal it. */
-  actionsVisible?: boolean;
+  /** Controlled visibility of the actions row. When omitted, hover and focus control it. */
+  actionsOpen?: boolean;
+  /** Initial visibility when the actions row is uncontrolled. */
+  defaultActionsOpen?: boolean;
+  /** Called when hover or focus asks the actions row to open or close. */
+  onActionsOpenChange?: (open: boolean) => void;
   onRetry?: () => void;
   retryLabel?: string;
   errorLabel?: string;
-  /** Accessible name used when the message has actions. */
+  /** Accessible name for the message group. Defaults to the sender role. */
   label?: string;
 };
 
@@ -370,7 +374,9 @@ export const ChatMessage = forwardRef<HTMLDivElement, ChatMessageProps>(function
     from,
     state = "complete",
     actions,
-    actionsVisible = false,
+    actionsOpen,
+    defaultActionsOpen = false,
+    onActionsOpenChange,
     onRetry,
     retryLabel = "Retry",
     errorLabel = "Response failed",
@@ -382,10 +388,17 @@ export const ChatMessage = forwardRef<HTMLDivElement, ChatMessageProps>(function
   ref,
 ) {
   const innerRef = useRef<HTMLDivElement>(null);
-  const [actionsOpen, setActionsOpen] = useState(false);
+  const [uncontrolledActionsOpen, setUncontrolledActionsOpen] = useState(defaultActionsOpen);
   const interactive = Boolean(actions);
   const isSystem = from === "system";
-  const showActions = Boolean(actions) && (actionsVisible || actionsOpen);
+  const actionsVisible = actionsOpen ?? uncontrolledActionsOpen;
+  const showActions = Boolean(actions) && actionsVisible;
+
+  const setActionsOpen = (next: boolean) => {
+    if (next === actionsVisible) return;
+    if (actionsOpen === undefined) setUncontrolledActionsOpen(next);
+    onActionsOpenChange?.(next);
+  };
 
   const closeActions = () => {
     if (innerRef.current?.contains(document.activeElement)) return;
@@ -393,7 +406,7 @@ export const ChatMessage = forwardRef<HTMLDivElement, ChatMessageProps>(function
   };
 
   const bubbleClasses = cn(
-    "max-w-[85%] rounded-lg px-3 py-2 text-body-md leading-5",
+    "max-w-80 rounded-lg px-3 py-2 text-body-md leading-5",
     from === "user"
       ? "bg-surface-raised text-content-primary"
       : "border border-border-default bg-surface-default text-content-primary",
@@ -407,8 +420,8 @@ export const ChatMessage = forwardRef<HTMLDivElement, ChatMessageProps>(function
         innerRef.current = node;
         assignRef(ref, node);
       }}
-      role={interactive ? "group" : undefined}
-      aria-label={interactive ? (label ?? SENDER_LABEL[from]) : undefined}
+      role="group"
+      aria-label={label ?? SENDER_LABEL[from]}
       tabIndex={interactive ? 0 : undefined}
       data-from={from}
       data-state={state}
@@ -421,7 +434,7 @@ export const ChatMessage = forwardRef<HTMLDivElement, ChatMessageProps>(function
       }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          setActionsOpen(false);
+          closeActions();
         }
       }}
       className={cn(
@@ -446,7 +459,7 @@ export const ChatMessage = forwardRef<HTMLDivElement, ChatMessageProps>(function
       {state === "error" ? (
         <div
           role="alert"
-          className="mt-2 flex w-full max-w-[85%] items-center gap-2 text-label-sm text-error-base"
+          className="mt-2 flex w-full max-w-80 items-center gap-2 text-label-sm text-error-base"
         >
           <span aria-hidden="true">!</span>
           <span>{errorLabel}</span>
@@ -839,12 +852,16 @@ export function ChatApproval({
   deniedText = "Denied — nothing happened",
   className,
 }: ChatApprovalProps) {
+  const titleId = useId();
+
   return (
     <Card
       data-result={result}
+      role="group"
+      aria-labelledby={titleId}
       className={cn("w-full max-w-80 p-3 motion-safe:animate-chat-row-in", className)}
     >
-      <Text as="p" size="body-sm" className="font-semibold text-content-primary">
+      <Text as="h3" id={titleId} size="body-sm" className="font-semibold text-content-primary">
         {title}
       </Text>
       {description ? (

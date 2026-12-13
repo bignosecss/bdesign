@@ -27,7 +27,7 @@
     "ghost": "工具栏或菜单内的无底色动作。"
   },
   "sizes": {
-    "xs": "行内引用、密集消息工具栏；不要用于主操作。",
+    "xs": "28px 高的行内引用、密集消息工具栏；不要用于主操作。",
     "sm": "紧凑工具栏",
     "md": "默认",
     "lg": "页头主操作"
@@ -36,7 +36,9 @@
     "labelChars": 16,
     "filledPerView": 1,
     "children": "text-only",
-    "minTouchTargetPx": 48
+    "minTouchTargetPx": 48,
+    "xsMinTouchTargetPx": 28,
+    "xsUse": "inline citations and dense message toolbars only; never a primary action"
   },
   "aliases": ["CTA", "主按钮"],
   "replaces": ["<button>", "<a role=button>"],

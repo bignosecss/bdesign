@@ -114,6 +114,38 @@ describe("Chat", () => {
     expect(jump).toHaveAttribute("inert");
   });
 
+  it("names every message group by sender", () => {
+    render(
+      <>
+        <ChatMessage from="user">Question</ChatMessage>
+        <ChatMessage from="assistant">Answer</ChatMessage>
+        <ChatMessage from="system">Context</ChatMessage>
+      </>,
+    );
+
+    expect(screen.getByRole("group", { name: "User message" })).toHaveTextContent("Question");
+    expect(screen.getByRole("group", { name: "Assistant message" })).toHaveTextContent("Answer");
+    expect(screen.getByRole("group", { name: "System message" })).toHaveTextContent("Context");
+  });
+
+  it("supports a controlled actions disclosure", () => {
+    const { rerender } = render(
+      <ChatMessage from="assistant" actions={<Button>Copy</Button>} actionsOpen={false}>
+        Answer
+      </ChatMessage>,
+    );
+
+    const actions = screen.getByRole("button", { name: "Copy" }).parentElement;
+    expect(actions).toHaveAttribute("inert");
+
+    rerender(
+      <ChatMessage from="assistant" actions={<Button>Copy</Button>} actionsOpen>
+        Answer
+      </ChatMessage>,
+    );
+    expect(actions).not.toHaveAttribute("inert");
+  });
+
   it("keeps message actions inert until hover or keyboard focus", async () => {
     render(
       <ChatMessage from="assistant" actions={<Button>Copy</Button>} label="Assistant answer">
@@ -259,6 +291,11 @@ describe("Chat", () => {
     const { rerender } = render(
       <ChatApproval title="Publish 3 drafts?" onAllow={onAllow} onDeny={onDeny} />,
     );
+
+    expect(screen.getByRole("group", { name: "Publish 3 drafts?" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Publish 3 drafts?" }),
+    ).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Allow" }));
     expect(onAllow).toHaveBeenCalledOnce();

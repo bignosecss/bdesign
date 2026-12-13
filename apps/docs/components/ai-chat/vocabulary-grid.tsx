@@ -84,7 +84,7 @@ function TermCard({
         data-demo={term.id}
         data-playing={demoPlaying}
         className={cn(
-          "relative flex min-h-44 items-center justify-center overflow-hidden rounded-md border border-border-default bg-surface-muted p-5",
+          "relative flex min-h-44 items-center justify-center overflow-hidden rounded-lg border border-border-default bg-surface-muted p-5",
           term.wide && "min-h-56",
         )}
       >

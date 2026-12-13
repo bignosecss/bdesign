@@ -2,12 +2,16 @@
 
 import { useState, type ReactNode } from "react";
 import { Button } from "../Button/Button";
+import { Text } from "../Text/Text";
 import { Skeleton } from "./Skeleton";
 
 function SkeletonPlayback({ children }: { children: ReactNode }) {
   const [playing, setPlaying] = useState(true);
   return (
     <div className="flex w-full max-w-sm flex-col gap-3" data-playing={playing}>
+      <Text as="p" size="caption" tone="secondary">
+        Loading content
+      </Text>
       {children}
       <Button
         variant="outlined"
