@@ -341,12 +341,22 @@ Motion carries state, not decoration.
 - **State changes** land in 150ms with a symmetric curve. Anything slower than 200ms on a hover
   feels broken.
 - **Arrival** is the one-shot "this just landed" highlight. It fires once, never loops, and is
-  the only motion allowed to last longer than a second.
-- **What does not move:** page layout, lists reordering without a clear cause, and anything that
-  would animate `height`, `width`, `top` or `left`. Animate `transform` and `opacity`; animate
-  color or border-color when the color change is the point.
-- **Reduced motion:** under `prefers-reduced-motion: reduce`, remove transforms and fades but keep
-  the information. The arrival highlight becomes a static tint; it does not disappear.
+  the only non-looping motion allowed to last longer than a second.
+- **Stream-in** is for content that arrives in chunks from a network. New text starts at low
+  opacity with a 4px blur and resolves in 520ms. It may repeat for as long as the stream lasts,
+  but only on the text that just arrived.
+- **Phase swap** replaces one state with another: the old state exits in 280ms and the new one
+  enters in 320ms with a short overlap. Exit faster than enter, or the change feels stuck.
+- **Panel** is a surface that changes the layout beside it. Move the panel with `translate` and
+  use FLIP or View Transitions for the reflow; never animate `width`, `height`, `top` or `left`.
+- **Activity loops** (`spin`) mark work with no known duration. A loop may run only while the
+  work is real, and it must be paired with a status word; a bare spinner is not a status.
+- **What does not move:** page layout, lists reordering without a clear cause, and layout
+  properties animated directly. Animate `transform` and `opacity`; animate color or border-color
+  when the color change is the point.
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, remove transforms, fades and loops
+  but keep the information. Streamed text appears at full opacity, the phase swap becomes an
+  instant replacement, and the activity loop becomes a static status word.
 
 ### Design Tokens
 
@@ -360,6 +370,26 @@ motion:
     duration: 2200ms
     delay: 0ms
     timingFunction: ease-out
+  stream-in:
+    duration: 520ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.32, 0.72, 0, 1)
+  swap-out:
+    duration: 280ms
+    delay: 0ms
+    timingFunction: ease-out
+  swap-in:
+    duration: 320ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.32, 0.72, 0, 1)
+  panel:
+    duration: 380ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.32, 0.72, 0, 1)
+  spin:
+    duration: 800ms
+    delay: 0ms
+    timingFunction: linear
 ```
 
 ## Voice & Content Strategy
@@ -500,5 +530,5 @@ role name, and a token that no component uses is not part of the system.
 | Typography | `headline-lg`, `headline-md`, `headline-sm`, `body-lg`, `body-md`, `body-sm`, `label-md`, `label-sm`, `caption`, `code`                                             |
 | Spacing    | `unit`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `page-gutter`, `page-block`, `page-max-width`                                                                          |
 | Rounded    | `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `full`                                                                                                                        |
-| Motion     | `state-change`, `arrival`                                                                                                                                           |
+| Motion     | `state-change`, `arrival`, `stream-in`, `swap-out`, `swap-in`, `panel`, `spin`                                                                                      |
 | Components | `button-primary`, `button-secondary`, `card`, `input`, `elevation-sm`, `elevation-overlay`                                                                          |

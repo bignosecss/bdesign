@@ -61,6 +61,9 @@ export default async function HomePage() {
           <Button asChild variant="tonal">
             <Link href="/foundations/color">查看 token</Link>
           </Button>
+          <Button asChild variant="text">
+            <Link href="/patterns/ai-chat">浏览 AI 对话词汇</Link>
+          </Button>
         </div>
       </section>
 

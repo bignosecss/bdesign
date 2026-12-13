@@ -27,6 +27,14 @@
   }
 }
 
+/* The vocabulary page's Pause control stops every looping demo without
+   hiding content. This is animation-play-state, not a reduced-motion reset. */
+[data-playing="false"] *,
+[data-playing="false"] *::before,
+[data-playing="false"] *::after {
+  animation-play-state: paused !important;
+}
+
 /* Shiki emits --shiki-light / --shiki-dark on every token. */
 .shiki {
   margin: 0;
