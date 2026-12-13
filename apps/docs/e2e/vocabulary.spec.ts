@@ -70,6 +70,37 @@ test.describe("AI chat vocabulary", () => {
     expect(unnamed).toBe(0);
   });
 
+  test("renders the citation as a full-radius pill", async ({ page }) => {
+    await page.goto("/bdesign/patterns/ai-chat/", { waitUntil: "networkidle" });
+
+    const citation = page.locator(
+      '[data-demo="citation-chip"] button[aria-label="Source 1: wrenfield.com"]',
+    );
+    await expect(citation).toBeVisible();
+
+    const shape = await citation.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return {
+        radius: Number.parseFloat(style.borderTopLeftRadius),
+        height: node.getBoundingClientRect().height,
+      };
+    });
+    expect(shape.height).toBeGreaterThan(0);
+    expect(shape.radius).toBeGreaterThanOrEqual(shape.height / 2 - 0.5);
+  });
+
+  test("uses an icon-only IconButton for composer send and stop", async ({ page }) => {
+    await page.goto("/bdesign/patterns/ai-chat/", { waitUntil: "networkidle" });
+
+    const composer = page.locator('[data-demo="composer-states"]');
+    const send = composer.getByRole("button", { name: /^(Send|Stop generating)$/ });
+    await expect(send).toBeVisible();
+
+    const label = await send.getAttribute("aria-label");
+    expect(label === "Send" || label === "Stop generating").toBe(true);
+    expect((await send.evaluate((node) => node.textContent?.trim() ?? "")).length).toBe(0);
+  });
+
   test("opens the artifact push drawer", async ({ page }) => {
     await page.goto("/bdesign/patterns/ai-chat/", { waitUntil: "networkidle" });
 
