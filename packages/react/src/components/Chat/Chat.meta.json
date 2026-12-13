@@ -1,0 +1,111 @@
+{
+  "name": "Chat",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.3.0",
+  "description": "Agent 对话的布局、消息、输入、状态、工具与产物组件家族。",
+  "whenToUse": "构建一个有流式回答、工具调用、引用和产物的 agent 对话界面。",
+  "whenNotToUse": [
+    {
+      "case": "只是展示一段静态聊天记录截图",
+      "useInstead": "Card + Text"
+    },
+    {
+      "case": "需要全屏的富文本编辑器",
+      "useInstead": "Textarea 或应用自己的编辑器"
+    },
+    {
+      "case": "只需要一次性的通知",
+      "useInstead": "Toast"
+    }
+  ],
+  "variants": {
+    "user": "ChatMessage.from：用户消息，右对齐、raised 表面。",
+    "assistant": "ChatMessage.from：助手消息，默认的表面与边框。",
+    "system": "ChatMessage.from：系统提示，居中、无气泡。",
+    "complete": "ChatMessage.state：完成态。",
+    "streaming": "ChatMessage.state：生成中，气泡标记 aria-busy。",
+    "error": "ChatMessage.state / ChatStatus.state / 工具状态：失败；保留已有文本并使用 error 色。",
+    "idle": "ChatComposer.state / ChatApproval.result：空闲或等待授权。",
+    "generating": "ChatComposer.state：生成中，发送按钮切换为停止。",
+    "approved": "ChatApproval.result：已允许，结果用 role=status 播报。",
+    "denied": "ChatApproval.result：已拒绝，结果用 role=status 播报。",
+    "dots": "ChatStatus.variant：三点等待循环。",
+    "shimmer": "ChatStatus.variant：状态词扫光。",
+    "ticker": "ChatStatus.variant：带秒数的计时器。",
+    "phase": "ChatStatus.variant：阶段名，用 swap-out / swap-in 交叉淡化。",
+    "thinking": "ChatStatus.state：思考中。",
+    "working": "ChatStatus.state：执行中。",
+    "done": "ChatMessage.state / ChatStatus.state / 工具状态：完成，停止循环。",
+    "fade": "ChatStreamingText.variant：新块按 stream-in 淡入。",
+    "caret": "ChatStreamingText.variant：流式文本末尾的方块光标。",
+    "typewriter": "ChatStreamingText.variant：短句逐字显示。",
+    "markdown": "ChatStreamingText.variant：已提交的 markdown 片段。",
+    "queued": "工具状态：等待执行。",
+    "running": "工具状态：正在执行，显示旋转弧。",
+    "push": "ChatArtifactPanel.mode：挤压主列，保留上下文。",
+    "overlay": "ChatArtifactPanel.mode：覆盖在主列上，使用 overlay 阴影。"
+  },
+  "states": {
+    "streaming": "新 markdown 块用 stream-in；块内继续增长的文字不重复动画。",
+    "error": "保留已生成的部分，在行内给出 Retry。",
+    "reduced-motion": "循环停止、相位即时替换、流式文本直接显示完整内容。"
+  },
+  "parts": {
+    "Chat": "布局根：flex min-h-0 flex-col gap-3。",
+    "ChatMessageList": "可聚焦的滚动区域（role=region）；stickToBottom 时提供 Jump to latest。",
+    "ChatMessage": "语义 from、state、actions 与 onRetry。",
+    "ChatComposer": "受控输入、Chip 附件、IconButton 发送/停止。",
+    "ChatCitation": "全圆角引用胶囊 + 悬停/聚焦来源卡（elevation-overlay）。",
+    "ChatToolCall": "Base UI Collapsible；展开即时布局，只动 opacity/translate。",
+    "ChatToolTimeline": "带竖轨的有序工具行；running → done 使用 swap token 交叉淡化。",
+    "ChatApproval": "内联授权卡；Allow / Deny 两个等权动作。",
+    "ChatStatus": "dots / shimmer / ticker / phase，状态词必填。",
+    "ChatStreamingText": "fade / caret / typewriter / markdown 四种流式呈现。",
+    "ChatArtifactPanel": "push / overlay 产物面板；push 用 scope View Transition 重排，面板本身用 translate。"
+  },
+  "limits": {
+    "messageActions": "固定行高；隐藏时 inert；不得改变气泡高度。",
+    "filledPerView": 1,
+    "citationPill": "内联胶囊，标签不超过 12 字符；来源卡不是可聚焦的第二个动作。",
+    "statusWord": "loops 必须和状态词成对出现。",
+    "durations": "不允许传入任意 duration；节奏只能来自 motion token。",
+    "panelFocus": "用户触发开关时把焦点送到面板或主列。"
+  },
+  "aliases": ["conversation", "agent chat", "transcript"],
+  "replaces": ["手写 role=region 滚动区", "手写 button 图标发送键", "手写 citation popover"],
+  "example": "<Chat><ChatMessageList label=\"Conversation\"><ChatMessage from=\"assistant\">…</ChatMessage></ChatMessageList><ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
+  "counterExample": "<button onClick={send}><svg aria-hidden=\"true\" /></button>（图标按钮没有无障碍名称）",
+  "tokens": [
+    "--surface-default",
+    "--surface-raised",
+    "--surface-muted",
+    "--border-default",
+    "--border-strong",
+    "--content-primary",
+    "--content-secondary",
+    "--accent-base",
+    "--accent-container",
+    "--accent-container-foreground",
+    "--success-base",
+    "--error-base",
+    "--focus-ring",
+    "--elevation-overlay-shadow",
+    "--rounded-full",
+    "--motion-state-change-duration",
+    "--motion-stream-in-duration",
+    "--motion-swap-out-duration",
+    "--motion-swap-in-duration",
+    "--motion-row-in-duration",
+    "--motion-panel-duration",
+    "--motion-spin-duration",
+    "--motion-shimmer-duration",
+    "--motion-skeleton-duration",
+    "--motion-typing-dots-duration",
+    "--motion-typing-dots-delay",
+    "--motion-caret-blink-duration",
+    "--motion-typewriter-duration",
+    "--motion-markdown-flash-duration",
+    "--motion-shake-duration"
+  ]
+}

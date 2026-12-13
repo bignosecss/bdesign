@@ -1,0 +1,49 @@
+{
+  "name": "Progress",
+  "category": "Feedback",
+  "status": "stable",
+  "since": "0.3.0",
+  "description": "可测量的确定进度环或进度条；value 与 label 必填。",
+  "whenToUse": "任务有真实的完成比例，并且这个比例会更新，例如索引来源或上传文件。",
+  "whenNotToUse": [
+    {
+      "case": "完成度不可测量",
+      "useInstead": "ChatStatus（状态词 + spin / typing dots）"
+    },
+    {
+      "case": "只是占位布局",
+      "useInstead": "Skeleton"
+    },
+    {
+      "case": "需要步骤而不是百分比",
+      "useInstead": "ChatToolTimeline"
+    }
+  ],
+  "variants": {
+    "bar": "水平进度条，适合表格行或页面宽度。",
+    "ring": "紧凑的进度环，中间显示百分比，适合卡片角落。"
+  },
+  "limits": {
+    "determinateOnly": true,
+    "label": "required",
+    "value": "0 到 max；超出会被夹紧。",
+    "valueText": "使用 tabular-nums，避免数字宽度跳动。"
+  },
+  "aliases": ["progress bar", "progress ring", "determinate loader"],
+  "replaces": ["手写 <div style={{ width: percent }}> 进度条"],
+  "example": "<Progress value={64} label=\"Indexing 25 sources\" variant=\"ring\" />",
+  "counterExample": "<Progress value={null} label=\"Loading\" />（不确定进度用 ChatStatus）",
+  "tokens": [
+    "--surface-muted",
+    "--border-default",
+    "--accent-base",
+    "--content-primary",
+    "--content-secondary",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function",
+    "--rounded-full"
+  ],
+  "defaults": {
+    "variant": "bar"
+  }
+}
