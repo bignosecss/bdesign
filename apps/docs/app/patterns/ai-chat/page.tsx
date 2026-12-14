@@ -7,7 +7,9 @@ import {
   Heading,
   Text,
 } from "@bignosecss/bdesign-react";
+import Link from "next/link";
 import { VocabularyGrid } from "@/components/ai-chat/vocabulary-grid";
+import { VideoFigure } from "@/components/video-figure";
 
 export const metadata = {
   title: "AI 对话界面",
@@ -80,6 +82,28 @@ export default function AiChatPattern() {
             </Card>
           ))}
         </div>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <Heading level={2} size="md">
+          录屏：消息小地图
+        </Heading>
+        <Text size="body-sm" tone="secondary" className="max-w-2xl">
+          60 fps 逐帧录制的{" "}
+          <Link href="/components/chat-message-rail" className="text-accent-text hover:underline">
+            ChatMessageRail
+          </Link>
+          ：鼠标从右侧进入，沿轨道滑过每条用户消息的预览，在第 4 条刻度上点击跳到对应消息，
+          再扫过下一条预览后离开。画面取自本地构建，未做后期合成。
+        </Text>
+        <VideoFigure
+          src="/media/chat-message-rail/minimap-6s.mp4"
+          poster="/media/chat-message-rail/minimap-poster.png"
+          width={740}
+          height={620}
+          label="消息小地图交互录屏"
+          caption="录屏内容：悬停预览、点击第 4 条刻度跳转、离开后淡出收起；静音，60 fps，6.3 秒。"
+        />
       </section>
 
       <section className="flex flex-col gap-4">
