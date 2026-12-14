@@ -160,7 +160,9 @@ export const ChatMessageRail = forwardRef<HTMLDivElement, ChatMessageRailProps>(
 
     const labelText = items[currentPreview ?? active ?? 0]?.user ?? "User message";
     const positionIndex = Math.min(currentPreview ?? lastPositionRef.current, items.length - 1);
-    const previewItem = items[currentPreview ?? active ?? 0];
+    // Content follows the card's position, not the active message, so the
+    // closing fade never swaps to different text mid-transition.
+    const previewItem = items[positionIndex];
     const open = currentPreview !== null;
     const stripCount =
       stripHeight > 0
