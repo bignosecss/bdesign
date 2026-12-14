@@ -11,7 +11,7 @@ test.describe("AI chat vocabulary", () => {
     await page.goto("/bdesign/patterns/ai-chat/", { waitUntil: "networkidle" });
 
     await expect(page.getByRole("heading", { name: "AI 对话界面词汇表", level: 1 })).toBeVisible();
-    await expect(page.locator("article[data-term]")).toHaveCount(20);
+    await expect(page.locator("article[data-term]")).toHaveCount(21);
 
     await page.getByRole("button", { name: "Streaming", exact: true }).click();
     await expect(page.locator("article[data-term]")).toHaveCount(4);
@@ -21,7 +21,7 @@ test.describe("AI chat vocabulary", () => {
     await expect(page.locator("article[data-term]")).toHaveCount(2);
 
     await page.getByRole("button", { name: "All", exact: true }).click();
-    await expect(page.locator("article[data-term]")).toHaveCount(20);
+    await expect(page.locator("article[data-term]")).toHaveCount(21);
   });
 
   test("pauses and resumes every demo", async ({ page }) => {

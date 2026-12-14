@@ -33,7 +33,7 @@ props 表、使用的 token、无障碍说明，以及正确/错误示例。搜�
 | 包                                            | 内容                                                                   |
 | --------------------------------------------- | ---------------------------------------------------------------------- |
 | [`@bignosecss/bdesign`](packages/tokens)      | 设计 token：`styles.css`、`tailwind.css`、`tokens.json`、`tokens.d.ts` |
-| [`@bignosecss/bdesign-react`](packages/react) | 20 个 React 组件，ESM + 类型 + 编译后的 `styles.css`                   |
+| [`@bignosecss/bdesign-react`](packages/react) | 21 个 React 组件，ESM + 类型 + 编译后的 `styles.css`                   |
 | [`@bignosecss/docs`](apps/docs)               | 文档站（私有，不发布）                                                 |
 
 两个发布包共享同一个版本，由 Changesets 一起发布。

@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { Button } from "../Button/Button";
+import { ChatMessageRail, type ChatMessageRailItem } from "../ChatMessageRail/ChatMessageRail";
 import { Text } from "../Text/Text";
 import {
   Chat,
@@ -281,3 +282,45 @@ export const StickToBottom = () => (
     ))}
   </ChatMessageList>
 );
+
+const RAIL_DEMO_ITEMS: ChatMessageRailItem[] = [
+  {
+    id: "research",
+    user: "Map the battery research",
+    assistant: "25 cited videos, grouped by intent.",
+  },
+  { id: "angle", user: "Which angle is strongest?", assistant: "Battery life in cold weather." },
+  {
+    id: "drafts",
+    user: "Draft three post ideas",
+    assistant: "Cold weather, charge length, drain habits.",
+  },
+  {
+    id: "intent",
+    user: "Informational or commercial?",
+    assistant: "Mostly informational, with a warm commercial tail.",
+  },
+];
+
+export const MessageRail = () => {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  return (
+    <div className="relative h-64 w-full max-w-md rounded-lg border border-border-default bg-surface-default">
+      <ChatMessageList label="Message rail demo" className="h-full rounded-lg ps-20">
+        {RAIL_DEMO_ITEMS.map((item) => (
+          <div key={item.id} className="flex flex-col gap-3">
+            <ChatMessage from="user">{item.user}</ChatMessage>
+            <ChatMessage from="assistant">{item.assistant}</ChatMessage>
+          </div>
+        ))}
+      </ChatMessageList>
+      <ChatMessageRail
+        label="Message minimap"
+        items={RAIL_DEMO_ITEMS}
+        activeIndex={activeIndex}
+        onJump={(item) => setActiveIndex(RAIL_DEMO_ITEMS.indexOf(item))}
+      />
+    </div>
+  );
+};

@@ -9,6 +9,7 @@ import {
   ChatComposer,
   ChatMessage,
   ChatMessageList,
+  ChatMessageRail,
   ChatStatus,
   ChatStreamingText,
   ChatToolCall,
@@ -18,6 +19,7 @@ import {
   Skeleton,
   Text,
   type ChatArtifactPanelHandle,
+  type ChatMessageRailItem,
 } from "@bignosecss/bdesign-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
@@ -1231,7 +1233,106 @@ function MessageActions({ playing }: ChatDemoProps) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 17. Composer states                                                         */
+/* 17. Message minimap                                                         */
+/* -------------------------------------------------------------------------- */
+
+const MINIMAP_ITEMS: ChatMessageRailItem[] = [
+  {
+    id: "research",
+    user: "Can you map the battery research for Wrenfield?",
+    assistant: "I pulled the top 25 cited videos and grouped them by search intent.",
+  },
+  {
+    id: "angle",
+    user: "Which angle is strongest?",
+    assistant:
+      "Battery life in cold weather. It drives roughly 40% of buyer questions and every source agrees on the mechanism.",
+  },
+  {
+    id: "drafts",
+    user: "Turn that into three post ideas.",
+    assistant:
+      "1. Do e-bike batteries lose range in cold weather? 2. How long should a charge really last? 3. Five habits that quietly drain your battery.",
+  },
+  {
+    id: "intent",
+    user: "Are these informational or commercial?",
+    assistant:
+      "Mostly informational. Commercial queries are a smaller but warmer segment, so the cold-weather piece is the best entry point.",
+  },
+  {
+    id: "next",
+    user: "Start with the cold-weather outline.",
+    assistant: "I drafted the outline with the mechanism, the data, and a short buying checklist.",
+  },
+];
+
+function MessageMinimap({ playing }: ChatDemoProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const jumpToMessage = (index: number) => {
+    const root = listRef.current;
+    const region = root?.querySelector<HTMLElement>('[role="region"]');
+    const target = root?.querySelector<HTMLElement>(`[data-minimap-message="${index}"]`);
+    if (!region || !target) return;
+
+    const top =
+      target.getBoundingClientRect().top -
+      region.getBoundingClientRect().top +
+      region.scrollTop -
+      8;
+    region.scrollTo({ top, behavior: "auto" });
+  };
+
+  const handleReplay = () => {
+    setActiveIndex(0);
+    setPreviewIndex(null);
+  };
+
+  return (
+    <Frame term="message minimap" playing={playing} onReplay={handleReplay} wide>
+      <div className="flex w-full max-w-md flex-col gap-2">
+        <div className="relative h-72 w-full rounded-lg border border-border-default bg-surface-default">
+          <ChatMessageList
+            ref={listRef}
+            label="Minimap demo conversation"
+            className="h-full rounded-lg ps-20"
+          >
+            {MINIMAP_ITEMS.map((item, index) => (
+              <div key={item.id} className="flex flex-col gap-3">
+                <ChatMessage from="user" data-minimap-message={index}>
+                  {item.user}
+                </ChatMessage>
+                {item.assistant ? (
+                  <ChatMessage from="assistant">{item.assistant}</ChatMessage>
+                ) : null}
+              </div>
+            ))}
+          </ChatMessageList>
+          <ChatMessageRail
+            label="Conversation message minimap"
+            items={MINIMAP_ITEMS}
+            activeIndex={activeIndex}
+            previewIndex={previewIndex}
+            onPreviewIndexChange={setPreviewIndex}
+            onJump={(item, index) => {
+              setActiveIndex(MINIMAP_ITEMS.indexOf(item));
+              jumpToMessage(index);
+            }}
+          />
+        </div>
+        <Text size="caption" tone="secondary">
+          Hover a tick, or Tab to the rail and use ↑ ↓ · Home End · Enter · Escape.
+        </Text>
+      </div>
+    </Frame>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 18. Composer states                                                         */
 /* -------------------------------------------------------------------------- */
 
 function ComposerStates({ playing }: ChatDemoProps) {
@@ -1574,6 +1675,7 @@ export const chatDemos: Record<string, ComponentType<ChatDemoProps>> = {
   "determinate-progress": DeterminateProgress,
   "citation-chip": CitationChip,
   "message-actions": MessageActions,
+  "message-minimap": MessageMinimap,
   "composer-states": ComposerStates,
   "error-retry": ErrorRetry,
   "push-drawer": PushDrawer,

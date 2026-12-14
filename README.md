@@ -36,7 +36,7 @@ Search is static (Pagefind) and works offline after load.
 | Package                                       | Contents                                                                  |
 | --------------------------------------------- | ------------------------------------------------------------------------- |
 | [`@bignosecss/bdesign`](packages/tokens)      | Design tokens: `styles.css`, `tailwind.css`, `tokens.json`, `tokens.d.ts` |
-| [`@bignosecss/bdesign-react`](packages/react) | 20 React components, ESM + types + compiled `styles.css`                  |
+| [`@bignosecss/bdesign-react`](packages/react) | 21 React components, ESM + types + compiled `styles.css`                  |
 | [`@bignosecss/docs`](apps/docs)               | The documentation site (private, not published)                           |
 
 Both published packages share one version and are released together with Changesets.

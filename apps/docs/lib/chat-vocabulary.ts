@@ -241,6 +241,19 @@ export const chatTerms: ChatTerm[] = [
     buildWith: ["ChatMessage", "Button", "--motion-state-change"],
   },
   {
+    id: "message-minimap",
+    term: "Message minimap",
+    aliases: ["message rail", "conversation map", "timeline minimap"],
+    category: "conversation",
+    zh: "长对话左侧的 72px 迷你地图：每条用户消息一个 24×2px 刻度，悬停或键盘选择最近的刻度，右侧弹出预览卡。",
+    note: "指针 Y 决定最近的刻度，刻度按距离缩成 1 / 0.667 / 0.417 / 0.333；整个轨道是一个 button，预览卡只是 aria-hidden 的视觉层，不抢焦点。pointer: coarse 时轨道隐藏，避免触摸误触。",
+    sayThis:
+      "Add a 72px message minimap where hovering or arrowing along the rail previews the nearest user message and clicking jumps to it.",
+    impl: "nearest tick by pointer Y · scale 1/.667/.417/.333 · 150ms scale/opacity · preview 320px · click jump",
+    related: ["message-actions", "stick-to-bottom", "citation-chip"],
+    buildWith: ["ChatMessageRail", "--motion-state-change", "--elevation-overlay"],
+  },
+  {
     id: "composer-states",
     term: "Composer states",
     aliases: ["composer morph", "send/stop toggle"],

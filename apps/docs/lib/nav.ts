@@ -11,7 +11,7 @@ export const patterns = [
   {
     href: "/patterns/ai-chat",
     title: "AI 对话界面",
-    hint: "20 个 agent chat 动效 term 与 live demo",
+    hint: "21 个 agent chat 动效 term 与 live demo",
   },
 ] as const;
 

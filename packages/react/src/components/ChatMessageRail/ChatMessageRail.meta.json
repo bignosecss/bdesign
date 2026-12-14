@@ -1,0 +1,53 @@
+{
+  "name": "ChatMessageRail",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.4.0",
+  "description": "AI 对话的消息迷你地图：每条用户消息一个刻度，悬停或键盘预览后跳转。",
+  "whenToUse": "长对话需要快速定位历史用户消息时，叠加在消息滚动区的起始侧。",
+  "whenNotToUse": [
+    {
+      "case": "只有一两条消息",
+      "useInstead": "直接显示消息，不需要定位控件"
+    },
+    {
+      "case": "需要完整的消息目录或搜索",
+      "useInstead": "在应用侧提供目录，并用 ChatMessageList 承载消息"
+    },
+    {
+      "case": "触摸设备",
+      "useInstead": "rail 在 pointer: coarse 下隐藏，使用消息内跳转或普通滚动"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "active": "activeIndex 对应视口内消息，刻度叠加深色 foreground。",
+    "preview": "指针或键盘选择最近的刻度时，显示右侧预览卡；点击后清除。",
+    "controlled": "传入 previewIndex 时预览完全受控，否则由组件内部管理。",
+    "coarse-pointer": "pointer: coarse 时整个 rail 隐藏，避免触摸误触。",
+    "reduced-motion": "刻度缩放和预览显隐过渡立即完成，预览不缩放、不位移。"
+  },
+  "limits": {
+    "itemCount": "少于两条消息时返回 null。",
+    "railWidth": "固定 72px；命中 strip 在 start-8、宽 40px；刻度 24×2px 从 strip 左缘开始。",
+    "previewWidth": "320px；user 单行省略，assistant 最多 3 行、60px。",
+    "focus": "整条 rail 是一个原生 button；预览卡不抢焦点、不进入 tab 顺序。",
+    "motion": "只使用 motion.state-change；只动 scale / translate / opacity。"
+  },
+  "aliases": ["message minimap", "conversation minimap", "timeline rail"],
+  "replaces": ["手写滚动条标记", "手写消息目录"],
+  "example": "<ChatMessageRail label=\"Conversation messages\" items={items} activeIndex={activeIndex} onJump={(item, index) => jumpTo(index)} />",
+  "counterExample": "<ChatMessageRail items={items} onJump={() => {}} />（label 必填，预览动作需要无障碍名称）",
+  "tokens": [
+    "--surface-default",
+    "--border-strong",
+    "--content-primary",
+    "--content-secondary",
+    "--focus-ring",
+    "--elevation-overlay-shadow",
+    "--rounded-full",
+    "--rounded-xl",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function"
+  ]
+}
