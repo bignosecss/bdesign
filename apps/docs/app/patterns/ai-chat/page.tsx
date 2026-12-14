@@ -7,12 +7,14 @@ import {
   Heading,
   Text,
 } from "@bignosecss/bdesign-react";
+import Link from "next/link";
 import { VocabularyGrid } from "@/components/ai-chat/vocabulary-grid";
+import { VideoFigure } from "@/components/video-figure";
 
 export const metadata = {
   title: "AI 对话界面",
   description:
-    "Agent 聊天界面中 20 个动效术语的 live demo：streaming、status、tool calls、composer、layout 与 reduced-motion 实践。",
+    "Agent 聊天界面中 21 个动效术语的 live demo：streaming、status、tool calls、composer、layout 与 reduced-motion 实践。",
 };
 
 const moments = [
@@ -44,7 +46,7 @@ export default function AiChatPattern() {
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="accent">Patterns</Badge>
-          <Badge tone="neutral">20 terms</Badge>
+          <Badge tone="neutral">21 terms</Badge>
           <Badge tone="neutral">8 categories</Badge>
           <Badge tone="success">live demos</Badge>
         </div>
@@ -84,10 +86,32 @@ export default function AiChatPattern() {
 
       <section className="flex flex-col gap-4">
         <Heading level={2} size="md">
+          录屏：消息小地图
+        </Heading>
+        <Text size="body-sm" tone="secondary" className="max-w-2xl">
+          60 fps 逐帧录制的{" "}
+          <Link href="/components/chat-message-rail" className="text-accent-text hover:underline">
+            ChatMessageRail
+          </Link>
+          ：鼠标从右侧进入，沿轨道滑过每条用户消息的预览，在第 4 条刻度上点击跳到对应消息，
+          再扫过下一条预览后离开。画面取自本地构建，未做后期合成。
+        </Text>
+        <VideoFigure
+          src="/media/chat-message-rail/minimap-6s.mp4"
+          poster="/media/chat-message-rail/minimap-poster.png"
+          width={740}
+          height={620}
+          label="消息小地图交互录屏"
+          caption="录屏内容：悬停预览、点击第 4 条刻度跳转、离开后淡出收起；静音，60 fps，6.3 秒。"
+        />
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <Heading level={2} size="md">
           词汇表
         </Heading>
         <Text size="body-sm" tone="secondary" className="max-w-2xl">
-          20 张卡按状态语义分组。每张卡的 demo 进入视口后自动播放；顶部的暂停控制冻结动效，Replay
+          21 张卡按状态语义分组。每张卡的 demo 进入视口后自动播放；顶部的暂停控制冻结动效，Replay
           只重播当前卡。
         </Text>
         <VocabularyGrid />
@@ -95,7 +119,7 @@ export default function AiChatPattern() {
 
       <footer className="border-t border-border-default pt-4">
         <Text size="body-sm" tone="secondary" className="max-w-2xl">
-          这一版收 20 个高频词，覆盖 8 类。完整词表约 45 个词，后续会补 thinking orb、context
+          这一版收 21 个高频词，覆盖 8 类。完整词表约 45 个词，后续会补 thinking orb、context
           meter、rate limit、voice orb、plan list、checkpoint 等。
         </Text>
       </footer>

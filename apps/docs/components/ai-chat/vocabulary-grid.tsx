@@ -22,6 +22,7 @@ function categoryLabel(id: ChatCategoryId) {
 
 function buildWithHref(item: string) {
   if (item.startsWith("--motion-")) return "/foundations/motion";
+  if (item === "ChatMessageRail") return "/components/chat-message-rail";
   // Chat parts are documented on the family page, not as standalone entries.
   if (item.startsWith("Chat")) return "/components/chat";
   const slug = item

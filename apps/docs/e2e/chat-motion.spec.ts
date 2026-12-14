@@ -27,6 +27,7 @@ declare global {
 }
 
 const CHAT_PAGE = "/bdesign/components/chat/";
+const CHAT_MESSAGE_RAIL_PAGE = "/bdesign/components/chat-message-rail/";
 
 async function trackScopedViewTransitions(page: Page) {
   await page.addInitScript(() => {
@@ -318,5 +319,118 @@ test.describe("ChatToolCall expansion", () => {
     await expect
       .poll(() => panel.evaluate((node) => getComputedStyle(node).transitionProperty))
       .toBe("none");
+  });
+});
+
+test.describe("ChatMessageRail", () => {
+  test("uses the centered 8px strip and animates only tick scale", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(CHAT_MESSAGE_RAIL_PAGE, { waitUntil: "networkidle" });
+
+    const rail = page.locator("[data-chat-message-rail]").first();
+    const strip = page.locator("[data-chat-message-rail-strip]").first();
+    await rail.scrollIntoViewIfNeeded();
+
+    const box = await rail.boundingBox();
+    if (!box) throw new Error("rail has no bounding box");
+
+    const stripBox = await strip.boundingBox();
+    if (!stripBox) throw new Error("strip has no bounding box");
+    expect(stripBox.height).toBeCloseTo(32, 0);
+
+    const restScale = await page
+      .locator("[data-chat-message-rail-tick]")
+      .first()
+      .evaluate((node) => Number.parseFloat(getComputedStyle(node).scale));
+    expect(restScale).toBeCloseTo(0.333, 2);
+
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(250);
+
+    await startFixedSampler(page, "[data-chat-message-rail-tick]", 500);
+    await page.mouse.move(box.x + 8, box.y + 1);
+    const samples = await readSamples(page);
+
+    expect(samples.length).toBeGreaterThan(2);
+    expect(samples[0]?.transitionProperty).toContain("scale");
+    expect(samples[0]?.transitionDuration).toContain("0.15s");
+    expect(intermediates(samples, "scale").length).toBeGreaterThan(0);
+    expect(samples.at(-1)?.scale).toBeCloseTo(1, 1);
+  });
+
+  test("fades and scales the preview without sliding between ticks", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(CHAT_MESSAGE_RAIL_PAGE, { waitUntil: "networkidle" });
+
+    const rail = page.locator("[data-chat-message-rail]").first();
+    await rail.scrollIntoViewIfNeeded();
+    const box = await rail.boundingBox();
+    if (!box) throw new Error("rail has no bounding box");
+
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(250);
+
+    await startFixedSampler(page, "[data-chat-message-rail-preview]", 500);
+    await page.mouse.move(box.x + 8, box.y + box.height / 2);
+    const samples = await readSamples(page);
+
+    expect(samples.length).toBeGreaterThan(2);
+    expect(samples[0]?.transitionProperty).toContain("opacity");
+    expect(samples[0]?.transitionProperty).toContain("scale");
+    expect(samples[0]?.transitionDuration).toContain("0.15s");
+    expect(intermediates(samples, "opacity").length).toBeGreaterThan(0);
+    expect(intermediates(samples, "scale").length).toBeGreaterThan(0);
+    expect(samples.at(-1)?.opacity).toBeCloseTo(1, 1);
+
+    const positionerTransition = await page
+      .locator("[data-chat-message-rail-preview-position]")
+      .first()
+      .evaluate((node) => getComputedStyle(node).transitionProperty);
+    expect(positionerTransition).toBe("none");
+  });
+
+  test("respects prefers-reduced-motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(CHAT_MESSAGE_RAIL_PAGE, { waitUntil: "networkidle" });
+
+    const rail = page.locator("[data-chat-message-rail]").first();
+    await rail.scrollIntoViewIfNeeded();
+    const box = await rail.boundingBox();
+    if (!box) throw new Error("rail has no bounding box");
+
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(250);
+
+    await startFixedSampler(page, "[data-chat-message-rail-tick]", 350);
+    await page.mouse.move(box.x + 8, box.y + 1);
+    const tickSamples = await readSamples(page);
+
+    expect(tickSamples.length).toBeGreaterThan(0);
+    expect(tickSamples[0]?.transitionProperty).toBe("none");
+    const tickScales = tickSamples.flatMap((sample) =>
+      sample.scale === undefined ? [] : [sample.scale],
+    );
+    expect(
+      tickScales.every((value) => Math.abs(value - 0.333) < 0.01 || Math.abs(value - 1) < 0.01),
+    ).toBe(true);
+    expect(tickSamples.at(-1)?.scale).toBeCloseTo(1, 1);
+
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(250);
+    await startFixedSampler(page, "[data-chat-message-rail-preview]", 350);
+    await page.mouse.move(box.x + 8, box.y + box.height / 2);
+    const previewSamples = await readSamples(page);
+
+    expect(previewSamples.length).toBeGreaterThan(0);
+    expect(previewSamples[0]?.transitionProperty).toBe("none");
+    expect(previewSamples.at(-1)?.opacity).toBeGreaterThan(0.99);
+    expect(intermediates(previewSamples, "opacity")).toHaveLength(0);
+    expect(intermediates(previewSamples, "scale")).toHaveLength(0);
+    expect(
+      await page
+        .locator("[data-chat-message-rail-preview-position]")
+        .first()
+        .evaluate((node) => getComputedStyle(node).transitionProperty),
+    ).toBe("none");
   });
 });

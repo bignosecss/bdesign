@@ -16,6 +16,7 @@ import * as CardDemos from "../../../packages/react/src/components/Card/Card.dem
 import * as ChipDemos from "../../../packages/react/src/components/Chip/Chip.demo";
 import * as DotDemos from "../../../packages/react/src/components/Dot/Dot.demo";
 import * as ChatDemos from "../../../packages/react/src/components/Chat/Chat.demo";
+import * as ChatMessageRailDemos from "../../../packages/react/src/components/ChatMessageRail/ChatMessageRail.demo";
 import * as MenuDemos from "../../../packages/react/src/components/Menu/Menu.demo";
 import * as TabsDemos from "../../../packages/react/src/components/Tabs/Tabs.demo";
 import * as DialogDemos from "../../../packages/react/src/components/Dialog/Dialog.demo";
@@ -38,6 +39,7 @@ export const demoMap: Record<string, Record<string, ComponentType>> = {
   Chip: ChipDemos as unknown as Record<string, ComponentType>,
   Dot: DotDemos as unknown as Record<string, ComponentType>,
   Chat: ChatDemos as unknown as Record<string, ComponentType>,
+  ChatMessageRail: ChatMessageRailDemos as unknown as Record<string, ComponentType>,
   Menu: MenuDemos as unknown as Record<string, ComponentType>,
   Tabs: TabsDemos as unknown as Record<string, ComponentType>,
   Dialog: DialogDemos as unknown as Record<string, ComponentType>,

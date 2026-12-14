@@ -1402,6 +1402,7 @@ export const registry: RegistryEntry[] = [
         "ChatMessage": "语义 from、state、actionsOpen、actions 与 onRetry。",
         "ChatComposer": "受控输入、Chip 附件、IconButton 发送/停止。",
         "ChatCitation": "全圆角引用胶囊 + 悬停/聚焦来源卡（elevation-overlay）。",
+        "ChatMessageRail": "72px 消息迷你地图：每条用户消息 24×2px 刻度，悬停/键盘预览后跳转。",
         "ChatToolCall": "Base UI Collapsible；展开即时布局，只动 opacity/translate。",
         "ChatToolTimeline": "带竖轨的有序工具行；running → done 使用 swap token 交叉淡化。",
         "ChatApproval": "内联授权卡；Allow / Deny 两个等权动作。",
@@ -1414,6 +1415,7 @@ export const registry: RegistryEntry[] = [
         "filledPerView": 1,
         "citationPill": "内联胶囊，标签不超过 12 字符；来源卡不是可聚焦的第二个动作。",
         "statusWord": "loops 必须和状态词成对出现。",
+        "messageRail": "少于两条消息不显示；预览卡不抢焦点，pointer: coarse 下隐藏。",
         "durations": "不允许传入任意 duration；节奏只能来自 motion token。",
         "panelFocus": "用户触发开关时把焦点送到面板或主列。"
       },
@@ -1506,7 +1508,123 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "StickToBottom",
-        "code": "export const StickToBottom = () => (\n  <ChatMessageList\n    label=\"Conversation messages\"\n    stickToBottom\n    className=\"h-56 w-full max-w-md rounded-lg border border-border-default bg-surface-default\"\n  >\n    {[\n      \"I pulled the top 25 videos cited for this topic.\",\n      \"Three of them are from the same channel.\",\n      \"Draft 1: Do e-bike batteries lose range in cold weather?\",\n      \"Draft 2: How long should a charge really last?\",\n      \"Draft 3: Five habits that quietly drain your battery.\",\n      \"I grouped them by search intent.\",\n      \"Informational queries dominate the set.\",\n      \"Commercial queries are a smaller but warmer segment.\",\n    ].map((line, index) => (\n      <ChatMessage key={line} from={index % 3 === 0 ? \"user\" : \"assistant\"}>\n        {line}\n      </ChatMessage>\n    ))}\n  </ChatMessageList>\n);"
+        "code": "export const StickToBottom = () => (\n  <ChatMessageList\n    label=\"Conversation messages\"\n    stickToBottom\n    className=\"h-56 w-full max-w-md rounded-lg border border-border-default bg-surface-default\"\n  >\n    {[\n      \"I pulled the top 25 videos cited for this topic.\",\n      \"Three of them are from the same channel.\",\n      \"Draft 1: Do e-bike batteries lose range in cold weather?\",\n      \"Draft 2: How long should a charge really last?\",\n      \"Draft 3: Five habits that quietly drain your battery.\",\n      \"I grouped them by search intent.\",\n      \"Informational queries dominate the set.\",\n      \"Commercial queries are a smaller but warmer segment.\",\n    ].map((line, index) => (\n      <ChatMessage key={line} from={index % 3 === 0 ? \"user\" : \"assistant\"}>\n        {line}\n      </ChatMessage>\n    ))}\n  </ChatMessageList>\n);\n\nconst RAIL_DEMO_ITEMS: ChatMessageRailItem[] = [\n  {\n    id: \"research\",\n    user: \"Map the battery research\",\n    assistant: \"25 cited videos, grouped by intent.\",\n  },\n  { id: \"angle\", user: \"Which angle is strongest?\", assistant: \"Battery life in cold weather.\" },\n  {\n    id: \"drafts\",\n    user: \"Draft three post ideas\",\n    assistant: \"Cold weather, charge length, drain habits.\",\n  },\n  {\n    id: \"intent\",\n    user: \"Informational or commercial?\",\n    assistant: \"Mostly informational, with a warm commercial tail.\",\n  },\n];"
+      },
+      {
+        "name": "MessageRail",
+        "code": "export const MessageRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n\n  return (\n    <div className=\"relative h-64 w-full max-w-md rounded-lg border border-border-default bg-surface-default\">\n      <ChatMessageList label=\"Message rail demo\" className=\"h-full rounded-lg ps-20\">\n        {RAIL_DEMO_ITEMS.map((item) => (\n          <div key={item.id} className=\"flex flex-col gap-3\">\n            <ChatMessage from=\"user\">{item.user}</ChatMessage>\n            <ChatMessage from=\"assistant\">{item.assistant}</ChatMessage>\n          </div>\n        ))}\n      </ChatMessageList>\n      <ChatMessageRail\n        label=\"Message minimap\"\n        items={RAIL_DEMO_ITEMS}\n        activeIndex={activeIndex}\n        onJump={(item) => setActiveIndex(RAIL_DEMO_ITEMS.indexOf(item))}\n      />\n    </div>\n  );\n};"
+      }
+    ]
+  },
+  {
+    "name": "ChatMessageRail",
+    "slug": "chat-message-rail",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.4.0",
+    "description": "AI 对话的消息迷你地图：每条用户消息一个刻度，悬停或键盘预览后跳转。",
+    "meta": {
+      "name": "ChatMessageRail",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.4.0",
+      "description": "AI 对话的消息迷你地图：每条用户消息一个刻度，悬停或键盘预览后跳转。",
+      "whenToUse": "长对话需要快速定位历史用户消息时，叠加在消息滚动区的起始侧。",
+      "whenNotToUse": [
+        {
+          "case": "只有一两条消息",
+          "useInstead": "直接显示消息，不需要定位控件"
+        },
+        {
+          "case": "需要完整的消息目录或搜索",
+          "useInstead": "在应用侧提供目录，并用 ChatMessageList 承载消息"
+        },
+        {
+          "case": "触摸设备",
+          "useInstead": "rail 在 pointer: coarse 下隐藏，使用消息内跳转或普通滚动"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "active": "activeIndex 对应视口内消息，刻度叠加深色 foreground。",
+        "preview": "指针或键盘选择最近的刻度时，显示右侧预览卡；点击后清除。",
+        "controlled": "传入 previewIndex 时预览完全受控，否则由组件内部管理。",
+        "coarse-pointer": "pointer: coarse 时整个 rail 隐藏，避免触摸误触。",
+        "reduced-motion": "刻度缩放和预览显隐过渡立即完成，预览不缩放、不位移。"
+      },
+      "limits": {
+        "itemCount": "少于两条消息时返回 null。",
+        "railWidth": "固定 72px；命中 strip 在 start-8、宽 40px；刻度 24×2px 从 strip 左缘开始。",
+        "previewWidth": "320px；user 单行省略，assistant 最多 3 行、60px。",
+        "focus": "整条 rail 是一个原生 button；预览卡不抢焦点、不进入 tab 顺序。",
+        "motion": "只使用 motion.state-change；只动 scale / translate / opacity。"
+      },
+      "aliases": [
+        "message minimap",
+        "conversation minimap",
+        "timeline rail"
+      ],
+      "replaces": [
+        "手写滚动条标记",
+        "手写消息目录"
+      ],
+      "example": "<ChatMessageRail label=\"Conversation messages\" items={items} activeIndex={activeIndex} onJump={(item, index) => jumpTo(index)} />",
+      "counterExample": "<ChatMessageRail items={items} onJump={() => {}} />（label 必填，预览动作需要无障碍名称）",
+      "tokens": [
+        "--surface-default",
+        "--border-strong",
+        "--content-primary",
+        "--content-secondary",
+        "--focus-ring",
+        "--elevation-overlay-shadow",
+        "--rounded-full",
+        "--rounded-xl",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "items",
+        "type": "ChatMessageRailItem[]",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name for the rail group. The button name is derived per message."
+      },
+      {
+        "name": "activeIndex",
+        "type": "number",
+        "required": false,
+        "description": "Message currently in view. Used for the active tick and the first keyboard preview."
+      },
+      {
+        "name": "previewIndex",
+        "type": "number",
+        "required": false,
+        "description": "Controlled preview index. Omit to let the rail manage preview state itself."
+      },
+      {
+        "name": "onPreviewIndexChange",
+        "type": "((index: number | null) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onJump",
+        "type": "(item: ChatMessageRailItem, index: number) => void",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "ConversationRail",
+        "code": "export const ConversationRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n  const [previewIndex, setPreviewIndex] = useState<number | null>(null);\n  const listRef = useRef<HTMLDivElement>(null);\n\n  const jumpToMessage = (index: number) => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const target = root?.querySelector<HTMLElement>(`[data-rail-message=\"${index}\"]`);\n    if (!region || !target) return;\n\n    const top =\n      target.getBoundingClientRect().top -\n      region.getBoundingClientRect().top +\n      region.scrollTop -\n      8;\n    region.scrollTo({ top, behavior: \"auto\" });\n  };\n\n  return (\n    <div className=\"relative h-72 w-full max-w-md rounded-lg border border-border-default bg-surface-default\">\n      <ChatMessageList ref={listRef} label=\"Demo conversation\" className=\"h-full rounded-lg ps-20\">\n        {RAIL_ITEMS.map((item, index) => (\n          <div key={item.id} className=\"flex flex-col gap-3\">\n            <ChatMessage from=\"user\" data-rail-message={index}>\n              {item.user}\n            </ChatMessage>\n            {item.assistant ? <ChatMessage from=\"assistant\">{item.assistant}</ChatMessage> : null}\n          </div>\n        ))}\n      </ChatMessageList>\n      <ChatMessageRail\n        label=\"Conversation message minimap\"\n        items={RAIL_ITEMS}\n        activeIndex={activeIndex}\n        previewIndex={previewIndex}\n        onPreviewIndexChange={setPreviewIndex}\n        onJump={(item, index) => {\n          setActiveIndex(RAIL_ITEMS.indexOf(item));\n          jumpToMessage(index);\n        }}\n      />\n    </div>\n  );\n};"
       }
     ]
   },
@@ -2247,7 +2365,8 @@ export const categories: { name: string; components: string[] }[] = [
   {
     "name": "Conversation",
     "components": [
-      "chat"
+      "chat",
+      "chat-message-rail"
     ]
   },
   {

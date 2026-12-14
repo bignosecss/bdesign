@@ -109,6 +109,18 @@ export const a11yNotes: Record<string, A11yNote> = {
       "产物面板关闭时同时 `inert` 与 `aria-hidden`。",
     ],
   },
+  ChatMessageRail: {
+    keyboard: [
+      "Tab 聚焦整条 rail；焦点环始终可见。",
+      "ArrowUp / ArrowDown 移动一个刻度，Home / End 跳到首尾。",
+      "Enter / Space 跳到当前预览的消息；Escape 清除预览。",
+    ],
+    semantics: [
+      "rail 是一个原生 button，名称随预览消息变化：`Jump to message: {userText}`。",
+      "刻度是 `aria-hidden`；预览卡也不进入 tab 顺序、不抢焦点。",
+      "`pointer: coarse` 下隐藏 rail；逻辑属性让 RTL 从起始侧布局。",
+    ],
+  },
   Skeleton: {
     keyboard: ["不可聚焦。"],
     semantics: [

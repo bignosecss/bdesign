@@ -58,6 +58,7 @@
     "ChatMessage": "语义 from、state、actionsOpen、actions 与 onRetry。",
     "ChatComposer": "受控输入、Chip 附件、IconButton 发送/停止。",
     "ChatCitation": "全圆角引用胶囊 + 悬停/聚焦来源卡（elevation-overlay）。",
+    "ChatMessageRail": "72px 消息迷你地图：每条用户消息 24×2px 刻度，悬停/键盘预览后跳转。",
     "ChatToolCall": "Base UI Collapsible；展开即时布局，只动 opacity/translate。",
     "ChatToolTimeline": "带竖轨的有序工具行；running → done 使用 swap token 交叉淡化。",
     "ChatApproval": "内联授权卡；Allow / Deny 两个等权动作。",
@@ -70,6 +71,7 @@
     "filledPerView": 1,
     "citationPill": "内联胶囊，标签不超过 12 字符；来源卡不是可聚焦的第二个动作。",
     "statusWord": "loops 必须和状态词成对出现。",
+    "messageRail": "少于两条消息不显示；预览卡不抢焦点，pointer: coarse 下隐藏。",
     "durations": "不允许传入任意 duration；节奏只能来自 motion token。",
     "panelFocus": "用户触发开关时把焦点送到面板或主列。"
   },
