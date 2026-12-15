@@ -1,0 +1,81 @@
+{
+  "name": "AskUserQuestion",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.4.0",
+  "description": "Agent 对话中的提问卡片：逐题呈现单选、多选与自由输入，带进度、跳过、收起和显式提交。",
+  "whenToUse": "Agent 需要用户确认方向、偏好或补充信息，并希望把答案作为一次批量回复提交时。",
+  "whenNotToUse": [
+    {
+      "case": "只需要一次性的允许或拒绝确认",
+      "useInstead": "ChatApproval"
+    },
+    {
+      "case": "只需要一个独立的单行文本输入",
+      "useInstead": "Input 或 Textarea"
+    },
+    {
+      "case": "只是展示静态选项列表，不需要提交答案",
+      "useInstead": "Card + Chip"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "idle": "等待回答。单选在非最后一题选择后 200ms 自动进入下一题，最后一题保留显式提交。",
+    "selected": "选项选中：accent.container 表面、accent.base 指示器，行内文字切到 accent.container-foreground。",
+    "multi": "multiSelect 题使用原生 checkbox 与方形指示器；单选用原生 radio 与圆形指示器。",
+    "custom": "自由输入行与选项同高；单选时替换已选选项，多选时与已选项并存。",
+    "skipped": "Skip 将当前题记为 skipped；最后一题跳过或提交时带上全部答案。",
+    "submitting": "submitting 禁用所有控件并在表单上标记 aria-busy。",
+    "collapsed": "收起后只保留标题行与截断的题目；题体使用 hidden 离开 Tab 顺序与无障碍树。",
+    "incomplete": "未回答就按 Next / Submit 时在 role=status 提示并把焦点送回第一个控件。",
+    "reduced-motion": "选项颜色过渡与收起箭头旋转立即完成；不改变布局属性。"
+  },
+  "parts": {
+    "header": "眉标、题号进度、收起与关闭按钮。",
+    "question": "fieldset + legend；可选 detail 说明放在题干下方。",
+    "options": "原生 radio / checkbox 输入包裹在整行 label 中；描述通过 aria-describedby 关联。",
+    "custom": "有选项时是行内 Other 输入，无选项时是带可见标签的 Textarea。",
+    "footer": "Skip（text）、Back（outlined）、Next / Send answer（filled）与状态播报。"
+  },
+  "limits": {
+    "questions": "至少传入一个问题；questions 的 id 序列变化时清空草稿。",
+    "optionCount": "每题前 9 个选项支持数字键 1–9 快捷键并显示提示。",
+    "filledPerView": 1,
+    "autoAdvance": "只在单选且不是最后一题时自动前进；焦点在文本输入框内不拦截数字键。",
+    "recommended": "recommended 只显示 Recommended 徽标，不会自动选中选项。",
+    "width": "卡片占满容器，最大宽度 28rem。",
+    "height": "收起与展开即时完成，不播放高度动画。"
+  },
+  "aliases": ["question prompt", "clarifying question", "user input", "pending question"],
+  "replaces": ["手写 question form", "手写选项卡片"],
+  "example": "<AskUserQuestion label=\"Agent question\" questions={questions} onSubmit={handleAnswers} />",
+  "counterExample": "<AskUserQuestion questions={questions} />（label 必填；表单没有无障碍名称）",
+  "tokens": [
+    "--surface-default",
+    "--surface-raised",
+    "--border-default",
+    "--border-control",
+    "--content-primary",
+    "--content-secondary",
+    "--accent-base",
+    "--accent-foreground",
+    "--accent-container",
+    "--accent-container-foreground",
+    "--error-base",
+    "--focus-ring",
+    "--rounded-sm",
+    "--rounded-md",
+    "--rounded-lg",
+    "--rounded-full",
+    "--text-body-lg",
+    "--text-body-md",
+    "--text-body-sm",
+    "--text-label-md",
+    "--text-label-sm",
+    "--text-caption",
+    "--font-mono",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function"
+  ]
+}
