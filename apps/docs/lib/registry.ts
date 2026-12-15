@@ -1336,6 +1336,257 @@ export const registry: RegistryEntry[] = [
     ]
   },
   {
+    "name": "AskUserQuestion",
+    "slug": "ask-user-question",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.4.0",
+    "description": "Agent 对话中的提问卡片：逐题呈现单选、多选与自由输入，带进度、跳过、收起和显式提交。",
+    "meta": {
+      "name": "AskUserQuestion",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.4.0",
+      "description": "Agent 对话中的提问卡片：逐题呈现单选、多选与自由输入，带进度、跳过、收起和显式提交。",
+      "whenToUse": "Agent 需要用户确认方向、偏好或补充信息，并希望把答案作为一次批量回复提交时。",
+      "whenNotToUse": [
+        {
+          "case": "只需要一次性的允许或拒绝确认",
+          "useInstead": "ChatApproval"
+        },
+        {
+          "case": "只需要一个独立的单行文本输入",
+          "useInstead": "Input 或 Textarea"
+        },
+        {
+          "case": "只是展示静态选项列表，不需要提交答案",
+          "useInstead": "Card + Chip"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "idle": "等待回答。单选在非最后一题选择后 200ms 自动进入下一题，最后一题保留显式提交。",
+        "selected": "选项选中：accent.container 表面、accent.base 指示器，行内文字切到 accent.container-foreground。",
+        "multi": "multiSelect 题使用原生 checkbox 与方形指示器；单选用原生 radio 与圆形指示器。",
+        "custom": "自由输入行与选项同高；单选时替换已选选项，多选时与已选项并存。",
+        "skipped": "Skip 将当前题记为 skipped；最后一题跳过或提交时带上全部答案。",
+        "submitting": "submitting 禁用所有控件并在表单上标记 aria-busy。",
+        "collapsed": "收起后只保留标题行与截断的题目；题体使用 hidden 离开 Tab 顺序与无障碍树。",
+        "incomplete": "未回答就按 Next / Submit 时在 role=status 提示并把焦点送回第一个控件。",
+        "reduced-motion": "选项颜色过渡与收起箭头旋转立即完成；不改变布局属性。"
+      },
+      "parts": {
+        "header": "眉标、题号进度、收起与关闭按钮。",
+        "question": "fieldset + legend；可选 detail 说明放在题干下方。",
+        "options": "原生 radio / checkbox 输入包裹在整行 label 中；描述通过 aria-describedby 关联。",
+        "custom": "有选项时是行内 Other 输入，无选项时是带可见标签的 Textarea。",
+        "footer": "Skip（text）、Back（outlined）、Next / Send answer（filled）与状态播报。"
+      },
+      "limits": {
+        "questions": "至少传入一个问题；questions 的 id 序列变化时清空草稿。",
+        "optionCount": "每题前 9 个选项支持数字键 1–9 快捷键并显示提示。",
+        "filledPerView": 1,
+        "autoAdvance": "只在单选且不是最后一题时自动前进；焦点在文本输入框内不拦截数字键。",
+        "recommended": "recommended 只显示 Recommended 徽标，不会自动选中选项。",
+        "width": "卡片占满容器，最大宽度 28rem。",
+        "height": "收起与展开即时完成，不播放高度动画。"
+      },
+      "aliases": [
+        "question prompt",
+        "clarifying question",
+        "user input",
+        "pending question"
+      ],
+      "replaces": [
+        "手写 question form",
+        "手写选项卡片"
+      ],
+      "example": "<AskUserQuestion label=\"Agent question\" questions={questions} onSubmit={handleAnswers} />",
+      "counterExample": "<AskUserQuestion questions={questions} />（label 必填；表单没有无障碍名称）",
+      "tokens": [
+        "--surface-default",
+        "--surface-raised",
+        "--border-default",
+        "--border-control",
+        "--content-primary",
+        "--content-secondary",
+        "--accent-base",
+        "--accent-foreground",
+        "--accent-container",
+        "--accent-container-foreground",
+        "--error-base",
+        "--focus-ring",
+        "--rounded-sm",
+        "--rounded-md",
+        "--rounded-lg",
+        "--rounded-full",
+        "--text-body-lg",
+        "--text-body-md",
+        "--text-body-sm",
+        "--text-label-md",
+        "--text-label-sm",
+        "--text-caption",
+        "--font-mono",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "questions",
+        "type": "AskUserQuestionItem[]",
+        "required": true,
+        "description": "Questions to ask, in order."
+      },
+      {
+        "name": "onSubmit",
+        "type": "(answers: AskUserQuestionAnswer[]) => void",
+        "required": true,
+        "description": "Called with one answer per question when the last step is submitted."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name for the question form. Required."
+      },
+      {
+        "name": "onDismiss",
+        "type": "(() => void)",
+        "required": false,
+        "description": "Shows a dismiss control that calls this handler."
+      },
+      {
+        "name": "submitting",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Disables every control and marks the form busy while the answer is sent."
+      },
+      {
+        "name": "questionIndex",
+        "type": "number",
+        "required": false,
+        "description": "Controlled active question index."
+      },
+      {
+        "name": "defaultQuestionIndex",
+        "type": "number",
+        "required": false,
+        "defaultValue": "0",
+        "description": "Initial active question index when uncontrolled. Defaults to 0."
+      },
+      {
+        "name": "onQuestionIndexChange",
+        "type": "((index: number) => void)",
+        "required": false,
+        "description": "Called when the active question changes."
+      },
+      {
+        "name": "collapsed",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled collapsed state."
+      },
+      {
+        "name": "defaultCollapsed",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Start collapsed to a one-line header summary."
+      },
+      {
+        "name": "onCollapsedChange",
+        "type": "((collapsed: boolean) => void)",
+        "required": false,
+        "description": "Called when the card collapses or expands."
+      },
+      {
+        "name": "submitLabel",
+        "type": "string",
+        "required": false,
+        "description": "Label of the final submit action. Defaults to \"Send answer\" or \"Send answers\"."
+      },
+      {
+        "name": "nextLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Next",
+        "description": "Label of the button that advances to the next question. Defaults to \"Next\"."
+      },
+      {
+        "name": "backLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Back",
+        "description": "Label of the button that returns to the previous question. Defaults to \"Back\"."
+      },
+      {
+        "name": "skipLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Skip",
+        "description": "Label of the action that skips the current question. Defaults to \"Skip\"."
+      },
+      {
+        "name": "dismissLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Dismiss question",
+        "description": "Accessible name of the dismiss IconButton. Defaults to \"Dismiss question\"."
+      },
+      {
+        "name": "collapseLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Collapse question",
+        "description": "Accessible name of the collapse IconButton. Defaults to \"Collapse question\"."
+      },
+      {
+        "name": "expandLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Expand question",
+        "description": "Accessible name of the expand IconButton. Defaults to \"Expand question\"."
+      },
+      {
+        "name": "otherLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Other answer",
+        "description": "Accessible label for the inline free-text row."
+      },
+      {
+        "name": "answerLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Your answer",
+        "description": "Visible label for a free-text-only question."
+      },
+      {
+        "name": "incompleteMessage",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Choose an option or write an answer first.",
+        "description": "Announced when Next or Submit is pressed before the question is answered."
+      }
+    ],
+    "demos": [
+      {
+        "name": "SingleChoice",
+        "code": "export const SingleChoice = () => {\n  const [answers, setAnswers] = useState<AskUserQuestionAnswer[] | null>(null);\n  const [dismissed, setDismissed] = useState(false);\n\n  if (dismissed) {\n    return (\n      <Card className=\"flex w-full max-w-md flex-col items-start gap-3 p-4\">\n        <Text as=\"p\" size=\"body-sm\" tone=\"secondary\">\n          Question dismissed. The agent keeps going without an answer.\n        </Text>\n        <Button variant=\"outlined\" size=\"sm\" onClick={() => setDismissed(false)}>\n          Ask again\n        </Button>\n      </Card>\n    );\n  }\n\n  if (answers) {\n    return <AnswerSummary answers={answers} onReset={() => setAnswers(null)} />;\n  }\n\n  return (\n    <AskUserQuestion\n      label=\"Battery angle question\"\n      questions={ANGLE_QUESTIONS}\n      onSubmit={setAnswers}\n      onDismiss={() => setDismissed(true)}\n    />\n  );\n};\n\nconst CAMPAIGN_QUESTIONS: AskUserQuestionItem[] = [\n  {\n    id: \"channel\",\n    header: \"Channel\",\n    question: \"Which channel should lead the campaign?\",\n    options: [\n      {\n        label: \"Newsletter\",\n        description: \"Warmer audience; the fastest way to test an angle.\",\n        recommended: true,\n      },\n      {\n        label: \"YouTube\",\n        description: \"Higher reach, slower to produce.\",\n      },\n      {\n        label: \"Instagram\",\n        description: \"Visual proof needs photos from real riders.\",\n      },\n    ],\n    customPlaceholder: \"Other channel…\",\n  },\n  {\n    id: \"topics\",\n    header: \"Topics\",\n    question: \"Which topics should the drafts cover?\",\n    detail: \"Select all that apply, or add a topic of your own.\",\n    multiSelect: true,\n    options: [\n      {\n        label: \"Battery life in cold weather\",\n        description: \"Mechanism, data, and a short buying checklist.\",\n      },\n      { label: \"Charging habits\", description: \"When and how often to top up.\" },\n      { label: \"Repair costs\", description: \"What parts fail and what they cost.\" },\n    ],\n    customPlaceholder: \"Other topic…\",\n  },\n];"
+      },
+      {
+        "name": "MultipleQuestions",
+        "code": "export const MultipleQuestions = () => {\n  const [answers, setAnswers] = useState<AskUserQuestionAnswer[] | null>(null);\n\n  if (answers) {\n    return <AnswerSummary answers={answers} onReset={() => setAnswers(null)} />;\n  }\n\n  return (\n    <AskUserQuestion\n      label=\"Campaign questions\"\n      questions={CAMPAIGN_QUESTIONS}\n      onSubmit={setAnswers}\n    />\n  );\n};\n\nconst BRIEF_QUESTIONS: AskUserQuestionItem[] = [\n  {\n    id: \"next\",\n    header: \"Follow-up\",\n    question: \"What should I prioritize in the next pass?\",\n    detail: \"Add any constraints, people, or sources I should keep in mind.\",\n    customPlaceholder: \"e.g. Focus on European commuters\",\n  },\n];"
+      },
+      {
+        "name": "FreeText",
+        "code": "export const FreeText = () => {\n  const [answers, setAnswers] = useState<AskUserQuestionAnswer[] | null>(null);\n\n  if (answers) {\n    return <AnswerSummary answers={answers} onReset={() => setAnswers(null)} />;\n  }\n\n  return (\n    <AskUserQuestion\n      label=\"Research brief question\"\n      questions={BRIEF_QUESTIONS}\n      onSubmit={setAnswers}\n    />\n  );\n};"
+      }
+    ]
+  },
+  {
     "name": "Chat",
     "slug": "chat",
     "category": "Conversation",
@@ -2365,6 +2616,7 @@ export const categories: { name: string; components: string[] }[] = [
   {
     "name": "Conversation",
     "components": [
+      "ask-user-question",
       "chat",
       "chat-message-rail"
     ]

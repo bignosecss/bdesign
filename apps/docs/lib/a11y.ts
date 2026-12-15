@@ -109,6 +109,20 @@ export const a11yNotes: Record<string, A11yNote> = {
       "产物面板关闭时同时 `inert` 与 `aria-hidden`。",
     ],
   },
+  AskUserQuestion: {
+    keyboard: [
+      "原生 radio / checkbox 语义：Space 切换，单选组内用方向键移动选项。",
+      "数字键 1–9 选择对应选项；焦点在自由输入框内时不拦截按键。",
+      "单选在非最后一题选择后 200ms 自动进入下一题，并把焦点送到新题标题；最后一题始终显式提交。",
+      "收起按钮带 aria-expanded / aria-controls；收起后题体使用 hidden 离开 Tab 顺序。",
+    ],
+    semantics: [
+      "整个卡片是带 label 的 form；每题用 fieldset + legend，选项是原生 input + label。",
+      "选项名称由可见 label 提供，描述通过 aria-describedby 关联；Recommended 徽标进入可访问名称。",
+      "onSubmit 返回每题一条答案：selected、trimmed custom 与 skipped。",
+      "未回答就按 Next / Submit 时在 role=status 提示，并把焦点移到第一个控件。",
+    ],
+  },
   ChatMessageRail: {
     keyboard: [
       "Tab 聚焦整条 rail；焦点环始终可见。",

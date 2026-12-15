@@ -26,6 +26,22 @@ for (const theme of THEMES) {
 }
 
 for (const theme of THEMES) {
+  test(`ask-user-question page — ${theme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    await page.goto("/bdesign/components/ask-user-question/", { waitUntil: "networkidle" });
+    await page.waitForFunction(
+      (dark) => document.documentElement.classList.contains("dark") === dark,
+      theme === "dark",
+    );
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page).toHaveScreenshot(`ask-user-question-${theme}.png`, {
+      fullPage: true,
+      timeout: 20_000,
+    });
+  });
+}
+
+for (const theme of THEMES) {
   test(`button page — ${theme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme });
     await page.goto("/bdesign/components/button/", { waitUntil: "networkidle" });
