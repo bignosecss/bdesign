@@ -62,7 +62,8 @@ neutral scale for everything structural.
   value happens to be similar.
 - Use `content.primary` for text that the user acts on, `content.secondary` for explanation, and
   `content.tertiary` only for information the user can safely skip.
-- Never put `content.tertiary` on a raised surface; it drops below AA there.
+- Never put `content.tertiary` on a raised surface: in light mode it drops below AA on every raised
+  step, and in dark mode on `surface.raised-highest` and `surface.muted`.
 - Borders are split by job: `border.default` for decoration, `border.control` for form controls,
   `border.strong` when the edge must be visible.
 
@@ -179,9 +180,9 @@ colors:
 - **`surface.raised-high`** — two steps up. Use: nested containers, menus. Avoid: large backgrounds; the step is small.
 - **`surface.raised-highest`** — three steps up. Use: topmost surfaces, selected rows. Avoid: treating it as de-emphasis; that is `surface.muted`.
 - **`surface.muted`** — de-emphasized surface. Use: muted badges, disabled regions, empty states. Avoid: primary content cards.
-- **`content.primary`** — primary text. Use: headings, body copy, actionable labels. Avoid: supporting metadata. Why: it keeps ≥ 12:1 on every surface, so it never needs re-checking.
+- **`content.primary`** — primary text. Use: headings, body copy, actionable labels. Avoid: supporting metadata. Why: it stays at ≥ 13:1 in light and ≥ 9.5:1 in dark on every surface, so it never needs re-checking.
 - **`content.secondary`** — supporting text. Use: descriptions, metadata, input placeholders. Avoid: long-form paragraphs.
-- **`content.tertiary`** — skippable information. Use: table units, timestamps, disabled labels. Avoid: `surface.raised*`; contrast falls below AA there. Why: it trades legibility for hierarchy, and only on page/default.
+- **`content.tertiary`** — skippable information. Use: table units, timestamps, disabled labels. Avoid: `surface.raised*`; in light mode contrast falls below AA on every raised step, and in dark mode on `surface.raised-highest` and `surface.muted`. Why: it trades legibility for hierarchy, and only on page/default.
 - **`border.default`** — decorative divider. Use: card outlines, separators. Avoid: form-control boundaries. Why: it is decorative and does not carry the 3:1 non-text requirement.
 - **`border.strong`** — emphasized edge. Use: containers that need a visible boundary, outlined buttons. Avoid: hairline dividers.
 - **`border.control`** — form control boundary. Use: inputs, textareas, selects. Why: it keeps ≥ 4:1 against `surface.default`.
@@ -193,7 +194,7 @@ colors:
 - **`accent.muted-container-foreground`** — ink on `accent.muted-container`. Use: tonal labels.
 - **`accent.text`** — text-role accent. Use: text buttons, links, inline emphasis. Avoid: fills. Why: it shares a value with `focus.ring` but exists separately so a focus change cannot silently recolor text.
 - **`focus.ring`** — keyboard focus ring. Use: `:focus-visible` outlines only. Avoid: text color. Why: same value as `accent.text` today, but a different responsibility.
-- **`scrim`** — modal backdrop. Use: Dialog and Drawer backdrops. Avoid: page gradients.
+- **`scrim`** — modal backdrop. Use: Dialog backdrops. Avoid: page gradients.
 - **`success.base`** / **`success.foreground`** / **`success.container`** / **`success.container-foreground`** — positive state. Use: saved and confirmed states. Avoid: generic decoration.
 - **`warning.base`** / **`warning.foreground`** / **`warning.container`** / **`warning.container-foreground`** — caution state. Use: non-blocking warnings. Avoid: destructive confirmations; use `error`.
 - **`info.base`** / **`info.foreground`** / **`info.container`** / **`info.container-foreground`** — informational state. Use: neutral notices. Avoid: success or warning meaning.

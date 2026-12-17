@@ -73,11 +73,12 @@ running `git diff --exit-code`.
 
 ## D10 — `content.tertiary` is restricted to page/default
 
-**Choice.** Light `#697274`, dark `#8d9698`; the checker only allows it on `surface.page` and
+**Choice.** Light `#697274`, dark `#8d9698`; the checker only tests it on `surface.page` and
 `surface.default`.
 
-**Reason.** On raised surfaces the contrast drops below 4.5:1. The role stays useful for timestamps
-and table units without shipping an inaccessible token.
+**Reason.** In light mode it falls below 4.5:1 on every raised step (3.83–4.24:1); in dark mode it
+falls below 4.5:1 on `surface.raised-highest` and `surface.muted` (4.09:1). The role stays useful
+for timestamps and table units without shipping an inaccessible token.
 
 ## D11 — Generated files are committed
 
