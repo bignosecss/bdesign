@@ -40,7 +40,7 @@ props 表、使用的 token、无障碍说明，以及正确/错误示例。搜�
 | 包                                            | 内容                                                                   |
 | --------------------------------------------- | ---------------------------------------------------------------------- |
 | [`@bignosecss/bdesign`](packages/tokens)      | 设计 token：`styles.css`、`tailwind.css`、`tokens.json`、`tokens.d.ts` |
-| [`@bignosecss/bdesign-react`](packages/react) | 22 个 React 组件，ESM + 类型 + 编译后的 `styles.css`                   |
+| [`@bignosecss/bdesign-react`](packages/react) | React 组件，ESM + 类型 + 编译后的 `styles.css`                         |
 | [`@bignosecss/docs`](apps/docs)               | 文档站（私有，不发布）                                                 |
 
 两个发布包共享同一个版本，由 Changesets 一起发布。
@@ -91,11 +91,9 @@ export function SaveForm() {
 ```bash
 pnpm install
 pnpm dev            # 文档站 http://localhost:3000/bdesign/（docs:dev 的别名）
-pnpm check          # token、组件契约、文档、官方 DESIGN.md lint
-pnpm test           # token round-trip + 99 个组件测试（vitest + axe）
-pnpm docs:build     # 静态导出 + Pagefind 索引，输出到 apps/docs/out
-pnpm test:e2e       # Playwright 视觉回归（需要先构建文档站）
 ```
+
+完整命令表以及 agent 需要遵守的规则见 [`AGENTS.md`](AGENTS.md)。
 
 ## 组件
 
@@ -133,10 +131,7 @@ token 都真实存在。
 
 ## 仓库导航
 
-- [`DESIGN.md`](DESIGN.md) —— 设计系统规范与 token 源。
-- [`ARCHITECTURE.md`](ARCHITECTURE.md) —— 架构决策与阶段。
-- [`DECISIONS.md`](DECISIONS.md) —— 实现决策与已知约束。
-- [`CHANGELOG.md`](CHANGELOG.md) —— 发布历史。
+- [`docs/README.md`](docs/README.md) —— 文档、决策记录、技能与发布历史的地图，标明每份文档何时该读。
 
 ## 参与贡献
 

@@ -62,7 +62,8 @@ neutral scale for everything structural.
   value happens to be similar.
 - Use `content.primary` for text that the user acts on, `content.secondary` for explanation, and
   `content.tertiary` only for information the user can safely skip.
-- Never put `content.tertiary` on a raised surface; it drops below AA there.
+- Never put `content.tertiary` on a raised surface: in light mode it drops below AA on every raised
+  step and `surface.muted`, and in dark mode on `surface.raised-highest` and `surface.muted`.
 - Borders are split by job: `border.default` for decoration, `border.control` for form controls,
   `border.strong` when the edge must be visible.
 
@@ -173,27 +174,27 @@ colors:
 
 **Semantic roles**
 
-- **`surface.page`** — the page background. Use: `body` and full-bleed containers. Avoid: placing it inside a card. Why: it sits only two steps above `surface.default`; stacking them flattens the page.
-- **`surface.default`** — the default content surface. Use: cards, dialogs, input wells. Avoid: the page root. Why: slightly dimmer than `surface.page`, so content surfaces read as raised.
+- **`surface.page`** — the page background. Use: `body` and full-bleed containers. Avoid: placing it inside a card. Why: it sits only one step above `surface.default` (and shares its dark-mode value), so stacking them flattens the page.
+- **`surface.default`** — the default content surface. Use: cards, dialogs, input wells. Avoid: the page root. Why: in light mode it is slightly dimmer than `surface.page`; in dark mode it matches `surface.page`, so cards read as raised through `border.default` and floating layers through `elevation-overlay`.
 - **`surface.raised`** — one step up. Use: secondary containers, hovered rows. Avoid: long-form reading areas.
-- **`surface.raised-high`** — two steps up. Use: nested containers, menus. Avoid: large backgrounds; the step is small.
-- **`surface.raised-highest`** — three steps up. Use: topmost surfaces, selected rows. Avoid: treating it as de-emphasis; that is `surface.muted`.
+- **`surface.raised-high`** — two steps up. Use: nested containers; no shipped component consumes it yet. Avoid: large backgrounds; the step is small.
+- **`surface.raised-highest`** — three steps up. Use: the strongest surface step where a design needs a fourth level; no shipped component consumes it yet. Avoid: treating it as de-emphasis; that is `surface.muted`.
 - **`surface.muted`** — de-emphasized surface. Use: muted badges, disabled regions, empty states. Avoid: primary content cards.
-- **`content.primary`** — primary text. Use: headings, body copy, actionable labels. Avoid: supporting metadata. Why: it keeps ≥ 12:1 on every surface, so it never needs re-checking.
+- **`content.primary`** — primary text. Use: headings, body copy, actionable labels. Avoid: supporting metadata. Why: it stays at ≥ 13:1 in light and ≥ 9.5:1 in dark on every surface, so it never needs re-checking.
 - **`content.secondary`** — supporting text. Use: descriptions, metadata, input placeholders. Avoid: long-form paragraphs.
-- **`content.tertiary`** — skippable information. Use: table units, timestamps, disabled labels. Avoid: `surface.raised*`; contrast falls below AA there. Why: it trades legibility for hierarchy, and only on page/default.
+- **`content.tertiary`** — skippable information. Use: table units, timestamps, disabled labels. Avoid: `surface.raised*`; in light mode contrast falls below AA on every raised step and `surface.muted`, and in dark mode on `surface.raised-highest` and `surface.muted`. Why: it trades legibility for hierarchy, and only on page/default.
 - **`border.default`** — decorative divider. Use: card outlines, separators. Avoid: form-control boundaries. Why: it is decorative and does not carry the 3:1 non-text requirement.
 - **`border.strong`** — emphasized edge. Use: containers that need a visible boundary, outlined buttons. Avoid: hairline dividers.
 - **`border.control`** — form control boundary. Use: inputs, textareas, selects. Why: it keeps ≥ 4:1 against `surface.default`.
-- **`accent.base`** — brand fill. Use: filled buttons, selected indicators. Avoid: backgrounds and text. Why: a saturated fill is legible as a shape, not as a text color.
+- **`accent.base`** — brand fill. Use: filled buttons, selected indicators. Avoid: page or section backgrounds and text. Why: a saturated fill is legible as a shape, not as a text color.
 - **`accent.foreground`** — ink on `accent.base`. Use: labels on filled buttons. Avoid: any other background.
-- **`accent.container`** — light pink container. Use: selected chips, tinted callouts. Avoid: whole page backgrounds.
+- **`accent.container`** — accent-tinted container. Use: selected chips, tinted callouts. Avoid: whole page backgrounds.
 - **`accent.container-foreground`** — ink on `accent.container`. Use: labels inside tinted callouts.
-- **`accent.muted-container`** — tonal fill. Use: `tonal` buttons, selected chips. Avoid: the single primary action. Why: this is the default secondary emphasis.
+- **`accent.muted-container`** — tonal fill. Use: `tonal` buttons, removable-chip hover. Avoid: the single primary action. Why: this is the default secondary emphasis.
 - **`accent.muted-container-foreground`** — ink on `accent.muted-container`. Use: tonal labels.
 - **`accent.text`** — text-role accent. Use: text buttons, links, inline emphasis. Avoid: fills. Why: it shares a value with `focus.ring` but exists separately so a focus change cannot silently recolor text.
 - **`focus.ring`** — keyboard focus ring. Use: `:focus-visible` outlines only. Avoid: text color. Why: same value as `accent.text` today, but a different responsibility.
-- **`scrim`** — modal backdrop. Use: Dialog and Drawer backdrops. Avoid: page gradients.
+- **`scrim`** — modal backdrop. Use: Dialog backdrops. Avoid: page gradients.
 - **`success.base`** / **`success.foreground`** / **`success.container`** / **`success.container-foreground`** — positive state. Use: saved and confirmed states. Avoid: generic decoration.
 - **`warning.base`** / **`warning.foreground`** / **`warning.container`** / **`warning.container-foreground`** — caution state. Use: non-blocking warnings. Avoid: destructive confirmations; use `error`.
 - **`info.base`** / **`info.foreground`** / **`info.container`** / **`info.container-foreground`** — informational state. Use: neutral notices. Avoid: success or warning meaning.
@@ -560,7 +561,7 @@ components:
 **Don't**
 
 - Don't use `accent.base` as a text color. Use `accent.text`.
-- Don't put `content.tertiary` on a raised surface; contrast falls below AA.
+- Don't put `content.tertiary` on a raised surface; contrast falls below AA in light mode on every raised step and in dark mode on `surface.raised-highest` and `surface.muted`.
 - Don't add a second `filled` button to the same view.
 - Don't animate `height`, `width` or `top`.
 - Don't import from `@base-ui-components/react` in application code; import bdesign's wrapped

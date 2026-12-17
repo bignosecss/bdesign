@@ -10,11 +10,14 @@
  *   - meta.variants keys exist in the component source
  *   - meta.tokens resolve to generated CSS variables
  *   - no raw colors, no primitive tokens in component code
+ *   - components expose roles (variant/size/tone); style props such as color or padding are
+ *     rejected when declared directly on their `*Props` types (inherited HTML attributes not checked)
  *   - the documented example only uses declared variants
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PKG_DIR = join(HERE, "..");
@@ -72,6 +75,71 @@ const REQUIRED_META = [
 
 const RAW_COLOR = /(#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\()/;
 const PRIMITIVE_UTILITY = /\b(?:bg|text|border|ring|outline|fill|stroke)-primitive-/;
+const STYLE_PROPS = new Set([
+  "background",
+  "backgroundColor",
+  "borderRadius",
+  "color",
+  "fontFamily",
+  "fontSize",
+  "fontWeight",
+  "gap",
+  "letterSpacing",
+  "lineHeight",
+  "margin",
+  "marginBottom",
+  "marginLeft",
+  "marginRight",
+  "marginTop",
+  "marginX",
+  "marginY",
+  "padding",
+  "paddingBottom",
+  "paddingLeft",
+  "paddingRight",
+  "paddingTop",
+  "paddingX",
+  "paddingY",
+]);
+
+/** Style props declared directly on exported `*Props` types (intersection members included). */
+function declaredStyleProps(file, source) {
+  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const found = [];
+
+  const collect = (type, out) => {
+    if (ts.isParenthesizedTypeNode(type)) collect(type.type, out);
+    else if (ts.isIntersectionTypeNode(type)) for (const part of type.types) collect(part, out);
+    else if (ts.isTypeLiteralNode(type)) {
+      for (const member of type.members) {
+        if (!ts.isPropertySignature(member)) continue;
+        const name =
+          ts.isIdentifier(member.name) || ts.isStringLiteral(member.name) ? member.name.text : null;
+        if (name && STYLE_PROPS.has(name)) out.push(name);
+      }
+    }
+  };
+
+  for (const statement of sf.statements) {
+    if (!(ts.isTypeAliasDeclaration(statement) || ts.isInterfaceDeclaration(statement))) continue;
+    if (!statement.name.text.endsWith("Props")) continue;
+    const names = [];
+    if (ts.isTypeAliasDeclaration(statement)) collect(statement.type, names);
+    else {
+      for (const member of statement.members) {
+        if (
+          ts.isPropertySignature(member) &&
+          ts.isIdentifier(member.name) &&
+          STYLE_PROPS.has(member.name.text)
+        ) {
+          names.push(member.name.text);
+        }
+      }
+    }
+    found.push(...names);
+  }
+  return found;
+}
 
 for (const dir of dirs) {
   const base = join(COMPONENTS_DIR, dir);
@@ -182,6 +250,12 @@ for (const dir of dirs) {
   }
   if (PRIMITIVE_UTILITY.test(source)) {
     errors.push(`${dir}: primitive utility in component source; use a semantic token`);
+  }
+
+  for (const prop of declaredStyleProps(files.tsx, source)) {
+    errors.push(
+      `${dir}: style prop "${prop}" in ${dir}.tsx — expose a role (variant/size/tone) instead`,
+    );
   }
 
   const exampleVariants = [...String(meta.example).matchAll(/variant="([^"]+)"/g)].map(

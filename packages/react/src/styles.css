@@ -2,9 +2,9 @@
  * Authoring entry for the compiled stylesheet.
  *
  * Compiles to dist/styles.css, which contains:
- *   - bdesign tokens (:root / .dark / component tokens / aliases)
+ *   - bdesign tokens (:root / .dark / component tokens)
  *   - the Tailwind utilities actually used by bdesign components
- *   - the .md-state layer
+ *   - the .md-state layer and the chat-family motion utilities
  *
  * Preflight is intentionally not imported: a component library must not reset the
  * consumer's page.

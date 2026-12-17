@@ -1411,7 +1411,7 @@ function ComposerStates({ playing }: ChatDemoProps) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 18. Error + retry                                                           */
+/* 19. Error + retry                                                           */
 /* -------------------------------------------------------------------------- */
 
 function ErrorRetry({ playing }: ChatDemoProps) {
@@ -1467,7 +1467,7 @@ function ErrorRetry({ playing }: ChatDemoProps) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 19. Push drawer                                                             */
+/* 20. Push drawer                                                             */
 /* -------------------------------------------------------------------------- */
 
 function PushDrawer({ playing }: ChatDemoProps) {
@@ -1575,7 +1575,7 @@ function PushDrawer({ playing }: ChatDemoProps) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 20. Stick to bottom                                                         */
+/* 21. Stick to bottom                                                         */
 /* -------------------------------------------------------------------------- */
 
 const STICK_LINES = [

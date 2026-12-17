@@ -1,98 +1,80 @@
 # bdesign — agent instructions
 
-This file is the single source of truth for coding agents working in this repository. `CLAUDE.md`
-only imports it. Do not copy these rules into per-harness files; edit this file once.
+Single source of truth for coding agents in this repository. `CLAUDE.md` only imports this file;
+edit this file once. Deeper docs, decisions and skills are indexed in
+[docs/README.md](docs/README.md).
 
 ## Repository map
 
-- `DESIGN.md` — the normative design specification: tokens plus the prose that explains them.
-- `packages/tokens` — builds `styles.css`, `tailwind.css`, `tokens.json`, `tokens.d.ts` from
-  `DESIGN.md`.
+- `DESIGN.md` — normative design spec and the only token source.
+- [docs/prose-standard.md](docs/prose-standard.md) — editorial standard for docs, JSDoc, comments
+  and metadata prose.
+- `packages/tokens` — compiles `DESIGN.md` into `styles.css`, `tailwind.css`, `tokens.json` and
+  `tokens.d.ts`.
 - `packages/react` — React components (`@bignosecss/bdesign-react`) built on Base UI.
-- `apps/docs` — Next.js static documentation site (base path `/bdesign`). Its
-  `apps/docs/AGENTS.md` is maintained by Next.js and applies when working inside that app.
+- `apps/docs` — Next.js static documentation site (base path `/bdesign`). `apps/docs/AGENTS.md`,
+  maintained by Next.js, applies when working inside that app.
 
 ## Commands
 
-| Command                  | What it proves                                                                                                |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `pnpm check`             | tokens, generated files, component contracts, docs links, DESIGN.md linter                                    |
-| `pnpm test`              | token round-trip plus component unit and axe tests                                                            |
-| `pnpm build`             | both publishable packages build                                                                               |
-| `pnpm docs:build`        | the static docs site and Pagefind index build                                                                 |
-| `pnpm test:e2e`          | Playwright visual and motion regression tests (needs a built docs site)                                       |
-| `pnpm test:architecture` | Architecture drawing, page freshness and exports (tests need `ffprobe`; re-rendering needs Chrome + `ffmpeg`) |
-| `pnpm lint`              | ESLint                                                                                                        |
-| `pnpm format:check`      | Prettier                                                                                                      |
+| Command                  | What it proves                                                                                 |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `pnpm check`             | tokens, generated files, component contracts, docs, context hygiene, DESIGN.md lint            |
+| `pnpm test`              | token round-trip plus component unit and axe tests                                             |
+| `pnpm build`             | both publishable packages build                                                                |
+| `pnpm docs:build`        | the static docs site and Pagefind index build (regenerates the registry first)                 |
+| `pnpm test:e2e`          | Playwright visual and motion regression tests (needs a built docs site)                        |
+| `pnpm test:architecture` | architecture drawing, page freshness, exports (tests: `ffprobe`; re-render: Chrome + `ffmpeg`) |
+| `pnpm lint`              | ESLint                                                                                         |
+| `pnpm format:check`      | Prettier                                                                                       |
 
-Run `pnpm docs:build` before `pnpm test:e2e`. A change is not finished until every command above
-passes. Do not use `test.skip` to get a green run.
+A change is not finished until every command above passes. Do not use `test.skip` to get a green
+run.
 
-## Non-negotiable invariants
+## Invariants
 
-- `DESIGN.md` is the only source for tokens. Never hand-edit `packages/tokens/src/styles.css`,
-  `tailwind.css`, `tokens.json`, or `tokens.d.ts`; `pnpm check` fails when they drift.
-- Never use raw colors (`#hex`, `rgb()`, `hsl()`, `oklch()`) in app or component source. Use
-  semantic or component tokens.
-- Components expose roles (`variant`, `size`, `tone`, `state`), never `color`, `padding`, or
-  `fontSize` props.
+`pnpm check` enforces most of these; when it fails, fix the source, never the gate.
+
+- `DESIGN.md` is the only token source. Never hand-edit `packages/tokens/src/*`; edit `DESIGN.md`
+  and run `pnpm build`.
+- Generated docs files `apps/docs/lib/registry.ts` and `apps/docs/lib/demo-map.ts` are refreshed
+  with `pnpm --filter @bignosecss/docs registry`; never hand-edit them.
+- Components expose roles (`variant`, `size`, `tone`, `state`), never style props such as `color`,
+  `padding` or `fontSize` declared on `*Props`; `pnpm check` rejects those (inherited HTML attributes
+  are not checked). Never use raw colors (`#hex`, `rgb()`, `hsl()`, `oklch()`) or primitive utilities
+  in app or component source; use semantic or component tokens.
 - Every component directory ships `Component.tsx`, `Component.meta.json`, `Component.demo.tsx`,
-  `Component.test.tsx`, and `index.ts`. The metadata and source must agree in both directions.
-- Generated docs files (`apps/docs/lib/registry.ts`, `demo-map.ts`) are refreshed by
-  `pnpm registry`; do not hand-edit them.
+  `Component.test.tsx`, `index.ts`; metadata and source agree in both directions (`pnpm check`
+  cross-checks `variant`, `size`, `tone`).
+- Durable docs belong in the [docs map](docs/README.md), one fact per home. Plans, phase reports
+  and status notes stay in git history and issues, not in tracked docs.
 
 ## Tailwind v4 motion rules
 
-- Tailwind v4 compiles `scale-*`, `translate-*`, and `rotate-*` into the independent `scale`,
-  `translate`, and `rotate` CSS properties, not into `transform`. A transition must name the
-  property that actually changes: `transition-[opacity,scale]` or
-  `transition-[opacity,translate]`. `transition-[opacity,transform]` silently animates nothing.
-- Every overlay (`Menu`, `Select`, `Dialog` popup and backdrop, `Toast`) must honour
-  `prefers-reduced-motion: reduce`: add `motion-reduce:transition-none` and neutralise
-  `data-[starting-style]` scale/translate/opacity so the element appears and disappears without a
-  fade or transform.
-- `apps/docs/e2e/motion.spec.ts` is the regression gate. It samples computed styles every
-  animation frame and checks both normal motion and reduced motion. Keep it passing, and extend it
-  when adding an overlay.
+- Tailwind v4 compiles `scale-*`, `translate-*`, `rotate-*` to the independent `scale`, `translate`,
+  `rotate` CSS properties, not `transform`. Name the property that changes
+  (`transition-[opacity,scale]`, `transition-[opacity,translate]`); `transition-[opacity,transform]`
+  animates nothing.
+- Every overlay (`Menu`, `Select`, `Dialog`, `Toast`) and anything using `data-[starting-style]`
+  must honour `prefers-reduced-motion: reduce`: add `motion-reduce:transition-none` and neutralise
+  `data-[starting-style]` scale/translate/opacity so it appears and disappears without a fade or
+  transform. `apps/docs/e2e/motion.spec.ts` is the behavioural regression gate; `pnpm check`
+  statically checks the transition property and reduced-motion classes.
 
 ## Modern Web Guidance
 
-Modern Web Guidance is mandatory before writing or changing HTML, CSS, or client-side JavaScript.
-Search first, then retrieve the relevant guide before implementing:
+Mandatory before writing or changing HTML, CSS or client-side JavaScript: search, then retrieve the
+relevant guide before implementing.
 
 ```bash
 npx -y modern-web-guidance@latest search "<2-5 word capability>"
 npx -y modern-web-guidance@latest retrieve "<guide-id>"
 ```
 
-Adapt the vanilla HTML/CSS/JS guidance to React without dropping the modern feature. If a guide
-saves content to a temporary file because of its size, read that file in full.
+Adapt vanilla guidance to React without dropping the modern feature; if a guide writes content to a
+temporary file, read that file in full. Baseline Widely available features need no fallback; for
+anything else follow the guide's fallback (prefer a native alternative or small custom fallback;
+ask before adding dependencies for a polyfill).
 
-**Browser support policy:** Baseline Widely available features are safe without fallbacks. For any
-feature that is not Baseline Widely available, follow the guide's fallback. Prefer a native
-alternative or a small custom fallback over a large polyfill; do not add dependencies for a
-fallback without asking.
-
-### Setup
-
-```bash
-node scripts/setup-agent-guidance.mjs           # install the official skill (network required)
-node scripts/setup-agent-guidance.mjs --check   # verify every harness path, no network
-node scripts/setup-agent-guidance.mjs --force   # reinstall or update
-```
-
-The canonical copy lives at `.agents/skills/modern-web-guidance`. It is git-ignored because it is
-an installed artifact; the setup script is the reproducible entry point. `CLAUDE.md` imports this
-file, and the setup script links the skill into `.claude/skills` for Claude Code.
-
-## Harness matrix
-
-| Harness     | Instructions entry               | Skill discovery path                          | Verification                                                                 | Status          |
-| ----------- | -------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------- | --------------- |
-| Claude Code | `CLAUDE.md` imports `@AGENTS.md` | `.claude/skills/modern-web-guidance/SKILL.md` | `node scripts/setup-agent-guidance.mjs --check`; then `/skills`              | Verified        |
-| Codex       | `AGENTS.md` at repo root         | `.agents/skills/modern-web-guidance/SKILL.md` | `codex debug prompt-input \| grep modern-web-guidance`                       | Verified        |
-| pi          | `AGENTS.md` at repo root         | `.agents/skills/modern-web-guidance/SKILL.md` | `node scripts/setup-agent-guidance.mjs --check`; ask pi to list skills       | Verified (path) |
-| opencode    | `AGENTS.md` at repo root         | `.agents/skills/modern-web-guidance/SKILL.md` | `node scripts/setup-agent-guidance.mjs --check`; ask opencode to list skills | Verified        |
-
-Only the paths above are maintained. Codex, pi, and opencode share `.agents/skills` natively;
-Claude Code uses a symlink so there is exactly one copy of the skill content.
+The skill is an installed, git-ignored artifact; setup commands, harness paths and offline
+verification are in [docs/README.md](docs/README.md#skills).

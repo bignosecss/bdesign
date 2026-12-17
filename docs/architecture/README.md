@@ -1,8 +1,7 @@
 # bdesign — Architecture
 
-An isometric technical drawing of how bdesign works, drawn with the
-`isometric-technical-drawing` skill: every point comes from `k.iso(x, y, z)` in
-[`isometric.mjs`](./isometric.mjs), the skill's projection kernel copied into the repo
+An isometric technical drawing of how bdesign works. Every point comes from `k.iso(x, y, z)` in
+[`isometric.mjs`](./isometric.mjs), a vendored copy of the isometric projection kernel
 (Prettier-formatted; behaviour unchanged).
 
 - **[`index.html`](./index.html)** — self-contained page (no network, inline module) that plays the
@@ -23,7 +22,7 @@ An isometric technical drawing of how bdesign works, drawn with the
 | Kiosk `check.mjs`, 4 lights (lint · contrast · parity · freshness), dashed tether to the bus                               | `pnpm check` — validates the source and the generated outputs                                     |
 | Shelf with 9 tiles rising in reading order: `Button`, `Card`, `Dialog`, `Field`, `Text`, `Tabs`, `Badge`, `Chip`, `Avatar` | `packages/react` `@bignosecss/bdesign-react` — semantic components (each with meta / demo / test) |
 | `Changesets` block + 2 packages behind the shelf                                                                           | fixed-group release of `@bignosecss/bdesign` + `@bignosecss/bdesign-react` to npm                 |
-| Block `apps/docs · dogfooded` (browser screen fills, exported pages appear)                                                | `apps/docs` — Next.js App Router + MDX, static export, built with bdesign itself                  |
+| Block `apps/docs · dogfooded` (browser screen fills, exported pages appear)                                                | `apps/docs` — Next.js App Router, static export, built with bdesign itself                        |
 
 Accent (plum in light, plum-light in dark) marks data-driven details only: the small solid lights
 (4 check lights, the machine's status light, the parked flow pips), the `Button` and the docs
@@ -46,10 +45,9 @@ toward accent when published.
 | 7.7–9.0   | Reset: pips vanish at 7.7; lights and tones fade over 0.3 s; tiles sink in reverse order from 7.9 s, plates from 8.58 s; idle from 9.0 s |
 | 9.0–10.0  | Idle hold — identical to frame 0, so the loop is seamless                                                                                |
 
-Motion follows the skill's `references/motion.md`: one mounted drawing, parts move along world
-axes, lights come on when a part seats, no bounce or overshoot, 0.4 s rises, 0.3 s tone fades for
-lights and screen details, plate/tile details fade in as each part seats, and reduced motion jumps
-straight to the final state.
+Motion: one mounted drawing, parts move along world axes, lights come on when a part seats, no
+bounce or overshoot, 0.4 s rises, 0.3 s tone fades for lights and screen details, plate/tile details
+fade in as each part seats, and reduced motion jumps straight to the final state.
 
 ## Colour
 

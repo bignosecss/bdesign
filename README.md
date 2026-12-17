@@ -23,8 +23,9 @@ _How bdesign works — a 10 s loop. [Interactive page](docs/architecture/index.h
   [DESIGN.md format](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md):
   markdown prose plus YAML tokens. CSS, a Tailwind bridge, JSON and TypeScript types are generated
   from it, and the gate fails when they drift.
-- **Semantic components.** Components expose roles (`variant`, `size`, `tone`, `state`), never
-  `color`, `padding` or `fontSize`. Every color comes from a semantic or component token.
+- **Semantic components.** Components expose roles (`variant`, `size`, `tone`, `state`); style
+  props such as `color`, `padding` or `fontSize` are rejected on their `*Props` types (inherited
+  HTML attributes are not checked). Every color comes from a semantic or component token.
 - **Verifiable.** One `pnpm check` validates structure, light/dark parity, WCAG contrast, prose
   coverage, generated-file freshness, component contracts and the official DESIGN.md linter.
 - **Dogfooded.** The documentation site is built with bdesign components and tokens. The site
@@ -43,7 +44,7 @@ Search is static (Pagefind) and works offline after load.
 | Package                                       | Contents                                                                  |
 | --------------------------------------------- | ------------------------------------------------------------------------- |
 | [`@bignosecss/bdesign`](packages/tokens)      | Design tokens: `styles.css`, `tailwind.css`, `tokens.json`, `tokens.d.ts` |
-| [`@bignosecss/bdesign-react`](packages/react) | 22 React components, ESM + types + compiled `styles.css`                  |
+| [`@bignosecss/bdesign-react`](packages/react) | React components, ESM + types + compiled `styles.css`                     |
 | [`@bignosecss/docs`](apps/docs)               | The documentation site (private, not published)                           |
 
 Both published packages share one version and are released together with Changesets.
@@ -94,11 +95,9 @@ Tailwind is not required. If you want token utilities in your own code, also imp
 ```bash
 pnpm install
 pnpm dev            # docs at http://localhost:3000/bdesign/ (alias for docs:dev)
-pnpm check          # tokens, component contracts, docs, official DESIGN.md lint
-pnpm test           # token round-trip + 99 component tests (vitest + axe)
-pnpm docs:build     # static export + Pagefind index in apps/docs/out
-pnpm test:e2e       # Playwright visual regression (requires a built docs site)
 ```
+
+See [`AGENTS.md`](AGENTS.md) for the full command table and the rules agents follow.
 
 ## Components
 
@@ -130,17 +129,16 @@ DESIGN.md
 ```
 
 `check.mjs` regenerates every output in memory and compares it with disk. It also enforces
-identical light/dark role sets, a WCAG contrast matrix (4.5:1 text, 3:1 UI), prose for every
-semantic role, and no raw colors in docs. `check-components.mjs` requires metadata, a demo, a test
-and an index for every component, verifies that documented variants match the source exactly, and
-verifies that every listed token exists.
+identical light/dark role sets, a WCAG contrast matrix (4.5:1 text, 3:1 UI) and prose for every
+semantic role. `check-components.mjs` requires metadata, a demo, a test and an index for every
+component, cross-checks the documented `variant`, `size` and `tone` sets against the source, and
+verifies that every listed token exists; `check-docs.mjs` keeps the docs registry fresh, links
+resolving and raw colors out of app source.
 
 ## Repository guide
 
-- [`DESIGN.md`](DESIGN.md) — the design system specification and token source.
-- [`ARCHITECTURE.md`](ARCHITECTURE.md) — architecture decisions and phases.
-- [`DECISIONS.md`](DECISIONS.md) — implementation decisions and known constraints.
-- [`CHANGELOG.md`](CHANGELOG.md) — release history.
+- [`docs/README.md`](docs/README.md) — the map of docs, decision records, skills and release
+  history, with when to read each.
 
 ## Contributing
 

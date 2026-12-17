@@ -138,7 +138,7 @@ const T = {
   plateSinkDur: 0.32,
 };
 
-const TONE_FADE = 0.3; // motion.md fallback: tones change over 0.3 s
+const TONE_FADE = 0.3; // seconds for a light or accent tone to fade in or out
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => {
   const v = clamp01(x);

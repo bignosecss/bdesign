@@ -1,7 +1,8 @@
 # @bignosecss/bdesign-react
 
 Role-based React components for bdesign, built on Base UI. Components expose `variant`, `size`,
-`tone` and `state` roles instead of raw color or spacing props.
+`tone` and `state` roles instead of raw color or spacing props. React and React DOM 19 or later are
+required.
 
 ```tsx
 import "@bignosecss/bdesign-react/styles.css";

@@ -130,7 +130,7 @@ const categories = CATEGORY_ORDER.map((category) => ({
   components: entries.filter((entry) => entry.category === category).map((entry) => entry.slug),
 })).filter((category) => category.components.length > 0);
 
-const registrySource = `// GENERATED FILE - run \`pnpm registry\` after changing component metadata.
+const registrySource = `// GENERATED FILE - run \`pnpm --filter @bignosecss/docs registry\` after changing component metadata.
 export type PropRow = {
   name: string;
   type: string;
@@ -164,7 +164,7 @@ export function getEntry(slug: string): RegistryEntry | undefined {
 }
 `;
 
-const demoMapSource = `// GENERATED FILE - run \`pnpm registry\` after adding a component.
+const demoMapSource = `// GENERATED FILE - run \`pnpm --filter @bignosecss/docs registry\` after adding a component.
 "use client";
 
 import type { ComponentType } from "react";
