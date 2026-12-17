@@ -14,3 +14,7 @@ apps/docs/content/generated
 apps/docs/lib/registry.ts
 apps/docs/lib/demo-map.ts
 ARCHITECTURE.md
+
+# Generated / binary architecture exports and the bundled page
+docs/architecture/index.html
+docs/architecture/exports/
