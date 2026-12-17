@@ -10,7 +10,8 @@
  *   - meta.variants keys exist in the component source
  *   - meta.tokens resolve to generated CSS variables
  *   - no raw colors, no primitive tokens in component code
- *   - components expose roles (variant/size/tone), never style props such as color or padding
+ *   - components expose roles (variant/size/tone); style props such as color or padding are
+ *     rejected when declared directly on their `*Props` types (inherited HTML attributes not checked)
  *   - the documented example only uses declared variants
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";

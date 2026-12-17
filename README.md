@@ -16,8 +16,9 @@ English · [简体中文](README.zh-CN.md)
   [DESIGN.md format](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md):
   markdown prose plus YAML tokens. CSS, a Tailwind bridge, JSON and TypeScript types are generated
   from it, and the gate fails when they drift.
-- **Semantic components.** Components expose roles (`variant`, `size`, `tone`, `state`), never
-  `color`, `padding` or `fontSize`. Every color comes from a semantic or component token.
+- **Semantic components.** Components expose roles (`variant`, `size`, `tone`, `state`) in their
+  own props instead of style props such as `color`, `padding` or `fontSize`. Every color comes
+  from a semantic or component token.
 - **Verifiable.** One `pnpm check` validates structure, light/dark parity, WCAG contrast, prose
   coverage, generated-file freshness, component contracts and the official DESIGN.md linter.
 - **Dogfooded.** The documentation site is built with bdesign components and tokens. The site

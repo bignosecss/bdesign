@@ -3,10 +3,13 @@
  * Agent-context gate. Fails when:
  *   - AGENTS.md grows past its byte budget or CLAUDE.md stops importing it
  *   - AGENTS.md or README.md stops linking the docs map
- *   - docs/README.md misses a tracked doc (orphan) or a relative markdown link breaks
- *   - a repository script is referenced by no other tracked file (dead script)
- *   - a transition names `transform`, which Tailwind v4 does not emit for scale/translate/rotate
- *   - a component using data-[starting-style] lacks the reduced-motion neutralisers
+ *   - docs/README.md misses a repository doc (orphan) or a relative markdown link breaks
+ *   - a repository script is named by no other scanned file (dead script; substring match over
+ *     the working tree, including untracked files)
+ *   - a transition names `transform` (also `_transform`), which Tailwind v4 does not emit for
+ *     scale/translate/rotate
+ *   - a component file using data-[starting-style] lacks the reduced-motion neutralisers
+ *     (file-level presence check, not per element)
  *   - docs/architecture/index.html is stale against its generator
  *
  * Reads only the repo; no git required.
@@ -145,7 +148,7 @@ for (const rel of scripts) {
     }
   }
   if (!referenced) {
-    errors.push(`dead script: ${rel} is referenced by no tracked file — wire it in or delete it`);
+    errors.push(`dead script: ${rel} is named by no other scanned file — wire it in or delete it`);
   }
 }
 
@@ -157,7 +160,7 @@ const SOURCE_ROOTS = [
   "apps/docs/lib/",
 ];
 const GENERATED = new Set(["apps/docs/lib/registry.ts", "apps/docs/lib/demo-map.ts"]);
-const BAD_TRANSITION = /transition-\[[^\]]*\btransform\b[^\]]*\]/;
+const BAD_TRANSITION = /transition-\[[^\]]*(?<![a-z])transform(?![a-z])[^\]]*\]/;
 const stripComments = (code) =>
   code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
 

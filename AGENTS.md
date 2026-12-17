@@ -40,10 +40,12 @@ run.
 - Generated docs files `apps/docs/lib/registry.ts` and `apps/docs/lib/demo-map.ts` are refreshed
   with `pnpm --filter @bignosecss/docs registry`; never hand-edit them.
 - Components expose roles (`variant`, `size`, `tone`, `state`), never style props such as `color`,
-  `padding` or `fontSize`. Never use raw colors (`#hex`, `rgb()`, `hsl()`, `oklch()`) or primitive
-  utilities in app or component source; use semantic or component tokens.
+  `padding` or `fontSize` declared on `*Props`; `pnpm check` rejects those (inherited HTML attributes
+  are not checked). Never use raw colors (`#hex`, `rgb()`, `hsl()`, `oklch()`) or primitive utilities
+  in app or component source; use semantic or component tokens.
 - Every component directory ships `Component.tsx`, `Component.meta.json`, `Component.demo.tsx`,
-  `Component.test.tsx`, `index.ts`; metadata and source must agree in both directions.
+  `Component.test.tsx`, `index.ts`; metadata and source agree in both directions, with `pnpm check`
+  cross-checking `variant`, `size` and `tone`.
 - Durable docs belong in the [docs map](docs/README.md), one fact per home. Plans, phase reports
   and status notes stay in git history and issues, not in tracked docs.
 
