@@ -1,7 +1,10 @@
 # Decisions
 
-This file records implementation decisions that are not obvious from `ARCHITECTURE.md` or
-`DESIGN.md`.
+Status: active. Last reviewed: 2026-12-17. Revisit a record when the code contradicts it or its
+recorded cost stops being acceptable; supersede with a new dated entry instead of rewriting history.
+
+This file records implementation decisions that are not obvious from `DESIGN.md`, the code or git
+history.
 
 ## D1 — Two published packages plus a docs app
 
@@ -155,11 +158,12 @@ by mode. Component references therefore point at the light schema path
 (`var(--accent-base)`), so the same component token resolves correctly in light and dark.
 
 **Official linter.** `@google/design.md@0.5.0` runs in `pnpm check` through
-`scripts/lint-design.mjs`. Current result: **0 errors, 70 warnings**. The warnings are 68
-`orphaned-tokens` (the alpha rule does not understand mode groups, so every dark role and every
-role not referenced by a component is reported) and 2 `broken-ref` warnings for the documented
-`boxShadow` extension. Warnings do not fail the gate; errors do. `pnpm check` also runs the
-project's own stricter checks (parity, contrast, prose coverage, freshness).
+`scripts/lint-design.mjs`. Errors fail the gate; warnings do not. The two warning rules are
+`orphaned-tokens` (the alpha rule does not understand mode groups, so it reports dark roles and
+roles not referenced by a component) and `broken-ref` for the documented `boxShadow` extension.
+Treat a new warning rule or a jump in count as a prompt to inspect the lint summary; do not record
+the running count here, because it changes with `DESIGN.md`. `pnpm check` also runs the project's
+own stricter checks (parity, contrast, prose coverage, freshness).
 
 **Voice & Content Strategy.** Written rather than omitted: tone, capitalization, terminology,
 button labels, empty/error states, and date/number conventions.
@@ -169,3 +173,13 @@ button labels, empty/error states, and date/number conventions.
 The repository is public, which allows Pages without a paid plan. Pages is configured with
 `build_type: workflow`; `.github/workflows/pages.yml` builds the static export and deploys it. The
 site is served at <https://bignosecss.github.io/bdesign/>.
+
+## D20 — No Turborepo (yet)
+
+**Choice.** pnpm workspaces and package scripts are the only build orchestration; there is no task
+runner. Layout primitives such as `Box`/`Stack`/`Inline` stay out of scope (see `DESIGN.md` Layout).
+
+**Reason.** Three workspace packages and a fast `pnpm build` do not justify another tool.
+
+**Revisit trigger.** Add a task runner only if `pnpm build` becomes slow enough to disrupt the edit
+loop, or a third consumer package needs shared pipelines.

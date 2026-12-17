@@ -131,7 +131,6 @@ verifies that every listed token exists.
 ## Repository guide
 
 - [`DESIGN.md`](DESIGN.md) — the design system specification and token source.
-- [`ARCHITECTURE.md`](ARCHITECTURE.md) — architecture decisions and phases.
 - [`DECISIONS.md`](DECISIONS.md) — implementation decisions and known constraints.
 - [`CHANGELOG.md`](CHANGELOG.md) — release history.
 

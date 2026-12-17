@@ -127,7 +127,6 @@ token 都真实存在。
 ## 仓库导航
 
 - [`DESIGN.md`](DESIGN.md) —— 设计系统规范与 token 源。
-- [`ARCHITECTURE.md`](ARCHITECTURE.md) —— 架构决策与阶段。
 - [`DECISIONS.md`](DECISIONS.md) —— 实现决策与已知约束。
 - [`CHANGELOG.md`](CHANGELOG.md) —— 发布历史。
 
