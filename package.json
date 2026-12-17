@@ -8,7 +8,8 @@
   },
   "scripts": {
     "build": "pnpm --filter @bignosecss/bdesign run build && pnpm --filter @bignosecss/bdesign-react run build",
-    "check": "pnpm --filter @bignosecss/bdesign run check && pnpm --filter @bignosecss/bdesign-react run check && pnpm --filter @bignosecss/docs run check && pnpm lint:design",
+    "check": "pnpm --filter @bignosecss/bdesign run check && pnpm --filter @bignosecss/bdesign-react run check && pnpm --filter @bignosecss/docs run check && pnpm check:context && pnpm lint:design",
+    "check:context": "node scripts/check-context.mjs",
     "test": "pnpm --filter @bignosecss/bdesign run test && pnpm --filter @bignosecss/bdesign-react run test",
     "lint": "eslint .",
     "format": "prettier --write .",
