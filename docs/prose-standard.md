@@ -61,15 +61,17 @@ Add or restore prose when code, types and structure omit a required contract.
 - **Docs-app and UI copy** (`apps/docs/**` strings, `a11y.ts`, default labels, placeholders):
   wording is behavior; English copy is sentence case, Chinese keeps its conventions. Change visible
   copy only with owning runnable/gate evidence (`pnpm test:e2e` after `pnpm docs:build`: baselines
-  capture rendered pages and registry metadata); else defer and report it.
+  capture selected rendered pages, and `pnpm check` enforces registry freshness); else defer and
+  report it.
 - **Script headers** (`scripts/*.mjs`, `packages/*/scripts/*.mjs`, `apps/docs/scripts/*.mjs`,
   `docs/architecture/build-page.mjs`): what it reads, writes and exactly when it fails; "fails when"
   bullets match its checks.
 
 ## Workflow
 
-1. Confirm scope, branch and base; if scope is missing, report and stop. Automatic mode: apply
-   clear edits when authorized, report borderline cases without asking; audits report only.
+1. Confirm scope, branch and base; if scope is missing, report and stop. Default mode is
+   automatic: apply clear edits when authorized and report borderline cases without asking; an
+   interactive pass asks before editing; audits report only.
 2. Read the owning code/document and gate first: `AGENTS.md`, `DESIGN.md`, `check-components.mjs`,
    `scripts/check-context.mjs`.
 3. Inspect the whole scope; search and count candidates, then judge semantically.
@@ -83,8 +85,8 @@ Add or restore prose when code, types and structure omit a required contract.
 ## Borderline decisions
 
 Borderline means two or more versions satisfy the complete-proposition rule but trade accepted
-principles; one proposition-preserving rewrite is not borderline. Automatic mode: apply clear
-edits, report genuine borderline cases without asking, never weaken a proposition.
+principles; one proposition-preserving rewrite is not borderline. In the default automatic mode:
+apply clear edits, report genuine borderline cases without asking, never weaken a proposition.
 
 ## Distilled bdesign examples
 
