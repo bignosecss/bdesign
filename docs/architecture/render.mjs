@@ -81,8 +81,9 @@ async function launchChrome() {
     cleanup();
     throw error;
   }
-  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  let ws;
   try {
+    ws = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => {
       ws.addEventListener("open", resolve, { once: true });
       ws.addEventListener("error", reject, { once: true });

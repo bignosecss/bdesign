@@ -31,8 +31,9 @@ try {
   theme = "auto";
 }
 // Cache the media query result. Polling reduce.matches from the rAF loop suppresses the
-// MediaQueryList "change" event in Blink when the page also ships @media styles, so only
-// applyMotion() (the change handler and the first call) may read reduce.matches.
+// MediaQueryList "change" event in Blink when the page also ships @media styles, so read it once
+// here and again only in applyMotion() (the change handler and the first call); nothing in the
+// tick loop may read it.
 let reduceOn = reduce.matches;
 let userPaused = false;
 let t = 0;
