@@ -64,9 +64,10 @@ export function usePlayback() {
 }
 
 /**
- * Plays demos only while their stage sits in the middle band of the viewport.
- * The negative margins keep pre-start and offscreen work low; a demo that
- * leaves the band pauses and resumes from its current state.
+ * Reports whether a demo stage sits in the middle band of the viewport; demos
+ * play only while it does. The negative margins keep pre-start and offscreen
+ * work low. Demos pause when the stage leaves the band; on re-entry some
+ * resume where they stopped and others restart from their seed.
  */
 export function useInView(ref: RefObject<Element | null>, rootMargin = "-10% 0px -10% 0px") {
   const [inView, setInView] = useState(false);

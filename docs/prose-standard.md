@@ -112,7 +112,7 @@ Keep the rule; replace only the false number.
 
 - `usePlayback` (`apps/docs/components/ai-chat/playback.tsx`) threw without export JSDoc → added
   ``/** Current playback state for a demo. Throws when used outside `PlaybackProvider`. */``.
-- `packages/tokens/README.md`: added `:root` roles for light mode, the ancestor `dark` class
+- `packages/tokens/README.md`: added `:root` roles for light mode, the root-element `dark` class
   switching them to dark values, component tokens following.
 - `packages/react/README.md`: added "React and React DOM 19 or later are required." (peer contract).
 
