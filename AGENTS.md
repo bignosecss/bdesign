@@ -17,16 +17,16 @@ edit this file once. Deeper docs, decisions and skills are indexed in
 
 ## Commands
 
-| Command                  | What it proves                                                                      |
-| ------------------------ | ----------------------------------------------------------------------------------- |
-| `pnpm check`             | tokens, generated files, component contracts, docs, context hygiene, DESIGN.md lint |
-| `pnpm test`              | token round-trip plus component unit and axe tests                                  |
-| `pnpm build`             | both publishable packages build                                                     |
-| `pnpm docs:build`        | the static docs site and Pagefind index build (regenerates the registry first)      |
-| `pnpm test:e2e`          | Playwright visual and motion regression tests (run `pnpm docs:build` first)         |
-| `pnpm test:architecture` | architecture drawing, page freshness and exports (needs local Chrome + ffmpeg)      |
-| `pnpm lint`              | ESLint                                                                              |
-| `pnpm format:check`      | Prettier                                                                            |
+| Command                  | What it proves                                                                                 |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `pnpm check`             | tokens, generated files, component contracts, docs, context hygiene, DESIGN.md lint            |
+| `pnpm test`              | token round-trip plus component unit and axe tests                                             |
+| `pnpm build`             | both publishable packages build                                                                |
+| `pnpm docs:build`        | the static docs site and Pagefind index build (regenerates the registry first)                 |
+| `pnpm test:e2e`          | Playwright visual and motion regression tests (needs a built docs site)                        |
+| `pnpm test:architecture` | architecture drawing, page freshness, exports (tests: `ffprobe`; re-render: Chrome + `ffmpeg`) |
+| `pnpm lint`              | ESLint                                                                                         |
+| `pnpm format:check`      | Prettier                                                                                       |
 
 A change is not finished until every command above passes. Do not use `test.skip` to get a green
 run.
