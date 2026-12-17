@@ -56,6 +56,7 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
   return <PlaybackContext.Provider value={value}>{children}</PlaybackContext.Provider>;
 }
 
+/** Current playback state for a demo. Throws when used outside `PlaybackProvider`. */
 export function usePlayback() {
   const value = useContext(PlaybackContext);
   if (!value) throw new Error("usePlayback must be used inside PlaybackProvider");
