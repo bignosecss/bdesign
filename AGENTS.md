@@ -14,15 +14,16 @@ only imports it. Do not copy these rules into per-harness files; edit this file 
 
 ## Commands
 
-| Command             | What it proves                                                             |
-| ------------------- | -------------------------------------------------------------------------- |
-| `pnpm check`        | tokens, generated files, component contracts, docs links, DESIGN.md linter |
-| `pnpm test`         | token round-trip plus component unit and axe tests                         |
-| `pnpm build`        | both publishable packages build                                            |
-| `pnpm docs:build`   | the static docs site and Pagefind index build                              |
-| `pnpm test:e2e`     | Playwright visual and motion regression tests (needs a built docs site)    |
-| `pnpm lint`         | ESLint                                                                     |
-| `pnpm format:check` | Prettier                                                                   |
+| Command                  | What it proves                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| `pnpm check`             | tokens, generated files, component contracts, docs links, DESIGN.md linter     |
+| `pnpm test`              | token round-trip plus component unit and axe tests                             |
+| `pnpm build`             | both publishable packages build                                                |
+| `pnpm docs:build`        | the static docs site and Pagefind index build                                  |
+| `pnpm test:e2e`          | Playwright visual and motion regression tests (needs a built docs site)        |
+| `pnpm test:architecture` | Architecture drawing, page freshness and exports (needs local Chrome + ffmpeg) |
+| `pnpm lint`              | ESLint                                                                         |
+| `pnpm format:check`      | Prettier                                                                       |
 
 Run `pnpm docs:build` before `pnpm test:e2e`. A change is not finished until every command above
 passes. Do not use `test.skip` to get a green run.

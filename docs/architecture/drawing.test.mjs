@@ -28,6 +28,8 @@ const EXPORTS = join(HERE, "exports");
 const FFMPEG = process.env.FFMPEG_PATH || "/opt/homebrew/bin/ffmpeg";
 const FFPROBE = process.env.FFPROBE_PATH || "/opt/homebrew/bin/ffprobe";
 const DESIGN = readFileSync(join(REPO, "DESIGN.md"), "utf8");
+// Only the fenced YAML token blocks count as the source of truth (prose may quote hexes too).
+const YAML = (DESIGN.match(/```yaml[\s\S]*?```/g) || []).join("\n");
 
 const count = (s, re) => (s.match(re) || []).length;
 
@@ -183,7 +185,7 @@ test("tokens come from DESIGN.md", () => {
   const derived = ["top", "left", "right", "edge", "etch"];
   for (const theme of ["light", "dark"]) {
     for (const key of literal) {
-      assert.ok(DESIGN.includes(TOKENS[theme][key]), `${theme}.${key} = ${TOKENS[theme][key]}`);
+      assert.ok(YAML.includes(TOKENS[theme][key]), `${theme}.${key} = ${TOKENS[theme][key]}`);
     }
     for (const key of derived) {
       assert.match(TOKENS[theme][key], /^#[0-9a-f]{6}$/);
@@ -208,7 +210,7 @@ test("index.html is self-contained, theme-aware, motion-aware and fresh", () => 
   const root = html.slice(html.indexOf(":root {"), html.indexOf("}", html.indexOf(":root {")));
   const hexes = [...new Set(root.match(/#[0-9a-f]{6}/g) || [])];
   assert.ok(hexes.length >= 10, "snapshot has light and dark values");
-  for (const hex of hexes) assert.ok(DESIGN.includes(hex), `${hex} is in DESIGN.md`);
+  for (const hex of hexes) assert.ok(YAML.includes(hex), `${hex} is in DESIGN.md token blocks`);
   // index.html is not stale: rebuilding from sources gives the committed bytes
   execFileSync(process.execPath, [join(HERE, "build-page.mjs"), "--check"], { stdio: "pipe" });
 });

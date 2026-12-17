@@ -60,15 +60,37 @@ async function launchChrome() {
     if (existsSync(portFile)) port = Number(readFileSync(portFile, "utf8").split("\n")[0]) || 0;
     if (!port) await sleep(50);
   }
-  if (!port) throw new Error("Chrome did not open a DevTools port");
-  const target = await (
-    await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })
-  ).json();
+  const cleanup = () => {
+    chrome.kill("SIGKILL");
+    try {
+      rmSync(profile, { recursive: true, force: true });
+    } catch {
+      /* best effort */
+    }
+  };
+  if (!port) {
+    cleanup();
+    throw new Error("Chrome did not open a DevTools port");
+  }
+  let target;
+  try {
+    target = await (
+      await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })
+    ).json();
+  } catch (error) {
+    cleanup();
+    throw error;
+  }
   const ws = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((resolve, reject) => {
-    ws.addEventListener("open", resolve, { once: true });
-    ws.addEventListener("error", reject, { once: true });
-  });
+  try {
+    await new Promise((resolve, reject) => {
+      ws.addEventListener("open", resolve, { once: true });
+      ws.addEventListener("error", reject, { once: true });
+    });
+  } catch (error) {
+    cleanup();
+    throw error;
+  }
   let id = 0;
   const pending = new Map();
   ws.addEventListener("message", (event) => {
@@ -91,12 +113,7 @@ async function launchChrome() {
     } catch {
       /* already closed */
     }
-    chrome.kill("SIGKILL");
-    try {
-      rmSync(profile, { recursive: true, force: true });
-    } catch {
-      /* best effort */
-    }
+    cleanup();
   };
   await send("Page.enable");
   await send("Runtime.evaluate", {

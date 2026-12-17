@@ -31,29 +31,30 @@ toward accent when published.
 
 ## Animation (10 s loop, 30 fps)
 
-| Time     | Beat                                                                                                                                     |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| 0.0–0.5  | Idle: parts flush in their slots, lights off, no accent                                                                                  |
-| 0.5–1.0  | Flow pip: DESIGN.md → build machine                                                                                                      |
-| 1.0–2.4  | Fan turns; status light on at 1.15; pip → files; the 4 plates rise 30 ms apart from 1.6 s, names appear as they seat                     |
-| 1.5–2.3  | Check signal runs along the tether; 4 check lights on at 1.75 / 1.9 / 2.05 / 2.2                                                         |
-| 2.4–2.7  | Flow pip: files → component shelf                                                                                                        |
-| 2.7–3.4  | 9 component tiles rise out of their slots, 30 ms apart, in reading order; Button wears the accent as it seats                            |
-| 3.5–4.6  | Flow pip: shelf → docs; the docs screen fills (heading, lines, card, primary button, exported pages)                                     |
-| 4.65–5.4 | Flow pip: shelf → Changesets → both packages; packages tint to accent at 5.35–5.65                                                       |
-| 5.65–7.7 | Hold: the complete static drawing (exports use the frame at 5.7 s)                                                                       |
-| 7.7–9.0  | Reset: pips vanish at 7.7; lights and tones fade over 0.3 s; tiles sink in reverse order from 7.9 s, plates from 8.58 s; idle from 9.0 s |
-| 9.0–10.0 | Idle hold — identical to frame 0, so the loop is seamless                                                                                |
+| Time      | Beat                                                                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.0–0.5   | Idle: parts flush in their slots, lights off, no accent                                                                                  |
+| 0.5–1.0   | Flow pip: DESIGN.md → build machine                                                                                                      |
+| 1.0–2.4   | Fan turns; status light on at 1.15; pip → files; the 4 plates rise 30 ms apart from 1.6 s, names appear as they seat                     |
+| 1.5–2.3   | Check signal runs along the tether; 4 check lights on at 1.75 / 1.9 / 2.05 / 2.2                                                         |
+| 2.4–2.7   | Flow pip: files → component shelf                                                                                                        |
+| 2.7–3.4   | 9 component tiles rise out of their slots, 30 ms apart, in reading order; Button wears the accent as it seats                            |
+| 3.5–4.8   | Flow pip: shelf → docs; the docs screen fills (heading, lines, card, primary button, exported pages)                                     |
+| 4.65–5.35 | Flow pip: shelf → Changesets → both packages (last arrives 5.35)                                                                         |
+| 5.35–7.7  | Packages tint to accent (5.35–5.65), then hold: the complete static drawing (exports use the frame at 5.7 s)                             |
+| 7.7–9.0   | Reset: pips vanish at 7.7; lights and tones fade over 0.3 s; tiles sink in reverse order from 7.9 s, plates from 8.58 s; idle from 9.0 s |
+| 9.0–10.0  | Idle hold — identical to frame 0, so the loop is seamless                                                                                |
 
 Motion follows the skill's `references/motion.md`: one mounted drawing, parts move along world
-axes, lights come on when a part seats, no bounce or overshoot, 0.4 s rises, 0.3 s tone fades, and
-reduced motion jumps straight to the final state.
+axes, lights come on when a part seats, no bounce or overshoot, 0.4 s rises, 0.3 s tone fades for
+lights and screen details, plate/tile details fade in as each part seats, and reduced motion jumps
+straight to the final state.
 
 ## Colour
 
 Colours are a snapshot of `DESIGN.md` roles; `drawing.mjs` exports them as `TOKENS`. The test
-suite checks every literal against `DESIGN.md`, the contrast floors and the top-lightest face
-order (face tones in light are mixes of surface and ink, in dark they are the surface ladder).
+suite checks every literal against the fenced YAML token blocks of `DESIGN.md`, the contrast
+floors and the top-lightest face order (face tones in light are mixes of surface and ink, in dark they are the surface ladder).
 
 | Role                      | Light                                   | Dark                                     |
 | ------------------------- | --------------------------------------- | ---------------------------------------- |

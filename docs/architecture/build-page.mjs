@@ -30,8 +30,13 @@ try {
 } catch (error) {
   theme = "auto";
 }
+// Cache the media query result. Polling reduce.matches from the rAF loop suppresses the
+// MediaQueryList "change" event in Blink when the page also ships @media styles, so only
+// applyMotion() (the change handler and the first call) may read reduce.matches.
+let reduceOn = reduce.matches;
 let userPaused = false;
 let t = 0;
+let shownTime = 0;
 let last = performance.now();
 let lastFrame = -1;
 
@@ -40,18 +45,19 @@ function svgTheme() {
 }
 
 function isPlaying() {
-  return !reduce.matches && !userPaused;
+  return !reduceOn && !userPaused;
 }
 
 // Reduced motion always shows the final state; otherwise show the loop at time t.
 function frameTime() {
-  return reduce.matches ? HOLD_TIME : t;
+  return reduceOn ? HOLD_TIME : t;
 }
 
 function draw(time) {
   const frame = Math.floor(time * FPS);
   if (frame === lastFrame) return;
   lastFrame = frame;
+  shownTime = time;
   stage.innerHTML = svgForFrame(time, { theme: svgTheme() });
 }
 
@@ -70,7 +76,8 @@ function applyTheme() {
 }
 
 function applyMotion() {
-  playButton.hidden = reduce.matches;
+  reduceOn = reduce.matches;
+  playButton.hidden = reduceOn;
   lastFrame = -1;
   last = performance.now();
   draw(frameTime());
@@ -78,6 +85,8 @@ function applyMotion() {
 }
 
 playButton.addEventListener("click", () => {
+  // t can run up to one frame ahead of the frame on screen; freeze at the frame shown.
+  if (!userPaused) t = shownTime;
   userPaused = !userPaused;
   last = performance.now();
   syncPlay();

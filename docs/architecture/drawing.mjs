@@ -1,6 +1,6 @@
 // bdesign — architecture diagram, drawn as an isometric technical drawing (SVG).
 //
-// Every point comes from k.iso(x, y, z) via the bundled kernel in ./isometric.js.
+// Every point comes from k.iso(x, y, z) via the bundled kernel in ./isometric.mjs.
 // svgForFrame(t) is a pure function of time t in seconds, 0 <= t <= 10 (one seamless loop).
 // Colours are a snapshot of bdesign's DESIGN.md roles (light + dark).
 import { createIso, depthSort, fit } from "./isometric.mjs";
