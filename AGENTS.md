@@ -7,6 +7,8 @@ edit this file once. Deeper docs, decisions and skills are indexed in
 ## Repository map
 
 - `DESIGN.md` — normative design spec and the only token source.
+- [docs/prose-standard.md](docs/prose-standard.md) — editorial standard for docs, JSDoc, comments
+  and metadata prose.
 - `packages/tokens` — compiles `DESIGN.md` into `styles.css`, `tailwind.css`, `tokens.json` and
   `tokens.d.ts`.
 - `packages/react` — React components (`@bignosecss/bdesign-react`) built on Base UI.
