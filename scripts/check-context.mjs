@@ -8,6 +8,7 @@
  *     the working tree, including untracked files)
  *   - a transition names `transform` (also `_transform`), which Tailwind v4 does not emit for
  *     scale/translate/rotate
+ *   - app or component source uses a `*-primitive-*` utility instead of a semantic token
  *   - a component file using data-[starting-style] lacks the reduced-motion neutralisers
  *     (file-level presence check, not per element)
  *   - docs/architecture/index.html is stale against its generator
@@ -160,7 +161,8 @@ const SOURCE_ROOTS = [
   "apps/docs/lib/",
 ];
 const GENERATED = new Set(["apps/docs/lib/registry.ts", "apps/docs/lib/demo-map.ts"]);
-const BAD_TRANSITION = /transition-\[[^\]]*(?<![a-z])transform(?![a-z])[^\]]*\]/;
+const TRANSITION_ARBITRARY = /transition-\[([^\]]*)\]/g;
+const PRIMITIVE_UTILITY = /\b(?:bg|text|border|ring|outline|fill|stroke)-primitive-/;
 const stripComments = (code) =>
   code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
 
@@ -168,11 +170,18 @@ for (const file of files) {
   const rel = toRel(file);
   if (GENERATED.has(rel) || !SOURCE_ROOTS.some((root) => rel.startsWith(root))) continue;
   if (!/\.(?:tsx?|css)$/.test(rel)) continue;
-  const match = stripComments(readFileSync(file, "utf8")).match(BAD_TRANSITION);
-  if (match) {
+  const code = stripComments(readFileSync(file, "utf8"));
+  const bad = [...code.matchAll(TRANSITION_ARBITRARY)].find((m) =>
+    m[1].split(/[\s,_]+/).includes("transform"),
+  );
+  if (bad) {
     errors.push(
-      `${rel}: "${match[0]}" transitions transform, which Tailwind v4 never emits for scale/translate/rotate`,
+      `${rel}: "${bad[0]}" transitions transform, which Tailwind v4 never emits for scale/translate/rotate`,
     );
+  }
+  const primitive = code.match(PRIMITIVE_UTILITY);
+  if (primitive) {
+    errors.push(`${rel}: primitive utility "${primitive[0]}" — use a semantic or component token`);
   }
 }
 

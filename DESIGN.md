@@ -561,7 +561,7 @@ components:
 **Don't**
 
 - Don't use `accent.base` as a text color. Use `accent.text`.
-- Don't put `content.tertiary` on a raised surface; contrast falls below AA in light mode on every raised step and in dark mode on the highest steps.
+- Don't put `content.tertiary` on a raised surface; contrast falls below AA in light mode on every raised step and in dark mode on `surface.raised-highest` and `surface.muted`.
 - Don't add a second `filled` button to the same view.
 - Don't animate `height`, `width` or `top`.
 - Don't import from `@base-ui-components/react` in application code; import bdesign's wrapped

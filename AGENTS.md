@@ -33,7 +33,7 @@ run.
 
 ## Invariants
 
-`pnpm check` enforces these; when it fails, fix the source, never the gate.
+`pnpm check` enforces most of these; when it fails, fix the source, never the gate.
 
 - `DESIGN.md` is the only token source. Never hand-edit `packages/tokens/src/*`; edit `DESIGN.md`
   and run `pnpm build`.
@@ -44,8 +44,8 @@ run.
   are not checked). Never use raw colors (`#hex`, `rgb()`, `hsl()`, `oklch()`) or primitive utilities
   in app or component source; use semantic or component tokens.
 - Every component directory ships `Component.tsx`, `Component.meta.json`, `Component.demo.tsx`,
-  `Component.test.tsx`, `index.ts`; metadata and source agree in both directions, with `pnpm check`
-  cross-checking `variant`, `size` and `tone`.
+  `Component.test.tsx`, `index.ts`; metadata and source agree in both directions (`pnpm check`
+  cross-checks `variant`, `size`, `tone`).
 - Durable docs belong in the [docs map](docs/README.md), one fact per home. Plans, phase reports
   and status notes stay in git history and issues, not in tracked docs.
 

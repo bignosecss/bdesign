@@ -16,9 +16,9 @@ English · [简体中文](README.zh-CN.md)
   [DESIGN.md format](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md):
   markdown prose plus YAML tokens. CSS, a Tailwind bridge, JSON and TypeScript types are generated
   from it, and the gate fails when they drift.
-- **Semantic components.** Components expose roles (`variant`, `size`, `tone`, `state`) in their
-  own props instead of style props such as `color`, `padding` or `fontSize`. Every color comes
-  from a semantic or component token.
+- **Semantic components.** Components expose roles (`variant`, `size`, `tone`, `state`); style
+  props such as `color`, `padding` or `fontSize` are rejected on their `*Props` types (inherited
+  HTML attributes are not checked). Every color comes from a semantic or component token.
 - **Verifiable.** One `pnpm check` validates structure, light/dark parity, WCAG contrast, prose
   coverage, generated-file freshness, component contracts and the official DESIGN.md linter.
 - **Dogfooded.** The documentation site is built with bdesign components and tokens. The site
@@ -122,10 +122,11 @@ DESIGN.md
 ```
 
 `check.mjs` regenerates every output in memory and compares it with disk. It also enforces
-identical light/dark role sets, a WCAG contrast matrix (4.5:1 text, 3:1 UI), prose for every
-semantic role, and no raw colors in docs. `check-components.mjs` requires metadata, a demo, a test
-and an index for every component, verifies that documented variants match the source exactly, and
-verifies that every listed token exists.
+identical light/dark role sets, a WCAG contrast matrix (4.5:1 text, 3:1 UI) and prose for every
+semantic role. `check-components.mjs` requires metadata, a demo, a test and an index for every
+component, cross-checks the documented `variant`, `size` and `tone` sets against the source, and
+verifies that every listed token exists; `check-docs.mjs` keeps the docs registry fresh, links
+resolving and raw colors out of app source.
 
 ## Repository guide
 
