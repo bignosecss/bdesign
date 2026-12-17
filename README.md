@@ -36,7 +36,7 @@ Search is static (Pagefind) and works offline after load.
 | Package                                       | Contents                                                                  |
 | --------------------------------------------- | ------------------------------------------------------------------------- |
 | [`@bignosecss/bdesign`](packages/tokens)      | Design tokens: `styles.css`, `tailwind.css`, `tokens.json`, `tokens.d.ts` |
-| [`@bignosecss/bdesign-react`](packages/react) | 22 React components, ESM + types + compiled `styles.css`                  |
+| [`@bignosecss/bdesign-react`](packages/react) | React components, ESM + types + compiled `styles.css`                     |
 | [`@bignosecss/docs`](apps/docs)               | The documentation site (private, not published)                           |
 
 Both published packages share one version and are released together with Changesets.
@@ -87,11 +87,9 @@ Tailwind is not required. If you want token utilities in your own code, also imp
 ```bash
 pnpm install
 pnpm dev            # docs at http://localhost:3000/bdesign/ (alias for docs:dev)
-pnpm check          # tokens, component contracts, docs, official DESIGN.md lint
-pnpm test           # token round-trip + 99 component tests (vitest + axe)
-pnpm docs:build     # static export + Pagefind index in apps/docs/out
-pnpm test:e2e       # Playwright visual regression (requires a built docs site)
 ```
+
+See [`AGENTS.md`](AGENTS.md) for the full command table and the rules agents follow.
 
 ## Components
 
@@ -130,9 +128,8 @@ verifies that every listed token exists.
 
 ## Repository guide
 
-- [`DESIGN.md`](DESIGN.md) — the design system specification and token source.
-- [`DECISIONS.md`](DECISIONS.md) — implementation decisions and known constraints.
-- [`CHANGELOG.md`](CHANGELOG.md) — release history.
+- [`docs/README.md`](docs/README.md) — the map of docs, decision records, skills and release
+  history, with when to read each.
 
 ## Contributing
 
