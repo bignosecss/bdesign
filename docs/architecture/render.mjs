@@ -22,7 +22,7 @@ const CHROME =
 const FFMPEG = process.env.FFMPEG_PATH || "/opt/homebrew/bin/ffmpeg";
 const STILLS_ONLY = process.argv.includes("--stills-only");
 const FRAME_H = 1080;
-const FRAME_TOP = (FRAME_H - HEIGHT) / 2; // letterbox the 1440x929 drawing in a 1440x1080 frame
+const FRAME_TOP = Math.floor((FRAME_H - HEIGHT) / 2); // whole-pixel letterbox in the 1440x1080 frame
 
 function run(cmd, args) {
   return new Promise((resolve, reject) => {
@@ -161,38 +161,40 @@ async function main() {
       const frames = DURATION * FPS;
       for (const theme of ["light", "dark"]) {
         const dir = mkdtempSync(join(tmpdir(), `bd-arch-${theme}-`));
-        for (let i = 0; i < frames; i++) {
-          const png = await capture(cdp, theme, i / FPS, {
-            width: WIDTH,
-            height: FRAME_H,
-            dsf: 1,
-            top: FRAME_TOP,
-          });
-          writeFileSync(join(dir, `f_${String(i).padStart(4, "0")}.png`), png);
+        try {
+          for (let i = 0; i < frames; i++) {
+            const png = await capture(cdp, theme, i / FPS, {
+              width: WIDTH,
+              height: FRAME_H,
+              dsf: 1,
+              top: FRAME_TOP,
+            });
+            writeFileSync(join(dir, `f_${String(i).padStart(4, "0")}.png`), png);
+          }
+          await run(FFMPEG, [
+            "-y",
+            "-v",
+            "error",
+            "-framerate",
+            String(FPS),
+            "-i",
+            join(dir, "f_%04d.png"),
+            "-c:v",
+            "libx264",
+            "-preset",
+            "medium",
+            "-crf",
+            "16",
+            "-pix_fmt",
+            "yuv420p",
+            "-movflags",
+            "+faststart",
+            join(OUT, `bdesign-architecture-${theme}.mp4`),
+          ]);
+        } finally {
+          rmSync(dir, { recursive: true, force: true });
         }
-        const mp4 = join(OUT, `bdesign-architecture-${theme}.mp4`);
-        await run(FFMPEG, [
-          "-y",
-          "-v",
-          "error",
-          "-framerate",
-          String(FPS),
-          "-i",
-          join(dir, "f_%04d.png"),
-          "-c:v",
-          "libx264",
-          "-preset",
-          "medium",
-          "-crf",
-          "16",
-          "-pix_fmt",
-          "yuv420p",
-          "-movflags",
-          "+faststart",
-          mp4,
-        ]);
-        rmSync(dir, { recursive: true, force: true });
-        console.log(`mp4   ${mp4} (${frames} frames)`);
+        console.log(`mp4   bdesign-architecture-${theme}.mp4 (${frames} frames)`);
       }
     }
   } finally {

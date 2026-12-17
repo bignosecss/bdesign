@@ -3,14 +3,14 @@
 // Every point comes from k.iso(x, y, z) via the bundled kernel in ./isometric.js.
 // svgForFrame(t) is a pure function of time t in seconds, 0 <= t <= 10 (one seamless loop).
 // Colours are a snapshot of bdesign's DESIGN.md roles (light + dark).
-import { createIso, depthSort, fit } from "./isometric.js";
+import { createIso, depthSort, fit } from "./isometric.mjs";
 
 export const WIDTH = 1440;
 export const PADDING = 44;
 export const LABEL_ROW = 96;
 export const DURATION = 10;
 export const FPS = 30;
-export const HOLD_TIME = 5.6; // a moment in the loop where every part is at its final state
+export const HOLD_TIME = 5.7; // a moment in the loop where every part is at its final state
 
 export const TOKENS = {
   light: {
@@ -23,19 +23,21 @@ export const TOKENS = {
     right: "#e8eaea",
     edge: "#b1b3b3",
     etch: "#d4d6d6",
-    name: "#697274", // content.tertiary
+    name: "#697274", // content.tertiary (on the page)
+    file: "#697274", // content.tertiary (on a top face)
   },
   dark: {
     page: "#101415",
     surface: "#101415",
     ink: "#e1e3e3",
     accent: "#ffabee",
-    top: "#313536", // lightest face: lifted toward the light ink
-    left: "#272b2c",
-    right: "#1c2021",
+    top: "#323536", // raised-highest: lightest face
+    left: "#272b2b", // raised-high
+    right: "#1d2021", // raised
     edge: "#747778",
     etch: "#4a4e4f",
-    name: "#8d9698", // content.tertiary
+    name: "#8d9698", // content.tertiary (on the page)
+    file: "#bfc8ca", // content.secondary: content.tertiary drops below AA on raised faces
   },
 };
 
@@ -124,8 +126,8 @@ const T = {
   docsButton: 4.4,
   docsPages: 4.5,
   pipRelease: [4.65, 5.0], // shelf → Changesets
-  pipPkgA: [5.05, 5.35],
-  pipPkgB: [5.08, 5.4],
+  pipPkgA: [5.05, 5.32],
+  pipPkgB: [5.08, 5.35],
   packagesOn: 5.35,
   reset: 7.7,
   tilesSink: 7.9,
@@ -136,6 +138,7 @@ const T = {
   plateSinkDur: 0.32,
 };
 
+const TONE_FADE = 0.3; // motion.md fallback: tones change over 0.3 s
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => {
   const v = clamp01(x);
@@ -145,6 +148,24 @@ const ramp = (t, t0, dur) => smooth((t - t0) / dur);
 // On during [t0, t1): fades in over fadeIn, fades out over fadeOut from t1.
 const win = (t, t0, t1, fadeIn, fadeOut) => ramp(t, t0, fadeIn) * (1 - ramp(t, t1, fadeOut));
 const mix = (a, pct, b) => `color-mix(in oklab, ${a} ${pct.toFixed(1)}%, ${b})`;
+
+/** Seat of each generated plate (reading order), 0 flush in the tray .. 1 risen. */
+export function plateSeats(t) {
+  return plates.map(
+    (_, i) =>
+      ramp(t, T.platesRise + i * T.plateStagger, T.plateDur) *
+      (1 - ramp(t, T.platesSink + i * T.plateSinkStagger, T.plateSinkDur)),
+  );
+}
+
+/** Seat of each component tile in reading order, 0 flush in its slot .. 1 risen. */
+export function tileSeats(t) {
+  return tileOrder.map(
+    (_, i) =>
+      ramp(t, T.tilesRise + i * T.tileStagger, T.tileDur) *
+      (1 - ramp(t, T.tilesSink + (tileOrder.length - 1 - i) * T.tileSinkStagger, T.tileSinkDur)),
+  );
+}
 
 /* ---------------------------------------------------------------------------------------------
  * Painting helpers.
@@ -406,7 +427,7 @@ function machineItem(t) {
       cy + r * Math.cos(phi),
       cz + r * Math.sin(phi),
     );
-  const light = win(t, T.machineLight, T.reset, 0.25, 0.2);
+  const light = win(t, T.machineLight, T.reset, TONE_FADE, TONE_FADE);
   const detail = [
     vents,
     outlineEtch(onLeft(domY, 60, 72, 14.4, 16.8)),
@@ -436,9 +457,7 @@ function trayItem() {
 
 function plateItem(t, i) {
   const { box, name } = plates[i];
-  const seat =
-    ramp(t, T.platesRise + i * T.plateStagger, T.plateDur) *
-    (1 - ramp(t, T.platesSink + i * T.plateStagger, T.plateSinkDur));
+  const seat = plateSeats(t)[i];
   const z = box.z + box.h;
   const text = `<text class="file" font-size="2.2" transform="${k.onPlane("top", [box.x + 2.0, box.y + 4.1, z])}">${name}</text>`;
   const detail = P("etch", k.quad(box.x + box.w - 2.8, box.y + 1.8, 1.0, 2.4, z)) + text;
@@ -453,7 +472,7 @@ function kioskItems(t) {
   const domX = kioskMast.x + kioskMast.w; // 11
   const lights = [5.15, 6.65, 8.15, 9.65]
     .map((x, i) => {
-      const on = win(t, T.kioskLights[i], T.reset, 0.18, 0.2);
+      const on = win(t, T.kioskLights[i], T.reset, TONE_FADE, TONE_FADE);
       return P(
         "light",
         onLeft(domY, x, x + 1.2, 16.4, 18.6),
@@ -494,7 +513,7 @@ function tileDetail(name, b) {
   const domY = b.y + b.d;
   switch (name) {
     case "button":
-      return A(topQuad(b.x + 3.5, b.y + 2.7, 9.5, 3.6, z));
+      return P("accent-soft", topQuad(b.x + 3.5, b.y + 2.7, 9.5, 3.6, z));
     case "card":
       return [
         fillEtch(topQuad(b.x + 2.2, b.y + 1.9, 7.2, 1.4, z)),
@@ -549,9 +568,7 @@ function tileDetail(name, b) {
 
 function tileItem(t, name, i) {
   const box = tiles[name];
-  const seat =
-    ramp(t, T.tilesRise + i * T.tileStagger, T.tileDur) *
-    (1 - ramp(t, T.tilesSink + (tileOrder.length - 1 - i) * T.tileSinkStagger, T.tileSinkDur));
+  const seat = tileSeats(t)[i];
   return { box, svg: rising(`clip-tile-${name}`, box, seat, tileDetail(name, box)) };
 }
 
@@ -566,7 +583,7 @@ function releaseItems(t) {
     ...[130.5, 133.5, 136.5].map((x) => line(x, domY, 1.2, x, domY, 4.2)),
   ].join("");
   const out = [{ box: changesets, svg: solid(cf, cDetail) }];
-  const on = win(t, T.packagesOn, T.reset, 0.25, 0.2);
+  const on = win(t, T.packagesOn, T.reset, TONE_FADE, TONE_FADE);
   const strokeStyle = ` style="stroke:${mix("var(--iso-accent)", on * 80, "var(--iso-etch)")}"`;
   for (const pkg of [pkgA, pkgB]) {
     const f = k.slab(pkg);
@@ -594,7 +611,7 @@ function docsItem(t) {
   const domY = docs.y + docs.d; // 36 (left face)
   const domX = docs.x + docs.w; // 244 (right face)
   const z = docs.z + docs.h; // 22
-  const o = (t0) => win(t, t0, T.reset, 0.18, 0.2);
+  const o = (t0) => win(t, t0, T.reset, TONE_FADE, TONE_FADE);
   const detail = [
     outlineEtch(onLeft(domY, 204, 240, 5, 19)),
     line(204, domY, 16.4, 240, domY, 16.4),
@@ -604,7 +621,7 @@ function docsItem(t) {
     fade(o(T.docsLine1), line(215.5, domY, 11.6, 236, domY, 11.6)),
     fade(o(T.docsLine2), line(215.5, domY, 10.2, 231, domY, 10.2)),
     fade(o(T.docsCard), outlineEtch(onLeft(domY, 215.5, 227.5, 6.2, 9.0))),
-    fade(o(T.docsButton), A(onLeft(domY, 230.5, 237.5, 6.9, 9.1))),
+    fade(o(T.docsButton), P("accent-soft", onLeft(domY, 230.5, 237.5, 6.9, 9.1))),
     fade(
       o(T.docsPages),
       outlineEtch(onRight(domX, 8, 20, 5, 17)) +
@@ -623,24 +640,46 @@ function docsItem(t) {
 /* ---------------------------------------------------------------------------------------------
  * Labels: straight vertical leaders to a row above; two tiers so no label collides.
  * ------------------------------------------------------------------------------------------- */
+// `w` is the widest text line (name or value) measured in headless Chrome with the page font
+// (macOS SF Pro) plus ~4 px of slack; the tests use it to prove no label or leader collides.
 const LABELS = [
-  { at: [12, 8, 4], name: "DESIGN.md", value: "single source of truth", tier: "A" },
-  { at: [62, 10, 18], name: "tokens · build.mjs", value: "CSS · JSON · d.ts", tier: "A" },
+  { at: [12, 8, 4], name: "DESIGN.md", value: "single source of truth", tier: "A", w: 148 },
+  { at: [62, 10, 18], name: "tokens · build.mjs", value: "CSS · JSON · d.ts", tier: "A", w: 120 },
   {
-    at: [89.2, 2.0, TRAY_TOP + 1.8],
+    at: [88.9, 4.5, TRAY_TOP + 1.8],
     name: "generated files",
-    value: "4 files · never hand-edited",
+    value: "never hand-edited",
     tier: "A",
+    w: 128,
   },
   {
-    at: [137, 6.4, SHELF_TOP + 4.5],
-    name: "@bignosecss/bdesign-react",
+    at: [131.0, 13.4, SHELF_TOP + 4.5],
+    name: "bdesign-react",
     value: "semantic components",
     tier: "A",
+    w: 152,
   },
-  { at: [212, 8, 22], name: "apps/docs · dogfooded", value: "Next.js · static export", tier: "A" },
-  { at: [8, 56, 23], name: "check.mjs", value: "lint · contrast · parity · freshness", tier: "B" },
-  { at: [134, -16, 5.5], name: "Changesets", value: "fixed group → npm publish", tier: "B" },
+  {
+    at: [212, 8, 22],
+    name: "apps/docs · dogfooded",
+    value: "Next.js · static export",
+    tier: "A",
+    w: 148,
+  },
+  {
+    at: [8, 56, 23],
+    name: "check.mjs",
+    value: "lint · contrast · parity · freshness",
+    tier: "B",
+    w: 222,
+  },
+  {
+    at: [139.2, -19.9, 5.5],
+    name: "Changesets",
+    value: "fixed group → npm publish",
+    tier: "B",
+    w: 184,
+  },
 ];
 
 function labelSvg() {
@@ -662,14 +701,12 @@ function labelSvg() {
   }).join("\n");
 }
 
-/** Approximate rendered label boxes, used by the overlap test. */
+/** Rendered label boxes (anchor x, text span), used by the overlap and leader tests. */
 export function labelSpans() {
-  const est = (s, px) => s.length * px;
-  return LABELS.map(({ at, name, value, tier }) => {
+  return LABELS.map(({ at, name, tier, w }) => {
     const [ax] = k.iso(...at);
     const end = ax > 1150;
-    const width = Math.max(est(name, 6.2), est(value, 6.0));
-    const [left, right] = end ? [ax - 8 - width, ax - 8] : [ax + 8, ax + 8 + width];
+    const [left, right] = end ? [ax - 8 - w, ax - 8] : [ax + 8, ax + 8 + w];
     return { tier, name, ax, left, right };
   });
 }
@@ -680,7 +717,11 @@ export function labelSpans() {
 const vars = (t) =>
   `--iso-page:${t.page};--iso-surface:${t.surface};--iso-ink:${t.ink};--iso-accent:${t.accent};` +
   `--iso-top:${t.top};--iso-left:${t.left};--iso-right:${t.right};--iso-edge:${t.edge};` +
-  `--iso-etch:${t.etch};--iso-name:${t.name};`;
+  `--iso-etch:${t.etch};--iso-name:${t.name};--iso-file:${t.file};`;
+
+export const SVG_TITLE = "bdesign — architecture";
+export const SVG_DESC =
+  "Isometric architecture diagram of bdesign. DESIGN.md is the single source of truth; tokens build.mjs compiles it into styles.css, tailwind.css, tokens.json and tokens.d.ts; check.mjs verifies lint, contrast, parity and freshness; bdesign-react provides semantic components; apps/docs is the dogfooded Next.js site; Changesets publishes both packages to npm with a fixed group.";
 
 export function svgForFrame(t, { theme } = {}) {
   DEFS.length = 0;
@@ -697,23 +738,26 @@ export function svgForFrame(t, { theme } = {}) {
   ];
   const sorted = depthSort(items, (item) => item.box);
   const themeAttr = theme === "dark" || theme === "light" ? ` data-theme="${theme}"` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="iso"${themeAttr} viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="iso"${themeAttr} role="img" aria-labelledby="arch-title arch-desc" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}">
+<title id="arch-title">${SVG_TITLE}</title>
+<desc id="arch-desc">${SVG_DESC}</desc>
 <style>
-  .iso { ${vars(TOKENS.light)} stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: miter; font-family: system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  .iso { ${vars(TOKENS.light)} color-scheme: light dark; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: miter; font-family: system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
   @media (prefers-color-scheme: dark) { .iso:not([data-theme="light"]) { ${vars(TOKENS.dark)} } }
   .iso[data-theme="dark"] { ${vars(TOKENS.dark)} }
-  .top { fill: var(--iso-top); stroke: var(--iso-edge); }
-  .left { fill: var(--iso-left); }
-  .right { fill: var(--iso-right); }
-  .edges, .cable, .leader { fill: none; stroke: var(--iso-edge); }
-  .cable-dash { stroke-dasharray: 3 3; }
-  .etch { fill: none; stroke: var(--iso-etch); }
-  .etch-fill { fill: var(--iso-etch); stroke: none; }
-  .accent-fill { fill: var(--iso-accent); stroke: none; }
-  .anchor { fill: var(--iso-surface); stroke: var(--iso-edge); }
-  .name { fill: var(--iso-name); font-size: 11px; letter-spacing: 0.04em; }
-  .value { fill: var(--iso-ink); font-size: 14px; font-weight: 600; }
-  .file { fill: var(--iso-name); }
+  .iso .top { fill: var(--iso-top); stroke: var(--iso-edge); }
+  .iso .left { fill: var(--iso-left); }
+  .iso .right { fill: var(--iso-right); }
+  .iso .edges, .iso .cable, .iso .leader { fill: none; stroke: var(--iso-edge); }
+  .iso .cable-dash { stroke-dasharray: 3 3; }
+  .iso .etch { fill: none; stroke: var(--iso-etch); }
+  .iso .etch-fill { fill: var(--iso-etch); stroke: none; }
+  .iso .accent-fill { fill: var(--iso-accent); stroke: none; }
+  .iso .accent-soft { fill: color-mix(in oklab, var(--iso-accent) 55%, var(--iso-top)); stroke: var(--iso-accent); }
+  .iso .anchor { fill: var(--iso-surface); stroke: var(--iso-edge); }
+  .iso .name { fill: var(--iso-name); font-size: 11px; letter-spacing: 0.04em; }
+  .iso .value { fill: var(--iso-ink); font-size: 14px; font-weight: 600; }
+  .iso .file { fill: var(--iso-file); }
 </style>
 <defs>
 ${DEFS.join("\n")}

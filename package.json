@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "test:architecture": "node --test docs/architecture/drawing.test.mjs",
     "test:e2e": "pnpm --filter @bignosecss/docs run test:e2e",
     "docs:dev": "pnpm --filter @bignosecss/docs run dev",
     "docs:build": "pnpm --filter @bignosecss/docs run build",

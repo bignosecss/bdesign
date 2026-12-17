@@ -2,7 +2,7 @@
 // Builds index.html: a single self-contained page (inline module script, no network) that plays
 // the architecture animation, follows prefers-color-scheme, offers a theme override and pause,
 // and honours prefers-reduced-motion. Run after editing drawing.mjs.
-// Usage: node docs/architecture/build-page.mjs
+// Usage: node docs/architecture/build-page.mjs [--check]
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,7 +13,7 @@ const strip = (src) =>
     .replace(/^import\s+\{[^}]*\}\s+from\s+["'][^"']+["'];?\s*$/gm, "")
     .replace(/^export\s+/gm, "");
 
-const kernel = strip(readFileSync(join(HERE, "isometric.js"), "utf8"));
+const kernel = strip(readFileSync(join(HERE, "isometric.mjs"), "utf8"));
 const drawing = strip(readFileSync(join(HERE, "drawing.mjs"), "utf8"));
 
 const page = `
@@ -30,13 +30,22 @@ try {
 } catch (error) {
   theme = "auto";
 }
-let playing = !reduce.matches;
+let userPaused = false;
 let t = 0;
 let last = performance.now();
 let lastFrame = -1;
 
 function svgTheme() {
   return theme === "auto" ? undefined : theme;
+}
+
+function isPlaying() {
+  return !reduce.matches && !userPaused;
+}
+
+// Reduced motion always shows the final state; otherwise show the loop at time t.
+function frameTime() {
+  return reduce.matches ? HOLD_TIME : t;
 }
 
 function draw(time) {
@@ -46,6 +55,10 @@ function draw(time) {
   stage.innerHTML = svgForFrame(time, { theme: svgTheme() });
 }
 
+function syncPlay() {
+  playButton.textContent = isPlaying() ? "Pause" : "Play";
+}
+
 function applyTheme() {
   if (theme === "auto") delete root.dataset.theme;
   else root.dataset.theme = theme;
@@ -53,30 +66,19 @@ function applyTheme() {
     button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme));
   }
   lastFrame = -1;
-  draw(playing ? t : HOLD_TIME);
+  draw(frameTime());
 }
 
 function applyMotion() {
-  if (reduce.matches) {
-    playing = false;
-    playButton.hidden = true;
-    lastFrame = -1;
-    draw(HOLD_TIME);
-  } else {
-    playButton.hidden = false;
-    playing = true;
-    last = performance.now();
-    syncPlay();
-  }
-}
-
-function syncPlay() {
-  playButton.setAttribute("aria-pressed", String(playing));
-  playButton.textContent = playing ? "Pause" : "Play";
+  playButton.hidden = reduce.matches;
+  lastFrame = -1;
+  last = performance.now();
+  draw(frameTime());
+  syncPlay();
 }
 
 playButton.addEventListener("click", () => {
-  playing = !playing;
+  userPaused = !userPaused;
   last = performance.now();
   syncPlay();
 });
@@ -98,7 +100,7 @@ reduce.addEventListener("change", applyMotion);
 function tick(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
-  if (playing) {
+  if (isPlaying()) {
     t = (t + dt) % DURATION;
     draw(t);
   }
@@ -107,7 +109,6 @@ function tick(now) {
 
 applyTheme();
 applyMotion();
-draw(playing ? t : HOLD_TIME);
 window.requestAnimationFrame(tick);
 `;
 
@@ -131,10 +132,7 @@ const html = `<!doctype html>
         --content-secondary: light-dark(#3f484a, #bfc8ca);
         --content-tertiary: light-dark(#697274, #8d9698);
         --border-default: light-dark(#bfc8ca, #3f484a);
-        --border-strong: light-dark(#6f797a, #899294);
         --accent-text: light-dark(#8c4382, #ffabee);
-        --accent-fill: light-dark(#8c4382, #ffabee);
-        --accent-on: light-dark(#f8fafa, #101415);
       }
       :root[data-theme="light"] {
         color-scheme: light;
@@ -177,7 +175,7 @@ const html = `<!doctype html>
       h1 {
         margin: 0;
         font-size: clamp(28px, 3.4vw, 40px);
-        font-weight: 650;
+        font-weight: 700;
         letter-spacing: -0.02em;
         line-height: 1.1;
       }
@@ -230,8 +228,6 @@ const html = `<!doctype html>
         border-radius: 10px;
         padding: 6px 14px;
         min-height: 36px;
-      }
-      #play[aria-pressed="true"] {
         color: var(--content-primary);
       }
       figure {
@@ -269,8 +265,16 @@ const html = `<!doctype html>
         width: 10px;
         height: 10px;
         border-radius: 2px;
-        background: var(--accent-fill);
+        background: var(--accent-text);
         flex: none;
+      }
+      @media (max-width: 900px) {
+        figure {
+          overflow-x: auto;
+        }
+        #stage {
+          min-width: 900px;
+        }
       }
       @media (max-width: 640px) {
         .wrap {
@@ -296,22 +300,21 @@ const html = `<!doctype html>
             <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
             <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
           </div>
-          <button type="button" id="play" aria-pressed="true">Pause</button>
+          <button type="button" id="play" hidden>Pause</button>
         </div>
       </header>
       <main>
         <figure>
-          <div
-            id="stage"
-            role="img"
-            aria-label="Isometric architecture diagram of bdesign. DESIGN.md is the single source of truth; tokens build.mjs compiles it into styles.css, tailwind.css, tokens.json and tokens.d.ts; check.mjs verifies lint, contrast, parity and freshness; bdesign-react provides semantic components; apps/docs is the dogfooded Next.js site; Changesets publishes both packages to npm with a fixed group."
-          ></div>
+          <div id="stage"></div>
           <figcaption>
             <span
               >DESIGN.md → tokens (build.mjs) → 4 generated files → check.mjs → bdesign-react
               components → apps/docs · dogfooded Next.js export → Changesets → npm</span
             >
-            <span class="legend"><span class="swatch"></span>accent = the verified path and the one primary action</span>
+            <span class="legend"
+              ><span class="swatch"></span>accent = lights, flow pips, the primary controls and the
+              published packages</span
+            >
           </figcaption>
         </figure>
       </main>
@@ -323,8 +326,21 @@ const html = `<!doctype html>
 </html>
 `;
 
-writeFileSync(
-  join(HERE, "index.html"),
-  html.replace("/*__BUNDLE__*/", () => bundle),
-);
-console.log(`wrote ${join(HERE, "index.html")} (${html.length} chars)`);
+const out = html.replace("/*__BUNDLE__*/", () => bundle);
+const target = join(HERE, "index.html");
+if (process.argv.includes("--check")) {
+  let current = "";
+  try {
+    current = readFileSync(target, "utf8");
+  } catch {
+    current = "";
+  }
+  if (current === out) {
+    console.log("index.html is up to date");
+    process.exit(0);
+  }
+  console.error("index.html is stale — run node docs/architecture/build-page.mjs");
+  process.exit(1);
+}
+writeFileSync(target, out);
+console.log(`wrote ${target} (${out.length} chars)`);
