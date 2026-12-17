@@ -4,6 +4,7 @@
 //   bdesign-architecture.svg                  static final state, follows prefers-color-scheme
 //   bdesign-architecture-{light,dark}.png     static 1440x929 @1x and @2x
 //   bdesign-architecture-{light,dark}.mp4     10 s loop, 1440x1080, 30 fps, H.264, +faststart
+//   bdesign-architecture-loop-{light,dark}.gif  the same loop for the README, 960x620, 12.5 fps
 //
 // Needs node 22+, Google Chrome (headless) and ffmpeg. No npm dependencies.
 // Usage: node docs/architecture/render.mjs [--stills-only]
@@ -213,6 +214,20 @@ async function main() {
           rmSync(dir, { recursive: true, force: true });
         }
         console.log(`mp4   bdesign-architecture-${theme}.mp4 (${frames} frames)`);
+        // README loop: 960x620, 12.5 fps (8 cs per frame = exact 10 s), 96 colours.
+        await run(FFMPEG, [
+          "-y",
+          "-v",
+          "error",
+          "-i",
+          join(OUT, `bdesign-architecture-${theme}.mp4`),
+          "-vf",
+          `crop=${WIDTH}:${HEIGHT}:0:${FRAME_TOP},fps=25/2,scale=960:620:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle`,
+          "-loop",
+          "0",
+          join(OUT, `bdesign-architecture-loop-${theme}.gif`),
+        ]);
+        console.log(`gif   bdesign-architecture-loop-${theme}.gif (960x620)`);
       }
     }
   } finally {

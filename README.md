@@ -10,6 +10,13 @@ English · [简体中文](README.zh-CN.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![release](https://img.shields.io/github/v/tag/bignosecss/bdesign?label=release)](https://github.com/bignosecss/bdesign/tags)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/exports/bdesign-architecture-loop-dark.gif" />
+  <img src="docs/architecture/exports/bdesign-architecture-loop-light.gif" width="880" alt="Animated isometric diagram of bdesign: DESIGN.md compiles through tokens build.mjs into styles.css, tailwind.css, tokens.json and tokens.d.ts; check.mjs verifies lint, contrast, parity and freshness; components rise on the bdesign-react shelf; the dogfooded docs screen fills; Changesets publishes both packages to npm." />
+</picture>
+
+_How bdesign works — a 10 s loop. [Interactive page](docs/architecture/index.html) (Auto / Light / Dark, pause, reduced motion) · [light MP4](docs/architecture/exports/bdesign-architecture-light.mp4) · [dark MP4](docs/architecture/exports/bdesign-architecture-dark.mp4) · [how the drawing is made](docs/architecture/README.md)._
+
 ## Why bdesign
 
 - **One source of truth.** [`DESIGN.md`](DESIGN.md) follows the open

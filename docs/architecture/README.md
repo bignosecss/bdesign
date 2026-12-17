@@ -9,8 +9,9 @@ An isometric technical drawing of how bdesign works, drawn with the
   10 s loop, follows `prefers-color-scheme`, has an Auto / Light / Dark override and a Pause
   control, and shows the final state immediately under `prefers-reduced-motion: reduce`.
 - **[`exports/`](./exports)** — `bdesign-architecture.svg` (static final state; follows the system
-  scheme and `color-scheme`), `bdesign-architecture-{light,dark}.png` (@1x + @2x), and
-  `bdesign-architecture-{light,dark}.mp4` (1440×1080, 30 fps, 10 s, H.264, +faststart).
+  scheme and `color-scheme`), `bdesign-architecture-{light,dark}.png` (@1x + @2x),
+  `bdesign-architecture-{light,dark}.mp4` (1440×1080, 30 fps, 10 s, H.264, +faststart), and
+  `bdesign-architecture-loop-{light,dark}.gif` (960×620, 12.5 fps, 96 colours; the README loop).
 
 ## What the drawing says
 
@@ -76,7 +77,7 @@ surfaces (it drops below AA there).
 node docs/architecture/build-page.mjs              # rebuild index.html (inlines kernel + drawing)
 node docs/architecture/build-page.mjs --check      # fail if index.html is stale
 node docs/architecture/render.mjs                  # SVG, PNG stills, both MP4 loops (~50 s)
-node docs/architecture/render.mjs --stills-only    # skip the MP4 encodes
+node docs/architecture/render.mjs --stills-only    # skip the MP4 + GIF encodes
 node --test docs/architecture/drawing.test.mjs     # or: pnpm test:architecture
 ```
 

@@ -225,6 +225,13 @@ test("exports: PNG stills, standalone SVG and MP4 loops match the spec", () => {
   assert.deepEqual(dims("bdesign-architecture-dark.png"), [WIDTH, HEIGHT]);
   assert.deepEqual(dims("bdesign-architecture-light@2x.png"), [WIDTH * 2, HEIGHT * 2]);
   assert.deepEqual(dims("bdesign-architecture-dark@2x.png"), [WIDTH * 2, HEIGHT * 2]);
+  const gifDims = (file) => {
+    const b = readFileSync(join(EXPORTS, file));
+    assert.equal(b.subarray(0, 6).toString(), "GIF89a");
+    return [b.readUInt16LE(6), b.readUInt16LE(8)];
+  };
+  assert.deepEqual(gifDims("bdesign-architecture-loop-light.gif"), [960, 620]);
+  assert.deepEqual(gifDims("bdesign-architecture-loop-dark.gif"), [960, 620]);
   const svg = readFileSync(join(EXPORTS, "bdesign-architecture.svg"), "utf8");
   assert.match(svg, /class="iso"/);
   assert.match(svg, /^<svg[^>]*role="img"/);
@@ -284,6 +291,22 @@ test("exports: PNG stills, standalone SVG and MP4 loops match the spec", () => {
     assert.ok(mad(f0, f299) <= 0.6, `${theme} loop seam`);
     assert.ok(mad(f0, f90) > 0.3, `${theme} animates before the hold`);
     assert.ok(mad(f0, f170) > 0.3, `${theme} hold state differs from idle`);
+    const gifProbe = JSON.parse(
+      execFileSync(FFPROBE, [
+        "-v",
+        "error",
+        "-count_frames",
+        "-show_entries",
+        "stream=width,height,nb_read_frames:format=duration",
+        "-of",
+        "json",
+        join(EXPORTS, `bdesign-architecture-loop-${theme}.gif`),
+      ]).toString(),
+    );
+    assert.equal(Number(gifProbe.streams[0].width), 960);
+    assert.equal(Number(gifProbe.streams[0].height), 620);
+    assert.equal(Number(gifProbe.streams[0].nb_read_frames), 125);
+    assert.ok(Math.abs(Number(gifProbe.format.duration) - DURATION) <= 0.02);
   }
   assert.ok(statSync(join(HERE, "index.html")).size > 40000, "bundle is inlined");
 });

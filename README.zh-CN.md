@@ -10,6 +10,13 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![release](https://img.shields.io/github/v/tag/bignosecss/bdesign?label=release)](https://github.com/bignosecss/bdesign/tags)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/exports/bdesign-architecture-loop-dark.gif" />
+  <img src="docs/architecture/exports/bdesign-architecture-loop-light.gif" width="880" alt="bdesign 架构的等距动画：DESIGN.md 经 tokens build.mjs 编译出 styles.css、tailwind.css、tokens.json 与 tokens.d.ts；check.mjs 校验 lint、对比度、parity 与新鲜度；bdesign-react 组件在托盘上依次就位；自举的文档站屏幕填满；Changesets 把两个包发布到 npm。" />
+</picture>
+
+_bdesign 如何工作 —— 10 秒循环。[交互页面](docs/architecture/index.html)（自动 / 浅色 / 深色、暂停、减少动态效果）· [浅色 MP4](docs/architecture/exports/bdesign-architecture-light.mp4) · [深色 MP4](docs/architecture/exports/bdesign-architecture-dark.mp4) · [这张图是怎么画的](docs/architecture/README.md)。_
+
 ## 为什么是 bdesign
 
 - **单一事实源。** [`DESIGN.md`](DESIGN.md) 遵循开放的
