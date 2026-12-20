@@ -1,5 +1,6 @@
 ---
+"@bignosecss/bdesign": minor
 "@bignosecss/bdesign-react": minor
 ---
 
-Add `display-lg` (48/56) and `headline-xl` (32/40) typography tokens to DESIGN.md and expose them as `Heading` sizes `size="display"` and `size="xl"`. Existing sizes keep their values and defaults. The docs site adds a shared header and footer with a geometric wordmark, version pill, search capsule, GitHub link and mobile navigation dialog.
+Add `display-lg` (48/56) and `headline-xl` (32/40) typography tokens to `DESIGN.md`, generated into `styles.css`, `tailwind.css`, `tokens.json` and `tokens.d.ts`. `Heading` exposes them as `size="display"` and `size="xl"`; existing sizes keep their values and defaults. The React `cn` helper now registers every generated typography utility in the font-size group so a text color class no longer drops a heading or body size. The docs site adds a shared header and footer with a geometric wordmark, version pill, search capsule, GitHub link and mobile navigation dialog.
