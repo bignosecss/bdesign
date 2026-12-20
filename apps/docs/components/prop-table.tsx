@@ -30,7 +30,7 @@ export function PropTable({ props }: { props: PropRow[] }) {
             <tr key={prop.name} className="border-b border-border-default last:border-0">
               <td className="px-3 py-2 align-top font-mono text-body-sm text-content-primary">
                 {prop.name}
-                {prop.required ? <span className="text-error"> *</span> : null}
+                {prop.required ? <span className="text-error-base"> *</span> : null}
               </td>
               <td className="px-3 py-2 align-top font-mono text-body-sm text-accent-text">
                 {prop.type}

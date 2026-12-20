@@ -17,7 +17,7 @@ export function DemoRenderer({ component, demos }: { component: string; demos: D
             {Component ? (
               <Component />
             ) : (
-              <p className="text-body-sm text-error">示例 {demo.name} 没有导出。</p>
+              <p className="text-body-sm text-error-base">示例 {demo.name} 没有导出。</p>
             )}
           </DemoPreview>
         );

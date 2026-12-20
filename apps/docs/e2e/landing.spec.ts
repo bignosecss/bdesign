@@ -40,7 +40,7 @@ test.describe("landing page", () => {
     );
 
     const hero = page.getByRole("region", { name: "一套能自我验证的设计系统" });
-    for (const label of ["语义组件", "live demo", "基础页面", "语义角色 × 明暗"]) {
+    for (const label of ["语义组件", "live demo", "基础页面", "语义角色（明/暗各一套）"]) {
       await expect(hero.getByText(label, { exact: true })).toBeVisible();
     }
     const factValues = await hero.locator("dl dt + dd, dl dd").allTextContents();

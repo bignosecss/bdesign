@@ -92,7 +92,7 @@ function TermCard({
         {Demo ? (
           <Demo playing={demoPlaying} />
         ) : (
-          <p className="text-body-sm text-error">示例 {term.id} 没有注册。</p>
+          <p className="text-body-sm text-error-base">示例 {term.id} 没有注册。</p>
         )}
       </div>
 

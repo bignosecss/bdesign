@@ -138,7 +138,7 @@ export default async function MarketingHomePage() {
     { value: registry.length, label: "语义组件" },
     { value: demoCount, label: "live demo" },
     { value: foundations.length, label: "基础页面" },
-    { value: roleCount, label: "语义角色 × 明暗" },
+    { value: roleCount, label: "语义角色（明/暗各一套）" },
   ];
 
   return (

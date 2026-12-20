@@ -22,6 +22,7 @@ const TYPES = {
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".gif": "image/gif",
   ".ico": "image/x-icon",
   ".webp": "image/webp",
   ".mp4": "video/mp4",
@@ -34,7 +35,14 @@ const TYPES = {
 
 createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", "http://127.0.0.1");
-  let pathname = decodeURIComponent(url.pathname);
+  let pathname;
+  try {
+    pathname = decodeURIComponent(url.pathname);
+  } catch {
+    response.writeHead(400, { "content-type": "text/plain" });
+    response.end("bad request");
+    return;
+  }
 
   if (!pathname.startsWith("/bdesign")) {
     response.writeHead(404).end("not found");
