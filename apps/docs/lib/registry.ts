@@ -1335,7 +1335,7 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "Inline",
-        "code": "export const Inline = () => (\n  <span className=\"inline-flex items-center gap-2 text-body-sm text-content-secondary\">\n    <Dot tone=\"warning\" label=\"等待确认\" />\n    等待确认\n  </span>\n);"
+        "code": "export const Inline = () => (\n  <span className=\"inline-flex items-center gap-2 text-body-sm text-content-secondary\">\n    <Dot tone=\"warning\" />\n    等待确认\n  </span>\n);"
       }
     ]
   },

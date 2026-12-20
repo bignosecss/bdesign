@@ -261,6 +261,18 @@ test.describe("docs information architecture", () => {
     await expect(list.locator('[aria-hidden="true"]').first()).toBeVisible();
     await expect(list.getByText("进行中", { exact: true })).toHaveCount(1);
   });
+
+  test("Dot inline demo leaves the decorative dot unlabelled", async ({ page }) => {
+    await page.goto("/bdesign/docs/components/dot/", { waitUntil: "networkidle" });
+
+    const previews = page.locator('main [role="tabpanel"]:not([hidden])');
+    await expect(previews).toHaveCount(3);
+    const inline = previews.filter({ hasText: "等待确认" });
+    await expect(inline.getByRole("img", { name: "等待确认" })).toHaveCount(0);
+    await expect(inline.locator('[aria-hidden="true"]')).toHaveCount(1);
+    await expect(inline.getByText("等待确认", { exact: true })).toHaveCount(1);
+    await expect(previews.getByRole("img", { name: "在线" })).toBeVisible();
+  });
 });
 
 test.describe("mobile docs directory", () => {
