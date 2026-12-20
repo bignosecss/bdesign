@@ -1,7 +1,28 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const THEMES = ["light", "dark"] as const;
 const LOOPING_COMPONENTS = ["chat", "skeleton", "progress"] as const;
+
+/**
+ * Scroll through the page so lazy media loads, wait for visible images to
+ * decode, then return to the top before a full-page capture.
+ */
+async function settlePage(page: Page) {
+  await page.evaluate(async () => {
+    const step = Math.max(400, Math.round(window.innerHeight * 0.8));
+    for (let y = 0; y < document.body.scrollHeight; y += step) {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => setTimeout(resolve, 40));
+    }
+    window.scrollTo(0, 0);
+  });
+  await page.waitForFunction(() =>
+    [...document.images]
+      .filter((img) => getComputedStyle(img).display !== "none")
+      .every((img) => img.complete && img.naturalWidth > 0),
+  );
+  await page.evaluate(() => document.fonts.ready);
+}
 
 for (const theme of THEMES) {
   for (const slug of LOOPING_COMPONENTS) {
@@ -24,6 +45,35 @@ for (const theme of THEMES) {
     });
   }
 }
+
+for (const theme of THEMES) {
+  test(`landing page — ${theme}`, async ({ page }) => {
+    // Reduced motion replaces the architecture GIF with its static final frame
+    // and stops the skeleton loop, so the full-page capture is deterministic.
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    await page.goto("/bdesign/", { waitUntil: "networkidle" });
+    await page.waitForFunction(
+      (dark) => document.documentElement.classList.contains("dark") === dark,
+      theme === "dark",
+    );
+    await settlePage(page);
+    await expect(page).toHaveScreenshot(`landing-${theme}.png`, {
+      fullPage: true,
+      timeout: 20_000,
+    });
+  });
+}
+
+test("landing page — mobile light", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/bdesign/", { waitUntil: "networkidle" });
+  await settlePage(page);
+  await expect(page).toHaveScreenshot("landing-mobile-light.png", {
+    fullPage: true,
+    timeout: 20_000,
+  });
+});
 
 for (const theme of THEMES) {
   test(`button page — ${theme}`, async ({ page }) => {

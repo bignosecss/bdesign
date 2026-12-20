@@ -6,7 +6,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
   return (
     <>
       <SiteHeader version={releaseVersion} />
-      <main id="content" className="mx-auto w-full max-w-[var(--layout-page-max-width)] px-5 py-6">
+      <main id="content" className="mx-auto w-full max-w-[var(--layout-page-max-width)] px-5">
         {children}
       </main>
       <SiteFooter />
