@@ -180,9 +180,9 @@ export function getToc(pathname: string): TocItem[] {
     const has = (key: string) => Object.keys(meta[key] ?? {}).length > 0;
     const ids = componentSectionIds;
     const items: TocItem[] = [
+      { id: ids.examples, label: "示例" },
       { id: ids.whenToUse, label: "什么时候用" },
       { id: ids.whenNotToUse, label: "什么时候不用" },
-      { id: ids.examples, label: "示例" },
     ];
     if (has("variants")) items.push({ id: ids.variants, label: "Variants" });
     if (has("sizes")) items.push({ id: ids.sizes, label: "Sizes" });

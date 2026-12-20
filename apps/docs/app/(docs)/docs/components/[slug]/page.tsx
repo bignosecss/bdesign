@@ -2,6 +2,7 @@ import { Badge, Heading, Text } from "@bignosecss/bdesign-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CodeBlock } from "@/components/code-block";
+import { CopyButton } from "@/components/copy-button";
 import { DemoRenderer } from "@/components/demo-renderer";
 import { PropTable } from "@/components/prop-table";
 import { a11yNotes } from "@/lib/a11y";
@@ -83,6 +84,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
   const exampleHtml = meta.example ? await highlight(meta.example) : null;
   const counterHtml = meta.counterExample ? await highlight(meta.counterExample) : null;
   const notes = a11yNotes[entry.name];
+  const importCode = `import { ${entry.name} } from "@bignosecss/bdesign-react";`;
 
   return (
     <article className="flex flex-col gap-10">
@@ -98,7 +100,23 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
         <Text size="body-lg" tone="secondary" className="max-w-2xl">
           {entry.description}
         </Text>
+        <div
+          data-import-snippet
+          className="flex w-full max-w-xl flex-wrap items-center justify-between gap-2 rounded-lg border border-border-default bg-surface-muted px-3 py-1.5"
+        >
+          <code className="min-w-0 overflow-x-auto font-mono text-body-sm whitespace-nowrap text-content-primary">
+            {importCode}
+          </code>
+          <CopyButton text={importCode} label="复制" ariaLabel="复制 import 语句" />
+        </div>
       </header>
+
+      <section className="flex flex-col gap-4">
+        <Heading level={2} id={componentSectionIds.examples}>
+          示例
+        </Heading>
+        <DemoRenderer component={entry.name} demos={demos} />
+      </section>
 
       <section className="grid gap-6 md:grid-cols-2">
         <div className="rounded-lg border border-border-default bg-surface-default p-4">
@@ -126,13 +144,6 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
             ))}
           </ul>
         </div>
-      </section>
-
-      <section className="flex flex-col gap-4">
-        <Heading level={2} id={componentSectionIds.examples}>
-          示例
-        </Heading>
-        <DemoRenderer component={entry.name} demos={demos} />
       </section>
 
       {Object.keys(meta.variants ?? {}).length > 0 ? (

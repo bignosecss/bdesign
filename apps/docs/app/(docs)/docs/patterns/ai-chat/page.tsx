@@ -10,7 +10,9 @@ import {
 import Link from "next/link";
 import { QuestionPromptDemo } from "@/components/ai-chat/question-prompt";
 import { VocabularyGrid } from "@/components/ai-chat/vocabulary-grid";
+import { DemoPreview } from "@/components/demo-preview";
 import { VideoFigure } from "@/components/video-figure";
+import { highlight } from "@/lib/highlight";
 
 export const metadata = {
   title: "AI 对话界面",
@@ -41,7 +43,15 @@ const moments = [
   },
 ];
 
-export default function AiChatPattern() {
+const QUESTION_CODE = `<AskUserQuestion
+  label="Launch post questions"
+  questions={LAUNCH_QUESTIONS}
+  onSubmit={setAnswers}
+/>`;
+
+export default async function AiChatPattern() {
+  const questionHtml = await highlight(QUESTION_CODE);
+
   return (
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-3">
@@ -94,9 +104,11 @@ export default function AiChatPattern() {
           的折叠提问条与 DeepSeek Harness 的逐题卡片：一次只问一题，选项使用原生 radio /
           checkbox，自由输入与单选互斥、与多选并存，单选非末题短暂停顿后自动前进，最后一题必须显式提交。
         </Text>
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,28rem)_1fr]">
-          <QuestionPromptDemo />
-          <Card>
+        <div className="flex flex-col gap-4">
+          <DemoPreview name="提问卡片" code={QUESTION_CODE} html={questionHtml}>
+            <QuestionPromptDemo />
+          </DemoPreview>
+          <Card className="max-w-2xl">
             <CardHeader>
               <CardTitle>交互约定</CardTitle>
               <CardDescription>
