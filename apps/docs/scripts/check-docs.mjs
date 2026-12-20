@@ -59,6 +59,7 @@ const foundationSlugs = ["color", "typography", "spacing", "radius", "elevation"
 const routes = new Set([
   "/",
   "/docs",
+  "/docs/getting-started",
   "/docs/components",
   "/docs/foundations",
   "/docs/patterns/forms",

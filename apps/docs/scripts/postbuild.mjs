@@ -15,7 +15,6 @@ import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "nod
 import { join } from "node:path";
 
 const OUT = "out";
-const DOCS_PREFIX = "/bdesign/docs";
 const CANONICAL_ORIGIN = "https://bignosecss.github.io";
 const LEGACY_SECTIONS = ["components", "foundations", "patterns", "resources"];
 
