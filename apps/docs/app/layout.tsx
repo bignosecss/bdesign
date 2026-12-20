@@ -11,6 +11,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <body>
+        <a href="#content" className="bd-skip-link">
+          跳到主要内容
+        </a>
         <Providers>{children}</Providers>
       </body>
     </html>

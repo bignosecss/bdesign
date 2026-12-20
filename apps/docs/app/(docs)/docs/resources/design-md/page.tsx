@@ -27,7 +27,9 @@ export default function DesignMdPage() {
       </div>
 
       <section className="flex flex-col gap-3">
-        <Heading level={2}>Token 概览</Heading>
+        <Heading level={2} id="token-overview">
+          Token 概览
+        </Heading>
         <ul className="grid gap-2 sm:grid-cols-2">
           {counts.map(([label, count]) => (
             <li
@@ -44,7 +46,9 @@ export default function DesignMdPage() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <Heading level={2}>生成管线</Heading>
+        <Heading level={2} id="pipeline">
+          生成管线
+        </Heading>
         <ol className="flex flex-col gap-2">
           {[
             "build.mjs 解析 front matter 与 fenced yaml，合并顶层 section。",

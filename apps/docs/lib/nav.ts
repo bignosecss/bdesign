@@ -24,6 +24,11 @@ export function matchesPath(pathname: string, match: NavMatch): boolean {
   );
 }
 
+export const docStartPages = [
+  { href: "/docs", title: "介绍" },
+  { href: "/docs/getting-started", title: "快速开始" },
+] as const;
+
 export const foundations = [
   { slug: "color", title: "颜色", hint: "palette、语义角色、对比度" },
   { slug: "typography", title: "字体", hint: "字体栈与 type scale" },
@@ -38,6 +43,16 @@ export const patterns = [
     href: "/docs/patterns/ai-chat",
     title: "AI 对话界面",
     hint: "21 个 agent chat 动效 term 与 live demo",
+  },
+  {
+    href: "/docs/patterns/forms",
+    title: "表单",
+    hint: "Field 组装标签、说明与错误",
+  },
+  {
+    href: "/docs/patterns/feedback",
+    title: "反馈",
+    hint: "Badge、Dot 与状态颜色",
   },
 ] as const;
 

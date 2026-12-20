@@ -187,7 +187,7 @@ function ColorFoundation() {
       />
 
       <section className="flex flex-col gap-3">
-        <Heading level={2} size="md">
+        <Heading level={2} size="md" id="palette">
           Palette
         </Heading>
         <ul className="grid gap-2 sm:grid-cols-2">
@@ -203,14 +203,14 @@ function ColorFoundation() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <Heading level={2} size="md">
+        <Heading level={2} size="md" id="contrast-light">
           对比度矩阵 · 浅色
         </Heading>
         <ContrastTable entries={colors.light} />
       </section>
 
       <section className="flex flex-col gap-3">
-        <Heading level={2} size="md">
+        <Heading level={2} size="md" id="contrast-dark">
           对比度矩阵 · 深色
         </Heading>
         <ContrastTable entries={colors.dark} />
@@ -242,7 +242,7 @@ function TypographyFoundation() {
       />
 
       <section className="flex flex-col gap-3">
-        <Heading level={2} size="md">
+        <Heading level={2} size="md" id="type-scale">
           Type scale
         </Heading>
         {Object.entries(typography).map(([name, spec]) => (
@@ -271,7 +271,7 @@ function TypographyFoundation() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <Heading level={2} size="md">
+        <Heading level={2} size="md" id="font-stack">
           字体栈
         </Heading>
         <div className="rounded-lg border border-border-default p-4">
@@ -322,7 +322,7 @@ function SpacingFoundation() {
         body="4px 基础网格。scale 保持很短；页面布局常量单独列出，不参与间距节奏。"
       />
       <section className="flex flex-col gap-3">
-        <Heading level={2} size="md">
+        <Heading level={2} size="md" id="scale">
           Scale
         </Heading>
         {Object.entries(spacing)
@@ -342,7 +342,7 @@ function SpacingFoundation() {
           ))}
       </section>
       <section className="flex flex-col gap-3">
-        <Heading level={2} size="md">
+        <Heading level={2} size="md" id="layout">
           页面布局
         </Heading>
         <ul className="flex flex-col gap-2">

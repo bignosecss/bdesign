@@ -5,6 +5,7 @@ import { CodeBlock } from "@/components/code-block";
 import { DemoRenderer } from "@/components/demo-renderer";
 import { PropTable } from "@/components/prop-table";
 import { a11yNotes } from "@/lib/a11y";
+import { componentSectionIds } from "@/lib/docs-nav";
 import { highlight } from "@/lib/highlight";
 import { getEntry, registry } from "@/lib/registry";
 
@@ -101,7 +102,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
 
       <section className="grid gap-6 md:grid-cols-2">
         <div className="rounded-lg border border-border-default bg-surface-default p-4">
-          <Heading level={2} size="sm">
+          <Heading level={2} size="sm" id={componentSectionIds.whenToUse}>
             什么时候用
           </Heading>
           <Text tone="secondary" className="mt-2">
@@ -109,7 +110,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
           </Text>
         </div>
         <div className="rounded-lg border border-border-default bg-surface-default p-4">
-          <Heading level={2} size="sm">
+          <Heading level={2} size="sm" id={componentSectionIds.whenNotToUse}>
             什么时候不用
           </Heading>
           <ul className="mt-2 flex flex-col gap-2">
@@ -128,13 +129,17 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
       </section>
 
       <section className="flex flex-col gap-4">
-        <Heading level={2}>示例</Heading>
+        <Heading level={2} id={componentSectionIds.examples}>
+          示例
+        </Heading>
         <DemoRenderer component={entry.name} demos={demos} />
       </section>
 
       {Object.keys(meta.variants ?? {}).length > 0 ? (
         <section className="flex flex-col gap-2">
-          <Heading level={2}>Variants</Heading>
+          <Heading level={2} id={componentSectionIds.variants}>
+            Variants
+          </Heading>
           <dl className="flex flex-col gap-2">
             {Object.entries(meta.variants ?? {}).map(([name, description]) => (
               <div
@@ -159,7 +164,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
       {(["sizes", "tones", "states", "parts"] as const).map((key) =>
         meta[key] && Object.keys(meta[key]).length > 0 ? (
           <section key={key} className="flex flex-col gap-2">
-            <Heading level={2} className="capitalize">
+            <Heading level={2} id={componentSectionIds[key]} className="capitalize">
               {key}
             </Heading>
             <dl className="flex flex-col gap-2">
@@ -188,7 +193,9 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
       )}
 
       <section className="flex flex-col gap-3">
-        <Heading level={2}>Props</Heading>
+        <Heading level={2} id={componentSectionIds.props}>
+          Props
+        </Heading>
         <Text size="body-sm" tone="secondary">
           从 TypeScript 类型生成，不手抄。未列出的 DOM 属性会透传到底层元素。
         </Text>
@@ -196,7 +203,9 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
       </section>
 
       <section className="flex flex-col gap-3">
-        <Heading level={2}>使用的 token</Heading>
+        <Heading level={2} id={componentSectionIds.tokens}>
+          使用的 token
+        </Heading>
         <ul className="flex flex-wrap gap-2">
           {(meta.tokens ?? []).map((token) => (
             <li key={token}>
@@ -212,7 +221,9 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
       </section>
 
       <section className="flex flex-col gap-3">
-        <Heading level={2}>无障碍</Heading>
+        <Heading level={2} id={componentSectionIds.accessibility}>
+          无障碍
+        </Heading>
         {notes ? (
           <div className="grid gap-4 md:grid-cols-2">
             <ProseList title="键盘" items={notes.keyboard} />
@@ -223,36 +234,45 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
         )}
       </section>
 
-      <section className="grid gap-6 md:grid-cols-2">
-        <div className="flex flex-col gap-2">
-          <Heading level={2}>Do</Heading>
-          {exampleHtml ? (
-            <CodeBlock html={exampleHtml} code={meta.example ?? ""} title="example" />
-          ) : null}
-        </div>
-        <div className="flex flex-col gap-2">
-          <Heading level={2}>Don&apos;t</Heading>
-          {counterHtml ? (
-            <CodeBlock html={counterHtml} code={meta.counterExample ?? ""} title="incorrect" />
-          ) : null}
-          <ul className="flex flex-col gap-2">
-            {(meta.whenNotToUse ?? []).map((item) => (
-              <li key={item.case}>
-                <Text size="body-sm" tone="secondary">
-                  {item.case} → {item.useInstead}
-                </Text>
-              </li>
-            ))}
-            {meta.limits
-              ? Object.entries(meta.limits).map(([name, value]) => (
-                  <li key={name}>
-                    <Text size="body-sm" tone="secondary">
-                      {name}: {String(value)}
-                    </Text>
-                  </li>
-                ))
-              : null}
-          </ul>
+      <section className="flex flex-col gap-4">
+        <Heading level={2} id={componentSectionIds.doDont}>
+          Do / Don&apos;t
+        </Heading>
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <Heading level={3} size="sm">
+              Do
+            </Heading>
+            {exampleHtml ? (
+              <CodeBlock html={exampleHtml} code={meta.example ?? ""} title="example" />
+            ) : null}
+          </div>
+          <div className="flex flex-col gap-2">
+            <Heading level={3} size="sm">
+              Don&apos;t
+            </Heading>
+            {counterHtml ? (
+              <CodeBlock html={counterHtml} code={meta.counterExample ?? ""} title="incorrect" />
+            ) : null}
+            <ul className="flex flex-col gap-2">
+              {(meta.whenNotToUse ?? []).map((item) => (
+                <li key={item.case}>
+                  <Text size="body-sm" tone="secondary">
+                    {item.case} → {item.useInstead}
+                  </Text>
+                </li>
+              ))}
+              {meta.limits
+                ? Object.entries(meta.limits).map(([name, value]) => (
+                    <li key={name}>
+                      <Text size="body-sm" tone="secondary">
+                        {name}: {String(value)}
+                      </Text>
+                    </li>
+                  ))
+                : null}
+            </ul>
+          </div>
         </div>
       </section>
     </article>

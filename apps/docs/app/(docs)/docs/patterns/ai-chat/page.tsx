@@ -67,7 +67,7 @@ export default function AiChatPattern() {
       </header>
 
       <section className="flex flex-col gap-4">
-        <Heading level={2} size="md">
+        <Heading level={2} size="md" id="moments">
           四个瞬间
         </Heading>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -86,7 +86,7 @@ export default function AiChatPattern() {
       </section>
 
       <section className="flex flex-col gap-4">
-        <Heading level={2} size="md">
+        <Heading level={2} size="md" id="question">
           提问卡片：AskUserQuestion
         </Heading>
         <Text size="body-sm" tone="secondary" className="max-w-2xl">
@@ -133,7 +133,7 @@ export default function AiChatPattern() {
       </section>
 
       <section className="flex flex-col gap-4">
-        <Heading level={2} size="md">
+        <Heading level={2} size="md" id="recording-question">
           录屏：提问卡片
         </Heading>
         <Text size="body-sm" tone="secondary" className="max-w-2xl">
@@ -158,7 +158,7 @@ export default function AiChatPattern() {
       </section>
 
       <section className="flex flex-col gap-4">
-        <Heading level={2} size="md">
+        <Heading level={2} size="md" id="recording-minimap">
           录屏：消息小地图
         </Heading>
         <Text size="body-sm" tone="secondary" className="max-w-2xl">
@@ -183,7 +183,7 @@ export default function AiChatPattern() {
       </section>
 
       <section className="flex flex-col gap-4">
-        <Heading level={2} size="md">
+        <Heading level={2} size="md" id="vocabulary">
           词汇表
         </Heading>
         <Text size="body-sm" tone="secondary" className="max-w-2xl">

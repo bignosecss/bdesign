@@ -2,7 +2,6 @@ import {
   Badge,
   Button,
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -10,11 +9,17 @@ import {
   Text,
 } from "@bignosecss/bdesign-react";
 import Link from "next/link";
-import { CodeBlock } from "@/components/code-block";
-import { highlight } from "@/lib/highlight";
+import { ArchitectureFigure } from "@/components/architecture-figure";
+import { DocsIntroDemos } from "@/components/docs-intro-demos";
+import { quickStartHref } from "@/lib/nav";
 import { releaseVersion } from "@/lib/release";
 
-const qualities = [
+export const metadata = {
+  title: "介绍",
+  description: "bdesign 是什么、四个原则、运作方式与从哪里开始阅读文档。",
+};
+
+const principles = [
   {
     title: "单一事实源",
     body: "DESIGN.md 同时保存值、用法与理由；CSS、JSON、类型都由它生成，漂移就会失败。",
@@ -33,78 +38,115 @@ const qualities = [
   },
 ];
 
-const USAGE_CODE = `import "@bignosecss/bdesign-react/styles.css";
-import { Button } from "@bignosecss/bdesign-react";
+const qualitySteps = [
+  "build.mjs 把每个颜色转成 OKLCH，并断言能精确回到原始 hex。",
+  "check.mjs 在内存里重新生成产物，磁盘旧了就失败。",
+  "每个语义角色都必须有 Use / Avoid / Why 的 prose。",
+  "每个组件的 meta.json 必须写明何时不用，并点名替代组件。",
+];
 
-export function Save() {
-  return <Button variant="filled">保存</Button>;
-}`;
+const starts = [
+  {
+    href: "/docs/getting-started",
+    title: "快速开始",
+    body: "从仓库打包安装、导入样式与组件，并运行验证命令。",
+  },
+  {
+    href: "/docs/foundations",
+    title: "基础",
+    body: "颜色、字体、间距、圆角、层级与动效六页 token 基础。",
+  },
+  {
+    href: "/docs/components",
+    title: "组件",
+    body: "语义组件的用法、props 表、live demo 与无障碍说明。",
+  },
+  {
+    href: "/docs/patterns/ai-chat",
+    title: "模式",
+    body: "AI 对话界面、表单与反馈的组合方式与 live demo。",
+  },
+  {
+    href: "/docs/resources/design-md",
+    title: "DESIGN.md",
+    body: "唯一事实源的结构、生成管线与计数概览。",
+  },
+];
 
-export default async function HomePage() {
-  const usage = await highlight(USAGE_CODE);
-
+export default function DocsIntroductionPage() {
   return (
-    <div className="flex flex-col gap-16 pb-10">
-      <section className="flex flex-col gap-5 pt-8">
-        <Badge tone="accent">v{releaseVersion}</Badge>
-        <Heading level={1} size="lg">
-          一套能自我验证的设计系统
+    <div className="flex flex-col gap-12">
+      <header className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone="accent">文档</Badge>
+          <Badge tone="neutral" className="font-mono">
+            v{releaseVersion}
+          </Badge>
+        </div>
+        <Heading level={1} size="xl">
+          bdesign 设计系统
         </Heading>
         <Text size="body-lg" tone="secondary" className="max-w-2xl">
-          bdesign 把颜色、字体、间距、圆角、阴影和动效收进一个事实源，把组件收成语义 API，
-          再用一条命令证明它们没有漂移。它先服务自己的文档站，再服务别的产品。
+          bdesign 把颜色、字体、间距、圆角、阴影和动效收进 DESIGN.md 一个事实源，把组件收成语义
+          API，再用一条命令证明它们没有漂移。它先服务自己的文档站，再服务别的产品。
         </Text>
         <div className="flex flex-wrap items-center gap-3">
           <Button asChild variant="filled">
-            <Link href="/docs/components">浏览组件</Link>
+            <Link href={quickStartHref}>快速开始</Link>
           </Button>
           <Button asChild variant="tonal">
-            <Link href="/docs/foundations/color">查看 token</Link>
+            <Link href="/docs/components">浏览组件</Link>
           </Button>
-          <Button asChild variant="text">
-            <Link href="/docs/patterns/ai-chat">浏览 AI 对话词汇</Link>
-          </Button>
+        </div>
+      </header>
+
+      <section className="flex flex-col gap-6 border-t border-border-default pt-8">
+        <Heading level={2} size="lg" id="principles">
+          四个原则
+        </Heading>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {principles.map((principle) => (
+            <Card key={principle.title}>
+              <CardHeader>
+                <CardTitle>{principle.title}</CardTitle>
+                <CardDescription>{principle.body}</CardDescription>
+              </CardHeader>
+            </Card>
+          ))}
         </div>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2">
-        {qualities.map((quality) => (
-          <Card key={quality.title}>
-            <CardHeader>
-              <CardTitle>{quality.title}</CardTitle>
-              <CardDescription>{quality.body}</CardDescription>
-            </CardHeader>
-          </Card>
-        ))}
+      <section className="flex flex-col gap-6 border-t border-border-default pt-8">
+        <div className="flex flex-col gap-2">
+          <Heading level={2} size="lg" id="live-demo">
+            正在运行的组件
+          </Heading>
+          <Text tone="secondary" className="max-w-2xl">
+            文档第一页也渲染真实组件。下面的示例来自选中的 demo 模块，可以直接输入、切换与显示通知。
+          </Text>
+        </div>
+        <DocsIntroDemos />
       </section>
 
-      <section className="flex flex-col gap-4">
-        <Heading level={2}>快速开始</Heading>
-        <Text tone="secondary" className="max-w-2xl">
-          v0.1 通过 workspace 或 git tag 使用，暂不发布 npm。样式表已包含 token 与组件用到的
-          utility，消费者不需要安装 Tailwind。
-        </Text>
-        <CodeBlock html={usage} code={USAGE_CODE} title="Save.tsx" />
-        <Card>
-          <CardContent className="pt-5">
-            <Text size="body-sm" tone="secondary">
-              需要自己写 token 工具类时，再加导入{" "}
-              <code className="font-mono text-accent-text">@bignosecss/bdesign/tailwind.css</code>{" "}
-              和 <code className="font-mono text-accent-text">tailwindcss</code>。
-            </Text>
-          </CardContent>
-        </Card>
+      <section className="flex flex-col gap-6 border-t border-border-default pt-8">
+        <div className="flex flex-col gap-2">
+          <Heading level={2} size="lg" id="how-it-works">
+            运作方式
+          </Heading>
+          <Text tone="secondary" className="max-w-2xl">
+            DESIGN.md 经 build.mjs 编译成 CSS、Tailwind bridge、JSON 与类型；check.mjs
+            重新生成一遍并比对磁盘；组件消费语义 token，文档站再用这些组件构建自己。
+          </Text>
+        </div>
+        <ArchitectureFigure />
       </section>
 
-      <section className="flex flex-col gap-4">
-        <Heading level={2}>质量从哪里来</Heading>
+      <section className="flex flex-col gap-4 border-t border-border-default pt-8">
+        <Heading level={2} size="lg" id="quality">
+          质量从哪里来
+        </Heading>
         <ul className="flex flex-col gap-2">
-          {[
-            "build.mjs 把每个颜色转成 OKLCH，并断言能精确回到原始 hex。",
-            "check.mjs 在内存里重新生成产物，磁盘旧了就失败。",
-            "每个语义角色都必须有 Use / Avoid / Why 的 prose。",
-            "每个组件的 meta.json 必须写明何时不用，并点名替代组件。",
-          ].map((line) => (
+          {qualitySteps.map((line) => (
             <li key={line} className="flex gap-2">
               <span aria-hidden="true" className="text-accent-text">
                 —
@@ -113,6 +155,27 @@ export default async function HomePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="flex flex-col gap-6 border-t border-border-default pt-8">
+        <div className="flex flex-col gap-2">
+          <Heading level={2} size="lg" id="start">
+            从哪里开始
+          </Heading>
+          <Text tone="secondary">按目标选择下一页；左侧目录列出全部文档。</Text>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {starts.map((item) => (
+            <Link key={item.href} href={item.href} className="no-underline">
+              <Card className="h-full transition-colors hover:border-border-strong">
+                <CardHeader>
+                  <CardTitle>{item.title}</CardTitle>
+                  <CardDescription>{item.body}</CardDescription>
+                </CardHeader>
+              </Card>
+            </Link>
+          ))}
+        </div>
       </section>
     </div>
   );

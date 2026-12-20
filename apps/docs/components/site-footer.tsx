@@ -9,7 +9,7 @@ const linkClasses =
 /** Shared footer: docs and resource links, project links, license and the dogfood note. */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border-default bg-surface-page">
+    <footer className="border-t border-border-default bg-surface-page" data-pagefind-ignore>
       <div className="mx-auto flex w-full max-w-[var(--layout-page-max-width)] flex-col gap-8 px-5 py-10 sm:flex-row sm:justify-between">
         <div className="flex max-w-xs flex-col gap-3">
           <Wordmark />

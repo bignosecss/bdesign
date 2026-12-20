@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 
 type PagefindUI = new (options: {
   element: HTMLElement;
-  baseUrl: string;
   showSubResults: boolean;
   resetStyles: boolean;
 }) => unknown;
@@ -66,7 +65,6 @@ export function SearchDialog() {
         container.current.replaceChildren();
         new Pagefind({
           element: container.current,
-          baseUrl: `${BASE_PATH}/pagefind/`,
           showSubResults: true,
           resetStyles: false,
         });
