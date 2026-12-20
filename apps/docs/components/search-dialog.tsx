@@ -7,11 +7,42 @@ type PagefindUI = new (options: {
   element: HTMLElement;
   showSubResults: boolean;
   resetStyles: boolean;
+  autofocus?: boolean;
+  translations?: Record<string, string>;
 }) => unknown;
 
 type PagefindWindow = Window & { PagefindUI?: PagefindUI };
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "/bdesign";
+
+/** Pagefind UI's built-in strings, translated for the Chinese-first site. */
+const PAGEFIND_TRANSLATIONS: Record<string, string> = {
+  placeholder: "搜索文档…",
+  clear_search: "清除",
+  load_more: "加载更多结果",
+  search_label: "搜索本站文档",
+  filters_label: "筛选",
+  zero_results: "没有找到 [SEARCH_TERM] 的结果",
+  many_results: "找到 [COUNT] 条 [SEARCH_TERM] 的结果",
+  one_result: "找到 [COUNT] 条 [SEARCH_TERM] 的结果",
+  total_zero_results: "没有结果",
+  total_one_result: "[COUNT] 条结果",
+  total_many_results: "[COUNT] 条结果",
+  alt_search: "没有找到 [SEARCH_TERM] 的结果，改为显示 [DIFFERENT_TERM] 的结果",
+  search_suggestion: "没有找到 [SEARCH_TERM] 的结果，可以尝试以下搜索：",
+  searching: "正在搜索 [SEARCH_TERM]…",
+  results_label: "搜索结果",
+  keyboard_navigate: "导航",
+  keyboard_select: "选择",
+  keyboard_clear: "清除",
+  keyboard_close: "关闭",
+  keyboard_search: "搜索",
+  error_search: "搜索失败",
+  filter_selected_one: "已选 [COUNT] 项",
+  filter_selected_many: "已选 [COUNT] 项",
+  input_hint: "输入时结果会实时出现",
+  loading: "正在加载",
+};
 
 let loaded: Promise<void> | undefined;
 
@@ -57,18 +88,47 @@ export function SearchDialog() {
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
+    let frame: number | undefined;
+    let attempts = 0;
+    let userMoved = false;
+
+    // The dialog opens before the Pagefind input mounts, and Base UI queues its own
+    // initial focus in a requestAnimationFrame. Keep the input focused across those
+    // frames, but stop as soon as the user clicks or tabs inside the dialog.
+    function focusSearchInput() {
+      if (cancelled || userMoved) return;
+      const input = container.current?.querySelector<HTMLInputElement>(
+        ".pagefind-ui__search-input",
+      );
+      if (input && document.activeElement !== input) input.focus();
+      attempts += 1;
+      if (attempts < 12) frame = requestAnimationFrame(focusSearchInput);
+    }
+
+    function onPointerDown() {
+      userMoved = true;
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Tab") userMoved = true;
+    }
 
     loadPagefind()
       .then(() => {
         const Pagefind = (window as PagefindWindow).PagefindUI;
         if (cancelled || !container.current || !Pagefind) return;
         container.current.replaceChildren();
+        container.current.addEventListener("pointerdown", onPointerDown);
+        container.current.addEventListener("keydown", onKeyDown);
         new Pagefind({
           element: container.current,
           showSubResults: true,
           resetStyles: false,
+          autofocus: true,
+          translations: PAGEFIND_TRANSLATIONS,
         });
         setError(null);
+        focusSearchInput();
       })
       .catch((reason: Error) => {
         if (!cancelled) setError(reason.message);
@@ -76,6 +136,9 @@ export function SearchDialog() {
 
     return () => {
       cancelled = true;
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      container.current?.removeEventListener("pointerdown", onPointerDown);
+      container.current?.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
 
@@ -110,8 +173,24 @@ export function SearchDialog() {
         </IconButton>
       </Dialog.Trigger>
       <Dialog.Content className="w-[min(36rem,calc(100vw-2rem))]">
-        <Dialog.Title>搜索文档</Dialog.Title>
-        <Dialog.Description>按组件名、token 名或用法搜索。</Dialog.Description>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <Dialog.Title>搜索文档</Dialog.Title>
+            <Dialog.Description>按组件名、token 名或用法搜索。</Dialog.Description>
+          </div>
+          <Dialog.Close asChild>
+            <IconButton label="关闭搜索" variant="ghost" size="sm">
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
+                <path
+                  d="M4 4l8 8M12 4l-8 8"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </IconButton>
+          </Dialog.Close>
+        </div>
         <div ref={container} className="mt-4" />
         {error ? (
           <p className="mt-4 text-body-sm text-content-secondary">

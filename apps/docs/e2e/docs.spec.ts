@@ -94,6 +94,9 @@ test.describe("docs information architecture", () => {
       "page",
     );
 
+    await expect(page.getByRole("complementary", { name: "文档导航" })).toBeVisible();
+    await expect(page.getByRole("complementary", { name: "本页目录" })).toBeVisible();
+
     const toc = page.getByRole("navigation", { name: "本页目录" });
     for (const label of [
       "什么时候用",
@@ -162,11 +165,14 @@ test.describe("docs information architecture", () => {
     const dialog = page.getByRole("dialog", { name: "搜索文档" });
     const input = dialog.locator(".pagefind-ui__search-input");
     await expect(input).toBeVisible({ timeout: 10_000 });
+    await expect(input).toBeFocused();
+    await expect(input).toHaveAttribute("placeholder", "搜索文档…");
     const links = dialog.locator(".pagefind-ui__result-link");
 
-    // "showcase" only appears in the landing page markup, which has no pagefind body.
-    await input.fill("showcase");
+    // "模式与完整目录" only appears on the landing page, which has no pagefind body.
+    await input.fill("模式与完整目录");
     await expect.poll(async () => links.count(), { timeout: 10_000 }).toBe(0);
+    await expect(dialog.getByText("没有找到 模式与完整目录 的结果")).toBeVisible();
 
     await input.fill("导航请用链接");
     const buttonResult = dialog.locator(
@@ -187,6 +193,15 @@ test.describe("docs information architecture", () => {
     await expect(
       dialog.locator('a.pagefind-ui__result-link[href="/bdesign/docs/components/button/"]'),
     ).toBeVisible({ timeout: 10_000 });
+  });
+
+  test("component token chips link to the matching foundation", async ({ page }) => {
+    await page.goto("/bdesign/docs/components/card/", { waitUntil: "networkidle" });
+    await expect(
+      page
+        .locator('main a[href="/bdesign/docs/foundations/radius/"]')
+        .filter({ hasText: "--card-radius" }),
+    ).toBeVisible();
   });
 
   test("AI chat pattern links, including token build-with chips, resolve", async ({

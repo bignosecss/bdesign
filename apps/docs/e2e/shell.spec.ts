@@ -57,12 +57,18 @@ test.describe("site shell", () => {
     await page.getByRole("button", { name: /搜索文档…/ }).click();
     const dialog = page.getByRole("dialog", { name: "搜索文档" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.locator(".pagefind-ui__search-input")).toBeVisible({ timeout: 10_000 });
+    const input = dialog.locator(".pagefind-ui__search-input");
+    await expect(input).toBeVisible({ timeout: 10_000 });
+    await expect(input).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
 
     await page.keyboard.press("Meta+k");
     await expect(dialog).toBeVisible();
+    await expect(input).toBeVisible({ timeout: 10_000 });
+    await expect(input).toBeFocused();
+    await dialog.getByRole("button", { name: "关闭搜索" }).click();
+    await expect(dialog).toBeHidden();
   });
 });
 

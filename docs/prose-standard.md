@@ -120,8 +120,7 @@ Keep the rule; replace only the false number.
 
 Found, not edited: `Select.meta.json` `"Checkbox 列表（Phase C）"`/`"Combobox（Phase C）"`,
 `Toast.meta.json` `"Badge 或 Banner（Phase C）"`, `Menu.meta.json` `"no-submenus-in-v0.1"`;
-`apps/docs/app/page.tsx` says v0.1 is not on npm while its badge reads `v0.3.0`; `Select.tsx`
-placeholder `"请选择"`.
+`Select.tsx` placeholder `"请选择"`.
 
 Metadata renders through the generated registry and baselines capture those pages: leave it
 unchanged, report each case with a fix, and edit only with scope expanded to `pnpm docs:build`,

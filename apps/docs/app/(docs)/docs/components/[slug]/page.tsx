@@ -23,7 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 function tokenHref(token: string): string {
   if (token.startsWith("--text-") || token.startsWith("--font-"))
     return "/docs/foundations/typography";
-  if (token.startsWith("--rounded-")) return "/docs/foundations/radius";
+  if (token.startsWith("--rounded-") || token.endsWith("-radius"))
+    return "/docs/foundations/radius";
   if (token.startsWith("--elevation-")) return "/docs/foundations/elevation";
   if (token.startsWith("--motion-")) return "/docs/foundations/motion";
   if (token.startsWith("--spacing-")) return "/docs/foundations/spacing";

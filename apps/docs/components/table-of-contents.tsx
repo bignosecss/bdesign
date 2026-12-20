@@ -5,7 +5,7 @@ export function TableOfContents({ items }: { items: TocItem[] }) {
   if (items.length === 0) return null;
 
   return (
-    <aside className="hidden w-48 shrink-0 xl:block" data-pagefind-ignore>
+    <aside aria-label="本页目录" className="hidden w-48 shrink-0 xl:block" data-pagefind-ignore>
       <nav
         aria-label="本页目录"
         className="sticky top-20 flex max-h-[calc(100dvh-6rem)] flex-col gap-2 overflow-y-auto pr-1"

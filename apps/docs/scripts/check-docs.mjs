@@ -196,6 +196,9 @@ for (const navFile of ["lib/nav.ts", "lib/docs-nav.ts"]) {
   for (const match of source.matchAll(/(?:href|url):\s*"(\/[^"]*)"/g)) {
     checkLink(match[1], file, "route");
   }
+  for (const match of source.matchAll(/(?:href|url):\s*`(\/[^`]*)`/g)) {
+    checkTemplateHref(match[1], file);
+  }
 }
 
 for (const readme of ["README.md", "README.zh-CN.md"]) {
