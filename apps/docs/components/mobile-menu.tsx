@@ -54,7 +54,7 @@ export function MobileMenu({ version }: { version: string }) {
                     aria-current={active ? "page" : undefined}
                     onClick={() => setOpen(false)}
                     className={cn(
-                      "flex h-10 items-center rounded-md px-3 text-label-md no-underline transition-colors",
+                      "flex h-11 items-center rounded-md px-3 text-label-md no-underline transition-colors",
                       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
                       active
                         ? "bg-surface-muted text-content-primary"
@@ -99,7 +99,7 @@ export function MobileMenu({ version }: { version: string }) {
           <Link
             href="/docs/resources/changelog"
             onClick={() => setOpen(false)}
-            className="inline-flex w-fit no-underline"
+            className="inline-flex min-h-6 w-fit items-center no-underline"
           >
             <Badge tone="neutral" className="font-mono">
               v{version}

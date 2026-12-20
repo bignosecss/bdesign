@@ -1,7 +1,10 @@
 import { Badge, Heading, Text } from "@bignosecss/bdesign-react";
 import tokens from "@bignosecss/bdesign/tokens.json";
 
-export const metadata = { title: "DESIGN.md" };
+export const metadata = {
+  title: "DESIGN.md",
+  description: "DESIGN.md 的结构、token 计数与生成管线。",
+};
 
 const counts = [
   ["Palette", Object.keys(tokens.colors.palette).length],

@@ -14,7 +14,10 @@ import {
 import { DemoPreview } from "@/components/demo-preview";
 import { highlight } from "@/lib/highlight";
 
-export const metadata = { title: "表单" };
+export const metadata = {
+  title: "表单",
+  description: "用 Field 组装标签、说明与错误，主操作放 filled，其余动作默认 tonal 或 text。",
+};
 
 const NEW_PROJECT_CODE = `export function NewProjectForm() {
   return (

@@ -16,7 +16,7 @@ export function TableOfContents({ items }: { items: TocItem[] }) {
             <li key={item.id}>
               <a
                 href={`#${item.id}`}
-                className="-ml-px block border-l-2 border-transparent py-0.5 pl-3 text-body-sm text-content-secondary no-underline transition-colors hover:border-border-strong hover:text-content-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                className="-ml-px block border-l-2 border-transparent py-1 pl-3 text-body-sm text-content-secondary no-underline transition-colors hover:border-border-strong hover:text-content-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               >
                 {item.label}
               </a>

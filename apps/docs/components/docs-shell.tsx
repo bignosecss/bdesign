@@ -26,7 +26,7 @@ export function DocsShell({ version, children }: { version: string; children: Re
       <SiteHeader version={version} />
       <div className="mx-auto flex w-full max-w-[var(--layout-page-max-width)] gap-8 px-5 py-6">
         <DocsSidebar />
-        <main id="content" className="min-w-0 flex-1 pb-16">
+        <main id="content" tabIndex={-1} className="min-w-0 flex-1 pb-16">
           <div
             className="mb-5 flex flex-wrap items-center justify-between gap-3"
             data-pagefind-ignore

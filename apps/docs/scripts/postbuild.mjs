@@ -8,7 +8,7 @@
  *
  * Reads the exported tree under out/ (Next runs with basePath /bdesign and trailingSlash true);
  * writes out/pagefind/, out/.nojekyll and redirect index.html files. Fails when Pagefind exits
- * non-zero or when out/docs is missing, because the redirects would then be incomplete.
+ * non-zero, when out/docs is missing, or when no legacy section pages are found to redirect.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";

@@ -25,7 +25,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const page = foundations.find((item) => item.slug === slug);
-  return { title: page?.title ?? "基础" };
+  return {
+    title: page?.title ?? "基础",
+    description: `${page?.title ?? "基础"}基础页面：${page?.hint ?? "来自 DESIGN.md 的值与用法"}。`,
+  };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -71,7 +74,7 @@ function group(entries: ColorMap) {
 
 function Swatch({ path, entry }: { path: string; entry: ColorEntry }) {
   return (
-    <li className="flex items-center gap-3 rounded-md border border-border-default p-2">
+    <li className="flex min-w-0 items-center gap-3 rounded-md border border-border-default p-2">
       <span
         aria-hidden="true"
         className="size-9 shrink-0 rounded-md border border-border-default"
@@ -97,7 +100,7 @@ function ColorColumn({ title, entries }: { title: string; entries: ColorMap }) {
       {Object.entries(groups).map(([name, items]) => (
         <div key={name} className="flex flex-col gap-2">
           <p className="text-label-sm text-content-tertiary">{name}</p>
-          <ul className="grid gap-2 xl:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2 xl:grid-cols-2">
             {items.map(([path, entry]) => (
               <Swatch key={path} path={path} entry={entry} />
             ))}
@@ -190,7 +193,7 @@ function ColorFoundation() {
         <Heading level={2} size="md" id="palette">
           Palette
         </Heading>
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {Object.entries(colors.palette).map(([path, entry]) => (
             <Swatch key={path} path={path} entry={entry} />
           ))}

@@ -9,7 +9,10 @@ import {
 import Link from "next/link";
 import { foundations } from "@/lib/nav";
 
-export const metadata = { title: "基础" };
+export const metadata = {
+  title: "基础",
+  description: "bdesign 的颜色、字体、间距、圆角、层级与动效 token 基础页面。",
+};
 
 export default function FoundationsIndex() {
   return (

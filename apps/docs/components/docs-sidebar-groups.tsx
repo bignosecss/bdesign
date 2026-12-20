@@ -9,10 +9,12 @@ function NavLink({
   link,
   pathname,
   onNavigate,
+  touch,
 }: {
   link: SidebarLink;
   pathname: string;
   onNavigate?: () => void;
+  touch?: boolean;
 }) {
   const active = pathname === link.href;
   return (
@@ -22,10 +24,11 @@ function NavLink({
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "block rounded-md px-3 py-1.5 text-body-sm no-underline transition-colors",
+          "rounded-md px-3 py-1.5 font-medium text-body-sm no-underline transition-colors",
+          touch ? "flex min-h-11 items-center" : "block",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
           active
-            ? "bg-accent-container font-medium text-accent-container-foreground"
+            ? "bg-accent-container text-accent-container-foreground"
             : "text-content-secondary hover:bg-surface-raised hover:text-content-primary",
         )}
       >
@@ -36,7 +39,13 @@ function NavLink({
 }
 
 /** Grouped docs navigation shared by the desktop sidebar and mobile directory dialog. */
-export function DocsSidebarGroups({ onNavigate }: { onNavigate?: () => void }) {
+export function DocsSidebarGroups({
+  onNavigate,
+  touch,
+}: {
+  onNavigate?: () => void;
+  touch?: boolean;
+}) {
   const pathname = normalizePath(usePathname());
 
   return (
@@ -46,13 +55,24 @@ export function DocsSidebarGroups({ onNavigate }: { onNavigate?: () => void }) {
           <p className="px-3 pb-1 text-label-sm text-content-tertiary">{group.title}</p>
           {group.overview ? (
             <ul className="flex flex-col gap-0.5">
-              <NavLink link={group.overview} pathname={pathname} onNavigate={onNavigate} />
+              <NavLink
+                link={group.overview}
+                pathname={pathname}
+                onNavigate={onNavigate}
+                touch={touch}
+              />
             </ul>
           ) : null}
           {group.items ? (
             <ul className="mt-0.5 flex flex-col gap-0.5">
               {group.items.map((link) => (
-                <NavLink key={link.href} link={link} pathname={pathname} onNavigate={onNavigate} />
+                <NavLink
+                  key={link.href}
+                  link={link}
+                  pathname={pathname}
+                  onNavigate={onNavigate}
+                  touch={touch}
+                />
               ))}
             </ul>
           ) : null}
@@ -70,6 +90,7 @@ export function DocsSidebarGroups({ onNavigate }: { onNavigate?: () => void }) {
                         link={link}
                         pathname={pathname}
                         onNavigate={onNavigate}
+                        touch={touch}
                       />
                     ))}
                   </ul>

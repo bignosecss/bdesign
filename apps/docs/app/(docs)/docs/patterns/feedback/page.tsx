@@ -11,7 +11,10 @@ import {
 import { DemoPreview } from "@/components/demo-preview";
 import { highlight } from "@/lib/highlight";
 
-export const metadata = { title: "反馈" };
+export const metadata = {
+  title: "反馈",
+  description: "用 Badge、Dot 与状态颜色表达项目状态，颜色永远不是唯一信息。",
+};
 
 const rows = [
   { project: "移动端改版", status: "进行中", tone: "info" as const },

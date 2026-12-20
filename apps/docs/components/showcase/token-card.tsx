@@ -144,7 +144,7 @@ export function TokenCard({
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border-default pt-3">
         <Link
           href="/docs/foundations/color"
-          className="rounded-sm text-label-sm text-accent-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          className="inline-flex min-h-6 items-center rounded-sm text-label-sm text-accent-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         >
           查看全部 token →
         </Link>

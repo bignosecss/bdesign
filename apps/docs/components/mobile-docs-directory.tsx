@@ -40,7 +40,7 @@ export function MobileDocsDirectory() {
           </Dialog.Close>
         </div>
         <nav aria-label="文档目录" className="mt-5 flex flex-col gap-6">
-          <DocsSidebarGroups onNavigate={() => setOpen(false)} />
+          <DocsSidebarGroups touch onNavigate={() => setOpen(false)} />
         </nav>
       </Dialog.Content>
     </Dialog>

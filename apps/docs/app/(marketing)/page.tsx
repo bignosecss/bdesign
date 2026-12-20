@@ -223,7 +223,7 @@ export default async function MarketingHomePage() {
           </SectionHeader>
           <Link
             href="/docs/resources/design-md"
-            className="w-fit rounded-sm text-label-md text-accent-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            className="inline-flex min-h-6 w-fit items-center rounded-sm text-label-md text-accent-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             阅读 DESIGN.md 说明 →
           </Link>
@@ -287,7 +287,7 @@ export default async function MarketingHomePage() {
 
           <Link
             href="/docs/resources/design-md"
-            className="w-fit rounded-sm text-label-md text-accent-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            className="inline-flex min-h-6 w-fit items-center rounded-sm text-label-md text-accent-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             查看 DESIGN.md 文档 →
           </Link>
@@ -366,7 +366,7 @@ export default async function MarketingHomePage() {
             </ul>
             <Link
               href="/docs/patterns/ai-chat"
-              className="mt-auto w-fit rounded-sm text-label-md text-accent-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              className="mt-auto inline-flex min-h-6 w-fit items-center rounded-sm text-label-md text-accent-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
               浏览 AI 对话词汇 →
             </Link>
@@ -403,7 +403,7 @@ export default async function MarketingHomePage() {
             </ul>
             <Link
               href={`${docsRoot}/components`}
-              className="mt-auto w-fit rounded-sm text-label-md text-accent-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              className="mt-auto inline-flex min-h-6 w-fit items-center rounded-sm text-label-md text-accent-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
               浏览全部组件 →
             </Link>

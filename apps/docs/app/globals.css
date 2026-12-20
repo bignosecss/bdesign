@@ -11,6 +11,8 @@
   html {
     color-scheme: light;
     scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+    font-synthesis: none;
   }
   html.dark {
     color-scheme: dark;
@@ -26,6 +28,14 @@
   ::selection {
     background: var(--accent-container);
     color: var(--accent-container-foreground);
+  }
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
   }
 }
 

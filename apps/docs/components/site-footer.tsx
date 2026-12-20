@@ -4,7 +4,7 @@ import { footerNav, githubUrl, licenseUrl } from "@/lib/nav";
 import { Wordmark } from "./wordmark";
 
 const linkClasses =
-  "w-fit rounded-sm text-body-sm text-content-secondary no-underline transition-colors hover:text-content-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
+  "inline-flex min-h-6 w-fit items-center rounded-sm text-body-sm text-content-secondary no-underline transition-colors hover:text-content-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
 /** Shared footer: docs and resource links, project links, license and the dogfood note. */
 export function SiteFooter() {

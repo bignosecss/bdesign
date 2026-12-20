@@ -10,7 +10,10 @@ import {
 import Link from "next/link";
 import { categories, registry } from "@/lib/registry";
 
-export const metadata = { title: "组件" };
+export const metadata = {
+  title: "组件",
+  description: "bdesign 的全部语义组件：用法规则、live demo、props 表、token 与无障碍说明。",
+};
 
 export default function ComponentsIndex() {
   return (

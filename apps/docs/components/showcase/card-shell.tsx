@@ -38,7 +38,7 @@ export function ShowcaseCard({
         <Link
           href={href}
           aria-label={linkAriaLabel}
-          className="shrink-0 rounded-sm text-label-sm text-accent-text no-underline underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          className="inline-flex min-h-6 shrink-0 items-center rounded-sm text-label-sm text-accent-text no-underline underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         >
           {linkLabel}
         </Link>

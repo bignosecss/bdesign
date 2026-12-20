@@ -17,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const entry = getEntry(slug);
-  return { title: entry?.name ?? "组件" };
+  return { title: entry?.name ?? "组件", description: entry?.description };
 }
 
 function tokenHref(token: string): string {
@@ -250,7 +250,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
           Do / Don&apos;t
         </Heading>
         <div className="grid gap-6 md:grid-cols-2">
-          <div className="flex flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-2">
             <Heading level={3} size="sm">
               Do
             </Heading>
@@ -258,7 +258,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
               <CodeBlock html={exampleHtml} code={meta.example ?? ""} title="example" />
             ) : null}
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-2">
             <Heading level={3} size="sm">
               Don&apos;t
             </Heading>

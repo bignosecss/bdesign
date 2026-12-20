@@ -19,7 +19,7 @@ export function SiteHeader({ version }: { version: string }) {
         <Link
           href="/docs/resources/changelog"
           aria-label={`版本 v${version} 更新日志`}
-          className="hidden rounded-full no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:inline-flex"
+          className="hidden min-h-6 items-center rounded-full no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:inline-flex"
         >
           <Badge tone="neutral" className="font-mono">
             v{version}

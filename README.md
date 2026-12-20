@@ -33,11 +33,15 @@ _How bdesign works — a 10 s loop. [Interactive page](docs/architecture/index.h
 
 ## Documentation
 
-**<https://bignosecss.github.io/bdesign/docs/>**
+**<https://bignosecss.github.io/bdesign/>** · [Quick start](https://bignosecss.github.io/bdesign/docs/getting-started/)
 
-Foundations generated from `tokens.json`, one page per component with usage rules, live demos,
-TypeScript-derived props tables, tokens used, accessibility notes and a correct/incorrect example.
-Search is static (Pagefind) and works offline after load.
+The root URL is a landing page with a live showcase of real components; the documentation lives
+under `/docs/`: introduction, quick start, foundations generated from `tokens.json`, one page per
+component with usage rules, `DemoPreview` demos (preview / code tabs, copy and reset),
+TypeScript-derived props tables, tokens used, accessibility notes and a correct/incorrect example,
+patterns, and resources. Search is static (Pagefind), indexes documentation content only, and
+works offline after load. Legacy `/components/*`, `/foundations/*`, `/patterns/*` and
+`/resources/*` URLs redirect statically to `/docs/*`.
 
 ## Packages
 
@@ -45,7 +49,7 @@ Search is static (Pagefind) and works offline after load.
 | --------------------------------------------- | ------------------------------------------------------------------------- |
 | [`@bignosecss/bdesign`](packages/tokens)      | Design tokens: `styles.css`, `tailwind.css`, `tokens.json`, `tokens.d.ts` |
 | [`@bignosecss/bdesign-react`](packages/react) | React components, ESM + types + compiled `styles.css`                     |
-| [`@bignosecss/docs`](apps/docs)               | The documentation site (private, not published)                           |
+| [`@bignosecss/docs`](apps/docs)               | Landing page and documentation site (private, not published)              |
 
 Both published packages share one version and are released together with Changesets.
 
@@ -94,7 +98,7 @@ Tailwind is not required. If you want token utilities in your own code, also imp
 
 ```bash
 pnpm install
-pnpm dev            # docs at http://localhost:3000/bdesign/docs/ (alias for docs:dev)
+pnpm dev            # landing at http://localhost:3000/bdesign/, docs at /bdesign/docs/ (alias for docs:dev)
 ```
 
 See [`AGENTS.md`](AGENTS.md) for the full command table and the rules agents follow.
@@ -147,8 +151,8 @@ A component is a directory under `packages/react/src/components/` with five file
 `pnpm docs:build`. If you change a token, edit `DESIGN.md` and run `pnpm build`; never edit
 generated files.
 
-Visual tests use the system Chrome on macOS. Update snapshots with
-`pnpm --filter @bignosecss/docs exec playwright test --update-snapshots`.
+Visual tests use the system Chrome on macOS. After `pnpm docs:build`, update snapshots with
+`pnpm --filter @bignosecss/docs exec playwright test --update-snapshots=all`.
 
 ## License
 
