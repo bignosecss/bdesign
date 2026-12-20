@@ -142,7 +142,8 @@ token 都真实存在。
 demo、test 和 index。新增目录后运行 `pnpm check && pnpm test`，再运行 `pnpm docs:build`。改 token
 只改 `DESIGN.md` 并运行 `pnpm build`；不要手改生成物。
 
-视觉测试使用 macOS 上的系统 Chrome。在 `pnpm docs:build` 之后更新基线：
+视觉测试使用 macOS 上的系统 Chrome；不同 macOS 大版本的系统字体度量略有差异，因此基线按 macOS
+大版本区分（`*-chrome-darwin26.png`、`*-chrome-darwin27.png`）。在 `pnpm docs:build` 之后更新本机基线：
 
 ```bash
 pnpm --filter @bignosecss/docs exec playwright test --update-snapshots=all

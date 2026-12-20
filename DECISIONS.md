@@ -133,10 +133,19 @@ same id to `Field`.
 `Select.Value` receives the selected value. bdesign renders `String(value)` (or the placeholder),
 so option values must be strings. This is recorded in `Select.meta.json`.
 
-## D17 — Visual baselines are macOS
+## D17 — Visual baselines are macOS, keyed by macOS major version
 
 Playwright screenshots depend on font rendering. The `visual` CI job runs on `macos-latest` and
 uses the system Chrome channel, matching how the committed baselines were produced.
+
+macOS 26 and 27 ship slightly different system font metrics (PingFang SC and SF Pro advance
+widths differ by 1–2%), so a line sitting at a wrap boundary can break one character earlier or
+later on the CI runner than on a newer developer Mac — seen on the skeleton page and the mobile
+landing page. `playwright.config.ts` therefore includes the macOS major version in the snapshot
+path (`*-chrome-darwin26.png`, `*-chrome-darwin27.png`): the runner compares against the set
+generated on the runner, and each developer machine compares against its own set. Regenerate your
+machine's set with `--update-snapshots=all`; when `macos-latest` moves to a new major, generate
+that set on the runner once.
 
 ## D18 — The token schema follows the DESIGN.md specification
 
