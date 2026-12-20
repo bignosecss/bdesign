@@ -35,7 +35,7 @@ export default function ComponentsIndex() {
               const entry = registry.find((item) => item.slug === slug);
               if (!entry) return null;
               return (
-                <Link key={slug} href={`/components/${slug}`} className="no-underline">
+                <Link key={slug} href={`/docs/components/${slug}`} className="no-underline">
                   <Card className="h-full hover:border-border-strong">
                     <CardHeader>
                       <div className="flex items-center justify-between gap-2">

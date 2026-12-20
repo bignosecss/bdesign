@@ -49,7 +49,7 @@ type Scenario = {
 
 const SCENARIOS: Record<ScenarioName, Scenario> = {
   Menu: {
-    path: "/bdesign/components/menu/",
+    path: "/bdesign/docs/components/menu/",
     trigger: 'button:has-text("更多操作")',
     popup: '[role="menu"]',
     transformProperty: "scale",
@@ -57,7 +57,7 @@ const SCENARIOS: Record<ScenarioName, Scenario> = {
     close: async (page) => page.keyboard.press("Escape"),
   },
   Dialog: {
-    path: "/bdesign/components/dialog/",
+    path: "/bdesign/docs/components/dialog/",
     trigger: 'button:has-text("打开对话框")',
     popup: '[role="dialog"]',
     transformProperty: "scale",
@@ -66,7 +66,7 @@ const SCENARIOS: Record<ScenarioName, Scenario> = {
       page.locator(popupSelector).first().getByRole("button", { name: "关闭" }).click(),
   },
   Toast: {
-    path: "/bdesign/components/toast/",
+    path: "/bdesign/docs/components/toast/",
     trigger: 'button:has-text("显示通知")',
     popup: 'div[role="dialog"][aria-labelledby].shadow-overlay',
     transformProperty: "translate",
@@ -75,7 +75,7 @@ const SCENARIOS: Record<ScenarioName, Scenario> = {
       page.locator(popupSelector).first().locator('button[aria-label="关闭通知"]').click(),
   },
   Select: {
-    path: "/bdesign/components/select/",
+    path: "/bdesign/docs/components/select/",
     trigger: '[aria-label="状态"]',
     popup: '[role="listbox"]',
     transformProperty: "scale",

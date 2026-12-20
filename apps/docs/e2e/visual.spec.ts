@@ -9,7 +9,7 @@ for (const theme of THEMES) {
       // These demos contain loops (shimmer, dots, spinner). Reduced motion gives
       // a deterministic, static frame while still exercising the static path.
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-      await page.goto(`/bdesign/components/${slug}/`, { waitUntil: "networkidle" });
+      await page.goto(`/bdesign/docs/components/${slug}/`, { waitUntil: "networkidle" });
       await page.waitForFunction(
         (dark) => document.documentElement.classList.contains("dark") === dark,
         theme === "dark",
@@ -28,7 +28,7 @@ for (const theme of THEMES) {
 for (const theme of THEMES) {
   test(`button page — ${theme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme });
-    await page.goto("/bdesign/components/button/", { waitUntil: "networkidle" });
+    await page.goto("/bdesign/docs/components/button/", { waitUntil: "networkidle" });
     await page.waitForFunction(
       (dark) => document.documentElement.classList.contains("dark") === dark,
       theme === "dark",
@@ -39,7 +39,7 @@ for (const theme of THEMES) {
 
   test(`dialog open — ${theme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme });
-    await page.goto("/bdesign/components/dialog/", { waitUntil: "networkidle" });
+    await page.goto("/bdesign/docs/components/dialog/", { waitUntil: "networkidle" });
     await page.waitForFunction(
       (dark) => document.documentElement.classList.contains("dark") === dark,
       theme === "dark",
@@ -51,7 +51,7 @@ for (const theme of THEMES) {
 
   test(`foundations color — ${theme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme });
-    await page.goto("/bdesign/foundations/color/", { waitUntil: "networkidle" });
+    await page.goto("/bdesign/docs/foundations/color/", { waitUntil: "networkidle" });
     await page.waitForFunction(
       (dark) => document.documentElement.classList.contains("dark") === dark,
       theme === "dark",

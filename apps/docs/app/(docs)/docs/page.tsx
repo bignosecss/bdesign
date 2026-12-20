@@ -56,13 +56,13 @@ export default async function HomePage() {
         </Text>
         <div className="flex flex-wrap items-center gap-3">
           <Button asChild variant="filled">
-            <Link href="/components">浏览组件</Link>
+            <Link href="/docs/components">浏览组件</Link>
           </Button>
           <Button asChild variant="tonal">
-            <Link href="/foundations/color">查看 token</Link>
+            <Link href="/docs/foundations/color">查看 token</Link>
           </Button>
           <Button asChild variant="text">
-            <Link href="/patterns/ai-chat">浏览 AI 对话词汇</Link>
+            <Link href="/docs/patterns/ai-chat">浏览 AI 对话词汇</Link>
           </Button>
         </div>
       </section>

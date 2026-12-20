@@ -25,7 +25,7 @@ export default function FoundationsIndex() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {foundations.map((page) => (
-          <Link key={page.slug} href={`/foundations/${page.slug}`} className="no-underline">
+          <Link key={page.slug} href={`/docs/foundations/${page.slug}`} className="no-underline">
             <Card className="h-full hover:border-border-strong">
               <CardHeader>
                 <CardTitle>{page.title}</CardTitle>

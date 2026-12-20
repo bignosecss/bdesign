@@ -9,13 +9,13 @@ export const foundations = [
 
 export const patterns = [
   {
-    href: "/patterns/ai-chat",
+    href: "/docs/patterns/ai-chat",
     title: "AI 对话界面",
     hint: "21 个 agent chat 动效 term 与 live demo",
   },
 ] as const;
 
 export const resources = [
-  { href: "/resources/design-md", title: "DESIGN.md" },
-  { href: "/resources/changelog", title: "更新日志" },
+  { href: "/docs/resources/design-md", title: "DESIGN.md" },
+  { href: "/docs/resources/changelog", title: "更新日志" },
 ] as const;

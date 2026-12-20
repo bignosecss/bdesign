@@ -122,7 +122,7 @@ export default function AiChatPattern() {
                 ))}
               </ul>
               <Link
-                href="/components/ask-user-question"
+                href="/docs/components/ask-user-question"
                 className="text-label-sm text-accent-text underline underline-offset-2"
               >
                 查看 AskUserQuestion 组件文档 →
@@ -138,7 +138,10 @@ export default function AiChatPattern() {
         </Heading>
         <Text size="body-sm" tone="secondary" className="max-w-2xl">
           60 fps 逐帧录制的{" "}
-          <Link href="/components/ask-user-question" className="text-accent-text hover:underline">
+          <Link
+            href="/docs/components/ask-user-question"
+            className="text-accent-text hover:underline"
+          >
             AskUserQuestion
           </Link>
           ：单选后自动进入下一题，多选并输入自定义
@@ -160,7 +163,10 @@ export default function AiChatPattern() {
         </Heading>
         <Text size="body-sm" tone="secondary" className="max-w-2xl">
           60 fps 逐帧录制的{" "}
-          <Link href="/components/chat-message-rail" className="text-accent-text hover:underline">
+          <Link
+            href="/docs/components/chat-message-rail"
+            className="text-accent-text hover:underline"
+          >
             ChatMessageRail
           </Link>
           ：鼠标从右侧进入，沿轨道滑过每条用户消息的预览，在第 4 条刻度上点击跳到对应消息，

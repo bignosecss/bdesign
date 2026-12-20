@@ -34,7 +34,7 @@ export function DocsSidebar() {
           <p className="px-3 pb-1 text-label-sm text-content-tertiary">基础</p>
           <ul className="flex flex-col gap-0.5">
             {foundations.map((page) => (
-              <Item key={page.slug} href={`/foundations/${page.slug}`}>
+              <Item key={page.slug} href={`/docs/foundations/${page.slug}`}>
                 {page.title}
               </Item>
             ))}
@@ -44,7 +44,7 @@ export function DocsSidebar() {
         <section>
           <p className="px-3 pb-1 text-label-sm text-content-tertiary">组件</p>
           <ul className="flex flex-col gap-0.5">
-            <Item href="/components">全部组件</Item>
+            <Item href="/docs/components">全部组件</Item>
           </ul>
           <ul className="mt-1 flex flex-col gap-0.5">
             {categories.map((category) => (
@@ -56,7 +56,7 @@ export function DocsSidebar() {
                   {category.components.map((slug) => {
                     const entry = registry.find((item) => item.slug === slug);
                     return entry ? (
-                      <Item key={slug} href={`/components/${slug}`}>
+                      <Item key={slug} href={`/docs/components/${slug}`}>
                         {entry.name}
                       </Item>
                     ) : null;

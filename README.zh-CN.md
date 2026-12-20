@@ -30,7 +30,7 @@ _bdesign 如何工作 —— 10 秒循环。[交互页面](docs/architecture/ind
 
 ## 文档
 
-**<https://bignosecss.github.io/bdesign/>**
+**<https://bignosecss.github.io/bdesign/docs/>**
 
 基础页面由 `tokens.json` 生成；每个组件一页，包含使用规则、活例子、由 TypeScript 类型生成的
 props 表、使用的 token、无障碍说明，以及正确/错误示例。搜索是静态的（Pagefind），加载后可离线使用。
@@ -90,23 +90,23 @@ export function SaveForm() {
 
 ```bash
 pnpm install
-pnpm dev            # 文档站 http://localhost:3000/bdesign/（docs:dev 的别名）
+pnpm dev            # 文档站 http://localhost:3000/bdesign/docs/（docs:dev 的别名）
 ```
 
 完整命令表以及 agent 需要遵守的规则见 [`AGENTS.md`](AGENTS.md)。
 
 ## 组件
 
-| 类别 | 组件                                                                                                                                                                                                                                                                                                                              |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 排版 | [Text](https://bignosecss.github.io/bdesign/components/text/) · [Heading](https://bignosecss.github.io/bdesign/components/heading/)                                                                                                                                                                                               |
-| 动作 | [Button](https://bignosecss.github.io/bdesign/components/button/) · [IconButton](https://bignosecss.github.io/bdesign/components/icon-button/)                                                                                                                                                                                    |
-| 表单 | [Field](https://bignosecss.github.io/bdesign/components/field/) · [Input](https://bignosecss.github.io/bdesign/components/input/) · [Textarea](https://bignosecss.github.io/bdesign/components/textarea/) · [Select](https://bignosecss.github.io/bdesign/components/select/)                                                     |
-| 内容 | [Card](https://bignosecss.github.io/bdesign/components/card/) · [Badge](https://bignosecss.github.io/bdesign/components/badge/) · [Chip](https://bignosecss.github.io/bdesign/components/chip/) · [Avatar](https://bignosecss.github.io/bdesign/components/avatar/) · [Dot](https://bignosecss.github.io/bdesign/components/dot/) |
-| 导航 | [Tabs](https://bignosecss.github.io/bdesign/components/tabs/) · [Menu](https://bignosecss.github.io/bdesign/components/menu/)                                                                                                                                                                                                     |
-| 浮层 | [Dialog](https://bignosecss.github.io/bdesign/components/dialog/)                                                                                                                                                                                                                                                                 |
-| 对话 | [Chat](https://bignosecss.github.io/bdesign/components/chat/) · [ChatMessageRail](https://bignosecss.github.io/bdesign/components/chat-message-rail/) · [AskUserQuestion](https://bignosecss.github.io/bdesign/components/ask-user-question/)                                                                                     |
-| 反馈 | [Progress](https://bignosecss.github.io/bdesign/components/progress/) · [Skeleton](https://bignosecss.github.io/bdesign/components/skeleton/) · [Toast](https://bignosecss.github.io/bdesign/components/toast/)                                                                                                                   |
+| 类别 | 组件                                                                                                                                                                                                                                                                                                                                                       |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 排版 | [Text](https://bignosecss.github.io/bdesign/docs/components/text/) · [Heading](https://bignosecss.github.io/bdesign/docs/components/heading/)                                                                                                                                                                                                              |
+| 动作 | [Button](https://bignosecss.github.io/bdesign/docs/components/button/) · [IconButton](https://bignosecss.github.io/bdesign/docs/components/icon-button/)                                                                                                                                                                                                   |
+| 表单 | [Field](https://bignosecss.github.io/bdesign/docs/components/field/) · [Input](https://bignosecss.github.io/bdesign/docs/components/input/) · [Textarea](https://bignosecss.github.io/bdesign/docs/components/textarea/) · [Select](https://bignosecss.github.io/bdesign/docs/components/select/)                                                          |
+| 内容 | [Card](https://bignosecss.github.io/bdesign/docs/components/card/) · [Badge](https://bignosecss.github.io/bdesign/docs/components/badge/) · [Chip](https://bignosecss.github.io/bdesign/docs/components/chip/) · [Avatar](https://bignosecss.github.io/bdesign/docs/components/avatar/) · [Dot](https://bignosecss.github.io/bdesign/docs/components/dot/) |
+| 导航 | [Tabs](https://bignosecss.github.io/bdesign/docs/components/tabs/) · [Menu](https://bignosecss.github.io/bdesign/docs/components/menu/)                                                                                                                                                                                                                    |
+| 浮层 | [Dialog](https://bignosecss.github.io/bdesign/docs/components/dialog/)                                                                                                                                                                                                                                                                                     |
+| 对话 | [Chat](https://bignosecss.github.io/bdesign/docs/components/chat/) · [ChatMessageRail](https://bignosecss.github.io/bdesign/docs/components/chat-message-rail/) · [AskUserQuestion](https://bignosecss.github.io/bdesign/docs/components/ask-user-question/)                                                                                               |
+| 反馈 | [Progress](https://bignosecss.github.io/bdesign/docs/components/progress/) · [Skeleton](https://bignosecss.github.io/bdesign/docs/components/skeleton/) · [Toast](https://bignosecss.github.io/bdesign/docs/components/toast/)                                                                                                                             |
 
 ## 工作方式
 

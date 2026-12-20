@@ -13,17 +13,17 @@ export function SiteHeader() {
           </Text>
         </Link>
         <nav aria-label="站点" className="flex items-center gap-2">
-          <Link href="/foundations/color" className="no-underline">
+          <Link href="/docs/foundations/color" className="no-underline">
             <Text as="span" size="label-md" tone="secondary">
               基础
             </Text>
           </Link>
-          <Link href="/components" className="no-underline">
+          <Link href="/docs/components" className="no-underline">
             <Text as="span" size="label-md" tone="secondary">
               组件
             </Text>
           </Link>
-          <Link href="/patterns/ai-chat" className="no-underline">
+          <Link href="/docs/patterns/ai-chat" className="no-underline">
             <Text as="span" size="label-md" tone="secondary">
               模式
             </Text>

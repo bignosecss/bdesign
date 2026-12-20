@@ -58,15 +58,16 @@ const foundationSlugs = ["color", "typography", "spacing", "radius", "elevation"
 
 const routes = new Set([
   "/",
-  "/components",
-  "/foundations",
-  "/patterns/forms",
-  "/patterns/feedback",
-  "/patterns/ai-chat",
-  "/resources/design-md",
-  "/resources/changelog",
-  ...slugs.map((slug) => `/components/${slug}`),
-  ...foundationSlugs.map((slug) => `/foundations/${slug}`),
+  "/docs",
+  "/docs/components",
+  "/docs/foundations",
+  "/docs/patterns/forms",
+  "/docs/patterns/feedback",
+  "/docs/patterns/ai-chat",
+  "/docs/resources/design-md",
+  "/docs/resources/changelog",
+  ...slugs.map((slug) => `/docs/components/${slug}`),
+  ...foundationSlugs.map((slug) => `/docs/foundations/${slug}`),
 ]);
 
 const LINK = /href="(\/[^"]*)"/g;
