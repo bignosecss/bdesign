@@ -251,6 +251,16 @@ test.describe("docs information architecture", () => {
       expect(response.status(), href).toBe(200);
     }
   });
+
+  test("feedback pattern demo states each status once", async ({ page }) => {
+    await page.goto("/bdesign/docs/patterns/feedback/", { waitUntil: "networkidle" });
+
+    const list = page.locator("main ul").first();
+    await expect(list).toContainText("移动端改版");
+    await expect(list.getByRole("img", { name: "进行中" })).toHaveCount(0);
+    await expect(list.locator('[aria-hidden="true"]').first()).toBeVisible();
+    await expect(list.getByText("进行中", { exact: true })).toHaveCount(1);
+  });
 });
 
 test.describe("mobile docs directory", () => {

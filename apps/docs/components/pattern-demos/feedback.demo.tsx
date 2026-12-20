@@ -31,7 +31,7 @@ export const ProjectStatusList = () => {
               className="flex items-center justify-between gap-4 border-b border-border-default py-2 last:border-0"
             >
               <span className="flex items-center gap-2">
-                <Dot tone={row.tone} label={row.status} />
+                <Dot tone={row.tone} />
                 <Text>{row.project}</Text>
               </span>
               <Badge tone={row.tone}>{row.status}</Badge>
