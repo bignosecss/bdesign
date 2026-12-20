@@ -8,15 +8,18 @@ import { extendTailwindMerge } from "tailwind-merge";
  * to the color group.
  */
 const FONT_SIZE_UTILITIES = [
-  "heading-lg",
-  "heading-md",
-  "heading-sm",
+  "display-lg",
+  "headline-xl",
+  "headline-lg",
+  "headline-md",
+  "headline-sm",
   "body-lg",
   "body-md",
   "body-sm",
   "label-md",
   "label-sm",
   "caption",
+  "code",
 ];
 
 const twMerge = extendTailwindMerge({

@@ -21,15 +21,15 @@ function categoryLabel(id: ChatCategoryId) {
 }
 
 function buildWithHref(item: string) {
-  if (item.startsWith("--motion-")) return "/foundations/motion";
-  if (item === "ChatMessageRail") return "/components/chat-message-rail";
+  if (item.startsWith("--motion-")) return "/docs/foundations/motion";
+  if (item === "ChatMessageRail") return "/docs/components/chat-message-rail";
   // Chat parts are documented on the family page, not as standalone entries.
-  if (item.startsWith("Chat")) return "/components/chat";
+  if (item.startsWith("Chat")) return "/docs/components/chat";
   const slug = item
     .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
     .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
     .toLowerCase();
-  return `/components/${slug}`;
+  return `/docs/components/${slug}`;
 }
 
 function Count({ value }: { value: number }) {

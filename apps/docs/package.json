@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "registry": "node scripts/gen-registry.mjs",
-    "predev": "pnpm registry",
+    "predev": "pnpm registry && node scripts/sync-architecture.mjs",
     "dev": "next dev -p 3000",
-    "prebuild": "pnpm registry",
+    "prebuild": "pnpm registry && node scripts/sync-architecture.mjs",
     "build": "next build",
     "postbuild": "node scripts/postbuild.mjs",
     "check": "node scripts/check-docs.mjs",

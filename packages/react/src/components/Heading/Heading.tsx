@@ -7,6 +7,8 @@ import { cn } from "../../lib/cn";
 const headingVariants = cva("font-sans font-bold text-content-primary", {
   variants: {
     size: {
+      display: "text-display-lg",
+      xl: "text-headline-xl",
       lg: "text-headline-lg",
       md: "text-headline-md",
       sm: "text-headline-sm",

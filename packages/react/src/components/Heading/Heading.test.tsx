@@ -25,6 +25,23 @@ describe("Heading", () => {
     expect(heading).toHaveClass("text-headline-sm");
   });
 
+  it("maps the display and xl sizes to their type tokens", () => {
+    render(
+      <>
+        <Heading level={1} size="display">
+          大标题
+        </Heading>
+        <Heading level={2} size="xl">
+          区块
+        </Heading>
+      </>,
+    );
+    expect(screen.getByRole("heading", { level: 1, name: "大标题" })).toHaveClass(
+      "text-display-lg",
+    );
+    expect(screen.getByRole("heading", { level: 2, name: "区块" })).toHaveClass("text-headline-xl");
+  });
+
   it("has no serious accessibility violations", async () => {
     const { container } = render(<Heading level={2}>标题</Heading>);
     await expectNoA11yViolations(container);

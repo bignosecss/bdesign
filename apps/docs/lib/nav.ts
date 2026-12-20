@@ -1,3 +1,34 @@
+export const docsRoot = "/docs";
+export const quickStartHref = "/docs/getting-started";
+export const githubUrl = "https://github.com/bignosecss/bdesign";
+export const licenseUrl = "https://github.com/bignosecss/bdesign/blob/main/LICENSE";
+
+export type NavMatch = { exact?: string[]; prefixes?: string[] };
+
+export type PrimaryNavItem = NavMatch & { href: string; label: string };
+
+/** Main navigation shared by the header, mobile menu and footer. */
+export const primaryNav: PrimaryNavItem[] = [
+  { href: "/docs", label: "文档", exact: ["/docs", "/docs/getting-started"] },
+  { href: "/docs/components", label: "组件", prefixes: ["/docs/components"] },
+  { href: "/docs/foundations", label: "基础", prefixes: ["/docs/foundations"] },
+  { href: "/docs/patterns/ai-chat", label: "模式", prefixes: ["/docs/patterns"] },
+];
+
+/** True when a pathname belongs to a nav item; trailing slashes are ignored. */
+export function matchesPath(pathname: string, match: NavMatch): boolean {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  if (match.exact?.includes(path)) return true;
+  return Boolean(
+    match.prefixes?.some((prefix) => path === prefix || path.startsWith(`${prefix}/`)),
+  );
+}
+
+export const docStartPages = [
+  { href: "/docs", title: "介绍" },
+  { href: "/docs/getting-started", title: "快速开始" },
+] as const;
+
 export const foundations = [
   { slug: "color", title: "颜色", hint: "palette、语义角色、对比度" },
   { slug: "typography", title: "字体", hint: "字体栈与 type scale" },
@@ -9,13 +40,43 @@ export const foundations = [
 
 export const patterns = [
   {
-    href: "/patterns/ai-chat",
+    href: "/docs/patterns/ai-chat",
     title: "AI 对话界面",
     hint: "21 个 agent chat 动效 term 与 live demo",
+  },
+  {
+    href: "/docs/patterns/forms",
+    title: "表单",
+    hint: "Field 组装标签、说明与错误",
+  },
+  {
+    href: "/docs/patterns/feedback",
+    title: "反馈",
+    hint: "Badge、Dot 与状态颜色",
   },
 ] as const;
 
 export const resources = [
-  { href: "/resources/design-md", title: "DESIGN.md" },
-  { href: "/resources/changelog", title: "更新日志" },
+  { href: "/docs/resources/design-md", title: "DESIGN.md" },
+  { href: "/docs/resources/changelog", title: "更新日志" },
+] as const;
+
+export const footerNav = [
+  {
+    title: "文档",
+    items: [
+      { href: "/docs", label: "介绍" },
+      { href: "/docs/getting-started", label: "快速开始" },
+      { href: "/docs/foundations", label: "基础" },
+      { href: "/docs/components", label: "组件" },
+      { href: "/docs/patterns/ai-chat", label: "模式" },
+    ],
+  },
+  {
+    title: "资源",
+    items: [
+      { href: "/docs/resources/design-md", label: "DESIGN.md" },
+      { href: "/docs/resources/changelog", label: "更新日志" },
+    ],
+  },
 ] as const;

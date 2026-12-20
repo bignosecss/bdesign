@@ -209,6 +209,8 @@ so CJK text renders with PingFang on macOS and YaHei on Windows instead of a ser
 
 - **Headlines:** 700 only. Never 600 "almost bold" for a headline; the jump from body to heading
   should be unmistakable.
+- **Display:** `display-lg` (48/56) is the landing-page hero title; `headline-xl` (32/40) is the
+  largest section or page title below it. Both stay 700 and are not for dense UI or body copy.
 - **Body:** the default. `body-md` (14/20) is the working size; `body-lg` is for reading surfaces
   and lead paragraphs.
 - **Labels:** 500–600 and short. A label that needs two lines is body copy with the wrong style.
@@ -219,6 +221,16 @@ so CJK text renders with PingFang on macOS and YaHei on Windows instead of a ser
 
 ```yaml
 typography:
+  display-lg:
+    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif'
+    fontSize: 48px
+    fontWeight: 700
+    lineHeight: 56px
+  headline-xl:
+    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif'
+    fontSize: 32px
+    fontWeight: 700
+    lineHeight: 40px
   headline-lg:
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif'
     fontSize: 24px
@@ -582,7 +594,7 @@ role name, and a token that no component uses is not part of the system.
 | Accent     | `accent.base`, `accent.foreground`, `accent.container`, `accent.container-foreground`, `accent.muted-container`, `accent.muted-container-foreground`, `accent.text`                    |
 | Focus      | `focus.ring`, `scrim`                                                                                                                                                                  |
 | Feedback   | `success.*`, `warning.*`, `info.*`, `error.*` (`base`, `foreground`, `container`, `container-foreground`)                                                                              |
-| Typography | `headline-lg`, `headline-md`, `headline-sm`, `body-lg`, `body-md`, `body-sm`, `label-md`, `label-sm`, `caption`, `code`                                                                |
+| Typography | `display-lg`, `headline-xl`, `headline-lg`, `headline-md`, `headline-sm`, `body-lg`, `body-md`, `body-sm`, `label-md`, `label-sm`, `caption`, `code`                                   |
 | Spacing    | `unit`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `page-gutter`, `page-block`, `page-max-width`                                                                                             |
 | Rounded    | `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `full`                                                                                                                                           |
 | Motion     | `state-change`, `arrival`, `stream-in`, `swap-out`, `swap-in`, `panel`, `spin`, `shimmer`, `skeleton`, `typing-dots`, `caret-blink`, `typewriter`, `markdown-flash`, `row-in`, `shake` |

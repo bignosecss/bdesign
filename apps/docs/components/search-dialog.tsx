@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 
 type PagefindUI = new (options: {
   element: HTMLElement;
-  baseUrl: string;
   showSubResults: boolean;
   resetStyles: boolean;
 }) => unknown;
@@ -34,6 +33,11 @@ function loadPagefind(): Promise<void> {
   return loaded;
 }
 
+/**
+ * Search entry for both shells: a visible capsule on desktop and an icon button
+ * below the desktop breakpoint, backed by one Pagefind dialog. The dialog opens
+ * from the button or from the global Cmd/Ctrl+K shortcut.
+ */
 export function SearchDialog() {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -61,7 +65,6 @@ export function SearchDialog() {
         container.current.replaceChildren();
         new Pagefind({
           element: container.current,
-          baseUrl: `${BASE_PATH}/pagefind/`,
           showSubResults: true,
           resetStyles: false,
         });
@@ -78,8 +81,23 @@ export function SearchDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger className="hidden h-9 items-center gap-2 rounded-full border border-border-default bg-surface-default pr-2 pl-3 text-label-sm text-content-secondary transition-colors hover:border-border-strong hover:text-content-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:inline-flex">
+        <svg aria-hidden="true" viewBox="0 0 20 20" className="size-3.5">
+          <circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <path
+            d="M13.2 13.2L17 17"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
+        <span>搜索文档…</span>
+        <kbd className="rounded-sm border border-border-default bg-surface-muted px-1.5 py-0.5 font-mono text-caption text-content-secondary">
+          ⌘K
+        </kbd>
+      </Dialog.Trigger>
       <Dialog.Trigger asChild>
-        <IconButton label="搜索文档" variant="ghost" size="sm">
+        <IconButton label="搜索文档" variant="ghost" size="sm" className="lg:hidden">
           <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4">
             <circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
             <path

@@ -1,0 +1,157 @@
+"use client";
+
+import { Text } from "@bignosecss/bdesign-react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { ShowcaseCard } from "./card-shell";
+
+export type TokenSwatch = { token: string; label: string };
+export type TypeSpecimen = { token: string; className: string; sample: string };
+
+function CheckIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5">
+      <path
+        d="M3.5 8.5l3 3 6-6.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function TokenCard({
+  swatches,
+  typeScale,
+  className,
+}: {
+  swatches: TokenSwatch[];
+  typeScale: TypeSpecimen[];
+  className?: string;
+}) {
+  const [status, setStatus] = useState("");
+  const [copied, setCopied] = useState<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  async function copyToken(token: string) {
+    const value = `var(${token})`;
+    try {
+      await navigator.clipboard.writeText(value);
+      setStatus(`已复制 ${token}`);
+      setCopied(token);
+    } catch {
+      setStatus("复制失败，请手动复制");
+      setCopied(null);
+    }
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      setStatus("");
+      setCopied(null);
+    }, 2000);
+  }
+
+  return (
+    <ShowcaseCard
+      slot="token"
+      label="Token 标本"
+      hint="语义色板 · 字阶 · 点击复制 CSS 变量"
+      href="/docs/components/button"
+      linkAriaLabel="查看 Button 组件文档（Token 标本）"
+      className={className}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+        <Text as="p" size="body-sm" tone="secondary">
+          由 tokens.json 生成。点击色块或字阶复制 CSS 变量，明暗主题自动切换。
+        </Text>
+        <p
+          role="status"
+          aria-live="polite"
+          className="min-h-4 text-right text-label-sm text-accent-text"
+        >
+          {status}
+        </p>
+      </div>
+
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+        {swatches.map((swatch) => {
+          const isCopied = copied === swatch.token;
+          return (
+            <li key={swatch.token}>
+              <button
+                type="button"
+                onClick={() => copyToken(swatch.token)}
+                aria-label={`复制 CSS 变量 ${swatch.token}`}
+                className="flex w-full flex-col gap-1.5 rounded-md border border-border-default bg-surface-default p-1.5 text-left transition-colors hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-full items-center justify-center rounded-sm border border-border-default"
+                  style={{ backgroundColor: `var(${swatch.token})` }}
+                >
+                  {isCopied ? (
+                    <span className="rounded-full border border-border-default bg-surface-default p-0.5 text-content-primary">
+                      <CheckIcon />
+                    </span>
+                  ) : null}
+                </span>
+                <span className="flex items-center justify-between gap-1">
+                  <span className="truncate font-mono text-caption text-content-secondary">
+                    {swatch.label}
+                  </span>
+                  {isCopied ? (
+                    <span className="shrink-0 text-caption text-accent-text">已复制</span>
+                  ) : null}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      <ul className="grid gap-3 border-t border-border-default pt-4 sm:grid-cols-2 lg:grid-cols-4">
+        {typeScale.map((spec) => {
+          const isCopied = copied === spec.token;
+          return (
+            <li key={spec.token} className="min-w-0">
+              <button
+                type="button"
+                onClick={() => copyToken(spec.token)}
+                aria-label={`复制 CSS 变量 ${spec.token}`}
+                className="flex w-full flex-col gap-1 rounded-md p-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              >
+                <span className={`${spec.className} block truncate text-content-primary`}>
+                  {spec.sample}
+                </span>
+                <span className="flex items-center gap-1 font-mono text-caption text-content-tertiary">
+                  {spec.token}
+                  {isCopied ? (
+                    <span className="text-accent-text" aria-hidden="true">
+                      ✓
+                    </span>
+                  ) : null}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border-default pt-3">
+        <Link
+          href="/docs/foundations/color"
+          className="inline-flex min-h-6 items-center rounded-sm text-label-sm text-accent-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+        >
+          查看全部 token →
+        </Link>
+        <Text as="p" size="body-sm" tone="tertiary">
+          每个值由 DESIGN.md 编译，check.mjs 校验明暗 parity 与对比度。
+        </Text>
+      </div>
+    </ShowcaseCard>
+  );
+}
