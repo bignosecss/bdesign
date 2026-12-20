@@ -8,6 +8,9 @@ import { ShowcaseCard } from "./card-shell";
 export type TokenSwatch = { token: string; label: string };
 export type TypeSpecimen = { token: string; className: string; sample: string };
 
+/** Page-wide last message; screen readers skip identical consecutive status text. */
+let lastAnnouncement = "";
+
 function CheckIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5">
@@ -40,14 +43,18 @@ export function TokenCard({
 
   async function copyToken(token: string) {
     const value = `var(${token})`;
+    let message: string;
     try {
       await navigator.clipboard.writeText(value);
-      setStatus(`已复制 ${token}`);
+      message = `已复制 ${token}`;
       setCopied(token);
     } catch {
-      setStatus("复制失败，请手动复制");
+      message = "复制失败，请手动复制";
       setCopied(null);
     }
+    if (message === lastAnnouncement) message += "\u00A0";
+    lastAnnouncement = message;
+    setStatus(message);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
       setStatus("");

@@ -253,13 +253,15 @@ loop, or a third consumer package needs shared pipelines.
   subtree by changing its `key`. Pattern pages render demos from
   `apps/docs/components/pattern-demos/*.demo.tsx` through the same frame; `gen-registry.mjs` writes
   their source snippets to the generated `lib/pattern-registry.ts`, so the code tab cannot drift
-  from the preview. Copy actions use `CopyButton`, which writes with the Async Clipboard API and
-  reports success or failure in a visible `role="status"` bubble outside the button, swaps its
-  icon, restarts its timer on repeat clicks and never disables the control.
+  from the preview. Code, import-snippet and demo copy actions use `CopyButton`, which writes with
+  the Async Clipboard API and reports success or failure in a visible `role="status"` bubble
+  outside the button, swaps its icon, restarts its timer on repeat clicks and never disables the
+  control. The landing token swatches use their own buttons with the same `role="status"` feedback,
+  2 s reset and repeated-announcement guard.
 - **Reason:** the live example is the primary documentation, and switching to code or resetting
-  state should not collapse the frame or lose keyboard focus. A single copy implementation keeps
-  the accessible feedback contract in one place; demo sources still come from `*.demo.tsx` through
-  the generated registry and demo map.
+  state should not collapse the frame or lose keyboard focus. One copy button plus the same status
+  contract on the token swatches keeps the accessible feedback consistent; demo sources still come
+  from `*.demo.tsx` through the generated registry and demo map.
 - **Cost:** both tab panels stay mounted, and every preview header carries tabs, copy and reset
   controls; accessible names include the demo name (`复制代码：Filled`, `重置 Filled 示例`) because
   a docs page shows several demos. `demo-preview.spec.ts` covers tab switching, keyboard

@@ -23,7 +23,10 @@ export function MobileDocsDirectory() {
           文档目录
         </Button>
       </Dialog.Trigger>
-      <Dialog.Content className="left-0 top-0 h-dvh w-[min(20rem,85vw)] translate-x-0 translate-y-0 overflow-y-auto rounded-none rounded-r-lg p-5">
+      <Dialog.Content
+        data-pagefind-ignore
+        className="left-0 top-0 h-dvh w-[min(20rem,85vw)] translate-x-0 translate-y-0 overflow-y-auto rounded-none rounded-r-lg p-5"
+      >
         <div className="flex items-start justify-between gap-3">
           <Dialog.Title>文档目录</Dialog.Title>
           <Dialog.Close asChild>

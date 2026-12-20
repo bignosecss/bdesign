@@ -70,29 +70,26 @@ function presentType(prop) {
     .trim();
 }
 
+/** Split a demo module into its `export const` blocks, including one on line 1. */
+function extractDemoBlocks(source) {
+  const matches = [...source.matchAll(/^export const (\w+)/gm)];
+  return matches.map((match, index) => {
+    const start = match.index ?? 0;
+    const end =
+      index + 1 < matches.length ? (matches[index + 1].index ?? source.length) : source.length;
+    return { name: match[1], code: source.slice(start, end).trim() };
+  });
+}
+
 function demoBlocks(name) {
   const file = join(COMPONENTS_DIR, name, `${name}.demo.tsx`);
-  const source = readFileSync(file, "utf8");
-  return source
-    .split(/\nexport const /)
-    .slice(1)
-    .map((block) => ({
-      name: block.match(/^(\w+)/)?.[1] ?? "Example",
-      code: `export const ${block.trim()}`,
-    }));
+  return extractDemoBlocks(readFileSync(file, "utf8"));
 }
 
 const PATTERN_DEMOS_DIR = join(APP_DIR, "components/pattern-demos");
 
 function patternDemoBlocks(file) {
-  const source = readFileSync(file, "utf8");
-  return source
-    .split(/\nexport const /)
-    .slice(1)
-    .map((block) => ({
-      name: block.match(/^(\w+)/)?.[1] ?? "Example",
-      code: `export const ${block.trim()}`,
-    }));
+  return extractDemoBlocks(readFileSync(file, "utf8"));
 }
 
 const patternEntries = Object.fromEntries(

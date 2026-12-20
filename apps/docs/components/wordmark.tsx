@@ -33,7 +33,7 @@ export function Wordmark({ className }: { className?: string }) {
       )}
     >
       <WordmarkMark />
-      <span className="text-label-md font-bold tracking-tight text-content-primary">bdesign</span>
+      <span className="text-label-md font-bold text-content-primary">bdesign</span>
     </Link>
   );
 }

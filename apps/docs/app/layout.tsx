@@ -20,7 +20,6 @@ const pageBackgrounds = [
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  viewportFit: "cover",
   interactiveWidget: "resizes-content",
   colorScheme: "light dark",
   ...(pageBackgrounds.length > 0 ? { themeColor: pageBackgrounds } : {}),

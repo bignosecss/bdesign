@@ -47,7 +47,7 @@ const PAGEFIND_TRANSLATIONS: Record<string, string> = {
 let loaded: Promise<void> | undefined;
 
 function loadPagefind(): Promise<void> {
-  loaded ??= new Promise((resolve, reject) => {
+  loaded ??= new Promise<void>((resolve, reject) => {
     const prefix = `${BASE_PATH}/pagefind/`;
     const script = document.createElement("script");
     script.src = `${prefix}pagefind-ui.js`;
@@ -58,8 +58,14 @@ function loadPagefind(): Promise<void> {
       document.head.appendChild(link);
       resolve();
     };
-    script.onerror = () => reject(new Error("Pagefind is only available in a built site."));
+    script.onerror = () => {
+      script.remove();
+      reject(new Error("Pagefind is only available in a built site."));
+    };
     document.head.appendChild(script);
+  }).catch((error: Error) => {
+    loaded = undefined;
+    throw error;
   });
   return loaded;
 }
@@ -119,7 +125,11 @@ export function SearchDialog() {
     loadPagefind()
       .then(() => {
         const Pagefind = (window as PagefindWindow).PagefindUI;
-        if (cancelled || !container.current || !Pagefind) return;
+        if (cancelled || !container.current) return;
+        if (!Pagefind) {
+          setError("Pagefind UI did not load.");
+          return;
+        }
         container.current.replaceChildren();
         new Pagefind({
           element: container.current,

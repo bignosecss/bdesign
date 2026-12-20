@@ -228,6 +228,20 @@ for (const navFile of ["lib/nav.ts", "lib/docs-nav.ts"]) {
   }
 }
 
+/* Route literals returned from helpers (for example tokenHref) are not href props. */
+for (const file of files.filter((path) => /\.tsx?$/.test(path))) {
+  if (file.endsWith("lib/registry.ts") || file.endsWith("lib/pattern-registry.ts")) continue;
+  const source = readFileSync(file, "utf8");
+  for (const match of source.matchAll(/"(\/docs[^"]*)"/g)) {
+    const normalized = normalizeHref(match[1]);
+    const isRoute = routes.has(normalized);
+    const isPrefix = [...routes].some((route) => route.startsWith(`${normalized}/`));
+    if (!isRoute && !isPrefix) {
+      errors.push(`${rel(file)}: route string "${match[1]}" has no route`);
+    }
+  }
+}
+
 for (const readme of ["README.md", "README.zh-CN.md"]) {
   const file = join(REPO_DIR, readme);
   if (!existsSync(file)) {

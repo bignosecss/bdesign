@@ -70,6 +70,27 @@ test.describe("site shell", () => {
     await dialog.getByRole("button", { name: "关闭搜索" }).click();
     await expect(dialog).toBeHidden();
   });
+
+  test("search retries after a failed Pagefind load", async ({ page }) => {
+    await page.goto("/bdesign/docs/", { waitUntil: "networkidle" });
+    let failOnce = true;
+    await page.route("**/pagefind/pagefind-ui.js", (route) => {
+      if (failOnce) {
+        failOnce = false;
+        return route.abort();
+      }
+      return route.continue();
+    });
+
+    await page.getByRole("button", { name: /搜索文档…/ }).click();
+    const dialog = page.getByRole("dialog", { name: "搜索文档" });
+    await expect(dialog.getByText(/pnpm docs:build/)).toBeVisible({ timeout: 10_000 });
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+
+    await page.getByRole("button", { name: /搜索文档…/ }).click();
+    await expect(dialog.locator(".pagefind-ui__search-input")).toBeVisible({ timeout: 10_000 });
+  });
 });
 
 test.describe("mobile shell", () => {
