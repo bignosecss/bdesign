@@ -21,6 +21,8 @@
   ],
   "variants": {},
   "sizes": {
+    "display": "48/56，落地页主标题。",
+    "xl": "32/40，大区块标题。",
     "lg": "24/32，页面主标题。",
     "md": "18/28，默认区块标题。",
     "sm": "16/24，卡片或小节标题。"
@@ -33,7 +35,14 @@
   "aliases": ["标题", "H1-H6"],
   "replaces": ["<h1>-<h6> 手写字号"],
   "example": "<Heading level={2} size=\"md\">项目</Heading>",
-  "tokens": ["--content-primary", "--text-headline-lg", "--text-headline-md", "--text-headline-sm"],
+  "tokens": [
+    "--content-primary",
+    "--text-display-lg",
+    "--text-headline-xl",
+    "--text-headline-lg",
+    "--text-headline-md",
+    "--text-headline-sm"
+  ],
   "defaults": {
     "level": 2,
     "size": "md"

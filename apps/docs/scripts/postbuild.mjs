@@ -1,10 +1,87 @@
 #!/usr/bin/env node
-/** Index the static export for Pagefind and make GitHub Pages serve it as-is. */
+/**
+ * Post-build steps for the static export:
+ *   - index out/ with Pagefind
+ *   - write out/.nojekyll so GitHub Pages serves the export as-is
+ *   - write static legacy redirect pages (meta refresh + canonical + visible link) for every
+ *     old /components, /foundations, /patterns and /resources URL under /bdesign/docs/
+ *
+ * Reads the exported tree under out/ (Next runs with basePath /bdesign and trailingSlash true);
+ * writes out/pagefind/, out/.nojekyll and redirect index.html files. Fails when Pagefind exits
+ * non-zero, when out/docs is missing, or when no legacy section pages are found to redirect.
+ */
 import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-const result = spawnSync("pnpm", ["exec", "pagefind", "--site", "out"], { stdio: "inherit" });
+const OUT = "out";
+const CANONICAL_ORIGIN = "https://bignosecss.github.io";
+const LEGACY_SECTIONS = ["components", "foundations", "patterns", "resources"];
+
+const result = spawnSync("pnpm", ["exec", "pagefind", "--site", OUT], { stdio: "inherit" });
 if (result.status !== 0) process.exit(result.status ?? 1);
 
-writeFileSync("out/.nojekyll", "");
-console.log("docs: Pagefind index written to out/pagefind, .nojekyll created");
+writeFileSync(join(OUT, ".nojekyll"), "");
+
+const docsRoot = join(OUT, "docs");
+if (!existsSync(docsRoot)) {
+  console.error("docs: out/docs is missing; legacy redirect pages cannot be derived");
+  process.exit(1);
+}
+
+/** `/docs/components/button` -> `/bdesign/docs/components/button/` */
+function targetFor(docsPath) {
+  return `/bdesign${docsPath.replace(/\/$/, "")}/`;
+}
+
+function redirectPage(target) {
+  const canonical = `${CANONICAL_ORIGIN}${target}`;
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>页面已迁移 · bdesign</title>
+<meta http-equiv="refresh" content="0; url=${target}">
+<link rel="canonical" href="${canonical}">
+</head>
+<body>
+<p>此页面已迁移到 <a href="${target}">${target}</a>。</p>
+</body>
+</html>
+`;
+}
+
+function writeRedirect(docsPath) {
+  const target = targetFor(docsPath);
+  const dir = join(OUT, docsPath.replace(/^\/docs\//, ""));
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "index.html"), redirectPage(target));
+}
+
+let count = 0;
+for (const section of LEGACY_SECTIONS) {
+  const sectionDir = join(docsRoot, section);
+  if (!existsSync(sectionDir)) continue;
+  // patterns and resources have no index page; their old section URLs never existed either.
+  if (existsSync(join(sectionDir, "index.html"))) {
+    writeRedirect(`/docs/${section}`);
+    count += 1;
+  }
+  for (const entry of readdirSync(sectionDir)) {
+    const child = join(sectionDir, entry);
+    if (!statSync(child).isDirectory() || !existsSync(join(child, "index.html"))) continue;
+    writeRedirect(`/docs/${section}/${entry}`);
+    count += 1;
+  }
+}
+
+if (count === 0) {
+  console.error("docs: no /docs sections found under out/docs; legacy redirects were not written");
+  process.exit(1);
+}
+
+console.log(
+  `docs: Pagefind index in out/pagefind, .nojekyll created, ${count} legacy redirect page(s) written`,
+);

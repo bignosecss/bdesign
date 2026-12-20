@@ -10,6 +10,9 @@
 @layer base {
   html {
     color-scheme: light;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+    font-synthesis: none;
   }
   html.dark {
     color-scheme: dark;
@@ -25,6 +28,14 @@
   ::selection {
     background: var(--accent-container);
     color: var(--accent-container-foreground);
+  }
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
   }
 }
 
@@ -67,4 +78,79 @@ html.dark .shiki span {
   --pagefind-ui-tag: var(--surface-muted);
   --pagefind-ui-border-radius: var(--radius-md);
   --pagefind-ui-font: var(--font-sans);
+}
+
+/* Landing hero backdrop: hairline paper grid from the decoration.grid token. */
+.bd-paper-grid {
+  background-image:
+    linear-gradient(to right, var(--decoration-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--decoration-grid) 1px, transparent 1px);
+  background-size: var(--spacing-2xl) var(--spacing-2xl);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 92%);
+  mask-image: linear-gradient(to bottom, black 0%, transparent 92%);
+}
+
+/* Landing architecture figure: theme-aware, and static under reduced motion. */
+.arch-media {
+  display: none;
+}
+.arch-media-light-motion {
+  display: block;
+}
+html.dark .arch-media-light-motion {
+  display: none;
+}
+html.dark .arch-media-dark-motion {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arch-media-light-motion,
+  html.dark .arch-media-dark-motion {
+    display: none;
+  }
+  .arch-media-light-still {
+    display: block;
+  }
+  html.dark .arch-media-light-still {
+    display: none;
+  }
+  html.dark .arch-media-dark-still {
+    display: block;
+  }
+}
+
+/* Skip link: visually hidden until focused, then docked above the sticky header. */
+.bd-skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 60;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--rounded-md);
+  background: var(--surface-default);
+  padding: 0.5rem 0.75rem;
+  color: var(--content-primary);
+  font-size: var(--text-body-md);
+  line-height: var(--text-body-md--line-height);
+  text-decoration: none;
+}
+.bd-skip-link:focus-visible {
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Breadcrumb separators stay decorative and out of the accessibility tree. */
+.bd-breadcrumb > ol > li + li::before {
+  content: "/" / "";
+  margin-inline: 0.5rem;
+  color: var(--content-tertiary);
 }

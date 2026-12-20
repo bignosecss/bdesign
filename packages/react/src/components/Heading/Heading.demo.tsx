@@ -14,6 +14,12 @@ export const Levels = () => (
 
 export const Sizes = () => (
   <div className="flex flex-col gap-2">
+    <Heading level={2} size="display">
+      48/56
+    </Heading>
+    <Heading level={2} size="xl">
+      32/40
+    </Heading>
     <Heading level={2} size="lg">
       24/32
     </Heading>

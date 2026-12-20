@@ -21,15 +21,21 @@ function categoryLabel(id: ChatCategoryId) {
 }
 
 function buildWithHref(item: string) {
-  if (item.startsWith("--motion-")) return "/foundations/motion";
-  if (item === "ChatMessageRail") return "/components/chat-message-rail";
+  if (item.startsWith("--motion-")) return "/docs/foundations/motion";
+  if (item.startsWith("--elevation-")) return "/docs/foundations/elevation";
+  if (item.startsWith("--text-") || item.startsWith("--font-"))
+    return "/docs/foundations/typography";
+  if (item.startsWith("--rounded-")) return "/docs/foundations/radius";
+  if (item.startsWith("--spacing-")) return "/docs/foundations/spacing";
+  if (item.startsWith("--")) return "/docs/foundations/color";
+  if (item === "ChatMessageRail") return "/docs/components/chat-message-rail";
   // Chat parts are documented on the family page, not as standalone entries.
-  if (item.startsWith("Chat")) return "/components/chat";
+  if (item.startsWith("Chat")) return "/docs/components/chat";
   const slug = item
     .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
     .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
     .toLowerCase();
-  return `/components/${slug}`;
+  return `/docs/components/${slug}`;
 }
 
 function Count({ value }: { value: number }) {
@@ -92,7 +98,7 @@ function TermCard({
         {Demo ? (
           <Demo playing={demoPlaying} />
         ) : (
-          <p className="text-body-sm text-error">示例 {term.id} 没有注册。</p>
+          <p className="text-body-sm text-error-base">示例 {term.id} 没有注册。</p>
         )}
       </div>
 

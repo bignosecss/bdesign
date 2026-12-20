@@ -1,19 +1,30 @@
 #!/usr/bin/env node
 /**
  * Docs gate:
- *   - registry is fresh
- *   - no raw colors in docs source or CSS
- *   - every literal internal link resolves to a route the app generates
+ *   - the generated registry is fresh
+ *   - no raw colors in docs source or CSS; brand SVGs under app/ may use hexes only when every
+ *     hex is a current value in tokens.json, so a palette change without a favicon update fails
+ *   - every literal internal link in TSX, navigation tables and the READMEs resolves to a route
+ *     derived from the app tree (route groups removed) expanded with the component registry and
+ *     the foundation slugs in lib/nav.ts
+ *   - Pagefind scope markers stay on the docs shell and chrome and out of (marketing)
+ *
+ * Reads the repository; writes nothing. Fails when the registry is stale, a raw color appears,
+ * a link or README site URL has no route, the route tree cannot be derived (missing dynamic page,
+ * unsupported dynamic route, zero component/foundation slugs), or a Pagefind scope marker is
+ * missing or misplaced.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const APP_DIR = join(HERE, "..");
+const REPO_DIR = join(APP_DIR, "../..");
 
 const errors = [];
+const rel = (file) => relative(APP_DIR, file).split(sep).join("/");
 
 /* 1. Registry freshness ---------------------------------------------------- */
 const registryCheck = spawnSync("node", [join(HERE, "gen-registry.mjs"), "--check"], {
@@ -32,7 +43,7 @@ function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) walk(path, out);
-    else if (/\.(?:tsx?|css)$/.test(name)) out.push(path);
+    else out.push(path);
   }
   return out;
 }
@@ -40,43 +51,243 @@ function walk(dir, out = []) {
 const files = ROOTS.flatMap((root) =>
   existsSync(join(APP_DIR, root)) ? walk(join(APP_DIR, root)) : [],
 );
-for (const file of files) {
+for (const file of files.filter((path) => /\.(?:tsx?|css)$/.test(path))) {
   // Generated registry data mirrors meta.json, including documented counter-examples
   // that intentionally show a raw color as the wrong thing to do.
   if (file.endsWith("lib/registry.ts")) continue;
   const source = readFileSync(file, "utf8");
   const match = source.match(RAW_COLOR);
   if (match) {
-    errors.push(`${file.replace(`${APP_DIR}/`, "")}: raw color "${match[0]}" — use a token`);
+    errors.push(`${rel(file)}: raw color "${match[0]}" — use a token`);
   }
 }
 
-/* 3. Internal links -------------------------------------------------------- */
+const TOKENS_PATH = join(APP_DIR, "../../packages/tokens/src/tokens.json");
+const tokenHexes = new Set();
+if (existsSync(TOKENS_PATH)) {
+  const tokens = JSON.parse(readFileSync(TOKENS_PATH, "utf8"));
+  for (const mode of ["light", "dark"]) {
+    for (const entry of Object.values(tokens.colors?.[mode] ?? {})) {
+      if (typeof entry?.hex === "string") tokenHexes.add(entry.hex.toLowerCase());
+    }
+  }
+  for (const entry of Object.values(tokens.colors?.palette ?? {})) {
+    if (typeof entry?.hex === "string") tokenHexes.add(entry.hex.toLowerCase());
+  }
+}
+for (const file of files.filter((path) => path.endsWith(".svg"))) {
+  const source = readFileSync(file, "utf8");
+  for (const match of source.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) {
+    if (!tokenHexes.has(match[0].toLowerCase())) {
+      errors.push(
+        `${rel(file)}: raw color "${match[0]}" is not a current token value — regenerate the brand asset from tokens.json`,
+      );
+    }
+  }
+}
+
+/* 3. Routes derived from the app tree -------------------------------------- */
+const navSource = readFileSync(join(APP_DIR, "lib/nav.ts"), "utf8");
 const registrySource = readFileSync(join(APP_DIR, "lib/registry.ts"), "utf8");
-const slugs = [...registrySource.matchAll(/"slug": "([^"]+)"/g)].map((match) => match[1]);
-const foundationSlugs = ["color", "typography", "spacing", "radius", "elevation", "motion"];
 
-const routes = new Set([
-  "/",
-  "/components",
-  "/foundations",
-  "/patterns/forms",
-  "/patterns/feedback",
-  "/patterns/ai-chat",
-  "/resources/design-md",
-  "/resources/changelog",
-  ...slugs.map((slug) => `/components/${slug}`),
-  ...foundationSlugs.map((slug) => `/foundations/${slug}`),
+const foundationsBlock =
+  navSource.match(/export const foundations = \[([\s\S]*?)\] as const;/)?.[1] ?? "";
+const foundationSlugs = [...foundationsBlock.matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1]);
+if (foundationSlugs.length === 0) {
+  errors.push("could not read foundation slugs from lib/nav.ts");
+}
+
+const componentSlugs = [...registrySource.matchAll(/"slug": "([^"]+)"/g)].map((m) => m[1]);
+if (componentSlugs.length === 0) {
+  errors.push("could not read component slugs from lib/registry.ts");
+}
+
+const APP_ROUTES_DIR = join(APP_DIR, "app");
+const pageFiles = existsSync(APP_ROUTES_DIR)
+  ? walk(APP_ROUTES_DIR).filter((file) => file.endsWith(`${sep}page.tsx`))
+  : [];
+
+function routeTemplate(file) {
+  const segments = relative(APP_ROUTES_DIR, file)
+    .split(sep)
+    .join("/")
+    .replace(/\/?page\.tsx$/, "")
+    .split("/")
+    .filter(Boolean)
+    .filter((segment) => !/^\(.+\)$/.test(segment));
+  return segments.length === 0 ? "/" : `/${segments.join("/")}`;
+}
+
+const DYNAMIC_ROUTES = new Map([
+  ["/docs/components/[slug]", componentSlugs],
+  ["/docs/foundations/[slug]", foundationSlugs],
 ]);
+const seenTemplates = new Set(pageFiles.map(routeTemplate));
+const routes = new Set();
 
-const LINK = /href="(\/[^"]*)"/g;
+for (const file of pageFiles) {
+  const template = routeTemplate(file);
+  if (DYNAMIC_ROUTES.has(template)) {
+    for (const value of DYNAMIC_ROUTES.get(template)) {
+      routes.add(template.replace("[slug]", value));
+    }
+    continue;
+  }
+  if (/\[[^\]]+\]/.test(template)) {
+    errors.push(`${rel(file)}: dynamic route ${template} is not expanded by check-docs.mjs`);
+    continue;
+  }
+  routes.add(template);
+}
+
+for (const template of DYNAMIC_ROUTES.keys()) {
+  if (!seenTemplates.has(template)) {
+    errors.push(`missing dynamic page for ${template}: expected app${template}/page.tsx`);
+  }
+}
+if (!routes.has("/") || !routes.has("/docs")) {
+  errors.push("derived route set is missing / or /docs — the app directory changed unexpectedly");
+}
+
+/* 4. Internal links -------------------------------------------------------- */
+function normalizeHref(rawHref) {
+  const withoutHash = rawHref.split("#")[0].split("?")[0];
+  return withoutHash.replace(/\/$/, "") || "/";
+}
+
+const ASSET_EXTENSION =
+  /\.(?:avif|css|gif|ico|jpe?g|js|json|mp4|png|svg|txt|vtt|webm|webp|woff2?|xml)$/i;
+
+function checkLink(rawHref, file, kind) {
+  if (!rawHref.startsWith("/")) return;
+  const withoutHash = rawHref.split("#")[0].split("?")[0];
+  if (rawHref.startsWith("/_next") || rawHref.startsWith("/pagefind")) return;
+  if (ASSET_EXTENSION.test(withoutHash)) return;
+  const normalized = normalizeHref(rawHref);
+  if (!routes.has(normalized)) {
+    errors.push(`${rel(file)}: ${kind} "${rawHref}" has no route`);
+  }
+}
+
+const NAV_CONSTS = new Map(
+  [...navSource.matchAll(/export const (\w+)\s*=\s*"([^"]*)"/g)].map((match) => [
+    match[1],
+    match[2],
+  ]),
+);
+
+const NAV_FILE = join(APP_DIR, "lib/nav.ts");
+for (const value of NAV_CONSTS.values()) {
+  if (value.startsWith("/")) checkLink(value, NAV_FILE, "constant");
+}
+
+function resolveTemplateStart(rawHref) {
+  let resolved = rawHref;
+  for (let pass = 0; pass < 3; pass += 1) {
+    const next = resolved.replace(/^\$\{(\w+)\}/, (whole, name) => NAV_CONSTS.get(name) ?? whole);
+    if (next === resolved) break;
+    resolved = next;
+  }
+  return resolved;
+}
+
+function checkTemplateHref(rawHref, file) {
+  const resolved = resolveTemplateStart(rawHref);
+  if (resolved.startsWith("${")) {
+    errors.push(`${rel(file)}: dynamic link "${rawHref}" starts with an unknown interpolation`);
+    return;
+  }
+  if (!resolved.startsWith("/")) return;
+  const interpolation = resolved.indexOf("${");
+  if (interpolation === -1) {
+    checkLink(resolved, file, "link");
+    return;
+  }
+  const prefix = resolved.slice(0, interpolation);
+  if (prefix && ![...routes].some((route) => route.startsWith(prefix))) {
+    errors.push(`${rel(file)}: dynamic link prefix "${prefix}" matches no route`);
+  }
+}
+
 for (const file of files.filter((path) => path.endsWith(".tsx"))) {
   const source = readFileSync(file, "utf8");
-  for (const match of source.matchAll(LINK)) {
-    const href = match[1].replace(/\/$/, "") || "/";
-    if (href.startsWith("/_next") || href.startsWith("/pagefind") || href.includes(".")) continue;
-    if (!routes.has(href)) {
-      errors.push(`${file.replace(`${APP_DIR}/`, "")}: link "${match[1]}" has no route`);
+  for (const match of source.matchAll(/href="(\/[^"]*)"/g)) checkLink(match[1], file, "link");
+  for (const match of source.matchAll(/href='(\/[^']*)'/g)) checkLink(match[1], file, "link");
+  for (const match of source.matchAll(/href=\{`([^`]*)`\}/g)) checkTemplateHref(match[1], file);
+}
+
+for (const navFile of ["lib/nav.ts", "lib/docs-nav.ts"]) {
+  const file = join(APP_DIR, navFile);
+  if (!existsSync(file)) continue;
+  const source = readFileSync(file, "utf8");
+  for (const match of source.matchAll(/(?:href|url):\s*"(\/[^"]*)"/g)) {
+    checkLink(match[1], file, "route");
+  }
+  for (const match of source.matchAll(/(?:href|url):\s*`([^`]*)`/g)) {
+    checkTemplateHref(match[1], file);
+  }
+}
+
+/* Route literals and templates returned from helpers (for example tokenHref, buildWithHref)
+   are not href props. */
+for (const file of files.filter((path) => /\.tsx?$/.test(path))) {
+  if (file.endsWith("lib/registry.ts") || file.endsWith("lib/pattern-registry.ts")) continue;
+  const source = readFileSync(file, "utf8");
+  for (const match of source.matchAll(/"(\/docs[^"]*)"/g)) {
+    const normalized = normalizeHref(match[1]);
+    const isRoute = routes.has(normalized);
+    const isPrefix = [...routes].some((route) => route.startsWith(`${normalized}/`));
+    if (!isRoute && !isPrefix) {
+      errors.push(`${rel(file)}: route string "${match[1]}" has no route`);
+    }
+  }
+  for (const match of source.matchAll(/`(\/docs[^`]*)`/g)) {
+    checkTemplateHref(match[1], file);
+  }
+}
+
+for (const readme of ["README.md", "README.zh-CN.md"]) {
+  const file = join(REPO_DIR, readme);
+  if (!existsSync(file)) {
+    errors.push(`${readme} is missing`);
+    continue;
+  }
+  const source = readFileSync(file, "utf8");
+  for (const match of source.matchAll(
+    /https:\/\/bignosecss\.github\.io\/bdesign(?:\/([^)\s"<>]*))?/g,
+  )) {
+    const tail = (match[1] ?? "").replace(/[.,;:]$/, "");
+    if (!tail || /\.[a-z0-9]+$/i.test(tail)) continue;
+    const normalized = normalizeHref(`/${tail}`);
+    if (!routes.has(normalized)) {
+      errors.push(`${readme}: site link "${match[0]}" has no route`);
+    }
+  }
+}
+
+/* 5. Pagefind scope -------------------------------------------------------- */
+const docsShellPath = join(APP_DIR, "components/docs-shell.tsx");
+if (
+  !existsSync(docsShellPath) ||
+  !readFileSync(docsShellPath, "utf8").includes("data-pagefind-body")
+) {
+  errors.push("components/docs-shell.tsx: missing data-pagefind-body on the docs content wrapper");
+}
+for (const chrome of [
+  "components/site-header.tsx",
+  "components/site-footer.tsx",
+  "components/sidebar.tsx",
+]) {
+  const file = join(APP_DIR, chrome);
+  if (!existsSync(file) || !readFileSync(file, "utf8").includes("data-pagefind-ignore")) {
+    errors.push(`${chrome}: missing data-pagefind-ignore`);
+  }
+}
+const marketingDir = join(APP_DIR, "app/(marketing)");
+if (existsSync(marketingDir)) {
+  for (const file of walk(marketingDir).filter((path) => path.endsWith(".tsx"))) {
+    if (readFileSync(file, "utf8").includes("data-pagefind-body")) {
+      errors.push(`${rel(file)}: marketing pages must not render data-pagefind-body`);
     }
   }
 }
@@ -88,6 +299,9 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
+const scanned = files.filter((path) => /\.(?:tsx?|css|svg)$/.test(path)).length;
 console.log(
-  `docs check passed: registry fresh, ${files.length} files free of raw colors, links resolve`,
+  `docs check passed: registry fresh, ${scanned} files free of raw colors ` +
+    `(brand SVGs use token values), ${routes.size} routes derived and links resolve, ` +
+    `Pagefind scope intact`,
 );

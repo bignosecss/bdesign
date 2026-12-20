@@ -33,11 +33,16 @@ _How bdesign works — a 10 s loop. [Interactive page](docs/architecture/index.h
 
 ## Documentation
 
-**<https://bignosecss.github.io/bdesign/>**
+**<https://bignosecss.github.io/bdesign/>** · [Quick start](https://bignosecss.github.io/bdesign/docs/getting-started/)
 
-Foundations generated from `tokens.json`, one page per component with usage rules, live demos,
-TypeScript-derived props tables, tokens used, accessibility notes and a correct/incorrect example.
-Search is static (Pagefind) and works offline after load.
+The root URL is a landing page with a live showcase of real components; the documentation lives
+under `/docs/`: introduction, quick start, foundations generated from `tokens.json`, one page per
+component with usage rules, `DemoPreview` demos (preview / code tabs, copy and reset),
+TypeScript-derived props tables, tokens used, accessibility notes and a correct/incorrect example,
+patterns, and resources. Search is static (Pagefind), indexes documentation content only, and
+works offline after a search has been run online and its results have loaded (the UI and index
+files are cached). Legacy `/components/*`, `/foundations/*`, `/patterns/*` and `/resources/*` URLs
+redirect statically to `/docs/*`.
 
 ## Packages
 
@@ -45,7 +50,7 @@ Search is static (Pagefind) and works offline after load.
 | --------------------------------------------- | ------------------------------------------------------------------------- |
 | [`@bignosecss/bdesign`](packages/tokens)      | Design tokens: `styles.css`, `tailwind.css`, `tokens.json`, `tokens.d.ts` |
 | [`@bignosecss/bdesign-react`](packages/react) | React components, ESM + types + compiled `styles.css`                     |
-| [`@bignosecss/docs`](apps/docs)               | The documentation site (private, not published)                           |
+| [`@bignosecss/docs`](apps/docs)               | Landing page and documentation site (private, not published)              |
 
 Both published packages share one version and are released together with Changesets.
 
@@ -94,23 +99,23 @@ Tailwind is not required. If you want token utilities in your own code, also imp
 
 ```bash
 pnpm install
-pnpm dev            # docs at http://localhost:3000/bdesign/ (alias for docs:dev)
+pnpm dev            # landing at http://localhost:3000/bdesign/, docs at /bdesign/docs/ (alias for docs:dev)
 ```
 
 See [`AGENTS.md`](AGENTS.md) for the full command table and the rules agents follow.
 
 ## Components
 
-| Category     | Components                                                                                                                                                                                                                                                                                                                        |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Typography   | [Text](https://bignosecss.github.io/bdesign/components/text/) · [Heading](https://bignosecss.github.io/bdesign/components/heading/)                                                                                                                                                                                               |
-| Actions      | [Button](https://bignosecss.github.io/bdesign/components/button/) · [IconButton](https://bignosecss.github.io/bdesign/components/icon-button/)                                                                                                                                                                                    |
-| Forms        | [Field](https://bignosecss.github.io/bdesign/components/field/) · [Input](https://bignosecss.github.io/bdesign/components/input/) · [Textarea](https://bignosecss.github.io/bdesign/components/textarea/) · [Select](https://bignosecss.github.io/bdesign/components/select/)                                                     |
-| Content      | [Card](https://bignosecss.github.io/bdesign/components/card/) · [Badge](https://bignosecss.github.io/bdesign/components/badge/) · [Chip](https://bignosecss.github.io/bdesign/components/chip/) · [Avatar](https://bignosecss.github.io/bdesign/components/avatar/) · [Dot](https://bignosecss.github.io/bdesign/components/dot/) |
-| Navigation   | [Tabs](https://bignosecss.github.io/bdesign/components/tabs/) · [Menu](https://bignosecss.github.io/bdesign/components/menu/)                                                                                                                                                                                                     |
-| Overlays     | [Dialog](https://bignosecss.github.io/bdesign/components/dialog/)                                                                                                                                                                                                                                                                 |
-| Conversation | [Chat](https://bignosecss.github.io/bdesign/components/chat/) · [ChatMessageRail](https://bignosecss.github.io/bdesign/components/chat-message-rail/) · [AskUserQuestion](https://bignosecss.github.io/bdesign/components/ask-user-question/)                                                                                     |
-| Feedback     | [Progress](https://bignosecss.github.io/bdesign/components/progress/) · [Skeleton](https://bignosecss.github.io/bdesign/components/skeleton/) · [Toast](https://bignosecss.github.io/bdesign/components/toast/)                                                                                                                   |
+| Category     | Components                                                                                                                                                                                                                                                                                                                                                 |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Typography   | [Text](https://bignosecss.github.io/bdesign/docs/components/text/) · [Heading](https://bignosecss.github.io/bdesign/docs/components/heading/)                                                                                                                                                                                                              |
+| Actions      | [Button](https://bignosecss.github.io/bdesign/docs/components/button/) · [IconButton](https://bignosecss.github.io/bdesign/docs/components/icon-button/)                                                                                                                                                                                                   |
+| Forms        | [Field](https://bignosecss.github.io/bdesign/docs/components/field/) · [Input](https://bignosecss.github.io/bdesign/docs/components/input/) · [Textarea](https://bignosecss.github.io/bdesign/docs/components/textarea/) · [Select](https://bignosecss.github.io/bdesign/docs/components/select/)                                                          |
+| Content      | [Card](https://bignosecss.github.io/bdesign/docs/components/card/) · [Badge](https://bignosecss.github.io/bdesign/docs/components/badge/) · [Chip](https://bignosecss.github.io/bdesign/docs/components/chip/) · [Avatar](https://bignosecss.github.io/bdesign/docs/components/avatar/) · [Dot](https://bignosecss.github.io/bdesign/docs/components/dot/) |
+| Navigation   | [Tabs](https://bignosecss.github.io/bdesign/docs/components/tabs/) · [Menu](https://bignosecss.github.io/bdesign/docs/components/menu/)                                                                                                                                                                                                                    |
+| Overlays     | [Dialog](https://bignosecss.github.io/bdesign/docs/components/dialog/)                                                                                                                                                                                                                                                                                     |
+| Conversation | [Chat](https://bignosecss.github.io/bdesign/docs/components/chat/) · [ChatMessageRail](https://bignosecss.github.io/bdesign/docs/components/chat-message-rail/) · [AskUserQuestion](https://bignosecss.github.io/bdesign/docs/components/ask-user-question/)                                                                                               |
+| Feedback     | [Progress](https://bignosecss.github.io/bdesign/docs/components/progress/) · [Skeleton](https://bignosecss.github.io/bdesign/docs/components/skeleton/) · [Toast](https://bignosecss.github.io/bdesign/docs/components/toast/)                                                                                                                             |
 
 ## How it works
 
@@ -147,8 +152,10 @@ A component is a directory under `packages/react/src/components/` with five file
 `pnpm docs:build`. If you change a token, edit `DESIGN.md` and run `pnpm build`; never edit
 generated files.
 
-Visual tests use the system Chrome on macOS. Update snapshots with
-`pnpm --filter @bignosecss/docs exec playwright test --update-snapshots`.
+Visual tests use the system Chrome on macOS; baselines are keyed by macOS major version
+(`*-chrome-darwin26.png`, `*-chrome-darwin27.png`) because system font metrics differ between
+majors. After `pnpm docs:build`, update your machine's set with
+`pnpm --filter @bignosecss/docs exec playwright test --update-snapshots=all`.
 
 ## License
 

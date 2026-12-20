@@ -16,7 +16,7 @@ JSDoc and docstrings (`packages/tokens/{scripts,test}/**`, `packages/react/src/*
 `packages/react/src/components/*/*.meta.json` prose; `apps/docs/lib/a11y.ts` and peers.
 
 Never hand-edit: generated `packages/tokens/src/{styles.css,tailwind.css,tokens.json,tokens.d.ts}`,
-`apps/docs/lib/{registry.ts,demo-map.ts}`, `docs/architecture/index.html`, `docs/architecture/exports/*`;
+`apps/docs/lib/{registry.ts,demo-map.ts,pattern-registry.ts}`, `docs/architecture/index.html`, `docs/architecture/exports/*`;
 `CHANGELOG.md`, `packages/*/CHANGELOG.md` (Changesets) and `.changeset/*.md` (tooling input);
 Playwright snapshots, visual baselines, media binaries; `node_modules/`, `dist/`, `.next/`, `out/`,
 `.venv/`, `coverage/`, `playwright-report/`, `test-results/`; git-ignored `.agents/skills/**`,
@@ -120,8 +120,7 @@ Keep the rule; replace only the false number.
 
 Found, not edited: `Select.meta.json` `"Checkbox 列表（Phase C）"`/`"Combobox（Phase C）"`,
 `Toast.meta.json` `"Badge 或 Banner（Phase C）"`, `Menu.meta.json` `"no-submenus-in-v0.1"`;
-`apps/docs/app/page.tsx` says v0.1 is not on npm while its badge reads `v0.3.0`; `Select.tsx`
-placeholder `"请选择"`.
+`Select.tsx` placeholder `"请选择"`.
 
 Metadata renders through the generated registry and baselines capture those pages: leave it
 unchanged, report each case with a fix, and edit only with scope expanded to `pnpm docs:build`,
@@ -155,4 +154,4 @@ Adapted from DeepSeek Harness's `dsh-prose-standard`. Dropped or mapped: `docs/A
 `DECISIONS.md`), `verify-*`/`doc-sync` (→ `pnpm check`/`pnpm test`/`pnpm test:e2e`), bilingual pairs
 (none; root docs English, some meta/docs copy Chinese), `vendor/` (→ vendored
 `docs/architecture/isometric.mjs`), extracted summaries (`*.meta.json` copied verbatim into generated
-`registry.ts`/`demo-map.ts`).
+`registry.ts`/`demo-map.ts`/`pattern-registry.ts`).

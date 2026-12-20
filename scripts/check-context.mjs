@@ -160,7 +160,11 @@ const SOURCE_ROOTS = [
   "apps/docs/components/",
   "apps/docs/lib/",
 ];
-const GENERATED = new Set(["apps/docs/lib/registry.ts", "apps/docs/lib/demo-map.ts"]);
+const GENERATED = new Set([
+  "apps/docs/lib/registry.ts",
+  "apps/docs/lib/demo-map.ts",
+  "apps/docs/lib/pattern-registry.ts",
+]);
 const TRANSITION_ARBITRARY = /transition-\[([^\]]*)\]/g;
 const PRIMITIVE_UTILITY = /\b(?:bg|text|border|ring|outline|fill|stroke)-primitive-/;
 const stripComments = (code) =>

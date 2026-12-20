@@ -1,6 +1,6 @@
 # Decisions
 
-Status: active. Last reviewed: 2026-12-17. Revisit a record when the code contradicts it or its
+Status: active. Last reviewed: 2026-12-20. Revisit a record when the code contradicts it or its
 recorded cost stops being acceptable; supersede with a new dated entry instead of rewriting history.
 
 This file records implementation decisions that are not obvious from `DESIGN.md`, the code or git
@@ -133,10 +133,19 @@ same id to `Field`.
 `Select.Value` receives the selected value. bdesign renders `String(value)` (or the placeholder),
 so option values must be strings. This is recorded in `Select.meta.json`.
 
-## D17 — Visual baselines are macOS
+## D17 — Visual baselines are macOS, keyed by macOS major version
 
 Playwright screenshots depend on font rendering. The `visual` CI job runs on `macos-latest` and
 uses the system Chrome channel, matching how the committed baselines were produced.
+
+macOS 26 and 27 ship slightly different system font metrics (PingFang SC and SF Pro advance
+widths differ by 1–2%), so a line sitting at a wrap boundary can break one character earlier or
+later on the CI runner than on a newer developer Mac — seen on the skeleton page and the mobile
+landing page. `playwright.config.ts` therefore includes the macOS major version in the snapshot
+path (`*-chrome-darwin26.png`, `*-chrome-darwin27.png`): the runner compares against the set
+generated on the runner, and each developer machine compares against its own set. Regenerate your
+machine's set with `--update-snapshots=all`; when `macos-latest` moves to a new major, generate
+that set on the runner once.
 
 ## D18 — The token schema follows the DESIGN.md specification
 
@@ -184,3 +193,120 @@ runner. Layout primitives such as `Box`/`Stack`/`Inline` stay out of scope (see 
 
 **Revisit trigger.** Add a task runner only if `pnpm build` becomes slow enough to disrupt the edit
 loop, or a third consumer package needs shared pipelines.
+
+## D21 — Two route-group shells and the `/docs` namespace
+
+- **Choice:** `app/(marketing)/` renders the `/` landing page with its own header, `<main>` and
+  footer; `app/(docs)/docs/` renders every documentation page under `/docs/*` with the shared
+  header, grouped sidebar, breadcrumb, TOC, pager and footer. The root layout keeps only
+  `<html>`, `<body>`, the skip link and `Providers`.
+- **Alternative:** one root layout that switches chrome with `usePathname()`.
+- **Reason:** the two shells have different layouts and navigation, and route groups keep that
+  decision in the file tree instead of runtime conditionals. `/` is marketing; docs are one
+  clearly namespaced tree.
+- **Cost:** documentation URLs moved from `/components/*`, `/foundations/*`, `/patterns/*` and
+  `/resources/*` to `/docs/*`; legacy URLs are covered by D22. The landing page and docs pages
+  share header/footer components, so both shells stay consistent.
+
+## D22 — Legacy URLs are static redirect pages
+
+- **Choice:** `apps/docs/scripts/postbuild.mjs` scans the exported `/docs` sections and writes
+  `index.html` files under `out/components/`, `out/foundations/`, `out/patterns/` and
+  `out/resources/` with a meta refresh, a canonical link on `https://bignosecss.github.io` and a
+  visible fallback link to the `/bdesign/docs/...` target.
+- **Alternative:** Next redirects in `next.config.ts`.
+- **Reason:** static export has no server-side redirects. Deriving the pages from the exported
+  `/docs` tree covers every generated component/foundation/pattern/resource route without a second
+  hand-maintained list.
+- **Cost:** redirect pages are plain HTML (no app shell, `noindex`). `redirects.spec.ts` covers one
+  URL per section plus browser navigation; the static server serves `out/404.html` with status 404
+  for unknown paths.
+
+## D23 — Display type scale, `Heading` sizes and font-size-aware `cn`
+
+- **Choice:** `DESIGN.md` adds `display-lg` (48/56, 700) and `headline-xl` (32/40, 700) to the
+  typography tokens; `Heading` exposes them as `size="display"` and `size="xl"` while keeping the
+  existing `lg`/`md`/`sm` values and the default. `packages/react/src/lib/cn.ts` lists every
+  generated typography utility (`display-lg`, `headline-xl`, `headline-lg`, `headline-md`,
+  `headline-sm`, `body-*`, `label-*`, `caption`, `code`) in the `font-size` group.
+- **Reason:** the landing hero and large section headings need a type step above `headline-lg`
+  without a one-off size; the tokens remain the only source. `tailwind-merge` shares the `text-*`
+  prefix between font size and text color, so without registration it treated custom typography
+  utilities as colors and later color classes dropped the size (for example `Dialog.Title` and
+  `Text` with an explicit tone).
+- **Cost:** one minor changeset lists both published packages (tokens and React). Restoring the
+  dropped sizes changed rendered typography in existing components, so the visual baselines were
+  regenerated. A unit test pins size/color coexistence and in-group conflict resolution.
+
+## D24 — Pagefind indexes the docs body only
+
+- **Choice:** the docs shell wraps the routed page content in `data-pagefind-body`; header, footer,
+  sidebar, TOC, breadcrumbs, pager and mobile drawers carry `data-pagefind-ignore`. Marketing
+  pages never render `data-pagefind-body`, so landing copy is not indexed. The Pagefind UI option
+  `baseUrl` is not passed; `bundlePath` is left to its default detection from the loaded
+  `pagefind-ui.js`.
+- **Reason:** search should return documentation, not marketing prose or repeated chrome, and
+  result links must point at `/bdesign/docs/...`. In `pagefind@1.6.0` the UI option is
+  `bundlePath`, not `baseUrl`; the unknown `baseUrl` value was forwarded to the core search and
+  prefixed result URLs with `/bdesign/pagefind/` a second time.
+- **Cost:** the body scope is an explicit attribute on the docs shell; `check-docs.mjs` requires
+  the scope marker in the docs shell, forbids it under `(marketing)`, and requires
+  `data-pagefind-ignore` on header, footer and sidebar. E2E verifies docs search results resolve,
+  landing-only copy returns zero results and search works from the marketing shell.
+
+## D25 — DemoPreview and a shared CopyButton
+
+- **Choice:** `DemoRenderer` renders each demo inside `DemoPreview`: 预览 / 代码 `Tabs` (both
+  panels `keepMounted`; the code panel takes the measured preview height, at least `min-h-64`, and
+  scrolls internally), copyable highlighted source and a reset button that remounts the demo
+  subtree by changing its `key`. Pattern pages render demos from
+  `apps/docs/components/pattern-demos/*.demo.tsx` through the same frame; `gen-registry.mjs` writes
+  their source snippets to the generated `lib/pattern-registry.ts`, so the code tab cannot drift
+  from the preview. Code, import-snippet and demo copy actions use `CopyButton`, which writes with
+  the Async Clipboard API and reports success or failure in a visible `role="status"` bubble
+  outside the button, swaps its icon, restarts its timer on repeat clicks and never disables the
+  control. The landing token swatches use their own buttons with the same `role="status"` feedback,
+  2 s reset and repeated-announcement guard.
+- **Reason:** the live example is the primary documentation, and switching to code or resetting
+  state should not collapse the frame or lose keyboard focus. One copy button plus the same status
+  contract on the token swatches keeps the accessible feedback consistent; demo sources still come
+  from `*.demo.tsx` through the generated registry and demo map.
+- **Cost:** both tab panels stay mounted, and every preview header carries tabs, copy and reset
+  controls; accessible names include the demo name (`复制代码：Filled`, `重置 Filled 示例`) because
+  a docs page shows several demos. Standalone `CodeBlock` copy buttons use the same
+  `复制代码：<title>` form, and Getting Started gives each bash block a step-specific title
+  (`bash · 打包 tarball`, `bash · 安装 tarball`, `bash · 本地开发`) so no two copy buttons on a
+  page share a name. `demo-preview.spec.ts` covers tab switching, keyboard
+  activation, stable height (including a long demo), clipboard content, import-snippet copy and
+  reset.
+
+## D26 — Shared nav stays lightweight; docs navigation derives from the registry
+
+- **Choice:** `apps/docs/lib/nav.ts` holds header, mobile menu and footer links plus the
+  foundations, patterns and resources lists, and imports no generated data.
+  `apps/docs/lib/docs-nav.ts` derives the grouped sidebar, breadcrumbs, per-page TOC, previous/next
+  pager and sitemap routes from that file plus the generated registry.
+- **Reason:** the landing page and header should not download the generated registry (about
+  114 KB including demo source strings) just to know where links go. Docs-only pages need the
+  registry-derived tree, so keeping it behind `docs-nav.ts` keeps the shared shell small while
+  leaving one navigation source.
+- **Cost:** two modules instead of one; `docs.spec.ts` and `check-docs.mjs` cover the resulting
+  links and routes. The landing showcase and the docs introduction import only selected demo
+  modules (or local islands made of bdesign components), never the generated demo map.
+
+## D27 — Architecture media is synced from its committed exports
+
+- **Choice:** `apps/docs/scripts/sync-architecture.mjs` copies the light/dark loop GIFs and static
+  PNG stills from `docs/architecture/exports/` into git-ignored
+  `apps/docs/public/media/architecture/`; it runs in `predev` and `prebuild` and fails when an
+  export is missing. The shared `ArchitectureFigure` renders all four images lazily and lets CSS
+  pick light/dark (`html.dark`) and motion/reduced-motion (`prefers-reduced-motion: reduce` shows
+  the still PNG).
+- **Reason:** the architecture exports stay the single committed source, while the docs app needs
+  them under its public path for dev and static export. A CSS swap avoids shipping a script for a
+  purely presentational choice and honours the user's reduced-motion setting without an animated
+  GIF.
+- **Cost:** generated copies live under `public/` and are not committed; the images are lazy and the
+  displayed variant loads once the figure scrolls into view. `landing.spec.ts` checks the
+  still/motion swap and theme switch, and `visual.spec.ts` scrolls the page before capturing lazy
+  media.

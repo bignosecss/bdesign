@@ -50,6 +50,8 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "sizes": {
+        "display": "48/56，落地页主标题。",
+        "xl": "32/40，大区块标题。",
         "lg": "24/32，页面主标题。",
         "md": "18/28，默认区块标题。",
         "sm": "16/24，卡片或小节标题。"
@@ -69,6 +71,8 @@ export const registry: RegistryEntry[] = [
       "example": "<Heading level={2} size=\"md\">项目</Heading>",
       "tokens": [
         "--content-primary",
+        "--text-display-lg",
+        "--text-headline-xl",
         "--text-headline-lg",
         "--text-headline-md",
         "--text-headline-sm"
@@ -81,7 +85,7 @@ export const registry: RegistryEntry[] = [
     "props": [
       {
         "name": "size",
-        "type": "\"lg\" | \"md\" | \"sm\"",
+        "type": "\"display\" | \"xl\" | \"lg\" | \"md\" | \"sm\"",
         "required": false,
         "description": ""
       },
@@ -100,7 +104,7 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "Sizes",
-        "code": "export const Sizes = () => (\n  <div className=\"flex flex-col gap-2\">\n    <Heading level={2} size=\"lg\">\n      24/32\n    </Heading>\n    <Heading level={2} size=\"md\">\n      18/28\n    </Heading>\n    <Heading level={2} size=\"sm\">\n      16/24\n    </Heading>\n  </div>\n);"
+        "code": "export const Sizes = () => (\n  <div className=\"flex flex-col gap-2\">\n    <Heading level={2} size=\"display\">\n      48/56\n    </Heading>\n    <Heading level={2} size=\"xl\">\n      32/40\n    </Heading>\n    <Heading level={2} size=\"lg\">\n      24/32\n    </Heading>\n    <Heading level={2} size=\"md\">\n      18/28\n    </Heading>\n    <Heading level={2} size=\"sm\">\n      16/24\n    </Heading>\n  </div>\n);"
       }
     ]
   },
@@ -1331,7 +1335,7 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "Inline",
-        "code": "export const Inline = () => (\n  <span className=\"inline-flex items-center gap-2 text-body-sm text-content-secondary\">\n    <Dot tone=\"warning\" label=\"等待确认\" />\n    等待确认\n  </span>\n);"
+        "code": "export const Inline = () => (\n  <span className=\"inline-flex items-center gap-2 text-body-sm text-content-secondary\">\n    <Dot tone=\"warning\" />\n    等待确认\n  </span>\n);"
       }
     ]
   },

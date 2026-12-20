@@ -1,0 +1,118 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("DemoPreview", () => {
+  test("switches preview and code tabs, keeps height, copies code and supports arrow keys", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/bdesign/docs/components/button/", { waitUntil: "networkidle" });
+
+    const preview = page.locator('[data-demo-preview="Filled"]');
+    const previewPanel = preview.getByRole("tabpanel", { name: "预览" });
+    const codePanel = preview.getByRole("tabpanel", { name: "代码" });
+
+    await expect(preview.getByRole("tab", { name: "预览" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(previewPanel).toBeVisible();
+    await expect(preview.getByRole("button", { name: "保存" })).toBeVisible();
+    await expect(codePanel).toBeHidden();
+
+    const heightBefore = (await preview.boundingBox())?.height ?? 0;
+    await preview.getByRole("tab", { name: "代码" }).click();
+    await expect(preview.getByRole("tab", { name: "代码" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(previewPanel).toBeHidden();
+    await expect(codePanel).toBeVisible();
+    await expect(codePanel).toContainText("export const Filled");
+    const heightAfter = (await preview.boundingBox())?.height ?? 0;
+    expect(Math.abs(heightAfter - heightBefore)).toBeLessThanOrEqual(1);
+
+    // Arrow keys move focus between tabs; Enter activates the focused tab.
+    await preview.getByRole("tab", { name: "代码" }).focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(preview.getByRole("tab", { name: "预览" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(preview.getByRole("tab", { name: "预览" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(preview.getByRole("button", { name: "保存" })).toBeVisible();
+
+    await preview.getByRole("tab", { name: "代码" }).click();
+    await preview.getByRole("button", { name: "复制代码：Filled" }).click();
+    await expect(preview.getByRole("status")).toHaveText("已复制");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+      "export const Filled",
+    );
+  });
+
+  test("copies the header import snippet", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/bdesign/docs/components/button/", { waitUntil: "networkidle" });
+
+    const snippet = page.locator("[data-import-snippet]");
+    await expect(snippet).toContainText('import { Button } from "@bignosecss/bdesign-react";');
+    await snippet.getByRole("button", { name: "复制 import 语句" }).click();
+    await expect(snippet.getByRole("status")).toHaveText("已复制");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      'import { Button } from "@bignosecss/bdesign-react";',
+    );
+  });
+
+  test("reset remounts the demo and restores its initial state", async ({ page }) => {
+    await page.goto("/bdesign/docs/components/field/", { waitUntil: "networkidle" });
+
+    const preview = page.locator('[data-demo-preview="Basic"]');
+    const input = preview.getByLabel("项目名称");
+    await input.fill("临时输入");
+    await expect(input).toHaveValue("临时输入");
+    await preview.getByRole("button", { name: "重置 Basic 示例" }).click();
+    await expect(preview.getByLabel("项目名称")).toHaveValue("");
+  });
+
+  test("pattern pages use the same preview frame", async ({ page }) => {
+    await page.goto("/bdesign/docs/patterns/forms/", { waitUntil: "networkidle" });
+
+    const preview = page.locator('[data-demo-preview="新建项目"]');
+    await preview.getByLabel("项目名称").fill("移动端改版");
+    await preview.getByRole("button", { name: "重置 新建项目 示例" }).click();
+    await expect(preview.getByLabel("项目名称")).toHaveValue("");
+    await preview.getByRole("tab", { name: "代码" }).click();
+    await expect(
+      preview.locator('[role="tabpanel"]').filter({ hasText: "export const NewProjectForm" }),
+    ).toBeVisible();
+
+    await page.goto("/bdesign/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    const question = page.locator('[data-demo-preview="提问卡片"]');
+    await expect(question.getByRole("tab", { name: "预览" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(question.getByRole("form", { name: "Launch post questions" })).toBeVisible();
+    await question.getByRole("tab", { name: "代码" }).click();
+    await expect(
+      question.locator('[role="tabpanel"]').filter({ hasText: "export const QuestionPromptDemo" }),
+    ).toBeVisible();
+  });
+
+  test("long demo keeps the same frame height when switching to code", async ({ page }) => {
+    await page.goto("/bdesign/docs/components/select/", { waitUntil: "networkidle" });
+
+    const preview = page.locator('[data-demo-preview="InField"]');
+    const codePanel = preview.getByRole("tabpanel", { name: "代码" });
+    const heightBefore = (await preview.boundingBox())?.height ?? 0;
+    await preview.getByRole("tab", { name: "代码" }).click();
+    await expect(codePanel).toBeVisible();
+    const heightAfter = (await preview.boundingBox())?.height ?? 0;
+    expect(Math.abs(heightAfter - heightBefore)).toBeLessThanOrEqual(1);
+    const scrolls = await codePanel.evaluate(
+      (node) => node.scrollHeight > node.clientHeight && node.clientHeight > 0,
+    );
+    expect(scrolls).toBe(true);
+  });
+});
