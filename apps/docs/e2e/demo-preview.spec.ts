@@ -84,7 +84,7 @@ test.describe("DemoPreview", () => {
     await expect(preview.getByLabel("项目名称")).toHaveValue("");
     await preview.getByRole("tab", { name: "代码" }).click();
     await expect(
-      preview.locator('[role="tabpanel"]').filter({ hasText: "export function NewProjectForm" }),
+      preview.locator('[role="tabpanel"]').filter({ hasText: "export const NewProjectForm" }),
     ).toBeVisible();
 
     await page.goto("/bdesign/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
@@ -94,5 +94,21 @@ test.describe("DemoPreview", () => {
       "true",
     );
     await expect(question.getByRole("form", { name: "Launch post questions" })).toBeVisible();
+  });
+
+  test("long demo keeps the same frame height when switching to code", async ({ page }) => {
+    await page.goto("/bdesign/docs/components/select/", { waitUntil: "networkidle" });
+
+    const preview = page.locator('[data-demo-preview="InField"]');
+    const codePanel = preview.getByRole("tabpanel", { name: "代码" });
+    const heightBefore = (await preview.boundingBox())?.height ?? 0;
+    await preview.getByRole("tab", { name: "代码" }).click();
+    await expect(codePanel).toBeVisible();
+    const heightAfter = (await preview.boundingBox())?.height ?? 0;
+    expect(Math.abs(heightAfter - heightBefore)).toBeLessThanOrEqual(1);
+    const scrolls = await codePanel.evaluate(
+      (node) => node.scrollHeight > node.clientHeight && node.clientHeight > 0,
+    );
+    expect(scrolls).toBe(true);
   });
 });

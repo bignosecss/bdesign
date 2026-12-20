@@ -13,12 +13,11 @@ async function waitForMenuToSettle(page: Page) {
 }
 
 const CARD_LINKS = [
-  ["查看 Button 组件文档", "/bdesign/docs/components/button/"],
-  ["查看 Field 组件文档", "/bdesign/docs/components/field/"],
-  ["查看 Dialog 组件文档", "/bdesign/docs/components/dialog/"],
-  ["查看 Tabs 组件文档", "/bdesign/docs/components/tabs/"],
-  ["查看 AskUserQuestion 组件文档", "/bdesign/docs/components/ask-user-question/"],
-  ["查看 Button 组件文档（Token 标本）", "/bdesign/docs/components/button/"],
+  ["Button 文档 →", "/bdesign/docs/components/button/"],
+  ["Field 文档 →", "/bdesign/docs/components/field/"],
+  ["Dialog 文档 →", "/bdesign/docs/components/dialog/"],
+  ["Tabs 文档 →", "/bdesign/docs/components/tabs/"],
+  ["AskUserQuestion 文档 →", "/bdesign/docs/components/ask-user-question/"],
 ] as const;
 
 test.describe("landing page", () => {
@@ -50,6 +49,9 @@ test.describe("landing page", () => {
     for (const [name, href] of CARD_LINKS) {
       await expect(main.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
     }
+    await expect(
+      page.locator('[data-showcase="token"]').getByRole("link", { name: /查看组件/ }),
+    ).toHaveCount(0);
     await expect(main.getByRole("link", { name: "阅读快速开始" })).toHaveAttribute(
       "href",
       "/bdesign/docs/getting-started/",
@@ -152,6 +154,8 @@ test.describe("landing page", () => {
     const conversation = showcase.locator('[data-showcase="conversation"]');
     const question = conversation.getByRole("form", { name: "bdesign 入门问题" });
     await expect(question).toBeVisible();
+    await expect(conversation.getByText("Recommended")).toHaveCount(0);
+    await expect(conversation.getByRole("button", { name: "收起问题" })).toBeVisible();
     await question
       .locator("[data-ask-user-question-option]")
       .filter({ hasText: "快速开始" })
@@ -168,11 +172,11 @@ test.describe("landing page", () => {
     await page.goto("/bdesign/", { waitUntil: "networkidle" });
     const token = page.locator('[data-showcase="token"]');
 
-    await token.getByRole("button", { name: "复制 CSS 变量 --accent-base" }).click();
+    await token.getByRole("button", { name: "复制 CSS 变量 accent.base（--accent-base）" }).click();
     await expect(token.getByRole("status")).toHaveText("已复制 --accent-base");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("var(--accent-base)");
 
-    await token.getByRole("button", { name: "复制 CSS 变量 --text-display-lg" }).click();
+    await token.getByRole("button", { name: "复制 CSS 变量 --text-display-lg（设计）" }).click();
     await expect(token.getByRole("status")).toHaveText("已复制 --text-display-lg");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       "var(--text-display-lg)",
@@ -218,7 +222,9 @@ test.describe("landing page", () => {
     await expect(page.locator('[data-arch-media="light-still"]')).toBeHidden();
 
     const swatch = page
-      .locator('[data-showcase="token"] button[aria-label="复制 CSS 变量 --surface-raised"] > span')
+      .locator('[data-showcase="token"]')
+      .getByRole("button", { name: "复制 CSS 变量 surface.raised（--surface-raised）" })
+      .locator("span")
       .first();
     const darkBackground = await swatch.evaluate((node) => getComputedStyle(node).backgroundColor);
 

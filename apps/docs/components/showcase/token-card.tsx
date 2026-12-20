@@ -60,8 +60,6 @@ export function TokenCard({
       slot="token"
       label="Token 标本"
       hint="语义色板 · 字阶 · 点击复制 CSS 变量"
-      href="/docs/components/button"
-      linkAriaLabel="查看 Button 组件文档（Token 标本）"
       className={className}
     >
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
@@ -85,7 +83,7 @@ export function TokenCard({
               <button
                 type="button"
                 onClick={() => copyToken(swatch.token)}
-                aria-label={`复制 CSS 变量 ${swatch.token}`}
+                aria-label={`复制 CSS 变量 ${swatch.label}（${swatch.token}）`}
                 className="flex w-full flex-col gap-1.5 rounded-md border border-border-default bg-surface-default p-1.5 text-left transition-colors hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               >
                 <span
@@ -121,7 +119,7 @@ export function TokenCard({
               <button
                 type="button"
                 onClick={() => copyToken(spec.token)}
-                aria-label={`复制 CSS 变量 ${spec.token}`}
+                aria-label={`复制 CSS 变量 ${spec.token}（${spec.sample}）`}
                 className="flex w-full flex-col gap-1 rounded-md p-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               >
                 <span className={`${spec.className} block truncate text-content-primary`}>

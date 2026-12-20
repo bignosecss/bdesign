@@ -70,6 +70,16 @@ test.describe("docs information architecture", () => {
   test("component page shows breadcrumb, TOC anchors and previous/next pager", async ({ page }) => {
     await page.goto("/bdesign/docs/components/button/", { waitUntil: "networkidle" });
 
+    const headerNav = page.getByRole("banner").getByRole("navigation", { name: "主导航" });
+    await expect(headerNav.getByRole("link", { name: "组件" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await expect(headerNav.getByRole("link", { name: "文档" })).not.toHaveAttribute(
+      "aria-current",
+      /.+/,
+    );
+
     const breadcrumb = page.getByRole("navigation", { name: "面包屑" });
     await expect(breadcrumb.getByRole("link", { name: "文档" })).toHaveAttribute(
       "href",
@@ -177,6 +187,31 @@ test.describe("docs information architecture", () => {
     await expect(
       dialog.locator('a.pagefind-ui__result-link[href="/bdesign/docs/components/button/"]'),
     ).toBeVisible({ timeout: 10_000 });
+  });
+
+  test("AI chat pattern links, including token build-with chips, resolve", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/bdesign/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+
+    const elevation = page
+      .locator('main a[href="/bdesign/docs/foundations/elevation/"]')
+      .filter({ hasText: "--elevation-overlay" });
+    await expect(elevation.first()).toBeVisible();
+
+    const hrefs = await page
+      .locator('main a[href^="/bdesign/"]')
+      .evaluateAll((links) =>
+        [...new Set(links.map((link) => link.getAttribute("href") ?? ""))].filter(
+          (href) => href.length > 0 && !href.includes("#"),
+        ),
+      );
+    expect(hrefs.length).toBeGreaterThan(5);
+    for (const href of hrefs) {
+      const response = await request.get(href);
+      expect(response.status(), href).toBe(200);
+    }
   });
 });
 

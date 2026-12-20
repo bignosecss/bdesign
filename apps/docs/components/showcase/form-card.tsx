@@ -24,7 +24,7 @@ export function FormCard({ className }: { className?: string }) {
       label="表单"
       hint="Field · Input · Select · Textarea"
       href="/docs/components/field"
-      linkAriaLabel="查看 Field 组件文档"
+      linkLabel="Field 文档 →"
       className={className}
     >
       <Field label="工作邮箱" description="用于接收通知。" error={error} id="showcase-email">

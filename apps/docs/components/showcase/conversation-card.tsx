@@ -17,7 +17,7 @@ const QUESTIONS: AskUserQuestionItem[] = [
     question: "先从哪里开始了解 bdesign？",
     detail: "选择一个方向，或输入自己的问题。",
     options: [
-      { label: "快速开始", description: "安装、导入与验证命令。", recommended: true },
+      { label: "快速开始", description: "安装、导入与验证命令。" },
       { label: "组件目录", description: "用法、props 与 live demo。" },
       { label: "DESIGN.md", description: "token、prose 与校验规则。" },
     ],
@@ -41,7 +41,7 @@ export function ConversationCard({ className }: { className?: string }) {
       label="对话"
       hint="AskUserQuestion · Radio · 自由输入"
       href="/docs/components/ask-user-question"
-      linkAriaLabel="查看 AskUserQuestion 组件文档"
+      linkLabel="AskUserQuestion 文档 →"
       className={className}
     >
       {answers ? (
@@ -73,6 +73,12 @@ export function ConversationCard({ className }: { className?: string }) {
           label="bdesign 入门问题"
           questions={QUESTIONS}
           submitLabel="发送答案"
+          skipLabel="跳过"
+          dismissLabel="关闭问题"
+          collapseLabel="收起问题"
+          expandLabel="展开问题"
+          otherLabel="其他答案"
+          answerLabel="你的回答"
           onSubmit={setAnswers}
         />
       )}

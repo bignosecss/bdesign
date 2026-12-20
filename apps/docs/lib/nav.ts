@@ -15,13 +15,29 @@ export const primaryNav: PrimaryNavItem[] = [
   { href: "/docs/patterns/ai-chat", label: "模式", prefixes: ["/docs/patterns"] },
 ];
 
+function trimPath(pathname: string): string {
+  return pathname.replace(/\/+$/, "") || "/";
+}
+
 /** True when a pathname belongs to a nav item; trailing slashes are ignored. */
 export function matchesPath(pathname: string, match: NavMatch): boolean {
-  const path = pathname.replace(/\/+$/, "") || "/";
+  const path = trimPath(pathname);
   if (match.exact?.includes(path)) return true;
   return Boolean(
     match.prefixes?.some((prefix) => path === prefix || path.startsWith(`${prefix}/`)),
   );
+}
+
+/**
+ * `aria-current` for a primary-nav item: `page` only when the pathname is the item's
+ * own route, `true` when it is a descendant of that section.
+ */
+export function ariaCurrentFor(
+  pathname: string,
+  item: PrimaryNavItem,
+): "page" | "true" | undefined {
+  if (!matchesPath(pathname, item)) return undefined;
+  return trimPath(pathname) === trimPath(item.href) ? "page" : "true";
 }
 
 export const docStartPages = [

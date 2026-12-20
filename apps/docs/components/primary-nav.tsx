@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
-import { matchesPath, primaryNav } from "@/lib/nav";
+import { ariaCurrentFor, matchesPath, primaryNav } from "@/lib/nav";
 
 /** Desktop primary navigation. The mobile menu renders the same items in a dialog. */
 export function PrimaryNav() {
@@ -18,7 +18,7 @@ export function PrimaryNav() {
             <li key={item.href}>
               <Link
                 href={item.href}
-                aria-current={active ? "page" : undefined}
+                aria-current={ariaCurrentFor(pathname, item)}
                 className={cn(
                   "inline-flex h-8 items-center rounded-full px-3 text-label-md no-underline transition-colors",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",

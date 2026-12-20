@@ -76,6 +76,23 @@ test.describe("production polish", () => {
     await expect(page.locator("#content")).toBeFocused();
   });
 
+  test("page containers cap at the 72rem page-max-width token on wide screens", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    for (const path of ["/bdesign/", "/bdesign/docs/components/button/"]) {
+      await page.goto(path, { waitUntil: "networkidle" });
+      const widths = await page.evaluate(() => ({
+        header: document.querySelector("header > div")?.getBoundingClientRect().width ?? 0,
+        main: document.querySelector("main")?.getBoundingClientRect().width ?? 0,
+      }));
+      expect(widths.header, path).toBeGreaterThan(0);
+      expect(widths.header, path).toBeLessThanOrEqual(1152 + 1);
+      expect(widths.main, path).toBeGreaterThan(0);
+      expect(widths.main, path).toBeLessThanOrEqual(1152 + 1);
+    }
+  });
+
   test("key pages load without console errors", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (message) => {

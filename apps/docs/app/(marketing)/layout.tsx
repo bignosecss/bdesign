@@ -9,7 +9,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       <main
         id="content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-[var(--layout-page-max-width)] px-5"
+        className="mx-auto w-full max-w-[var(--spacing-page-max-width)] px-5"
       >
         {children}
       </main>

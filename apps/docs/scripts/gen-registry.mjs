@@ -82,6 +82,29 @@ function demoBlocks(name) {
     }));
 }
 
+const PATTERN_DEMOS_DIR = join(APP_DIR, "components/pattern-demos");
+
+function patternDemoBlocks(file) {
+  const source = readFileSync(file, "utf8");
+  return source
+    .split(/\nexport const /)
+    .slice(1)
+    .map((block) => ({
+      name: block.match(/^(\w+)/)?.[1] ?? "Example",
+      code: `export const ${block.trim()}`,
+    }));
+}
+
+const patternEntries = Object.fromEntries(
+  (existsSync(PATTERN_DEMOS_DIR) ? readdirSync(PATTERN_DEMOS_DIR) : [])
+    .filter((name) => name.endsWith(".demo.tsx"))
+    .sort()
+    .map((name) => [
+      name.replace(/\.demo\.tsx$/, ""),
+      patternDemoBlocks(join(PATTERN_DEMOS_DIR, name)),
+    ]),
+);
+
 function ownProps(name) {
   const file = join(COMPONENTS_DIR, name, `${name}.tsx`);
   try {
@@ -180,9 +203,22 @@ ${entries.map((entry) => `  ${entry.name}: ${entry.name}Demos as unknown as Reco
 };
 `;
 
+const patternRegistrySource = `// GENERATED FILE - run \`pnpm --filter @bignosecss/docs registry\` after changing pattern demos.
+export type PatternDemoCode = { name: string; code: string };
+
+export const patternDemos: Record<string, PatternDemoCode[]> = ${JSON.stringify(patternEntries, null, 2)};
+
+export function getPatternDemoCode(file: string, name: string): string {
+  const demo = patternDemos[file]?.find((entry) => entry.name === name);
+  if (!demo) throw new Error("missing pattern demo: " + file + "/" + name);
+  return demo.code;
+}
+`;
+
 const outputs = [
   ["lib/registry.ts", registrySource],
   ["lib/demo-map.ts", demoMapSource],
+  ["lib/pattern-registry.ts", patternRegistrySource],
 ];
 
 if (process.argv.includes("--check")) {

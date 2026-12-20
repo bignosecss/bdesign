@@ -26,7 +26,7 @@ export function OverlayCard({ className }: { className?: string }) {
       label="浮层"
       hint="Dialog · Toast · Menu"
       href="/docs/components/dialog"
-      linkAriaLabel="查看 Dialog 组件文档"
+      linkLabel="Dialog 文档 →"
       className={className}
     >
       <Toast.Provider>

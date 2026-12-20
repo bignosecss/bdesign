@@ -2,7 +2,8 @@
 /**
  * Docs gate:
  *   - the generated registry is fresh
- *   - no raw colors in docs source or CSS
+ *   - no raw colors in docs source or CSS; brand SVGs under app/ may use hexes only when every
+ *     hex is a current value in tokens.json, so a palette change without a favicon update fails
  *   - every literal internal link in TSX, navigation tables and the READMEs resolves to a route
  *     derived from the app tree (route groups removed) expanded with the component registry and
  *     the foundation slugs in lib/nav.ts
@@ -58,6 +59,30 @@ for (const file of files.filter((path) => /\.(?:tsx?|css)$/.test(path))) {
   const match = source.match(RAW_COLOR);
   if (match) {
     errors.push(`${rel(file)}: raw color "${match[0]}" — use a token`);
+  }
+}
+
+const TOKENS_PATH = join(APP_DIR, "../../packages/tokens/src/tokens.json");
+const tokenHexes = new Set();
+if (existsSync(TOKENS_PATH)) {
+  const tokens = JSON.parse(readFileSync(TOKENS_PATH, "utf8"));
+  for (const mode of ["light", "dark"]) {
+    for (const entry of Object.values(tokens.colors?.[mode] ?? {})) {
+      if (typeof entry?.hex === "string") tokenHexes.add(entry.hex.toLowerCase());
+    }
+  }
+  for (const entry of Object.values(tokens.colors?.palette ?? {})) {
+    if (typeof entry?.hex === "string") tokenHexes.add(entry.hex.toLowerCase());
+  }
+}
+for (const file of files.filter((path) => path.endsWith(".svg"))) {
+  const source = readFileSync(file, "utf8");
+  for (const match of source.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) {
+    if (!tokenHexes.has(match[0].toLowerCase())) {
+      errors.push(
+        `${rel(file)}: raw color "${match[0]}" is not a current token value — regenerate the brand asset from tokens.json`,
+      );
+    }
   }
 }
 
@@ -130,11 +155,14 @@ function normalizeHref(rawHref) {
   return withoutHash.replace(/\/$/, "") || "/";
 }
 
+const ASSET_EXTENSION =
+  /\.(?:avif|css|gif|ico|jpe?g|js|json|mp4|png|svg|txt|vtt|webm|webp|woff2?|xml)$/i;
+
 function checkLink(rawHref, file, kind) {
   if (!rawHref.startsWith("/")) return;
-  if (rawHref.startsWith("/_next") || rawHref.startsWith("/pagefind") || rawHref.includes(".")) {
-    return;
-  }
+  const withoutHash = rawHref.split("#")[0].split("?")[0];
+  if (rawHref.startsWith("/_next") || rawHref.startsWith("/pagefind")) return;
+  if (ASSET_EXTENSION.test(withoutHash)) return;
   const normalized = normalizeHref(rawHref);
   if (!routes.has(normalized)) {
     errors.push(`${rel(file)}: ${kind} "${rawHref}" has no route`);
@@ -223,8 +251,9 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-const scanned = files.filter((path) => /\.(?:tsx?|css)$/.test(path)).length;
+const scanned = files.filter((path) => /\.(?:tsx?|css|svg)$/.test(path)).length;
 console.log(
-  `docs check passed: registry fresh, ${scanned} files free of raw colors, ` +
-    `${routes.size} routes derived and links resolve, Pagefind scope intact`,
+  `docs check passed: registry fresh, ${scanned} files free of raw colors ` +
+    `(brand SVGs use token values), ${routes.size} routes derived and links resolve, ` +
+    `Pagefind scope intact`,
 );

@@ -16,7 +16,7 @@ export function ActionCard({ className }: { className?: string }) {
       label="动作"
       hint="Button · Badge · Chip"
       href="/docs/components/button"
-      linkAriaLabel="查看 Button 组件文档"
+      linkLabel="Button 文档 →"
       className={className}
     >
       <div className="flex flex-wrap gap-2">

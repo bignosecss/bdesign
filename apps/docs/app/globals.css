@@ -143,8 +143,8 @@ html.dark .arch-media-dark-motion {
   background: var(--surface-default);
   padding: 0.5rem 0.75rem;
   color: var(--content-primary);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--text-body-md);
+  line-height: var(--text-body-md--line-height);
   text-decoration: none;
 }
 .bd-skip-link:focus-visible {

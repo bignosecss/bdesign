@@ -10,7 +10,7 @@ export function FeedbackCard({ className }: { className?: string }) {
       label="反馈"
       hint="Tabs · Progress · Skeleton"
       href="/docs/components/tabs"
-      linkAriaLabel="查看 Tabs 组件文档"
+      linkLabel="Tabs 文档 →"
       className={className}
     >
       <Tabs defaultValue="progress" variant="filled">

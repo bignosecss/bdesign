@@ -17,7 +17,7 @@ export default function NotFound() {
       <main
         id="content"
         tabIndex={-1}
-        className="relative isolate mx-auto flex w-full max-w-[var(--layout-page-max-width)] flex-1 flex-col justify-center gap-5 px-5 py-20"
+        className="relative isolate mx-auto flex w-full max-w-[var(--spacing-page-max-width)] flex-1 flex-col justify-center gap-5 px-5 py-20"
       >
         <div
           aria-hidden="true"

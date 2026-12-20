@@ -14,7 +14,7 @@ export function SiteHeader({ version }: { version: string }) {
       className="sticky top-0 z-40 border-b border-border-default bg-surface-page"
       data-pagefind-ignore
     >
-      <div className="mx-auto flex h-14 w-full max-w-[var(--layout-page-max-width)] items-center gap-2 px-5">
+      <div className="mx-auto flex h-14 w-full max-w-[var(--spacing-page-max-width)] items-center gap-2 px-5">
         <Wordmark />
         <Link
           href="/docs/resources/changelog"

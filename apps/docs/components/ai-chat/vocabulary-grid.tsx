@@ -22,6 +22,12 @@ function categoryLabel(id: ChatCategoryId) {
 
 function buildWithHref(item: string) {
   if (item.startsWith("--motion-")) return "/docs/foundations/motion";
+  if (item.startsWith("--elevation-")) return "/docs/foundations/elevation";
+  if (item.startsWith("--text-") || item.startsWith("--font-"))
+    return "/docs/foundations/typography";
+  if (item.startsWith("--rounded-")) return "/docs/foundations/radius";
+  if (item.startsWith("--spacing-")) return "/docs/foundations/spacing";
+  if (item.startsWith("--")) return "/docs/foundations/color";
   if (item === "ChatMessageRail") return "/docs/components/chat-message-rail";
   // Chat parts are documented on the family page, not as standalone entries.
   if (item.startsWith("Chat")) return "/docs/components/chat";

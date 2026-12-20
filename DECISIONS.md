@@ -248,12 +248,14 @@ loop, or a third consumer package needs shared pipelines.
 ## D25 — DemoPreview and a shared CopyButton
 
 - **Choice:** `DemoRenderer` renders each demo inside `DemoPreview`: 预览 / 代码 `Tabs` (both
-  panels `keepMounted`, equal `min-h-64`), copyable highlighted source capped at `32rem` with
-  vertical scroll, and a reset button that remounts the demo subtree by changing its `key`.
-  Pattern pages reuse the same frame with bespoke previews and highlighted snippets. Copy actions
-  use `CopyButton`, which writes with the Async Clipboard API and reports success or failure in a
-  visible `role="status"` bubble outside the button, swaps its icon, restarts its timer on repeat
-  clicks and never disables the control.
+  panels `keepMounted`; the code panel takes the measured preview height, at least `min-h-64`, and
+  scrolls internally), copyable highlighted source and a reset button that remounts the demo
+  subtree by changing its `key`. Pattern pages render demos from
+  `apps/docs/components/pattern-demos/*.demo.tsx` through the same frame; `gen-registry.mjs` writes
+  their source snippets to the generated `lib/pattern-registry.ts`, so the code tab cannot drift
+  from the preview. Copy actions use `CopyButton`, which writes with the Async Clipboard API and
+  reports success or failure in a visible `role="status"` bubble outside the button, swaps its
+  icon, restarts its timer on repeat clicks and never disables the control.
 - **Reason:** the live example is the primary documentation, and switching to code or resetting
   state should not collapse the frame or lose keyboard focus. A single copy implementation keeps
   the accessible feedback contract in one place; demo sources still come from `*.demo.tsx` through
@@ -261,7 +263,8 @@ loop, or a third consumer package needs shared pipelines.
 - **Cost:** both tab panels stay mounted, and every preview header carries tabs, copy and reset
   controls; accessible names include the demo name (`复制代码：Filled`, `重置 Filled 示例`) because
   a docs page shows several demos. `demo-preview.spec.ts` covers tab switching, keyboard
-  activation, stable height, clipboard content, import-snippet copy and reset.
+  activation, stable height (including a long demo), clipboard content, import-snippet copy and
+  reset.
 
 ## D26 — Shared nav stays lightweight; docs navigation derives from the registry
 

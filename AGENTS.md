@@ -37,8 +37,8 @@ run.
 
 - `DESIGN.md` is the only token source. Never hand-edit `packages/tokens/src/*`; edit `DESIGN.md`
   and run `pnpm build`.
-- Generated docs files `apps/docs/lib/registry.ts` and `apps/docs/lib/demo-map.ts` are refreshed
-  with `pnpm --filter @bignosecss/docs registry`; never hand-edit them.
+- Generated docs files `apps/docs/lib/registry.ts`, `demo-map.ts` and `pattern-registry.ts` are
+  refreshed with `pnpm --filter @bignosecss/docs registry`; never hand-edit them.
 - Components expose roles (`variant`, `size`, `tone`, `state`), never style props such as `color`,
   `padding` or `fontSize` declared on `*Props`; `pnpm check` rejects those (inherited HTML attributes
   are not checked). Never use raw colors (`#hex`, `rgb()`, `hsl()`, `oklch()`) or primitive utilities

@@ -17,7 +17,7 @@ export function DocsIntroDemos() {
         label="表单"
         hint="Field · Input"
         href="/docs/components/field"
-        linkAriaLabel="查看 Field 组件文档"
+        linkLabel="Field 文档 →"
       >
         <FieldBasic />
       </ShowcaseCard>
@@ -26,7 +26,7 @@ export function DocsIntroDemos() {
         label="浮层"
         hint="Toast"
         href="/docs/components/toast"
-        linkAriaLabel="查看 Toast 组件文档"
+        linkLabel="Toast 文档 →"
       >
         <ToastBasic />
       </ShowcaseCard>
@@ -35,7 +35,7 @@ export function DocsIntroDemos() {
         label="导航"
         hint="Tabs"
         href="/docs/components/tabs"
-        linkAriaLabel="查看 Tabs 组件文档"
+        linkLabel="Tabs 文档 →"
       >
         <TabsBasic />
       </ShowcaseCard>

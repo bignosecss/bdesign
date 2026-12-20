@@ -1,13 +1,14 @@
 "use client";
 
 import { Button, Tabs } from "@bignosecss/bdesign-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CopyButton } from "./copy-button";
 
 /**
  * Bordered live-demo frame: 预览 / 代码 Tabs, copyable highlighted source and a
- * reset button that remounts the demo subtree by changing its key. Both panels
- * share a minimum height so switching views or resetting never collapses the frame.
+ * reset button that remounts the demo subtree by changing its key. The code panel
+ * takes the measured preview height (at least the preview's min-height) and scrolls
+ * internally, so switching views or resetting never changes the frame height.
  */
 export function DemoPreview({
   name,
@@ -22,6 +23,24 @@ export function DemoPreview({
 }) {
   const [view, setView] = useState<"preview" | "code">("preview");
   const [replayKey, setReplayKey] = useState(0);
+  const [previewHeight, setPreviewHeight] = useState<number | null>(null);
+  const previewPanel = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const panel = previewPanel.current;
+    if (!panel) return;
+    const measure = () => {
+      // The inactive panel is hidden; keep the last visible height so the frame
+      // does not collapse while the code tab is open.
+      if (panel.getClientRects().length === 0) return;
+      const next = Math.round(panel.getBoundingClientRect().height);
+      if (next > 0) setPreviewHeight((current) => (current === next ? current : next));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section
@@ -56,7 +75,12 @@ export function DemoPreview({
             </Button>
           </div>
         </div>
-        <Tabs.Panel value="preview" keepMounted className="min-h-64 bg-surface-default p-6">
+        <Tabs.Panel
+          ref={previewPanel}
+          value="preview"
+          keepMounted
+          className="min-h-64 bg-surface-default p-6"
+        >
           <div key={replayKey} className="min-w-0">
             {children}
           </div>
@@ -64,7 +88,8 @@ export function DemoPreview({
         <Tabs.Panel
           value="code"
           keepMounted
-          className="min-h-64 max-h-[32rem] overflow-auto bg-surface-muted p-0"
+          style={previewHeight === null ? undefined : { height: previewHeight }}
+          className="min-h-64 overflow-auto bg-surface-muted p-0"
         >
           <div className="min-w-0" dangerouslySetInnerHTML={{ __html: html }} />
         </Tabs.Panel>

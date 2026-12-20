@@ -5,7 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
-import { githubUrl, licenseUrl, matchesPath, primaryNav, quickStartHref } from "@/lib/nav";
+import {
+  ariaCurrentFor,
+  githubUrl,
+  licenseUrl,
+  matchesPath,
+  primaryNav,
+  quickStartHref,
+} from "@/lib/nav";
 
 /** Compact navigation below the desktop breakpoint, rendered in a bdesign Dialog drawer. */
 export function MobileMenu({ version }: { version: string }) {
@@ -51,7 +58,7 @@ export function MobileMenu({ version }: { version: string }) {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    aria-current={active ? "page" : undefined}
+                    aria-current={ariaCurrentFor(pathname, item)}
                     onClick={() => setOpen(false)}
                     className={cn(
                       "flex h-11 items-center rounded-md px-3 text-label-md no-underline transition-colors",
