@@ -75,7 +75,11 @@ if (existsSync(TOKENS_PATH)) {
     if (typeof entry?.hex === "string") tokenHexes.add(entry.hex.toLowerCase());
   }
 }
-for (const file of files.filter((path) => path.endsWith(".svg"))) {
+const brandDir = join(REPO_DIR, "docs/brand");
+const brandSvgs = existsSync(brandDir)
+  ? walk(brandDir).filter((path) => path.endsWith(".svg"))
+  : [];
+for (const file of [...files.filter((path) => path.endsWith(".svg")), ...brandSvgs]) {
   const source = readFileSync(file, "utf8");
   for (const match of source.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) {
     if (!tokenHexes.has(match[0].toLowerCase())) {
@@ -299,7 +303,7 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-const scanned = files.filter((path) => /\.(?:tsx?|css|svg)$/.test(path)).length;
+const scanned = files.filter((path) => /\.(?:tsx?|css|svg)$/.test(path)).length + brandSvgs.length;
 console.log(
   `docs check passed: registry fresh, ${scanned} files free of raw colors ` +
     `(brand SVGs use token values), ${routes.size} routes derived and links resolve, ` +
