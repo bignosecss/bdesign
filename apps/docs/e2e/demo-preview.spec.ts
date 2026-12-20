@@ -94,6 +94,10 @@ test.describe("DemoPreview", () => {
       "true",
     );
     await expect(question.getByRole("form", { name: "Launch post questions" })).toBeVisible();
+    await question.getByRole("tab", { name: "代码" }).click();
+    await expect(
+      question.locator('[role="tabpanel"]').filter({ hasText: "export const QuestionPromptDemo" }),
+    ).toBeVisible();
   });
 
   test("long demo keeps the same frame height when switching to code", async ({ page }) => {

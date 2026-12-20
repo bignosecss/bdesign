@@ -6,7 +6,7 @@ import { ShowcaseCard } from "./card-shell";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const PRIORITIES = ["高", "中", "低"] as const;
+const PRIORITIES = ["紧急", "高", "中", "低", "稍后"] as const;
 
 export function FormCard({ className }: { className?: string }) {
   const [email, setEmail] = useState("");

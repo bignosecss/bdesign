@@ -57,7 +57,7 @@ import { Button, Field, Input } from "@bignosecss/bdesign-react";
 
 export function SaveForm() {
   return (
-    <form className="flex flex-col gap-4">
+    <form>
       <Field label="项目名称" description="用于看板展示">
         <Input placeholder="例如：移动端改版" />
       </Field>

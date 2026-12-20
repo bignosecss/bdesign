@@ -176,6 +176,11 @@ const NAV_CONSTS = new Map(
   ]),
 );
 
+const NAV_FILE = join(APP_DIR, "lib/nav.ts");
+for (const value of NAV_CONSTS.values()) {
+  if (value.startsWith("/")) checkLink(value, NAV_FILE, "constant");
+}
+
 function resolveTemplateStart(rawHref) {
   let resolved = rawHref;
   for (let pass = 0; pass < 3; pass += 1) {
@@ -208,7 +213,7 @@ for (const file of files.filter((path) => path.endsWith(".tsx"))) {
   const source = readFileSync(file, "utf8");
   for (const match of source.matchAll(/href="(\/[^"]*)"/g)) checkLink(match[1], file, "link");
   for (const match of source.matchAll(/href='(\/[^']*)'/g)) checkLink(match[1], file, "link");
-  for (const match of source.matchAll(/href=\{`(\/[^`]*)`\}/g)) checkTemplateHref(match[1], file);
+  for (const match of source.matchAll(/href=\{`([^`]*)`\}/g)) checkTemplateHref(match[1], file);
 }
 
 for (const navFile of ["lib/nav.ts", "lib/docs-nav.ts"]) {
@@ -218,7 +223,7 @@ for (const navFile of ["lib/nav.ts", "lib/docs-nav.ts"]) {
   for (const match of source.matchAll(/(?:href|url):\s*"(\/[^"]*)"/g)) {
     checkLink(match[1], file, "route");
   }
-  for (const match of source.matchAll(/(?:href|url):\s*`(\/[^`]*)`/g)) {
+  for (const match of source.matchAll(/(?:href|url):\s*`([^`]*)`/g)) {
     checkTemplateHref(match[1], file);
   }
 }

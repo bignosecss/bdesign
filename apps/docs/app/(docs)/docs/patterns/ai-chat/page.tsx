@@ -8,11 +8,12 @@ import {
   Text,
 } from "@bignosecss/bdesign-react";
 import Link from "next/link";
-import { QuestionPromptDemo } from "@/components/ai-chat/question-prompt";
 import { VocabularyGrid } from "@/components/ai-chat/vocabulary-grid";
 import { DemoPreview } from "@/components/demo-preview";
+import { QuestionPromptDemo } from "@/components/pattern-demos/ai-chat.demo";
 import { VideoFigure } from "@/components/video-figure";
 import { highlight } from "@/lib/highlight";
+import { getPatternDemoCode } from "@/lib/pattern-registry";
 
 export const metadata = {
   title: "AI 对话界面",
@@ -43,14 +44,9 @@ const moments = [
   },
 ];
 
-const QUESTION_CODE = `<AskUserQuestion
-  label="Launch post questions"
-  questions={LAUNCH_QUESTIONS}
-  onSubmit={setAnswers}
-/>`;
-
 export default async function AiChatPattern() {
-  const questionHtml = await highlight(QUESTION_CODE);
+  const questionCode = getPatternDemoCode("ai-chat", "QuestionPromptDemo");
+  const questionHtml = await highlight(questionCode);
 
   return (
     <div className="flex flex-col gap-10">
@@ -105,7 +101,7 @@ export default async function AiChatPattern() {
           checkbox，自由输入与单选互斥、与多选并存，单选非末题短暂停顿后自动前进，最后一题必须显式提交。
         </Text>
         <div className="flex flex-col gap-4">
-          <DemoPreview name="提问卡片" code={QUESTION_CODE} html={questionHtml}>
+          <DemoPreview name="提问卡片" code={questionCode} html={questionHtml}>
             <QuestionPromptDemo />
           </DemoPreview>
           <Card className="max-w-2xl">
