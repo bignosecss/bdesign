@@ -77,6 +77,13 @@ function linkTargets(content) {
   const re = /\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
   let match;
   while ((match = re.exec(body))) targets.push(match[1]);
+  // Raw HTML media in markdown (<img src>, <source srcset>) is checked as well.
+  for (const media of body.matchAll(/\b(?:src|srcset)="([^"]+)"/g)) {
+    for (const candidate of media[1].split(",")) {
+      const url = candidate.trim().split(/\s+/)[0];
+      if (url) targets.push(url);
+    }
+  }
   return targets;
 }
 

@@ -1,21 +1,38 @@
-# bdesign
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/mark-dark.svg" />
+    <img src="docs/brand/mark-light.svg" width="72" alt="" />
+  </picture>
+</p>
 
-**一套小而可验证、能自我展示的产品界面设计系统。**
-语义 token、按角色命名的 React 组件，以及用这套系统自己构建的文档站。
+<h1 align="center">bdesign</h1>
 
-[English](README.md) · 简体中文
+<p align="center">
+  <strong>一套小而可验证、能自我展示的产品界面设计系统。</strong><br />
+  语义 token、按角色命名的 React 组件，以及用这套系统自己构建的文档站。
+</p>
 
-[![文档](https://img.shields.io/badge/docs-live-8c4382?style=flat-square)](https://bignosecss.github.io/bdesign/)
-[![check](https://github.com/bignosecss/bdesign/actions/workflows/check.yml/badge.svg)](https://github.com/bignosecss/bdesign/actions/workflows/check.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![release](https://img.shields.io/github/v/tag/bignosecss/bdesign?label=release)](https://github.com/bignosecss/bdesign/tags)
+<p align="center">
+  <a href="README.md">English</a> · 简体中文
+</p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/exports/bdesign-architecture-loop-dark.gif" />
-  <img src="docs/architecture/exports/bdesign-architecture-loop-light.gif" width="880" alt="bdesign 架构的等距动画：DESIGN.md 经 tokens build.mjs 编译出 styles.css、tailwind.css、tokens.json 与 tokens.d.ts；check.mjs 校验 lint、对比度、parity 与新鲜度；bdesign-react 组件在托盘上依次就位；自举的文档站屏幕填满；Changesets 把两个包发布到 npm。" />
-</picture>
+<p align="center">
+  <a href="https://bignosecss.github.io/bdesign/"><img src="https://img.shields.io/badge/docs-live-8c4382?style=flat-square" alt="文档" /></a>
+  <a href="https://github.com/bignosecss/bdesign/actions/workflows/check.yml"><img src="https://github.com/bignosecss/bdesign/actions/workflows/check.yml/badge.svg" alt="check" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8c4382?style=flat-square" alt="License: MIT" /></a>
+  <a href="https://github.com/bignosecss/bdesign/tags"><img src="https://img.shields.io/github/v/tag/bignosecss/bdesign?label=release&style=flat-square&color=8c4382" alt="release" /></a>
+</p>
 
-_bdesign 如何工作 —— 10 秒循环。[交互页面](docs/architecture/index.html)（自动 / 浅色 / 深色、暂停、减少动态效果）· [浅色 MP4](docs/architecture/exports/bdesign-architecture-light.mp4) · [深色 MP4](docs/architecture/exports/bdesign-architecture-dark.mp4) · [这张图是怎么画的](docs/architecture/README.md)。_
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/exports/bdesign-architecture-loop-dark.gif" />
+    <img src="docs/architecture/exports/bdesign-architecture-loop-light.gif" width="880" alt="bdesign 架构的等距动画：DESIGN.md 经 tokens build.mjs 编译出 styles.css、tailwind.css、tokens.json 与 tokens.d.ts；check.mjs 校验 lint、对比度、parity 与新鲜度；bdesign-react 组件在托盘上依次就位；自举的文档站屏幕填满；Changesets 把两个包发布到 npm。" />
+  </picture>
+</p>
+
+<p align="center">
+  <em>bdesign 如何工作 —— 10 秒循环。<a href="docs/architecture/index.html">交互页面</a>（自动 / 浅色 / 深色、暂停、减少动态效果）· <a href="docs/architecture/exports/bdesign-architecture-light.mp4">浅色 MP4</a> · <a href="docs/architecture/exports/bdesign-architecture-dark.mp4">深色 MP4</a> · <a href="docs/architecture/README.md">这张图是怎么画的</a>。</em>
+</p>
 
 ## 为什么是 bdesign
 
@@ -134,6 +151,9 @@ token 都真实存在。
 
 ## 仓库导航
 
+- [`DESIGN.md`](DESIGN.md) —— 规范性的设计规范，也是唯一的 token 源。
+- [`DECISIONS.md`](DECISIONS.md) —— 架构决策与风险记录。
+- [`AGENTS.md`](AGENTS.md) —— 命令表与 coding agent 需要遵守的规则。
 - [`docs/README.md`](docs/README.md) —— 文档、决策记录、技能与发布历史的地图，标明每份文档何时该读。
 
 ## 参与贡献

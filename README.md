@@ -1,21 +1,38 @@
-# bdesign
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/mark-dark.svg" />
+    <img src="docs/brand/mark-light.svg" width="72" alt="" />
+  </picture>
+</p>
 
-**A small, verifiable, self-documenting design system for product interfaces.**
-Semantic tokens, role-based React components, and a documentation site built with the system itself.
+<h1 align="center">bdesign</h1>
 
-English · [简体中文](README.zh-CN.md)
+<p align="center">
+  <strong>A small, verifiable, self-documenting design system for product interfaces.</strong><br />
+  Semantic tokens, role-based React components, and a documentation site built with the system itself.
+</p>
 
-[![Docs](https://img.shields.io/badge/docs-live-8c4382?style=flat-square)](https://bignosecss.github.io/bdesign/)
-[![check](https://github.com/bignosecss/bdesign/actions/workflows/check.yml/badge.svg)](https://github.com/bignosecss/bdesign/actions/workflows/check.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![release](https://img.shields.io/github/v/tag/bignosecss/bdesign?label=release)](https://github.com/bignosecss/bdesign/tags)
+<p align="center">
+  <a href="README.zh-CN.md">简体中文</a> · English
+</p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/exports/bdesign-architecture-loop-dark.gif" />
-  <img src="docs/architecture/exports/bdesign-architecture-loop-light.gif" width="880" alt="Animated isometric diagram of bdesign: DESIGN.md compiles through tokens build.mjs into styles.css, tailwind.css, tokens.json and tokens.d.ts; check.mjs verifies lint, contrast, parity and freshness; components rise on the bdesign-react shelf; the dogfooded docs screen fills; Changesets publishes both packages to npm." />
-</picture>
+<p align="center">
+  <a href="https://bignosecss.github.io/bdesign/"><img src="https://img.shields.io/badge/docs-live-8c4382?style=flat-square" alt="Docs live" /></a>
+  <a href="https://github.com/bignosecss/bdesign/actions/workflows/check.yml"><img src="https://github.com/bignosecss/bdesign/actions/workflows/check.yml/badge.svg" alt="check" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8c4382?style=flat-square" alt="License: MIT" /></a>
+  <a href="https://github.com/bignosecss/bdesign/tags"><img src="https://img.shields.io/github/v/tag/bignosecss/bdesign?label=release&style=flat-square&color=8c4382" alt="release" /></a>
+</p>
 
-_How bdesign works — a 10 s loop. [Interactive page](docs/architecture/index.html) (Auto / Light / Dark, pause, reduced motion) · [light MP4](docs/architecture/exports/bdesign-architecture-light.mp4) · [dark MP4](docs/architecture/exports/bdesign-architecture-dark.mp4) · [how the drawing is made](docs/architecture/README.md)._
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/exports/bdesign-architecture-loop-dark.gif" />
+    <img src="docs/architecture/exports/bdesign-architecture-loop-light.gif" width="880" alt="Animated isometric diagram of bdesign: DESIGN.md compiles through tokens build.mjs into styles.css, tailwind.css, tokens.json and tokens.d.ts; check.mjs verifies lint, contrast, parity and freshness; components rise on the bdesign-react shelf; the dogfooded docs screen fills; Changesets publishes both packages to npm." />
+  </picture>
+</p>
+
+<p align="center">
+  <em>How bdesign works — a 10 s loop. <a href="docs/architecture/index.html">Interactive page</a> (Auto / Light / Dark, pause, reduced motion) · <a href="docs/architecture/exports/bdesign-architecture-light.mp4">light MP4</a> · <a href="docs/architecture/exports/bdesign-architecture-dark.mp4">dark MP4</a> · <a href="docs/architecture/README.md">how the drawing is made</a>.</em>
+</p>
 
 ## Why bdesign
 
@@ -36,13 +53,13 @@ _How bdesign works — a 10 s loop. [Interactive page](docs/architecture/index.h
 **<https://bignosecss.github.io/bdesign/>** · [Quick start](https://bignosecss.github.io/bdesign/docs/getting-started/)
 
 The root URL is a landing page with a live showcase of real components; the documentation lives
-under `/docs/`: introduction, quick start, foundations generated from `tokens.json`, one page per
-component with usage rules, `DemoPreview` demos (preview / code tabs, copy and reset),
-TypeScript-derived props tables, tokens used, accessibility notes and a correct/incorrect example,
-patterns, and resources. Search is static (Pagefind), indexes documentation content only, and
-works offline after a search has been run online and its results have loaded (the UI and index
-files are cached). Legacy `/components/*`, `/foundations/*`, `/patterns/*` and `/resources/*` URLs
-redirect statically to `/docs/*`.
+under `/docs/` and is written in Chinese: introduction, quick start, foundations generated from
+`tokens.json`, one page per component with usage rules, `DemoPreview` demos (preview / code tabs,
+copy and reset), TypeScript-derived props tables, tokens used, accessibility notes and a
+correct/incorrect example, patterns, and resources. Search is static (Pagefind), indexes
+documentation content only, and works offline after a search has been run online and its results
+have loaded (the UI and index files are cached). Legacy `/components/*`, `/foundations/*`,
+`/patterns/*` and `/resources/*` URLs redirect statically to `/docs/*`.
 
 ## Packages
 
@@ -142,6 +159,9 @@ resolving and raw colors out of app source.
 
 ## Repository guide
 
+- [`DESIGN.md`](DESIGN.md) — the normative design spec and the only token source.
+- [`DECISIONS.md`](DECISIONS.md) — architecture decisions and the risk log.
+- [`AGENTS.md`](AGENTS.md) — the command table and the rules coding agents follow.
 - [`docs/README.md`](docs/README.md) — the map of docs, decision records, skills and release
   history, with when to read each.
 
