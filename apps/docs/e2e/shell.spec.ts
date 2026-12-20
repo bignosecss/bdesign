@@ -84,7 +84,7 @@ test.describe("site shell", () => {
 
     await page.getByRole("button", { name: /搜索文档…/ }).click();
     const dialog = page.getByRole("dialog", { name: "搜索文档" });
-    await expect(dialog.getByText(/pnpm docs:build/)).toBeVisible({ timeout: 10_000 });
+    await expect(dialog.getByRole("alert")).toContainText("pnpm docs:build", { timeout: 10_000 });
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
 
@@ -105,12 +105,12 @@ test.describe("site shell", () => {
 
     await page.getByRole("button", { name: /搜索文档…/ }).click();
     const dialog = page.getByRole("dialog", { name: "搜索文档" });
-    await expect(dialog.getByText(/pnpm docs:build/)).toBeVisible({ timeout: 10_000 });
+    await expect(dialog.getByRole("alert")).toContainText("pnpm docs:build", { timeout: 10_000 });
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
 
     await page.getByRole("button", { name: /搜索文档…/ }).click();
-    await expect(dialog.getByText(/pnpm docs:build/)).toBeHidden();
+    await expect(dialog.getByRole("alert")).toBeHidden();
     await expect(dialog.locator(".pagefind-ui__search-input")).toBeVisible({ timeout: 10_000 });
   });
 });

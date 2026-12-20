@@ -222,7 +222,7 @@ export function SearchDialog() {
         </div>
         <div ref={container} className="mt-4 min-h-0 flex-1 overflow-y-auto" />
         {error ? (
-          <p className="mt-4 text-body-sm text-content-secondary">
+          <p role="alert" className="mt-4 text-body-sm text-content-secondary">
             搜索索引在构建后可用。运行 <code className="font-mono">pnpm docs:build</code> 后再试。
           </p>
         ) : null}
