@@ -7,7 +7,7 @@ export function TableOfContents({ items }: { items: TocItem[] }) {
   return (
     <aside aria-label="本页目录" className="hidden w-48 shrink-0 xl:block" data-pagefind-ignore>
       <nav
-        aria-label="本页目录"
+        aria-label="本页目录导航"
         className="sticky top-20 flex max-h-[calc(100dvh-6rem)] flex-col gap-2 overflow-y-auto pr-1"
       >
         <p className="text-label-sm text-content-tertiary">本页目录</p>

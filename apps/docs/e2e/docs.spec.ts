@@ -38,7 +38,7 @@ test.describe("docs information architecture", () => {
       "/bdesign/docs/patterns/forms/",
     );
 
-    const toc = page.getByRole("navigation", { name: "本页目录" });
+    const toc = page.getByRole("navigation", { name: "本页目录导航" });
     await expect(toc).toBeVisible();
     await expect(toc.getByRole("link", { name: "环境要求" })).toHaveAttribute(
       "href",
@@ -109,7 +109,14 @@ test.describe("docs information architecture", () => {
     await expect(page.getByRole("complementary", { name: "文档导航" })).toBeVisible();
     await expect(page.getByRole("complementary", { name: "本页目录" })).toBeVisible();
 
-    const toc = page.getByRole("navigation", { name: "本页目录" });
+    const landmarkNames = await page.evaluate(() =>
+      [...document.querySelectorAll("aside[aria-label], nav[aria-label]")]
+        .filter((element) => element.getClientRects().length > 0)
+        .map((element) => element.getAttribute("aria-label")),
+    );
+    expect(new Set(landmarkNames).size).toBe(landmarkNames.length);
+
+    const toc = page.getByRole("navigation", { name: "本页目录导航" });
     for (const label of [
       "什么时候用",
       "什么时候不用",
@@ -146,7 +153,7 @@ test.describe("docs information architecture", () => {
     await page.goto("/bdesign/docs/", { waitUntil: "networkidle" });
 
     await expect(page.getByRole("heading", { level: 1, name: "bdesign 设计系统" })).toBeVisible();
-    const toc = page.getByRole("navigation", { name: "本页目录" });
+    const toc = page.getByRole("navigation", { name: "本页目录导航" });
     for (const label of ["四个原则", "正在运行的组件", "运作方式", "质量从哪里来", "从哪里开始"]) {
       await expect(toc.getByRole("link", { name: label })).toBeVisible();
     }
