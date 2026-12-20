@@ -9,7 +9,7 @@ export function CodeBlock({ html, code, title }: { html: string; code: string; t
         <span className="min-w-0 truncate text-label-sm text-content-secondary">
           {title ?? "tsx"}
         </span>
-        <CopyButton text={code} label="复制" ariaLabel={`复制 ${title ?? "tsx"} 代码`} />
+        <CopyButton text={code} label="复制" ariaLabel={`复制代码：${title ?? "tsx"}`} />
       </div>
       <div dangerouslySetInnerHTML={{ __html: html }} />
     </div>

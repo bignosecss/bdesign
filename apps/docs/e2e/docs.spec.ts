@@ -62,6 +62,18 @@ test.describe("docs information architecture", () => {
     await expect(page.locator("main")).toContainText("Node.js ≥ 22");
     await expect(page.locator("main")).toContainText("pnpm 12");
 
+    const copyLabels = await page
+      .locator("main button[aria-label^='复制代码：']")
+      .evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label")));
+    expect(copyLabels).toEqual(
+      expect.arrayContaining([
+        "复制代码：bash · 打包 tarball",
+        "复制代码：bash · 安装 tarball",
+        "复制代码：bash · 本地开发",
+      ]),
+    );
+    expect(new Set(copyLabels).size).toBe(copyLabels.length);
+
     await toc.getByRole("link", { name: "验证命令" }).click();
     await expect(page).toHaveURL(/#verify$/);
     await expect(page.locator("#verify")).toBeInViewport();

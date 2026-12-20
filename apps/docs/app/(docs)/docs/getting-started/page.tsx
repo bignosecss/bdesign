@@ -102,11 +102,11 @@ pnpm dev   # http://localhost:3000/bdesign/docs/`;
           当前版本 v{version} 从本仓库打包消费，暂未发布到 npm。先在仓库根目录构建两个发布包并打包为
           tarball：
         </Text>
-        <CodeBlock html={packHtml} code={packCode} title="bash" />
+        <CodeBlock html={packHtml} code={packCode} title="bash · 打包 tarball" />
         <Text tone="secondary" className="max-w-2xl">
           然后在应用目录里安装这两个 tarball。两个发布包共享同一版本：
         </Text>
-        <CodeBlock html={installHtml} code={installCode} title="bash" />
+        <CodeBlock html={installHtml} code={installCode} title="bash · 安装 tarball" />
       </section>
 
       <section className="flex flex-col gap-4">
@@ -140,7 +140,7 @@ pnpm dev   # http://localhost:3000/bdesign/docs/`;
           安装依赖后启动文档站开发服务器，地址为 http://localhost:3000/bdesign/docs/。pnpm dev 是
           docs:dev 的别名；pnpm build 构建两个发布包。
         </Text>
-        <CodeBlock html={devHtml} code={devCode} title="bash" />
+        <CodeBlock html={devHtml} code={devCode} title="bash · 本地开发" />
       </section>
 
       <section className="flex flex-col gap-4">

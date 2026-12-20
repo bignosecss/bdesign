@@ -91,6 +91,28 @@ test.describe("site shell", () => {
     await page.getByRole("button", { name: /搜索文档…/ }).click();
     await expect(dialog.locator(".pagefind-ui__search-input")).toBeVisible({ timeout: 10_000 });
   });
+
+  test("search retries when the Pagefind script loads without PagefindUI", async ({ page }) => {
+    await page.goto("/bdesign/docs/", { waitUntil: "networkidle" });
+    let serveEmpty = true;
+    await page.route("**/pagefind/pagefind-ui.js", (route) => {
+      if (serveEmpty) {
+        serveEmpty = false;
+        return route.fulfill({ status: 200, contentType: "text/javascript", body: "" });
+      }
+      return route.continue();
+    });
+
+    await page.getByRole("button", { name: /搜索文档…/ }).click();
+    const dialog = page.getByRole("dialog", { name: "搜索文档" });
+    await expect(dialog.getByText(/pnpm docs:build/)).toBeVisible({ timeout: 10_000 });
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+
+    await page.getByRole("button", { name: /搜索文档…/ }).click();
+    await expect(dialog.getByText(/pnpm docs:build/)).toBeHidden();
+    await expect(dialog.locator(".pagefind-ui__search-input")).toBeVisible({ timeout: 10_000 });
+  });
 });
 
 test.describe("mobile shell", () => {

@@ -264,7 +264,10 @@ loop, or a third consumer package needs shared pipelines.
   from `*.demo.tsx` through the generated registry and demo map.
 - **Cost:** both tab panels stay mounted, and every preview header carries tabs, copy and reset
   controls; accessible names include the demo name (`复制代码：Filled`, `重置 Filled 示例`) because
-  a docs page shows several demos. `demo-preview.spec.ts` covers tab switching, keyboard
+  a docs page shows several demos. Standalone `CodeBlock` copy buttons use the same
+  `复制代码：<title>` form, and Getting Started gives each bash block a step-specific title
+  (`bash · 打包 tarball`, `bash · 安装 tarball`, `bash · 本地开发`) so no two copy buttons on a
+  page share a name. `demo-preview.spec.ts` covers tab switching, keyboard
   activation, stable height (including a long demo), clipboard content, import-snippet copy and
   reset.
 

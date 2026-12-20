@@ -45,13 +45,25 @@ const PAGEFIND_TRANSLATIONS: Record<string, string> = {
 };
 
 let loaded: Promise<void> | undefined;
+let scriptElement: HTMLScriptElement | undefined;
+
+function resetPagefind() {
+  loaded = undefined;
+  scriptElement?.remove();
+  scriptElement = undefined;
+}
 
 function loadPagefind(): Promise<void> {
   loaded ??= new Promise<void>((resolve, reject) => {
     const prefix = `${BASE_PATH}/pagefind/`;
     const script = document.createElement("script");
+    scriptElement = script;
     script.src = `${prefix}pagefind-ui.js`;
     script.onload = () => {
+      if (!(window as PagefindWindow).PagefindUI) {
+        reject(new Error("Pagefind UI did not load."));
+        return;
+      }
       const link = document.createElement("link");
       link.rel = "stylesheet";
       link.href = `${prefix}pagefind-ui.css`;
@@ -59,12 +71,11 @@ function loadPagefind(): Promise<void> {
       resolve();
     };
     script.onerror = () => {
-      script.remove();
       reject(new Error("Pagefind is only available in a built site."));
     };
     document.head.appendChild(script);
   }).catch((error: Error) => {
-    loaded = undefined;
+    resetPagefind();
     throw error;
   });
   return loaded;
@@ -127,6 +138,7 @@ export function SearchDialog() {
         const Pagefind = (window as PagefindWindow).PagefindUI;
         if (cancelled || !container.current) return;
         if (!Pagefind) {
+          resetPagefind();
           setError("Pagefind UI did not load.");
           return;
         }
@@ -154,7 +166,13 @@ export function SearchDialog() {
   }, [open]);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        setError(null);
+      }}
+    >
       <Dialog.Trigger className="hidden h-9 items-center gap-2 rounded-full border border-border-default bg-surface-default pr-2 pl-3 text-label-sm text-content-secondary transition-colors hover:border-border-strong hover:text-content-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:inline-flex">
         <svg aria-hidden="true" viewBox="0 0 20 20" className="size-3.5">
           <circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
