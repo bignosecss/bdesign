@@ -169,14 +169,36 @@ function checkLink(rawHref, file, kind) {
   }
 }
 
+const NAV_CONSTS = new Map(
+  [...navSource.matchAll(/export const (\w+)\s*=\s*"([^"]*)"/g)].map((match) => [
+    match[1],
+    match[2],
+  ]),
+);
+
+function resolveTemplateStart(rawHref) {
+  let resolved = rawHref;
+  for (let pass = 0; pass < 3; pass += 1) {
+    const next = resolved.replace(/^\$\{(\w+)\}/, (whole, name) => NAV_CONSTS.get(name) ?? whole);
+    if (next === resolved) break;
+    resolved = next;
+  }
+  return resolved;
+}
+
 function checkTemplateHref(rawHref, file) {
-  if (!rawHref.startsWith("/")) return;
-  const interpolation = rawHref.indexOf("${");
-  if (interpolation === -1) {
-    checkLink(rawHref, file, "link");
+  const resolved = resolveTemplateStart(rawHref);
+  if (resolved.startsWith("${")) {
+    errors.push(`${rel(file)}: dynamic link "${rawHref}" starts with an unknown interpolation`);
     return;
   }
-  const prefix = rawHref.slice(0, interpolation);
+  if (!resolved.startsWith("/")) return;
+  const interpolation = resolved.indexOf("${");
+  if (interpolation === -1) {
+    checkLink(resolved, file, "link");
+    return;
+  }
+  const prefix = resolved.slice(0, interpolation);
   if (prefix && ![...routes].some((route) => route.startsWith(prefix))) {
     errors.push(`${rel(file)}: dynamic link prefix "${prefix}" matches no route`);
   }

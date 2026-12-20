@@ -66,6 +66,8 @@ neutral scale for everything structural.
   step and `surface.muted`, and in dark mode on `surface.raised-highest` and `surface.muted`.
 - Borders are split by job: `border.default` for decoration, `border.control` for form controls,
   `border.strong` when the edge must be visible.
+- Decorative grids use `decoration.grid`, a faint echo of `border.default`; never use it for
+  content, controls or data marks.
 
 ### Design Tokens
 
@@ -92,6 +94,8 @@ colors:
       default: "#bfc8ca"
       strong: "#6f797a"
       control: "#6f797a"
+    decoration:
+      grid: "#e7eced"
     accent:
       base: "{colors.brand.primary}"
       foreground: "{colors.brand.on-primary}"
@@ -139,6 +143,8 @@ colors:
       default: "#3f484a"
       strong: "#899294"
       control: "#899294"
+    decoration:
+      grid: "#1f2526"
     accent:
       base: "{colors.brand.primary}"
       foreground: "{colors.brand.on-primary}"
@@ -186,6 +192,7 @@ colors:
 - **`border.default`** — decorative divider. Use: card outlines, separators. Avoid: form-control boundaries. Why: it is decorative and does not carry the 3:1 non-text requirement.
 - **`border.strong`** — emphasized edge. Use: containers that need a visible boundary, outlined buttons. Avoid: hairline dividers.
 - **`border.control`** — form control boundary. Use: inputs, textareas, selects. Why: it keeps ≥ 4:1 against `surface.default`.
+- **`decoration.grid`** — decorative paper-grid line. Use: the landing hero and 404 backdrop grid. Avoid: content surfaces, controls or data marks. Why: it is `border.default` mixed 32% over `surface.page`, so it stays fainter than every real border.
 - **`accent.base`** — brand fill. Use: filled buttons, selected indicators. Avoid: page or section backgrounds and text. Why: a saturated fill is legible as a shape, not as a text color.
 - **`accent.foreground`** — ink on `accent.base`. Use: labels on filled buttons. Avoid: any other background.
 - **`accent.container`** — accent-tinted container. Use: selected chips, tinted callouts. Avoid: whole page backgrounds.
@@ -591,6 +598,7 @@ role name, and a token that no component uses is not part of the system.
 | Surface    | `surface.page`, `surface.default`, `surface.raised`, `surface.raised-high`, `surface.raised-highest`, `surface.muted`                                                                  |
 | Content    | `content.primary`, `content.secondary`, `content.tertiary`                                                                                                                             |
 | Border     | `border.default`, `border.strong`, `border.control`                                                                                                                                    |
+| Decoration | `decoration.grid`                                                                                                                                                                      |
 | Accent     | `accent.base`, `accent.foreground`, `accent.container`, `accent.container-foreground`, `accent.muted-container`, `accent.muted-container-foreground`, `accent.text`                    |
 | Focus      | `focus.ring`, `scrim`                                                                                                                                                                  |
 | Feedback   | `success.*`, `warning.*`, `info.*`, `error.*` (`base`, `foreground`, `container`, `container-foreground`)                                                                              |

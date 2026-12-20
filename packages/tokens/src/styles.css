@@ -23,6 +23,7 @@
   --border-default: oklch(82.6401% 0.01031 212.5255);
   --border-strong: oklch(56.80518% 0.01209 204.04843);
   --border-control: oklch(56.80518% 0.01209 204.04843);
+  --decoration-grid: oklch(93.95698% 0.00554 211.03924);
   --accent-base: var(--brand-primary);
   --accent-foreground: var(--brand-on-primary);
   --accent-container: oklch(92.09884% 0.05727 336.99684);
@@ -188,6 +189,7 @@
   --border-default: oklch(39.42824% 0.0122 212.58151);
   --border-strong: oklch(65.32391% 0.01089 212.53409);
   --border-control: oklch(65.32391% 0.01089 212.53409);
+  --decoration-grid: oklch(25.89209% 0.00884 208.74509);
   --accent-base: var(--brand-primary);
   --accent-foreground: var(--brand-on-primary);
   --accent-container: oklch(41.29299% 0.12617 332.90564);

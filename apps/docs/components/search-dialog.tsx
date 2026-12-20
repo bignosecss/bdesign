@@ -94,7 +94,7 @@ export function SearchDialog() {
 
     // The dialog opens before the Pagefind input mounts, and Base UI queues its own
     // initial focus in a requestAnimationFrame. Keep the input focused across those
-    // frames, but stop as soon as the user clicks or tabs inside the dialog.
+    // frames, but stop as soon as the user clicks or tabs while the dialog is open.
     function focusSearchInput() {
       if (cancelled || userMoved) return;
       const input = container.current?.querySelector<HTMLInputElement>(
@@ -113,13 +113,14 @@ export function SearchDialog() {
       if (event.key === "Tab") userMoved = true;
     }
 
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("keydown", onKeyDown, true);
+
     loadPagefind()
       .then(() => {
         const Pagefind = (window as PagefindWindow).PagefindUI;
         if (cancelled || !container.current || !Pagefind) return;
         container.current.replaceChildren();
-        container.current.addEventListener("pointerdown", onPointerDown);
-        container.current.addEventListener("keydown", onKeyDown);
         new Pagefind({
           element: container.current,
           showSubResults: true,
@@ -137,8 +138,8 @@ export function SearchDialog() {
     return () => {
       cancelled = true;
       if (frame !== undefined) cancelAnimationFrame(frame);
-      container.current?.removeEventListener("pointerdown", onPointerDown);
-      container.current?.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("keydown", onKeyDown, true);
     };
   }, [open]);
 
@@ -172,7 +173,7 @@ export function SearchDialog() {
           </svg>
         </IconButton>
       </Dialog.Trigger>
-      <Dialog.Content className="w-[min(36rem,calc(100vw-2rem))]">
+      <Dialog.Content className="flex max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100vw-2rem))] flex-col">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
             <Dialog.Title>搜索文档</Dialog.Title>
@@ -191,7 +192,7 @@ export function SearchDialog() {
             </IconButton>
           </Dialog.Close>
         </div>
-        <div ref={container} className="mt-4" />
+        <div ref={container} className="mt-4 min-h-0 flex-1 overflow-y-auto" />
         {error ? (
           <p className="mt-4 text-body-sm text-content-secondary">
             搜索索引在构建后可用。运行 <code className="font-mono">pnpm docs:build</code> 后再试。

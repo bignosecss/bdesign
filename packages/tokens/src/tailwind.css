@@ -17,6 +17,7 @@
   --color-border-default: var(--border-default);
   --color-border-strong: var(--border-strong);
   --color-border-control: var(--border-control);
+  --color-decoration-grid: var(--decoration-grid);
   --color-accent-base: var(--accent-base);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-container: var(--accent-container);

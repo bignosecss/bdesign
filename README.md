@@ -40,9 +40,9 @@ under `/docs/`: introduction, quick start, foundations generated from `tokens.js
 component with usage rules, `DemoPreview` demos (preview / code tabs, copy and reset),
 TypeScript-derived props tables, tokens used, accessibility notes and a correct/incorrect example,
 patterns, and resources. Search is static (Pagefind), indexes documentation content only, and
-works offline once the search UI and index have been loaded by opening search while online. Legacy
-`/components/*`, `/foundations/*`, `/patterns/*` and `/resources/*` URLs redirect statically to
-`/docs/*`.
+works offline after a search has been run online and its results have loaded (the UI and index
+files are cached). Legacy `/components/*`, `/foundations/*`, `/patterns/*` and `/resources/*` URLs
+redirect statically to `/docs/*`.
 
 ## Packages
 

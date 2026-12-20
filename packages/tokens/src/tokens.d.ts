@@ -29,6 +29,7 @@ export type Token =
   | "--content-primary"
   | "--content-secondary"
   | "--content-tertiary"
+  | "--decoration-grid"
   | "--elevation-overlay-shadow"
   | "--elevation-sm-shadow"
   | "--error-base"

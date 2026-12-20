@@ -35,8 +35,8 @@ _bdesign 如何工作 —— 10 秒循环。[交互页面](docs/architecture/ind
 根路径是带真实组件 live showcase 的落地页；文档位于 `/docs/`：介绍、快速开始、由 `tokens.json`
 生成的基础页面、每个组件一页的用法规则与 `DemoPreview` 活例子（预览 / 代码切换、复制与重置）、由
 TypeScript 类型生成的 props 表、使用的 token、无障碍说明与正确/错误示例、模式与资源。搜索是静态的
-（Pagefind），只索引文档正文；在线打开过一次搜索（加载 UI 与索引）后即可离线使用。旧路径
-`/components/*`、`/foundations/*`、`/patterns/*` 与 `/resources/*` 会静态跳转到 `/docs/*`。
+（Pagefind），只索引文档正文；在线搜索过一次并加载结果后即可离线使用（UI 与索引文件会被缓存）。
+旧路径 `/components/*`、`/foundations/*`、`/patterns/*` 与 `/resources/*` 会静态跳转到 `/docs/*`。
 
 ## 包
 

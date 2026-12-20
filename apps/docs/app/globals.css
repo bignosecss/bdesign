@@ -80,20 +80,12 @@ html.dark .shiki span {
   --pagefind-ui-font: var(--font-sans);
 }
 
-/* Landing hero backdrop: hairline paper grid derived from border.default. */
+/* Landing hero backdrop: hairline paper grid from the decoration.grid token. */
 .bd-paper-grid {
   background-image:
-    linear-gradient(
-      to right,
-      color-mix(in oklab, var(--border-default) 32%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in oklab, var(--border-default) 32%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 40px 40px;
+    linear-gradient(to right, var(--decoration-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--decoration-grid) 1px, transparent 1px);
+  background-size: var(--spacing-2xl) var(--spacing-2xl);
   -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 92%);
   mask-image: linear-gradient(to bottom, black 0%, transparent 92%);
 }

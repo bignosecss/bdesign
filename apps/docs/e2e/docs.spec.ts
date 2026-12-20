@@ -179,6 +179,10 @@ test.describe("docs information architecture", () => {
       'a.pagefind-ui__result-link[href="/bdesign/docs/components/button/"]',
     );
     await expect(buttonResult).toBeVisible({ timeout: 10_000 });
+    const box = await dialog.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.y).toBeGreaterThanOrEqual(0);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(900 + 1);
     await buttonResult.click();
     await expect(page).toHaveURL(/\/bdesign\/docs\/components\/button\/$/);
   });
