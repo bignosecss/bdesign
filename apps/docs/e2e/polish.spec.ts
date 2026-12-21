@@ -241,14 +241,17 @@ test.describe("production polish", () => {
 test.describe("mobile overflow", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test("key pages have no horizontal overflow at 375px", async ({ page }) => {
-    for (const path of OVERFLOW_PATHS) {
-      await page.goto(path, { waitUntil: "networkidle" });
-      await scrollThroughPage(page);
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(overflow, path).toBeLessThanOrEqual(0);
+  test("key pages have no horizontal overflow at 375px and 360px", async ({ page }) => {
+    for (const width of [375, 360]) {
+      await page.setViewportSize({ width, height: 812 });
+      for (const path of OVERFLOW_PATHS) {
+        await page.goto(path, { waitUntil: "networkidle" });
+        await scrollThroughPage(page);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, `${path} @ ${width}px`).toBeLessThanOrEqual(0);
+      }
     }
   });
 });

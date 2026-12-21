@@ -66,7 +66,7 @@ function TermCard({
       aria-labelledby={`${term.id}-title`}
       data-term={term.id}
       className={cn(
-        "flex scroll-mt-32 flex-col gap-3 rounded-lg border border-border-default bg-surface-default p-4",
+        "flex min-w-0 scroll-mt-32 flex-col gap-3 rounded-lg border border-border-default bg-surface-default p-4",
         term.wide && "lg:col-span-2",
       )}
     >
@@ -215,7 +215,7 @@ function VocabularyGridInner() {
         </p>
       ) : null}
 
-      <div className="bd-breakout grid items-start gap-4 lg:grid-cols-2">
+      <div className="bd-breakout grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         {visible.map((term) => (
           <TermCard key={term.id} term={term} playing={playing} onJump={jumpToTerm} />
         ))}

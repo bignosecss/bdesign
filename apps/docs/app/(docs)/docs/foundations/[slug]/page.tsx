@@ -81,8 +81,10 @@ function Swatch({ path, entry }: { path: string; entry: ColorEntry }) {
         style={{ backgroundColor: entry.hex ?? entry.value }}
       />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-mono text-body-sm text-content-primary">{path}</span>
-        <span className="block font-mono text-label-sm break-all text-content-tertiary">
+        <span className="block font-mono text-body-sm wrap-anywhere text-content-primary">
+          {path}
+        </span>
+        <span className="block font-mono text-label-sm wrap-anywhere text-content-tertiary">
           {entry.hex ?? entry.value} · {entry.cssVar}
         </span>
       </span>
