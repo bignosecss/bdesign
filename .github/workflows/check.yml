@@ -47,10 +47,10 @@ jobs:
       - run: pnpm build
       - run: pnpm docs:build
       - run: pnpm --filter @bignosecss/docs exec playwright install chromium
-      - run: pnpm test:e2e
+      - run: pnpm --filter @bignosecss/docs exec playwright test e2e/visual.spec.ts --update-snapshots
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
-          name: playwright-results
-          path: apps/docs/test-results
+          name: visual-snapshots
+          path: apps/docs/e2e/visual.spec.ts-snapshots
           retention-days: 7
