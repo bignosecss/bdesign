@@ -134,7 +134,7 @@ function ContrastTable({ entries }: { entries: ColorMap }) {
   pairs.push(["border.control", "surface.default", 3], ["focus.ring", "surface.page", 3]);
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-border-default">
+    <div className="bd-breakout overflow-x-auto rounded-lg border border-border-default">
       <table className="w-full border-collapse text-left">
         <thead>
           <tr className="bg-surface-muted">
@@ -248,29 +248,31 @@ function TypographyFoundation() {
         <Heading level={2} size="md" id="type-scale">
           Type scale
         </Heading>
-        {Object.entries(typography).map(([name, spec]) => (
-          <div
-            key={name}
-            className="flex flex-wrap items-baseline gap-4 border-b border-border-default pb-3"
-          >
-            <code className="w-28 shrink-0 font-mono text-label-sm text-accent-text">{name}</code>
-            <span
-              className="min-w-0 flex-1"
-              style={{
-                fontFamily: spec.fontFamily,
-                fontSize: spec.fontSize,
-                lineHeight: spec.lineHeight,
-                fontWeight: spec.fontWeight,
-                letterSpacing: spec.letterSpacing,
-              }}
+        <div className="bd-breakout flex flex-col gap-3">
+          {Object.entries(typography).map(([name, spec]) => (
+            <div
+              key={name}
+              className="flex flex-wrap items-baseline gap-4 border-b border-border-default pb-3"
             >
-              设计系统让每个决定只写一次
-            </span>
-            <span className="font-mono text-label-sm text-content-tertiary">
-              {spec.fontSize} / {spec.lineHeight} / {spec.fontWeight}
-            </span>
-          </div>
-        ))}
+              <code className="w-28 shrink-0 font-mono text-label-sm text-accent-text">{name}</code>
+              <span
+                className="min-w-0 flex-1"
+                style={{
+                  fontFamily: spec.fontFamily,
+                  fontSize: spec.fontSize,
+                  lineHeight: spec.lineHeight,
+                  fontWeight: spec.fontWeight,
+                  letterSpacing: spec.letterSpacing,
+                }}
+              >
+                设计系统让每个决定只写一次
+              </span>
+              <span className="font-mono text-label-sm text-content-tertiary">
+                {spec.fontSize} / {spec.lineHeight} / {spec.fontWeight}
+              </span>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="flex flex-col gap-2">
@@ -429,7 +431,7 @@ function MotionFoundation() {
         title="动效"
         body="动效只表达状态，不做装饰。状态变化 150ms；到达高亮只播一次。减少动态时去掉位移与渐变，但保留信息。"
       />
-      <ul className="flex flex-col gap-4">
+      <ul className="bd-breakout flex flex-col gap-4">
         {Object.entries(motion).map(([name, spec]) => (
           <li key={name} className="flex flex-col gap-2 border-b border-border-default pb-4">
             <span className="font-mono text-body-sm text-accent-text">motion.{name}</span>

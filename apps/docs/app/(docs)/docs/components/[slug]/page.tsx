@@ -256,7 +256,12 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
               Do
             </Heading>
             {exampleHtml ? (
-              <CodeBlock html={exampleHtml} code={meta.example ?? ""} title="example" />
+              <CodeBlock
+                html={exampleHtml}
+                code={meta.example ?? ""}
+                title="example"
+                breakout={false}
+              />
             ) : null}
           </div>
           <div className="flex min-w-0 flex-col gap-2">
@@ -264,7 +269,12 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
               Don&apos;t
             </Heading>
             {counterHtml ? (
-              <CodeBlock html={counterHtml} code={meta.counterExample ?? ""} title="incorrect" />
+              <CodeBlock
+                html={counterHtml}
+                code={meta.counterExample ?? ""}
+                title="incorrect"
+                breakout={false}
+              />
             ) : null}
             <ul className="flex flex-col gap-2">
               {(meta.whenNotToUse ?? []).map((item) => (

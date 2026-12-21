@@ -26,7 +26,7 @@ export default function FoundationsIndex() {
           生成的。
         </Text>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="bd-breakout grid gap-4 sm:grid-cols-2">
         {foundations.map((page) => (
           <Link key={page.slug} href={`/docs/foundations/${page.slug}`} className="no-underline">
             <Card className="h-full hover:border-border-strong">

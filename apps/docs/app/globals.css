@@ -154,3 +154,14 @@ html.dark .arch-media-dark-motion {
   margin-inline: 0.5rem;
   color: var(--content-tertiary);
 }
+
+/* Docs reading area: the reading column caps at 48rem, while breakout children
+   span the full area between the sidebar and table of contents. */
+.bd-reading-area {
+  container: bd-reading / inline-size;
+}
+.bd-reading-area .bd-breakout {
+  inline-size: 100cqi;
+  margin-inline: calc(50% - 50cqi);
+  max-inline-size: none;
+}

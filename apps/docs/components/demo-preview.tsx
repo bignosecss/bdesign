@@ -46,7 +46,7 @@ export function DemoPreview({
     <section
       data-demo-preview={name}
       aria-label={`${name} 示例`}
-      className="overflow-hidden rounded-lg border border-border-default bg-surface-default"
+      className="bd-breakout overflow-hidden rounded-lg border border-border-default bg-surface-default"
     >
       <Tabs
         value={view}

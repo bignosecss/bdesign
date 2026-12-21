@@ -33,7 +33,7 @@ export default function ComponentsIndex() {
           <Heading level={2} size="md">
             {category.name}
           </Heading>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="bd-breakout grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {category.components.map((slug) => {
               const entry = registry.find((item) => item.slug === slug);
               if (!entry) return null;
