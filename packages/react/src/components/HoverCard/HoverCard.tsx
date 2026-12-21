@@ -1,0 +1,679 @@
+"use client";
+
+import { PreviewCard as Primitive } from "@base-ui-components/react/preview-card";
+import {
+  createContext,
+  forwardRef,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type FocusEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
+import { asChildRender } from "../../lib/as-child";
+import { cn } from "../../lib/cn";
+
+type RootProps = ComponentProps<typeof Primitive.Root>;
+type OpenChangeDetails = Parameters<NonNullable<RootProps["onOpenChange"]>>[1];
+type OpenReason = "trigger-press" | "trigger-hover" | "trigger-focus" | "none";
+
+const DEFAULT_OPEN_DELAY = 600;
+const DEFAULT_CLOSE_DELAY = 300;
+const DEFAULT_SIDE_OFFSET = 8;
+
+const TABBABLE_SELECTOR = [
+  "a[href]",
+  "area[href]",
+  "button",
+  "input",
+  "select",
+  "textarea",
+  "iframe",
+  "object",
+  "embed",
+  "[contenteditable='true']",
+  "[tabindex]",
+].join(",");
+
+/**
+ * Elements inside the card that sequential focus navigation can reach.
+ * A radio group contributes one stop: the checked radio, or the first radio
+ * when none is checked, so moving focus into the card lands on the selected
+ * option instead of an arbitrary one.
+ */
+function getTabbableElements(root: HTMLElement): HTMLElement[] {
+  const candidates = Array.from(root.querySelectorAll<HTMLElement>(TABBABLE_SELECTOR));
+  const radioGroups = new Map<string, HTMLInputElement[]>();
+  for (const element of candidates) {
+    if (element instanceof HTMLInputElement && element.type === "radio" && element.name) {
+      const group = radioGroups.get(element.name) ?? [];
+      group.push(element);
+      radioGroups.set(element.name, group);
+    }
+  }
+  const tabbableRadios = new Set<HTMLInputElement>();
+  for (const group of radioGroups.values()) {
+    const stop = group.find((radio) => radio.checked) ?? group[0];
+    if (stop) tabbableRadios.add(stop);
+  }
+  return candidates.filter((element) => {
+    if (element.matches(":disabled")) return false;
+    if (element.tabIndex < 0) return false;
+    if (element instanceof HTMLInputElement && element.type === "hidden") return false;
+    if (element.hidden || element.closest("[hidden], [inert]")) return false;
+    if (element.getAttribute("aria-hidden") === "true") return false;
+    if (element instanceof HTMLInputElement && element.type === "radio" && element.name) {
+      return tabbableRadios.has(element);
+    }
+    return true;
+  });
+}
+
+function isInside(node: HTMLElement | null, target: EventTarget | null): boolean {
+  return node !== null && target instanceof Node && node.contains(target);
+}
+
+/** Shape-compatible Base UI change details for opens and closes the wrapper starts itself. */
+function createEventDetails(
+  reason: OpenReason,
+  event: Event,
+  trigger?: Element,
+): OpenChangeDetails {
+  let canceled = false;
+  let allowPropagation = false;
+  const details = {
+    reason,
+    event,
+    trigger,
+    cancel() {
+      canceled = true;
+    },
+    allowPropagation() {
+      allowPropagation = true;
+    },
+    get isCanceled() {
+      return canceled;
+    },
+    get isPropagationAllowed() {
+      return allowPropagation;
+    },
+  };
+  return details as unknown as OpenChangeDetails;
+}
+
+type HoverCardContextValue = {
+  open: boolean;
+  contentId: string;
+  triggerRef: { current: HTMLElement | null };
+  contentRef: { current: HTMLDivElement | null };
+  registerTrigger: (element: HTMLElement | null) => void;
+  registerContent: (element: HTMLDivElement | null) => void;
+  setCloseDelay: (delay: number) => void;
+  activate: (event: Event) => void;
+  openAndFocus: (edge: "first" | "last", event: Event) => void;
+  flushPendingFocus: () => void;
+  handleTriggerBlur: () => void;
+  handleTriggerPointerEnter: (event: PointerEvent<Element>) => void;
+  handleTriggerPointerLeave: (event: PointerEvent<Element>) => void;
+  handleContentPointerEnter: (event: PointerEvent<Element>) => void;
+  handleContentPointerLeave: (event: PointerEvent<Element>) => void;
+  handleContentBlur: (event: FocusEvent<Element>) => void;
+  handleContentKeyDown: (event: KeyboardEvent<Element>) => void;
+};
+
+const HoverCardContext = createContext<HoverCardContextValue | null>(null);
+
+function useHoverCardContext(): HoverCardContextValue {
+  const context = useContext(HoverCardContext);
+  if (!context) throw new Error("HoverCard parts must be rendered inside HoverCard.");
+  return context;
+}
+
+export type HoverCardRootProps = RootProps;
+
+/**
+ * Root of a hover card. Owns the open state and the focus hand-off between the
+ * trigger and the portalled card. Pass `open` and `onOpenChange` for controlled
+ * use, or `defaultOpen` for the initial uncontrolled state. `onOpenChange`
+ * receives Base UI change details; calling `eventDetails.cancel()` keeps the
+ * card open.
+ */
+function Root({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  onOpenChangeComplete,
+  actionsRef,
+  children,
+}: HoverCardRootProps) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const open = openProp ?? uncontrolledOpen;
+  const openRef = useRef(open);
+  const contentId = useId();
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const closeDelayRef = useRef(DEFAULT_CLOSE_DELAY);
+  const closeTimerRef = useRef<number | null>(null);
+  const pendingFocusRef = useRef<"first" | "last" | null>(null);
+  // Set when the card closes while the trigger is focused (or focus returns to
+  // it). Base UI's focus-open timer runs on a delay and does not check whether
+  // the card was closed in between, so the echo of that focus is cancelled once.
+  const suppressFocusOpenRef = useRef(false);
+
+  openRef.current = open;
+
+  const clearPointerClose = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  const updateOpen = useCallback(
+    (next: boolean, details: OpenChangeDetails): boolean => {
+      if (next === openRef.current) return false;
+      onOpenChange?.(next, details);
+      if (details.isCanceled) return false;
+      openRef.current = next;
+      clearPointerClose();
+      if (!next) {
+        pendingFocusRef.current = null;
+        if (typeof document !== "undefined" && triggerRef.current === document.activeElement) {
+          suppressFocusOpenRef.current = true;
+        }
+      }
+      if (openProp === undefined) setUncontrolledOpen(next);
+      return true;
+    },
+    [clearPointerClose, onOpenChange, openProp],
+  );
+
+  const handleRootOpenChange = useCallback(
+    (next: boolean, details: OpenChangeDetails) => {
+      if (next && details.reason === "trigger-focus" && suppressFocusOpenRef.current) {
+        suppressFocusOpenRef.current = false;
+        if (!openRef.current) {
+          details.cancel();
+          return;
+        }
+      }
+      const changed = updateOpen(next, details);
+      if (!changed) return;
+      if (!next && details.reason === "escape-key") {
+        const content = contentRef.current;
+        if (content && content.contains(document.activeElement)) {
+          suppressFocusOpenRef.current = true;
+          triggerRef.current?.focus();
+        }
+      }
+    },
+    [updateOpen],
+  );
+
+  const focusContent = useCallback((edge: "first" | "last"): boolean => {
+    const content = contentRef.current;
+    if (!content) return false;
+    const items = getTabbableElements(content);
+    const target = edge === "first" ? items[0] : items[items.length - 1];
+    if (target) {
+      target.focus();
+      return true;
+    }
+    // The popup carries tabIndex -1, so it can still take focus when the
+    // consumer's content has no focusable controls.
+    content.focus();
+    return true;
+  }, []);
+
+  const activate = useCallback(
+    (event: Event) => {
+      if (openRef.current) {
+        pendingFocusRef.current = null;
+        if (!focusContent("first")) pendingFocusRef.current = "first";
+        return;
+      }
+      updateOpen(true, createEventDetails("trigger-press", event, triggerRef.current ?? undefined));
+    },
+    [focusContent, updateOpen],
+  );
+
+  const openAndFocus = useCallback(
+    (edge: "first" | "last", event: Event) => {
+      if (openRef.current) {
+        if (!focusContent(edge)) pendingFocusRef.current = edge;
+        return;
+      }
+      pendingFocusRef.current = edge;
+      const changed = updateOpen(
+        true,
+        createEventDetails("trigger-press", event, triggerRef.current ?? undefined),
+      );
+      if (!changed) pendingFocusRef.current = null;
+    },
+    [focusContent, updateOpen],
+  );
+
+  // The popup mounts one commit after open flips (the portal node is created
+  // in a layout effect), so a pending focus request is retried when the popup
+  // ref attaches if the DOM node does not exist yet.
+  const flushPendingFocus = useCallback(() => {
+    const edge = pendingFocusRef.current;
+    if (!edge) return;
+    if (focusContent(edge)) pendingFocusRef.current = null;
+  }, [focusContent]);
+
+  useEffect(() => {
+    if (!open) {
+      clearPointerClose();
+      pendingFocusRef.current = null;
+      if (typeof document !== "undefined" && triggerRef.current === document.activeElement) {
+        suppressFocusOpenRef.current = true;
+      }
+      return;
+    }
+    flushPendingFocus();
+  }, [open, flushPendingFocus, clearPointerClose]);
+
+  useEffect(() => clearPointerClose, [clearPointerClose]);
+
+  const schedulePointerClose = useCallback(
+    (event: PointerEvent<Element>) => {
+      if (event.pointerType !== "mouse" || !openRef.current) return;
+      clearPointerClose();
+      const related = event.relatedTarget;
+      if (isInside(triggerRef.current, related) || isInside(contentRef.current, related)) {
+        return;
+      }
+      const nativeEvent = event.nativeEvent;
+      closeTimerRef.current = window.setTimeout(() => {
+        closeTimerRef.current = null;
+        updateOpen(
+          false,
+          createEventDetails("trigger-hover", nativeEvent, triggerRef.current ?? undefined),
+        );
+      }, closeDelayRef.current);
+    },
+    [clearPointerClose, updateOpen],
+  );
+
+  const registerTrigger = useCallback((element: HTMLElement | null) => {
+    triggerRef.current = element;
+  }, []);
+
+  const registerContent = useCallback(
+    (element: HTMLDivElement | null) => {
+      contentRef.current = element;
+      // The portal mounts the popup one commit after `open` flips; a pending
+      // ArrowDown/ArrowUp focus request is fulfilled as soon as the node lands.
+      if (element) flushPendingFocus();
+    },
+    [flushPendingFocus],
+  );
+
+  const setCloseDelay = useCallback((delay: number) => {
+    closeDelayRef.current = delay;
+  }, []);
+
+  const handleTriggerBlur = useCallback(() => {
+    suppressFocusOpenRef.current = false;
+  }, []);
+
+  const handleTriggerPointerEnter = useCallback(
+    (event: PointerEvent<Element>) => {
+      if (event.pointerType === "mouse") clearPointerClose();
+    },
+    [clearPointerClose],
+  );
+
+  const handleContentPointerEnter = handleTriggerPointerEnter;
+
+  const handleContentBlur = useCallback(
+    (event: FocusEvent<Element>) => {
+      if (!openRef.current) return;
+      const next = event.relatedTarget;
+      // A null relatedTarget comes from clicking a non-focusable part of the
+      // card (focus falls back to body) or the window losing focus; neither
+      // means the user left the card.
+      if (!(next instanceof Node)) return;
+      const content = contentRef.current;
+      const trigger = triggerRef.current;
+      if (isInside(content, next) || isInside(trigger, next)) return;
+      updateOpen(
+        false,
+        createEventDetails("trigger-focus", event.nativeEvent, trigger ?? undefined),
+      );
+    },
+    [updateOpen],
+  );
+
+  const handleContentKeyDown = useCallback(
+    (event: KeyboardEvent<Element>) => {
+      if (event.key !== "Tab" || event.defaultPrevented || !openRef.current) return;
+      const content = contentRef.current;
+      if (!content) return;
+      const items = getTabbableElements(content);
+      if (items.length === 0) return;
+      const active = document.activeElement;
+      const edge = event.shiftKey ? items[0] : items[items.length - 1];
+      if (active === edge || !items.includes(active as HTMLElement)) {
+        updateOpen(
+          false,
+          createEventDetails("trigger-focus", event.nativeEvent, triggerRef.current ?? undefined),
+        );
+      }
+    },
+    [updateOpen],
+  );
+
+  const contextValue = useMemo<HoverCardContextValue>(
+    () => ({
+      open,
+      contentId,
+      triggerRef,
+      contentRef,
+      registerTrigger,
+      registerContent,
+      setCloseDelay,
+      activate,
+      openAndFocus,
+      flushPendingFocus,
+      handleTriggerBlur,
+      handleTriggerPointerEnter,
+      handleTriggerPointerLeave: schedulePointerClose,
+      handleContentPointerEnter,
+      handleContentPointerLeave: schedulePointerClose,
+      handleContentBlur,
+      handleContentKeyDown,
+    }),
+    [
+      open,
+      contentId,
+      registerTrigger,
+      registerContent,
+      setCloseDelay,
+      activate,
+      openAndFocus,
+      flushPendingFocus,
+      handleTriggerBlur,
+      handleTriggerPointerEnter,
+      schedulePointerClose,
+      handleContentPointerEnter,
+      handleContentBlur,
+      handleContentKeyDown,
+    ],
+  );
+
+  return (
+    <HoverCardContext.Provider value={contextValue}>
+      <Primitive.Root
+        open={open}
+        onOpenChange={handleRootOpenChange}
+        onOpenChangeComplete={onOpenChangeComplete}
+        actionsRef={actionsRef}
+      >
+        {children}
+      </Primitive.Root>
+    </HoverCardContext.Provider>
+  );
+}
+
+export type HoverCardTriggerProps = ComponentProps<typeof Primitive.Trigger> & {
+  /** Render the single child element instead of the default `<button>`. */
+  asChild?: boolean;
+};
+
+type TriggerClickEvent = MouseEvent<HTMLAnchorElement>;
+type TriggerKeyEvent = KeyboardEvent<HTMLAnchorElement>;
+type TriggerFocusEvent = FocusEvent<HTMLAnchorElement>;
+type TriggerPointerEvent = PointerEvent<HTMLAnchorElement>;
+
+/**
+ * The control that opens the card. Renders `<button type="button">` by default
+ * (Base UI's primitive defaults to a bare `<a>`), or the single child when
+ * `asChild` is set. `delay` is the hover/focus open delay and `closeDelay` is
+ * the pointer-leave close delay, both in milliseconds. Exposes `aria-expanded`
+ * and, while open, `aria-controls` pointing at the card.
+ */
+const Trigger = forwardRef<HTMLButtonElement, HoverCardTriggerProps>(function Trigger(
+  {
+    asChild,
+    children,
+    className,
+    delay = DEFAULT_OPEN_DELAY,
+    closeDelay = DEFAULT_CLOSE_DELAY,
+    onClick,
+    onKeyDown,
+    onBlur,
+    onPointerEnter,
+    onPointerLeave,
+    ...props
+  },
+  ref,
+) {
+  const {
+    open,
+    contentId,
+    registerTrigger,
+    setCloseDelay,
+    activate,
+    openAndFocus,
+    handleTriggerBlur,
+    handleTriggerPointerEnter,
+    handleTriggerPointerLeave,
+  } = useHoverCardContext();
+
+  useEffect(() => {
+    setCloseDelay(closeDelay);
+  }, [setCloseDelay, closeDelay]);
+
+  const composedRef = useCallback(
+    (node: HTMLAnchorElement | HTMLButtonElement | null) => {
+      registerTrigger(node);
+      const button = node as HTMLButtonElement | null;
+      if (typeof ref === "function") ref(button);
+      else if (ref) ref.current = button;
+    },
+    [registerTrigger, ref],
+  );
+
+  const render = asChildRender(asChild, children);
+
+  const handleClick = (event: TriggerClickEvent) => {
+    (onClick as ((event: TriggerClickEvent) => void) | undefined)?.(event);
+    if (event.defaultPrevented) return;
+    activate(event.nativeEvent);
+  };
+
+  const handleKeyDown = (event: TriggerKeyEvent) => {
+    (onKeyDown as ((event: TriggerKeyEvent) => void) | undefined)?.(event);
+    if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      openAndFocus(event.key === "ArrowDown" ? "first" : "last", event.nativeEvent);
+      return;
+    }
+    if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+      if (event.repeat) return;
+      event.preventDefault();
+      activate(event.nativeEvent);
+    }
+  };
+
+  const handleBlur = (event: TriggerFocusEvent) => {
+    (onBlur as ((event: TriggerFocusEvent) => void) | undefined)?.(event);
+    handleTriggerBlur();
+  };
+
+  const handlePointerEnter = (event: TriggerPointerEvent) => {
+    (onPointerEnter as ((event: TriggerPointerEvent) => void) | undefined)?.(event);
+    handleTriggerPointerEnter(event);
+  };
+
+  const handlePointerLeave = (event: TriggerPointerEvent) => {
+    (onPointerLeave as ((event: TriggerPointerEvent) => void) | undefined)?.(event);
+    handleTriggerPointerLeave(event);
+  };
+
+  const sharedProps = {
+    ...props,
+    className,
+    "aria-expanded": open,
+    "aria-controls": open ? contentId : undefined,
+    onClick: handleClick,
+    onKeyDown: handleKeyDown,
+    onBlur: handleBlur,
+    onPointerEnter: handlePointerEnter,
+    onPointerLeave: handlePointerLeave,
+  };
+
+  if (render) {
+    return (
+      <Primitive.Trigger
+        ref={composedRef}
+        delay={delay}
+        closeDelay={closeDelay}
+        {...sharedProps}
+        render={render}
+      />
+    );
+  }
+
+  return (
+    <Primitive.Trigger
+      ref={composedRef}
+      delay={delay}
+      closeDelay={closeDelay}
+      {...sharedProps}
+      render={<button type="button" />}
+    >
+      {children}
+    </Primitive.Trigger>
+  );
+});
+
+export type HoverCardContentProps = ComponentProps<typeof Primitive.Popup> & {
+  /** Side of the trigger the card opens on. @default "bottom" */
+  side?: ComponentProps<typeof Primitive.Positioner>["side"];
+  /** Alignment along the chosen side. @default "center" */
+  align?: ComponentProps<typeof Primitive.Positioner>["align"];
+  /** Gap between the trigger and the card, in pixels. @default 8 */
+  sideOffset?: number;
+  /** Shift along the alignment axis, in pixels. @default 0 */
+  alignOffset?: number;
+  /** Distance kept from the viewport edge when the card flips or shifts, in pixels. @default 5 */
+  collisionPadding?: number;
+};
+
+/**
+ * The floating card: Portal + Positioner + Popup. It is a generic container
+ * with no forced role, so the content owner supplies semantics such as a
+ * radiogroup. Hover and focus opens do not move focus into the card. Motion
+ * animates only `opacity` and `scale` with the state-change token and is
+ * disabled under `prefers-reduced-motion: reduce`.
+ */
+const Content = forwardRef<HTMLDivElement, HoverCardContentProps>(function Content(
+  {
+    className,
+    children,
+    side = "bottom",
+    align = "center",
+    sideOffset = DEFAULT_SIDE_OFFSET,
+    alignOffset,
+    collisionPadding,
+    onPointerEnter,
+    onPointerLeave,
+    onBlur,
+    onKeyDown,
+    ...props
+  },
+  ref,
+) {
+  const {
+    contentId,
+    registerContent,
+    handleContentPointerEnter,
+    handleContentPointerLeave,
+    handleContentBlur,
+    handleContentKeyDown,
+  } = useHoverCardContext();
+
+  const composedRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      registerContent(node);
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [registerContent, ref],
+  );
+
+  return (
+    <Primitive.Portal>
+      <Primitive.Positioner
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+        alignOffset={alignOffset}
+        collisionPadding={collisionPadding}
+        className="z-50"
+      >
+        <Primitive.Popup
+          ref={composedRef}
+          data-hover-card=""
+          {...props}
+          id={contentId}
+          className={cn(
+            "min-w-44 max-w-[min(20rem,calc(100vw-1rem))] rounded-lg border border-border-default bg-surface-default p-1 shadow-overlay outline-none",
+            "origin-[var(--transform-origin)] scale-100 opacity-100 transition-[opacity,scale] duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none",
+            "data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
+            "data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
+            "motion-reduce:data-[starting-style]:scale-100 motion-reduce:data-[starting-style]:opacity-100",
+            "motion-reduce:data-[ending-style]:scale-100 motion-reduce:data-[ending-style]:opacity-100",
+            className as string,
+          )}
+          onPointerEnter={(event) => {
+            onPointerEnter?.(event);
+            handleContentPointerEnter(event);
+          }}
+          onPointerLeave={(event) => {
+            onPointerLeave?.(event);
+            handleContentPointerLeave(event);
+          }}
+          onBlur={(event) => {
+            onBlur?.(event);
+            handleContentBlur(event);
+          }}
+          onKeyDown={(event) => {
+            onKeyDown?.(event);
+            handleContentKeyDown(event);
+          }}
+        >
+          {children}
+        </Primitive.Popup>
+      </Primitive.Positioner>
+    </Primitive.Portal>
+  );
+});
+
+type HoverCardComponent = typeof Root & {
+  Trigger: typeof Trigger;
+  Content: typeof Content;
+};
+
+/**
+ * A hover- and focus-triggered card for short, interactive content. Hover or
+ * focus opens it after `delay`; click or tap opens it too, and activating the
+ * trigger while open moves focus into the card instead of closing it.
+ */
+export const HoverCard: HoverCardComponent = Object.assign(Root, {
+  Trigger,
+  Content,
+});
+
+export { Content as HoverCardContent, Root as HoverCardRoot, Trigger as HoverCardTrigger };

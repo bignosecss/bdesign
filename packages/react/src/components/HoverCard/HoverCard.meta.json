@@ -1,0 +1,58 @@
+{
+  "name": "HoverCard",
+  "category": "Overlays",
+  "status": "stable",
+  "since": "0.4.0",
+  "description": "悬停、聚焦或点击触发器时出现的浮动卡片：可承载链接、按钮或选项组，支持键盘进入、Escape 与焦点离开关闭。",
+  "whenToUse": "需要在不离开当前上下文的情况下预览补充信息，并让用户直接操作卡片里的链接、按钮或选项。",
+  "whenNotToUse": [
+    {
+      "case": "需要用户确认、补充信息或完成一个打断式任务",
+      "useInstead": "Dialog"
+    },
+    {
+      "case": "需要一组针对当前对象的命令动作",
+      "useInstead": "Menu"
+    },
+    {
+      "case": "内容应当一直留在页面里，不需要悬停或点击触发",
+      "useInstead": "Card"
+    },
+    {
+      "case": "在表单里从多个互斥值中选择一个",
+      "useInstead": "Select"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "closed": "默认状态，弹层不挂载。",
+    "hover-open": "指针在触发器上停留 delay 毫秒后打开；移入卡片保持打开，移出触发器与卡片后经 closeDelay 关闭。",
+    "focus-open": "键盘聚焦触发器后延迟打开，不抢焦点；ArrowDown / ArrowUp 把焦点送入卡片首尾控件。",
+    "press-open": "点击或轻触触发器打开；已打开时再次激活不关闭，而是把焦点移到第一个可聚焦控件。",
+    "reduced-motion": "弹层只过渡 opacity 与 scale；prefers-reduced-motion 下立即显示与消失。"
+  },
+  "parts": {
+    "HoverCard": "根组件，管理 open / defaultOpen / onOpenChange 以及触发器与卡片之间的焦点交接。",
+    "HoverCard.Trigger": "默认渲染 button 的触发器，支持 asChild、delay、closeDelay；暴露 aria-expanded 与打开时的 aria-controls。",
+    "HoverCard.Content": "Portal + Positioner + Popup；接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。"
+  },
+  "limits": {
+    "interactive": "弹层可交互，不是 tooltip；不要给它加 role=tooltip。",
+    "focus": "悬停或聚焦打开时不抢焦点；焦点只在 ArrowDown / ArrowUp 或再次激活已打开的触发器时进入卡片。",
+    "defaultDelay": "默认 delay 600ms、closeDelay 300ms；需要更快响应的控件可缩短。",
+    "portal": "弹层 Portal 到 document.body，内容需要自己的可访问语义与名称。",
+    "noClickToggle": "再次激活触发器不会关闭卡片；关闭由指针移出、点击外部、Escape 或焦点离开触发。"
+  },
+  "aliases": ["Preview Card", "悬浮卡片", "预览卡片"],
+  "replaces": ["手写 hover + focus 浮层", "点击循环切换器"],
+  "example": "<HoverCard><HoverCard.Trigger asChild><Button>查看定义</Button></HoverCard.Trigger><HoverCard.Content><Text size=\"body-sm\">悬停或聚焦触发器时显示。</Text></HoverCard.Content></HoverCard>",
+  "counterExample": "<HoverCard><HoverCard.Trigger><a>查看定义</a></HoverCard.Trigger><HoverCard.Content role=\"tooltip\"><button>操作</button></HoverCard.Content></HoverCard>",
+  "tokens": [
+    "--surface-default",
+    "--border-default",
+    "--elevation-overlay-shadow",
+    "--rounded-lg",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function"
+  ]
+}
