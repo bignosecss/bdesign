@@ -3,7 +3,7 @@
   "category": "Feedback",
   "status": "stable",
   "since": "0.1.0",
-  "description": "非阻塞的短暂通知；live region、暂停与滑动关闭由底座负责。",
+  "description": "非阻塞的短暂通知；最多同时显示 limit 条（默认 3），超出时关闭最早的一条；live region、暂停与滑动关闭由底座负责。",
   "whenToUse": "动作完成后的一次性确认，或不需要用户立即处理的问题。",
   "whenNotToUse": [
     { "case": "必须让用户确认或补充信息", "useInstead": "Dialog" },
@@ -16,7 +16,11 @@
     "Toast.useToast": "返回 add / close / update / promise。",
     "Toast.Action": "可选的操作按钮。"
   },
-  "limits": { "visible": 3, "timeoutMs": 5000, "textChars": 60 },
+  "limits": {
+    "visible": "最多 limit 条（默认 3）可见且可交互；超出时关闭最早的一条。",
+    "timeoutMs": 5000,
+    "textChars": 60
+  },
   "aliases": ["通知", "Snackbar"],
   "replaces": ["手写 role=status + 定时器"],
   "example": "<Toast.Provider><App /></Toast.Provider>；const toast = Toast.useToast(); toast.add({ title: \"已保存\" })",

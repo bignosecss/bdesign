@@ -2510,13 +2510,13 @@ export const registry: RegistryEntry[] = [
     "category": "Feedback",
     "status": "stable",
     "since": "0.1.0",
-    "description": "非阻塞的短暂通知；live region、暂停与滑动关闭由底座负责。",
+    "description": "非阻塞的短暂通知；最多同时显示 limit 条（默认 3），超出时关闭最早的一条；live region、暂停与滑动关闭由底座负责。",
     "meta": {
       "name": "Toast",
       "category": "Feedback",
       "status": "stable",
       "since": "0.1.0",
-      "description": "非阻塞的短暂通知；live region、暂停与滑动关闭由底座负责。",
+      "description": "非阻塞的短暂通知；最多同时显示 limit 条（默认 3），超出时关闭最早的一条；live region、暂停与滑动关闭由底座负责。",
       "whenToUse": "动作完成后的一次性确认，或不需要用户立即处理的问题。",
       "whenNotToUse": [
         {
@@ -2539,7 +2539,7 @@ export const registry: RegistryEntry[] = [
         "Toast.Action": "可选的操作按钮。"
       },
       "limits": {
-        "visible": 3,
+        "visible": "最多 limit 条（默认 3）可见且可交互；超出时关闭最早的一条。",
         "timeoutMs": 5000,
         "textChars": 60
       },
@@ -2571,7 +2571,7 @@ export const registry: RegistryEntry[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Maximum number of visible toasts."
+        "description": "Maximum number of toasts shown at once. Adding another closes the oldest toast."
       }
     ],
     "demos": [

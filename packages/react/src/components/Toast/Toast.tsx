@@ -1,19 +1,28 @@
 "use client";
 
 import { Toast as Primitive } from "@base-ui-components/react/toast";
-import { forwardRef, type ComponentProps, type ReactNode } from "react";
+import { forwardRef, useEffect, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 export type ToastProviderProps = {
   children?: ReactNode;
   /** Default auto-dismiss delay in ms. 0 keeps the toast until closed. */
   timeout?: number;
-  /** Maximum number of visible toasts. */
+  /** Maximum number of toasts shown at once. Adding another closes the oldest toast. */
   limit?: number;
 };
 
 function ToastList() {
-  const { toasts } = Primitive.useToastManager();
+  const { toasts, close } = Primitive.useToastManager();
+
+  // Base UI marks over-limit toasts `limited` and keeps them mounted but inert; close them so
+  // `limit` caps the visible, interactive toasts. `close` leaves `limited` on the ending toast,
+  // so the guard prevents closing it again while it unmounts.
+  useEffect(() => {
+    for (const toast of toasts) {
+      if (toast.limited && toast.transitionStatus !== "ending") close(toast.id);
+    }
+  }, [toasts, close]);
 
   return toasts.map((toast) => (
     <Primitive.Root
@@ -21,6 +30,7 @@ function ToastList() {
       toast={toast}
       className={cn(
         "rounded-lg border border-border-default bg-surface-default p-3 shadow-overlay",
+        "data-[limited]:hidden",
         "translate-y-0 transition-[opacity,translate] duration-150 motion-reduce:transition-none",
         "data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0",
         "data-[ending-style]:translate-y-2 data-[ending-style]:opacity-0",
