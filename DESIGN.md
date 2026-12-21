@@ -371,9 +371,11 @@ Motion carries state, not decoration.
   use FLIP or View Transitions for the reflow; never animate `width`, `height`, `top` or `left`.
 - **Activity loops** (`spin`) mark work with no known duration. A loop may run only while the
   work is real, and it must be paired with a status word; a bare spinner is not a status.
-- **Shimmer** is a slow linear highlight over a status word. It may loop only while the work is
-  real, and the dim stops use `content.secondary`, never `content.tertiary`. Under reduced motion
-  the word is a static `content.secondary` label.
+- **Shimmer** is a slow linear highlight over a status word: a narrow `content.primary` band
+  sweeps across a dim stop mixed from `content.secondary` toward transparent (never
+  `content.tertiary`), and the dim stop stays at or above 4.5:1 on `surface.muted`. It may loop
+  only while the work is real. Under reduced motion the word is a static `content.secondary`
+  label.
 - **Skeleton** is a placeholder sweep for a structure whose shape is already known. It is
   decorative (`aria-hidden`) and becomes a static `surface.muted` block under reduced motion.
 - **Typing dots** are the short-wait loop: three dots rise in sequence, 150ms apart. The same
