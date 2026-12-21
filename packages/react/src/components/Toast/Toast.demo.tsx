@@ -25,6 +25,19 @@ function ToastTrigger() {
       >
         显示错误通知
       </Button>
+      <Button
+        variant="outlined"
+        onClick={() => {
+          for (let index = 1; index <= 5; index += 1) {
+            toast.add({
+              title: `通知 ${index}`,
+              description: "连续触发，最多同时显示 3 条。",
+            });
+          }
+        }}
+      >
+        连续显示 5 条
+      </Button>
     </div>
   );
 }

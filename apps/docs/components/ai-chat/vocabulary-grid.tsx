@@ -66,7 +66,7 @@ function TermCard({
       aria-labelledby={`${term.id}-title`}
       data-term={term.id}
       className={cn(
-        "flex scroll-mt-32 flex-col gap-3 rounded-lg border border-border-default bg-surface-default p-4",
+        "flex min-w-0 scroll-mt-32 flex-col gap-3 rounded-lg border border-border-default bg-surface-default p-4",
         term.wide && "lg:col-span-2",
       )}
     >
@@ -182,7 +182,7 @@ function VocabularyGridInner() {
     <div className="flex flex-col gap-5" data-testid="chat-vocabulary" data-playing={playing}>
       <nav
         aria-label="按类别筛选"
-        className="sticky top-14 z-30 -mx-5 flex flex-wrap items-center gap-2 border-b border-border-default bg-surface-page/95 px-5 py-3 backdrop-blur"
+        className="bd-breakout sticky top-14 z-30 flex flex-wrap items-center gap-2 border-b border-border-default bg-surface-page/95 py-3 backdrop-blur"
       >
         <Chip selected={filter === "all"} onClick={() => setFilter("all")}>
           All
@@ -215,7 +215,7 @@ function VocabularyGridInner() {
         </p>
       ) : null}
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="bd-breakout grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         {visible.map((term) => (
           <TermCard key={term.id} term={term} playing={playing} onJump={jumpToTerm} />
         ))}

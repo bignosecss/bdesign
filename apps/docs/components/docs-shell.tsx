@@ -24,23 +24,31 @@ export function DocsShell({ version, children }: { version: string; children: Re
   return (
     <>
       <SiteHeader version={version} />
-      <div className="mx-auto flex w-full max-w-[var(--spacing-page-max-width)] gap-8 px-5 py-6">
+      <div className="flex w-full gap-8 px-5 py-6">
         <DocsSidebar />
         <main id="content" tabIndex={-1} className="min-w-0 flex-1 pb-16">
-          <div
-            className="mb-5 flex flex-wrap items-center justify-between gap-3"
-            data-pagefind-ignore
-          >
-            <Breadcrumbs crumbs={crumbs} currentHref={pathname} />
-            <MobileDocsDirectory />
-          </div>
           <div className="flex min-w-0 items-start gap-8">
-            <div data-pagefind-body className="min-w-0 flex-1">
-              {children}
+            <div className="bd-reading-area min-w-0 flex-1">
+              <div
+                className="mx-auto mb-5 flex w-full max-w-[var(--spacing-content-max-width)] flex-wrap items-center justify-between gap-3"
+                data-pagefind-ignore
+              >
+                <Breadcrumbs crumbs={crumbs} currentHref={pathname} />
+                <MobileDocsDirectory />
+              </div>
+              <div
+                data-pagefind-body
+                data-reading-column
+                className="mx-auto min-w-0 w-full max-w-[var(--spacing-content-max-width)]"
+              >
+                {children}
+              </div>
+              <div className="mx-auto w-full max-w-[var(--spacing-content-max-width)]">
+                <DocsPager prev={pager.prev} next={pager.next} />
+              </div>
             </div>
             <TableOfContents items={toc} />
           </div>
-          <DocsPager prev={pager.prev} next={pager.next} />
         </main>
       </div>
       <SiteFooter />

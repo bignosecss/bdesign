@@ -164,7 +164,7 @@ export default function DocsIntroductionPage() {
           </Heading>
           <Text tone="secondary">按目标选择下一页；左侧目录列出全部文档。</Text>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="bd-breakout grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {starts.map((item) => (
             <Link key={item.href} href={item.href} className="no-underline">
               <Card className="h-full transition-colors hover:border-border-strong">

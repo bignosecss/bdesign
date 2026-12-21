@@ -125,7 +125,7 @@
   --spacing-2xl: 40px;
   --spacing-page-gutter: 20px;
   --spacing-page-block: 24px;
-  --spacing-page-max-width: 72rem;
+  --spacing-content-max-width: 48rem;
 
   /* Motion */
   --motion-state-change-duration: 150ms;

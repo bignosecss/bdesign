@@ -10,7 +10,7 @@ const linkClasses =
 export function SiteFooter() {
   return (
     <footer className="border-t border-border-default bg-surface-page" data-pagefind-ignore>
-      <div className="mx-auto flex w-full max-w-[var(--spacing-page-max-width)] flex-col gap-8 px-5 py-10 sm:flex-row sm:justify-between">
+      <div className="flex w-full flex-col gap-8 px-5 py-10 sm:flex-row sm:justify-between">
         <div className="flex max-w-xs flex-col gap-3">
           <Wordmark />
           <Text size="body-sm" tone="secondary">
@@ -50,7 +50,7 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="border-t border-border-default">
-        <div className="mx-auto flex w-full max-w-[var(--spacing-page-max-width)] flex-wrap items-center justify-between gap-2 px-5 py-4">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 px-5 py-4">
           <Text size="body-sm" tone="tertiary">
             built with bdesign
           </Text>

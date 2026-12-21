@@ -1,6 +1,6 @@
 # Decisions
 
-Status: active. Last reviewed: 2026-12-20. Revisit a record when the code contradicts it or its
+Status: active. Last reviewed: 2026-12-21. Revisit a record when the code contradicts it or its
 recorded cost stops being acceptable; supersede with a new dated entry instead of rewriting history.
 
 This file records implementation decisions that are not obvious from `DESIGN.md`, the code or git
@@ -310,3 +310,28 @@ loop, or a third consumer package needs shared pipelines.
   displayed variant loads once the figure scrolls into view. `landing.spec.ts` checks the
   still/motion swap and theme switch, and `visual.spec.ts` scrolls the page before capturing lazy
   media.
+
+## D28 — Full-bleed shell, 48rem reading column and breakout
+
+- **Choice:** `DESIGN.md` replaces `spacing.page-max-width` (72rem) with `spacing.content-max-width`
+  (48rem). The docs, marketing, 404, header and footer shells fill the viewport with `page-gutter`
+  inline padding. Docs content sits in a centered reading column capped at 48rem inside the article
+  area between the sidebar and TOC; breadcrumbs and the pager align to that column. A single
+  `.bd-breakout` class, scoped under `.bd-reading-area` with `container-type: inline-size`, uses
+  `100cqi` and `margin-inline: calc(50% - 50cqi)` so wide content spans the article area while
+  staying centered on the reading column. A breakout element must sit in a full-width block
+  inside the reading column, because `margin-inline` resolves against its containing block. It
+  applies to `DemoPreview`, docs `CodeBlock`, `PropTable`, `ArchitectureFigure`, foundations data
+  rows, contrast tables and color swatch grids, wide card grids and the AI chat vocabulary filter
+  bar and card grid.
+- **Reason:** a full-bleed shell keeps the sidebar and TOC pinned to the viewport edges without
+  stretching prose, while container-query units let breakout content track the article area at every
+  width where the navigation columns appear or hide. Scoping the utility under the docs reading area
+  keeps the landing page's reused `CodeBlock` and `ArchitectureFigure` inside their existing layouts.
+- **Cost:** `--spacing-page-max-width` is removed, which is breaking for consumers and ships as a
+  minor change under the 0.x convention. The Do/Don't grid on component pages breaks out so its two
+  examples share the article area, while the child code blocks opt out with `breakout={false}` so
+  neither one individually spans the grid. The docs shell keeps `data-pagefind-body` on the reading
+  column and `data-pagefind-ignore` on chrome, so search scope is unchanged. E2E checks full-bleed
+  widths, navigation visibility, the 48rem column and breakout centering and containment across
+  768–1920, and horizontal overflow at 360, 375 and 1920.

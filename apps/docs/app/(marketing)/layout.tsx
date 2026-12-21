@@ -6,11 +6,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
   return (
     <>
       <SiteHeader version={releaseVersion} />
-      <main
-        id="content"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-[var(--spacing-page-max-width)] px-5"
-      >
+      <main id="content" tabIndex={-1} className="w-full px-5">
         {children}
       </main>
       <SiteFooter />

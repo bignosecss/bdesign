@@ -1,4 +1,38 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+// The removed spacing.page-max-width shell cap (72rem); the full-bleed shell must exceed it.
+const REMOVED_PAGE_MAX_WIDTH = 72 * 16;
+const READING_COLUMN_MAX_WIDTH = 48 * 16;
+
+const OVERFLOW_PATHS = [
+  "/bdesign/",
+  "/bdesign/docs/",
+  "/bdesign/docs/getting-started/",
+  "/bdesign/docs/foundations/",
+  "/bdesign/docs/foundations/color/",
+  "/bdesign/docs/foundations/typography/",
+  "/bdesign/docs/foundations/spacing/",
+  "/bdesign/docs/components/",
+  "/bdesign/docs/components/button/",
+  "/bdesign/docs/components/chat/",
+  "/bdesign/docs/components/dialog/",
+  "/bdesign/docs/patterns/ai-chat/",
+  "/bdesign/docs/patterns/forms/",
+  "/bdesign/docs/patterns/feedback/",
+  "/bdesign/docs/resources/design-md/",
+  "/bdesign/docs/resources/changelog/",
+  "/bdesign/does-not-exist/",
+];
+
+async function scrollThroughPage(page: Page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 600) {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    window.scrollTo(0, 0);
+  });
+}
 
 test.describe("production polish", () => {
   test("unknown routes render the 404 page with status 404", async ({ page }) => {
@@ -76,20 +110,106 @@ test.describe("production polish", () => {
     await expect(page.locator("#content")).toBeFocused();
   });
 
-  test("page containers cap at the 72rem page-max-width token on wide screens", async ({
-    page,
-  }) => {
+  test("site shells are full-bleed at 1920px", async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     for (const path of ["/bdesign/", "/bdesign/docs/components/button/"]) {
       await page.goto(path, { waitUntil: "networkidle" });
       const widths = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
         header: document.querySelector("header > div")?.getBoundingClientRect().width ?? 0,
+        footer: document.querySelector("footer > div")?.getBoundingClientRect().width ?? 0,
         main: document.querySelector("main")?.getBoundingClientRect().width ?? 0,
       }));
       expect(widths.header, path).toBeGreaterThan(0);
-      expect(widths.header, path).toBeLessThanOrEqual(1152 + 1);
+      expect(Math.abs(widths.header - widths.viewport), `${path} header`).toBeLessThanOrEqual(1);
+      expect(widths.footer, path).toBeGreaterThan(0);
+      expect(Math.abs(widths.footer - widths.viewport), `${path} footer`).toBeLessThanOrEqual(1);
       expect(widths.main, path).toBeGreaterThan(0);
-      expect(widths.main, path).toBeLessThanOrEqual(1152 + 1);
+      expect(widths.main, path).toBeGreaterThan(REMOVED_PAGE_MAX_WIDTH);
+    }
+  });
+
+  test("docs reading column caps at 48rem and wide content breaks out across viewports", async ({
+    page,
+  }) => {
+    for (const width of [1920, 1440, 1280, 1100, 1024, 768]) {
+      await page.setViewportSize({ width, height: 1080 });
+      await page.goto("/bdesign/docs/components/button/", { waitUntil: "networkidle" });
+      const layout = await page.evaluate(() => {
+        const reading = document.querySelector("[data-reading-column]");
+        const breakout = document.querySelector("[data-demo-preview]");
+        const area = document.querySelector(".bd-reading-area");
+        const sidebar = document.querySelector('aside[aria-label="文档导航"]');
+        const toc = document.querySelector('aside[aria-label="本页目录"]');
+        if (!reading || !breakout || !area) {
+          return {
+            readingWidth: 0,
+            breakoutWidth: 0,
+            areaWidth: 0,
+            readingCenterDelta: 9999,
+            breakoutCenterDelta: 9999,
+            breakoutEdgesDelta: 9999,
+            pagefindOnReading: false,
+            sidebarVisible: false,
+            tocVisible: false,
+          };
+        }
+        const readingBox = reading.getBoundingClientRect();
+        const breakoutBox = breakout.getBoundingClientRect();
+        const areaBox = area.getBoundingClientRect();
+        const areaCenter = areaBox.left + areaBox.width / 2;
+        const visible = (node: Element | null) =>
+          node !== null && getComputedStyle(node).display !== "none";
+        return {
+          readingWidth: readingBox.width,
+          breakoutWidth: breakoutBox.width,
+          areaWidth: areaBox.width,
+          readingCenterDelta: Math.abs(readingBox.left + readingBox.width / 2 - areaCenter),
+          breakoutCenterDelta: Math.abs(breakoutBox.left + breakoutBox.width / 2 - areaCenter),
+          breakoutEdgesDelta: Math.max(
+            Math.abs(breakoutBox.left - areaBox.left),
+            Math.abs(breakoutBox.right - areaBox.right),
+          ),
+          pagefindOnReading: reading.hasAttribute("data-pagefind-body"),
+          sidebarVisible: visible(sidebar),
+          tocVisible: visible(toc),
+        };
+      });
+
+      const label = `${width}px`;
+      expect(layout.sidebarVisible, `${label} sidebar`).toBe(width >= 1024);
+      expect(layout.tocVisible, `${label} toc`).toBe(width >= 1280);
+      expect(layout.readingWidth, label).toBeGreaterThan(0);
+      expect(
+        Math.abs(layout.readingWidth - Math.min(layout.areaWidth, READING_COLUMN_MAX_WIDTH)),
+        label,
+      ).toBeLessThanOrEqual(1);
+      expect(Math.abs(layout.breakoutWidth - layout.areaWidth), label).toBeLessThanOrEqual(1);
+      expect(layout.breakoutCenterDelta, label).toBeLessThanOrEqual(1);
+      expect(layout.breakoutEdgesDelta, label).toBeLessThanOrEqual(1);
+      expect(layout.readingCenterDelta, label).toBeLessThanOrEqual(1);
+      expect(layout.pagefindOnReading, label).toBe(true);
+    }
+  });
+
+  test("foundations color swatch grids break out at 1920px", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto("/bdesign/docs/foundations/color/", { waitUntil: "networkidle" });
+    const layout = await page.evaluate(() => {
+      const area = document.querySelector(".bd-reading-area")?.getBoundingClientRect();
+      const grids = [...document.querySelectorAll(".bd-breakout")].map((node) => {
+        const box = node.getBoundingClientRect();
+        return { width: box.width, left: box.left, right: box.right };
+      });
+      return area
+        ? { areaWidth: area.width, areaLeft: area.left, areaRight: area.right, grids }
+        : { areaWidth: 0, areaLeft: 0, areaRight: 0, grids: [] };
+    });
+    expect(layout.grids.length).toBeGreaterThanOrEqual(4);
+    for (const grid of layout.grids) {
+      expect(Math.abs(grid.width - layout.areaWidth)).toBeLessThanOrEqual(1);
+      expect(Math.abs(grid.left - layout.areaLeft)).toBeLessThanOrEqual(1);
+      expect(Math.abs(grid.right - layout.areaRight)).toBeLessThanOrEqual(1);
     }
   });
 
@@ -121,28 +241,28 @@ test.describe("production polish", () => {
 test.describe("mobile overflow", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test("docs pages have no horizontal overflow at 375px", async ({ page }) => {
-    for (const path of [
-      "/bdesign/docs/",
-      "/bdesign/docs/getting-started/",
-      "/bdesign/docs/foundations/color/",
-      "/bdesign/docs/components/button/",
-      "/bdesign/docs/components/chat/",
-      "/bdesign/docs/components/dialog/",
-      "/bdesign/docs/patterns/ai-chat/",
-      "/bdesign/docs/patterns/forms/",
-      "/bdesign/docs/patterns/feedback/",
-      "/bdesign/docs/resources/design-md/",
-      "/bdesign/does-not-exist/",
-    ]) {
+  for (const width of [375, 360]) {
+    test(`key pages have no horizontal overflow at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 });
+      for (const path of OVERFLOW_PATHS) {
+        await page.goto(path, { waitUntil: "networkidle" });
+        await scrollThroughPage(page);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, `${path} @ ${width}px`).toBeLessThanOrEqual(0);
+      }
+    });
+  }
+});
+
+test.describe("wide overflow", () => {
+  test.use({ viewport: { width: 1920, height: 1080 } });
+
+  test("key pages have no horizontal overflow at 1920px", async ({ page }) => {
+    for (const path of OVERFLOW_PATHS) {
       await page.goto(path, { waitUntil: "networkidle" });
-      await page.evaluate(async () => {
-        for (let y = 0; y < document.body.scrollHeight; y += 600) {
-          window.scrollTo(0, y);
-          await new Promise((resolve) => setTimeout(resolve, 20));
-        }
-        window.scrollTo(0, 0);
-      });
+      await scrollThroughPage(page);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );

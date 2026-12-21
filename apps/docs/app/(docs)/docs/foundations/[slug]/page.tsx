@@ -81,8 +81,10 @@ function Swatch({ path, entry }: { path: string; entry: ColorEntry }) {
         style={{ backgroundColor: entry.hex ?? entry.value }}
       />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-mono text-body-sm text-content-primary">{path}</span>
-        <span className="block truncate font-mono text-label-sm text-content-tertiary">
+        <span className="block font-mono text-body-sm wrap-anywhere text-content-primary">
+          {path}
+        </span>
+        <span className="block font-mono text-label-sm wrap-anywhere text-content-tertiary">
           {entry.hex ?? entry.value} · {entry.cssVar}
         </span>
       </span>
@@ -100,7 +102,7 @@ function ColorColumn({ title, entries }: { title: string; entries: ColorMap }) {
       {Object.entries(groups).map(([name, items]) => (
         <div key={name} className="flex flex-col gap-2">
           <p className="text-label-sm text-content-tertiary">{name}</p>
-          <ul className="grid grid-cols-1 gap-2 xl:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2 2xl:grid-cols-2">
             {items.map(([path, entry]) => (
               <Swatch key={path} path={path} entry={entry} />
             ))}
@@ -134,7 +136,7 @@ function ContrastTable({ entries }: { entries: ColorMap }) {
   pairs.push(["border.control", "surface.default", 3], ["focus.ring", "surface.page", 3]);
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-border-default">
+    <div className="bd-breakout overflow-x-auto rounded-lg border border-border-default">
       <table className="w-full border-collapse text-left">
         <thead>
           <tr className="bg-surface-muted">
@@ -193,14 +195,14 @@ function ColorFoundation() {
         <Heading level={2} size="md" id="palette">
           Palette
         </Heading>
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <ul className="bd-breakout grid grid-cols-1 gap-2 sm:grid-cols-2">
           {Object.entries(colors.palette).map(([path, entry]) => (
             <Swatch key={path} path={path} entry={entry} />
           ))}
         </ul>
       </section>
 
-      <section className="grid gap-8 xl:grid-cols-2">
+      <section className="bd-breakout grid gap-8 xl:grid-cols-2">
         <ColorColumn title="语义角色 · 浅色" entries={colors.light} />
         <ColorColumn title="语义角色 · 深色" entries={colors.dark} />
       </section>
@@ -248,29 +250,31 @@ function TypographyFoundation() {
         <Heading level={2} size="md" id="type-scale">
           Type scale
         </Heading>
-        {Object.entries(typography).map(([name, spec]) => (
-          <div
-            key={name}
-            className="flex flex-wrap items-baseline gap-4 border-b border-border-default pb-3"
-          >
-            <code className="w-28 shrink-0 font-mono text-label-sm text-accent-text">{name}</code>
-            <span
-              className="min-w-0 flex-1"
-              style={{
-                fontFamily: spec.fontFamily,
-                fontSize: spec.fontSize,
-                lineHeight: spec.lineHeight,
-                fontWeight: spec.fontWeight,
-                letterSpacing: spec.letterSpacing,
-              }}
+        <div className="bd-breakout flex flex-col gap-3">
+          {Object.entries(typography).map(([name, spec]) => (
+            <div
+              key={name}
+              className="flex flex-wrap items-baseline gap-4 border-b border-border-default pb-3"
             >
-              设计系统让每个决定只写一次
-            </span>
-            <span className="font-mono text-label-sm text-content-tertiary">
-              {spec.fontSize} / {spec.lineHeight} / {spec.fontWeight}
-            </span>
-          </div>
-        ))}
+              <code className="w-28 shrink-0 font-mono text-label-sm text-accent-text">{name}</code>
+              <span
+                className="min-w-0 flex-1"
+                style={{
+                  fontFamily: spec.fontFamily,
+                  fontSize: spec.fontSize,
+                  lineHeight: spec.lineHeight,
+                  fontWeight: spec.fontWeight,
+                  letterSpacing: spec.letterSpacing,
+                }}
+              >
+                设计系统让每个决定只写一次
+              </span>
+              <span className="font-mono text-label-sm text-content-tertiary">
+                {spec.fontSize} / {spec.lineHeight} / {spec.fontWeight}
+              </span>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="flex flex-col gap-2">
@@ -315,7 +319,7 @@ const componentTokens = tokens.components as unknown as Record<
   { value: string; cssVar: string }
 >;
 
-const LAYOUT_KEYS = new Set(["page-gutter", "page-block", "page-max-width"]);
+const LAYOUT_KEYS = new Set(["page-gutter", "page-block", "content-max-width"]);
 
 function SpacingFoundation() {
   return (
@@ -429,7 +433,7 @@ function MotionFoundation() {
         title="动效"
         body="动效只表达状态，不做装饰。状态变化 150ms；到达高亮只播一次。减少动态时去掉位移与渐变，但保留信息。"
       />
-      <ul className="flex flex-col gap-4">
+      <ul className="bd-breakout flex flex-col gap-4">
         {Object.entries(motion).map(([name, spec]) => (
           <li key={name} className="flex flex-col gap-2 border-b border-border-default pb-4">
             <span className="font-mono text-body-sm text-accent-text">motion.{name}</span>
