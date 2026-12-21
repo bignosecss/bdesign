@@ -333,5 +333,5 @@ loop, or a third consumer package needs shared pipelines.
   examples share the article area, while the child code blocks opt out with `breakout={false}` so
   neither one individually spans the grid. The docs shell keeps `data-pagefind-body` on the reading
   column and `data-pagefind-ignore` on chrome, so search scope is unchanged. E2E checks full-bleed
-  widths, the 48rem column, breakout centering and containment across 1024–1920, and horizontal
-  overflow at 375 and 1920.
+  widths, navigation visibility, the 48rem column and breakout centering and containment across
+  768–1920, and horizontal overflow at 375 and 1920.

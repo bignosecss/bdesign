@@ -158,7 +158,7 @@ html.dark .arch-media-dark-motion {
 /* Docs reading area: the reading column caps at 48rem, while breakout children
    span the full area between the sidebar and table of contents. A breakout must
    sit in a full-width block inside the reading column: `50%` resolves against
-   that block, so a narrower parent would shift the centering. */
+   that block, so an off-center or narrower parent would shift the centering. */
 .bd-reading-area {
   container: bd-reading / inline-size;
 }

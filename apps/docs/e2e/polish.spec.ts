@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // The removed spacing.page-max-width shell cap (72rem); the full-bleed shell must exceed it.
 const REMOVED_PAGE_MAX_WIDTH = 72 * 16;
+const READING_COLUMN_MAX_WIDTH = 48 * 16;
 
 const OVERFLOW_PATHS = [
   "/bdesign/",
@@ -114,7 +115,7 @@ test.describe("production polish", () => {
     for (const path of ["/bdesign/", "/bdesign/docs/components/button/"]) {
       await page.goto(path, { waitUntil: "networkidle" });
       const widths = await page.evaluate(() => ({
-        viewport: window.innerWidth,
+        viewport: document.documentElement.clientWidth,
         header: document.querySelector("header > div")?.getBoundingClientRect().width ?? 0,
         footer: document.querySelector("footer > div")?.getBoundingClientRect().width ?? 0,
         main: document.querySelector("main")?.getBoundingClientRect().width ?? 0,
@@ -131,13 +132,15 @@ test.describe("production polish", () => {
   test("docs reading column caps at 48rem and wide content breaks out across viewports", async ({
     page,
   }) => {
-    for (const width of [1920, 1440, 1280, 1024]) {
+    for (const width of [1920, 1440, 1280, 1100, 1024, 768]) {
       await page.setViewportSize({ width, height: 1080 });
       await page.goto("/bdesign/docs/components/button/", { waitUntil: "networkidle" });
       const layout = await page.evaluate(() => {
         const reading = document.querySelector("[data-reading-column]");
         const breakout = document.querySelector("[data-demo-preview]");
         const area = document.querySelector(".bd-reading-area");
+        const sidebar = document.querySelector('aside[aria-label="文档导航"]');
+        const toc = document.querySelector('aside[aria-label="本页目录"]');
         if (!reading || !breakout || !area) {
           return {
             readingWidth: 0,
@@ -147,12 +150,16 @@ test.describe("production polish", () => {
             breakoutCenterDelta: 9999,
             breakoutEdgesDelta: 9999,
             pagefindOnReading: false,
+            sidebarVisible: false,
+            tocVisible: false,
           };
         }
         const readingBox = reading.getBoundingClientRect();
         const breakoutBox = breakout.getBoundingClientRect();
         const areaBox = area.getBoundingClientRect();
         const areaCenter = areaBox.left + areaBox.width / 2;
+        const visible = (node: Element | null) =>
+          node !== null && getComputedStyle(node).display !== "none";
         return {
           readingWidth: readingBox.width,
           breakoutWidth: breakoutBox.width,
@@ -164,13 +171,17 @@ test.describe("production polish", () => {
             Math.abs(breakoutBox.right - areaBox.right),
           ),
           pagefindOnReading: reading.hasAttribute("data-pagefind-body"),
+          sidebarVisible: visible(sidebar),
+          tocVisible: visible(toc),
         };
       });
 
       const label = `${width}px`;
+      expect(layout.sidebarVisible, `${label} sidebar`).toBe(width >= 1024);
+      expect(layout.tocVisible, `${label} toc`).toBe(width >= 1280);
       expect(layout.readingWidth, label).toBeGreaterThan(0);
       expect(
-        Math.abs(layout.readingWidth - Math.min(layout.areaWidth, 768)),
+        Math.abs(layout.readingWidth - Math.min(layout.areaWidth, READING_COLUMN_MAX_WIDTH)),
         label,
       ).toBeLessThanOrEqual(1);
       expect(Math.abs(layout.breakoutWidth - layout.areaWidth), label).toBeLessThanOrEqual(1);
@@ -178,6 +189,27 @@ test.describe("production polish", () => {
       expect(layout.breakoutEdgesDelta, label).toBeLessThanOrEqual(1);
       expect(layout.readingCenterDelta, label).toBeLessThanOrEqual(1);
       expect(layout.pagefindOnReading, label).toBe(true);
+    }
+  });
+
+  test("foundations color swatch grids break out at 1920px", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto("/bdesign/docs/foundations/color/", { waitUntil: "networkidle" });
+    const layout = await page.evaluate(() => {
+      const area = document.querySelector(".bd-reading-area")?.getBoundingClientRect();
+      const grids = [...document.querySelectorAll(".bd-breakout")].map((node) => {
+        const box = node.getBoundingClientRect();
+        return { width: box.width, left: box.left, right: box.right };
+      });
+      return area
+        ? { areaWidth: area.width, areaLeft: area.left, areaRight: area.right, grids }
+        : { areaWidth: 0, areaLeft: 0, areaRight: 0, grids: [] };
+    });
+    expect(layout.grids.length).toBeGreaterThanOrEqual(4);
+    for (const grid of layout.grids) {
+      expect(Math.abs(grid.width - layout.areaWidth)).toBeLessThanOrEqual(1);
+      expect(Math.abs(grid.left - layout.areaLeft)).toBeLessThanOrEqual(1);
+      expect(Math.abs(grid.right - layout.areaRight)).toBeLessThanOrEqual(1);
     }
   });
 

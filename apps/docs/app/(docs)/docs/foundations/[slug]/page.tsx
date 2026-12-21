@@ -82,7 +82,7 @@ function Swatch({ path, entry }: { path: string; entry: ColorEntry }) {
       />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-mono text-body-sm text-content-primary">{path}</span>
-        <span className="block truncate font-mono text-label-sm text-content-tertiary">
+        <span className="block font-mono text-label-sm break-all text-content-tertiary">
           {entry.hex ?? entry.value} · {entry.cssVar}
         </span>
       </span>
@@ -100,7 +100,7 @@ function ColorColumn({ title, entries }: { title: string; entries: ColorMap }) {
       {Object.entries(groups).map(([name, items]) => (
         <div key={name} className="flex flex-col gap-2">
           <p className="text-label-sm text-content-tertiary">{name}</p>
-          <ul className="grid grid-cols-1 gap-2 xl:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2 2xl:grid-cols-2">
             {items.map(([path, entry]) => (
               <Swatch key={path} path={path} entry={entry} />
             ))}
