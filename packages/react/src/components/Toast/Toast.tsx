@@ -8,7 +8,11 @@ export type ToastProviderProps = {
   children?: ReactNode;
   /** Default auto-dismiss delay in ms. 0 keeps the toast until closed. */
   timeout?: number;
-  /** Maximum number of toasts shown at once. Adding another closes the oldest toast. */
+  /**
+   * Maximum number of toasts shown at once. Adding another closes the oldest toast; replaced
+   * toasts still run their `onClose` and `onRemove` callbacks, and a changed value applies on the
+   * next toast added or closed.
+   */
   limit?: number;
 };
 
@@ -17,7 +21,10 @@ function ToastList() {
 
   // Base UI marks over-limit toasts `limited` and keeps them mounted but inert; close them so
   // `limit` caps the visible, interactive toasts. `close` leaves `limited` on the ending toast,
-  // so the guard prevents closing it again while it unmounts.
+  // so the guard prevents closing it again while it unmounts. StrictMode's double
+  // `recalculateHeight` can reset `ending` to undefined; re-closing converges, so there is no
+  // "already closing" ref guard, which would strand the hidden toast. `close` also runs Base
+  // UI's viewport focus management, which can move focus off a toast evicted while focused.
   useEffect(() => {
     for (const toast of toasts) {
       if (toast.limited && toast.transitionStatus !== "ending") close(toast.id);

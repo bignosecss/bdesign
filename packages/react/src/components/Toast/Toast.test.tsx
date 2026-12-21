@@ -54,7 +54,7 @@ function Demo() {
   );
 }
 
-async function waitForVisibleTitles(titles: string[]) {
+async function waitForTitlesInDocument(titles: string[]) {
   await waitFor(() => {
     for (const title of ALL_TITLES) {
       if (titles.includes(title)) {
@@ -98,7 +98,7 @@ describe("Toast", () => {
     );
 
     await userEvent.click(screen.getByRole("button", { name: "连续显示 5 条" }));
-    await waitForVisibleTitles(["通知 3", "通知 4", "通知 5"]);
+    await waitForTitlesInDocument(["通知 3", "通知 4", "通知 5"]);
     expect(document.querySelectorAll(CLOSE_BUTTON)).toHaveLength(3);
     expect(document.querySelectorAll("[data-limited]")).toHaveLength(0);
 
@@ -120,7 +120,7 @@ describe("Toast", () => {
     await userEvent.click(screen.getByRole("button", { name: "显示错误通知" }));
     expect(await screen.findByText("同步失败")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "连续显示 3 条" }));
-    await waitForVisibleTitles(["通知 1", "通知 2", "通知 3"]);
+    await waitForTitlesInDocument(["通知 1", "通知 2", "通知 3"]);
     expect(document.querySelectorAll(CLOSE_BUTTON)).toHaveLength(3);
     expect(document.querySelectorAll("[data-limited]")).toHaveLength(0);
   });
@@ -133,9 +133,9 @@ describe("Toast", () => {
     );
 
     await userEvent.click(screen.getByRole("button", { name: "显示高优先级通知" }));
-    await waitForVisibleTitles(["高优先级"]);
+    await waitForTitlesInDocument(["高优先级"]);
     await userEvent.click(screen.getByRole("button", { name: "连续显示 3 条" }));
-    await waitForVisibleTitles(["通知 1", "通知 2", "通知 3"]);
+    await waitForTitlesInDocument(["通知 1", "通知 2", "通知 3"]);
     expect(document.querySelectorAll(CLOSE_BUTTON)).toHaveLength(3);
     expect(document.querySelectorAll("[data-limited]")).toHaveLength(0);
   });
@@ -148,9 +148,9 @@ describe("Toast", () => {
     );
 
     await userEvent.click(screen.getByRole("button", { name: "连续显示 3 条" }));
-    await waitForVisibleTitles(["通知 1", "通知 2", "通知 3"]);
+    await waitForTitlesInDocument(["通知 1", "通知 2", "通知 3"]);
     await userEvent.click(screen.getByRole("button", { name: "显示通知" }));
-    await waitForVisibleTitles(["已保存", "通知 2", "通知 3"]);
+    await waitForTitlesInDocument(["已保存", "通知 2", "通知 3"]);
     expect(document.querySelectorAll(CLOSE_BUTTON)).toHaveLength(3);
     expect(document.querySelectorAll("[data-limited]")).toHaveLength(0);
   });
@@ -163,7 +163,7 @@ describe("Toast", () => {
     );
 
     await userEvent.click(screen.getByRole("button", { name: "连续显示 5 条" }));
-    await waitForVisibleTitles(["通知 4", "通知 5"]);
+    await waitForTitlesInDocument(["通知 4", "通知 5"]);
     expect(document.querySelectorAll(CLOSE_BUTTON)).toHaveLength(2);
     expect(document.querySelectorAll("[data-limited]")).toHaveLength(0);
   });
@@ -176,7 +176,7 @@ describe("Toast", () => {
     );
 
     await userEvent.click(screen.getByRole("button", { name: "连续显示 5 条" }));
-    await waitForVisibleTitles(["通知 3", "通知 4", "通知 5"]);
+    await waitForTitlesInDocument(["通知 3", "通知 4", "通知 5"]);
     await expectNoA11yViolations(document.body);
   });
 });
