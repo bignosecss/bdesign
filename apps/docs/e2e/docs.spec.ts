@@ -240,6 +240,10 @@ test.describe("docs information architecture", () => {
 
     const main = page.getByRole("main");
     await expect(main).toContainText("Appendix — Token naming");
+    await expect(main).toContainText(
+      "Colors、Typography、Layout、Shapes、Motion & Micro-interaction 与 Components 给出 YAML token",
+    );
+    await expect(main).not.toContainText("每节同时给出");
     await expect(main).not.toContainText("迁移表");
   });
 

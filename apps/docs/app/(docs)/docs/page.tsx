@@ -139,7 +139,7 @@ export default function DocsIntroductionPage() {
           </Heading>
           <Text tone="secondary" className="max-w-2xl">
             {`DESIGN.md 经 build.mjs 编译成 CSS、Tailwind bridge、JSON 与类型；check.mjs 重新生成一遍并比对磁盘；组件消费语义 token，文档站再用这些组件构建自己。` +
-              `文档站自身也应用这套布局：全幅外壳、居中 ${spacing["content-max-width"]} 阅读列与宽内容突破。`}
+              `文档页自身也应用这套布局：全幅外壳、居中 ${spacing["content-max-width"]} 阅读列与宽内容突破。`}
           </Text>
         </div>
         <ArchitectureFigure />

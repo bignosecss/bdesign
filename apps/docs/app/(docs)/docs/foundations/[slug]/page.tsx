@@ -1,6 +1,7 @@
 import { Badge, Heading, Text } from "@bignosecss/bdesign-react";
 import tokens from "@bignosecss/bdesign/tokens.json";
 import { notFound } from "next/navigation";
+import { layoutRule } from "@/lib/layout-rule";
 import { foundations } from "@/lib/nav";
 
 type ColorEntry = {
@@ -323,14 +324,9 @@ const LAYOUT_KEYS = ["page-gutter", "page-block", "content-max-width"] as const;
 const LAYOUT_KEY_SET = new Set<string>(LAYOUT_KEYS);
 const LAYOUT_DESCRIPTIONS: Record<(typeof LAYOUT_KEYS)[number], string> = {
   "page-gutter": "站点外壳的左右内边距；外壳全幅铺满视口，不设最大宽度。",
-  "page-block": "文档外壳的上下内边距。",
+  "page-block": "文档页外壳的上下内边距。",
   "content-max-width": "居中阅读列的最大宽度；宽内容可突破到侧栏与本页目录之间。",
 };
-const layoutRule =
-  `站点外壳全幅铺满视口、不设最大宽度，以 spacing.page-gutter（${spacing["page-gutter"]}）作为左右内边距；` +
-  `文档外壳以 spacing.page-block（${spacing["page-block"]}）作为上下内边距。` +
-  `文档正文位于居中的阅读列中，宽度上限为 spacing.content-max-width（${spacing["content-max-width"]}）；` +
-  `live demo、代码块、表格、卡片网格和图表等宽内容可以突破阅读列，铺满侧栏与本页目录之间的宽度。`;
 
 function SpacingFoundation() {
   return (
