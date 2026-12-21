@@ -36,7 +36,8 @@ test("the spec token groups are emitted", () => {
   assert.match(css, /--rounded-lg: 12px;/);
   assert.match(css, /--motion-state-change-duration: 150ms;/);
   assert.match(css, /--text-headline-lg: 24px;/);
-  assert.match(css, /--spacing-page-max-width: 72rem;/);
+  assert.match(css, /--spacing-content-max-width: 48rem;/);
+  assert.doesNotMatch(css, /--spacing-page-max-width/);
   assert.match(css, /--brand-primary:/);
 });
 

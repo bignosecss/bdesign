@@ -315,7 +315,7 @@ const componentTokens = tokens.components as unknown as Record<
   { value: string; cssVar: string }
 >;
 
-const LAYOUT_KEYS = new Set(["page-gutter", "page-block", "page-max-width"]);
+const LAYOUT_KEYS = new Set(["page-gutter", "page-block", "content-max-width"]);
 
 function SpacingFoundation() {
   return (

@@ -295,8 +295,9 @@ typography:
 A 4px base grid. The scale is intentionally short: if a layout needs a value that is not on the
 scale, the layout is probably wrong, not the scale.
 
-The page shell is a centered container with a **72rem** maximum width, a **20px** gutter and
-**24px** block padding. Content is always full-width inside that container; nested grids handle
+The site shell is full-bleed with no maximum width, a **20px** inline gutter and **24px** block
+padding. Documentation prose sits in a centered reading column capped at **48rem**; wide content
+may break out to the full width between the surrounding navigation columns. Nested grids handle
 their own columns. Layout primitives (`Stack`, `Inline`) are out of scope until the same pattern
 has been hand-written three times.
 
@@ -313,7 +314,7 @@ spacing:
   "2xl": 40px
   page-gutter: 20px
   page-block: 24px
-  page-max-width: 72rem
+  content-max-width: 48rem
 ```
 
 ## Elevation & Depth
@@ -605,7 +606,7 @@ role name, and a token that no component uses is not part of the system.
 | Focus      | `focus.ring`, `scrim`                                                                                                                                                                  |
 | Feedback   | `success.*`, `warning.*`, `info.*`, `error.*` (`base`, `foreground`, `container`, `container-foreground`)                                                                              |
 | Typography | `display-lg`, `headline-xl`, `headline-lg`, `headline-md`, `headline-sm`, `body-lg`, `body-md`, `body-sm`, `label-md`, `label-sm`, `caption`, `code`                                   |
-| Spacing    | `unit`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `page-gutter`, `page-block`, `page-max-width`                                                                                             |
+| Spacing    | `unit`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `page-gutter`, `page-block`, `content-max-width`                                                                                          |
 | Rounded    | `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `full`                                                                                                                                           |
 | Motion     | `state-change`, `arrival`, `stream-in`, `swap-out`, `swap-in`, `panel`, `spin`, `shimmer`, `skeleton`, `typing-dots`, `caret-blink`, `typewriter`, `markdown-flash`, `row-in`, `shake` |
 | Components | `button-primary`, `button-secondary`, `card`, `input`, `elevation-sm`, `elevation-overlay`                                                                                             |
