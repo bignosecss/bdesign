@@ -65,6 +65,19 @@ export const a11yNotes: Record<string, A11yNote> = {
     ],
     semantics: ["使用 menu / menuitem 角色。", "高亮项通过 data-highlighted 呈现，不依赖 hover。"],
   },
+  HoverCard: {
+    keyboard: [
+      "悬停或聚焦触发器后延迟打开；指针移入卡片或途经触发器与卡片之间时保持打开，移出后经 closeDelay 关闭。",
+      "ArrowDown 打开并把焦点移到卡片内第一个可聚焦控件，ArrowUp 聚焦最后一个（没有可聚焦控件时焦点留在触发器）。",
+      "Enter / Space 或点击打开；已打开时再次激活不关闭，而是把焦点送入第一个控件。",
+      "卡片内沿用原生控件键盘行为；Escape 关闭，焦点在卡片内时回到触发器；Tab / Shift+Tab 离开触发器或卡片时关闭，从卡片内离开时焦点回到触发器。",
+    ],
+    semantics: [
+      "触发器默认是原生 button，暴露 aria-expanded 与打开时的 aria-controls（指向弹层 id）。",
+      "弹层是通用容器，不强制 role；交互语义由内容提供，例如原生 radio 或 radiogroup。",
+      "悬停或聚焦打开时不抢焦点；弹层 Portal 到 document.body，内容需要自己的可访问名称。",
+    ],
+  },
   Tabs: {
     keyboard: [
       "Left / Right 在标签之间移动。",

@@ -35,7 +35,7 @@ declare global {
   }
 }
 
-type ScenarioName = "Menu" | "Dialog" | "Toast" | "Select";
+type ScenarioName = "Menu" | "Dialog" | "Toast" | "Select" | "HoverCard";
 
 type Scenario = {
   path: string;
@@ -78,6 +78,14 @@ const SCENARIOS: Record<ScenarioName, Scenario> = {
     path: "/bdesign/docs/components/select/",
     trigger: '[aria-label="状态"]',
     popup: '[role="listbox"]',
+    transformProperty: "scale",
+    range: [0.951, 0.999],
+    close: async (page) => page.keyboard.press("Escape"),
+  },
+  HoverCard: {
+    path: "/bdesign/docs/components/hover-card/",
+    trigger: 'button:has-text("查看定义")',
+    popup: "[data-hover-card]",
     transformProperty: "scale",
     range: [0.951, 0.999],
     close: async (page) => page.keyboard.press("Escape"),
