@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -109,6 +109,99 @@ describe("HoverCard", () => {
       "aria-expanded",
       "false",
     );
+  });
+
+  it("lets a controlled parent open and close from the trigger", async () => {
+    function Controlled() {
+      const [open, setOpen] = useState(false);
+      return (
+        <HoverCard open={open} onOpenChange={(next) => setOpen(next)}>
+          <HoverCard.Trigger>查看定义</HoverCard.Trigger>
+          <HoverCard.Content>
+            <button type="button">操作</button>
+          </HoverCard.Content>
+        </HoverCard>
+      );
+    }
+
+    render(<Controlled />);
+    const trigger = screen.getByRole("button", { name: "查看定义" });
+
+    await userEvent.click(trigger);
+    expect(getPopup()).not.toBeNull();
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    await userEvent.click(trigger);
+    expect(screen.getByRole("button", { name: "操作" })).toHaveFocus();
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(getPopup()).toBeNull());
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).toHaveFocus();
+  });
+
+  it("honours a canceled open and a canceled close from onOpenChange", async () => {
+    const cancelOpen = vi.fn();
+    const { unmount } = render(
+      <HoverCard onOpenChange={(_next, details) => details.cancel()}>
+        <HoverCard.Trigger>取消打开</HoverCard.Trigger>
+        <HoverCard.Content>
+          <p>说明</p>
+        </HoverCard.Content>
+      </HoverCard>,
+    );
+    const trigger = screen.getByRole("button", { name: "取消打开" });
+    trigger.addEventListener("click", cancelOpen);
+    await userEvent.click(trigger);
+    expect(cancelOpen).toHaveBeenCalled();
+    expect(getPopup()).toBeNull();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    unmount();
+
+    render(
+      <HoverCard defaultOpen onOpenChange={(_next, details) => details.cancel()}>
+        <HoverCard.Trigger>取消关闭</HoverCard.Trigger>
+        <HoverCard.Content>
+          <p>说明</p>
+        </HoverCard.Content>
+      </HoverCard>,
+    );
+    expect(getPopup()).not.toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    expect(getPopup()).not.toBeNull();
+    expect(screen.getByRole("button", { name: "取消关闭" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+  });
+
+  it("keeps focus on the trigger when ArrowDown opens a card with no focusable controls", async () => {
+    render(
+      <HoverCard>
+        <HoverCard.Trigger>查看定义</HoverCard.Trigger>
+        <HoverCard.Content>
+          <p>只有说明文字</p>
+        </HoverCard.Content>
+      </HoverCard>,
+    );
+    const trigger = screen.getByRole("button", { name: "查看定义" });
+    trigger.focus();
+
+    await userEvent.keyboard("{ArrowDown}");
+    expect(getPopup()).not.toBeNull();
+    expect(trigger).toHaveFocus();
+  });
+
+  it("closes after a pen pointer leaves, like a mouse", async () => {
+    render(<Demo delay={0} closeDelay={0} />);
+    const trigger = screen.getByRole("button", { name: "查看定义" });
+
+    await userEvent.click(trigger);
+    expect(getPopup()).not.toBeNull();
+
+    fireEvent.pointerLeave(trigger, { pointerType: "pen", relatedTarget: document.body });
+    await waitFor(() => expect(getPopup()).toBeNull());
   });
 
   it("supports asChild triggers", async () => {

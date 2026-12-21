@@ -187,6 +187,49 @@ test.describe("header theme toggle hover card", () => {
     // The focus-open delay must not reopen the card after Escape returned focus.
     await page.waitForTimeout(450);
     await expect(themeGroup(page)).toBeHidden();
+
+    // The checked radio is the group's tab stop: reopening enters on 深色,
+    // and ArrowUp moves selection back to 浅色.
+    await page.keyboard.press("ArrowDown");
+    await expect(themeGroup(page)).toBeVisible();
+    await expect(themeOption(page, "深色")).toBeFocused();
+    await expect(themeOption(page, "深色")).toBeChecked();
+
+    await page.keyboard.press("ArrowUp");
+    await expect(themeOption(page, "浅色")).toBeFocused();
+    await expect(themeOption(page, "浅色")).toBeChecked();
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("theme"))).toBe("light");
+
+    await page.keyboard.press("Escape");
+    await expect(themeGroup(page)).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
+  test("keyboard: Enter selects a focused radio option", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    const trigger = themeTrigger(page);
+    await page
+      .getByRole("banner")
+      .getByRole("button", { name: /搜索文档…/ })
+      .focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("ArrowDown");
+    await expect(themeGroup(page)).toBeVisible();
+    await expect(themeOption(page, "跟随系统")).toBeFocused();
+
+    // Tab only reaches the checked radio; focus an unchecked one directly to
+    // exercise Enter selection without arrows changing the value first.
+    await themeOption(page, "深色").focus();
+    await page.keyboard.press("Enter");
+    await expect(themeOption(page, "深色")).toBeChecked();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("theme"))).toBe("dark");
+    await expect(trigger).toHaveAccessibleName("主题：深色");
+
+    await page.keyboard.press("Escape");
+    await expect(themeGroup(page)).toBeHidden();
+    await expect(trigger).toBeFocused();
   });
 
   test("keyboard: focusing the trigger opens the card without stealing focus", async ({ page }) => {

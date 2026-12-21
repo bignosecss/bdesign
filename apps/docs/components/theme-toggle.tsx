@@ -2,7 +2,7 @@
 
 import { HoverCard, IconButton } from "@bignosecss/bdesign-react";
 import { useTheme } from "next-themes";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
 
 const MODES = ["system", "light", "dark"] as const;
@@ -72,8 +72,10 @@ function CheckIcon() {
  * Header theme control. The trigger icon reflects the current mode (system
  * half-circle, light sun, dark moon) and hovering, focusing or clicking it
  * opens a card with three native radio options that call `setTheme`
- * immediately. The site starts on `system`, matching the OS setting; SSR
- * renders the system state and the stored theme is reflected after mount.
+ * immediately. Arrows move and select, Space selects natively, and Enter
+ * selects a focused radio as an extra convenience. The site starts on
+ * `system`, matching the OS setting; SSR renders the system state and the
+ * stored theme is reflected after mount.
  */
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
@@ -84,6 +86,15 @@ export function ThemeToggle() {
 
   const mode: Mode = mounted && MODES.includes(theme as Mode) ? (theme as Mode) : "system";
 
+  const handleGroupKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Enter" || event.defaultPrevented || event.nativeEvent.isComposing) return;
+    const radio = event.target;
+    if (!(radio instanceof HTMLInputElement) || radio.type !== "radio") return;
+    if (!MODES.includes(radio.value as Mode)) return;
+    event.preventDefault();
+    setTheme(radio.value as Mode);
+  };
+
   return (
     <HoverCard>
       <HoverCard.Trigger asChild delay={OPEN_DELAY} closeDelay={CLOSE_DELAY}>
@@ -92,7 +103,12 @@ export function ThemeToggle() {
         </IconButton>
       </HoverCard.Trigger>
       <HoverCard.Content side="bottom" align="end" sideOffset={8} className="w-56">
-        <div role="radiogroup" aria-labelledby={titleId} className="flex flex-col gap-0.5">
+        <div
+          role="radiogroup"
+          aria-labelledby={titleId}
+          onKeyDown={handleGroupKeyDown}
+          className="flex flex-col gap-0.5"
+        >
           <span id={titleId} className="px-2.5 pt-1.5 pb-1 text-label-sm text-content-secondary">
             主题
           </span>

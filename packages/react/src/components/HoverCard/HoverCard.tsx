@@ -80,6 +80,11 @@ function isInside(node: HTMLElement | null, target: EventTarget | null): boolean
   return node !== null && target instanceof Node && node.contains(target);
 }
 
+/** Base UI classifies mouse and pen as mouse-like hover pointers; touch never hovers. */
+function isMouseLikePointer(pointerType: string): boolean {
+  return pointerType === "mouse" || pointerType === "pen";
+}
+
 /** Shape-compatible Base UI change details for opens and closes the wrapper starts itself. */
 function createEventDetails(
   reason: OpenReason,
@@ -222,21 +227,20 @@ function Root({
     if (!content) return false;
     const items = getTabbableElements(content);
     const target = edge === "first" ? items[0] : items[items.length - 1];
-    if (target) {
-      target.focus();
-      return true;
-    }
-    // The popup carries tabIndex -1, so it can still take focus when the
-    // consumer's content has no focusable controls.
-    content.focus();
+    if (!target) return false;
+    target.focus();
     return true;
   }, []);
 
   const activate = useCallback(
     (event: Event) => {
       if (openRef.current) {
-        pendingFocusRef.current = null;
-        if (!focusContent("first")) pendingFocusRef.current = "first";
+        if (contentRef.current) {
+          pendingFocusRef.current = null;
+          focusContent("first");
+        } else {
+          pendingFocusRef.current = "first";
+        }
         return;
       }
       updateOpen(true, createEventDetails("trigger-press", event, triggerRef.current ?? undefined));
@@ -247,7 +251,12 @@ function Root({
   const openAndFocus = useCallback(
     (edge: "first" | "last", event: Event) => {
       if (openRef.current) {
-        if (!focusContent(edge)) pendingFocusRef.current = edge;
+        if (contentRef.current) {
+          pendingFocusRef.current = null;
+          focusContent(edge);
+        } else {
+          pendingFocusRef.current = edge;
+        }
         return;
       }
       pendingFocusRef.current = edge;
@@ -262,11 +271,14 @@ function Root({
 
   // The popup mounts one commit after open flips (the portal node is created
   // in a layout effect), so a pending focus request is retried when the popup
-  // ref attaches if the DOM node does not exist yet.
+  // ref attaches if the DOM node does not exist yet. Once the popup exists the
+  // request settles even when the content has no tabbable control: focus then
+  // stays where it was (the trigger) and the card simply remains open.
   const flushPendingFocus = useCallback(() => {
     const edge = pendingFocusRef.current;
-    if (!edge) return;
-    if (focusContent(edge)) pendingFocusRef.current = null;
+    if (!edge || !contentRef.current) return;
+    pendingFocusRef.current = null;
+    focusContent(edge);
   }, [focusContent]);
 
   useEffect(() => {
@@ -285,7 +297,7 @@ function Root({
 
   const schedulePointerClose = useCallback(
     (event: PointerEvent<Element>) => {
-      if (event.pointerType !== "mouse" || !openRef.current) return;
+      if (!isMouseLikePointer(event.pointerType) || !openRef.current) return;
       clearPointerClose();
       const related = event.relatedTarget;
       if (isInside(triggerRef.current, related) || isInside(contentRef.current, related)) {
@@ -327,7 +339,7 @@ function Root({
 
   const handleTriggerPointerEnter = useCallback(
     (event: PointerEvent<Element>) => {
-      if (event.pointerType === "mouse") clearPointerClose();
+      if (isMouseLikePointer(event.pointerType)) clearPointerClose();
     },
     [clearPointerClose],
   );
@@ -574,9 +586,10 @@ export type HoverCardContentProps = ComponentProps<typeof Primitive.Popup> & {
 /**
  * The floating card: Portal + Positioner + Popup. It is a generic container
  * with no forced role, so the content owner supplies semantics such as a
- * radiogroup. Hover and focus opens do not move focus into the card. Motion
- * animates only `opacity` and `scale` with the state-change token and is
- * disabled under `prefers-reduced-motion: reduce`.
+ * radiogroup. Hover and focus opens do not move focus into the card; ArrowDown
+ * and ArrowUp move focus to the first or last tabbable control when the content
+ * has one. Motion animates only `opacity` and `scale` with the state-change
+ * token and is disabled under `prefers-reduced-motion: reduce`.
  */
 const Content = forwardRef<HTMLDivElement, HoverCardContentProps>(function Content(
   {

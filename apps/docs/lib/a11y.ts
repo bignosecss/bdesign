@@ -68,7 +68,7 @@ export const a11yNotes: Record<string, A11yNote> = {
   HoverCard: {
     keyboard: [
       "悬停或聚焦触发器后延迟打开；指针移入卡片保持打开，移出触发器与卡片后经 closeDelay 关闭。",
-      "ArrowDown 打开并把焦点移到卡片内第一个可聚焦控件，ArrowUp 聚焦最后一个。",
+      "ArrowDown 打开并把焦点移到卡片内第一个可聚焦控件，ArrowUp 聚焦最后一个（没有可聚焦控件时焦点留在触发器）。",
       "Enter / Space 或点击打开；已打开时再次激活不关闭，而是把焦点送入第一个控件。",
       "卡片内沿用原生控件键盘行为；Escape 关闭，焦点在卡片内时回到触发器；Tab / Shift+Tab 离开触发器或卡片时关闭。",
     ],
