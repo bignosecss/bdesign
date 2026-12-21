@@ -150,7 +150,7 @@ pnpm dev   # http://localhost:3000/bdesign/docs/`;
         <Text tone="secondary" className="max-w-2xl">
           在仓库根目录运行以下命令；改动完成后每一项都应通过。
         </Text>
-        <div className="overflow-x-auto rounded-lg border border-border-default">
+        <div className="bd-breakout overflow-x-auto rounded-lg border border-border-default">
           <table className="w-full border-collapse text-left">
             <caption className="sr-only">验证命令与检查内容</caption>
             <thead>

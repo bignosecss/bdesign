@@ -250,7 +250,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
         <Heading level={2} id={componentSectionIds.doDont}>
           Do / Don&apos;t
         </Heading>
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="bd-breakout grid gap-6 md:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-2">
             <Heading level={3} size="sm">
               Do
