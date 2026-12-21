@@ -101,7 +101,7 @@ export const chatTerms: ChatTerm[] = [
     zh: "一道高光扫过 “Thinking…”，表示模型正在工作。",
     note: "用状态词 + 扫光，而不是无限 spinner。文字本身在告诉你“在做什么”。",
     sayThis: "Show a ‘Thinking…’ label with a slow shimmer sweep instead of a spinner.",
-    impl: "background-clip:text · 260% gradient · motion.shimmer",
+    impl: "background-clip:text · narrow 200% sweep · motion.shimmer",
     related: ["phase-label", "typing-dots"],
     buildWith: ["ChatStatus", "--motion-shimmer"],
   },

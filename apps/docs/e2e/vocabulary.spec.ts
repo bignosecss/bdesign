@@ -110,4 +110,28 @@ test.describe("AI chat vocabulary", () => {
     await expect(drawer.getByText("25 New Blogs")).toBeVisible();
     await expect(drawer.getByRole("button", { name: /close panel/i })).toBeVisible();
   });
+
+  test("keeps the narrow shimmer sweep and a readable forced-colors fallback", async ({ page }) => {
+    await page.goto("/bdesign/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    const shimmer = page.locator('article[data-term="shimmer-label"] .bds-chat-shimmer-text');
+
+    const gradient = await shimmer.evaluate((node) => getComputedStyle(node).backgroundImage);
+    expect(gradient).toContain("48%");
+    expect(gradient).toContain("52%");
+    await expect(shimmer).toHaveCSS("background-size", "200% 100%");
+    await expect(shimmer).toHaveCSS("animation-name", "chat-shimmer");
+
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(shimmer).toHaveCSS("background-image", "none");
+    await expect(shimmer).toHaveCSS("animation-name", "none");
+    const forced = await shimmer.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return {
+        color: style.color,
+        textFill: style.getPropertyValue("-webkit-text-fill-color"),
+      };
+    });
+    expect(forced.textFill).toBe(forced.color);
+    expect(forced.textFill).not.toBe("rgba(0, 0, 0, 0)");
+  });
 });
