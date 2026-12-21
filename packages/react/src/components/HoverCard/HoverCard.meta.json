@@ -26,7 +26,7 @@
   "variants": {},
   "states": {
     "closed": "默认状态，弹层不挂载。",
-    "hover-open": "指针在触发器上停留 delay 毫秒后打开；移入卡片保持打开，移出触发器与卡片后经 closeDelay 关闭。",
+    "hover-open": "指针在触发器上停留 delay 毫秒后打开；移入卡片或途经触发器与卡片之间时保持打开，移出后经 closeDelay 关闭。",
     "focus-open": "键盘聚焦触发器后延迟打开，不抢焦点；ArrowDown / ArrowUp 把焦点送入卡片首尾可聚焦控件（没有可聚焦控件时焦点留在触发器）。",
     "press-open": "点击或轻触触发器打开；已打开时再次激活不关闭，而是把焦点移到第一个可聚焦控件。",
     "reduced-motion": "弹层只过渡 opacity 与 scale；prefers-reduced-motion 下立即显示与消失。"
@@ -38,7 +38,7 @@
   },
   "limits": {
     "interactive": "弹层可交互，不是 tooltip；不要给它加 role=tooltip。",
-    "focus": "悬停或聚焦打开时不抢焦点；焦点只在卡片有可聚焦控件且用户按 ArrowDown / ArrowUp 或再次激活已打开的触发器时进入卡片。",
+    "focus": "悬停或聚焦打开时不抢焦点；焦点只在卡片有可聚焦控件且用户按 ArrowDown / ArrowUp 或再次激活已打开的触发器时进入卡片。点击卡片内非聚焦区域时焦点落在卡片容器上；关闭时若焦点仍在卡片内会回到触发器。",
     "defaultDelay": "默认 delay 600ms、closeDelay 300ms；需要更快响应的控件可缩短。",
     "portal": "弹层 Portal 到 document.body，内容需要自己的可访问语义与名称。",
     "noClickToggle": "再次激活触发器不会关闭卡片；关闭由指针移出、点击外部、Escape 或焦点离开触发。"

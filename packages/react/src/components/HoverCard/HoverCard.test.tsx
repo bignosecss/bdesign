@@ -272,12 +272,14 @@ describe("HoverCard", () => {
     expect(getPopup()).not.toBeNull();
     await userEvent.tab();
     await waitFor(() => expect(getPopup()).toBeNull());
+    expect(trigger).toHaveFocus();
 
     trigger.focus();
     await userEvent.keyboard("{ArrowDown}");
     expect(screen.getByRole("button", { name: "操作" })).toHaveFocus();
     await userEvent.tab({ shift: true });
     await waitFor(() => expect(getPopup()).toBeNull());
+    expect(trigger).toHaveFocus();
   });
 
   it("closes on an outside click", async () => {

@@ -15,7 +15,7 @@ import {
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
-  type PointerEvent,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 import { asChildRender } from "../../lib/as-child";
 import { cn } from "../../lib/cn";
@@ -85,6 +85,71 @@ function isMouseLikePointer(pointerType: string): boolean {
   return pointerType === "mouse" || pointerType === "pen";
 }
 
+type ViewportRect = { left: number; top: number; right: number; bottom: number };
+
+const POINTER_TRAVEL_PAD = 4;
+
+function viewportRectOf(element: HTMLElement | null): ViewportRect | null {
+  if (!element) return null;
+  const rect = element.getBoundingClientRect();
+  // jsdom has no layout: zero-size rects mean geometry cannot be trusted.
+  if (rect.width === 0 && rect.height === 0) return null;
+  return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom };
+}
+
+function pointInRect(x: number, y: number, rect: ViewportRect, pad = 0): boolean {
+  return (
+    x >= rect.left - pad && x <= rect.right + pad && y >= rect.top - pad && y <= rect.bottom + pad
+  );
+}
+
+/**
+ * Base UI's safe polygon keeps the card open while the pointer travels
+ * between the trigger and the popup (and pauses inside that corridor). The
+ * wrapper applies the same rule to its own post-interaction close timer.
+ */
+function pointInTravelZone(
+  x: number,
+  y: number,
+  trigger: ViewportRect | null,
+  content: ViewportRect | null,
+): boolean {
+  if (trigger && pointInRect(x, y, trigger, POINTER_TRAVEL_PAD)) return true;
+  if (content && pointInRect(x, y, content, POINTER_TRAVEL_PAD)) return true;
+  if (!trigger || !content) return false;
+
+  const overlapY = Math.min(trigger.bottom, content.bottom);
+  const gapEndY = Math.max(trigger.top, content.top);
+  const gapStartX = Math.min(trigger.right, content.right);
+  const gapEndX = Math.max(trigger.left, content.left);
+  const columnLeft = Math.min(trigger.left, content.left) - POINTER_TRAVEL_PAD;
+  const columnRight = Math.max(trigger.right, content.right) + POINTER_TRAVEL_PAD;
+  const rowTop = Math.min(trigger.top, content.top) - POINTER_TRAVEL_PAD;
+  const rowBottom = Math.max(trigger.bottom, content.bottom) + POINTER_TRAVEL_PAD;
+
+  // Vertical bridge: columns spanning both rects, through the gap between them.
+  if (
+    overlapY <= gapEndY &&
+    y >= overlapY - POINTER_TRAVEL_PAD &&
+    y <= gapEndY + POINTER_TRAVEL_PAD &&
+    x >= columnLeft &&
+    x <= columnRight
+  ) {
+    return true;
+  }
+  // Horizontal bridge for side placements.
+  if (
+    gapStartX <= gapEndX &&
+    x >= gapStartX - POINTER_TRAVEL_PAD &&
+    x <= gapEndX + POINTER_TRAVEL_PAD &&
+    y >= rowTop &&
+    y <= rowBottom
+  ) {
+    return true;
+  }
+  return false;
+}
+
 /** Shape-compatible Base UI change details for opens and closes the wrapper starts itself. */
 function createEventDetails(
   reason: OpenReason,
@@ -125,10 +190,10 @@ type HoverCardContextValue = {
   openAndFocus: (edge: "first" | "last", event: Event) => void;
   flushPendingFocus: () => void;
   handleTriggerBlur: () => void;
-  handleTriggerPointerEnter: (event: PointerEvent<Element>) => void;
-  handleTriggerPointerLeave: (event: PointerEvent<Element>) => void;
-  handleContentPointerEnter: (event: PointerEvent<Element>) => void;
-  handleContentPointerLeave: (event: PointerEvent<Element>) => void;
+  handleTriggerPointerEnter: (event: ReactPointerEvent<Element>) => void;
+  handleTriggerPointerLeave: (event: ReactPointerEvent<Element>) => void;
+  handleContentPointerEnter: (event: ReactPointerEvent<Element>) => void;
+  handleContentPointerLeave: (event: ReactPointerEvent<Element>) => void;
   handleContentBlur: (event: FocusEvent<Element>) => void;
   handleContentKeyDown: (event: KeyboardEvent<Element>) => void;
 };
@@ -166,6 +231,8 @@ function Root({
   const contentRef = useRef<HTMLDivElement | null>(null);
   const closeDelayRef = useRef(DEFAULT_CLOSE_DELAY);
   const closeTimerRef = useRef<number | null>(null);
+  const pointerMoveCleanupRef = useRef<(() => void) | null>(null);
+  const lastPointerRef = useRef({ x: 0, y: 0 });
   const pendingFocusRef = useRef<"first" | "last" | null>(null);
   // Set when the card closes while the trigger is focused (or focus returns to
   // it). Base UI's focus-open timer runs on a delay and does not check whether
@@ -179,6 +246,10 @@ function Root({
       window.clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
+    if (pointerMoveCleanupRef.current) {
+      pointerMoveCleanupRef.current();
+      pointerMoveCleanupRef.current = null;
+    }
   }, []);
 
   const updateOpen = useCallback(
@@ -190,8 +261,24 @@ function Root({
       clearPointerClose();
       if (!next) {
         pendingFocusRef.current = null;
-        if (typeof document !== "undefined" && triggerRef.current === document.activeElement) {
-          suppressFocusOpenRef.current = true;
+        const trigger = triggerRef.current;
+        if (typeof document !== "undefined") {
+          const active = document.activeElement;
+          const content = contentRef.current;
+          const focusInsideContent =
+            content !== null && active instanceof Node && content.contains(active);
+          // Closing while focus sits inside the popup would drop focus to
+          // <body>. Return it to the trigger and cancel the delayed focus-open
+          // echo. An outside press is a pointer gesture that manages its own
+          // focus target, so it must not pull focus back to the trigger.
+          if (trigger && details.reason !== "outside-press") {
+            if (focusInsideContent) {
+              suppressFocusOpenRef.current = true;
+              trigger.focus();
+            } else if (trigger === active) {
+              suppressFocusOpenRef.current = true;
+            }
+          }
         }
       }
       if (openProp === undefined) setUncontrolledOpen(next);
@@ -209,15 +296,7 @@ function Root({
           return;
         }
       }
-      const changed = updateOpen(next, details);
-      if (!changed) return;
-      if (!next && details.reason === "escape-key") {
-        const content = contentRef.current;
-        if (content && content.contains(document.activeElement)) {
-          suppressFocusOpenRef.current = true;
-          triggerRef.current?.focus();
-        }
-      }
+      updateOpen(next, details);
     },
     [updateOpen],
   );
@@ -296,7 +375,7 @@ function Root({
   useEffect(() => clearPointerClose, [clearPointerClose]);
 
   const schedulePointerClose = useCallback(
-    (event: PointerEvent<Element>) => {
+    (event: ReactPointerEvent<Element>) => {
       if (!isMouseLikePointer(event.pointerType) || !openRef.current) return;
       clearPointerClose();
       const related = event.relatedTarget;
@@ -304,13 +383,47 @@ function Root({
         return;
       }
       const nativeEvent = event.nativeEvent;
-      closeTimerRef.current = window.setTimeout(() => {
-        closeTimerRef.current = null;
-        updateOpen(
-          false,
-          createEventDetails("trigger-hover", nativeEvent, triggerRef.current ?? undefined),
+      const doc = triggerRef.current?.ownerDocument ?? document;
+      lastPointerRef.current = { x: event.clientX, y: event.clientY };
+
+      const inTravelZone = () =>
+        pointInTravelZone(
+          lastPointerRef.current.x,
+          lastPointerRef.current.y,
+          viewportRectOf(triggerRef.current),
+          viewportRectOf(contentRef.current),
         );
-      }, closeDelayRef.current);
+
+      const startCloseTimer = (delay: number) => {
+        if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = window.setTimeout(() => {
+          closeTimerRef.current = null;
+          if (!openRef.current || inTravelZone()) return;
+          updateOpen(
+            false,
+            createEventDetails("trigger-hover", nativeEvent, triggerRef.current ?? undefined),
+          );
+        }, delay);
+      };
+
+      const onPointerMove = (moveEvent: PointerEvent) => {
+        if (!isMouseLikePointer(moveEvent.pointerType)) return;
+        lastPointerRef.current = { x: moveEvent.clientX, y: moveEvent.clientY };
+        if (inTravelZone()) {
+          // Moving toward or across the gap behaves like Base UI's safe
+          // polygon: stay open even if the pointer pauses there.
+          if (closeTimerRef.current !== null) {
+            window.clearTimeout(closeTimerRef.current);
+            closeTimerRef.current = null;
+          }
+          return;
+        }
+        if (closeTimerRef.current === null) startCloseTimer(closeDelayRef.current);
+      };
+
+      doc.addEventListener("pointermove", onPointerMove);
+      pointerMoveCleanupRef.current = () => doc.removeEventListener("pointermove", onPointerMove);
+      startCloseTimer(closeDelayRef.current);
     },
     [clearPointerClose, updateOpen],
   );
@@ -338,7 +451,7 @@ function Root({
   }, []);
 
   const handleTriggerPointerEnter = useCallback(
-    (event: PointerEvent<Element>) => {
+    (event: ReactPointerEvent<Element>) => {
       if (isMouseLikePointer(event.pointerType)) clearPointerClose();
     },
     [clearPointerClose],
@@ -371,14 +484,33 @@ function Root({
       const content = contentRef.current;
       if (!content) return;
       const items = getTabbableElements(content);
-      if (items.length === 0) return;
       const active = document.activeElement;
-      const edge = event.shiftKey ? items[0] : items[items.length - 1];
-      if (active === edge || !items.includes(active as HTMLElement)) {
-        updateOpen(
+
+      const closeAndReturnFocus = () => {
+        const changed = updateOpen(
           false,
           createEventDetails("trigger-focus", event.nativeEvent, triggerRef.current ?? undefined),
         );
+        if (changed) event.preventDefault();
+      };
+
+      if (active === content) {
+        // The popup itself takes focus when a non-focusable part of the card
+        // is clicked (tabIndex -1). Tab then enters the first control; leaving
+        // backward, or with no control to enter, closes and returns focus.
+        if (items.length > 0 && !event.shiftKey) return;
+        closeAndReturnFocus();
+        return;
+      }
+
+      if (items.length === 0) {
+        closeAndReturnFocus();
+        return;
+      }
+
+      const edge = event.shiftKey ? items[0] : items[items.length - 1];
+      if (active === edge || !items.includes(active as HTMLElement)) {
+        closeAndReturnFocus();
       }
     },
     [updateOpen],
@@ -444,7 +576,7 @@ export type HoverCardTriggerProps = ComponentProps<typeof Primitive.Trigger> & {
 type TriggerClickEvent = MouseEvent<HTMLAnchorElement>;
 type TriggerKeyEvent = KeyboardEvent<HTMLAnchorElement>;
 type TriggerFocusEvent = FocusEvent<HTMLAnchorElement>;
-type TriggerPointerEvent = PointerEvent<HTMLAnchorElement>;
+type TriggerPointerEvent = ReactPointerEvent<HTMLAnchorElement>;
 
 /**
  * The control that opens the card. Renders `<button type="button">` by default
@@ -639,6 +771,7 @@ const Content = forwardRef<HTMLDivElement, HoverCardContentProps>(function Conte
         <Primitive.Popup
           ref={composedRef}
           data-hover-card=""
+          tabIndex={-1}
           {...props}
           id={contentId}
           className={cn(

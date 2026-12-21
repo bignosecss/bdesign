@@ -291,15 +291,106 @@ test.describe("header theme toggle hover card", () => {
     await expect(themeGroup(page)).toBeVisible();
     await expect(themeOption(page, "跟随系统")).toBeFocused();
 
+    // Leaving the card by Tab returns focus to the trigger and stays closed
+    // past the focus-open delay.
     await page.keyboard.press("Tab");
     await expect(themeGroup(page)).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await page.waitForTimeout(350);
+    await expect(themeGroup(page)).toBeHidden();
 
-    await trigger.focus();
     await page.keyboard.press("ArrowDown");
     await expect(themeGroup(page)).toBeVisible();
     await expect(themeOption(page, "跟随系统")).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await expect(themeGroup(page)).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await page.waitForTimeout(350);
+    await expect(themeGroup(page)).toBeHidden();
+  });
+
+  test("clicking the card title or padding keeps the card open", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    const trigger = themeTrigger(page);
+    await trigger.click();
+    await expect(themeGroup(page)).toBeVisible();
+    await expect(trigger).toBeFocused();
+
+    await themeCard(page).getByText("主题", { exact: true }).click();
+    await expect(themeGroup(page)).toBeVisible();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    const box = await themeCard(page).boundingBox();
+    expect(box).not.toBeNull();
+    await page.mouse.click(box!.x + 3, box!.y + 3);
+    await expect(themeGroup(page)).toBeVisible();
+
+    // A click on a non-focusable part focuses the popup itself; Tab enters the
+    // checked radio, and Shift+Tab from that first stop closes back to the trigger.
+    await page.keyboard.press("Tab");
+    await expect(themeOption(page, "跟随系统")).toBeFocused();
+    await expect(themeGroup(page)).toBeVisible();
+    await page.keyboard.press("Shift+Tab");
+    await expect(themeGroup(page)).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
+  test("pausing between the trigger and the card keeps the card open", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    const trigger = themeTrigger(page);
+    const triggerBox = await trigger.boundingBox();
+    expect(triggerBox).not.toBeNull();
+
+    await page.mouse.move(
+      triggerBox!.x + triggerBox!.width / 2,
+      triggerBox!.y + triggerBox!.height / 2,
+      { steps: 10 },
+    );
+    await expect(themeGroup(page)).toBeVisible();
+    await page.waitForTimeout(250);
+    const cardBox = await themeCard(page).boundingBox();
+    expect(cardBox).not.toBeNull();
+    expect(cardBox!.y).toBeGreaterThan(triggerBox!.y + triggerBox!.height);
+
+    const gapX = Math.min(
+      Math.max(triggerBox!.x + triggerBox!.width / 2, cardBox!.x + 12),
+      cardBox!.x + cardBox!.width - 12,
+    );
+    const gapY = (triggerBox!.y + triggerBox!.height + cardBox!.y) / 2;
+    await page.mouse.move(gapX, gapY, { steps: 10 });
+    // Longer than the 220ms closeDelay: the pointer is travelling toward the
+    // card, so it must not be treated as leaving.
+    await page.waitForTimeout(450);
+    await expect(themeGroup(page)).toBeVisible();
+
+    await page.mouse.move(cardBox!.x + cardBox!.width / 2, cardBox!.y + 60, { steps: 12 });
+    await page.waitForTimeout(300);
+    await expect(themeGroup(page)).toBeVisible();
+
+    await page.mouse.move(200, 600, { steps: 12 });
+    await expect(themeGroup(page)).toBeHidden();
+  });
+
+  test("pointer leave while keyboard focus is inside the card returns focus to the trigger", async ({
+    page,
+  }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    const trigger = themeTrigger(page);
+    await trigger.click();
+    await page.keyboard.press("ArrowDown");
+    await expect(themeOption(page, "跟随系统")).toBeFocused();
+
+    const box = await themeCard(page).boundingBox();
+    expect(box).not.toBeNull();
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + 60, { steps: 10 });
+    await expect(themeGroup(page)).toBeVisible();
+
+    await page.mouse.move(200, 600, { steps: 12 });
+    await expect(themeGroup(page)).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await page.waitForTimeout(350);
+    await expect(themeGroup(page)).toBeHidden();
+    await expect(trigger).toBeFocused();
   });
 });
 
