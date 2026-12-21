@@ -241,8 +241,8 @@ test.describe("production polish", () => {
 test.describe("mobile overflow", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test("key pages have no horizontal overflow at 375px and 360px", async ({ page }) => {
-    for (const width of [375, 360]) {
+  for (const width of [375, 360]) {
+    test(`key pages have no horizontal overflow at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 812 });
       for (const path of OVERFLOW_PATHS) {
         await page.goto(path, { waitUntil: "networkidle" });
@@ -252,8 +252,8 @@ test.describe("mobile overflow", () => {
         );
         expect(overflow, `${path} @ ${width}px`).toBeLessThanOrEqual(0);
       }
-    }
-  });
+    });
+  }
 });
 
 test.describe("wide overflow", () => {
