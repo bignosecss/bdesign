@@ -61,6 +61,11 @@ documentation content only, and works offline after a search has been run online
 have loaded (the UI and index files are cached). Legacy `/components/*`, `/foundations/*`,
 `/patterns/*` and `/resources/*` URLs redirect statically to `/docs/*`.
 
+The docs site uses a full-bleed shell with no maximum width: a 20px inline gutter
+(`spacing.page-gutter`), 24px docs-shell block padding (`spacing.page-block`), and prose in a
+centered reading column capped at 48rem (`spacing.content-max-width`). Wide content such as live
+demos, code blocks, tables, card grids and figures breaks out between the sidebar and the TOC.
+
 ## Packages
 
 | Package                                       | Contents                                                                  |

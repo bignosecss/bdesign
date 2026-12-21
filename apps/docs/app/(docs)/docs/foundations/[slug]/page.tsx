@@ -319,21 +319,32 @@ const componentTokens = tokens.components as unknown as Record<
   { value: string; cssVar: string }
 >;
 
-const LAYOUT_KEYS = new Set(["page-gutter", "page-block", "content-max-width"]);
+const LAYOUT_KEYS = ["page-gutter", "page-block", "content-max-width"] as const;
+const LAYOUT_KEY_SET = new Set<string>(LAYOUT_KEYS);
+const LAYOUT_DESCRIPTIONS: Record<(typeof LAYOUT_KEYS)[number], string> = {
+  "page-gutter": "站点外壳的左右内边距；外壳全幅铺满视口，不设最大宽度。",
+  "page-block": "文档外壳的上下内边距。",
+  "content-max-width": "居中阅读列的最大宽度；宽内容可突破到侧栏与本页目录之间。",
+};
+const layoutRule =
+  `站点外壳全幅铺满视口、不设最大宽度，以 spacing.page-gutter（${spacing["page-gutter"]}）作为左右内边距；` +
+  `文档外壳以 spacing.page-block（${spacing["page-block"]}）作为上下内边距。` +
+  `文档正文位于居中的阅读列中，宽度上限为 spacing.content-max-width（${spacing["content-max-width"]}）；` +
+  `live demo、代码块、表格、卡片网格和图表等宽内容可以突破阅读列，铺满侧栏与本页目录之间的宽度。`;
 
 function SpacingFoundation() {
   return (
     <div className="flex flex-col gap-8">
       <PageIntro
         title="间距"
-        body="4px 基础网格。scale 保持很短；页面布局常量单独列出，不参与间距节奏。"
+        body="4px 基础网格。scale 保持很短；页面布局常量单独列出，用来定义全幅外壳、阅读列与宽内容突破。"
       />
       <section className="flex flex-col gap-3">
         <Heading level={2} size="md" id="scale">
           Scale
         </Heading>
         {Object.entries(spacing)
-          .filter(([name]) => !LAYOUT_KEYS.has(name))
+          .filter(([name]) => !LAYOUT_KEY_SET.has(name))
           .map(([name, value]) => (
             <div key={name} className="flex items-center gap-4">
               <code className="w-20 shrink-0 font-mono text-label-sm text-content-secondary">
@@ -348,22 +359,25 @@ function SpacingFoundation() {
             </div>
           ))}
       </section>
-      <section className="flex flex-col gap-3">
+      <section className="flex flex-col gap-4">
         <Heading level={2} size="md" id="layout">
           页面布局
         </Heading>
+        <Text tone="secondary">{layoutRule}</Text>
         <ul className="flex flex-col gap-2">
-          {Object.entries(spacing)
-            .filter(([name]) => LAYOUT_KEYS.has(name))
-            .map(([name, value]) => (
-              <li
-                key={name}
-                className="flex justify-between gap-4 border-b border-border-default pb-2"
-              >
+          {LAYOUT_KEYS.map((name) => (
+            <li key={name} className="flex flex-col gap-1 border-b border-border-default pb-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <code className="font-mono text-body-sm">spacing.{name}</code>
-                <span className="font-mono text-body-sm text-content-secondary">{value}</span>
-              </li>
-            ))}
+                <span className="font-mono text-body-sm text-content-secondary">
+                  {spacing[name]}
+                </span>
+              </div>
+              <Text size="body-sm" tone="secondary">
+                {LAYOUT_DESCRIPTIONS[name]}
+              </Text>
+            </li>
+          ))}
         </ul>
       </section>
     </div>

@@ -168,7 +168,8 @@ export default async function MarketingHomePage() {
           </Heading>
 
           <Text size="body-lg" tone="secondary" className="max-w-2xl">
-            bdesign 把颜色、字体、间距、圆角、阴影和动效收进 DESIGN.md 一个事实源，把组件收成语义
+            bdesign 把颜色、字体、间距、布局、圆角、阴影和动效收进 DESIGN.md
+            一个事实源，把组件收成语义
             API，再用一条命令证明它们没有漂移。它先服务自己的文档站，再服务别的产品。
           </Text>
 

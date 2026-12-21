@@ -55,6 +55,10 @@ TypeScript 类型生成的 props 表、使用的 token、无障碍说明与正�
 （Pagefind），只索引文档正文；在线搜索过一次并加载结果后即可离线使用（UI 与索引文件会被缓存）。
 旧路径 `/components/*`、`/foundations/*`、`/patterns/*` 与 `/resources/*` 会静态跳转到 `/docs/*`。
 
+文档站采用不设最大宽度的全幅外壳：左右内边距 20px（`spacing.page-gutter`），文档外壳上下内边距
+24px（`spacing.page-block`）；正文位于居中的阅读列，宽度上限 48rem（`spacing.content-max-width`）。
+live demo、代码块、表格、卡片网格与图表等宽内容会突破阅读列，铺满侧栏与目录之间。
+
 ## 包
 
 | 包                                            | 内容                                                                   |

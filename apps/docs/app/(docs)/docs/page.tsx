@@ -8,6 +8,7 @@ import {
   Heading,
   Text,
 } from "@bignosecss/bdesign-react";
+import tokens from "@bignosecss/bdesign/tokens.json";
 import Link from "next/link";
 import { ArchitectureFigure } from "@/components/architecture-figure";
 import { DocsIntroDemos } from "@/components/docs-intro-demos";
@@ -18,6 +19,8 @@ export const metadata = {
   title: "介绍",
   description: "bdesign 是什么、四个原则、运作方式与从哪里开始阅读文档。",
 };
+
+const spacing = tokens.spacing as unknown as Record<string, string>;
 
 const principles = [
   {
@@ -69,7 +72,7 @@ const starts = [
   {
     href: "/docs/resources/design-md",
     title: "DESIGN.md",
-    body: "唯一事实源的结构、生成管线与计数概览。",
+    body: "唯一事实源的结构、布局规则、生成管线与计数概览。",
   },
 ];
 
@@ -87,7 +90,8 @@ export default function DocsIntroductionPage() {
           bdesign 设计系统
         </Heading>
         <Text size="body-lg" tone="secondary" className="max-w-2xl">
-          bdesign 把颜色、字体、间距、圆角、阴影和动效收进 DESIGN.md 一个事实源，把组件收成语义
+          bdesign 把颜色、字体、间距、布局、圆角、阴影和动效收进 DESIGN.md
+          一个事实源，把组件收成语义
           API，再用一条命令证明它们没有漂移。它先服务自己的文档站，再服务别的产品。
         </Text>
         <div className="flex flex-wrap items-center gap-3">
@@ -134,8 +138,8 @@ export default function DocsIntroductionPage() {
             运作方式
           </Heading>
           <Text tone="secondary" className="max-w-2xl">
-            DESIGN.md 经 build.mjs 编译成 CSS、Tailwind bridge、JSON 与类型；check.mjs
-            重新生成一遍并比对磁盘；组件消费语义 token，文档站再用这些组件构建自己。
+            {`DESIGN.md 经 build.mjs 编译成 CSS、Tailwind bridge、JSON 与类型；check.mjs 重新生成一遍并比对磁盘；组件消费语义 token，文档站再用这些组件构建自己。` +
+              `文档站自身也应用这套布局：全幅外壳、居中 ${spacing["content-max-width"]} 阅读列与宽内容突破。`}
           </Text>
         </div>
         <ArchitectureFigure />
