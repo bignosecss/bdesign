@@ -2655,7 +2655,7 @@ export const registry: RegistryEntry[] = [
         "Toast.Action": "可选的操作按钮。"
       },
       "limits": {
-        "visible": "最多 limit 条（默认 3）可见且可交互；超出时关闭最早的一条。",
+        "visible": 3,
         "timeoutMs": 5000,
         "textChars": 60
       },
@@ -2687,7 +2687,7 @@ export const registry: RegistryEntry[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Maximum number of toasts shown at once. Adding another closes the oldest toast."
+        "description": "Maximum number of toasts shown at once. Adding another closes the oldest toast; replaced\ntoasts still run their `onClose` and `onRemove` callbacks, and a changed value applies on the\nnext toast added or closed."
       }
     ],
     "demos": [

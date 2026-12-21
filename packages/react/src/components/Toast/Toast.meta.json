@@ -16,11 +16,7 @@
     "Toast.useToast": "返回 add / close / update / promise。",
     "Toast.Action": "可选的操作按钮。"
   },
-  "limits": {
-    "visible": "最多 limit 条（默认 3）可见且可交互；超出时关闭最早的一条。",
-    "timeoutMs": 5000,
-    "textChars": 60
-  },
+  "limits": { "visible": 3, "timeoutMs": 5000, "textChars": 60 },
   "aliases": ["通知", "Snackbar"],
   "replaces": ["手写 role=status + 定时器"],
   "example": "<Toast.Provider><App /></Toast.Provider>；const toast = Toast.useToast(); toast.add({ title: \"已保存\" })",
