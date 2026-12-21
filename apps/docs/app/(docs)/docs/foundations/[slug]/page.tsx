@@ -193,14 +193,14 @@ function ColorFoundation() {
         <Heading level={2} size="md" id="palette">
           Palette
         </Heading>
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <ul className="bd-breakout grid grid-cols-1 gap-2 sm:grid-cols-2">
           {Object.entries(colors.palette).map(([path, entry]) => (
             <Swatch key={path} path={path} entry={entry} />
           ))}
         </ul>
       </section>
 
-      <section className="grid gap-8 xl:grid-cols-2">
+      <section className="bd-breakout grid gap-8 xl:grid-cols-2">
         <ColorColumn title="语义角色 · 浅色" entries={colors.light} />
         <ColorColumn title="语义角色 · 深色" entries={colors.dark} />
       </section>

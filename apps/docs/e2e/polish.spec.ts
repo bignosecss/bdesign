@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// The removed spacing.page-max-width shell cap (72rem); the full-bleed shell must exceed it.
+const REMOVED_PAGE_MAX_WIDTH = 72 * 16;
+
 const OVERFLOW_PATHS = [
   "/bdesign/",
   "/bdesign/docs/",
@@ -16,6 +19,7 @@ const OVERFLOW_PATHS = [
   "/bdesign/docs/patterns/forms/",
   "/bdesign/docs/patterns/feedback/",
   "/bdesign/docs/resources/design-md/",
+  "/bdesign/docs/resources/changelog/",
   "/bdesign/does-not-exist/",
 ];
 
@@ -120,48 +124,61 @@ test.describe("production polish", () => {
       expect(widths.footer, path).toBeGreaterThan(0);
       expect(Math.abs(widths.footer - widths.viewport), `${path} footer`).toBeLessThanOrEqual(1);
       expect(widths.main, path).toBeGreaterThan(0);
-      expect(widths.main, path).toBeGreaterThan(1152);
+      expect(widths.main, path).toBeGreaterThan(REMOVED_PAGE_MAX_WIDTH);
     }
   });
 
-  test("docs reading column caps at 48rem and wide content breaks out at 1920px", async ({
+  test("docs reading column caps at 48rem and wide content breaks out across viewports", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.goto("/bdesign/docs/components/button/", { waitUntil: "networkidle" });
-    const layout = await page.evaluate(() => {
-      const reading = document.querySelector("[data-reading-column]");
-      const breakout = document.querySelector("[data-demo-preview]");
-      const area = document.querySelector(".bd-reading-area");
-      if (!reading || !breakout || !area) {
+    for (const width of [1920, 1440, 1280, 1024]) {
+      await page.setViewportSize({ width, height: 1080 });
+      await page.goto("/bdesign/docs/components/button/", { waitUntil: "networkidle" });
+      const layout = await page.evaluate(() => {
+        const reading = document.querySelector("[data-reading-column]");
+        const breakout = document.querySelector("[data-demo-preview]");
+        const area = document.querySelector(".bd-reading-area");
+        if (!reading || !breakout || !area) {
+          return {
+            readingWidth: 0,
+            breakoutWidth: 0,
+            areaWidth: 0,
+            readingCenterDelta: 9999,
+            breakoutCenterDelta: 9999,
+            breakoutEdgesDelta: 9999,
+            pagefindOnReading: false,
+          };
+        }
+        const readingBox = reading.getBoundingClientRect();
+        const breakoutBox = breakout.getBoundingClientRect();
+        const areaBox = area.getBoundingClientRect();
+        const areaCenter = areaBox.left + areaBox.width / 2;
         return {
-          readingWidth: 0,
-          breakoutWidth: 0,
-          centerDelta: 9999,
-          contained: false,
-          pagefindOnReading: false,
+          readingWidth: readingBox.width,
+          breakoutWidth: breakoutBox.width,
+          areaWidth: areaBox.width,
+          readingCenterDelta: Math.abs(readingBox.left + readingBox.width / 2 - areaCenter),
+          breakoutCenterDelta: Math.abs(breakoutBox.left + breakoutBox.width / 2 - areaCenter),
+          breakoutEdgesDelta: Math.max(
+            Math.abs(breakoutBox.left - areaBox.left),
+            Math.abs(breakoutBox.right - areaBox.right),
+          ),
+          pagefindOnReading: reading.hasAttribute("data-pagefind-body"),
         };
-      }
-      const readingBox = reading.getBoundingClientRect();
-      const breakoutBox = breakout.getBoundingClientRect();
-      const areaBox = area.getBoundingClientRect();
-      return {
-        readingWidth: readingBox.width,
-        breakoutWidth: breakoutBox.width,
-        centerDelta: Math.abs(
-          readingBox.left + readingBox.width / 2 - (areaBox.left + areaBox.width / 2),
-        ),
-        contained: breakoutBox.left >= areaBox.left - 1 && breakoutBox.right <= areaBox.right + 1,
-        pagefindOnReading: reading.hasAttribute("data-pagefind-body"),
-      };
-    });
+      });
 
-    expect(layout.readingWidth).toBeGreaterThan(0);
-    expect(layout.readingWidth).toBeLessThanOrEqual(768 + 1);
-    expect(layout.breakoutWidth).toBeGreaterThan(layout.readingWidth);
-    expect(layout.centerDelta).toBeLessThanOrEqual(1);
-    expect(layout.contained).toBe(true);
-    expect(layout.pagefindOnReading).toBe(true);
+      const label = `${width}px`;
+      expect(layout.readingWidth, label).toBeGreaterThan(0);
+      expect(
+        Math.abs(layout.readingWidth - Math.min(layout.areaWidth, 768)),
+        label,
+      ).toBeLessThanOrEqual(1);
+      expect(Math.abs(layout.breakoutWidth - layout.areaWidth), label).toBeLessThanOrEqual(1);
+      expect(layout.breakoutCenterDelta, label).toBeLessThanOrEqual(1);
+      expect(layout.breakoutEdgesDelta, label).toBeLessThanOrEqual(1);
+      expect(layout.readingCenterDelta, label).toBeLessThanOrEqual(1);
+      expect(layout.pagefindOnReading, label).toBe(true);
+    }
   });
 
   test("key pages load without console errors", async ({ page }) => {

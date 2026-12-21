@@ -295,11 +295,11 @@ typography:
 A 4px base grid. The scale is intentionally short: if a layout needs a value that is not on the
 scale, the layout is probably wrong, not the scale.
 
-The site shell is full-bleed with no maximum width, a **20px** inline gutter and **24px** block
-padding. Documentation prose sits in a centered reading column capped at **48rem**; wide content
-may break out to the full width between the surrounding navigation columns. Nested grids handle
-their own columns. Layout primitives (`Stack`, `Inline`) are out of scope until the same pattern
-has been hand-written three times.
+The site shell is full-bleed with no maximum width and a **20px** inline gutter; the docs shell
+adds **24px** block padding. Documentation prose sits in a centered reading column capped at
+**48rem**; wide content may break out to the full width between the surrounding navigation
+columns. Nested grids handle their own columns. Layout primitives (`Stack`, `Inline`) are out of
+scope until the same pattern has been hand-written three times.
 
 ### Design Tokens
 

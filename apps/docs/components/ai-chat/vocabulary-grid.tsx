@@ -182,7 +182,7 @@ function VocabularyGridInner() {
     <div className="flex flex-col gap-5" data-testid="chat-vocabulary" data-playing={playing}>
       <nav
         aria-label="按类别筛选"
-        className="bd-breakout sticky top-14 z-30 flex flex-wrap items-center gap-2 border-b border-border-default bg-surface-page/95 py-3 backdrop-blur"
+        className="bd-breakout sticky top-14 z-30 flex flex-wrap items-center gap-2 border-b border-border-default bg-surface-page/95 px-5 py-3 backdrop-blur"
       >
         <Chip selected={filter === "all"} onClick={() => setFilter("all")}>
           All

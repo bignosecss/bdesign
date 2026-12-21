@@ -3,6 +3,12 @@
 import { cn } from "@/lib/cn";
 import { CopyButton } from "./copy-button";
 
+/**
+ * Highlighted code frame with a copy button. Inside the docs reading area it breaks out to the
+ * full article width by default; pass `breakout={false}` when a wider parent grid already spans
+ * the area, such as the component Do/Don't columns. Outside the reading area `.bd-breakout` is
+ * inert, so landing usage is unaffected.
+ */
 export function CodeBlock({
   html,
   code,

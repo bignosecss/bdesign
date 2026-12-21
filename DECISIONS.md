@@ -319,9 +319,11 @@ loop, or a third consumer package needs shared pipelines.
   area between the sidebar and TOC; breadcrumbs and the pager align to that column. A single
   `.bd-breakout` class, scoped under `.bd-reading-area` with `container-type: inline-size`, uses
   `100cqi` and `margin-inline: calc(50% - 50cqi)` so wide content spans the article area while
-  staying centered on the reading column. It applies to `DemoPreview`, docs `CodeBlock`, `PropTable`,
-  `ArchitectureFigure`, foundations data rows and contrast tables, wide card grids and the AI chat
-  vocabulary filter bar and card grid.
+  staying centered on the reading column. A breakout element must sit in a full-width block
+  inside the reading column, because `margin-inline` resolves against its containing block. It
+  applies to `DemoPreview`, docs `CodeBlock`, `PropTable`, `ArchitectureFigure`, foundations data
+  rows, contrast tables and color swatch grids, wide card grids and the AI chat vocabulary filter
+  bar and card grid.
 - **Reason:** a full-bleed shell keeps the sidebar and TOC pinned to the viewport edges without
   stretching prose, while container-query units let breakout content track the article area at every
   width where the navigation columns appear or hide. Scoping the utility under the docs reading area
@@ -331,4 +333,5 @@ loop, or a third consumer package needs shared pipelines.
   examples share the article area, while the child code blocks opt out with `breakout={false}` so
   neither one individually spans the grid. The docs shell keeps `data-pagefind-body` on the reading
   column and `data-pagefind-ignore` on chrome, so search scope is unchanged. E2E checks full-bleed
-  widths, the 48rem column, breakout containment and horizontal overflow at 375 and 1920.
+  widths, the 48rem column, breakout centering and containment across 1024–1920, and horizontal
+  overflow at 375 and 1920.
