@@ -48,7 +48,7 @@ export const docStartPages = [
 export const foundations = [
   { slug: "color", title: "颜色", hint: "palette、语义角色、对比度" },
   { slug: "typography", title: "字体", hint: "字体栈与 type scale" },
-  { slug: "spacing", title: "间距", hint: "4px 基础与页面布局" },
+  { slug: "spacing", title: "间距", hint: "4px 网格、全幅外壳与 48rem 阅读列" },
   { slug: "radius", title: "圆角", hint: "尺寸与嵌套规则" },
   { slug: "elevation", title: "层级", hint: "表面分档与阴影" },
   { slug: "motion", title: "动效", hint: "时长、缓动、减少动态" },

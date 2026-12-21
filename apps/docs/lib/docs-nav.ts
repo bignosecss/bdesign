@@ -74,6 +74,7 @@ const STATIC_TOC: Record<string, TocItem[]> = {
   ],
   "/docs/resources/design-md": [
     { id: "token-overview", label: "Token 概览" },
+    { id: "layout", label: "布局规则" },
     { id: "pipeline", label: "生成管线" },
   ],
 };

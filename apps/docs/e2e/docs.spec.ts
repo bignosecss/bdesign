@@ -159,6 +159,10 @@ test.describe("docs information architecture", () => {
     }
 
     const main = page.getByRole("main");
+    await expect(main).toContainText("颜色、字体、间距、布局、圆角、阴影和动效");
+    await expect(main).toContainText("全幅外壳");
+    await expect(main).toContainText("阅读列");
+    await expect(main).toContainText("宽内容突破");
     for (const href of [
       "/bdesign/docs/getting-started/",
       "/bdesign/docs/foundations/",
@@ -176,6 +180,71 @@ test.describe("docs information architecture", () => {
     await page.locator('button[aria-label="关闭通知"]').click();
     await page.getByRole("tab", { name: "周报月报" }).click();
     await expect(page.getByText("本周完成 12 项，较上周多 3 项。")).toBeVisible();
+  });
+
+  test("spacing foundation documents layout tokens, reading column and breakout", async ({
+    page,
+  }) => {
+    await page.goto("/bdesign/docs/foundations/spacing/", { waitUntil: "networkidle" });
+
+    await expect(page.getByRole("heading", { level: 2, name: "页面布局" })).toBeVisible();
+    const toc = page.getByRole("navigation", { name: "本页目录导航" });
+    await expect(toc.getByRole("link", { name: "页面布局" })).toHaveAttribute("href", "#layout");
+
+    const section = page.locator("section").filter({ has: page.locator("#layout") });
+    await expect(section).toHaveCount(1);
+    for (const text of [
+      "不设最大宽度",
+      "spacing.page-gutter",
+      "20px",
+      "spacing.page-block",
+      "24px",
+      "spacing.content-max-width",
+      "48rem",
+      "阅读列",
+      "突破",
+      "侧栏",
+      "本页目录",
+    ]) {
+      await expect(section, text).toContainText(text);
+    }
+  });
+
+  test("DESIGN.md resource documents layout rules and canonical token naming", async ({ page }) => {
+    await page.goto("/bdesign/docs/resources/design-md/", { waitUntil: "networkidle" });
+
+    await expect(page.getByRole("heading", { level: 2, name: "布局规则" })).toBeVisible();
+    const toc = page.getByRole("navigation", { name: "本页目录导航" });
+    const tocLabels = await toc.getByRole("link").allTextContents();
+    expect(tocLabels).toEqual(["Token 概览", "布局规则", "生成管线"]);
+    await expect(toc.getByRole("link", { name: "布局规则" })).toHaveAttribute("href", "#layout");
+
+    const section = page.locator("section").filter({ has: page.locator("#layout") });
+    await expect(section).toHaveCount(1);
+    for (const text of [
+      "不设最大宽度",
+      "spacing.page-gutter",
+      "20px",
+      "spacing.page-block",
+      "24px",
+      "spacing.content-max-width",
+      "48rem",
+      "突破",
+    ]) {
+      await expect(section, text).toContainText(text);
+    }
+    await expect(section.getByRole("link", { name: "间距基础页" })).toHaveAttribute(
+      "href",
+      "/bdesign/docs/foundations/spacing/",
+    );
+
+    const main = page.getByRole("main");
+    await expect(main).toContainText("Appendix — Token naming");
+    await expect(main).toContainText(
+      "Colors、Typography、Layout、Shapes、Motion & Micro-interaction 与 Components 给出 YAML token",
+    );
+    await expect(main).not.toContainText("每节同时给出");
+    await expect(main).not.toContainText("迁移表");
   });
 
   test("search indexes docs content only and result links resolve", async ({ page }) => {
