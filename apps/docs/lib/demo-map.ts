@@ -21,6 +21,7 @@ import * as ChatMessageRailDemos from "../../../packages/react/src/components/Ch
 import * as MenuDemos from "../../../packages/react/src/components/Menu/Menu.demo";
 import * as TabsDemos from "../../../packages/react/src/components/Tabs/Tabs.demo";
 import * as DialogDemos from "../../../packages/react/src/components/Dialog/Dialog.demo";
+import * as HoverCardDemos from "../../../packages/react/src/components/HoverCard/HoverCard.demo";
 import * as ProgressDemos from "../../../packages/react/src/components/Progress/Progress.demo";
 import * as SkeletonDemos from "../../../packages/react/src/components/Skeleton/Skeleton.demo";
 import * as ToastDemos from "../../../packages/react/src/components/Toast/Toast.demo";
@@ -45,6 +46,7 @@ export const demoMap: Record<string, Record<string, ComponentType>> = {
   Menu: MenuDemos as unknown as Record<string, ComponentType>,
   Tabs: TabsDemos as unknown as Record<string, ComponentType>,
   Dialog: DialogDemos as unknown as Record<string, ComponentType>,
+  HoverCard: HoverCardDemos as unknown as Record<string, ComponentType>,
   Progress: ProgressDemos as unknown as Record<string, ComponentType>,
   Skeleton: SkeletonDemos as unknown as Record<string, ComponentType>,
   Toast: ToastDemos as unknown as Record<string, ComponentType>,

@@ -2312,6 +2312,122 @@ export const registry: RegistryEntry[] = [
     ]
   },
   {
+    "name": "HoverCard",
+    "slug": "hover-card",
+    "category": "Overlays",
+    "status": "stable",
+    "since": "0.4.0",
+    "description": "悬停、聚焦或点击触发器时出现的浮动卡片：可承载链接、按钮或选项组，支持键盘进入、Escape 与焦点离开关闭。",
+    "meta": {
+      "name": "HoverCard",
+      "category": "Overlays",
+      "status": "stable",
+      "since": "0.4.0",
+      "description": "悬停、聚焦或点击触发器时出现的浮动卡片：可承载链接、按钮或选项组，支持键盘进入、Escape 与焦点离开关闭。",
+      "whenToUse": "需要在不离开当前上下文的情况下预览补充信息，并让用户直接操作卡片里的链接、按钮或选项。",
+      "whenNotToUse": [
+        {
+          "case": "需要用户确认、补充信息或完成一个打断式任务",
+          "useInstead": "Dialog"
+        },
+        {
+          "case": "需要一组针对当前对象的命令动作",
+          "useInstead": "Menu"
+        },
+        {
+          "case": "内容应当一直留在页面里，不需要悬停或点击触发",
+          "useInstead": "Card"
+        },
+        {
+          "case": "在表单里从多个互斥值中选择一个",
+          "useInstead": "Select"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "closed": "默认状态，弹层不挂载。",
+        "hover-open": "指针在触发器上停留 delay 毫秒后打开；移入卡片或途经触发器与卡片之间时保持打开，移出后经 closeDelay 关闭。",
+        "focus-open": "键盘聚焦触发器后延迟打开，不抢焦点；ArrowDown / ArrowUp 把焦点送入卡片首尾可聚焦控件（没有可聚焦控件时焦点留在触发器）。",
+        "press-open": "点击或轻触触发器打开；已打开时再次激活不关闭，而是把焦点移到第一个可聚焦控件。",
+        "reduced-motion": "弹层只过渡 opacity 与 scale；prefers-reduced-motion 下立即显示与消失。"
+      },
+      "parts": {
+        "HoverCard": "根组件，管理 open / defaultOpen / onOpenChange 以及触发器与卡片之间的焦点交接。",
+        "HoverCard.Trigger": "默认渲染 button 的触发器，支持 asChild、delay、closeDelay；暴露 aria-expanded 与打开时的 aria-controls。",
+        "HoverCard.Content": "Portal + Positioner + Popup；接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。"
+      },
+      "limits": {
+        "interactive": "弹层可交互，不是 tooltip；不要给它加 role=tooltip。",
+        "focus": "悬停或聚焦打开时不抢焦点；焦点只在卡片有可聚焦控件且用户按 ArrowDown / ArrowUp 或再次激活已打开的触发器时进入卡片。点击卡片内非聚焦区域时焦点落在卡片容器上；关闭时若焦点仍在卡片内会回到触发器。",
+        "defaultDelay": "默认 delay 600ms、closeDelay 300ms；需要更快响应的控件可缩短。",
+        "portal": "弹层 Portal 到 document.body，内容需要自己的可访问语义与名称。",
+        "noClickToggle": "再次激活触发器不会关闭卡片；关闭由指针移出、点击外部、Escape 或焦点离开触发。"
+      },
+      "aliases": [
+        "Preview Card",
+        "悬浮卡片",
+        "预览卡片"
+      ],
+      "replaces": [
+        "手写 hover + focus 浮层",
+        "点击循环切换器"
+      ],
+      "example": "<HoverCard><HoverCard.Trigger asChild><Button>查看定义</Button></HoverCard.Trigger><HoverCard.Content><Text size=\"body-sm\">悬停或聚焦触发器时显示。</Text></HoverCard.Content></HoverCard>",
+      "counterExample": "<HoverCard><HoverCard.Trigger><a>查看定义</a></HoverCard.Trigger><HoverCard.Content role=\"tooltip\"><button>操作</button></HoverCard.Content></HoverCard>",
+      "tokens": [
+        "--surface-default",
+        "--border-default",
+        "--elevation-overlay-shadow",
+        "--rounded-lg",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Whether the preview card is initially open.\n\nTo render a controlled preview card, use the `open` prop instead."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Whether the preview card is currently open."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean, eventDetails: PreviewCardRootChangeEventDetails) => void)",
+        "required": false,
+        "description": "Event handler called when the preview card is opened or closed."
+      },
+      {
+        "name": "onOpenChangeComplete",
+        "type": "((open: boolean) => void)",
+        "required": false,
+        "description": "Event handler called after any animations complete when the preview card is opened or closed."
+      },
+      {
+        "name": "actionsRef",
+        "type": "RefObject<PreviewCardRootActions>",
+        "required": false,
+        "description": "A ref to imperative actions.\n- `unmount`: When specified, the preview card will not be unmounted when closed.\nInstead, the `unmount` function must be called to unmount the preview card manually.\nUseful when the preview card's animation is controlled by an external library."
+      }
+    ],
+    "demos": [
+      {
+        "name": "Basic",
+        "code": "export const Basic = () => (\n  <div className=\"flex items-center gap-3\">\n    <HoverCard>\n      <HoverCard.Trigger asChild>\n        <Button variant=\"outlined\">查看定义</Button>\n      </HoverCard.Trigger>\n      <HoverCard.Content className=\"w-72 p-3\">\n        <p className=\"text-label-sm text-content-primary\">HoverCard</p>\n        <p className=\"mt-1 text-body-sm text-content-secondary\">\n          悬停或聚焦触发器时显示补充信息；指针可以移入卡片继续阅读或操作其中的链接与按钮。\n        </p>\n      </HoverCard.Content>\n    </HoverCard>\n    <span className=\"text-body-sm text-content-secondary\">悬停或聚焦查看定义</span>\n  </div>\n);"
+      },
+      {
+        "name": "Interactive",
+        "code": "export const Interactive = () => {\n  const [follows, setFollows] = useState(0);\n  return (\n    <div className=\"flex items-center gap-3\">\n      <HoverCard>\n        <HoverCard.Trigger asChild>\n          <Button variant=\"tonal\">查看贡献者</Button>\n        </HoverCard.Trigger>\n        <HoverCard.Content side=\"bottom\" align=\"start\" sideOffset={8} className=\"w-72 p-3\">\n          <p className=\"text-label-sm text-content-primary\">wrenfield</p>\n          <p className=\"mt-1 text-body-sm text-content-secondary\">\n            维护 bdesign 的 token 管线和文档站，最近提交了 12 个组件。\n          </p>\n          <Button\n            variant=\"text\"\n            size=\"sm\"\n            className=\"mt-2\"\n            onClick={() => setFollows((count) => count + 1)}\n          >\n            关注（{follows}）\n          </Button>\n        </HoverCard.Content>\n      </HoverCard>\n      <span className=\"text-body-sm text-content-secondary\">已关注 {follows} 次</span>\n    </div>\n  );\n};"
+      }
+    ]
+  },
+  {
     "name": "Progress",
     "slug": "progress",
     "category": "Feedback",
@@ -2635,7 +2751,8 @@ export const categories: { name: string; components: string[] }[] = [
   {
     "name": "Overlays",
     "components": [
-      "dialog"
+      "dialog",
+      "hover-card"
     ]
   },
   {

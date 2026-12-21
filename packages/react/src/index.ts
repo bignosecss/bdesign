@@ -10,6 +10,7 @@ export * from "./components/Dialog";
 export * from "./components/Dot";
 export * from "./components/Field";
 export * from "./components/Heading";
+export * from "./components/HoverCard";
 export * from "./components/IconButton";
 export * from "./components/Input";
 export * from "./components/Menu";
