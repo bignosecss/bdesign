@@ -13,29 +13,29 @@ async function waitForMenuToSettle(page: Page) {
 }
 
 const CARD_LINKS = [
-  ["Button 文档 →", "/bdesign/docs/components/button/"],
-  ["Field 文档 →", "/bdesign/docs/components/field/"],
-  ["Dialog 文档 →", "/bdesign/docs/components/dialog/"],
-  ["Tabs 文档 →", "/bdesign/docs/components/tabs/"],
-  ["AskUserQuestion 文档 →", "/bdesign/docs/components/ask-user-question/"],
+  ["Button 文档 →", "/docs/components/button/"],
+  ["Field 文档 →", "/docs/components/field/"],
+  ["Dialog 文档 →", "/docs/components/dialog/"],
+  ["Tabs 文档 →", "/docs/components/tabs/"],
+  ["AskUserQuestion 文档 →", "/docs/components/ask-user-question/"],
 ] as const;
 
 test.describe("landing page", () => {
   test("hero, fact strip and links point into the docs shell", async ({ page }) => {
-    await page.goto("/bdesign/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "networkidle" });
     const main = page.getByRole("main");
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText("一套能自我验证的设计系统");
     await expect(
       main.getByRole("link", { name: /v\d+\.\d+\.\d+.*DESIGN\.md 规范/ }),
-    ).toHaveAttribute("href", "/bdesign/docs/resources/design-md/");
+    ).toHaveAttribute("href", "/docs/resources/design-md/");
     await expect(main.getByRole("link", { name: "快速开始", exact: true })).toHaveAttribute(
       "href",
-      "/bdesign/docs/getting-started/",
+      "/docs/getting-started/",
     );
     await expect(main.getByRole("link", { name: "浏览组件", exact: true })).toHaveAttribute(
       "href",
-      "/bdesign/docs/components/",
+      "/docs/components/",
     );
 
     const hero = page.getByRole("region", { name: "一套能自我验证的设计系统" });
@@ -55,24 +55,24 @@ test.describe("landing page", () => {
     ).toHaveCount(0);
     await expect(main.getByRole("link", { name: "阅读快速开始" })).toHaveAttribute(
       "href",
-      "/bdesign/docs/getting-started/",
+      "/docs/getting-started/",
     );
     await expect(main.getByRole("link", { name: "浏览 AI 对话词汇 →" })).toHaveAttribute(
       "href",
-      "/bdesign/docs/patterns/ai-chat/",
+      "/docs/patterns/ai-chat/",
     );
     await expect(main.getByRole("link", { name: "浏览全部组件 →" })).toHaveAttribute(
       "href",
-      "/bdesign/docs/components/",
+      "/docs/components/",
     );
     await expect(main.getByRole("link", { name: "查看全部 token →" })).toHaveAttribute(
       "href",
-      "/bdesign/docs/foundations/color/",
+      "/docs/foundations/color/",
     );
   });
 
   test("showcase cards are really interactive", async ({ page }) => {
-    await page.goto("/bdesign/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "networkidle" });
     const showcase = page.locator("#showcase");
 
     // Actions: chips toggle and buttons report their effect.
@@ -170,7 +170,7 @@ test.describe("landing page", () => {
 
   test("token swatches copy CSS variables and show feedback", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto("/bdesign/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "networkidle" });
     const token = page.locator('[data-showcase="token"]');
 
     await token.getByRole("button", { name: "复制 CSS 变量 accent.base（--accent-base）" }).click();
@@ -188,7 +188,7 @@ test.describe("landing page", () => {
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
-    await page.goto("/bdesign/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "networkidle" });
     await page.locator("#how-it-works").scrollIntoViewIfNeeded();
 
     await expect(page.locator('[data-arch-media="light-still"]')).toBeVisible();
@@ -214,7 +214,7 @@ test.describe("landing page", () => {
 
   test("dark theme adapts tokens and architecture media", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-    await page.goto("/bdesign/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "networkidle" });
     await page.waitForFunction(() => document.documentElement.classList.contains("dark"));
 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -241,7 +241,7 @@ test.describe("landing mobile", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
   test("has no horizontal overflow at 375px", async ({ page }) => {
-    await page.goto("/bdesign/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "networkidle" });
     await page.evaluate(async () => {
       for (let y = 0; y < document.body.scrollHeight; y += 500) {
         window.scrollTo(0, y);

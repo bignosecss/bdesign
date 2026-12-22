@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Serve the static export under /bdesign for Playwright, with no extra dependency.
+ * Serve the static export from the root for Playwright, with no extra dependency.
  *
- * Reads files from out/ only; writes nothing. Requests outside /bdesign/ are
- * rejected with 404, and unknown or missing paths return out/404.html with status
- * 404 (matching GitHub Pages) so the not-found page can be exercised locally.
+ * Reads files from out/ only; writes nothing. Unknown or missing paths return
+ * out/404.html with status 404 (matching the production nginx vhost) so the
+ * not-found page can be exercised locally.
  */
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
@@ -44,12 +44,6 @@ createServer(async (request, response) => {
     return;
   }
 
-  if (!pathname.startsWith("/bdesign")) {
-    response.writeHead(404).end("not found");
-    return;
-  }
-  pathname = pathname.slice("/bdesign".length) || "/";
-
   let file = resolve(ROOT, `.${normalize(pathname)}`);
   if (file !== resolve(ROOT) && !file.startsWith(resolve(ROOT) + sep)) {
     response.writeHead(404).end("not found");
@@ -84,5 +78,5 @@ createServer(async (request, response) => {
   });
   response.end(body);
 }).listen(PORT, "127.0.0.1", () => {
-  console.log(`docs static server: http://127.0.0.1:${PORT}/bdesign/`);
+  console.log(`docs static server: http://127.0.0.1:${PORT}/`);
 });

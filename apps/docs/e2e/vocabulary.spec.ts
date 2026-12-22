@@ -8,7 +8,7 @@ import { expect, test } from "@playwright/test";
 
 test.describe("AI chat vocabulary", () => {
   test("filters the gallery by category", async ({ page }) => {
-    await page.goto("/bdesign/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
 
     await expect(page.getByRole("heading", { name: "AI 对话界面词汇表", level: 1 })).toBeVisible();
     await expect(page.locator("article[data-term]")).toHaveCount(21);
@@ -25,7 +25,7 @@ test.describe("AI chat vocabulary", () => {
   });
 
   test("pauses and resumes every demo", async ({ page }) => {
-    await page.goto("/bdesign/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
 
     const gallery = page.getByTestId("chat-vocabulary");
     await expect(gallery).toHaveAttribute("data-playing", "true");
@@ -42,7 +42,7 @@ test.describe("AI chat vocabulary", () => {
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/bdesign/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
 
     const gallery = page.getByTestId("chat-vocabulary");
     await expect(gallery).toHaveAttribute("data-playing", "false");
@@ -59,7 +59,7 @@ test.describe("AI chat vocabulary", () => {
   });
 
   test("every demo button has an accessible name", async ({ page }) => {
-    await page.goto("/bdesign/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
 
     const unnamed = await page.evaluate(() => {
       return [...document.querySelectorAll("button")].filter((button) => {
@@ -71,7 +71,7 @@ test.describe("AI chat vocabulary", () => {
   });
 
   test("renders the citation as a full-radius pill", async ({ page }) => {
-    await page.goto("/bdesign/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
 
     const citation = page.locator(
       '[data-demo="citation-chip"] button[aria-label="Source 1: wrenfield.com"]',
@@ -90,7 +90,7 @@ test.describe("AI chat vocabulary", () => {
   });
 
   test("uses an icon-only IconButton for composer send and stop", async ({ page }) => {
-    await page.goto("/bdesign/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
 
     const composer = page.locator('[data-demo="composer-states"]');
     const send = composer.getByRole("button", { name: /^(Send|Stop generating)$/ });
@@ -102,7 +102,7 @@ test.describe("AI chat vocabulary", () => {
   });
 
   test("opens the artifact push drawer", async ({ page }) => {
-    await page.goto("/bdesign/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
 
     await page.getByRole("button", { name: "Layout", exact: true }).click();
     const drawer = page.locator('[data-demo="push-drawer"]');
@@ -112,7 +112,7 @@ test.describe("AI chat vocabulary", () => {
   });
 
   test("keeps the narrow shimmer sweep and a readable forced-colors fallback", async ({ page }) => {
-    await page.goto("/bdesign/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
     const shimmer = page.locator('article[data-term="shimmer-label"] .bds-chat-shimmer-text');
 
     const gradient = await shimmer.evaluate((node) => getComputedStyle(node).backgroundImage);

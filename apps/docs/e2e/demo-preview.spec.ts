@@ -6,7 +6,7 @@ test.describe("DemoPreview", () => {
     context,
   }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto("/bdesign/docs/components/button/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
 
     const preview = page.locator('[data-demo-preview="Filled"]');
     const previewPanel = preview.getByRole("tabpanel", { name: "预览" });
@@ -53,7 +53,7 @@ test.describe("DemoPreview", () => {
 
   test("copies the header import snippet", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto("/bdesign/docs/components/button/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
 
     const snippet = page.locator("[data-import-snippet]");
     await expect(snippet).toContainText('import { Button } from "@bignosecss/bdesign-react";');
@@ -65,7 +65,7 @@ test.describe("DemoPreview", () => {
   });
 
   test("reset remounts the demo and restores its initial state", async ({ page }) => {
-    await page.goto("/bdesign/docs/components/field/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/field/", { waitUntil: "networkidle" });
 
     const preview = page.locator('[data-demo-preview="Basic"]');
     const input = preview.getByLabel("项目名称");
@@ -76,7 +76,7 @@ test.describe("DemoPreview", () => {
   });
 
   test("pattern pages use the same preview frame", async ({ page }) => {
-    await page.goto("/bdesign/docs/patterns/forms/", { waitUntil: "networkidle" });
+    await page.goto("/docs/patterns/forms/", { waitUntil: "networkidle" });
 
     const preview = page.locator('[data-demo-preview="新建项目"]');
     await preview.getByLabel("项目名称").fill("移动端改版");
@@ -87,7 +87,7 @@ test.describe("DemoPreview", () => {
       preview.locator('[role="tabpanel"]').filter({ hasText: "export const NewProjectForm" }),
     ).toBeVisible();
 
-    await page.goto("/bdesign/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
     const question = page.locator('[data-demo-preview="提问卡片"]');
     await expect(question.getByRole("tab", { name: "预览" })).toHaveAttribute(
       "aria-selected",
@@ -101,7 +101,7 @@ test.describe("DemoPreview", () => {
   });
 
   test("long demo keeps the same frame height when switching to code", async ({ page }) => {
-    await page.goto("/bdesign/docs/components/select/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/select/", { waitUntil: "networkidle" });
 
     const preview = page.locator('[data-demo-preview="InField"]');
     const codePanel = preview.getByRole("tabpanel", { name: "代码" });

@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://bignosecss.github.io/bdesign/"><img src="https://img.shields.io/badge/docs-live-8c4382?style=flat-square" alt="Docs live" /></a>
+  <a href="https://bdesign.bignose.xyz/"><img src="https://img.shields.io/badge/docs-live-8c4382?style=flat-square" alt="Docs live" /></a>
   <a href="https://github.com/bignosecss/bdesign/actions/workflows/check.yml"><img src="https://github.com/bignosecss/bdesign/actions/workflows/check.yml/badge.svg" alt="check" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8c4382?style=flat-square" alt="License: MIT" /></a>
   <a href="https://github.com/bignosecss/bdesign/tags"><img src="https://img.shields.io/github/v/tag/bignosecss/bdesign?label=release&style=flat-square&color=8c4382" alt="release" /></a>
@@ -50,7 +50,7 @@
 
 ## Documentation
 
-**<https://bignosecss.github.io/bdesign/>** · [Quick start](https://bignosecss.github.io/bdesign/docs/getting-started/)
+**<https://bdesign.bignose.xyz/>** · [Quick start](https://bdesign.bignose.xyz/docs/getting-started/)
 
 The root URL is a landing page with a live showcase of real components; the documentation lives
 under `/docs/` and is written in Chinese: introduction, quick start, foundations generated from
@@ -121,23 +121,23 @@ Tailwind is not required. If you want token utilities in your own code, also imp
 
 ```bash
 pnpm install
-pnpm dev            # landing at http://localhost:3000/bdesign/, docs at /bdesign/docs/ (alias for docs:dev)
+pnpm dev            # landing at http://localhost:3000/, docs at /docs/ (alias for docs:dev)
 ```
 
 See [`AGENTS.md`](AGENTS.md) for the full command table and the rules agents follow.
 
 ## Components
 
-| Category     | Components                                                                                                                                                                                                                                                                                                                                                 |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Typography   | [Text](https://bignosecss.github.io/bdesign/docs/components/text/) · [Heading](https://bignosecss.github.io/bdesign/docs/components/heading/)                                                                                                                                                                                                              |
-| Actions      | [Button](https://bignosecss.github.io/bdesign/docs/components/button/) · [IconButton](https://bignosecss.github.io/bdesign/docs/components/icon-button/)                                                                                                                                                                                                   |
-| Forms        | [Field](https://bignosecss.github.io/bdesign/docs/components/field/) · [Input](https://bignosecss.github.io/bdesign/docs/components/input/) · [Textarea](https://bignosecss.github.io/bdesign/docs/components/textarea/) · [Select](https://bignosecss.github.io/bdesign/docs/components/select/)                                                          |
-| Content      | [Card](https://bignosecss.github.io/bdesign/docs/components/card/) · [Badge](https://bignosecss.github.io/bdesign/docs/components/badge/) · [Chip](https://bignosecss.github.io/bdesign/docs/components/chip/) · [Avatar](https://bignosecss.github.io/bdesign/docs/components/avatar/) · [Dot](https://bignosecss.github.io/bdesign/docs/components/dot/) |
-| Navigation   | [Tabs](https://bignosecss.github.io/bdesign/docs/components/tabs/) · [Menu](https://bignosecss.github.io/bdesign/docs/components/menu/)                                                                                                                                                                                                                    |
-| Overlays     | [Dialog](https://bignosecss.github.io/bdesign/docs/components/dialog/) · [HoverCard](https://bignosecss.github.io/bdesign/docs/components/hover-card/)                                                                                                                                                                                                     |
-| Conversation | [Chat](https://bignosecss.github.io/bdesign/docs/components/chat/) · [ChatMessageRail](https://bignosecss.github.io/bdesign/docs/components/chat-message-rail/) · [AskUserQuestion](https://bignosecss.github.io/bdesign/docs/components/ask-user-question/)                                                                                               |
-| Feedback     | [Progress](https://bignosecss.github.io/bdesign/docs/components/progress/) · [Skeleton](https://bignosecss.github.io/bdesign/docs/components/skeleton/) · [Toast](https://bignosecss.github.io/bdesign/docs/components/toast/)                                                                                                                             |
+| Category     | Components                                                                                                                                                                                                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Typography   | [Text](https://bdesign.bignose.xyz/docs/components/text/) · [Heading](https://bdesign.bignose.xyz/docs/components/heading/)                                                                                                                                                                                   |
+| Actions      | [Button](https://bdesign.bignose.xyz/docs/components/button/) · [IconButton](https://bdesign.bignose.xyz/docs/components/icon-button/)                                                                                                                                                                        |
+| Forms        | [Field](https://bdesign.bignose.xyz/docs/components/field/) · [Input](https://bdesign.bignose.xyz/docs/components/input/) · [Textarea](https://bdesign.bignose.xyz/docs/components/textarea/) · [Select](https://bdesign.bignose.xyz/docs/components/select/)                                                 |
+| Content      | [Card](https://bdesign.bignose.xyz/docs/components/card/) · [Badge](https://bdesign.bignose.xyz/docs/components/badge/) · [Chip](https://bdesign.bignose.xyz/docs/components/chip/) · [Avatar](https://bdesign.bignose.xyz/docs/components/avatar/) · [Dot](https://bdesign.bignose.xyz/docs/components/dot/) |
+| Navigation   | [Tabs](https://bdesign.bignose.xyz/docs/components/tabs/) · [Menu](https://bdesign.bignose.xyz/docs/components/menu/)                                                                                                                                                                                         |
+| Overlays     | [Dialog](https://bdesign.bignose.xyz/docs/components/dialog/) · [HoverCard](https://bdesign.bignose.xyz/docs/components/hover-card/)                                                                                                                                                                          |
+| Conversation | [Chat](https://bdesign.bignose.xyz/docs/components/chat/) · [ChatMessageRail](https://bdesign.bignose.xyz/docs/components/chat-message-rail/) · [AskUserQuestion](https://bdesign.bignose.xyz/docs/components/ask-user-question/)                                                                             |
+| Feedback     | [Progress](https://bdesign.bignose.xyz/docs/components/progress/) · [Skeleton](https://bdesign.bignose.xyz/docs/components/skeleton/) · [Toast](https://bdesign.bignose.xyz/docs/components/toast/)                                                                                                           |
 
 ## How it works
 

@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 
-const PAGE = "/bdesign/docs/components/ask-user-question/";
+const PAGE = "/docs/components/ask-user-question/";
 
 /** Click the visible row label; the native input itself is visually hidden. */
 async function pick(form: Locator, label: string) {
@@ -103,18 +103,18 @@ test.describe("AskUserQuestion", () => {
   });
 
   test("documents the recording on the AI chat page", async ({ page }) => {
-    await page.goto("/bdesign/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
 
     const video = page.getByLabel("AskUserQuestion 交互录屏");
     await video.scrollIntoViewIfNeeded();
     await expect(video).toBeVisible();
     await expect(video).toHaveAttribute(
       "poster",
-      "/bdesign/media/ask-user-question/ask-user-question-poster.png",
+      "/media/ask-user-question/ask-user-question-poster.png",
     );
     await expect(video.locator("source")).toHaveAttribute(
       "src",
-      "/bdesign/media/ask-user-question/ask-user-question-12s.mp4",
+      "/media/ask-user-question/ask-user-question-12s.mp4",
     );
   });
 

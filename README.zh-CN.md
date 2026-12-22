@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://bignosecss.github.io/bdesign/"><img src="https://img.shields.io/badge/docs-live-8c4382?style=flat-square" alt="文档" /></a>
+  <a href="https://bdesign.bignose.xyz/"><img src="https://img.shields.io/badge/docs-live-8c4382?style=flat-square" alt="文档" /></a>
   <a href="https://github.com/bignosecss/bdesign/actions/workflows/check.yml"><img src="https://github.com/bignosecss/bdesign/actions/workflows/check.yml/badge.svg" alt="check" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8c4382?style=flat-square" alt="License: MIT" /></a>
   <a href="https://github.com/bignosecss/bdesign/tags"><img src="https://img.shields.io/github/v/tag/bignosecss/bdesign?label=release&style=flat-square&color=8c4382" alt="release" /></a>
@@ -47,7 +47,7 @@
 
 ## 文档
 
-**<https://bignosecss.github.io/bdesign/>** · [快速开始](https://bignosecss.github.io/bdesign/docs/getting-started/)
+**<https://bdesign.bignose.xyz/>** · [快速开始](https://bdesign.bignose.xyz/docs/getting-started/)
 
 根路径是带真实组件 live showcase 的落地页；文档位于 `/docs/`：介绍、快速开始、由 `tokens.json`
 生成的基础页面、每个组件一页的用法规则与 `DemoPreview` 活例子（预览 / 代码切换、复制与重置）、由
@@ -114,23 +114,23 @@ export function SaveForm() {
 
 ```bash
 pnpm install
-pnpm dev            # 落地页 http://localhost:3000/bdesign/，文档 /bdesign/docs/（docs:dev 的别名）
+pnpm dev            # 落地页 http://localhost:3000/，文档 /docs/（docs:dev 的别名）
 ```
 
 完整命令表以及 agent 需要遵守的规则见 [`AGENTS.md`](AGENTS.md)。
 
 ## 组件
 
-| 类别 | 组件                                                                                                                                                                                                                                                                                                                                                       |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 排版 | [Text](https://bignosecss.github.io/bdesign/docs/components/text/) · [Heading](https://bignosecss.github.io/bdesign/docs/components/heading/)                                                                                                                                                                                                              |
-| 动作 | [Button](https://bignosecss.github.io/bdesign/docs/components/button/) · [IconButton](https://bignosecss.github.io/bdesign/docs/components/icon-button/)                                                                                                                                                                                                   |
-| 表单 | [Field](https://bignosecss.github.io/bdesign/docs/components/field/) · [Input](https://bignosecss.github.io/bdesign/docs/components/input/) · [Textarea](https://bignosecss.github.io/bdesign/docs/components/textarea/) · [Select](https://bignosecss.github.io/bdesign/docs/components/select/)                                                          |
-| 内容 | [Card](https://bignosecss.github.io/bdesign/docs/components/card/) · [Badge](https://bignosecss.github.io/bdesign/docs/components/badge/) · [Chip](https://bignosecss.github.io/bdesign/docs/components/chip/) · [Avatar](https://bignosecss.github.io/bdesign/docs/components/avatar/) · [Dot](https://bignosecss.github.io/bdesign/docs/components/dot/) |
-| 导航 | [Tabs](https://bignosecss.github.io/bdesign/docs/components/tabs/) · [Menu](https://bignosecss.github.io/bdesign/docs/components/menu/)                                                                                                                                                                                                                    |
-| 浮层 | [Dialog](https://bignosecss.github.io/bdesign/docs/components/dialog/) · [HoverCard](https://bignosecss.github.io/bdesign/docs/components/hover-card/)                                                                                                                                                                                                     |
-| 对话 | [Chat](https://bignosecss.github.io/bdesign/docs/components/chat/) · [ChatMessageRail](https://bignosecss.github.io/bdesign/docs/components/chat-message-rail/) · [AskUserQuestion](https://bignosecss.github.io/bdesign/docs/components/ask-user-question/)                                                                                               |
-| 反馈 | [Progress](https://bignosecss.github.io/bdesign/docs/components/progress/) · [Skeleton](https://bignosecss.github.io/bdesign/docs/components/skeleton/) · [Toast](https://bignosecss.github.io/bdesign/docs/components/toast/)                                                                                                                             |
+| 类别 | 组件                                                                                                                                                                                                                                                                                                          |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 排版 | [Text](https://bdesign.bignose.xyz/docs/components/text/) · [Heading](https://bdesign.bignose.xyz/docs/components/heading/)                                                                                                                                                                                   |
+| 动作 | [Button](https://bdesign.bignose.xyz/docs/components/button/) · [IconButton](https://bdesign.bignose.xyz/docs/components/icon-button/)                                                                                                                                                                        |
+| 表单 | [Field](https://bdesign.bignose.xyz/docs/components/field/) · [Input](https://bdesign.bignose.xyz/docs/components/input/) · [Textarea](https://bdesign.bignose.xyz/docs/components/textarea/) · [Select](https://bdesign.bignose.xyz/docs/components/select/)                                                 |
+| 内容 | [Card](https://bdesign.bignose.xyz/docs/components/card/) · [Badge](https://bdesign.bignose.xyz/docs/components/badge/) · [Chip](https://bdesign.bignose.xyz/docs/components/chip/) · [Avatar](https://bdesign.bignose.xyz/docs/components/avatar/) · [Dot](https://bdesign.bignose.xyz/docs/components/dot/) |
+| 导航 | [Tabs](https://bdesign.bignose.xyz/docs/components/tabs/) · [Menu](https://bdesign.bignose.xyz/docs/components/menu/)                                                                                                                                                                                         |
+| 浮层 | [Dialog](https://bdesign.bignose.xyz/docs/components/dialog/) · [HoverCard](https://bdesign.bignose.xyz/docs/components/hover-card/)                                                                                                                                                                          |
+| 对话 | [Chat](https://bdesign.bignose.xyz/docs/components/chat/) · [ChatMessageRail](https://bdesign.bignose.xyz/docs/components/chat-message-rail/) · [AskUserQuestion](https://bdesign.bignose.xyz/docs/components/ask-user-question/)                                                                             |
+| 反馈 | [Progress](https://bdesign.bignose.xyz/docs/components/progress/) · [Skeleton](https://bdesign.bignose.xyz/docs/components/skeleton/) · [Toast](https://bdesign.bignose.xyz/docs/components/toast/)                                                                                                           |
 
 ## 工作方式
 

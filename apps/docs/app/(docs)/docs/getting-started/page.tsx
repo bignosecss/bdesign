@@ -53,7 +53,7 @@ export function SaveForm() {
 @import "@bignosecss/bdesign/tailwind.css";`;
 
   const devCode = `pnpm install
-pnpm dev   # http://localhost:3000/bdesign/docs/`;
+pnpm dev   # http://localhost:3000/docs/`;
 
   const [packHtml, installHtml, usageHtml, tailwindHtml, devHtml] = await Promise.all([
     highlight(packCode, "bash"),
@@ -137,8 +137,8 @@ pnpm dev   # http://localhost:3000/bdesign/docs/`;
           本地开发
         </Heading>
         <Text tone="secondary" className="max-w-2xl">
-          安装依赖后启动文档站开发服务器，地址为 http://localhost:3000/bdesign/docs/。pnpm dev 是
-          docs:dev 的别名；pnpm build 构建两个发布包。
+          安装依赖后启动文档站开发服务器，地址为 http://localhost:3000/docs/。pnpm dev 是 docs:dev
+          的别名；pnpm build 构建两个发布包。
         </Text>
         <CodeBlock html={devHtml} code={devCode} title="bash · 本地开发" />
       </section>

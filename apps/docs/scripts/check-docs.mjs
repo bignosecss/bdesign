@@ -257,9 +257,7 @@ for (const readme of ["README.md", "README.zh-CN.md"]) {
     continue;
   }
   const source = readFileSync(file, "utf8");
-  for (const match of source.matchAll(
-    /https:\/\/bignosecss\.github\.io\/bdesign(?:\/([^)\s"<>]*))?/g,
-  )) {
+  for (const match of source.matchAll(/https:\/\/bdesign\.bignose\.xyz(?:\/([^)\s"<>]*))?/g)) {
     const tail = (match[1] ?? "").replace(/[.,;:]$/, "");
     if (!tail || /\.[a-z0-9]+$/i.test(tail)) continue;
     const normalized = normalizeHref(`/${tail}`);

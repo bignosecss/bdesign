@@ -20,7 +20,7 @@ export function SaveForm() {
 }
 ```
 
-See the [documentation](https://bignosecss.github.io/bdesign/) for every component, its props and
+See the [documentation](https://bdesign.bignose.xyz/) for every component, its props and
 accessibility notes.
 
 The package is released from the

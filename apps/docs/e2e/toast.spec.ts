@@ -6,7 +6,7 @@ declare global {
   }
 }
 
-const TOAST_PATH = "/bdesign/docs/components/toast/";
+const TOAST_PATH = "/docs/components/toast/";
 const CLOSE_BUTTON = 'button[aria-label="关闭通知"]';
 const TOAST_ROOT = 'div[role="dialog"][aria-labelledby].shadow-overlay';
 const STACK_TITLES = ["通知 3", "通知 4", "通知 5"];

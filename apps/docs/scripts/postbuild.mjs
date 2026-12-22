@@ -2,26 +2,23 @@
 /**
  * Post-build steps for the static export:
  *   - index out/ with Pagefind
- *   - write out/.nojekyll so GitHub Pages serves the export as-is
  *   - write static legacy redirect pages (meta refresh + canonical + visible link) for every
- *     old /components, /foundations, /patterns and /resources URL under /bdesign/docs/
+ *     old /components, /foundations, /patterns and /resources URL
  *
- * Reads the exported tree under out/ (Next runs with basePath /bdesign and trailingSlash true);
- * writes out/pagefind/, out/.nojekyll and redirect index.html files. Fails when Pagefind exits
- * non-zero, when out/docs is missing, or when no legacy section pages are found to redirect.
+ * Reads the exported tree under out/ (Next runs with trailingSlash true and the site at the
+ * root); writes out/pagefind/ and redirect index.html files. Fails when Pagefind exits non-zero,
+ * when out/docs is missing, or when no legacy section pages are found to redirect.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const OUT = "out";
-const CANONICAL_ORIGIN = "https://bignosecss.github.io";
+const CANONICAL_ORIGIN = "https://bdesign.bignose.xyz";
 const LEGACY_SECTIONS = ["components", "foundations", "patterns", "resources"];
 
 const result = spawnSync("pnpm", ["exec", "pagefind", "--site", OUT], { stdio: "inherit" });
 if (result.status !== 0) process.exit(result.status ?? 1);
-
-writeFileSync(join(OUT, ".nojekyll"), "");
 
 const docsRoot = join(OUT, "docs");
 if (!existsSync(docsRoot)) {
@@ -29,9 +26,9 @@ if (!existsSync(docsRoot)) {
   process.exit(1);
 }
 
-/** `/docs/components/button` -> `/bdesign/docs/components/button/` */
+/** `/docs/components/button` -> `/docs/components/button/` */
 function targetFor(docsPath) {
-  return `/bdesign${docsPath.replace(/\/$/, "")}/`;
+  return `${docsPath.replace(/\/$/, "")}/`;
 }
 
 function redirectPage(target) {
@@ -82,6 +79,4 @@ if (count === 0) {
   process.exit(1);
 }
 
-console.log(
-  `docs: Pagefind index in out/pagefind, .nojekyll created, ${count} legacy redirect page(s) written`,
-);
+console.log(`docs: Pagefind index in out/pagefind, ${count} legacy redirect page(s) written`);

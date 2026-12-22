@@ -17,20 +17,18 @@ const LEGACY = [
 test.describe("legacy redirects", () => {
   for (const [from, to] of LEGACY) {
     test(`/${from}/ points at /${to}/`, async ({ request }) => {
-      const response = await request.get(`/bdesign/${from}/`);
+      const response = await request.get(`/${from}/`);
       expect(response.status()).toBe(200);
       const html = await response.text();
-      expect(html).toContain(`<meta http-equiv="refresh" content="0; url=/bdesign/${to}/">`);
-      expect(html).toContain(
-        `<link rel="canonical" href="https://bignosecss.github.io/bdesign/${to}/">`,
-      );
-      expect(html).toContain(`<a href="/bdesign/${to}/">`);
+      expect(html).toContain(`<meta http-equiv="refresh" content="0; url=/${to}/">`);
+      expect(html).toContain(`<link rel="canonical" href="https://bdesign.bignose.xyz/${to}/">`);
+      expect(html).toContain(`<a href="/${to}/">`);
     });
   }
 
   test("a browser lands on the migrated docs route", async ({ page }) => {
-    await page.goto("/bdesign/components/dialog/");
-    await expect(page).toHaveURL(/\/bdesign\/docs\/components\/dialog\/$/);
+    await page.goto("/components/dialog/");
+    await expect(page).toHaveURL(/\/docs\/components\/dialog\/$/);
     await expect(page.getByRole("heading", { name: "Dialog", level: 1 })).toBeVisible();
   });
 });
