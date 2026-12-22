@@ -44,7 +44,7 @@
     }
 
     to {
-      background-position: -100% 0;
+      background-position: -50% 0;
     }
   }
 
@@ -171,14 +171,21 @@
     -webkit-text-fill-color: transparent;
   }
 
+  /*
+   * The band is centred on a 300% tile and the keyframes travel exactly one
+   * tile per loop. background-position percentages resolve against
+   * (element width - image width), so a 300% tile spans 150 percentage
+   * points; moving from 100% to -50% returns to the same flat raised slice at
+   * the loop seam.
+   */
   .bds-chat-skeleton-surface {
     background-image: linear-gradient(
       90deg,
-      var(--surface-raised) 25%,
-      var(--surface-muted) 37%,
-      var(--surface-raised) 63%
+      var(--surface-raised) 42%,
+      var(--surface-muted) 50%,
+      var(--surface-raised) 58%
     );
-    background-size: 400% 100%;
+    background-size: 300% 100%;
   }
 }
 
