@@ -200,7 +200,7 @@ export const chatTerms: ChatTerm[] = [
     zh: "灰块占位 + 一道扫光，内容到达后交叉淡化。",
     note: "只适合结构已知的加载（列表、卡片）。AI 文本流通常不用 skeleton，因为长度和结构都未知。",
     sayThis: "Use a shimmering skeleton only for known structures, then crossfade to content.",
-    impl: "400% gradient sweep · motion.skeleton · crossfade motion.swap-in",
+    impl: "300% gradient sweep · motion.skeleton · crossfade motion.swap-in",
     related: ["shimmer-label", "determinate-progress"],
     buildWith: ["Skeleton", "--motion-skeleton", "--motion-swap-in"],
   },

@@ -377,8 +377,10 @@ Motion carries state, not decoration.
   `content.tertiary`), and the dim stop stays at or above 4.5:1 on `surface.muted`. It may loop
   only while the work is real. Under reduced motion the word is a static `content.secondary`
   label.
-- **Skeleton** is a placeholder sweep for a structure whose shape is already known. It is
-  decorative (`aria-hidden`) and becomes a static `surface.muted` block under reduced motion.
+- **Skeleton** is a placeholder sweep for a structure whose shape is already known: a narrow
+  band moves linearly across a repeating gradient tile so each loop ends where the next begins.
+  It is decorative (`aria-hidden`) and becomes a static `surface.muted` block under reduced
+  motion.
 - **Typing dots** are the short-wait loop: three dots rise in sequence, 150ms apart. The same
   loop drives the single status dot. Under reduced motion the dots are static.
 - **Caret blink** marks the end of streamed text. It uses a stepped blink, appears only while
@@ -439,7 +441,7 @@ motion:
   skeleton:
     duration: 1400ms
     delay: 0ms
-    timingFunction: ease-in-out
+    timingFunction: linear
   typing-dots:
     duration: 1200ms
     delay: 150ms

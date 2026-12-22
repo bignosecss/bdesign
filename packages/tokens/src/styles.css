@@ -154,7 +154,7 @@
   --motion-shimmer-timing-function: linear;
   --motion-skeleton-duration: 1400ms;
   --motion-skeleton-delay: 0ms;
-  --motion-skeleton-timing-function: ease-in-out;
+  --motion-skeleton-timing-function: linear;
   --motion-typing-dots-duration: 1200ms;
   --motion-typing-dots-delay: 150ms;
   --motion-typing-dots-timing-function: ease-in-out;

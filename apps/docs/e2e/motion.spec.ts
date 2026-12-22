@@ -358,3 +358,91 @@ for (const name of NAMES) {
     });
   });
 }
+
+test.describe("Skeleton loop", () => {
+  async function openLoadingSkeleton(page: Page) {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const feedback = page.locator('[data-showcase="feedback"]');
+    await feedback.getByRole("tab", { name: "加载" }).click();
+    const skeleton = feedback
+      .locator('[role="tabpanel"]:not([hidden]) .bds-chat-skeleton-surface')
+      .first();
+    await expect(skeleton).toBeVisible();
+    return skeleton;
+  }
+
+  test("sweeps linearly across one full gradient tile with no seam", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const skeleton = await openLoadingSkeleton(page);
+
+    const result = await skeleton.evaluate((node) => {
+      const style = getComputedStyle(node);
+      const animation = node
+        .getAnimations()
+        .find(
+          (candidate) =>
+            "animationName" in candidate && candidate.animationName === "chat-skeleton",
+        );
+      if (animation === undefined) return null;
+      const effect = animation.effect as KeyframeEffect | null;
+      const frames = (effect?.getKeyframes() ?? []) as Array<{
+        backgroundPositionX?: string;
+      }>;
+      const fromX = frames[0]?.backgroundPositionX ?? "";
+      const toX = frames[frames.length - 1]?.backgroundPositionX ?? "";
+      const durationMs = Number.parseFloat(style.animationDuration) * 1000;
+      animation.pause();
+      const positions: number[] = [];
+      for (const fraction of [0, 0.25, 0.5, 0.75]) {
+        animation.currentTime = durationMs * fraction;
+        positions.push(Number.parseFloat(getComputedStyle(node).backgroundPositionX));
+      }
+      return {
+        timingFunction: style.animationTimingFunction,
+        backgroundSize: Number.parseFloat(style.backgroundSize),
+        width: node.getBoundingClientRect().width,
+        fromX,
+        toX,
+        positions,
+      };
+    });
+    expect(result).not.toBeNull();
+
+    const { timingFunction, backgroundSize, width, fromX, toX, positions } = result!;
+    expect(timingFunction).toBe("linear");
+
+    // A looping background-position is seamless only when one iteration moves the
+    // image by exactly one background tile. Percentage positions resolve against
+    // (container width - image width); the tile is backgroundSize / 100 element widths.
+    const tileScale = backgroundSize / 100;
+    const tileWidth = tileScale * width;
+    const imageShift = (position: string) =>
+      (width - tileWidth) * (Number.parseFloat(position) / 100);
+    const distance = Math.abs(imageShift(fromX) - imageShift(toX));
+    expect(Math.abs(distance - tileWidth)).toBeLessThan(0.5);
+
+    // Linear easing: equal time steps move the background by equal distances.
+    const steps = positions.slice(1).map((position, index) => positions[index]! - position);
+    for (const step of steps) expect(Math.abs(step - steps[0]!)).toBeLessThan(0.05);
+  });
+
+  test("stops the sweep under prefers-reduced-motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const skeleton = await openLoadingSkeleton(page);
+
+    const result = await skeleton.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return {
+        animationName: style.animationName,
+        backgroundImage: style.backgroundImage,
+        backgroundColor: style.backgroundColor,
+        animations: node.getAnimations().length,
+      };
+    });
+
+    expect(result.animationName).toBe("none");
+    expect(result.backgroundImage).toBe("none");
+    expect(result.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    expect(result.animations).toBe(0);
+  });
+});
