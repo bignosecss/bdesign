@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.4.0
+
+### Minor Changes
+
+- Add `AskUserQuestion`, a multi-step agent question card with single- and multi-select options,
+  an inline custom answer, free-text questions, keyboard shortcuts and collapse to a summary.
+- Add `ChatMessageRail`, a message minimap for long conversations with hover and keyboard previews
+  and click-to-jump navigation.
+- Add `HoverCard`, a hover- and focus-triggered floating card built on Base UI PreviewCard that
+  honours `prefers-reduced-motion`; the docs site theme toggle now uses it.
+- Add `display-lg` and `headline-xl` typography tokens and the `decoration.grid` color role.
+- **Breaking:** replace `spacing.page-max-width` with `spacing.content-max-width` (`48rem`);
+  consumers of `--spacing-page-max-width` must switch to `--spacing-content-max-width`.
+- The docs site moves to a full-bleed shell with a centered reading column and scoped wide
+  breakouts.
+
+### Patch Changes
+
+- Make the `ChatStatus` shimmer label visibly sweep in light and dark themes while keeping AA
+  contrast.
+- Make `Toast.Provider`'s `limit` prop cap visible, interactive toasts for every toast type,
+  closing the oldest ones first and running their close callbacks.
+
 ## 0.3.0
 
 ### Minor Changes

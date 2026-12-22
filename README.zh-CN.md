@@ -71,7 +71,7 @@ live demo、代码块、表格、卡片网格与图表等宽内容会突破阅�
 
 ## 快速开始
 
-v0.3 从本仓库消费，暂未发布到 npm。需要 Node >= 22 与 pnpm 12。
+v0.4 从本仓库消费，暂未发布到 npm。需要 Node >= 22 与 pnpm 12。
 
 ### 在应用中使用
 
@@ -88,7 +88,7 @@ pnpm --filter @bignosecss/bdesign-react pack --pack-destination /tmp/bdesign
 然后在你的应用里安装这两个 tarball：
 
 ```bash
-pnpm add /tmp/bdesign/bignosecss-bdesign-0.3.0.tgz /tmp/bdesign/bignosecss-bdesign-react-0.3.0.tgz
+pnpm add /tmp/bdesign/bignosecss-bdesign-0.4.0.tgz /tmp/bdesign/bignosecss-bdesign-react-0.4.0.tgz
 ```
 
 ```tsx

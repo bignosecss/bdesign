@@ -1,5 +1,37 @@
 # @bignosecss/bdesign-react
 
+## 0.4.0
+
+### Minor Changes
+
+- 6665238: Add `AskUserQuestion`, a multi-step agent question card inspired by the T3 Code composer banner and the DeepSeek Harness question composer. It supports single- and multi-select options on native radio/checkbox inputs, an inline custom answer, free-text-only questions, skip/back/submit actions, keyboard shortcuts 1–9, collapse to a header summary, and 200ms auto-advance for non-final single-select questions. The final question always requires an explicit submit. The docs site gains a generated component page, an interactive AI chat pattern section with a recorded walkthrough, accessibility notes, and Playwright interaction and reduced-motion coverage.
+- 6cb771e: Add `ChatMessageRail`, a message minimap for long conversations. Each user message gets a 24×2px
+  tick on a 72px rail; hovering or keyboard arrows previews the matching turn in a glass card, and
+  clicking or pressing Enter jumps to it. The rail is a single native button with a message-specific
+  accessible name, hides on coarse pointers, and respects `prefers-reduced-motion`.
+
+  The AI chat pattern page gains a recorded walkthrough of the rail, and the Chat component page
+  documents the message-minimap vocabulary term.
+
+- 4b9da21: Add `display-lg` (48/56) and `headline-xl` (32/40) typography tokens and the `decoration.grid` color role to `DESIGN.md`, generated into `styles.css`, `tailwind.css`, `tokens.json` and `tokens.d.ts`. `Heading` exposes the type steps as `size="display"` and `size="xl"`; existing sizes keep their values and defaults. The React `cn` helper now registers every generated typography utility in the font-size group so a text color class no longer drops a heading or body size. The docs site adds a shared header and footer with a geometric wordmark, version pill, search capsule, GitHub link and mobile navigation dialog.
+- 817ce7e: Add `HoverCard`, a hover- and focus-triggered floating card built on Base UI PreviewCard. `HoverCard.Trigger` renders a button by default (or the child via `asChild`), takes `delay` and `closeDelay`, and exposes `aria-expanded` plus `aria-controls` while open. `HoverCard.Content` portals a generic, interactive popup that accepts `side`, `align` and `sideOffset`, animates only `opacity` and `scale` with the state-change token, and renders instantly under `prefers-reduced-motion`. Clicking or tapping the trigger opens the card; activating an already open trigger moves focus into the card instead of closing it. ArrowDown and ArrowUp open and focus the first or last control, Escape closes and returns focus to the trigger, Tab or Shift+Tab leaving the card closes it and returns focus to the trigger, and leaving the trigger and card by pointer or focus closes the card; pointer travel or a pause between the trigger and card keeps it open.
+
+  The docs site header theme toggle now uses `HoverCard` to offer 跟随系统 / 浅色 / 深色 as native radio options (arrows, Space and Enter select) that call `setTheme` immediately instead of cycling on click. The component page, accessibility notes and README tables are updated. No `DESIGN.md` or token changes.
+
+### Patch Changes
+
+- 42c7675: Update the `DESIGN.md` shimmer rule and make the `ChatStatus` shimmer label visibly sweep: narrow the highlight band and dim its base stop with `color-mix` while keeping AA contrast on `surface.muted`, so the sweep reads in both light and dark themes.
+- fd71098: Make `Toast.Provider`'s `limit` prop cap visible, interactive toasts for every toast type: adding
+  more than `limit` toasts closes the oldest ones instead of leaving them rendered but inert, and
+  replaced toasts still run their `onClose` and `onRemove` callbacks. The Basic demo gains a
+  `连续显示 5 条` button, and unit and Playwright tests cover oldest-first replacement, close-button
+  hover and pre-effect hiding.
+- Updated dependencies [4b9da21]
+- Updated dependencies [90ba8bb]
+- Updated dependencies [42c7675]
+- Updated dependencies [fd71098]
+  - @bignosecss/bdesign@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

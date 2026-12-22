@@ -1,5 +1,21 @@
 # @bignosecss/bdesign
 
+## 0.4.0
+
+### Minor Changes
+
+- 4b9da21: Add `display-lg` (48/56) and `headline-xl` (32/40) typography tokens and the `decoration.grid` color role to `DESIGN.md`, generated into `styles.css`, `tailwind.css`, `tokens.json` and `tokens.d.ts`. `Heading` exposes the type steps as `size="display"` and `size="xl"`; existing sizes keep their values and defaults. The React `cn` helper now registers every generated typography utility in the font-size group so a text color class no longer drops a heading or body size. The docs site adds a shared header and footer with a geometric wordmark, version pill, search capsule, GitHub link and mobile navigation dialog.
+- 90ba8bb: Replace `spacing.page-max-width` with `spacing.content-max-width` (`48rem`) in `DESIGN.md` and the generated token outputs. The docs site now uses a full-bleed shell with a centered reading column and a scoped breakout for wide content. Consumers of `--spacing-page-max-width` must switch to `--spacing-content-max-width`.
+
+### Patch Changes
+
+- 42c7675: Update the `DESIGN.md` shimmer rule and make the `ChatStatus` shimmer label visibly sweep: narrow the highlight band and dim its base stop with `color-mix` while keeping AA contrast on `surface.muted`, so the sweep reads in both light and dark themes.
+- fd71098: Make `Toast.Provider`'s `limit` prop cap visible, interactive toasts for every toast type: adding
+  more than `limit` toasts closes the oldest ones instead of leaving them rendered but inert, and
+  replaced toasts still run their `onClose` and `onRemove` callbacks. The Basic demo gains a
+  `连续显示 5 条` button, and unit and Playwright tests cover oldest-first replacement, close-button
+  hover and pre-effect hiding.
+
 ## 0.3.0
 
 ### Minor Changes
