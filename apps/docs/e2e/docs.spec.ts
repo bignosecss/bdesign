@@ -4,17 +4,14 @@ test.describe("docs information architecture", () => {
   test("getting started shows grouped sidebar, breadcrumb, TOC, pager and footer", async ({
     page,
   }) => {
-    await page.goto("/bdesign/docs/getting-started/", { waitUntil: "networkidle" });
+    await page.goto("/docs/getting-started/", { waitUntil: "networkidle" });
 
     await expect(page.getByRole("banner")).toHaveAttribute("data-pagefind-ignore", "true");
     await expect(page.locator("main [data-pagefind-body]")).toHaveCount(1);
     await expect(page.getByRole("contentinfo")).toHaveAttribute("data-pagefind-ignore", "true");
 
     const breadcrumb = page.getByRole("navigation", { name: "面包屑" });
-    await expect(breadcrumb.getByRole("link", { name: "文档" })).toHaveAttribute(
-      "href",
-      "/bdesign/docs/",
-    );
+    await expect(breadcrumb.getByRole("link", { name: "文档" })).toHaveAttribute("href", "/docs/");
     await expect(breadcrumb.getByRole("link", { name: "快速开始" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -31,11 +28,11 @@ test.describe("docs information architecture", () => {
     }
     await expect(sidebar.getByRole("link", { name: "Button", exact: true })).toHaveAttribute(
       "href",
-      "/bdesign/docs/components/button/",
+      "/docs/components/button/",
     );
     await expect(sidebar.getByRole("link", { name: "表单", exact: true })).toHaveAttribute(
       "href",
-      "/bdesign/docs/patterns/forms/",
+      "/docs/patterns/forms/",
     );
 
     const toc = page.getByRole("navigation", { name: "本页目录导航" });
@@ -47,13 +44,10 @@ test.describe("docs information architecture", () => {
     await expect(toc.getByRole("link", { name: "验证命令" })).toBeVisible();
 
     const pager = page.getByRole("navigation", { name: "上一页和下一页" });
-    await expect(pager.getByRole("link", { name: /上一页/ })).toHaveAttribute(
-      "href",
-      "/bdesign/docs/",
-    );
+    await expect(pager.getByRole("link", { name: /上一页/ })).toHaveAttribute("href", "/docs/");
     await expect(pager.getByRole("link", { name: /下一页/ })).toHaveAttribute(
       "href",
-      "/bdesign/docs/foundations/",
+      "/docs/foundations/",
     );
 
     await expect(page.getByRole("heading", { level: 1, name: "快速开始" })).toBeVisible();
@@ -80,7 +74,7 @@ test.describe("docs information architecture", () => {
   });
 
   test("component page shows breadcrumb, TOC anchors and previous/next pager", async ({ page }) => {
-    await page.goto("/bdesign/docs/components/button/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
 
     const headerNav = page.getByRole("banner").getByRole("navigation", { name: "主导航" });
     await expect(headerNav.getByRole("link", { name: "组件" })).toHaveAttribute(
@@ -93,13 +87,10 @@ test.describe("docs information architecture", () => {
     );
 
     const breadcrumb = page.getByRole("navigation", { name: "面包屑" });
-    await expect(breadcrumb.getByRole("link", { name: "文档" })).toHaveAttribute(
-      "href",
-      "/bdesign/docs/",
-    );
+    await expect(breadcrumb.getByRole("link", { name: "文档" })).toHaveAttribute("href", "/docs/");
     await expect(breadcrumb.getByRole("link", { name: "组件" })).toHaveAttribute(
       "href",
-      "/bdesign/docs/components/",
+      "/docs/components/",
     );
     await expect(breadcrumb.getByRole("link", { name: "Button" })).toHaveAttribute(
       "aria-current",
@@ -137,11 +128,11 @@ test.describe("docs information architecture", () => {
     const pager = page.getByRole("navigation", { name: "上一页和下一页" });
     await expect(pager.getByRole("link", { name: /上一页/ })).toHaveAttribute(
       "href",
-      "/bdesign/docs/components/text/",
+      "/docs/components/text/",
     );
     await expect(pager.getByRole("link", { name: /下一页/ })).toHaveAttribute(
       "href",
-      "/bdesign/docs/components/icon-button/",
+      "/docs/components/icon-button/",
     );
 
     await toc.getByRole("link", { name: "使用的 token" }).click();
@@ -150,7 +141,7 @@ test.describe("docs information architecture", () => {
   });
 
   test("docs introduction keeps live demos and start links", async ({ page }) => {
-    await page.goto("/bdesign/docs/", { waitUntil: "networkidle" });
+    await page.goto("/docs/", { waitUntil: "networkidle" });
 
     await expect(page.getByRole("heading", { level: 1, name: "bdesign 设计系统" })).toBeVisible();
     const toc = page.getByRole("navigation", { name: "本页目录导航" });
@@ -164,11 +155,11 @@ test.describe("docs information architecture", () => {
     await expect(main).toContainText("阅读列");
     await expect(main).toContainText("宽内容突破");
     for (const href of [
-      "/bdesign/docs/getting-started/",
-      "/bdesign/docs/foundations/",
-      "/bdesign/docs/components/",
-      "/bdesign/docs/patterns/ai-chat/",
-      "/bdesign/docs/resources/design-md/",
+      "/docs/getting-started/",
+      "/docs/foundations/",
+      "/docs/components/",
+      "/docs/patterns/ai-chat/",
+      "/docs/resources/design-md/",
     ]) {
       await expect(main.locator(`a[href="${href}"]`).first()).toBeVisible();
     }
@@ -185,7 +176,7 @@ test.describe("docs information architecture", () => {
   test("spacing foundation documents layout tokens, reading column and breakout", async ({
     page,
   }) => {
-    await page.goto("/bdesign/docs/foundations/spacing/", { waitUntil: "networkidle" });
+    await page.goto("/docs/foundations/spacing/", { waitUntil: "networkidle" });
 
     await expect(page.getByRole("heading", { level: 2, name: "页面布局" })).toBeVisible();
     const toc = page.getByRole("navigation", { name: "本页目录导航" });
@@ -211,7 +202,7 @@ test.describe("docs information architecture", () => {
   });
 
   test("DESIGN.md resource documents layout rules and canonical token naming", async ({ page }) => {
-    await page.goto("/bdesign/docs/resources/design-md/", { waitUntil: "networkidle" });
+    await page.goto("/docs/resources/design-md/", { waitUntil: "networkidle" });
 
     await expect(page.getByRole("heading", { level: 2, name: "布局规则" })).toBeVisible();
     const toc = page.getByRole("navigation", { name: "本页目录导航" });
@@ -235,7 +226,7 @@ test.describe("docs information architecture", () => {
     }
     await expect(section.getByRole("link", { name: "间距基础页" })).toHaveAttribute(
       "href",
-      "/bdesign/docs/foundations/spacing/",
+      "/docs/foundations/spacing/",
     );
 
     const main = page.getByRole("main");
@@ -248,7 +239,7 @@ test.describe("docs information architecture", () => {
   });
 
   test("search indexes docs content only and result links resolve", async ({ page }) => {
-    await page.goto("/bdesign/docs/", { waitUntil: "networkidle" });
+    await page.goto("/docs/", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /搜索文档…/ }).click();
     const dialog = page.getByRole("dialog", { name: "搜索文档" });
     const input = dialog.locator(".pagefind-ui__search-input");
@@ -264,7 +255,7 @@ test.describe("docs information architecture", () => {
 
     await input.fill("导航请用链接");
     const buttonResult = dialog.locator(
-      'a.pagefind-ui__result-link[href="/bdesign/docs/components/button/"]',
+      'a.pagefind-ui__result-link[href="/docs/components/button/"]',
     );
     await expect(buttonResult).toBeVisible({ timeout: 10_000 });
     const box = await dialog.boundingBox();
@@ -272,27 +263,25 @@ test.describe("docs information architecture", () => {
     expect(box!.y).toBeGreaterThanOrEqual(0);
     expect(box!.y + box!.height).toBeLessThanOrEqual(900 + 1);
     await buttonResult.click();
-    await expect(page).toHaveURL(/\/bdesign\/docs\/components\/button\/$/);
+    await expect(page).toHaveURL(/\/docs\/components\/button\/$/);
   });
 
   test("search works from the marketing shell", async ({ page }) => {
-    await page.goto("/bdesign/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /搜索文档…/ }).click();
     const dialog = page.getByRole("dialog", { name: "搜索文档" });
     const input = dialog.locator(".pagefind-ui__search-input");
     await expect(input).toBeVisible({ timeout: 10_000 });
     await input.fill("导航请用链接");
     await expect(
-      dialog.locator('a.pagefind-ui__result-link[href="/bdesign/docs/components/button/"]'),
+      dialog.locator('a.pagefind-ui__result-link[href="/docs/components/button/"]'),
     ).toBeVisible({ timeout: 10_000 });
   });
 
   test("component token chips link to the matching foundation", async ({ page }) => {
-    await page.goto("/bdesign/docs/components/card/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/card/", { waitUntil: "networkidle" });
     await expect(
-      page
-        .locator('main a[href="/bdesign/docs/foundations/radius/"]')
-        .filter({ hasText: "--card-radius" }),
+      page.locator('main a[href="/docs/foundations/radius/"]').filter({ hasText: "--card-radius" }),
     ).toBeVisible();
   });
 
@@ -300,15 +289,15 @@ test.describe("docs information architecture", () => {
     page,
     request,
   }) => {
-    await page.goto("/bdesign/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
 
     const elevation = page
-      .locator('main a[href="/bdesign/docs/foundations/elevation/"]')
+      .locator('main a[href="/docs/foundations/elevation/"]')
       .filter({ hasText: "--elevation-overlay" });
     await expect(elevation.first()).toBeVisible();
 
     const hrefs = await page
-      .locator('main a[href^="/bdesign/"]')
+      .locator('main a[href^="/"]')
       .evaluateAll((links) =>
         [...new Set(links.map((link) => link.getAttribute("href") ?? ""))].filter(
           (href) => href.length > 0 && !href.includes("#"),
@@ -322,7 +311,7 @@ test.describe("docs information architecture", () => {
   });
 
   test("feedback pattern demo states each status once", async ({ page }) => {
-    await page.goto("/bdesign/docs/patterns/feedback/", { waitUntil: "networkidle" });
+    await page.goto("/docs/patterns/feedback/", { waitUntil: "networkidle" });
 
     const list = page.locator("main ul").first();
     await expect(list).toContainText("移动端改版");
@@ -332,7 +321,7 @@ test.describe("docs information architecture", () => {
   });
 
   test("Dot inline demo leaves the decorative dot unlabelled", async ({ page }) => {
-    await page.goto("/bdesign/docs/components/dot/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/dot/", { waitUntil: "networkidle" });
 
     const previews = page.locator('main [role="tabpanel"]:not([hidden])');
     await expect(previews).toHaveCount(3);
@@ -348,7 +337,7 @@ test.describe("mobile docs directory", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
   test("opens as a dialog, closes with Escape and navigates", async ({ page }) => {
-    await page.goto("/bdesign/docs/components/button/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
 
     await expect(page.getByRole("navigation", { name: "文档", exact: true })).toBeHidden();
     const trigger = page.getByRole("button", { name: "文档目录" });
@@ -367,7 +356,7 @@ test.describe("mobile docs directory", () => {
 
     await trigger.click();
     await dialog.getByRole("link", { name: "快速开始", exact: true }).click();
-    await expect(page).toHaveURL(/\/bdesign\/docs\/getting-started\/$/);
+    await expect(page).toHaveURL(/\/docs\/getting-started\/$/);
     await expect(dialog).toBeHidden();
 
     const overflow = await page.evaluate(

@@ -1,5 +1,4 @@
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "/bdesign";
-const ARCH_MEDIA = `${BASE_PATH}/media/architecture`;
+const ARCH_MEDIA = "/media/architecture";
 const ARCH_ALT =
   "bdesign 架构循环：DESIGN.md 经 tokens build.mjs 编译为 styles.css、tailwind.css、tokens.json 与 tokens.d.ts；check.mjs 校验 lint、对比度、parity 与新鲜度；组件在 bdesign-react 中就位；文档站由这些组件构建。";
 

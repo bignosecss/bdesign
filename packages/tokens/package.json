@@ -8,7 +8,7 @@
     "url": "git+https://github.com/bignosecss/bdesign.git",
     "directory": "packages/tokens"
   },
-  "homepage": "https://bignosecss.github.io/bdesign/",
+  "homepage": "https://bdesign.bignose.xyz/",
   "bugs": {
     "url": "https://github.com/bignosecss/bdesign/issues"
   },

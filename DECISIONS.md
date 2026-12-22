@@ -28,12 +28,12 @@ history.
   right and cheap to build on.
 - **Cost:** a third-party dependency. Consumers never import it directly.
 
-## D4 — Next.js App Router, static export, GitHub Pages
+## D4 — Next.js App Router, static export, nginx serving
 
-- **Choice:** `output: "export"`, `basePath: "/bdesign"`, Pagefind for search, GitHub Pages for
-  hosting.
-- **Reason:** portable static output, no server, zero-cost hosting.
-- **Cost:** no server-side search or dynamic API; the project page needs a base path.
+- **Choice:** `output: "export"` at the root, Pagefind for search, static files served by nginx on
+  `seoul-derp`.
+- **Reason:** portable static output with no Node runtime in production.
+- **Cost:** no server-side search or dynamic API; deployment is a manual static upload.
 
 ## D5 — Registry and metadata drive the docs
 
@@ -178,11 +178,12 @@ own stricter checks (parity, contrast, prose coverage, freshness).
 **Voice & Content Strategy.** Written rather than omitted: tone, capitalization, terminology,
 button labels, empty/error states, and date/number conventions.
 
-## D19 — GitHub Pages is enabled on the public repository
+## D19 — Canonical docs site is `bdesign.bignose.xyz` on `seoul-derp`
 
-The repository is public, which allows Pages without a paid plan. Pages is configured with
-`build_type: workflow`; `.github/workflows/pages.yml` builds the static export and deploys it. The
-site is served at <https://bignosecss.github.io/bdesign/>.
+The static export is served at <https://bdesign.bignose.xyz/> from `seoul-derp` (nginx static
+root `/var/www/bdesign`, Let's Encrypt via `acme.sh` webroot `/var/www/letsencrypt`, systemd
+`nginx`). The build runs at the root, so metadata, sitemap, Pagefind and redirects resolve at the
+apex. GitHub Pages is not used.
 
 ## D20 — No Turborepo (yet)
 
@@ -212,8 +213,8 @@ loop, or a third consumer package needs shared pipelines.
 
 - **Choice:** `apps/docs/scripts/postbuild.mjs` scans the exported `/docs` sections and writes
   `index.html` files under `out/components/`, `out/foundations/`, `out/patterns/` and
-  `out/resources/` with a meta refresh, a canonical link on `https://bignosecss.github.io` and a
-  visible fallback link to the `/bdesign/docs/...` target.
+  `out/resources/` with a meta refresh, a canonical link on `https://bdesign.bignose.xyz` and a
+  visible fallback link to the docs target.
 - **Alternative:** Next redirects in `next.config.ts`.
 - **Reason:** static export has no server-side redirects. Deriving the pages from the exported
   `/docs` tree covers every generated component/foundation/pattern/resource route without a second

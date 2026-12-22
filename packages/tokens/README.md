@@ -3,7 +3,7 @@
 Semantic design tokens for bdesign, generated from [`DESIGN.md`](../../DESIGN.md).
 
 The package ships `styles.css`, `tailwind.css`, `tokens.json` and `tokens.d.ts`. See the
-[documentation](https://bignosecss.github.io/bdesign/) for token roles and usage.
+[documentation](https://bdesign.bignose.xyz/) for token roles and usage.
 
 ```ts
 import "@bignosecss/bdesign/styles.css";

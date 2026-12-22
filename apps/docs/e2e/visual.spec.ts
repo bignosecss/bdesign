@@ -30,7 +30,7 @@ for (const theme of THEMES) {
       // These demos contain loops (shimmer, dots, spinner). Reduced motion gives
       // a deterministic, static frame while still exercising the static path.
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-      await page.goto(`/bdesign/docs/components/${slug}/`, { waitUntil: "networkidle" });
+      await page.goto(`/docs/components/${slug}/`, { waitUntil: "networkidle" });
       await page.waitForFunction(
         (dark) => document.documentElement.classList.contains("dark") === dark,
         theme === "dark",
@@ -51,7 +51,7 @@ for (const theme of THEMES) {
     // Reduced motion replaces the architecture GIF with its static final frame
     // and stops the skeleton loop, so the full-page capture is deterministic.
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-    await page.goto("/bdesign/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "networkidle" });
     await page.waitForFunction(
       (dark) => document.documentElement.classList.contains("dark") === dark,
       theme === "dark",
@@ -67,7 +67,7 @@ for (const theme of THEMES) {
 test("landing page — mobile light", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
-  await page.goto("/bdesign/", { waitUntil: "networkidle" });
+  await page.goto("/", { waitUntil: "networkidle" });
   await settlePage(page);
   await expect(page).toHaveScreenshot("landing-mobile-light.png", {
     fullPage: true,
@@ -78,7 +78,7 @@ test("landing page — mobile light", async ({ page }) => {
 for (const theme of THEMES) {
   test(`button page — ${theme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme });
-    await page.goto("/bdesign/docs/components/button/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
     await page.waitForFunction(
       (dark) => document.documentElement.classList.contains("dark") === dark,
       theme === "dark",
@@ -89,7 +89,7 @@ for (const theme of THEMES) {
 
   test(`dialog open — ${theme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme });
-    await page.goto("/bdesign/docs/components/dialog/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/dialog/", { waitUntil: "networkidle" });
     await page.waitForFunction(
       (dark) => document.documentElement.classList.contains("dark") === dark,
       theme === "dark",
@@ -101,7 +101,7 @@ for (const theme of THEMES) {
 
   test(`foundations color — ${theme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme });
-    await page.goto("/bdesign/docs/foundations/color/", { waitUntil: "networkidle" });
+    await page.goto("/docs/foundations/color/", { waitUntil: "networkidle" });
     await page.waitForFunction(
       (dark) => document.documentElement.classList.contains("dark") === dark,
       theme === "dark",

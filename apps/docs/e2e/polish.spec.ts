@@ -5,23 +5,23 @@ const REMOVED_PAGE_MAX_WIDTH = 72 * 16;
 const READING_COLUMN_MAX_WIDTH = 48 * 16;
 
 const OVERFLOW_PATHS = [
-  "/bdesign/",
-  "/bdesign/docs/",
-  "/bdesign/docs/getting-started/",
-  "/bdesign/docs/foundations/",
-  "/bdesign/docs/foundations/color/",
-  "/bdesign/docs/foundations/typography/",
-  "/bdesign/docs/foundations/spacing/",
-  "/bdesign/docs/components/",
-  "/bdesign/docs/components/button/",
-  "/bdesign/docs/components/chat/",
-  "/bdesign/docs/components/dialog/",
-  "/bdesign/docs/patterns/ai-chat/",
-  "/bdesign/docs/patterns/forms/",
-  "/bdesign/docs/patterns/feedback/",
-  "/bdesign/docs/resources/design-md/",
-  "/bdesign/docs/resources/changelog/",
-  "/bdesign/does-not-exist/",
+  "/",
+  "/docs/",
+  "/docs/getting-started/",
+  "/docs/foundations/",
+  "/docs/foundations/color/",
+  "/docs/foundations/typography/",
+  "/docs/foundations/spacing/",
+  "/docs/components/",
+  "/docs/components/button/",
+  "/docs/components/chat/",
+  "/docs/components/dialog/",
+  "/docs/patterns/ai-chat/",
+  "/docs/patterns/forms/",
+  "/docs/patterns/feedback/",
+  "/docs/resources/design-md/",
+  "/docs/resources/changelog/",
+  "/does-not-exist/",
 ];
 
 async function scrollThroughPage(page: Page) {
@@ -36,15 +36,12 @@ async function scrollThroughPage(page: Page) {
 
 test.describe("production polish", () => {
   test("unknown routes render the 404 page with status 404", async ({ page }) => {
-    const response = await page.goto("/bdesign/does-not-exist/", { waitUntil: "networkidle" });
+    const response = await page.goto("/does-not-exist/", { waitUntil: "networkidle" });
     expect(response?.status()).toBe(404);
 
     await expect(page.getByRole("heading", { level: 1, name: "这个页面不存在" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "回到文档" })).toHaveAttribute(
-      "href",
-      "/bdesign/docs/",
-    );
-    await expect(page.getByRole("link", { name: "返回首页" })).toHaveAttribute("href", "/bdesign/");
+    await expect(page.getByRole("link", { name: "回到文档" })).toHaveAttribute("href", "/docs/");
+    await expect(page.getByRole("link", { name: "返回首页" })).toHaveAttribute("href", "/");
     await expect(page.getByRole("banner")).toBeVisible();
     await expect(page.getByRole("contentinfo")).toBeVisible();
   });
@@ -53,44 +50,42 @@ test.describe("production polish", () => {
     page,
     request,
   }) => {
-    await page.goto("/bdesign/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "networkidle" });
 
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
       "content",
       "bdesign — 一套能自我验证的设计系统",
     );
     const ogImage = await page.locator('meta[property="og:image"]').getAttribute("content");
-    expect(ogImage).toMatch(/^https:\/\/bignosecss\.github\.io\/bdesign\/opengraph-image\.png\?/);
-    expect(ogImage).not.toContain("/bdesign/bdesign/");
+    expect(ogImage).toMatch(/^https:\/\/bdesign\.bignose\.xyz\/opengraph-image\.png\?/);
+    expect(ogImage).not.toContain("/bdesign/");
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
       "content",
       "summary_large_image",
     );
 
     const iconHref = await page.locator('link[rel="icon"]').getAttribute("href");
-    expect(iconHref).toMatch(/^\/bdesign\/icon\.svg\?/);
+    expect(iconHref).toMatch(/^\/icon\.svg\?/);
     const iconResponse = await request.get(iconHref ?? "");
     expect(iconResponse.status()).toBe(200);
     expect(iconResponse.headers()["content-type"]).toContain("image/svg+xml");
 
     const appleHref = await page.locator('link[rel="apple-touch-icon"]').getAttribute("href");
-    expect(appleHref).toMatch(/^\/bdesign\/apple-icon\.png\?/);
+    expect(appleHref).toMatch(/^\/apple-icon\.png\?/);
     expect((await request.get(appleHref ?? "")).status()).toBe(200);
 
-    const ogResponse = await request.get("/bdesign/opengraph-image.png");
+    const ogResponse = await request.get("/opengraph-image.png");
     expect(ogResponse.status()).toBe(200);
 
-    const sitemap = await request.get("/bdesign/sitemap.xml");
+    const sitemap = await request.get("/sitemap.xml");
     expect(sitemap.status()).toBe(200);
     const xml = await sitemap.text();
-    expect(xml).toContain("<loc>https://bignosecss.github.io/bdesign/</loc>");
-    expect(xml).toContain(
-      "<loc>https://bignosecss.github.io/bdesign/docs/components/button/</loc>",
-    );
-    expect(xml).toContain("<loc>https://bignosecss.github.io/bdesign/docs/getting-started/</loc>");
-    expect(xml).not.toContain("/bdesign/bdesign/");
+    expect(xml).toContain("<loc>https://bdesign.bignose.xyz/</loc>");
+    expect(xml).toContain("<loc>https://bdesign.bignose.xyz/docs/components/button/</loc>");
+    expect(xml).toContain("<loc>https://bdesign.bignose.xyz/docs/getting-started/</loc>");
+    expect(xml).not.toContain("/bdesign/");
 
-    await page.goto("/bdesign/docs/components/button/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
     await expect(page).toHaveTitle("Button · bdesign");
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
       "content",
@@ -99,7 +94,7 @@ test.describe("production polish", () => {
   });
 
   test("skip link becomes visible on first Tab and focuses main", async ({ page }) => {
-    await page.goto("/bdesign/docs/", { waitUntil: "networkidle" });
+    await page.goto("/docs/", { waitUntil: "networkidle" });
     await page.keyboard.press("Tab");
     const skip = page.getByRole("link", { name: "跳到主要内容" });
     await expect(skip).toBeFocused();
@@ -112,7 +107,7 @@ test.describe("production polish", () => {
 
   test("site shells are full-bleed at 1920px", async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
-    for (const path of ["/bdesign/", "/bdesign/docs/components/button/"]) {
+    for (const path of ["/", "/docs/components/button/"]) {
       await page.goto(path, { waitUntil: "networkidle" });
       const widths = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
@@ -134,7 +129,7 @@ test.describe("production polish", () => {
   }) => {
     for (const width of [1920, 1440, 1280, 1100, 1024, 768]) {
       await page.setViewportSize({ width, height: 1080 });
-      await page.goto("/bdesign/docs/components/button/", { waitUntil: "networkidle" });
+      await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
       const layout = await page.evaluate(() => {
         const reading = document.querySelector("[data-reading-column]");
         const breakout = document.querySelector("[data-demo-preview]");
@@ -194,7 +189,7 @@ test.describe("production polish", () => {
 
   test("foundations color swatch grids break out at 1920px", async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.goto("/bdesign/docs/foundations/color/", { waitUntil: "networkidle" });
+    await page.goto("/docs/foundations/color/", { waitUntil: "networkidle" });
     const layout = await page.evaluate(() => {
       const area = document.querySelector(".bd-reading-area")?.getBoundingClientRect();
       const grids = [...document.querySelectorAll(".bd-breakout")].map((node) => {
@@ -221,16 +216,16 @@ test.describe("production polish", () => {
     page.on("pageerror", (error) => errors.push(error.message));
 
     for (const path of [
-      "/bdesign/",
-      "/bdesign/docs/",
-      "/bdesign/docs/getting-started/",
-      "/bdesign/docs/foundations/color/",
-      "/bdesign/docs/components/button/",
-      "/bdesign/docs/patterns/ai-chat/",
-      "/bdesign/docs/patterns/forms/",
-      "/bdesign/docs/patterns/feedback/",
-      "/bdesign/docs/resources/design-md/",
-      "/bdesign/docs/resources/changelog/",
+      "/",
+      "/docs/",
+      "/docs/getting-started/",
+      "/docs/foundations/color/",
+      "/docs/components/button/",
+      "/docs/patterns/ai-chat/",
+      "/docs/patterns/forms/",
+      "/docs/patterns/feedback/",
+      "/docs/resources/design-md/",
+      "/docs/resources/changelog/",
     ]) {
       await page.goto(path, { waitUntil: "networkidle" });
     }

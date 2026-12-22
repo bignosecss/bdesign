@@ -26,8 +26,8 @@ declare global {
   }
 }
 
-const CHAT_PAGE = "/bdesign/docs/components/chat/";
-const CHAT_MESSAGE_RAIL_PAGE = "/bdesign/docs/components/chat-message-rail/";
+const CHAT_PAGE = "/docs/components/chat/";
+const CHAT_MESSAGE_RAIL_PAGE = "/docs/components/chat-message-rail/";
 
 async function trackScopedViewTransitions(page: Page) {
   await page.addInitScript(() => {

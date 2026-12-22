@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
 import { docPages } from "@/lib/docs-nav";
+import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-const SITE_URL = "https://bignosecss.github.io/bdesign";
+const SITE_URL = siteUrl;
 
 /** Static sitemap for the landing page and every docs route, matching trailingSlash. */
 export default function sitemap(): MetadataRoute.Sitemap {

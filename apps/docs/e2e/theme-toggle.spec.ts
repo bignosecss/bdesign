@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-const PAGE = "/bdesign/docs/";
+const PAGE = "/docs/";
 
 function themeTrigger(page: Page): Locator {
   return page.getByRole("banner").getByRole("button", { name: /^主题：/ });

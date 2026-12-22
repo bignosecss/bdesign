@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import tokens from "@bignosecss/bdesign/tokens.json";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { siteUrl } from "@/lib/site";
 
 type ColorEntry = { hex?: string };
 const lightColors = tokens.colors.light as unknown as Record<string, ColorEntry>;
@@ -26,7 +27,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://bignosecss.github.io"),
+  metadataBase: new URL(siteUrl),
   applicationName: "bdesign",
   title: { default: "bdesign — 一套能自我验证的设计系统", template: "%s · bdesign" },
   description: "bdesign 是一套可验证、可自我展示的设计系统：单一事实源、语义组件、强制校验。",

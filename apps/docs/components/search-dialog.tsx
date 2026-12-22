@@ -13,8 +13,6 @@ type PagefindUI = new (options: {
 
 type PagefindWindow = Window & { PagefindUI?: PagefindUI };
 
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "/bdesign";
-
 /** Pagefind UI's built-in strings, translated for the Chinese-first site. */
 const PAGEFIND_TRANSLATIONS: Record<string, string> = {
   placeholder: "搜索文档…",
@@ -55,7 +53,7 @@ function resetPagefind() {
 
 function loadPagefind(): Promise<void> {
   loaded ??= new Promise<void>((resolve, reject) => {
-    const prefix = `${BASE_PATH}/pagefind/`;
+    const prefix = "/pagefind/";
     const script = document.createElement("script");
     scriptElement = script;
     script.src = `${prefix}pagefind-ui.js`;

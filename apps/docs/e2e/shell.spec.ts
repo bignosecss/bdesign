@@ -2,31 +2,28 @@ import { expect, test } from "@playwright/test";
 
 test.describe("site shell", () => {
   test("desktop header and footer expose the shared navigation", async ({ page }) => {
-    await page.goto("/bdesign/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "networkidle" });
 
     const header = page.getByRole("banner");
-    await expect(header.getByRole("link", { name: "bdesign" })).toHaveAttribute(
-      "href",
-      "/bdesign/",
-    );
+    await expect(header.getByRole("link", { name: "bdesign" })).toHaveAttribute("href", "/");
     await expect(header.getByRole("link", { name: /版本 v.+ 更新日志/ })).toHaveAttribute(
       "href",
-      "/bdesign/docs/resources/changelog/",
+      "/docs/resources/changelog/",
     );
 
     const nav = header.getByRole("navigation", { name: "主导航" });
-    await expect(nav.getByRole("link", { name: "文档" })).toHaveAttribute("href", "/bdesign/docs/");
+    await expect(nav.getByRole("link", { name: "文档" })).toHaveAttribute("href", "/docs/");
     await expect(nav.getByRole("link", { name: "组件" })).toHaveAttribute(
       "href",
-      "/bdesign/docs/components/",
+      "/docs/components/",
     );
     await expect(nav.getByRole("link", { name: "基础" })).toHaveAttribute(
       "href",
-      "/bdesign/docs/foundations/",
+      "/docs/foundations/",
     );
     await expect(nav.getByRole("link", { name: "模式" })).toHaveAttribute(
       "href",
-      "/bdesign/docs/patterns/ai-chat/",
+      "/docs/patterns/ai-chat/",
     );
 
     await expect(header.getByRole("button", { name: /搜索文档…/ })).toBeVisible();
@@ -36,13 +33,13 @@ test.describe("site shell", () => {
     );
     await expect(header.getByRole("link", { name: "快速开始" })).toHaveAttribute(
       "href",
-      "/bdesign/docs/getting-started/",
+      "/docs/getting-started/",
     );
 
     const footer = page.getByRole("contentinfo");
     await expect(footer.getByRole("link", { name: "快速开始" })).toHaveAttribute(
       "href",
-      "/bdesign/docs/getting-started/",
+      "/docs/getting-started/",
     );
     await expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute(
       "href",
@@ -52,7 +49,7 @@ test.describe("site shell", () => {
   });
 
   test("search capsule and Cmd+K open the Pagefind dialog", async ({ page }) => {
-    await page.goto("/bdesign/docs/", { waitUntil: "networkidle" });
+    await page.goto("/docs/", { waitUntil: "networkidle" });
 
     await page.getByRole("button", { name: /搜索文档…/ }).click();
     const dialog = page.getByRole("dialog", { name: "搜索文档" });
@@ -72,7 +69,7 @@ test.describe("site shell", () => {
   });
 
   test("search retries after a failed Pagefind load", async ({ page }) => {
-    await page.goto("/bdesign/docs/", { waitUntil: "networkidle" });
+    await page.goto("/docs/", { waitUntil: "networkidle" });
     let failOnce = true;
     await page.route("**/pagefind/pagefind-ui.js", (route) => {
       if (failOnce) {
@@ -93,7 +90,7 @@ test.describe("site shell", () => {
   });
 
   test("search retries when the Pagefind script loads without PagefindUI", async ({ page }) => {
-    await page.goto("/bdesign/docs/", { waitUntil: "networkidle" });
+    await page.goto("/docs/", { waitUntil: "networkidle" });
     let serveEmpty = true;
     await page.route("**/pagefind/pagefind-ui.js", (route) => {
       if (serveEmpty) {
@@ -119,7 +116,7 @@ test.describe("mobile shell", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
   test("navigation dialog opens, closes with Escape and navigates", async ({ page }) => {
-    await page.goto("/bdesign/docs/", { waitUntil: "networkidle" });
+    await page.goto("/docs/", { waitUntil: "networkidle" });
 
     await expect(page.getByRole("navigation", { name: "主导航" })).toBeHidden();
     const trigger = page.getByRole("button", { name: "打开菜单" });
@@ -129,7 +126,7 @@ test.describe("mobile shell", () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("link", { name: "组件" })).toHaveAttribute(
       "href",
-      "/bdesign/docs/components/",
+      "/docs/components/",
     );
 
     await page.keyboard.press("Escape");
@@ -141,11 +138,11 @@ test.describe("mobile shell", () => {
 
     await trigger.click();
     await dialog.getByRole("link", { name: "快速开始" }).click();
-    await expect(page).toHaveURL(/\/bdesign\/docs\/getting-started\/$/);
+    await expect(page).toHaveURL(/\/docs\/getting-started\/$/);
   });
 
   test("header fits 375px without horizontal overflow", async ({ page }) => {
-    await page.goto("/bdesign/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "networkidle" });
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
