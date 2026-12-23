@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/cn";
 import { getBreadcrumbs, getPager, getToc, normalizePath } from "@/lib/docs-nav";
 import { Breadcrumbs } from "./breadcrumbs";
 import { DocsPager } from "./docs-pager";
@@ -22,6 +23,7 @@ export function DocsShell({ version, children }: { version: string; children: Re
   const crumbs = getBreadcrumbs(pathname);
   const toc = getToc(pathname);
   const pager = getPager(pathname);
+  const hasToc = toc.length > 0;
 
   return (
     <>
@@ -29,8 +31,15 @@ export function DocsShell({ version, children }: { version: string; children: Re
       <div className="flex w-full gap-8 px-5 py-6">
         <DocsSidebar />
         <main id="content" tabIndex={-1} className="min-w-0 flex-1 pb-16">
-          <div className="flex min-w-0 items-start gap-8">
-            <div className="bd-reading-area min-w-0 flex-1">
+          {/* Reserve the TOC track up front so the centered reading column does not
+              jump sideways when the TOC streams in after the article. */}
+          <div
+            className={cn(
+              "min-w-0",
+              hasToc && "xl:grid xl:grid-cols-[minmax(0,1fr)_12rem] xl:items-start xl:gap-8",
+            )}
+          >
+            <div className="bd-reading-area min-w-0">
               <div
                 className="mx-auto mb-5 flex w-full max-w-[var(--spacing-content-max-width)] flex-wrap items-center justify-between gap-3"
                 data-pagefind-ignore

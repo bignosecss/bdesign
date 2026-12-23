@@ -238,6 +238,29 @@ test.describe("production polish", () => {
     }
   });
 
+  test("reading column reserves the TOC track before the TOC renders", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
+    await settleLayout(page);
+
+    const column = page.locator("[data-reading-column]");
+    const toc = page.locator('aside[aria-label="本页目录"]');
+    await expect(toc).toBeVisible();
+    const withToc = await column.boundingBox();
+    expect(withToc).not.toBeNull();
+
+    // Removing the TOC mimics it streaming in after the article: the reserved grid
+    // track must keep the centered reading column in place.
+    await toc.evaluate((element) => element.remove());
+    await settleLayout(page);
+    const withoutToc = await column.boundingBox();
+    expect(withoutToc).not.toBeNull();
+    if (!withToc || !withoutToc) return;
+
+    expect(Math.abs(withoutToc.x - withToc.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(withoutToc.width - withToc.width)).toBeLessThanOrEqual(1);
+  });
+
   test("wide code and tables scroll inside the reading column at 1920px", async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
