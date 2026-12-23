@@ -1,0 +1,75 @@
+"use client";
+
+import { PreviewCard as PreviewCardPrimitive } from "@base-ui-components/react/preview-card";
+import type { ReactNode } from "react";
+import { cn } from "../../lib/cn";
+import { Button } from "../Button/Button";
+
+export type ChatCitationProps = {
+  /** Accessible name, e.g. "Source 1: wrenfield.com". Required. */
+  label: string;
+  domain: string;
+  title: string;
+  children: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  className?: string;
+};
+
+/**
+ * An inline, full-radius citation pill. Hover or focus opens a source card
+ * with the overlay elevation. The enter/exit motion uses the state-change token.
+ */
+export function ChatCitation({
+  label,
+  domain,
+  title,
+  children,
+  open,
+  onOpenChange,
+  className,
+}: ChatCitationProps) {
+  return (
+    <PreviewCardPrimitive.Root
+      open={open}
+      onOpenChange={onOpenChange ? (next: boolean) => onOpenChange(next) : undefined}
+    >
+      <PreviewCardPrimitive.Trigger
+        render={
+          <Button
+            variant="outlined"
+            size="xs"
+            aria-label={label}
+            className={cn("align-middle", className)}
+          >
+            {children}
+          </Button>
+        }
+      />
+      <PreviewCardPrimitive.Portal>
+        <PreviewCardPrimitive.Positioner
+          side="bottom"
+          align="start"
+          sideOffset={8}
+          className="z-50"
+        >
+          <PreviewCardPrimitive.Popup
+            role="tooltip"
+            data-chat-citation-card=""
+            className={cn(
+              "max-w-64 origin-[var(--transform-origin)] rounded-md border border-border-default bg-surface-default p-3 shadow-overlay",
+              "transition-[opacity,scale,translate] duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none",
+              "data-[starting-style]:-translate-y-1 data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
+              "data-[ending-style]:-translate-y-1 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
+              "motion-reduce:data-[starting-style]:translate-y-0 motion-reduce:data-[starting-style]:scale-100 motion-reduce:data-[starting-style]:opacity-100",
+              "motion-reduce:data-[ending-style]:translate-y-0 motion-reduce:data-[ending-style]:scale-100 motion-reduce:data-[ending-style]:opacity-100",
+            )}
+          >
+            <span className="block text-caption text-content-secondary">{domain}</span>
+            <span className="mt-1 block text-label-sm text-content-primary">{title}</span>
+          </PreviewCardPrimitive.Popup>
+        </PreviewCardPrimitive.Positioner>
+      </PreviewCardPrimitive.Portal>
+    </PreviewCardPrimitive.Root>
+  );
+}

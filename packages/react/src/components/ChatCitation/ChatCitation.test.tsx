@@ -1,0 +1,46 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { expectNoA11yViolations } from "../../test/axe";
+import { ChatCitation } from "./ChatCitation";
+
+describe("ChatCitation", () => {
+  it("renders the citation as a full-radius pill with a source card", async () => {
+    render(
+      <ChatCitation
+        label="Source 1: wrenfield.com"
+        domain="wrenfield.com"
+        title="E-bike battery life and health"
+        open
+        onOpenChange={() => {}}
+      >
+        1
+      </ChatCitation>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Source 1: wrenfield.com" });
+    expect(trigger.className).toContain("rounded-full");
+    expect(trigger).toHaveTextContent("1");
+
+    const card = await screen.findByRole("tooltip");
+    expect(card).toHaveTextContent("wrenfield.com");
+    expect(card).toHaveTextContent("E-bike battery life and health");
+    expect(card.className).toContain("shadow-overlay");
+  });
+
+  it("has no serious accessibility violations with the citation card open", async () => {
+    render(
+      <ChatCitation
+        label="Source 1: wrenfield.com"
+        domain="wrenfield.com"
+        title="E-bike battery life and health"
+        open
+        onOpenChange={() => {}}
+      >
+        1
+      </ChatCitation>,
+    );
+
+    await screen.findByRole("tooltip");
+    await expectNoA11yViolations(document.body);
+  });
+});

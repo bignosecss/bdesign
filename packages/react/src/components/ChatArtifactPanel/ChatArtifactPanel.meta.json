@@ -1,0 +1,49 @@
+{
+  "name": "ChatArtifactPanel",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.4.0",
+  "description": "产物侧栏：push 模式挤压对话主列、保留上下文，面板用 translate 从右侧滑入；支持时用元素级 View Transition 重排。",
+  "whenToUse": "对话旁边的文档、代码或图片等产物需要打开查看，同时希望保留对话上下文时。",
+  "whenNotToUse": [
+    {
+      "case": "需要阻断当前任务的模态确认",
+      "useInstead": "Dialog"
+    },
+    {
+      "case": "只是展示一行可展开的工具证据",
+      "useInstead": "ChatToolCall"
+    },
+    {
+      "case": "内容需要独立路由页面",
+      "useInstead": "应用路由或链接"
+    }
+  ],
+  "variants": {
+    "push": "挤压主列到一半宽度，对话文字重新换行。",
+    "overlay": "覆盖在主列之上，用 overlay 阴影分层。"
+  },
+  "states": {
+    "open": "面板 translate-x-0 可见，关闭时 translate-x-full 并保持 inert 与 aria-hidden。",
+    "reflow": "支持的浏览器用元素级 startViewTransition 完成 push 重排；不支持或 reduced motion 时即时切换。",
+    "reduced-motion": "不启动 View Transition，面板 translate 过渡移除，焦点仍按请求移动。"
+  },
+  "limits": {
+    "width": "面板固定占容器一半宽度；容器本身负责圆角、边框与 overflow-hidden。",
+    "focus": "requestOpen(next, { focus: true }) 在切换后把焦点送到面板或主列。",
+    "closedContent": "关闭时面板同时 inert 与 aria-hidden，内部焦点与指针都不可达。"
+  },
+  "aliases": ["push-drawer", "artifact panel", "slide-over", "push drawer"],
+  "replaces": ["自建 overlay drawer 与手写 FLIP 宽度动画"],
+  "example": "<ChatArtifactPanel open={open} onOpenChange={setOpen} label=\"Artifact\" panel={<Artifact />}>…</ChatArtifactPanel>",
+  "counterExample": "对 width 做 CSS transition 来模拟 push（布局属性动画会抖动；用 View Transition 或即时切换）",
+  "tokens": [
+    "--surface-default",
+    "--surface-raised",
+    "--border-default",
+    "--focus-ring",
+    "--elevation-overlay-shadow",
+    "--motion-panel-duration",
+    "--motion-panel-timing-function"
+  ]
+}
