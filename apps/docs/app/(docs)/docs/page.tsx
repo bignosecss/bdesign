@@ -139,7 +139,7 @@ export default function DocsIntroductionPage() {
           </Heading>
           <Text tone="secondary" className="max-w-2xl">
             {`DESIGN.md 经 build.mjs 编译成 CSS、Tailwind bridge、JSON 与类型；check.mjs 重新生成一遍并比对磁盘；组件消费语义 token，文档站再用这些组件构建自己。` +
-              `文档页自身也应用这套布局：全幅外壳、居中 ${spacing["content-max-width"]} 阅读列与宽内容突破。`}
+              `文档页自身也应用这套布局：全幅外壳与居中 ${spacing["content-max-width"]} 阅读列。`}
           </Text>
         </div>
         <ArchitectureFigure />
@@ -168,7 +168,7 @@ export default function DocsIntroductionPage() {
           </Heading>
           <Text tone="secondary">按目标选择下一页；左侧目录列出全部文档。</Text>
         </div>
-        <div className="bd-breakout grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {starts.map((item) => (
             <Link key={item.href} href={item.href} className="no-underline">
               <Card className="h-full transition-colors hover:border-border-strong">

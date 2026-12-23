@@ -153,7 +153,8 @@ test.describe("docs information architecture", () => {
     await expect(main).toContainText("颜色、字体、间距、布局、圆角、阴影和动效");
     await expect(main).toContainText("全幅外壳");
     await expect(main).toContainText("阅读列");
-    await expect(main).toContainText("宽内容突破");
+    await expect(main).toContainText("48rem");
+    await expect(main).not.toContainText("宽内容突破");
     for (const href of [
       "/docs/getting-started/",
       "/docs/foundations/",
@@ -173,7 +174,7 @@ test.describe("docs information architecture", () => {
     await expect(page.getByText("本周完成 12 项，较上周多 3 项。")).toBeVisible();
   });
 
-  test("spacing foundation documents layout tokens, reading column and breakout", async ({
+  test("spacing foundation documents layout tokens and the single reading column", async ({
     page,
   }) => {
     await page.goto("/docs/foundations/spacing/", { waitUntil: "networkidle" });
@@ -193,12 +194,12 @@ test.describe("docs information architecture", () => {
       "spacing.content-max-width",
       "48rem",
       "阅读列",
-      "突破",
-      "侧栏",
-      "本页目录",
+      "横向滚动",
+      "所有文档内容都对齐这一列",
     ]) {
       await expect(section, text).toContainText(text);
     }
+    await expect(section).not.toContainText("突破");
   });
 
   test("DESIGN.md resource documents layout rules and canonical token naming", async ({ page }) => {
@@ -220,10 +221,12 @@ test.describe("docs information architecture", () => {
       "24px",
       "spacing.content-max-width",
       "48rem",
-      "突破",
+      "阅读列",
+      "横向滚动",
     ]) {
       await expect(section, text).toContainText(text);
     }
+    await expect(section).not.toContainText("突破");
     await expect(section.getByRole("link", { name: "间距基础页" })).toHaveAttribute(
       "href",
       "/docs/foundations/spacing/",

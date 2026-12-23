@@ -4,15 +4,17 @@
  *   - the generated registry is fresh
  *   - no raw colors in docs source or CSS; brand SVGs under app/ may use hexes only when every
  *     hex is a current value in tokens.json, so a palette change without a favicon update fails
+ *   - the removed `bd-breakout` utility never returns to docs source or CSS; every docs section
+ *     stays in the single reading column
  *   - every literal internal link in TSX, navigation tables and the READMEs resolves to a route
  *     derived from the app tree (route groups removed) expanded with the component registry and
  *     the foundation slugs in lib/nav.ts
  *   - Pagefind scope markers stay on the docs shell and chrome and out of (marketing)
  *
  * Reads the repository; writes nothing. Fails when the registry is stale, a raw color appears,
- * a link or README site URL has no route, the route tree cannot be derived (missing dynamic page,
- * unsupported dynamic route, zero component/foundation slugs), or a Pagefind scope marker is
- * missing or misplaced.
+ * `bd-breakout` reappears, a link or README site URL has no route, the route tree cannot be
+ * derived (missing dynamic page, unsupported dynamic route, zero component/foundation slugs), or
+ * a Pagefind scope marker is missing or misplaced.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -59,6 +61,15 @@ for (const file of files.filter((path) => /\.(?:tsx?|css)$/.test(path))) {
   const match = source.match(RAW_COLOR);
   if (match) {
     errors.push(`${rel(file)}: raw color "${match[0]}" — use a token`);
+  }
+}
+
+/* 2b. Single reading column ------------------------------------------------ */
+for (const file of files.filter((path) => /\.(?:tsx?|css)$/.test(path))) {
+  if (readFileSync(file, "utf8").includes("bd-breakout")) {
+    errors.push(
+      `${rel(file)}: bd-breakout is removed — docs sections stay in the single 48rem reading column`,
+    );
   }
 }
 
@@ -303,7 +314,7 @@ if (errors.length > 0) {
 
 const scanned = files.filter((path) => /\.(?:tsx?|css|svg)$/.test(path)).length + brandSvgs.length;
 console.log(
-  `docs check passed: registry fresh, ${scanned} files free of raw colors ` +
-    `(brand SVGs use token values), ${routes.size} routes derived and links resolve, ` +
-    `Pagefind scope intact`,
+  `docs check passed: registry fresh, ${scanned} files free of raw colors and the removed ` +
+    `bd-breakout utility (brand SVGs use token values), ${routes.size} routes derived and links ` +
+    `resolve, Pagefind scope intact`,
 );

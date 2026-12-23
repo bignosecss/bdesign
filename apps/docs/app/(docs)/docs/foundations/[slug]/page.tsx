@@ -137,7 +137,7 @@ function ContrastTable({ entries }: { entries: ColorMap }) {
   pairs.push(["border.control", "surface.default", 3], ["focus.ring", "surface.page", 3]);
 
   return (
-    <div className="bd-breakout overflow-x-auto rounded-lg border border-border-default">
+    <div className="overflow-x-auto rounded-lg border border-border-default">
       <table className="w-full border-collapse text-left">
         <thead>
           <tr className="bg-surface-muted">
@@ -196,14 +196,14 @@ function ColorFoundation() {
         <Heading level={2} size="md" id="palette">
           Palette
         </Heading>
-        <ul className="bd-breakout grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {Object.entries(colors.palette).map(([path, entry]) => (
             <Swatch key={path} path={path} entry={entry} />
           ))}
         </ul>
       </section>
 
-      <section className="bd-breakout grid gap-8 xl:grid-cols-2">
+      <section className="grid gap-8 xl:grid-cols-2">
         <ColorColumn title="语义角色 · 浅色" entries={colors.light} />
         <ColorColumn title="语义角色 · 深色" entries={colors.dark} />
       </section>
@@ -251,7 +251,7 @@ function TypographyFoundation() {
         <Heading level={2} size="md" id="type-scale">
           Type scale
         </Heading>
-        <div className="bd-breakout flex flex-col gap-3">
+        <div className="flex flex-col gap-3">
           {Object.entries(typography).map(([name, spec]) => (
             <div
               key={name}
@@ -325,7 +325,7 @@ const LAYOUT_KEY_SET = new Set<string>(LAYOUT_KEYS);
 const LAYOUT_DESCRIPTIONS: Record<(typeof LAYOUT_KEYS)[number], string> = {
   "page-gutter": "站点外壳的左右内边距；外壳全幅铺满视口，不设最大宽度。",
   "page-block": "文档页外壳的上下内边距。",
-  "content-max-width": "居中阅读列的最大宽度；宽内容可突破到侧栏与本页目录之间。",
+  "content-max-width": "居中阅读列的最大宽度；所有文档内容都对齐这一列。",
 };
 
 function SpacingFoundation() {
@@ -333,7 +333,7 @@ function SpacingFoundation() {
     <div className="flex flex-col gap-8">
       <PageIntro
         title="间距"
-        body="4px 基础网格。scale 保持很短；页面布局常量单独列出，用来定义全幅外壳、阅读列与宽内容突破。"
+        body="4px 基础网格。scale 保持很短；页面布局常量单独列出，用来定义全幅外壳与阅读列。"
       />
       <section className="flex flex-col gap-3">
         <Heading level={2} size="md" id="scale">
@@ -443,7 +443,7 @@ function MotionFoundation() {
         title="动效"
         body="动效只表达状态，不做装饰。状态变化 150ms；到达高亮只播一次。减少动态时去掉位移与渐变，但保留信息。"
       />
-      <ul className="bd-breakout flex flex-col gap-4">
+      <ul className="flex flex-col gap-4">
         {Object.entries(motion).map(([name, spec]) => (
           <li key={name} className="flex flex-col gap-2 border-b border-border-default pb-4">
             <span className="font-mono text-body-sm text-accent-text">motion.{name}</span>
