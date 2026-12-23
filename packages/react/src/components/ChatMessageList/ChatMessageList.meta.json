@@ -22,7 +22,7 @@
   "variants": {},
   "states": {
     "stickToBottom": "新消息到达或重渲染后自动滚到底部；用户向上滚轮、触摸上滑或滚出 40px 阈值时立即放手。",
-    "jump": "离开底部后 Jump to latest 按钮可聚焦并可选；回到阈值内时重新 inert 并淡出。",
+    "jump": "离开底部后 Jump to latest 按钮可聚焦并可点击操作；回到阈值内时重新 inert 并淡出。",
     "reduced-motion": "Jump to latest 的滚动使用 instant，按钮淡入淡出过渡移除。"
   },
   "limits": {

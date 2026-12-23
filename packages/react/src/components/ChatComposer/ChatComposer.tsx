@@ -36,21 +36,37 @@ function StopIcon({ className }: { className?: string }) {
 /* ChatComposer                                                               */
 /* -------------------------------------------------------------------------- */
 
-export type ChatAttachment = { id: string; label: string };
+export type ChatAttachment = {
+  /** Stable attachment identifier passed to `onRemoveAttachment`. */
+  id: string;
+  /** Visible chip label. */
+  label: string;
+};
 
 export type ChatComposerProps = {
   /** Visible-to-assistive-tech label for the input. Required. */
   label: string;
+  /** Controlled input value. */
   value: string;
+  /** Called with the next input value on every edit. */
   onValueChange: (value: string) => void;
+  /** Called when the form submits non-empty, non-whitespace text while idle. */
   onSubmit: () => void;
+  /** Called when the stop button is pressed while generating. */
   onStop?: () => void;
+  /** Composer state; generating swaps send for stop and marks the form busy. Defaults to "idle". */
   state?: "idle" | "generating";
+  /** Removable attachments shown as Chips above the input. */
   attachments?: ChatAttachment[];
+  /** Called with the attachment id when its remove button is pressed. */
   onRemoveAttachment?: (id: string) => void;
+  /** Input placeholder text. Defaults to "Ask a question or make a change". */
   placeholder?: string;
+  /** Accessible label of the send button. Defaults to "Send". */
   submitLabel?: string;
+  /** Accessible label of the stop button. Defaults to "Stop generating". */
   stopLabel?: string;
+  /** Extra classes merged onto the form. */
   className?: string;
 };
 

@@ -469,5 +469,7 @@ loop, or a third consumer package needs shared pipelines.
   vocabulary categories; the AI chat guide's "four moments" framing disappears and its terms are
   spread across component pages. `Chat.meta.json` shrinks to the layout root only, and each new
   component documents its own variants, states, limits, tokens and example. Supersedes the AI
-  chat parts of D32 and D34 (the prototype's D31 and D33) and the flat-shell entry is D31
-  because PR #23 already holds D30.
+  chat parts of D32 and D34 (the prototype's D31 and D33), plus the `AI 元素` sidebar-list half
+  of D31 (the prototype's D30, renumbered because PR #23 already holds D30): D31 still listed
+  `AI 对话界面` before the Conversation components, while the sidebar now lists the 13
+  Conversation components flat without it. D31's flat-shell chrome choices stand.

@@ -24,14 +24,23 @@ function ChevronIcon({ className }: { className?: string }) {
 }
 
 export type ChatToolCallProps = {
+  /** One-line tool call label shown in the trigger row. Required. */
   title: string;
+  /** Tool status shown by the status mark and screen-reader suffix. Defaults to "queued". */
   status?: ToolStatus;
+  /** Optional trailing metadata rendered at the end of the trigger row. */
   meta?: ReactNode;
+  /** Optional decorative leading icon shown next to the status mark. */
   icon?: ReactNode;
+  /** Expandable evidence shown in the panel. */
   children?: ReactNode;
+  /** Start expanded when uncontrolled. */
   defaultOpen?: boolean;
+  /** Controlled expanded state. */
   open?: boolean;
+  /** Called when the trigger requests an expand or collapse. */
   onOpenChange?: (open: boolean) => void;
+  /** Extra classes merged onto the card. */
   className?: string;
 };
 

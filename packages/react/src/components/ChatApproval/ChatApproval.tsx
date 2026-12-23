@@ -7,15 +7,25 @@ import { Card } from "../Card/Card";
 import { Text } from "../Text/Text";
 
 export type ChatApprovalProps = {
+  /** Inline permission question rendered as the card heading. Required. */
   title: string;
+  /** Supporting consequence text shown under the title. */
   description?: string;
+  /** Current approval state; idle renders the actions, approved/denied render the status line. */
   result?: "idle" | "approved" | "denied";
+  /** Called when the user chooses the allow action. */
   onAllow: () => void;
+  /** Called when the user chooses the deny action. */
   onDeny: () => void;
+  /** Label of the allow action. Defaults to "Allow". */
   allowLabel?: string;
+  /** Label of the deny action. Defaults to "Deny". */
   denyLabel?: string;
+  /** Status text announced after approval. Defaults to "Approved — the action is live". */
   approvedText?: string;
+  /** Status text announced after denial. Defaults to "Denied — nothing happened". */
   deniedText?: string;
+  /** Extra classes merged onto the card root. */
   className?: string;
 };
 

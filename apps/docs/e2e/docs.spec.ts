@@ -1,21 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { chatComponentSlug } from "../lib/chat-vocabulary";
+import { registry } from "../lib/registry";
 
-const CONVERSATION_COMPONENTS = [
-  "AskUserQuestion",
-  "Chat",
-  "ChatApproval",
-  "ChatArtifactPanel",
-  "ChatCitation",
-  "ChatComposer",
-  "ChatMessage",
-  "ChatMessageList",
-  "ChatMessageRail",
-  "ChatStatus",
-  "ChatStreamingText",
-  "ChatToolCall",
-  "ChatToolTimeline",
-];
+const CONVERSATION_COMPONENTS = registry
+  .filter((entry) => entry.category === "Conversation")
+  .map((entry) => entry.name)
+  .sort((a, b) => a.localeCompare(b, "en"));
 
 test.describe("docs information architecture", () => {
   test("getting started shows grouped sidebar, breadcrumb, TOC, pager and footer", async ({
@@ -176,6 +166,19 @@ test.describe("docs information architecture", () => {
     await toc.getByRole("link", { name: "使用的 token" }).click();
     await expect(page).toHaveURL(/#tokens$/);
     await expect(page.locator("#tokens")).toBeInViewport();
+  });
+
+  test("TOC anchors push history entries so Back returns through anchors", async ({ page }) => {
+    await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
+    const toc = page.getByRole("navigation", { name: "本页目录导航" });
+    await toc.getByRole("link", { name: "使用的 token" }).click();
+    await expect(page).toHaveURL(/#tokens$/);
+    await toc.getByRole("link", { name: "Props" }).click();
+    await expect(page).toHaveURL(/#props$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/#tokens$/);
+    await page.goBack();
+    await expect(page).not.toHaveURL(/#/);
   });
 
   test("docs introduction keeps live demos and start links", async ({ page }) => {

@@ -91,6 +91,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
   const exampleHtml = meta.example ? await highlight(meta.example) : null;
   const counterHtml = meta.counterExample ? await highlight(meta.counterExample) : null;
   const notes = a11yNotes[entry.name];
+  const vocabularyCount = chatTermsForComponent(entry.name).length;
   const importCode = `import { ${entry.name} } from "@bignosecss/bdesign-react";`;
 
   return (
@@ -255,15 +256,14 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
         )}
       </section>
 
-      {entry.demos && chatTermsForComponent(entry.name).length > 0 ? (
+      {vocabularyCount > 0 ? (
         <section className="flex flex-col gap-4">
           <Heading level={2} id={componentSectionIds.vocabulary}>
             词汇表
           </Heading>
           <Text size="body-sm" tone="secondary" className="max-w-2xl">
-            21 个 AI 对话动效术语按所属组件分布在这里。每张卡把效果、术语、状态语义、实现参数和
-            bdesign 的 token 放在一起；demo 进入视口后自动播放，顶部暂停控制冻结动效，Replay
-            只重播当前卡，reduced-motion 下默认暂停。
+            {`本页收录 ${vocabularyCount} 个 AI 对话动效术语；21 个术语按所属组件分布在相关组件文档中。` +
+              `每张卡把效果、术语、状态语义、实现参数和 bdesign 的 token 放在一起；demo 进入视口后自动播放，顶部暂停控制冻结动效，Replay 只重播当前卡，reduced-motion 下默认暂停。`}
           </Text>
           <VocabularySection component={entry.name} />
         </section>

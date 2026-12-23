@@ -19,6 +19,7 @@ export type ChatMessageListProps = HTMLAttributes<HTMLDivElement> & {
   stickToBottom?: boolean;
   /** Label of the button that returns to the newest message. */
   jumpLabel?: string;
+  /** Messages rendered inside the scroll region. */
   children?: ReactNode;
 };
 
@@ -37,8 +38,15 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
     const innerRef = useRef<HTMLDivElement>(null);
     const scrollRef = useRef<HTMLDivElement>(null);
     const stickRef = useRef(stickToBottom);
+    // True while a smooth jump is travelling to the bottom: the post-render sticky
+    // effect must not snap scrollTop and cancel the smooth scroll, and intermediate
+    // scroll events must not re-arm the Jump to latest button.
+    const jumpingRef = useRef(false);
+    const jumpCleanupRef = useRef<(() => void) | null>(null);
     const [canJump, setCanJump] = useState(false);
     const reducedMotion = usePrefersReducedMotion();
+
+    useEffect(() => () => jumpCleanupRef.current?.(), []);
 
     useEffect(() => {
       stickRef.current = stickToBottom;
@@ -48,7 +56,7 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
     // Runs after every render so appended messages keep the view pinned.
     useEffect(() => {
       const node = scrollRef.current;
-      if (!node || !stickToBottom || !stickRef.current) return;
+      if (!node || !stickToBottom || !stickRef.current || jumpingRef.current) return;
       node.scrollTop = node.scrollHeight;
     });
 
@@ -57,23 +65,76 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
       if (!node) return;
       const distance = node.scrollHeight - node.scrollTop - node.clientHeight;
       if (distance <= STICK_THRESHOLD_PX) {
+        jumpingRef.current = false;
         stickRef.current = true;
         setCanJump(false);
-      } else {
+      } else if (!jumpingRef.current) {
         stickRef.current = false;
         setCanJump(true);
       }
     };
 
+    const stopJump = () => {
+      jumpCleanupRef.current?.();
+      jumpCleanupRef.current = null;
+      jumpingRef.current = false;
+      stickRef.current = false;
+    };
+
     const jumpToLatest = () => {
       const node = scrollRef.current;
       if (!node) return;
+      jumpCleanupRef.current?.();
+      jumpCleanupRef.current = null;
       stickRef.current = true;
       setCanJump(false);
-      node.scrollTo({
-        top: node.scrollHeight,
-        behavior: reducedMotion ? "auto" : "smooth",
-      });
+
+      if (reducedMotion) {
+        jumpingRef.current = false;
+        node.scrollTo({ top: node.scrollHeight, behavior: "auto" });
+        return;
+      }
+
+      jumpingRef.current = true;
+      const result = node.scrollTo({ top: node.scrollHeight, behavior: "smooth" }) as unknown;
+      const finish = () => {
+        jumpCleanupRef.current?.();
+        jumpCleanupRef.current = null;
+        if (!jumpingRef.current) return;
+        jumpingRef.current = false;
+        stickRef.current = true;
+        setCanJump(false);
+        const current = scrollRef.current;
+        if (current) current.scrollTop = current.scrollHeight;
+      };
+
+      if (result instanceof Promise) {
+        void result.then(finish);
+        return;
+      }
+      if (typeof node.addEventListener !== "function") {
+        jumpingRef.current = false;
+        return;
+      }
+
+      let idle: ReturnType<typeof setTimeout> | undefined;
+      const cleanup = () => {
+        if (idle) clearTimeout(idle);
+        node.removeEventListener("scrollend", done);
+        node.removeEventListener("scroll", onScroll);
+      };
+      const done = () => {
+        cleanup();
+        finish();
+      };
+      const onScroll = () => {
+        if (idle) clearTimeout(idle);
+        idle = setTimeout(done, 100);
+      };
+      jumpCleanupRef.current = cleanup;
+      node.addEventListener("scrollend", done, { once: true });
+      node.addEventListener("scroll", onScroll, { passive: true });
+      idle = setTimeout(done, 100);
     };
 
     return (
@@ -92,11 +153,9 @@ export const ChatMessageList = forwardRef<HTMLDivElement, ChatMessageListProps>(
           tabIndex={0}
           onScroll={handleScroll}
           onWheel={(event) => {
-            if (event.deltaY < 0) stickRef.current = false;
+            if (event.deltaY < 0) stopJump();
           }}
-          onTouchMove={() => {
-            stickRef.current = false;
-          }}
+          onTouchMove={stopJump}
           className="min-h-0 flex-1 overflow-y-auto p-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring"
         >
           <div className={cn("flex flex-col gap-3", stickToBottom && "pb-12")}>{children}</div>

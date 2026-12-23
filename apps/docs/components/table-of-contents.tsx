@@ -95,7 +95,7 @@ export function TableOfContents({
   const goToAnchor = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    window.history.replaceState(null, "", `#${id}`);
+    window.history.pushState(null, "", `#${id}`);
     const element = document.getElementById(id);
     if (!element) {
       setActiveId(id);

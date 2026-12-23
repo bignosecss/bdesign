@@ -11,13 +11,19 @@ export type ChatArtifactPanelHandle = {
 };
 
 export type ChatArtifactPanelProps = {
+  /** Whether the artifact panel is open. */
   open: boolean;
+  /** Called with the requested open state. */
   onOpenChange: (open: boolean) => void;
   /** Accessible name for the artifact region. Required. */
   label: string;
+  /** Content rendered inside the artifact panel. */
   panel: ReactNode;
+  /** Main conversation column shown beside or under the panel. */
   children: ReactNode;
+  /** Layout mode; push narrows the main column and overlay covers it. Defaults to "push". */
   mode?: "push" | "overlay";
+  /** Extra classes merged onto the panel container. */
   className?: string;
 };
 

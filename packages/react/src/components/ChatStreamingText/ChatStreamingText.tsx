@@ -29,13 +29,16 @@ function Caret() {
 }
 
 export type ChatStreamingSegment = {
+  /** Stable segment key. */
   id: string;
+  /** Visible segment content. */
   content: ReactNode;
   /** Marks a segment that just committed a markdown token. */
   emphasis?: boolean;
 };
 
 export type ChatStreamingTextProps = {
+  /** Presentation mode: fade, caret, typewriter or markdown. */
   variant: "fade" | "caret" | "typewriter" | "markdown";
   /** Fade: committed blocks, oldest first. */
   blocks?: string[];
@@ -51,6 +54,7 @@ export type ChatStreamingTextProps = {
   onComplete?: () => void;
   /** Markdown: committed segments, in order. */
   segments?: ChatStreamingSegment[];
+  /** Extra classes merged onto the rendered text root. */
   className?: string;
 };
 

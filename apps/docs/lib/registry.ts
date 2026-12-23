@@ -1718,66 +1718,66 @@ export const registry: RegistryEntry[] = [
         "name": "title",
         "type": "string",
         "required": true,
-        "description": ""
+        "description": "Inline permission question rendered as the card heading. Required."
       },
       {
         "name": "description",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Supporting consequence text shown under the title."
       },
       {
         "name": "result",
         "type": "undefined | \"idle\" | \"approved\" | \"denied\"",
         "required": false,
         "defaultValue": "idle",
-        "description": ""
+        "description": "Current approval state; idle renders the actions, approved/denied render the status line."
       },
       {
         "name": "onAllow",
         "type": "() => void",
         "required": true,
-        "description": ""
+        "description": "Called when the user chooses the allow action."
       },
       {
         "name": "onDeny",
         "type": "() => void",
         "required": true,
-        "description": ""
+        "description": "Called when the user chooses the deny action."
       },
       {
         "name": "allowLabel",
         "type": "string",
         "required": false,
         "defaultValue": "Allow",
-        "description": ""
+        "description": "Label of the allow action. Defaults to \"Allow\"."
       },
       {
         "name": "denyLabel",
         "type": "string",
         "required": false,
         "defaultValue": "Deny",
-        "description": ""
+        "description": "Label of the deny action. Defaults to \"Deny\"."
       },
       {
         "name": "approvedText",
         "type": "string",
         "required": false,
         "defaultValue": "Approved — the action is live",
-        "description": ""
+        "description": "Status text announced after approval. Defaults to \"Approved — the action is live\"."
       },
       {
         "name": "deniedText",
         "type": "string",
         "required": false,
         "defaultValue": "Denied — nothing happened",
-        "description": ""
+        "description": "Status text announced after denial. Defaults to \"Denied — nothing happened\"."
       },
       {
         "name": "className",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Extra classes merged onto the card root."
       }
     ],
     "demos": [
@@ -1855,13 +1855,13 @@ export const registry: RegistryEntry[] = [
         "name": "open",
         "type": "boolean",
         "required": true,
-        "description": ""
+        "description": "Whether the artifact panel is open."
       },
       {
         "name": "onOpenChange",
         "type": "(open: boolean) => void",
         "required": true,
-        "description": ""
+        "description": "Called with the requested open state."
       },
       {
         "name": "label",
@@ -1873,20 +1873,26 @@ export const registry: RegistryEntry[] = [
         "name": "panel",
         "type": "ReactNode",
         "required": true,
-        "description": ""
+        "description": "Content rendered inside the artifact panel."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "Main conversation column shown beside or under the panel."
       },
       {
         "name": "mode",
         "type": "undefined | \"push\" | \"overlay\"",
         "required": false,
         "defaultValue": "push",
-        "description": ""
+        "description": "Layout mode; push narrows the main column and overlay covers it. Defaults to \"push\"."
       },
       {
         "name": "className",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Extra classes merged onto the panel container."
       }
     ],
     "demos": [
@@ -1967,31 +1973,37 @@ export const registry: RegistryEntry[] = [
         "name": "domain",
         "type": "string",
         "required": true,
-        "description": ""
+        "description": "Source domain shown on the first line of the source card."
       },
       {
         "name": "title",
         "type": "string",
         "required": true,
-        "description": ""
+        "description": "Source title shown on the second line of the source card."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "Visible pill content, typically a short citation number or label."
       },
       {
         "name": "open",
         "type": "boolean",
         "required": false,
-        "description": ""
+        "description": "Controlled open state of the source card."
       },
       {
         "name": "onOpenChange",
         "type": "((open: boolean) => void)",
         "required": false,
-        "description": ""
+        "description": "Called when hover or focus requests the source card to open or close."
       },
       {
         "name": "className",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Extra classes merged onto the citation pill."
       }
     ],
     "demos": [
@@ -2083,72 +2095,72 @@ export const registry: RegistryEntry[] = [
         "name": "value",
         "type": "string",
         "required": true,
-        "description": ""
+        "description": "Controlled input value."
       },
       {
         "name": "onValueChange",
         "type": "(value: string) => void",
         "required": true,
-        "description": ""
+        "description": "Called with the next input value on every edit."
       },
       {
         "name": "onSubmit",
         "type": "() => void",
         "required": true,
-        "description": ""
+        "description": "Called when the form submits non-empty, non-whitespace text while idle."
       },
       {
         "name": "onStop",
         "type": "(() => void)",
         "required": false,
-        "description": ""
+        "description": "Called when the stop button is pressed while generating."
       },
       {
         "name": "state",
         "type": "undefined | \"idle\" | \"generating\"",
         "required": false,
         "defaultValue": "idle",
-        "description": ""
+        "description": "Composer state; generating swaps send for stop and marks the form busy. Defaults to \"idle\"."
       },
       {
         "name": "attachments",
         "type": "ChatAttachment[]",
         "required": false,
         "defaultValue": "[]",
-        "description": ""
+        "description": "Removable attachments shown as Chips above the input."
       },
       {
         "name": "onRemoveAttachment",
         "type": "((id: string) => void)",
         "required": false,
-        "description": ""
+        "description": "Called with the attachment id when its remove button is pressed."
       },
       {
         "name": "placeholder",
         "type": "string",
         "required": false,
         "defaultValue": "Ask a question or make a change",
-        "description": ""
+        "description": "Input placeholder text. Defaults to \"Ask a question or make a change\"."
       },
       {
         "name": "submitLabel",
         "type": "string",
         "required": false,
         "defaultValue": "Send",
-        "description": ""
+        "description": "Accessible label of the send button. Defaults to \"Send\"."
       },
       {
         "name": "stopLabel",
         "type": "string",
         "required": false,
         "defaultValue": "Stop generating",
-        "description": ""
+        "description": "Accessible label of the stop button. Defaults to \"Stop generating\"."
       },
       {
         "name": "className",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Extra classes merged onto the form."
       }
     ],
     "demos": [
@@ -2235,14 +2247,14 @@ export const registry: RegistryEntry[] = [
         "name": "from",
         "type": "\"user\" | \"assistant\" | \"system\"",
         "required": true,
-        "description": ""
+        "description": "Sender role; controls alignment and bubble surface."
       },
       {
         "name": "state",
         "type": "undefined | \"complete\" | \"streaming\" | \"error\"",
         "required": false,
         "defaultValue": "complete",
-        "description": ""
+        "description": "Delivery state; streaming marks the bubble busy and error adds the retry row."
       },
       {
         "name": "actions",
@@ -2273,21 +2285,21 @@ export const registry: RegistryEntry[] = [
         "name": "onRetry",
         "type": "(() => void)",
         "required": false,
-        "description": ""
+        "description": "Called when the inline Retry action is pressed in the error state."
       },
       {
         "name": "retryLabel",
         "type": "string",
         "required": false,
         "defaultValue": "Retry",
-        "description": ""
+        "description": "Label of the inline retry action. Defaults to \"Retry\"."
       },
       {
         "name": "errorLabel",
         "type": "string",
         "required": false,
         "defaultValue": "Response failed",
-        "description": ""
+        "description": "Error message announced in the alert row. Defaults to \"Response failed\"."
       },
       {
         "name": "label",
@@ -2342,7 +2354,7 @@ export const registry: RegistryEntry[] = [
       "variants": {},
       "states": {
         "stickToBottom": "新消息到达或重渲染后自动滚到底部；用户向上滚轮、触摸上滑或滚出 40px 阈值时立即放手。",
-        "jump": "离开底部后 Jump to latest 按钮可聚焦并可选；回到阈值内时重新 inert 并淡出。",
+        "jump": "离开底部后 Jump to latest 按钮可聚焦并可点击操作；回到阈值内时重新 inert 并淡出。",
         "reduced-motion": "Jump to latest 的滚动使用 instant，按钮淡入淡出过渡移除。"
       },
       "limits": {
@@ -2590,7 +2602,7 @@ export const registry: RegistryEntry[] = [
         "name": "variant",
         "type": "\"dots\" | \"shimmer\" | \"ticker\" | \"phase\"",
         "required": true,
-        "description": ""
+        "description": "Waiting indicator style: dots, shimmer, ticker or phase."
       },
       {
         "name": "label",
@@ -2603,13 +2615,13 @@ export const registry: RegistryEntry[] = [
         "type": "undefined | \"thinking\" | \"working\" | \"done\" | \"error\"",
         "required": false,
         "defaultValue": "thinking",
-        "description": ""
+        "description": "Lifecycle state that decides looping and tone. Defaults to \"thinking\"."
       },
       {
         "name": "className",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Extra classes merged onto the status row."
       }
     ],
     "demos": [
@@ -2692,7 +2704,7 @@ export const registry: RegistryEntry[] = [
         "name": "variant",
         "type": "\"fade\" | \"caret\" | \"typewriter\" | \"markdown\"",
         "required": true,
-        "description": ""
+        "description": "Presentation mode: fade, caret, typewriter or markdown."
       },
       {
         "name": "blocks",
@@ -2746,7 +2758,7 @@ export const registry: RegistryEntry[] = [
         "name": "className",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Extra classes merged onto the rendered text root."
       }
     ],
     "demos": [
@@ -2837,50 +2849,56 @@ export const registry: RegistryEntry[] = [
         "name": "title",
         "type": "string",
         "required": true,
-        "description": ""
+        "description": "One-line tool call label shown in the trigger row. Required."
       },
       {
         "name": "status",
         "type": "undefined | \"queued\" | \"running\" | \"done\" | \"error\"",
         "required": false,
         "defaultValue": "queued",
-        "description": ""
+        "description": "Tool status shown by the status mark and screen-reader suffix. Defaults to \"queued\"."
       },
       {
         "name": "meta",
         "type": "ReactNode",
         "required": false,
-        "description": ""
+        "description": "Optional trailing metadata rendered at the end of the trigger row."
       },
       {
         "name": "icon",
         "type": "ReactNode",
         "required": false,
-        "description": ""
+        "description": "Optional decorative leading icon shown next to the status mark."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Expandable evidence shown in the panel."
       },
       {
         "name": "defaultOpen",
         "type": "boolean",
         "required": false,
-        "description": ""
+        "description": "Start expanded when uncontrolled."
       },
       {
         "name": "open",
         "type": "boolean",
         "required": false,
-        "description": ""
+        "description": "Controlled expanded state."
       },
       {
         "name": "onOpenChange",
         "type": "((open: boolean) => void)",
         "required": false,
-        "description": ""
+        "description": "Called when the trigger requests an expand or collapse."
       },
       {
         "name": "className",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Extra classes merged onto the card."
       }
     ],
     "demos": [
@@ -2964,25 +2982,25 @@ export const registry: RegistryEntry[] = [
         "name": "label",
         "type": "string",
         "required": true,
-        "description": ""
+        "description": "Accessible name for the ordered tool list. Required."
       },
       {
         "name": "heading",
         "type": "ReactNode",
         "required": false,
-        "description": ""
+        "description": "Optional live status heading shown above the rail."
       },
       {
         "name": "items",
         "type": "ChatToolTimelineItem[]",
         "required": true,
-        "description": ""
+        "description": "Ordered tool calls rendered from top to bottom."
       },
       {
         "name": "className",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Extra classes merged onto the timeline root."
       }
     ],
     "demos": [

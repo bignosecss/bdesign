@@ -6,10 +6,13 @@ import { usePrefersReducedMotion } from "../../lib/chat-shared";
 import { Dot } from "../Dot/Dot";
 
 export type ChatStatusProps = {
+  /** Waiting indicator style: dots, shimmer, ticker or phase. */
   variant: "dots" | "shimmer" | "ticker" | "phase";
   /** The status word. Required: a loop alone is not a status. */
   label: string;
+  /** Lifecycle state that decides looping and tone. Defaults to "thinking". */
   state?: "thinking" | "working" | "done" | "error";
+  /** Extra classes merged onto the status row. */
   className?: string;
 };
 

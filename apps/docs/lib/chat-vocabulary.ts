@@ -30,7 +30,7 @@ export type ChatTerm = {
   buildWith: string[];
   /** Published component whose docs page owns this term's card and live demo. */
   component: string;
-  /** Cards whose demo needs the full two-column width. */
+  /** Cards whose demo needs the taller stage height. */
   wide?: boolean;
 };
 
@@ -337,22 +337,8 @@ export function getChatTerm(id: string): ChatTerm | undefined {
   return chatTerms.find((term) => term.id === id);
 }
 
-/** Component names that own at least one vocabulary term, in mapping order. */
-export const chatVocabularyComponents = [
-  "ChatStreamingText",
-  "ChatStatus",
-  "ChatToolTimeline",
-  "ChatToolCall",
-  "ChatApproval",
-  "Skeleton",
-  "Progress",
-  "ChatCitation",
-  "ChatMessage",
-  "ChatMessageRail",
-  "ChatComposer",
-  "ChatArtifactPanel",
-  "ChatMessageList",
-] as const;
+/** Component names that own at least one vocabulary term, derived in term order. */
+export const chatVocabularyComponents = [...new Set(chatTerms.map((term) => term.component))];
 
 /** Terms whose card and live demo render on the given component's docs page. */
 export function chatTermsForComponent(component: string): ChatTerm[] {

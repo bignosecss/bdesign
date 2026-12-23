@@ -7,7 +7,9 @@ import { Button } from "../Button/Button";
 import { Text } from "../Text/Text";
 
 export type ChatMessageProps = Omit<HTMLAttributes<HTMLDivElement>, "actions"> & {
+  /** Sender role; controls alignment and bubble surface. */
   from: "user" | "assistant" | "system";
+  /** Delivery state; streaming marks the bubble busy and error adds the retry row. */
   state?: "complete" | "streaming" | "error";
   /** Toolbar slot. Kept in the DOM at a fixed height and inert while hidden. */
   actions?: ReactNode;
@@ -17,8 +19,11 @@ export type ChatMessageProps = Omit<HTMLAttributes<HTMLDivElement>, "actions"> &
   defaultActionsOpen?: boolean;
   /** Called when hover or focus asks the actions row to open or close. */
   onActionsOpenChange?: (open: boolean) => void;
+  /** Called when the inline Retry action is pressed in the error state. */
   onRetry?: () => void;
+  /** Label of the inline retry action. Defaults to "Retry". */
   retryLabel?: string;
+  /** Error message announced in the alert row. Defaults to "Response failed". */
   errorLabel?: string;
   /** Accessible name for the message group. Defaults to the sender role. */
   label?: string;

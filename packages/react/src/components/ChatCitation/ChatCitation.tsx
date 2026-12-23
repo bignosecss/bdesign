@@ -8,11 +8,17 @@ import { Button } from "../Button/Button";
 export type ChatCitationProps = {
   /** Accessible name, e.g. "Source 1: wrenfield.com". Required. */
   label: string;
+  /** Source domain shown on the first line of the source card. */
   domain: string;
+  /** Source title shown on the second line of the source card. */
   title: string;
+  /** Visible pill content, typically a short citation number or label. */
   children: ReactNode;
+  /** Controlled open state of the source card. */
   open?: boolean;
+  /** Called when hover or focus requests the source card to open or close. */
   onOpenChange?: (open: boolean) => void;
+  /** Extra classes merged onto the citation pill. */
   className?: string;
 };
 

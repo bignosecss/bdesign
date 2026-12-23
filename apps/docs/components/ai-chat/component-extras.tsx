@@ -1,12 +1,4 @@
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Heading,
-  Text,
-} from "@bignosecss/bdesign-react";
-import Link from "next/link";
+import { Card, Heading, Text } from "@bignosecss/bdesign-react";
 import { VideoFigure } from "@/components/video-figure";
 
 const conventions = [
@@ -25,13 +17,10 @@ export function AskUserQuestionExtras() {
           交互约定
         </Heading>
         <Card className="max-w-2xl">
-          <CardHeader>
-            <CardTitle>交互约定</CardTitle>
-            <CardDescription>
+          <div className="flex flex-col gap-3 p-5">
+            <Text size="body-sm" tone="secondary">
               组件封装了键盘、焦点、折叠与提交状态，应用只负责传入问题和接收答案。
-            </CardDescription>
-          </CardHeader>
-          <div className="flex flex-col gap-3 px-5 pb-5">
+            </Text>
             <ul className="flex flex-col gap-2">
               {conventions.map((item) => (
                 <li key={item} className="flex gap-2">
@@ -58,13 +47,7 @@ export function AskUserQuestionExtras() {
           checkbox，自由输入与单选互斥、与多选并存，单选非末题短暂停顿后自动前进，最后一题必须显式提交。
         </Text>
         <Text size="body-sm" tone="secondary" className="max-w-2xl">
-          60 fps 逐帧录制的{" "}
-          <Link
-            href="/docs/components/ask-user-question"
-            className="text-accent-text hover:underline"
-          >
-            AskUserQuestion
-          </Link>
+          60 fps 逐帧录制的 <code className="font-mono text-content-primary">AskUserQuestion</code>
           ：单选后自动进入下一题，多选并输入自定义
           Other，收起再展开保留草稿，最后提交并显示答案批次。
         </Text>
@@ -89,13 +72,7 @@ export function ChatMessageRailExtras() {
         录屏：消息小地图
       </Heading>
       <Text size="body-sm" tone="secondary" className="max-w-2xl">
-        60 fps 逐帧录制的{" "}
-        <Link
-          href="/docs/components/chat-message-rail"
-          className="text-accent-text hover:underline"
-        >
-          ChatMessageRail
-        </Link>
+        60 fps 逐帧录制的 <code className="font-mono text-content-primary">ChatMessageRail</code>
         ：鼠标从右侧进入，沿轨道滑过每条用户消息的预览，在第 4 条刻度上点击跳到对应消息，
         再扫过下一条预览后离开。画面取自本地构建，未做后期合成。
       </Text>

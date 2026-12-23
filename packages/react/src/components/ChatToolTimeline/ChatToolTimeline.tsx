@@ -5,17 +5,26 @@ import { cn } from "../../lib/cn";
 import { TOOL_STATUS_LABEL, ToolStatusMark, type ToolStatus } from "../../lib/chat-shared";
 
 export type ChatToolTimelineItem = {
+  /** Stable item key. */
   id: string;
+  /** Tool call label shown in the row. */
   title: string;
+  /** Tool status shown by the status mark. Defaults to "queued". */
   status?: ToolStatus;
+  /** Optional decorative leading icon. */
   icon?: ReactNode;
+  /** Optional trailing metadata. */
   meta?: ReactNode;
 };
 
 export type ChatToolTimelineProps = {
+  /** Accessible name for the ordered tool list. Required. */
   label: string;
+  /** Optional live status heading shown above the rail. */
   heading?: ReactNode;
+  /** Ordered tool calls rendered from top to bottom. */
   items: ChatToolTimelineItem[];
+  /** Extra classes merged onto the timeline root. */
   className?: string;
 };
 
