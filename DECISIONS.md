@@ -440,3 +440,34 @@ loop, or a third consumer package needs shared pipelines.
 - **Cost:** sidebar `AI 元素` grows to 13 rows; hash links need `HASH_CHANGE_EVENT` resync so
   sidebar active state, `replaceHash` calls and category clicks agree; the vocabulary grid now
   responds to `bd:anchor-jump` and scrolls to an initial hash.
+
+## D35 — Conversation components are standalone AI elements; the AI chat page is removed
+
+- **Choice:** the `Chat` family is split into standalone components with their own metadata,
+  demos, tests and docs pages: `ChatMessageList`, `ChatMessage`, `ChatCitation`, `ChatToolCall`,
+  `ChatToolTimeline`, `ChatApproval`, `ChatStatus`, `ChatStreamingText` and `ChatArtifactPanel`
+  join `Chat`, `ChatComposer`, `ChatMessageRail` and `AskUserQuestion` as the 13 flat,
+  alphabetical `Conversation` entries under sidebar `AI 元素`; every slug is a real
+  `/docs/components/<slug>/` route with no hash links. Public named exports from
+  `@bignosecss/bdesign-react` are unchanged. `/docs/patterns/ai-chat` and its navigation, TOC
+  and demo registry entries are deleted; its 21 motion-vocabulary terms move to their owning
+  component docs (each page renders a docs-only vocabulary section backed by the shared
+  playback implementation) and its two recordings move to `AskUserQuestion` and
+  `ChatMessageRail`, with `QuestionPromptDemo` on the AskUserQuestion page. The header and
+  footer `AI 元素` link points at `/docs/components/chat` and matches all 13 Conversation
+  routes; `组件` excludes them and keeps `表单`/`反馈`. Static postbuild redirects send
+  `/docs/patterns/ai-chat/` and `/patterns/ai-chat/` to `/docs/components/chat/`.
+- **Alternative:** keeping the single `/docs/patterns/ai-chat` guide and its hash category rows
+  (D32/D34), or adding 21 separate term pages.
+- **Reason:** the vocabulary's demos are implemented by real components, and the family page's
+  generated props table only documented the `Chat` root, so every part except the composer was
+  invisible as an API. Flat real routes make each part searchable, testable and independently
+  documented while preserving the vocabulary demos, metadata and recordings on the pages that
+  own them.
+- **Cost:** the docs app grows nine component directories and a docs-only vocabulary section per
+  owning page; the sidebar `AI 元素` list is 13 component rows and no longer mirrors the eight
+  vocabulary categories; the AI chat guide's "four moments" framing disappears and its terms are
+  spread across component pages. `Chat.meta.json` shrinks to the layout root only, and each new
+  component documents its own variants, states, limits, tokens and example. Supersedes the AI
+  chat parts of D32 and D34 (the prototype's D31 and D33) and the flat-shell entry is D31
+  because PR #23 already holds D30.

@@ -1,11 +1,17 @@
 import { Badge, Heading, Text } from "@bignosecss/bdesign-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import {
+  AskUserQuestionExtras,
+  ChatMessageRailExtras,
+} from "@/components/ai-chat/component-extras";
+import { VocabularySection } from "@/components/ai-chat/vocabulary-grid";
 import { CodeBlock } from "@/components/code-block";
 import { CopyButton } from "@/components/copy-button";
 import { DemoRenderer } from "@/components/demo-renderer";
 import { PropTable } from "@/components/prop-table";
 import { a11yNotes } from "@/lib/a11y";
+import { chatTermsForComponent } from "@/lib/chat-vocabulary";
 import { componentSectionIds } from "@/lib/docs-nav";
 import { highlight } from "@/lib/highlight";
 import { getEntry, registry } from "@/lib/registry";
@@ -118,6 +124,9 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
         </Heading>
         <DemoRenderer component={entry.name} demos={demos} />
       </section>
+
+      {entry.name === "AskUserQuestion" ? <AskUserQuestionExtras /> : null}
+      {entry.name === "ChatMessageRail" ? <ChatMessageRailExtras /> : null}
 
       <section className="grid gap-6 md:grid-cols-2">
         <div className="rounded-lg border border-border-default bg-surface-default p-4">
@@ -245,6 +254,20 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
           <Text tone="secondary">遵循原生元素语义；没有额外的键盘约定。</Text>
         )}
       </section>
+
+      {entry.demos && chatTermsForComponent(entry.name).length > 0 ? (
+        <section className="flex flex-col gap-4">
+          <Heading level={2} id={componentSectionIds.vocabulary}>
+            词汇表
+          </Heading>
+          <Text size="body-sm" tone="secondary" className="max-w-2xl">
+            21 个 AI 对话动效术语按所属组件分布在这里。每张卡把效果、术语、状态语义、实现参数和
+            bdesign 的 token 放在一起；demo 进入视口后自动播放，顶部暂停控制冻结动效，Replay
+            只重播当前卡，reduced-motion 下默认暂停。
+          </Text>
+          <VocabularySection component={entry.name} />
+        </section>
+      ) : null}
 
       <section className="flex flex-col gap-4">
         <Heading level={2} id={componentSectionIds.doDont}>

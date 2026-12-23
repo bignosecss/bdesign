@@ -1,79 +1,61 @@
 import { expect, test } from "@playwright/test";
+import {
+  chatComponentSlug,
+  chatTerms,
+  chatTermsForComponent,
+  chatVocabularyComponents,
+} from "../lib/chat-vocabulary";
 
 /**
- * The AI chat vocabulary page is a gallery of looping demos. These tests cover
- * the parts that can regress without a visual diff: filtering, the WCAG pause
- * control, reduced-motion startup, and the push-drawer interaction.
+ * The AI chat vocabulary now lives on the component docs pages that own each
+ * term. These tests cover the parts that can regress without a visual diff:
+ * every term is present once on its owning page, the WCAG pause control,
+ * reduced-motion startup, interaction contracts and clean console loads.
  */
 
-test.describe("AI chat vocabulary", () => {
-  test("filters the gallery by category", async ({ page }) => {
-    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+const VOCABULARY_PAGES = chatVocabularyComponents.map((component) => ({
+  component,
+  slug: chatComponentSlug(component),
+  terms: chatTermsForComponent(component),
+}));
 
-    await expect(page.getByRole("heading", { name: "AI 对话界面词汇表", level: 1 })).toBeVisible();
-    await expect(page.locator("article[data-term]")).toHaveCount(21);
+test.describe("AI chat vocabulary on component pages", () => {
+  test("renders all 21 terms with metadata on their owning component pages", async ({ page }) => {
+    expect(chatTerms).toHaveLength(21);
+    let seen = 0;
 
-    await page.getByRole("button", { name: "Streaming", exact: true }).click();
-    await expect(page.locator("article[data-term]")).toHaveCount(4);
-    await expect(page.getByText("4 terms")).toBeVisible();
+    for (const { slug, terms } of VOCABULARY_PAGES) {
+      await page.goto(`/docs/components/${slug}/`, { waitUntil: "networkidle" });
+      await expect(page.getByRole("heading", { name: "词汇表", level: 2 })).toBeVisible();
+      await expect(page.locator("article[data-term]")).toHaveCount(terms.length);
 
-    await page.getByRole("button", { name: "Loading", exact: true }).click();
-    await expect(page.locator("article[data-term]")).toHaveCount(2);
+      for (const term of terms) {
+        const card = page.locator(`article[data-term="${term.id}"]`);
+        await expect(card).toBeVisible();
+        await expect(card.locator(`#${term.id}-title`)).toHaveText(term.term);
+        await expect(card).toContainText(term.sayThis);
+        await expect(card).toContainText(term.impl);
+        await expect(card).toContainText("Build with");
+        await expect(card).toContainText("Related");
+      }
+      seen += terms.length;
+    }
 
-    await page.getByRole("button", { name: "All", exact: true }).click();
-    await expect(page.locator("article[data-term]")).toHaveCount(21);
+    expect(seen).toBe(21);
   });
 
-  test("sidebar vocabulary categories clear the filter and jump to hidden terms", async ({
-    page,
-  }) => {
-    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
-
-    await page.getByRole("button", { name: "Status", exact: true }).click();
-    await expect(page.locator("article[data-term]")).toHaveCount(4);
-    await expect(page.locator("#streaming-blur-in")).toHaveCount(0);
-
-    const sidebar = page.getByRole("navigation", { name: "文档", exact: true });
-    const streaming = sidebar.getByRole("link", { name: "Streaming", exact: true });
-    await streaming.click();
-
-    await expect(page.locator("article[data-term]")).toHaveCount(21);
-    await expect(page.getByRole("button", { name: "All", exact: true })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await expect(page).toHaveURL(/#streaming-blur-in$/);
-    await expect(page.locator("#streaming-blur-in")).toBeInViewport();
-    await expect(streaming).toHaveAttribute("aria-current", "location");
-  });
-
-  test("sidebar vocabulary category navigates from another page and scrolls to the term", async ({
-    page,
-  }) => {
-    await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
-
-    const sidebar = page.getByRole("navigation", { name: "文档", exact: true });
-    const loading = sidebar.getByRole("link", { name: "Loading", exact: true });
-    await loading.click();
-
-    await expect(page).toHaveURL(/\/docs\/patterns\/ai-chat\/?#skeleton-shimmer$/);
-    await expect(page.locator("#skeleton-shimmer")).toBeInViewport();
-    await expect(
-      page
-        .getByRole("navigation", { name: "文档", exact: true })
-        .getByRole("link", { name: "Loading", exact: true }),
-    ).toHaveAttribute("aria-current", "location");
-  });
-
-  test("pauses and resumes every demo", async ({ page }) => {
-    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+  test("pauses and resumes every demo on a vocabulary page", async ({ page }) => {
+    await page.goto("/docs/components/chat-streaming-text/", { waitUntil: "networkidle" });
 
     const gallery = page.getByTestId("chat-vocabulary");
     await expect(gallery).toHaveAttribute("data-playing", "true");
+    const replays = page.locator('article[data-term] button[aria-label^="Replay "]');
+    await expect(replays).toHaveCount(4);
 
     await page.getByRole("button", { name: "暂停所有演示" }).click();
     await expect(gallery).toHaveAttribute("data-playing", "false");
     await expect(page.getByRole("button", { name: "播放所有演示" })).toBeVisible();
+    await expect(replays.first()).toBeDisabled();
 
     await page.getByRole("button", { name: "播放所有演示" }).click();
     await expect(gallery).toHaveAttribute("data-playing", "true");
@@ -83,7 +65,7 @@ test.describe("AI chat vocabulary", () => {
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/chat-status/", { waitUntil: "networkidle" });
 
     const gallery = page.getByTestId("chat-vocabulary");
     await expect(gallery).toHaveAttribute("data-playing", "false");
@@ -99,20 +81,31 @@ test.describe("AI chat vocabulary", () => {
     expect(running).toBe(0);
   });
 
-  test("every demo button has an accessible name", async ({ page }) => {
-    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
-
-    const unnamed = await page.evaluate(() => {
-      return [...document.querySelectorAll("button")].filter((button) => {
-        const label = button.getAttribute("aria-label") ?? button.textContent?.trim() ?? "";
-        return label.length === 0;
-      }).length;
+  test("loads every vocabulary page without console errors or unnamed buttons", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
     });
-    expect(unnamed).toBe(0);
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    for (const { slug } of VOCABULARY_PAGES) {
+      await page.goto(`/docs/components/${slug}/`, { waitUntil: "networkidle" });
+      const unnamed = await page.evaluate(() => {
+        return [...document.querySelectorAll("button")].filter((button) => {
+          const label = button.getAttribute("aria-label") ?? button.textContent?.trim() ?? "";
+          return label.length === 0;
+        }).length;
+      });
+      expect(unnamed, slug).toBe(0);
+    }
+
+    expect(errors).toEqual([]);
   });
 
   test("renders the citation as a full-radius pill", async ({ page }) => {
-    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/chat-citation/", { waitUntil: "networkidle" });
 
     const citation = page.locator(
       '[data-demo="citation-chip"] button[aria-label="Source 1: wrenfield.com"]',
@@ -131,7 +124,7 @@ test.describe("AI chat vocabulary", () => {
   });
 
   test("uses an icon-only IconButton for composer send and stop", async ({ page }) => {
-    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/chat-composer/", { waitUntil: "networkidle" });
 
     const composer = page.locator('[data-demo="composer-states"]');
     const send = composer.getByRole("button", { name: /^(Send|Stop generating)$/ });
@@ -143,17 +136,20 @@ test.describe("AI chat vocabulary", () => {
   });
 
   test("opens the artifact push drawer", async ({ page }) => {
-    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/chat-artifact-panel/", { waitUntil: "networkidle" });
 
-    await page.getByRole("button", { name: "Layout", exact: true }).click();
     const drawer = page.locator('[data-demo="push-drawer"]');
-    await drawer.getByRole("button", { name: /open artifact/i }).click();
+    await drawer.scrollIntoViewIfNeeded();
+    const toggle = drawer.getByRole("button", { name: /open artifact|close panel/i }).first();
+    if ((await toggle.getAttribute("aria-expanded")) !== "true") {
+      await toggle.click();
+    }
     await expect(drawer.getByText("25 New Blogs")).toBeVisible();
     await expect(drawer.getByRole("button", { name: /close panel/i })).toBeVisible();
   });
 
   test("keeps the narrow shimmer sweep and a readable forced-colors fallback", async ({ page }) => {
-    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/chat-status/", { waitUntil: "networkidle" });
     const shimmer = page.locator('article[data-term="shimmer-label"] .bds-chat-shimmer-text');
 
     const gradient = await shimmer.evaluate((node) => getComputedStyle(node).backgroundImage);

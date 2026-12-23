@@ -23,7 +23,7 @@ test.describe("site shell", () => {
     );
     await expect(nav.getByRole("link", { name: "AI 元素" })).toHaveAttribute(
       "href",
-      "/docs/patterns/ai-chat/",
+      "/docs/components/chat/",
     );
 
     await expect(header.getByRole("button", { name: /搜索文档…/ })).toBeVisible();
@@ -40,6 +40,10 @@ test.describe("site shell", () => {
     await expect(footer.getByRole("link", { name: "快速开始" })).toHaveAttribute(
       "href",
       "/docs/getting-started/",
+    );
+    await expect(footer.getByRole("link", { name: "AI 元素" })).toHaveAttribute(
+      "href",
+      "/docs/components/chat/",
     );
     await expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute(
       "href",

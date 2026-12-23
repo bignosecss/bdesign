@@ -3,7 +3,8 @@
  * Post-build steps for the static export:
  *   - index out/ with Pagefind
  *   - write static legacy redirect pages (meta refresh + canonical + visible link) for every
- *     old /components, /foundations, /patterns and /resources URL
+ *     old /components, /foundations, /patterns and /resources URL, plus the removed
+ *     /docs/patterns/ai-chat and /patterns/ai-chat pages pointing at /docs/components/chat/
  *
  * Reads the exported tree under out/ (Next runs with trailingSlash true and the site at the
  * root); writes out/pagefind/ and redirect index.html files. Fails when Pagefind exits non-zero,
@@ -50,11 +51,14 @@ function redirectPage(target) {
 `;
 }
 
-function writeRedirect(docsPath) {
-  const target = targetFor(docsPath);
-  const dir = join(OUT, docsPath.replace(/^\/docs\//, ""));
+function writeRedirectFile(relativeDir, target) {
+  const dir = join(OUT, relativeDir);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "index.html"), redirectPage(target));
+}
+
+function writeRedirect(sourcePath, target = targetFor(sourcePath)) {
+  writeRedirectFile(sourcePath.replace(/^\/docs\//, ""), target);
 }
 
 let count = 0;
@@ -72,6 +76,12 @@ for (const section of LEGACY_SECTIONS) {
     writeRedirect(`/docs/${section}/${entry}`);
     count += 1;
   }
+}
+
+// Removed pages redirect to their replacement route at both the docs and legacy URLs.
+for (const dir of ["docs/patterns/ai-chat", "patterns/ai-chat"]) {
+  writeRedirectFile(dir, "/docs/components/chat/");
+  count += 1;
 }
 
 if (count === 0) {

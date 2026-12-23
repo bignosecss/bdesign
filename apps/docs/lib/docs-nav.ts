@@ -1,4 +1,4 @@
-import { chatCategories, chatTerms } from "./chat-vocabulary";
+import { chatTermsForComponent } from "./chat-vocabulary";
 import { docStartPages, foundations, patterns, resources } from "./nav";
 import { registry } from "./registry";
 
@@ -20,6 +20,7 @@ export const componentSectionIds = {
   whenToUse: "when-to-use",
   whenNotToUse: "when-not-to-use",
   examples: "examples",
+  vocabulary: "vocabulary",
   variants: "variants",
   sizes: "sizes",
   tones: "tones",
@@ -68,13 +69,6 @@ const STATIC_TOC: Record<string, TocItem[]> = {
     { id: "local-dev", label: "本地开发" },
     { id: "verify", label: "验证命令" },
   ],
-  "/docs/patterns/ai-chat": [
-    { id: "moments", label: "四个瞬间" },
-    { id: "question", label: "提问卡片：AskUserQuestion" },
-    { id: "recording-question", label: "录屏：提问卡片" },
-    { id: "recording-minimap", label: "录屏：消息小地图" },
-    { id: "vocabulary", label: "词汇表" },
-  ],
   "/docs/resources/design-md": [
     { id: "token-overview", label: "Token 概览" },
     { id: "layout", label: "布局规则" },
@@ -98,29 +92,17 @@ const byTitle = (a: { title: string }, b: { title: string }) =>
 
 const componentEntries = registry.filter((entry) => entry.category !== "Conversation");
 const aiEntries = registry.filter((entry) => entry.category === "Conversation");
-const aiChatPattern = patterns.find((pattern) => pattern.href === "/docs/patterns/ai-chat");
-const guidePatterns = patterns.filter((pattern) => pattern.href !== "/docs/patterns/ai-chat");
 
 const entryLinks = (entries: typeof registry): SidebarLink[] =>
   entries
     .map((entry) => ({ href: `/docs/components/${entry.slug}`, title: entry.name }))
     .sort(byTitle);
 
-/** Anchors a vocabulary category to the first term card of that group on the page. */
-function firstTermId(categoryId: string): string | undefined {
-  return chatTerms.find((term) => term.category === categoryId)?.id;
-}
-
-const aiElementCategories: SidebarLink[] = chatCategories.flatMap((category) => {
-  const id = firstTermId(category.id);
-  return id ? [{ href: "/docs/patterns/ai-chat#" + id, title: category.label }] : [];
-});
-
 /**
- * Flat sidebar sections: 开始, 组件, AI 元素, 资源. Component and AI-element lists are flat
- * (no category subheads); guide pages live inside the list they belong to, the AI chat
- * vocabulary's eight categories are flat anchor items under AI 元素, and 基础 is one item
- * whose page hierarchy lives in the right-hand TOC.
+ * Flat sidebar sections: 开始, 组件, AI 元素, 资源. Component and AI-element lists are
+ * flat (no category subheads); guide pages (表单/反馈) live in 组件, every Conversation
+ * component is a real AI 元素 page, and 基础 is one item whose page hierarchy lives in
+ * the right-hand TOC.
  */
 export const sidebarGroups: SidebarGroup[] = [
   {
@@ -134,16 +116,12 @@ export const sidebarGroups: SidebarGroup[] = [
     title: "组件",
     items: [
       ...entryLinks(componentEntries),
-      ...guidePatterns.map((pattern) => ({ href: pattern.href, title: pattern.title })),
+      ...patterns.map((pattern) => ({ href: pattern.href, title: pattern.title })),
     ],
   },
   {
     title: "AI 元素",
-    items: [
-      ...(aiChatPattern ? [{ href: aiChatPattern.href, title: aiChatPattern.title }] : []),
-      ...aiElementCategories,
-      ...entryLinks(aiEntries),
-    ],
+    items: entryLinks(aiEntries),
   },
   {
     title: "资源",
@@ -182,16 +160,19 @@ export function getBreadcrumbs(pathname: string): Crumb[] {
     const slug = parts[2];
     const entry = slug ? registry.find((item) => item.slug === slug) : undefined;
     if (!slug) return [root, { label: "组件" }];
+    if (entry?.category === "Conversation") {
+      return [root, { label: "AI 元素", href: "/docs/components/chat" }, { label: entry.name }];
+    }
     return [root, { label: "组件", href: "/docs/components" }, { label: entry?.name ?? slug }];
   }
 
   if (parts[1] === "patterns") {
     const page = patterns.find((item) => item.href === path);
-    const parent =
-      path === "/docs/patterns/ai-chat"
-        ? { label: "AI 元素" }
-        : { label: "组件", href: "/docs/components" };
-    return [root, parent, { label: page?.title ?? parts[2] ?? "文档" }];
+    return [
+      root,
+      { label: "组件", href: "/docs/components" },
+      { label: page?.title ?? parts[2] ?? "文档" },
+    ];
   }
 
   if (parts[1] === "resources") {
@@ -216,11 +197,17 @@ export function getToc(pathname: string): TocItem[] {
     const meta = entry.meta as Record<string, Record<string, string> | undefined>;
     const has = (key: string) => Object.keys(meta[key] ?? {}).length > 0;
     const ids = componentSectionIds;
-    const items: TocItem[] = [
-      { id: ids.examples, label: "示例" },
+    const items: TocItem[] = [{ id: ids.examples, label: "示例" }];
+    if (entry.name === "AskUserQuestion") {
+      items.push({ id: "interaction", label: "交互约定" }, { id: "recording", label: "录屏" });
+    }
+    if (entry.name === "ChatMessageRail") {
+      items.push({ id: "recording", label: "录屏" });
+    }
+    items.push(
       { id: ids.whenToUse, label: "什么时候用" },
       { id: ids.whenNotToUse, label: "什么时候不用" },
-    ];
+    );
     if (has("variants")) items.push({ id: ids.variants, label: "Variants" });
     if (has("sizes")) items.push({ id: ids.sizes, label: "Sizes" });
     if (has("tones")) items.push({ id: ids.tones, label: "Tones" });
@@ -230,8 +217,11 @@ export function getToc(pathname: string): TocItem[] {
       { id: ids.props, label: "Props" },
       { id: ids.tokens, label: "使用的 token" },
       { id: ids.accessibility, label: "无障碍" },
-      { id: ids.doDont, label: "Do / Don't" },
     );
+    if (chatTermsForComponent(entry.name).length > 0) {
+      items.push({ id: ids.vocabulary, label: "词汇表" });
+    }
+    items.push({ id: ids.doDont, label: "Do / Don't" });
     return items;
   }
   return [];
@@ -239,8 +229,7 @@ export function getToc(pathname: string): TocItem[] {
 
 /**
  * Right-hand TOC tree for foundations: 基础 → six pages → the active page's sections.
- * Every other route (including the AI chat guide, whose vocabulary categories live in
- * the sidebar) uses the flat page-section TOC. */
+ * Every other route (including component pages) uses the flat page-section TOC. */
 export function getTocTree(pathname: string): TocTreeNode[] | null {
   const path = normalizePath(pathname);
   if (path === "/docs/foundations" || path.startsWith("/docs/foundations/")) {

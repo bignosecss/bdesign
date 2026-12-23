@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { ANCHOR_JUMP_EVENT, replaceHash } from "@/lib/docs-events";
 import type { TocItem, TocTreeNode } from "@/lib/docs-nav";
 
 const stateTransition =
@@ -39,9 +38,9 @@ function depthIndent(depth: number): string | undefined {
 }
 
 /**
- * Right-hand "本页目录". Routes with a deeper outline (foundations, AI chat guide)
- * render a tree; every other route renders the page's flat section list. Scroll-spy
- * marks the current anchor; page links mark the current route.
+ * Right-hand "本页目录". Foundations render a page tree; every other route renders
+ * the page's flat section list. Scroll-spy marks the current anchor; page links mark
+ * the current route.
  */
 export function TableOfContents({
   pathname,
@@ -96,12 +95,9 @@ export function TableOfContents({
   const goToAnchor = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    replaceHash(id);
+    window.history.replaceState(null, "", `#${id}`);
     const element = document.getElementById(id);
     if (!element) {
-      // An in-page control may have filtered the target out (the AI chat vocabulary
-      // filter); ask it to reset, then it scrolls once the card is rendered again.
-      window.dispatchEvent(new CustomEvent(ANCHOR_JUMP_EVENT, { detail: { id } }));
       setActiveId(id);
       return;
     }

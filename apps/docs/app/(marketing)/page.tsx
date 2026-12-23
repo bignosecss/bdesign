@@ -344,11 +344,12 @@ export default async function MarketingHomePage() {
               <Badge tone="neutral">{chatCategories.length} 类</Badge>
             </div>
             <Heading level={3} size="lg">
-              AI 对话界面词汇表
+              AI 元素组件
             </Heading>
             <Text size="body-md" tone="secondary">
-              {chatTerms.length} 个 agent chat 动效术语，覆盖 {chatCategories.length}{" "}
-              类状态；每张卡把效果、术语、实现参数与 bdesign token 放在一起。
+              {chatTerms.length} 个 agent chat 动效术语分布在 Conversation 组件文档中，覆盖{" "}
+              {chatCategories.length} 类状态；每个组件页把效果、术语、实现参数、live demo 与 bdesign
+              token 放在一起。
             </Text>
             <dl className="grid grid-cols-1 gap-x-5 gap-y-3 border-y border-border-default py-3 sm:grid-cols-2">
               {CHAT_MOMENTS.map((moment) => (
@@ -371,10 +372,10 @@ export default async function MarketingHomePage() {
               ))}
             </ul>
             <Link
-              href="/docs/patterns/ai-chat"
+              href="/docs/components/chat"
               className="mt-auto inline-flex min-h-6 w-fit items-center rounded-sm text-label-md text-accent-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
-              浏览 AI 对话词汇 →
+              浏览 AI 元素组件 →
             </Link>
           </article>
 

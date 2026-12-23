@@ -7,6 +7,23 @@ export type NavMatch = { exact?: string[]; prefixes?: string[]; exclude?: string
 
 export type PrimaryNavItem = NavMatch & { href: string; label: string };
 
+/** Conversation components that live under AI 元素 and stay out of 组件. */
+const conversationPaths = [
+  "/docs/components/ask-user-question",
+  "/docs/components/chat",
+  "/docs/components/chat-artifact-panel",
+  "/docs/components/chat-approval",
+  "/docs/components/chat-citation",
+  "/docs/components/chat-composer",
+  "/docs/components/chat-message",
+  "/docs/components/chat-message-list",
+  "/docs/components/chat-message-rail",
+  "/docs/components/chat-status",
+  "/docs/components/chat-streaming-text",
+  "/docs/components/chat-tool-call",
+  "/docs/components/chat-tool-timeline",
+];
+
 /** Main navigation shared by the header, mobile menu and footer. */
 export const primaryNav: PrimaryNavItem[] = [
   { href: "/docs", label: "文档", exact: ["/docs", "/docs/getting-started"] },
@@ -14,23 +31,12 @@ export const primaryNav: PrimaryNavItem[] = [
     href: "/docs/components",
     label: "组件",
     prefixes: ["/docs/components", "/docs/patterns/forms", "/docs/patterns/feedback"],
-    exclude: [
-      "/docs/components/ask-user-question",
-      "/docs/components/chat",
-      "/docs/components/chat-composer",
-      "/docs/components/chat-message-rail",
-    ],
+    exclude: conversationPaths,
   },
   {
-    href: "/docs/patterns/ai-chat",
+    href: "/docs/components/chat",
     label: "AI 元素",
-    exact: ["/docs/patterns/ai-chat"],
-    prefixes: [
-      "/docs/components/ask-user-question",
-      "/docs/components/chat",
-      "/docs/components/chat-composer",
-      "/docs/components/chat-message-rail",
-    ],
+    prefixes: conversationPaths,
   },
   { href: "/docs/foundations", label: "基础", prefixes: ["/docs/foundations"] },
 ];
@@ -79,11 +85,6 @@ export const foundations = [
 
 export const patterns = [
   {
-    href: "/docs/patterns/ai-chat",
-    title: "AI 对话界面",
-    hint: "21 个 agent chat 动效 term 与 live demo",
-  },
-  {
     href: "/docs/patterns/forms",
     title: "表单",
     hint: "Field 组装标签、说明与错误",
@@ -108,7 +109,7 @@ export const footerNav = [
       { href: "/docs/getting-started", label: "快速开始" },
       { href: "/docs/foundations", label: "基础" },
       { href: "/docs/components", label: "组件" },
-      { href: "/docs/patterns/ai-chat", label: "AI 元素" },
+      { href: "/docs/components/chat", label: "AI 元素" },
     ],
   },
   {

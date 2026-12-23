@@ -27,10 +27,10 @@ import { cn } from "@/lib/cn";
 import { usePlayback } from "./playback";
 
 /*
- * Demo stages for the AI chat vocabulary page. The page owns the titles and
- * prose and passes `playing`; each demo owns its loop, static paused state,
- * replay control and optional segmented mode control. Every visible control is
- * a published bdesign component; the stage only lays them out.
+ * Demo stages for the AI chat vocabulary cards on component docs pages. The
+ * page owns the titles and prose and passes `playing`; each demo owns its loop,
+ * static paused state, replay control and optional segmented mode control. Every
+ * visible control is a published bdesign component; the stage only lays them out.
  */
 
 export type ChatDemoProps = { playing: boolean };

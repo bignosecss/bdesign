@@ -11,7 +11,8 @@ test.describe("AskUserQuestion", () => {
   test("selects a single choice, submits it, and can be dismissed", async ({ page }) => {
     await page.goto(PAGE, { waitUntil: "networkidle" });
 
-    const form = page.getByRole("form", { name: "Battery angle question" });
+    const preview = page.getByRole("region", { name: "SingleChoice 示例" });
+    const form = preview.getByRole("form", { name: "Battery angle question" });
     await expect(form).toBeVisible();
 
     await pick(form, "Battery life in cold weather");
@@ -27,13 +28,13 @@ test.describe("AskUserQuestion", () => {
     await expect(form.getByRole("radio", { name: /Repair cost and longevity/ })).toBeChecked();
 
     await form.getByRole("button", { name: "Send answer" }).click();
-    await expect(page.getByText("Answer sent")).toBeVisible();
-    await expect(page.getByText("Repair cost and longevity")).toBeVisible();
+    await expect(preview.getByText("Answer sent")).toBeVisible();
+    await expect(preview.getByText("Repair cost and longevity")).toBeVisible();
 
-    await page.getByRole("button", { name: "Ask again" }).click();
-    await page.getByRole("button", { name: "Dismiss question" }).click();
+    await preview.getByRole("button", { name: "Ask again" }).click();
+    await preview.getByRole("button", { name: "Dismiss question" }).click();
     await expect(
-      page.getByRole("paragraph").filter({ hasText: "Question dismissed" }),
+      preview.getByRole("paragraph").filter({ hasText: "Question dismissed" }),
     ).toBeVisible();
   });
 
@@ -102,8 +103,9 @@ test.describe("AskUserQuestion", () => {
     await expect(page.getByText("Other: Focus on European commuters")).toBeVisible();
   });
 
-  test("documents the recording on the AI chat page", async ({ page }) => {
-    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+  test("documents the recording on the AskUserQuestion page", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { name: "录屏：提问卡片", level: 2 })).toBeVisible();
 
     const video = page.getByLabel("AskUserQuestion 交互录屏");
     await video.scrollIntoViewIfNeeded();

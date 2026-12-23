@@ -17,8 +17,17 @@ import * as ChipDemos from "../../../packages/react/src/components/Chip/Chip.dem
 import * as DotDemos from "../../../packages/react/src/components/Dot/Dot.demo";
 import * as AskUserQuestionDemos from "../../../packages/react/src/components/AskUserQuestion/AskUserQuestion.demo";
 import * as ChatDemos from "../../../packages/react/src/components/Chat/Chat.demo";
+import * as ChatApprovalDemos from "../../../packages/react/src/components/ChatApproval/ChatApproval.demo";
+import * as ChatArtifactPanelDemos from "../../../packages/react/src/components/ChatArtifactPanel/ChatArtifactPanel.demo";
+import * as ChatCitationDemos from "../../../packages/react/src/components/ChatCitation/ChatCitation.demo";
 import * as ChatComposerDemos from "../../../packages/react/src/components/ChatComposer/ChatComposer.demo";
+import * as ChatMessageDemos from "../../../packages/react/src/components/ChatMessage/ChatMessage.demo";
+import * as ChatMessageListDemos from "../../../packages/react/src/components/ChatMessageList/ChatMessageList.demo";
 import * as ChatMessageRailDemos from "../../../packages/react/src/components/ChatMessageRail/ChatMessageRail.demo";
+import * as ChatStatusDemos from "../../../packages/react/src/components/ChatStatus/ChatStatus.demo";
+import * as ChatStreamingTextDemos from "../../../packages/react/src/components/ChatStreamingText/ChatStreamingText.demo";
+import * as ChatToolCallDemos from "../../../packages/react/src/components/ChatToolCall/ChatToolCall.demo";
+import * as ChatToolTimelineDemos from "../../../packages/react/src/components/ChatToolTimeline/ChatToolTimeline.demo";
 import * as MenuDemos from "../../../packages/react/src/components/Menu/Menu.demo";
 import * as TabsDemos from "../../../packages/react/src/components/Tabs/Tabs.demo";
 import * as DialogDemos from "../../../packages/react/src/components/Dialog/Dialog.demo";
@@ -43,8 +52,17 @@ export const demoMap: Record<string, Record<string, ComponentType>> = {
   Dot: DotDemos as unknown as Record<string, ComponentType>,
   AskUserQuestion: AskUserQuestionDemos as unknown as Record<string, ComponentType>,
   Chat: ChatDemos as unknown as Record<string, ComponentType>,
+  ChatApproval: ChatApprovalDemos as unknown as Record<string, ComponentType>,
+  ChatArtifactPanel: ChatArtifactPanelDemos as unknown as Record<string, ComponentType>,
+  ChatCitation: ChatCitationDemos as unknown as Record<string, ComponentType>,
   ChatComposer: ChatComposerDemos as unknown as Record<string, ComponentType>,
+  ChatMessage: ChatMessageDemos as unknown as Record<string, ComponentType>,
+  ChatMessageList: ChatMessageListDemos as unknown as Record<string, ComponentType>,
   ChatMessageRail: ChatMessageRailDemos as unknown as Record<string, ComponentType>,
+  ChatStatus: ChatStatusDemos as unknown as Record<string, ComponentType>,
+  ChatStreamingText: ChatStreamingTextDemos as unknown as Record<string, ComponentType>,
+  ChatToolCall: ChatToolCallDemos as unknown as Record<string, ComponentType>,
+  ChatToolTimeline: ChatToolTimelineDemos as unknown as Record<string, ComponentType>,
   Menu: MenuDemos as unknown as Record<string, ComponentType>,
   Tabs: TabsDemos as unknown as Record<string, ComponentType>,
   Dialog: DialogDemos as unknown as Record<string, ComponentType>,
