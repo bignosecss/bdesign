@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/cn";
 import { getBreadcrumbs, getPager, getToc, getTocTree, normalizePath } from "@/lib/docs-nav";
 import { Breadcrumbs } from "./breadcrumbs";
 import { DocsPager } from "./docs-pager";
@@ -15,8 +16,10 @@ import { TableOfContents } from "./table-of-contents";
  * Docs route shell: full-bleed header with the inline gutter, and a full-bleed shell
  * with the gutter and docs block padding, flat sidebar / mobile directory dialog,
  * breadcrumb, Pagefind-scoped centered 48rem reading column, sticky right-hand TOC,
- * previous/next pager and footer. The reading column and TOC row stretches (no
- * `items-start`) so the TOC's sticky nav has the full article height to travel within.
+ * previous/next pager and footer. When a TOC exists the row reserves its 12rem track
+ * in a grid so the reading column does not shift while the TOC streams in; the grid
+ * stays stretched (no `items-start`) so the TOC's sticky nav can travel the full
+ * article height.
  */
 export function DocsShell({ version, children }: { version: string; children: ReactNode }) {
   const pathname = normalizePath(usePathname());
@@ -24,6 +27,7 @@ export function DocsShell({ version, children }: { version: string; children: Re
   const toc = getToc(pathname);
   const tocTree = getTocTree(pathname);
   const pager = getPager(pathname);
+  const hasToc = toc.length > 0 || Boolean(tocTree);
 
   return (
     <>
@@ -31,8 +35,15 @@ export function DocsShell({ version, children }: { version: string; children: Re
       <div className="flex w-full gap-8 px-5 py-6">
         <DocsSidebar />
         <main id="content" tabIndex={-1} className="min-w-0 flex-1 pb-16">
-          <div className="flex min-w-0 gap-8">
-            <div className="bd-reading-area min-w-0 flex-1">
+          {/* Reserve the TOC track up front so the centered reading column does not
+              jump sideways when the TOC streams in after the article. */}
+          <div
+            className={cn(
+              "min-w-0",
+              hasToc && "xl:grid xl:grid-cols-[minmax(0,1fr)_12rem] xl:gap-8",
+            )}
+          >
+            <div className="bd-reading-area min-w-0">
               <div
                 className="mx-auto mb-5 flex w-full max-w-[var(--spacing-content-max-width)] flex-wrap items-center justify-between gap-3"
                 data-pagefind-ignore
