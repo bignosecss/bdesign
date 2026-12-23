@@ -124,7 +124,7 @@ test.describe("production polish", () => {
     }
   });
 
-  test("docs reading column caps at 48rem and wide content breaks out across viewports", async ({
+  test("docs reading column caps at 48rem, demos stay in it and wide content breaks out", async ({
     page,
   }) => {
     for (const width of [1920, 1440, 1280, 1100, 1024, 768]) {
@@ -132,13 +132,16 @@ test.describe("production polish", () => {
       await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
       const layout = await page.evaluate(() => {
         const reading = document.querySelector("[data-reading-column]");
-        const breakout = document.querySelector("[data-demo-preview]");
+        const demo = document.querySelector("[data-demo-preview]");
+        const breakout = document.querySelector("[data-reading-column] .bd-breakout");
         const area = document.querySelector(".bd-reading-area");
         const sidebar = document.querySelector('aside[aria-label="文档导航"]');
         const toc = document.querySelector('aside[aria-label="本页目录"]');
-        if (!reading || !breakout || !area) {
+        if (!reading || !demo || !breakout || !area) {
           return {
             readingWidth: 0,
+            demoWidth: 0,
+            demoEdgesDelta: 9999,
             breakoutWidth: 0,
             areaWidth: 0,
             readingCenterDelta: 9999,
@@ -150,6 +153,7 @@ test.describe("production polish", () => {
           };
         }
         const readingBox = reading.getBoundingClientRect();
+        const demoBox = demo.getBoundingClientRect();
         const breakoutBox = breakout.getBoundingClientRect();
         const areaBox = area.getBoundingClientRect();
         const areaCenter = areaBox.left + areaBox.width / 2;
@@ -157,6 +161,11 @@ test.describe("production polish", () => {
           node !== null && getComputedStyle(node).display !== "none";
         return {
           readingWidth: readingBox.width,
+          demoWidth: demoBox.width,
+          demoEdgesDelta: Math.max(
+            Math.abs(demoBox.left - readingBox.left),
+            Math.abs(demoBox.right - readingBox.right),
+          ),
           breakoutWidth: breakoutBox.width,
           areaWidth: areaBox.width,
           readingCenterDelta: Math.abs(readingBox.left + readingBox.width / 2 - areaCenter),
@@ -179,6 +188,8 @@ test.describe("production polish", () => {
         Math.abs(layout.readingWidth - Math.min(layout.areaWidth, READING_COLUMN_MAX_WIDTH)),
         label,
       ).toBeLessThanOrEqual(1);
+      expect(Math.abs(layout.demoWidth - layout.readingWidth), label).toBeLessThanOrEqual(1);
+      expect(layout.demoEdgesDelta, label).toBeLessThanOrEqual(1);
       expect(Math.abs(layout.breakoutWidth - layout.areaWidth), label).toBeLessThanOrEqual(1);
       expect(layout.breakoutCenterDelta, label).toBeLessThanOrEqual(1);
       expect(layout.breakoutEdgesDelta, label).toBeLessThanOrEqual(1);
