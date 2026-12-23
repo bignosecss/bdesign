@@ -76,7 +76,7 @@ export default async function AiChatPattern() {
         <Heading level={2} size="md" id="moments">
           四个瞬间
         </Heading>
-        <div className="bd-breakout grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {moments.map((moment) => (
             <Card key={moment.title}>
               <CardHeader>

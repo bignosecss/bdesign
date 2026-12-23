@@ -250,18 +250,13 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
         <Heading level={2} id={componentSectionIds.doDont}>
           Do / Don&apos;t
         </Heading>
-        <div className="bd-breakout grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-2">
             <Heading level={3} size="sm">
               Do
             </Heading>
             {exampleHtml ? (
-              <CodeBlock
-                html={exampleHtml}
-                code={meta.example ?? ""}
-                title="example"
-                breakout={false}
-              />
+              <CodeBlock html={exampleHtml} code={meta.example ?? ""} title="example" />
             ) : null}
           </div>
           <div className="flex min-w-0 flex-col gap-2">
@@ -269,12 +264,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
               Don&apos;t
             </Heading>
             {counterHtml ? (
-              <CodeBlock
-                html={counterHtml}
-                code={meta.counterExample ?? ""}
-                title="incorrect"
-                breakout={false}
-              />
+              <CodeBlock html={counterHtml} code={meta.counterExample ?? ""} title="incorrect" />
             ) : null}
             <ul className="flex flex-col gap-2">
               {(meta.whenNotToUse ?? []).map((item) => (

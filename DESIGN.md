@@ -296,10 +296,11 @@ A 4px base grid. The scale is intentionally short: if a layout needs a value tha
 scale, the layout is probably wrong, not the scale.
 
 The site shell is full-bleed with no maximum width and a **20px** inline gutter; the docs shell
-adds **24px** block padding. Documentation prose sits in a centered reading column capped at
-**48rem**; wide content may break out to the full width between the surrounding navigation
-columns. Nested grids handle their own columns. Layout primitives (`Stack`, `Inline`) are out of
-scope until the same pattern has been hand-written three times.
+adds **24px** block padding. Every docs section — prose, code blocks, tables, card grids, live
+demos and figures — aligns to one centered reading column capped at **48rem**; content wider than
+the column scrolls horizontally inside its own container. Nested grids handle their own columns.
+Layout primitives (`Stack`, `Inline`) are out of scope until the same pattern has been
+hand-written three times.
 
 ### Design Tokens
 

@@ -14,8 +14,8 @@ import { TableOfContents } from "./table-of-contents";
 /**
  * Docs route shell: full-bleed header with the inline gutter, and a full-bleed shell
  * with the gutter and docs block padding, grouped sidebar / mobile directory dialog,
- * breadcrumb, Pagefind-scoped centered 48rem reading column with a breakout area for
- * wide content, right-hand TOC, previous/next pager and footer.
+ * breadcrumb, Pagefind-scoped centered 48rem reading column, right-hand TOC,
+ * previous/next pager and footer.
  */
 export function DocsShell({ version, children }: { version: string; children: ReactNode }) {
   const pathname = normalizePath(usePathname());

@@ -10,7 +10,7 @@ export function PropTable({ props }: { props: PropRow[] }) {
   }
 
   return (
-    <div className="bd-breakout overflow-x-auto rounded-lg border border-border-default">
+    <div className="overflow-x-auto rounded-lg border border-border-default">
       <table className="w-full border-collapse text-left">
         <thead>
           <tr className="bg-surface-muted">

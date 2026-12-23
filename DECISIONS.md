@@ -349,3 +349,18 @@ loop, or a third consumer package needs shared pipelines.
 - **Cost:** wide demos are constrained to 48rem, and the frame's `overflow-hidden` clips content
   wider than the reading column; the code panel still scrolls internally. E2E checks the frame
   against the reading column and keeps the breakout contract on a `.bd-breakout` element.
+
+## D30 — One reading column width for every docs section
+
+- **Choice:** remove the `.bd-breakout` utility, its reading-area container query and every opt-in:
+  `CodeBlock` loses its `breakout` prop, `PropTable`, `ArchitectureFigure`, `DemoPreview`, docs
+  card grids, foundations data rows, color swatch grids, contrast tables, the typography scale,
+  the motion list and the AI chat vocabulary bar and grid all fill the centered 48rem reading
+  column. Tables and code scroll horizontally inside their own containers.
+- **Reason:** D28's per-section opt-in left two content widths inside the same reading area, so
+  cards, code blocks, tables, the type scale and motion rows were wider than the heading and prose
+  around them. Removing the utility fixes the pattern instead of one instance.
+- **Cost:** wide content no longer gains the extra width between the sidebar and TOC; at 1920px
+  the reading column stays 768px. `check-docs.mjs` rejects `bd-breakout` in docs sources and CSS,
+  and the e2e layout gate checks every visible element inside the reading column across viewports
+  and key pages for containment and a single width.

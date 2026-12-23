@@ -9,5 +9,4 @@ const spacing = tokens.spacing as unknown as Record<string, string>;
 export const layoutRule =
   `站点外壳全幅铺满视口、不设最大宽度，左右内边距为 ${spacing["page-gutter"]}（spacing.page-gutter）；` +
   `文档页外壳上下内边距为 ${spacing["page-block"]}（spacing.page-block）。` +
-  `文档正文位于居中的阅读列，宽度上限 ${spacing["content-max-width"]}（spacing.content-max-width）；` +
-  `代码块、表格、卡片网格和图表等宽内容可以突破阅读列，铺满侧栏与本页目录之间的宽度。`;
+  `文档正文与代码块、表格、卡片网格和图表等所有内容都对齐居中的阅读列，宽度上限 ${spacing["content-max-width"]}（spacing.content-max-width）；超出列宽的代码和表格在容器内横向滚动。`;

@@ -34,6 +34,36 @@ async function scrollThroughPage(page: Page) {
   });
 }
 
+const LAYOUT_PATHS = [
+  "/docs/",
+  "/docs/getting-started/",
+  "/docs/foundations/",
+  "/docs/foundations/color/",
+  "/docs/foundations/typography/",
+  "/docs/foundations/spacing/",
+  "/docs/foundations/radius/",
+  "/docs/foundations/elevation/",
+  "/docs/foundations/motion/",
+  "/docs/components/",
+  "/docs/components/button/",
+  "/docs/components/icon-button/",
+  "/docs/patterns/ai-chat/",
+  "/docs/patterns/forms/",
+  "/docs/patterns/feedback/",
+  "/docs/resources/design-md/",
+];
+
+const LAYOUT_WIDTHS = [768, 1024, 1100, 1280, 1440, 1920];
+
+async function settleLayout(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve(null)));
+      }),
+  );
+}
+
 test.describe("production polish", () => {
   test("unknown routes render the 404 page with status 404", async ({ page }) => {
     const response = await page.goto("/does-not-exist/", { waitUntil: "networkidle" });
@@ -124,98 +154,131 @@ test.describe("production polish", () => {
     }
   });
 
-  test("docs reading column caps at 48rem, demos stay in it and wide content breaks out", async ({
+  test("docs content shares one centered 48rem reading column across viewports", async ({
     page,
   }) => {
-    for (const width of [1920, 1440, 1280, 1100, 1024, 768]) {
-      await page.setViewportSize({ width, height: 1080 });
-      await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
-      const layout = await page.evaluate(() => {
-        const reading = document.querySelector("[data-reading-column]");
-        const demo = document.querySelector("[data-demo-preview]");
-        const breakout = document.querySelector("[data-reading-column] .bd-breakout");
-        const area = document.querySelector(".bd-reading-area");
-        const sidebar = document.querySelector('aside[aria-label="文档导航"]');
-        const toc = document.querySelector('aside[aria-label="本页目录"]');
-        if (!reading || !demo || !breakout || !area) {
+    expect(LAYOUT_PATHS.length).toBeGreaterThanOrEqual(16);
+    for (const path of LAYOUT_PATHS) {
+      await page.goto(path, { waitUntil: "networkidle" });
+      for (const width of LAYOUT_WIDTHS) {
+        await page.setViewportSize({ width, height: 1080 });
+        await settleLayout(page);
+        const layout = await page.evaluate(() => {
+          const column = document.querySelector("[data-reading-column]");
+          const area = document.querySelector(".bd-reading-area");
+          if (!column || !area) return null;
+          const columnBox = column.getBoundingClientRect();
+          const areaBox = area.getBoundingClientRect();
+          const offenders: Array<{
+            tag: string;
+            className: string;
+            leftOverflow: number;
+            rightOverflow: number;
+          }> = [];
+          for (const element of column.querySelectorAll("*")) {
+            const style = getComputedStyle(element);
+            if (style.display === "none" || style.visibility === "hidden") continue;
+            // Content inside a scrolling or clipping container is allowed to be wider than
+            // its viewport; the container itself is still checked.
+            let clipped = false;
+            for (
+              let ancestor = element.parentElement;
+              ancestor && ancestor !== column;
+              ancestor = ancestor.parentElement
+            ) {
+              if (getComputedStyle(ancestor).overflowX !== "visible") {
+                clipped = true;
+                break;
+              }
+            }
+            if (clipped) continue;
+            const box = element.getBoundingClientRect();
+            if (box.width === 0 || box.height === 0) continue;
+            const leftOverflow = columnBox.left - box.left;
+            const rightOverflow = box.right - columnBox.right;
+            if (leftOverflow > 1 || rightOverflow > 1) {
+              offenders.push({
+                tag: element.tagName.toLowerCase(),
+                className: typeof element.className === "string" ? element.className : "",
+                leftOverflow: Math.round(leftOverflow),
+                rightOverflow: Math.round(rightOverflow),
+              });
+              if (offenders.length === 5) break;
+            }
+          }
           return {
-            readingWidth: 0,
-            demoWidth: 0,
-            demoEdgesDelta: 9999,
-            breakoutWidth: 0,
-            areaWidth: 0,
-            readingCenterDelta: 9999,
-            breakoutCenterDelta: 9999,
-            breakoutEdgesDelta: 9999,
-            pagefindOnReading: false,
-            sidebarVisible: false,
-            tocVisible: false,
+            areaWidth: areaBox.width,
+            columnWidth: columnBox.width,
+            columnCenterDelta: Math.abs(
+              columnBox.left + columnBox.width / 2 - (areaBox.left + areaBox.width / 2),
+            ),
+            breakoutCount: document.querySelectorAll(".bd-breakout").length,
+            offenders,
+            pageOverflow:
+              document.documentElement.scrollWidth - document.documentElement.clientWidth,
           };
-        }
-        const readingBox = reading.getBoundingClientRect();
-        const demoBox = demo.getBoundingClientRect();
-        const breakoutBox = breakout.getBoundingClientRect();
-        const areaBox = area.getBoundingClientRect();
-        const areaCenter = areaBox.left + areaBox.width / 2;
-        const visible = (node: Element | null) =>
-          node !== null && getComputedStyle(node).display !== "none";
-        return {
-          readingWidth: readingBox.width,
-          demoWidth: demoBox.width,
-          demoEdgesDelta: Math.max(
-            Math.abs(demoBox.left - readingBox.left),
-            Math.abs(demoBox.right - readingBox.right),
-          ),
-          breakoutWidth: breakoutBox.width,
-          areaWidth: areaBox.width,
-          readingCenterDelta: Math.abs(readingBox.left + readingBox.width / 2 - areaCenter),
-          breakoutCenterDelta: Math.abs(breakoutBox.left + breakoutBox.width / 2 - areaCenter),
-          breakoutEdgesDelta: Math.max(
-            Math.abs(breakoutBox.left - areaBox.left),
-            Math.abs(breakoutBox.right - areaBox.right),
-          ),
-          pagefindOnReading: reading.hasAttribute("data-pagefind-body"),
-          sidebarVisible: visible(sidebar),
-          tocVisible: visible(toc),
-        };
-      });
+        });
 
-      const label = `${width}px`;
-      expect(layout.sidebarVisible, `${label} sidebar`).toBe(width >= 1024);
-      expect(layout.tocVisible, `${label} toc`).toBe(width >= 1280);
-      expect(layout.readingWidth, label).toBeGreaterThan(0);
-      expect(
-        Math.abs(layout.readingWidth - Math.min(layout.areaWidth, READING_COLUMN_MAX_WIDTH)),
-        label,
-      ).toBeLessThanOrEqual(1);
-      expect(Math.abs(layout.demoWidth - layout.readingWidth), label).toBeLessThanOrEqual(1);
-      expect(layout.demoEdgesDelta, label).toBeLessThanOrEqual(1);
-      expect(Math.abs(layout.breakoutWidth - layout.areaWidth), label).toBeLessThanOrEqual(1);
-      expect(layout.breakoutCenterDelta, label).toBeLessThanOrEqual(1);
-      expect(layout.breakoutEdgesDelta, label).toBeLessThanOrEqual(1);
-      expect(layout.readingCenterDelta, label).toBeLessThanOrEqual(1);
-      expect(layout.pagefindOnReading, label).toBe(true);
+        const label = `${path} @ ${width}px`;
+        expect(layout, `${label} reading column`).not.toBeNull();
+        if (!layout) continue;
+        expect(layout.areaWidth, label).toBeGreaterThan(0);
+        expect(
+          Math.abs(layout.columnWidth - Math.min(layout.areaWidth, READING_COLUMN_MAX_WIDTH)),
+          label,
+        ).toBeLessThanOrEqual(1);
+        expect(layout.columnCenterDelta, label).toBeLessThanOrEqual(1);
+        expect(layout.breakoutCount, `${label} removed breakout utility`).toBe(0);
+        expect(
+          layout.offenders,
+          `${label} elements outside the reading column: ${JSON.stringify(layout.offenders)}`,
+        ).toEqual([]);
+        expect(layout.pageOverflow, `${label} page overflow`).toBeLessThanOrEqual(0);
+      }
     }
   });
 
-  test("foundations color swatch grids break out at 1920px", async ({ page }) => {
+  test("wide code and tables scroll inside the reading column at 1920px", async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.goto("/docs/foundations/color/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
     const layout = await page.evaluate(() => {
-      const area = document.querySelector(".bd-reading-area")?.getBoundingClientRect();
-      const grids = [...document.querySelectorAll(".bd-breakout")].map((node) => {
-        const box = node.getBoundingClientRect();
-        return { width: box.width, left: box.left, right: box.right };
-      });
-      return area
-        ? { areaWidth: area.width, areaLeft: area.left, areaRight: area.right, grids }
-        : { areaWidth: 0, areaLeft: 0, areaRight: 0, grids: [] };
+      const column = document.querySelector("[data-reading-column]");
+      if (!column) return null;
+      const columnBox = column.getBoundingClientRect();
+      const shiki = column.querySelector(".shiki");
+      const codeBlock = shiki?.closest(".overflow-hidden");
+      const tableWrapper = column.querySelector("table")?.parentElement;
+      const box = (node: Element | null | undefined) => {
+        if (!node) return null;
+        const rect = node.getBoundingClientRect();
+        return { width: rect.width, left: rect.left, right: rect.right };
+      };
+      return {
+        column: box(column),
+        codeBlock: box(codeBlock),
+        shiki: box(shiki),
+        shikiOverflowX: shiki ? getComputedStyle(shiki).overflowX : "",
+        tableWrapper: box(tableWrapper),
+        tableOverflowX: tableWrapper ? getComputedStyle(tableWrapper).overflowX : "",
+        columnRight: columnBox.right,
+      };
     });
-    expect(layout.grids.length).toBeGreaterThanOrEqual(4);
-    for (const grid of layout.grids) {
-      expect(Math.abs(grid.width - layout.areaWidth)).toBeLessThanOrEqual(1);
-      expect(Math.abs(grid.left - layout.areaLeft)).toBeLessThanOrEqual(1);
-      expect(Math.abs(grid.right - layout.areaRight)).toBeLessThanOrEqual(1);
+
+    expect(layout).not.toBeNull();
+    if (!layout?.column) return;
+    expect(layout.column.width).toBeCloseTo(READING_COLUMN_MAX_WIDTH, 0);
+    expect(layout.codeBlock, "Do/Don't code frame").not.toBeNull();
+    expect(layout.tableWrapper, "props table wrapper").not.toBeNull();
+    if (layout.codeBlock) {
+      expect(Math.abs(layout.codeBlock.width - layout.column.width)).toBeLessThanOrEqual(1);
+    }
+    if (layout.shiki) {
+      expect(layout.shikiOverflowX).toBe("auto");
+      expect(layout.shiki.right).toBeLessThanOrEqual(layout.columnRight + 1);
+    }
+    if (layout.tableWrapper) {
+      expect(layout.tableOverflowX).toBe("auto");
+      expect(Math.abs(layout.tableWrapper.width - layout.column.width)).toBeLessThanOrEqual(1);
     }
   });
 

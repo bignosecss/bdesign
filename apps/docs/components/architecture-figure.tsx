@@ -10,7 +10,7 @@ const ARCH_ALT =
  */
 export function ArchitectureFigure() {
   return (
-    <figure className="bd-breakout flex min-w-0 flex-col gap-3">
+    <figure className="flex min-w-0 flex-col gap-3">
       <div className="relative aspect-[960/620] w-full overflow-hidden rounded-lg border border-border-default bg-surface-page">
         <img
           data-arch-media="light-motion"
