@@ -1,6 +1,6 @@
 # Decisions
 
-Status: active. Last reviewed: 2026-12-21. Revisit a record when the code contradicts it or its
+Status: active. Last reviewed: 2026-12-23. Revisit a record when the code contradicts it or its
 recorded cost stops being acceptable; supersede with a new dated entry instead of rewriting history.
 
 This file records implementation decisions that are not obvious from `DESIGN.md`, the code or git
@@ -336,3 +336,16 @@ loop, or a third consumer package needs shared pipelines.
   column and `data-pagefind-ignore` on chrome, so search scope is unchanged. E2E checks full-bleed
   widths, navigation visibility, the 48rem column and breakout centering and containment across
   768–1920, and horizontal overflow at 360, 375 and 1920.
+
+## D29 — Demo previews stay in the reading column
+
+- **Choice:** `DemoPreview` no longer carries `.bd-breakout`; live-demo frames, including those on
+  pattern pages, sit in the 48rem reading column with the section heading and surrounding copy.
+  D28's breakout applies to `CodeBlock`, `PropTable`, the Do/Don't grid, `ArchitectureFigure`,
+  wide tables and card grids, and the AI chat vocabulary bar and grid.
+- **Reason:** the demo frame is a bordered section of the page, not wide content. Breaking it out
+  made a small demo card wider than its own heading and every neighbouring section whenever the
+  article area exceeded 48rem.
+- **Cost:** wide demos are constrained to 48rem, and the frame's `overflow-hidden` clips content
+  wider than the reading column; the code panel still scrolls internally. E2E checks the frame
+  against the reading column and keeps the breakout contract on a `.bd-breakout` element.

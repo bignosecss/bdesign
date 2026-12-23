@@ -6,9 +6,11 @@ import { CopyButton } from "./copy-button";
 
 /**
  * Bordered live-demo frame: 预览 / 代码 Tabs, copyable highlighted source and a
- * reset button that remounts the demo subtree by changing its key. The code panel
- * takes the measured preview height (at least the preview's min-height) and scrolls
- * internally, so switching views or resetting never changes the frame height.
+ * reset button that remounts the demo subtree by changing its key. The frame
+ * stays in the docs reading column so examples align with the section heading
+ * and surrounding copy. The code panel takes the measured preview height (at
+ * least the preview's min-height) and scrolls internally, so switching views or
+ * resetting never changes the frame height.
  */
 export function DemoPreview({
   name,
@@ -46,7 +48,7 @@ export function DemoPreview({
     <section
       data-demo-preview={name}
       aria-label={`${name} 示例`}
-      className="bd-breakout overflow-hidden rounded-lg border border-border-default bg-surface-default"
+      className="overflow-hidden rounded-lg border border-border-default bg-surface-default"
     >
       <Tabs
         value={view}
