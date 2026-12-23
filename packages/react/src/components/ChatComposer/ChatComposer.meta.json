@@ -1,0 +1,56 @@
+{
+  "name": "ChatComposer",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.4.0",
+  "description": "Agent 对话的输入区：受控单行输入、可移除附件 Chip，以及随生成态切换的发送/停止按钮。",
+  "whenToUse": "在 agent 对话底部收集一条受控输入，附带可移除附件，并在生成中提供停止动作。",
+  "whenNotToUse": [
+    {
+      "case": "多行长文本或富文本编辑",
+      "useInstead": "Textarea 或应用自己的编辑器"
+    },
+    {
+      "case": "只需要一个独立输入框，没有附件和发送状态",
+      "useInstead": "Input"
+    },
+    {
+      "case": "只需要一次性的允许或拒绝确认",
+      "useInstead": "ChatApproval"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "idle": "等待输入；发送按钮以 submit 提交表单，空内容或纯空白不会触发 onSubmit。",
+    "generating": "生成中：表单标记 aria-busy，发送按钮切换为停止；没有 onStop 时按钮禁用。",
+    "attachments": "有附件时在输入上方渲染可移除 Chip；每个 Chip 的移除按钮单独可聚焦。",
+    "reduced-motion": "发送与停止图标直接替换，去掉缩放与淡入。"
+  },
+  "limits": {
+    "input": "受控单行 Input；空字符串或纯空白不会提交。",
+    "send": "发送/停止是同一个 IconButton，label 随状态变为 submitLabel 或 stopLabel。",
+    "attachments": "移除按钮的无障碍名称固定为 Remove <label>。",
+    "form": "回车提交走原生 form submit；Enter 在输入框内可提交。"
+  },
+  "aliases": ["composer", "prompt input", "chat input", "message composer"],
+  "replaces": ["手写表单 + 发送图标按钮", "手写附件 chip 移除按钮"],
+  "example": "<ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />",
+  "counterExample": "<ChatComposer value={value} onValueChange={setValue} onSubmit={send} />（label 必填）",
+  "tokens": [
+    "--surface-default",
+    "--surface-raised",
+    "--surface-muted",
+    "--border-default",
+    "--border-strong",
+    "--content-primary",
+    "--content-secondary",
+    "--accent-base",
+    "--accent-container",
+    "--accent-container-foreground",
+    "--focus-ring",
+    "--rounded-full",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function",
+    "--motion-row-in-duration"
+  ]
+}

@@ -1625,8 +1625,7 @@ export const registry: RegistryEntry[] = [
         "complete": "ChatMessage.state：完成态。",
         "streaming": "ChatMessage.state：生成中，气泡标记 aria-busy。",
         "error": "ChatMessage.state / ChatStatus.state / 工具状态：失败；保留已有文本并使用 error 色。",
-        "idle": "ChatComposer.state / ChatApproval.result：空闲或等待授权。",
-        "generating": "ChatComposer.state：生成中，发送按钮切换为停止。",
+        "idle": "ChatApproval.result：空闲或等待授权。",
         "approved": "ChatApproval.result：已允许，结果用 role=status 播报。",
         "denied": "ChatApproval.result：已拒绝，结果用 role=status 播报。",
         "dots": "ChatStatus.variant：三点等待循环。",
@@ -1655,7 +1654,6 @@ export const registry: RegistryEntry[] = [
         "Chat": "布局根：flex min-h-0 flex-col gap-3。",
         "ChatMessageList": "可聚焦的滚动区域（role=region）；stickToBottom 时提供 Jump to latest。",
         "ChatMessage": "语义 from、state、actionsOpen、actions 与 onRetry。",
-        "ChatComposer": "受控输入、Chip 附件、IconButton 发送/停止。",
         "ChatCitation": "全圆角引用胶囊 + 悬停/聚焦来源卡（elevation-overlay）。",
         "ChatMessageRail": "72px 消息迷你地图：每条用户消息 24×2px 刻度，悬停/键盘预览后跳转。",
         "ChatToolCall": "Base UI Collapsible；展开即时布局，只动 opacity/translate。",
@@ -1726,14 +1724,6 @@ export const registry: RegistryEntry[] = [
         "code": "export const Conversation = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n\n  return (\n    <Chat className=\"w-full max-w-md\">\n      <ChatMessageList label=\"Conversation\" className=\"h-64\">\n        <ChatMessage from=\"user\">What is the strongest angle for Wrenfield?</ChatMessage>\n        <ChatMessage\n          from=\"assistant\"\n          actions={\n            <>\n              <Button variant=\"text\" size=\"xs\">\n                Copy\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Retry\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Good\n              </Button>\n            </>\n          }\n        >\n          Battery life is the strongest angle. I drafted three ads around it.\n        </ChatMessage>\n        <ChatMessage from=\"assistant\" state=\"streaming\">\n          Prompt volumes exceed 5,000 a week\n        </ChatMessage>\n      </ChatMessageList>\n      <ChatComposer\n        label=\"Message\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => setValue(\"\")}\n      />\n    </Chat>\n  );\n};"
       },
       {
-        "name": "Composer",
-        "code": "export const Composer = () => {\n  const [value, setValue] = useState(\"\");\n  const [attachments, setAttachments] = useState([{ id: \"brief\", label: \"brief.pdf\" }]);\n\n  return (\n    <ChatComposer\n      className=\"max-w-md\"\n      label=\"Message\"\n      value={value}\n      onValueChange={setValue}\n      onSubmit={() => setValue(\"\")}\n      attachments={attachments}\n      onRemoveAttachment={(id) =>\n        setAttachments((current) => current.filter((item) => item.id !== id))\n      }\n    />\n  );\n};"
-      },
-      {
-        "name": "ComposerGenerating",
-        "code": "export const ComposerGenerating = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n  const [attachments, setAttachments] = useState([{ id: \"brief\", label: \"brief.pdf\" }]);\n  const [generating, setGenerating] = useState(true);\n\n  return (\n    <ChatComposer\n      className=\"max-w-md\"\n      label=\"Message\"\n      value={value}\n      onValueChange={setValue}\n      onSubmit={() => setGenerating(true)}\n      onStop={() => setGenerating(false)}\n      state={generating ? \"generating\" : \"idle\"}\n      attachments={attachments}\n      onRemoveAttachment={(id) =>\n        setAttachments((current) => current.filter((item) => item.id !== id))\n      }\n    />\n  );\n};"
-      },
-      {
         "name": "Citations",
         "code": "export const Citations = () => (\n  <p className=\"max-w-md text-body-sm leading-6 text-content-primary\">\n    Battery life{\" \"}\n    <ChatCitation\n      label=\"Source 1: wrenfield.com\"\n      domain=\"wrenfield.com\"\n      title=\"E-bike battery life and health: the 2026 buyer guide\"\n    >\n      1\n    </ChatCitation>{\" \"}\n    is the strongest angle for Wrenfield.\n  </p>\n);"
       },
@@ -1768,6 +1758,167 @@ export const registry: RegistryEntry[] = [
       {
         "name": "MessageRail",
         "code": "export const MessageRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n\n  return (\n    <div className=\"relative h-64 w-full max-w-md rounded-lg border border-border-default bg-surface-default\">\n      <ChatMessageList label=\"Message rail demo\" className=\"h-full rounded-lg ps-20\">\n        {RAIL_DEMO_ITEMS.map((item) => (\n          <div key={item.id} className=\"flex flex-col gap-3\">\n            <ChatMessage from=\"user\">{item.user}</ChatMessage>\n            <ChatMessage from=\"assistant\">{item.assistant}</ChatMessage>\n          </div>\n        ))}\n      </ChatMessageList>\n      <ChatMessageRail\n        label=\"Message minimap\"\n        items={RAIL_DEMO_ITEMS}\n        activeIndex={activeIndex}\n        onJump={(item) => setActiveIndex(RAIL_DEMO_ITEMS.indexOf(item))}\n      />\n    </div>\n  );\n};"
+      }
+    ]
+  },
+  {
+    "name": "ChatComposer",
+    "slug": "chat-composer",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.4.0",
+    "description": "Agent 对话的输入区：受控单行输入、可移除附件 Chip，以及随生成态切换的发送/停止按钮。",
+    "meta": {
+      "name": "ChatComposer",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.4.0",
+      "description": "Agent 对话的输入区：受控单行输入、可移除附件 Chip，以及随生成态切换的发送/停止按钮。",
+      "whenToUse": "在 agent 对话底部收集一条受控输入，附带可移除附件，并在生成中提供停止动作。",
+      "whenNotToUse": [
+        {
+          "case": "多行长文本或富文本编辑",
+          "useInstead": "Textarea 或应用自己的编辑器"
+        },
+        {
+          "case": "只需要一个独立输入框，没有附件和发送状态",
+          "useInstead": "Input"
+        },
+        {
+          "case": "只需要一次性的允许或拒绝确认",
+          "useInstead": "ChatApproval"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "idle": "等待输入；发送按钮以 submit 提交表单，空内容或纯空白不会触发 onSubmit。",
+        "generating": "生成中：表单标记 aria-busy，发送按钮切换为停止；没有 onStop 时按钮禁用。",
+        "attachments": "有附件时在输入上方渲染可移除 Chip；每个 Chip 的移除按钮单独可聚焦。",
+        "reduced-motion": "发送与停止图标直接替换，去掉缩放与淡入。"
+      },
+      "limits": {
+        "input": "受控单行 Input；空字符串或纯空白不会提交。",
+        "send": "发送/停止是同一个 IconButton，label 随状态变为 submitLabel 或 stopLabel。",
+        "attachments": "移除按钮的无障碍名称固定为 Remove <label>。",
+        "form": "回车提交走原生 form submit；Enter 在输入框内可提交。"
+      },
+      "aliases": [
+        "composer",
+        "prompt input",
+        "chat input",
+        "message composer"
+      ],
+      "replaces": [
+        "手写表单 + 发送图标按钮",
+        "手写附件 chip 移除按钮"
+      ],
+      "example": "<ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />",
+      "counterExample": "<ChatComposer value={value} onValueChange={setValue} onSubmit={send} />（label 必填）",
+      "tokens": [
+        "--surface-default",
+        "--surface-raised",
+        "--surface-muted",
+        "--border-default",
+        "--border-strong",
+        "--content-primary",
+        "--content-secondary",
+        "--accent-base",
+        "--accent-container",
+        "--accent-container-foreground",
+        "--focus-ring",
+        "--rounded-full",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function",
+        "--motion-row-in-duration"
+      ]
+    },
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Visible-to-assistive-tech label for the input. Required."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string) => void",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "onSubmit",
+        "type": "() => void",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "onStop",
+        "type": "(() => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "state",
+        "type": "undefined | \"idle\" | \"generating\"",
+        "required": false,
+        "defaultValue": "idle",
+        "description": ""
+      },
+      {
+        "name": "attachments",
+        "type": "ChatAttachment[]",
+        "required": false,
+        "defaultValue": "[]",
+        "description": ""
+      },
+      {
+        "name": "onRemoveAttachment",
+        "type": "((id: string) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Ask a question or make a change",
+        "description": ""
+      },
+      {
+        "name": "submitLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Send",
+        "description": ""
+      },
+      {
+        "name": "stopLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Stop generating",
+        "description": ""
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "Composer",
+        "code": "export const Composer = () => {\n  const [value, setValue] = useState(\"\");\n  const [attachments, setAttachments] = useState([{ id: \"brief\", label: \"brief.pdf\" }]);\n\n  return (\n    <ChatComposer\n      className=\"max-w-md\"\n      label=\"Message\"\n      value={value}\n      onValueChange={setValue}\n      onSubmit={() => setValue(\"\")}\n      attachments={attachments}\n      onRemoveAttachment={(id) =>\n        setAttachments((current) => current.filter((item) => item.id !== id))\n      }\n    />\n  );\n};"
+      },
+      {
+        "name": "ComposerGenerating",
+        "code": "export const ComposerGenerating = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n  const [attachments, setAttachments] = useState([{ id: \"brief\", label: \"brief.pdf\" }]);\n  const [generating, setGenerating] = useState(true);\n\n  return (\n    <ChatComposer\n      className=\"max-w-md\"\n      label=\"Message\"\n      value={value}\n      onValueChange={setValue}\n      onSubmit={() => setGenerating(true)}\n      onStop={() => setGenerating(false)}\n      state={generating ? \"generating\" : \"idle\"}\n      attachments={attachments}\n      onRemoveAttachment={(id) =>\n        setAttachments((current) => current.filter((item) => item.id !== id))\n      }\n    />\n  );\n};"
       }
     ]
   },
@@ -2738,6 +2889,7 @@ export const categories: { name: string; components: string[] }[] = [
     "components": [
       "ask-user-question",
       "chat",
+      "chat-composer",
       "chat-message-rail"
     ]
   },

@@ -4,12 +4,12 @@ import { useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/axe";
 import { Button } from "../Button/Button";
+import { ChatComposer } from "../ChatComposer/ChatComposer";
 import {
   Chat,
   ChatApproval,
   ChatArtifactPanel,
   ChatCitation,
-  ChatComposer,
   ChatMessage,
   ChatMessageList,
   ChatStatus,
@@ -22,27 +22,6 @@ import {
 afterEach(() => {
   vi.useRealTimers();
 });
-
-function ComposerHarness({ onSubmit }: { onSubmit?: () => void }) {
-  const [value, setValue] = useState("");
-  const [attachments, setAttachments] = useState([{ id: "brief", label: "brief.pdf" }]);
-
-  return (
-    <ChatComposer
-      label="Message"
-      value={value}
-      onValueChange={setValue}
-      onSubmit={() => {
-        onSubmit?.();
-        setValue("");
-      }}
-      attachments={attachments}
-      onRemoveAttachment={(id) =>
-        setAttachments((current) => current.filter((item) => item.id !== id))
-      }
-    />
-  );
-}
 
 function ArtifactHarness() {
   const [open, setOpen] = useState(false);
@@ -181,45 +160,6 @@ describe("Chat", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Response failed");
     await userEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(onRetry).toHaveBeenCalledOnce();
-  });
-
-  it("submits the composer with Enter and removes attachments", async () => {
-    const onSubmit = vi.fn();
-    render(<ComposerHarness onSubmit={onSubmit} />);
-
-    const input = screen.getByLabelText("Message");
-    await userEvent.type(input, "Summarize the research{enter}");
-    expect(onSubmit).toHaveBeenCalledOnce();
-    expect(input).toHaveValue("");
-
-    const send = screen.getByRole("button", { name: "Send" });
-    expect(send).toHaveAttribute("aria-label", "Send");
-    expect(send.textContent).toBe("");
-
-    await userEvent.click(screen.getByRole("button", { name: "Remove brief.pdf" }));
-    expect(screen.queryByRole("button", { name: "Remove brief.pdf" })).not.toBeInTheDocument();
-  });
-
-  it("calls stop when the composer is generating", async () => {
-    const onStop = vi.fn();
-
-    function GeneratingHarness() {
-      const [value, setValue] = useState("Draft");
-      return (
-        <ChatComposer
-          label="Message"
-          value={value}
-          onValueChange={setValue}
-          onSubmit={() => {}}
-          onStop={onStop}
-          state="generating"
-        />
-      );
-    }
-
-    render(<GeneratingHarness />);
-    await userEvent.click(screen.getByRole("button", { name: "Stop generating" }));
-    expect(onStop).toHaveBeenCalledOnce();
   });
 
   it("renders the citation as a full-radius pill with a source card", async () => {

@@ -3,16 +3,36 @@ export const quickStartHref = "/docs/getting-started";
 export const githubUrl = "https://github.com/bignosecss/bdesign";
 export const licenseUrl = "https://github.com/bignosecss/bdesign/blob/main/LICENSE";
 
-export type NavMatch = { exact?: string[]; prefixes?: string[] };
+export type NavMatch = { exact?: string[]; prefixes?: string[]; exclude?: string[] };
 
 export type PrimaryNavItem = NavMatch & { href: string; label: string };
 
 /** Main navigation shared by the header, mobile menu and footer. */
 export const primaryNav: PrimaryNavItem[] = [
   { href: "/docs", label: "文档", exact: ["/docs", "/docs/getting-started"] },
-  { href: "/docs/components", label: "组件", prefixes: ["/docs/components"] },
+  {
+    href: "/docs/components",
+    label: "组件",
+    prefixes: ["/docs/components", "/docs/patterns/forms", "/docs/patterns/feedback"],
+    exclude: [
+      "/docs/components/ask-user-question",
+      "/docs/components/chat",
+      "/docs/components/chat-composer",
+      "/docs/components/chat-message-rail",
+    ],
+  },
+  {
+    href: "/docs/patterns/ai-chat",
+    label: "AI 元素",
+    exact: ["/docs/patterns/ai-chat"],
+    prefixes: [
+      "/docs/components/ask-user-question",
+      "/docs/components/chat",
+      "/docs/components/chat-composer",
+      "/docs/components/chat-message-rail",
+    ],
+  },
   { href: "/docs/foundations", label: "基础", prefixes: ["/docs/foundations"] },
-  { href: "/docs/patterns/ai-chat", label: "模式", prefixes: ["/docs/patterns"] },
 ];
 
 function trimPath(pathname: string): string {
@@ -22,6 +42,9 @@ function trimPath(pathname: string): string {
 /** True when a pathname belongs to a nav item; trailing slashes are ignored. */
 export function matchesPath(pathname: string, match: NavMatch): boolean {
   const path = trimPath(pathname);
+  if (match.exclude?.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) {
+    return false;
+  }
   if (match.exact?.includes(path)) return true;
   return Boolean(
     match.prefixes?.some((prefix) => path === prefix || path.startsWith(`${prefix}/`)),
@@ -85,7 +108,7 @@ export const footerNav = [
       { href: "/docs/getting-started", label: "快速开始" },
       { href: "/docs/foundations", label: "基础" },
       { href: "/docs/components", label: "组件" },
-      { href: "/docs/patterns/ai-chat", label: "模式" },
+      { href: "/docs/patterns/ai-chat", label: "AI 元素" },
     ],
   },
   {

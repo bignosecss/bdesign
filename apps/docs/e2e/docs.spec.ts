@@ -23,17 +23,38 @@ test.describe("docs information architecture", () => {
       "aria-current",
       "page",
     );
-    for (const group of ["开始", "基础", "组件", "模式", "资源"]) {
+    for (const group of ["开始", "组件", "AI 元素", "资源"]) {
       await expect(sidebar.getByText(group, { exact: true })).toBeVisible();
     }
+    await expect(sidebar.getByText("模式", { exact: true })).toHaveCount(0);
+    await expect(sidebar.getByRole("link", { name: "基础", exact: true })).toHaveAttribute(
+      "href",
+      "/docs/foundations/",
+    );
     await expect(sidebar.getByRole("link", { name: "Button", exact: true })).toHaveAttribute(
       "href",
       "/docs/components/button/",
     );
-    await expect(sidebar.getByRole("link", { name: "表单", exact: true })).toHaveAttribute(
+    const components = sidebar.getByRole("list", { name: "组件" });
+    await expect(components.getByRole("link", { name: "表单", exact: true })).toHaveAttribute(
       "href",
       "/docs/patterns/forms/",
     );
+    await expect(components.getByRole("link", { name: "反馈", exact: true })).toHaveAttribute(
+      "href",
+      "/docs/patterns/feedback/",
+    );
+    const aiElements = sidebar.getByRole("list", { name: "AI 元素" });
+    await expect(
+      aiElements.getByRole("link", { name: "AI 对话界面", exact: true }),
+    ).toHaveAttribute("href", "/docs/patterns/ai-chat/");
+    await expect(aiElements.getByRole("link", { name: "Chat", exact: true })).toHaveAttribute(
+      "href",
+      "/docs/components/chat/",
+    );
+    await expect(
+      aiElements.getByRole("link", { name: "ChatComposer", exact: true }),
+    ).toHaveAttribute("href", "/docs/components/chat-composer/");
 
     const toc = page.getByRole("navigation", { name: "本页目录导航" });
     await expect(toc).toBeVisible();
@@ -251,10 +272,10 @@ test.describe("docs information architecture", () => {
     await expect(input).toHaveAttribute("placeholder", "搜索文档…");
     const links = dialog.locator(".pagefind-ui__result-link");
 
-    // "模式与完整目录" only appears on the landing page, which has no pagefind body.
-    await input.fill("模式与完整目录");
+    // "AI 元素与完整目录" only appears on the landing page, which has no pagefind body.
+    await input.fill("AI 元素与完整目录");
     await expect.poll(async () => links.count(), { timeout: 10_000 }).toBe(0);
-    await expect(dialog.getByText("没有找到 模式与完整目录 的结果")).toBeVisible();
+    await expect(dialog.getByText("没有找到 AI 元素与完整目录 的结果")).toBeVisible();
 
     await input.fill("导航请用链接");
     const buttonResult = dialog.locator(
@@ -288,11 +309,141 @@ test.describe("docs information architecture", () => {
     ).toBeVisible();
   });
 
+  test("foundations use one sidebar item and a hierarchical TOC", async ({ page }) => {
+    await page.goto("/docs/foundations/color/", { waitUntil: "networkidle" });
+
+    const headerNav = page.getByRole("banner").getByRole("navigation", { name: "主导航" });
+    await expect(headerNav.getByRole("link", { name: "基础" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+
+    const sidebar = page.getByRole("navigation", { name: "文档", exact: true });
+    await expect(sidebar.getByRole("link", { name: "基础", exact: true })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await expect(sidebar.getByRole("link", { name: "颜色", exact: true })).toHaveCount(0);
+
+    const toc = page.getByRole("navigation", { name: "本页目录导航" });
+    await expect(toc.getByRole("link", { name: "基础", exact: true })).toHaveAttribute(
+      "href",
+      "/docs/foundations/",
+    );
+    for (const label of ["颜色", "字体", "间距", "圆角", "层级", "动效"]) {
+      await expect(toc.getByRole("link", { name: label, exact: true })).toBeVisible();
+    }
+    await expect(toc.getByRole("link", { name: "颜色", exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(toc.getByRole("link", { name: "Palette" })).toHaveAttribute("href", "#palette");
+    await toc.getByRole("link", { name: "Palette" }).click();
+    await expect(page).toHaveURL(/#palette$/);
+    await expect(page.locator("#palette")).toBeInViewport();
+  });
+
+  test("AI element pages highlight AI 元素 in the header, not 组件", async ({ page }) => {
+    await page.goto("/docs/components/chat/", { waitUntil: "networkidle" });
+
+    const headerNav = page.getByRole("banner").getByRole("navigation", { name: "主导航" });
+    await expect(headerNav.getByRole("link", { name: "AI 元素" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await expect(headerNav.getByRole("link", { name: "组件" })).not.toHaveAttribute(
+      "aria-current",
+      /.+/,
+    );
+  });
+
+  test("ChatComposer is documented as its own Conversation component", async ({ page }) => {
+    await page.goto("/docs/components/chat-composer/", { waitUntil: "networkidle" });
+
+    const headerNav = page.getByRole("banner").getByRole("navigation", { name: "主导航" });
+    await expect(headerNav.getByRole("link", { name: "AI 元素" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+
+    const sidebar = page.getByRole("navigation", { name: "文档", exact: true });
+    await expect(sidebar.getByRole("link", { name: "ChatComposer", exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    await expect(page.getByRole("heading", { level: 1, name: "ChatComposer" })).toBeVisible();
+    await expect(page.locator("main table")).toContainText("onValueChange");
+    await expect(page.locator("main table")).toContainText("attachments");
+    await expect(page.getByRole("button", { name: "Send" }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Stop generating" }).first()).toBeVisible();
+  });
+
+  test("AI chat vocabulary categories are flat sidebar items under AI 元素", async ({ page }) => {
+    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+
+    const toc = page.getByRole("navigation", { name: "本页目录导航" });
+    for (const label of [
+      "四个瞬间",
+      "提问卡片：AskUserQuestion",
+      "录屏：提问卡片",
+      "录屏：消息小地图",
+      "词汇表",
+    ]) {
+      await expect(toc.getByRole("link", { name: label, exact: true })).toBeVisible();
+    }
+    await expect(toc.getByRole("link", { name: "Streaming", exact: true })).toHaveCount(0);
+
+    const sidebar = page.getByRole("navigation", { name: "文档", exact: true });
+    const aiElements = sidebar.getByRole("list", { name: "AI 元素" });
+    const labels = await aiElements.getByRole("link").allInnerTexts();
+    expect(labels).toEqual([
+      "AI 对话界面",
+      "Streaming",
+      "Status",
+      "Agents",
+      "Loading",
+      "Conversation",
+      "Composer",
+      "Errors",
+      "Layout",
+      "AskUserQuestion",
+      "Chat",
+      "ChatComposer",
+      "ChatMessageRail",
+    ]);
+    await expect(aiElements.getByRole("link", { name: "Streaming", exact: true })).toHaveAttribute(
+      "href",
+      /\/docs\/patterns\/ai-chat\/?#streaming-blur-in$/,
+    );
+
+    await aiElements.getByRole("link", { name: "Agents", exact: true }).click();
+    await expect(page).toHaveURL(/#tool-timeline$/);
+    await expect(page.locator("#tool-timeline")).toBeInViewport();
+    await expect(aiElements.getByRole("link", { name: "Agents", exact: true })).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
+    await expect(
+      aiElements.getByRole("link", { name: "AI 对话界面", exact: true }),
+    ).not.toHaveAttribute("aria-current", /.+/);
+  });
+
   test("AI chat pattern links, including token build-with chips, resolve", async ({
     page,
     request,
   }) => {
     await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+
+    const headerNav = page.getByRole("banner").getByRole("navigation", { name: "主导航" });
+    await expect(headerNav.getByRole("link", { name: "AI 元素" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(headerNav.getByRole("link", { name: "组件" })).not.toHaveAttribute(
+      "aria-current",
+      /.+/,
+    );
 
     const elevation = page
       .locator('main a[href="/docs/foundations/elevation/"]')

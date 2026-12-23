@@ -329,12 +329,17 @@ export default async function MarketingHomePage() {
         aria-labelledby="explore-title"
         className="flex flex-col gap-8 border-t border-border-default pt-10"
       >
-        <SectionHeader index="05" kicker="Explore" title="模式与完整目录" titleId="explore-title" />
+        <SectionHeader
+          index="05"
+          kicker="Explore"
+          title="AI 元素与完整目录"
+          titleId="explore-title"
+        />
 
         <div className="grid gap-6 lg:grid-cols-2">
           <article className="flex min-w-0 flex-col gap-4 rounded-lg border border-border-default bg-surface-default p-5">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="accent">模式</Badge>
+              <Badge tone="accent">AI 元素</Badge>
               <Badge tone="neutral">{chatTerms.length} terms</Badge>
               <Badge tone="neutral">{chatCategories.length} 类</Badge>
             </div>

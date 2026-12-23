@@ -1,28 +1,194 @@
-import type { TocItem } from "@/lib/docs-nav";
+"use client";
 
-/** Right-hand "本页目录" built from the route's section list; empty pages render nothing. */
-export function TableOfContents({ items }: { items: TocItem[] }) {
-  if (items.length === 0) return null;
+import Link from "next/link";
+import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
+import { ANCHOR_JUMP_EVENT, replaceHash } from "@/lib/docs-events";
+import type { TocItem, TocTreeNode } from "@/lib/docs-nav";
+
+const stateTransition =
+  "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)]";
+const itemBase = `flex items-center rounded-sm py-1.5 text-body-sm no-underline ${stateTransition} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring`;
+
+function Dot({ active }: { active: boolean }) {
+  return (
+    <span aria-hidden="true" className="inline-flex w-3 shrink-0 items-center">
+      <span
+        className={cn(
+          "size-1 rounded-full bg-accent-base",
+          stateTransition,
+          active ? "opacity-100" : "opacity-0",
+        )}
+      />
+    </span>
+  );
+}
+
+function collectIds(tree: TocTreeNode[]): string[] {
+  const ids: string[] = [];
+  for (const node of tree) {
+    if (node.id) ids.push(node.id);
+    if (node.children) ids.push(...collectIds(node.children));
+  }
+  return ids;
+}
+
+function depthIndent(depth: number): string | undefined {
+  if (depth === 0) return undefined;
+  return depth === 1 ? "pl-3" : "pl-6";
+}
+
+/**
+ * Right-hand "本页目录". Routes with a deeper outline (foundations, AI chat guide)
+ * render a tree; every other route renders the page's flat section list. Scroll-spy
+ * marks the current anchor; page links mark the current route.
+ */
+export function TableOfContents({
+  pathname,
+  items,
+  tree,
+}: {
+  pathname: string;
+  items: TocItem[];
+  tree?: TocTreeNode[] | null;
+}) {
+  const anchorIds = useMemo(
+    () => (tree ? collectIds(tree) : items.map((item) => item.id)),
+    [tree, items],
+  );
+  const [activeId, setActiveId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setActiveId(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (anchorIds.length === 0) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      let current: string | null = null;
+      for (const id of anchorIds) {
+        const element = document.getElementById(id);
+        if (!element) continue;
+        // Match where scrollIntoView lands: scroll-padding-top (5rem) plus the
+        // element's own scroll-margin (term cards clear the sticky filter bar).
+        const margin = Number.parseFloat(getComputedStyle(element).scrollMarginTop) || 0;
+        if (element.getBoundingClientRect().top <= 88 + margin) current = id;
+      }
+      setActiveId(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [anchorIds, pathname]);
+
+  if (!tree && items.length === 0) return null;
+
+  const goToAnchor = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    replaceHash(id);
+    const element = document.getElementById(id);
+    if (!element) {
+      // An in-page control may have filtered the target out (the AI chat vocabulary
+      // filter); ask it to reset, then it scrolls once the card is rendered again.
+      window.dispatchEvent(new CustomEvent(ANCHOR_JUMP_EVENT, { detail: { id } }));
+      setActiveId(id);
+      return;
+    }
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    element.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    setActiveId(id);
+  };
+
+  const anchorItem = (label: string, id: string, depth: number, key: string) => {
+    const active = activeId === id;
+    return (
+      <a
+        key={key}
+        href={`#${id}`}
+        aria-current={active ? "location" : undefined}
+        onClick={(event) => goToAnchor(event, id)}
+        className={cn(
+          itemBase,
+          "hover:text-content-primary",
+          depthIndent(depth),
+          active
+            ? "text-content-primary"
+            : depth > 1
+              ? "text-content-tertiary"
+              : "text-content-secondary",
+        )}
+      >
+        <Dot active={active} />
+        <span className="min-w-0">{label}</span>
+      </a>
+    );
+  };
+
+  const pageItem = (label: string, href: string, depth: number, active: boolean, key: string) => (
+    <Link
+      key={key}
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        itemBase,
+        "hover:text-content-primary",
+        depthIndent(depth),
+        active ? "text-content-primary" : "text-content-secondary",
+      )}
+    >
+      <Dot active={active} />
+      <span className="min-w-0">{label}</span>
+    </Link>
+  );
+
+  const renderTree = (nodes: TocTreeNode[], depth: number, path: string): ReactNode =>
+    nodes.map((node, index) => {
+      const key = `${path}-${node.label}-${index}`;
+      const link = node.href
+        ? pageItem(node.label, node.href, depth, Boolean(node.active), key)
+        : node.id
+          ? anchorItem(node.label, node.id, depth, key)
+          : null;
+      if (!link) return null;
+      return (
+        <li key={key}>
+          {link}
+          {node.children?.length ? (
+            <ul className="mt-0.5 flex flex-col gap-0.5">
+              {renderTree(node.children, depth + 1, key)}
+            </ul>
+          ) : null}
+        </li>
+      );
+    });
 
   return (
     <aside aria-label="本页目录" className="hidden w-48 shrink-0 xl:block" data-pagefind-ignore>
       <nav
         aria-label="本页目录导航"
-        className="sticky top-20 flex max-h-[calc(100dvh-6rem)] flex-col gap-2 overflow-y-auto pr-1"
+        className="bd-scroll sticky top-20 flex max-h-[calc(100dvh-6rem)] flex-col gap-1.5 overflow-y-auto pr-1"
       >
         <p className="text-label-sm text-content-tertiary">本页目录</p>
-        <ul className="flex flex-col gap-1 border-l border-border-default">
-          {items.map((item) => (
-            <li key={item.id}>
-              <a
-                href={`#${item.id}`}
-                className="-ml-px block border-l-2 border-transparent py-1 pl-3 text-body-sm text-content-secondary no-underline transition-colors hover:border-border-strong hover:text-content-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
+        {tree ? (
+          <ul className="flex flex-col gap-0.5">{renderTree(tree, 0, "toc")}</ul>
+        ) : (
+          <ul className="flex flex-col gap-0.5">
+            {items.map((item) => (
+              <li key={item.id}>{anchorItem(item.label, item.id, 0, item.id)}</li>
+            ))}
+          </ul>
+        )}
       </nav>
     </aside>
   );

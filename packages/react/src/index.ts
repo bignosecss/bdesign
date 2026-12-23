@@ -4,6 +4,7 @@ export * from "./components/Badge";
 export * from "./components/Button";
 export * from "./components/Card";
 export * from "./components/Chat";
+export * from "./components/ChatComposer";
 export * from "./components/ChatMessageRail";
 export * from "./components/Chip";
 export * from "./components/Dialog";

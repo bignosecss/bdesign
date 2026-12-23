@@ -21,7 +21,7 @@ test.describe("site shell", () => {
       "href",
       "/docs/foundations/",
     );
-    await expect(nav.getByRole("link", { name: "模式" })).toHaveAttribute(
+    await expect(nav.getByRole("link", { name: "AI 元素" })).toHaveAttribute(
       "href",
       "/docs/patterns/ai-chat/",
     );

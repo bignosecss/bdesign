@@ -4,12 +4,12 @@ import { useRef, useState, type ReactNode } from "react";
 import { Button } from "../Button/Button";
 import { ChatMessageRail, type ChatMessageRailItem } from "../ChatMessageRail/ChatMessageRail";
 import { Text } from "../Text/Text";
+import { ChatComposer } from "../ChatComposer/ChatComposer";
 import {
   Chat,
   ChatApproval,
   ChatArtifactPanel,
   ChatCitation,
-  ChatComposer,
   ChatMessage,
   ChatMessageList,
   ChatStatus,
@@ -72,47 +72,6 @@ export const Conversation = () => {
         onSubmit={() => setValue("")}
       />
     </Chat>
-  );
-};
-
-export const Composer = () => {
-  const [value, setValue] = useState("");
-  const [attachments, setAttachments] = useState([{ id: "brief", label: "brief.pdf" }]);
-
-  return (
-    <ChatComposer
-      className="max-w-md"
-      label="Message"
-      value={value}
-      onValueChange={setValue}
-      onSubmit={() => setValue("")}
-      attachments={attachments}
-      onRemoveAttachment={(id) =>
-        setAttachments((current) => current.filter((item) => item.id !== id))
-      }
-    />
-  );
-};
-
-export const ComposerGenerating = () => {
-  const [value, setValue] = useState("Summarize the battery research");
-  const [attachments, setAttachments] = useState([{ id: "brief", label: "brief.pdf" }]);
-  const [generating, setGenerating] = useState(true);
-
-  return (
-    <ChatComposer
-      className="max-w-md"
-      label="Message"
-      value={value}
-      onValueChange={setValue}
-      onSubmit={() => setGenerating(true)}
-      onStop={() => setGenerating(false)}
-      state={generating ? "generating" : "idle"}
-      attachments={attachments}
-      onRemoveAttachment={(id) =>
-        setAttachments((current) => current.filter((item) => item.id !== id))
-      }
-    />
   );
 };
 

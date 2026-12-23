@@ -2,8 +2,9 @@
 
 import { Badge, Button, Chip } from "@bignosecss/bdesign-react";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
+import { ANCHOR_JUMP_EVENT, replaceHash } from "@/lib/docs-events";
 import {
   chatCategories,
   chatTerms,
@@ -166,9 +167,44 @@ function VocabularyGridInner() {
     return result;
   }, []);
 
+  useEffect(() => {
+    const scrollToTerm = (id: string) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          document
+            .getElementById(id)
+            ?.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
+        });
+      });
+    };
+    const onAnchorJump = (event: Event) => {
+      const id = (event as CustomEvent<{ id?: string }>).detail?.id;
+      if (!id || !chatTerms.some((term) => term.id === id)) return;
+      if (!document.getElementById(id)) setFilter("all");
+      scrollToTerm(id);
+    };
+    window.addEventListener(ANCHOR_JUMP_EVENT, onAnchorJump);
+    return () => window.removeEventListener(ANCHOR_JUMP_EVENT, onAnchorJump);
+  }, [reducedMotion]);
+
+  // Land on a term when arriving from another page with its hash (sidebar category links).
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (!hash || !chatTerms.some((term) => term.id === hash)) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frame = requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document
+          .getElementById(hash)
+          ?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   function jumpToTerm(id: string) {
     setFilter("all");
-    window.history.replaceState(null, "", `#${id}`);
+    replaceHash(id);
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         document

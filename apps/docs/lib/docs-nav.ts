@@ -1,15 +1,18 @@
+import { chatCategories, chatTerms } from "./chat-vocabulary";
 import { docStartPages, foundations, patterns, resources } from "./nav";
-import { categories, registry } from "./registry";
+import { registry } from "./registry";
 
 export type TocItem = { id: string; label: string };
 export type Crumb = { label: string; href?: string };
 export type PagerEntry = { href: string; title: string };
 export type SidebarLink = { href: string; title: string };
-export type SidebarGroup = {
-  title: string;
-  items?: SidebarLink[];
-  overview?: SidebarLink;
-  categories?: { title: string; items: SidebarLink[] }[];
+export type SidebarGroup = { title: string; items: SidebarLink[] };
+export type TocTreeNode = {
+  id?: string;
+  href?: string;
+  label: string;
+  active?: boolean;
+  children?: TocTreeNode[];
 };
 
 /** Stable heading ids shared by component pages and the table of contents. */
@@ -90,41 +93,70 @@ export const docPages: PagerEntry[] = [
   ...resources.map((resource) => ({ href: resource.href, title: resource.title })),
 ];
 
-/** Grouped sidebar tree: 开始, 基础, 组件 by category, 模式, 资源. */
+const byTitle = (a: { title: string }, b: { title: string }) =>
+  a.title.localeCompare(b.title, "en");
+
+const componentEntries = registry.filter((entry) => entry.category !== "Conversation");
+const aiEntries = registry.filter((entry) => entry.category === "Conversation");
+const aiChatPattern = patterns.find((pattern) => pattern.href === "/docs/patterns/ai-chat");
+const guidePatterns = patterns.filter((pattern) => pattern.href !== "/docs/patterns/ai-chat");
+
+const entryLinks = (entries: typeof registry): SidebarLink[] =>
+  entries
+    .map((entry) => ({ href: `/docs/components/${entry.slug}`, title: entry.name }))
+    .sort(byTitle);
+
+/** Anchors a vocabulary category to the first term card of that group on the page. */
+function firstTermId(categoryId: string): string | undefined {
+  return chatTerms.find((term) => term.category === categoryId)?.id;
+}
+
+const aiElementCategories: SidebarLink[] = chatCategories.flatMap((category) => {
+  const id = firstTermId(category.id);
+  return id ? [{ href: "/docs/patterns/ai-chat#" + id, title: category.label }] : [];
+});
+
+/**
+ * Flat sidebar sections: 开始, 组件, AI 元素, 资源. Component and AI-element lists are flat
+ * (no category subheads); guide pages live inside the list they belong to, the AI chat
+ * vocabulary's eight categories are flat anchor items under AI 元素, and 基础 is one item
+ * whose page hierarchy lives in the right-hand TOC.
+ */
 export const sidebarGroups: SidebarGroup[] = [
   {
     title: "开始",
-    items: docStartPages.map((page) => ({ href: page.href, title: page.title })),
-  },
-  {
-    title: "基础",
-    items: foundations.map((page) => ({
-      href: `/docs/foundations/${page.slug}`,
-      title: page.title,
-    })),
+    items: [
+      ...docStartPages.map((page) => ({ href: page.href, title: page.title })),
+      { href: "/docs/foundations", title: "基础" },
+    ],
   },
   {
     title: "组件",
-    overview: { href: "/docs/components", title: "全部组件" },
-    categories: categories.map((category) => ({
-      title: category.name,
-      items: category.components
-        .map((slug): SidebarLink | null => {
-          const entry = registry.find((item) => item.slug === slug);
-          return entry ? { href: `/docs/components/${slug}`, title: entry.name } : null;
-        })
-        .filter((item): item is SidebarLink => item !== null),
-    })),
+    items: [
+      ...entryLinks(componentEntries),
+      ...guidePatterns.map((pattern) => ({ href: pattern.href, title: pattern.title })),
+    ],
   },
   {
-    title: "模式",
-    items: patterns.map((pattern) => ({ href: pattern.href, title: pattern.title })),
+    title: "AI 元素",
+    items: [
+      ...(aiChatPattern ? [{ href: aiChatPattern.href, title: aiChatPattern.title }] : []),
+      ...aiElementCategories,
+      ...entryLinks(aiEntries),
+    ],
   },
   {
     title: "资源",
     items: resources.map((resource) => ({ href: resource.href, title: resource.title })),
   },
 ];
+
+/** Exact link match, plus 基础 staying active on every foundation subpage. */
+export function isSidebarLinkActive(href: string, pathname: string): boolean {
+  const path = normalizePath(pathname);
+  if (path === href) return true;
+  return href === "/docs/foundations" && path.startsWith("/docs/foundations/");
+}
 
 /** Breadcrumb trail for the current docs pathname. */
 export function getBreadcrumbs(pathname: string): Crumb[] {
@@ -155,7 +187,11 @@ export function getBreadcrumbs(pathname: string): Crumb[] {
 
   if (parts[1] === "patterns") {
     const page = patterns.find((item) => item.href === path);
-    return [root, { label: "模式" }, { label: page?.title ?? parts[2] ?? "模式" }];
+    const parent =
+      path === "/docs/patterns/ai-chat"
+        ? { label: "AI 元素" }
+        : { label: "组件", href: "/docs/components" };
+    return [root, parent, { label: page?.title ?? parts[2] ?? "文档" }];
   }
 
   if (parts[1] === "resources") {
@@ -199,6 +235,38 @@ export function getToc(pathname: string): TocItem[] {
     return items;
   }
   return [];
+}
+
+/**
+ * Right-hand TOC tree for foundations: 基础 → six pages → the active page's sections.
+ * Every other route (including the AI chat guide, whose vocabulary categories live in
+ * the sidebar) uses the flat page-section TOC. */
+export function getTocTree(pathname: string): TocTreeNode[] | null {
+  const path = normalizePath(pathname);
+  if (path === "/docs/foundations" || path.startsWith("/docs/foundations/")) {
+    const sections = path === "/docs/foundations" ? [] : getToc(path);
+    return [
+      {
+        href: "/docs/foundations",
+        label: "基础",
+        active: path === "/docs/foundations",
+        children: foundations.map((foundation) => {
+          const href = `/docs/foundations/${foundation.slug}`;
+          const active = path === href;
+          return {
+            href,
+            label: foundation.title,
+            active,
+            children:
+              active && sections.length > 0
+                ? sections.map((section) => ({ id: section.id, label: section.label }))
+                : undefined,
+          };
+        }),
+      },
+    ];
+  }
+  return null;
 }
 
 /** Previous and next docs pages for the pager. */

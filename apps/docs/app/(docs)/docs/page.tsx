@@ -66,8 +66,8 @@ const starts = [
   },
   {
     href: "/docs/patterns/ai-chat",
-    title: "模式",
-    body: "AI 对话界面、表单与反馈的组合方式与 live demo。",
+    title: "AI 元素",
+    body: "AI 对话界面的词汇表与 live demo；表单与反馈已并入组件列表。",
   },
   {
     href: "/docs/resources/design-md",

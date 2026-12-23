@@ -1,4 +1,3 @@
-import { Badge, Button } from "@bignosecss/bdesign-react";
 import Link from "next/link";
 import { githubUrl, quickStartHref } from "@/lib/nav";
 import { MobileMenu } from "./mobile-menu";
@@ -7,26 +6,26 @@ import { SearchDialog } from "./search-dialog";
 import { ThemeToggle } from "./theme-toggle";
 import { Wordmark } from "./wordmark";
 
+const stateTransition =
+  "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)]";
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
+
 /** Shared site header for the marketing and docs shells. */
 export function SiteHeader({ version }: { version: string }) {
   return (
-    <header
-      className="sticky top-0 z-40 border-b border-border-default bg-surface-page"
-      data-pagefind-ignore
-    >
-      <div className="flex h-14 w-full items-center gap-2 px-5">
+    <header className="bd-header sticky top-0 z-40" data-pagefind-ignore>
+      <div className="bd-header__bar flex h-14 items-center gap-1 px-5">
         <Wordmark />
         <Link
           href="/docs/resources/changelog"
           aria-label={`版本 v${version} 更新日志`}
-          className="hidden min-h-6 items-center rounded-full no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:inline-flex"
+          className={`ml-2 hidden items-center rounded-md px-1 py-2 font-mono text-caption text-content-tertiary no-underline hover:text-content-secondary sm:inline-flex ${stateTransition} ${focusRing}`}
         >
-          <Badge tone="neutral" className="font-mono">
-            v{version}
-          </Badge>
+          v{version}
         </Link>
         <PrimaryNav />
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="ml-auto flex items-center gap-0.5">
           <SearchDialog />
           <ThemeToggle />
           <a
@@ -34,7 +33,7 @@ export function SiteHeader({ version }: { version: string }) {
             target="_blank"
             rel="noreferrer"
             aria-label="GitHub 仓库"
-            className="md-state hidden size-10 shrink-0 items-center justify-center rounded-full text-content-primary transition-colors [--overlay-color:var(--content-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:inline-flex"
+            className={`hidden size-10 shrink-0 items-center justify-center rounded-full text-content-primary hover:bg-surface-raised lg:inline-flex ${stateTransition} ${focusRing}`}
           >
             <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
               <path
@@ -43,9 +42,24 @@ export function SiteHeader({ version }: { version: string }) {
               />
             </svg>
           </a>
-          <Button asChild variant="tonal" size="sm" className="hidden lg:inline-flex">
-            <Link href={quickStartHref}>快速开始</Link>
-          </Button>
+          <Link
+            href={quickStartHref}
+            className={`ml-1 hidden h-10 items-center gap-1.5 rounded-full px-3 text-label-md text-accent-text no-underline hover:bg-accent-muted-container lg:inline-flex ${stateTransition} ${focusRing}`}
+          >
+            快速开始
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              className="size-3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3.5 8h9M8.5 4l4 4-4 4" />
+            </svg>
+          </Link>
           <MobileMenu version={version} />
         </div>
       </div>

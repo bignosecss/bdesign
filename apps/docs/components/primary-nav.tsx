@@ -10,8 +10,8 @@ export function PrimaryNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="主导航" className="hidden lg:block">
-      <ul className="flex items-center gap-1">
+    <nav aria-label="主导航" className="ml-3 hidden lg:block">
+      <ul className="flex items-center gap-0.5">
         {primaryNav.map((item) => {
           const active = matchesPath(pathname, item);
           return (
@@ -20,11 +20,10 @@ export function PrimaryNav() {
                 href={item.href}
                 aria-current={ariaCurrentFor(pathname, item)}
                 className={cn(
-                  "inline-flex h-8 items-center rounded-full px-3 text-label-md no-underline transition-colors",
+                  "inline-flex h-9 items-center rounded-md px-3 text-label-md no-underline",
+                  "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)]",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-                  active
-                    ? "bg-surface-muted text-content-primary"
-                    : "text-content-secondary hover:bg-surface-raised hover:text-content-primary",
+                  active ? "text-accent-text" : "text-content-secondary hover:text-content-primary",
                 )}
               >
                 {item.label}

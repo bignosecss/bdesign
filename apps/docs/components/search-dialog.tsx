@@ -171,8 +171,8 @@ export function SearchDialog() {
         setError(null);
       }}
     >
-      <Dialog.Trigger className="hidden h-9 items-center gap-2 rounded-full border border-border-default bg-surface-default pr-2 pl-3 text-label-sm text-content-secondary transition-colors hover:border-border-strong hover:text-content-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:inline-flex">
-        <svg aria-hidden="true" viewBox="0 0 20 20" className="size-3.5">
+      <Dialog.Trigger className="hidden h-10 items-center gap-2 rounded-full bg-surface-raised pr-3 pl-3 text-body-md text-content-secondary transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] hover:bg-surface-raised-high hover:text-content-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:inline-flex">
+        <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4">
           <circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <path
             d="M13.2 13.2L17 17"
@@ -182,9 +182,7 @@ export function SearchDialog() {
           />
         </svg>
         <span>搜索文档…</span>
-        <kbd className="rounded-sm border border-border-default bg-surface-muted px-1.5 py-0.5 font-mono text-caption text-content-secondary">
-          ⌘K
-        </kbd>
+        <kbd className="font-mono text-caption text-content-tertiary">⌘K</kbd>
       </Dialog.Trigger>
       <Dialog.Trigger asChild>
         <IconButton label="搜索文档" variant="ghost" size="sm" className="lg:hidden">

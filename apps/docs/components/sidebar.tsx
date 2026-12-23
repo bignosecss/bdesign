@@ -2,10 +2,10 @@ import { DocsSidebarGroups } from "./docs-sidebar-groups";
 
 export function DocsSidebar() {
   return (
-    <aside aria-label="文档导航" className="hidden w-56 shrink-0 lg:block" data-pagefind-ignore>
+    <aside aria-label="文档导航" className="hidden w-60 shrink-0 lg:block" data-pagefind-ignore>
       <nav
         aria-label="文档"
-        className="sticky top-20 flex max-h-[calc(100dvh-6rem)] flex-col gap-6 overflow-y-auto pr-1"
+        className="bd-scroll sticky top-20 -mx-1 flex max-h-[calc(100dvh-6rem)] flex-col overflow-y-auto px-1 pb-8"
       >
         <DocsSidebarGroups />
       </nav>

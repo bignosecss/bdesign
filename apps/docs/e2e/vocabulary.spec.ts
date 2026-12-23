@@ -24,6 +24,47 @@ test.describe("AI chat vocabulary", () => {
     await expect(page.locator("article[data-term]")).toHaveCount(21);
   });
 
+  test("sidebar vocabulary categories clear the filter and jump to hidden terms", async ({
+    page,
+  }) => {
+    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+
+    await page.getByRole("button", { name: "Status", exact: true }).click();
+    await expect(page.locator("article[data-term]")).toHaveCount(4);
+    await expect(page.locator("#streaming-blur-in")).toHaveCount(0);
+
+    const sidebar = page.getByRole("navigation", { name: "文档", exact: true });
+    const streaming = sidebar.getByRole("link", { name: "Streaming", exact: true });
+    await streaming.click();
+
+    await expect(page.locator("article[data-term]")).toHaveCount(21);
+    await expect(page.getByRole("button", { name: "All", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page).toHaveURL(/#streaming-blur-in$/);
+    await expect(page.locator("#streaming-blur-in")).toBeInViewport();
+    await expect(streaming).toHaveAttribute("aria-current", "location");
+  });
+
+  test("sidebar vocabulary category navigates from another page and scrolls to the term", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
+
+    const sidebar = page.getByRole("navigation", { name: "文档", exact: true });
+    const loading = sidebar.getByRole("link", { name: "Loading", exact: true });
+    await loading.click();
+
+    await expect(page).toHaveURL(/\/docs\/patterns\/ai-chat\/?#skeleton-shimmer$/);
+    await expect(page.locator("#skeleton-shimmer")).toBeInViewport();
+    await expect(
+      page
+        .getByRole("navigation", { name: "文档", exact: true })
+        .getByRole("link", { name: "Loading", exact: true }),
+    ).toHaveAttribute("aria-current", "location");
+  });
+
   test("pauses and resumes every demo", async ({ page }) => {
     await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
 
