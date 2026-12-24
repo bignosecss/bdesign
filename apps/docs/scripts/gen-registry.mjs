@@ -15,6 +15,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { withCompilerOptions } from "react-docgen-typescript";
+import { slugify } from "./lib/slugify.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const APP_DIR = join(HERE, "..");
@@ -51,13 +52,6 @@ const parser = withCompilerOptions(
     },
   },
 );
-
-function slugify(name) {
-  return name
-    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
-    .toLowerCase();
-}
 
 function presentType(prop) {
   const name = prop.type?.name ?? "unknown";

@@ -19,10 +19,10 @@ edit this file once. Deeper docs, decisions and skills are indexed in
 
 | Command                  | What it proves                                                                                 |
 | ------------------------ | ---------------------------------------------------------------------------------------------- |
-| `pnpm check`             | tokens, generated files, component contracts, docs, context hygiene, DESIGN.md lint            |
-| `pnpm test`              | token round-trip plus component unit and axe tests                                             |
-| `pnpm build`             | both publishable packages build                                                                |
-| `pnpm docs:build`        | the static docs site and Pagefind index build (regenerates the registry first)                 |
+| `pnpm check`             | tokens, components, docs, registry schema/graph, context hygiene, DESIGN.md lint               |
+| `pnpm test`              | token round-trip, component unit and axe tests, registry CLI smoke                             |
+| `pnpm build`             | publishable package builds plus packed artifact verification                                   |
+| `pnpm docs:build`        | static docs, Pagefind, and postbuild out/r registry byte check                                 |
 | `pnpm test:e2e`          | Playwright visual and motion regression tests (needs a built docs site)                        |
 | `pnpm test:architecture` | architecture drawing, page freshness, exports (tests: `ffprobe`; re-render: Chrome + `ffmpeg`) |
 | `pnpm lint`              | ESLint                                                                                         |
