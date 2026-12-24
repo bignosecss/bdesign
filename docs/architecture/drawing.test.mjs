@@ -159,6 +159,21 @@ test("labels fit the frame, never overlap, and no leader crosses another label",
   }
 });
 
+test("annotations name the @bdesign source registry and pnpm publish", () => {
+  const svg = svgForFrame(HOLD_TIME);
+  assert.ok(svg.includes("fixed group → pnpm publish"), "Changesets label names pnpm publish");
+  assert.ok(svg.includes("static export · /r registry"), "apps/docs label names the /r registry");
+  assert.doesNotMatch(svg, /(?<!p)npm publish/, "no bare npm publish wording in the drawing");
+  assert.match(SVG_DESC, /Base UI native render/);
+  assert.match(SVG_DESC, /@bdesign shadcn source registry under \/r\/\*\.json/);
+  assert.match(SVG_DESC, /pnpm publish/);
+  assert.doesNotMatch(SVG_DESC, /(?<!p)npm publish/, "no bare npm publish in SVG_DESC");
+  const html = readFileSync(join(HERE, "index.html"), "utf8");
+  assert.match(html, /apps\/docs · dogfooded static export \+ @bdesign \/r registry/);
+  assert.match(html, /Changesets →\s+pnpm publish/);
+  assert.doesNotMatch(html, /(?<!p)npm publish/, "no bare npm publish in the page");
+});
+
 test("role colours meet their contrast floors and shade top-lightest in both themes", () => {
   for (const theme of ["light", "dark"]) {
     const t = TOKENS[theme];

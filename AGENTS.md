@@ -12,8 +12,9 @@ edit this file once. Deeper docs, decisions and skills are indexed in
 - `packages/tokens` — compiles `DESIGN.md` into `styles.css`, `tailwind.css`, `tokens.json` and
   `tokens.d.ts`.
 - `packages/react` — React components (`@pterosaurscannotfly/bdesign-react`) built on Base UI.
-- `apps/docs` — Next.js static documentation site (base path `/bdesign`). `apps/docs/AGENTS.md`,
-  maintained by Next.js, applies when working inside that app.
+- `apps/docs` — Next.js static documentation site (root export at
+  https://bdesign.bignose.xyz/). `apps/docs/AGENTS.md`, maintained by Next.js, applies when working
+  inside that app.
 
 ## Commands
 

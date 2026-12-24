@@ -26,7 +26,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/exports/bdesign-architecture-loop-dark.gif" />
-    <img src="docs/architecture/exports/bdesign-architecture-loop-light.gif" width="880" alt="Animated isometric diagram of bdesign: DESIGN.md compiles through tokens build.mjs into styles.css, tailwind.css, tokens.json and tokens.d.ts; check.mjs verifies lint, contrast, parity and freshness; components rise on the bdesign-react shelf; the dogfooded docs screen fills; Changesets publishes both packages to npm." />
+    <img src="docs/architecture/exports/bdesign-architecture-loop-light.gif" width="880" alt="Animated isometric diagram of bdesign: DESIGN.md compiles through tokens build.mjs into styles.css, tailwind.css, tokens.json and tokens.d.ts; check.mjs verifies lint, contrast, parity and freshness; Base UI components rise on the bdesign-react shelf; the dogfooded docs screen fills and exports the @bdesign shadcn source registry under /r/*.json; Changesets publishes both packages with pnpm." />
   </picture>
 </p>
 
@@ -44,7 +44,8 @@
   props such as `color`, `padding` or `fontSize` are rejected on their `*Props` types (inherited
   HTML attributes are not checked). Every color comes from a semantic or component token.
 - **Verifiable.** One `pnpm check` validates structure, light/dark parity, WCAG contrast, prose
-  coverage, generated-file freshness, component contracts and the official DESIGN.md linter.
+  coverage, generated-file freshness, component contracts, shadcn registry schema and dependency
+  graph, and the official DESIGN.md linter.
 - **Dogfooded.** The documentation site is built with bdesign components and tokens. The site
   defaults to the system color scheme and can be switched to light or dark.
 
@@ -76,48 +77,23 @@ horizontally inside its own container.
 | [`@pterosaurscannotfly/docs`](apps/docs)               | Landing page and documentation site (private, not published)              |
 
 Both published packages share one version, currently 0.5.0, and are released together with
-Changesets. bdesign ships through two complementary channels: the compiled npm packages and a
-shadcn-compatible source-copy registry under the `@bdesign` namespace. Tokens stay a single npm
-dependency in both channels: the registry installs `@pterosaurscannotfly/bdesign` instead of copying token
-CSS.
+Changesets. bdesign ships through two complementary channels: a shadcn-compatible source-copy
+registry under the `@bdesign` namespace and the compiled npm packages. Tokens stay a single npm
+dependency in both channels: the registry installs `@pterosaurscannotfly/bdesign` instead of copying
+token CSS.
 
 ## Quick start
 
 Node >= 22 and pnpm 12 are required to work on the repository. Consumer apps need React and React
 DOM 19 or later; the shadcn CLI channel also needs Tailwind v4 and an initialized shadcn project.
-
-### Use the compiled npm package
-
-```bash
-pnpm add @pterosaurscannotfly/bdesign-react
-```
-
-`@pterosaurscannotfly/bdesign` (tokens) installs as its dependency.
-
-```tsx
-import "@pterosaurscannotfly/bdesign-react/styles.css";
-import { Button, Field, Input } from "@pterosaurscannotfly/bdesign-react";
-
-export function SaveForm() {
-  return (
-    <form>
-      <Field label="项目名称" description="用于看板展示">
-        <Input placeholder="例如：移动端改版" />
-      </Field>
-      <Button variant="filled">保存</Button>
-    </form>
-  );
-}
-```
-
-Tailwind is not required. If you want token utilities in your own code, also import
-`@pterosaurscannotfly/bdesign/tailwind.css` after `@import "tailwindcss"`.
+Source copy through the shadcn CLI is the primary channel; the compiled npm package is the
+alternative when Tailwind is not in use or versioned compiled CSS is preferred.
 
 ### Install source with the shadcn CLI
 
 Projects with React 19, Tailwind v4 and an initialized shadcn project (`components.json` with the
-`@/*` path alias) can copy component source into their own tree. Point the `@bdesign` namespace at
-the registry by editing `components.json` (authoritative), or add the same entry with the CLI:
+`@/*` path alias) copy component source into their own tree. Point the `@bdesign` namespace at the
+registry by editing `components.json` (authoritative), or add the same entry with the CLI:
 
 ```json
 {
@@ -144,6 +120,33 @@ injects the token CSS imports, `md-state` and shared Chat styles into the CSS fi
 <https://bdesign.bignose.xyz/r/registry.json>, and the
 [CLI registry](https://bdesign.bignose.xyz/docs/resources/registry/) lists every component's
 install command.
+
+### Use the compiled npm package (alternative)
+
+```bash
+pnpm add @pterosaurscannotfly/bdesign-react
+```
+
+`@pterosaurscannotfly/bdesign` (tokens) installs as its dependency.
+
+```tsx
+import "@pterosaurscannotfly/bdesign-react/styles.css";
+import { Button, Field, Input } from "@pterosaurscannotfly/bdesign-react";
+
+export function SaveForm() {
+  return (
+    <form>
+      <Field label="项目名称" description="用于看板展示">
+        <Input placeholder="例如：移动端改版" />
+      </Field>
+      <Button variant="filled">保存</Button>
+    </form>
+  );
+}
+```
+
+Tailwind is not required. If you want token utilities in your own code, also import
+`@pterosaurscannotfly/bdesign/tailwind.css` after `@import "tailwindcss"`.
 
 ### Work on the system
 
@@ -178,17 +181,24 @@ DESIGN.md
   ├─ tokens.json     machine-readable values with hex + OKLCH
   └─ tokens.d.ts     token name union
         ↓
-  React components (cva + tokens)  →  dist ESM + d.ts + compiled styles.css
+  React components (Base UI native render + cva + tokens)  →  dist ESM + d.ts + compiled styles.css
         ↓
   docs site (Next.js static export, generated from meta + tokens)
+    └─ /r/*.json     @bdesign shadcn registry (source-copy items + catalog)
+        ↓
+  Changesets fixed group  →  pnpm publish  →  @pterosaurscannotfly/bdesign + bdesign-react
 ```
 
 `check.mjs` regenerates every output in memory and compares it with disk. It also enforces
 identical light/dark role sets, a WCAG contrast matrix (4.5:1 text, 3:1 UI) and prose for every
 semantic role. `check-components.mjs` requires metadata, a demo, a test and an index for every
 component, cross-checks the documented `variant`, `size` and `tone` sets against the source, and
-verifies that every listed token exists; `check-docs.mjs` keeps the docs registry fresh, links
-resolving and raw colors out of app source.
+verifies that every listed token exists; `check-docs.mjs` keeps the docs registry and the `@bdesign`
+shadcn registry fresh (schema, dependency graph and styles), links resolving and raw colors out of
+app source. `pnpm test` runs the official shadcn CLI against the generated registry, and
+`pnpm build` verifies the packed npm artifacts. Changesets versions both packages together and
+publishes them with `pnpm publish`; a bare `npm publish` does not rewrite the `workspace:*`
+dependency.
 
 ## Repository guide
 
