@@ -165,7 +165,7 @@ function installFixtureDependencies(fixtureDir) {
     "clsx",
     "tailwind-merge",
     "class-variance-authority",
-    "@base-ui-components/react",
+    "@base-ui/react",
     "tailwindcss",
     "@tailwindcss/cli",
   ];
@@ -518,7 +518,7 @@ async function main() {
       private: true,
       type: "module",
       dependencies: {
-        "@base-ui-components/react": "1.0.0-rc.0",
+        "@base-ui/react": "^1.10.0",
         "@bignosecss/bdesign": `file:${resolve(REPO_DIR, "packages/tokens")}`,
         "class-variance-authority": "^0.7.1",
         clsx: "^2.1.1",
@@ -631,7 +631,7 @@ async function main() {
       );
       assert.ok(readFileSync(file, "utf8").startsWith('"use client";'));
     }
-    for (const libFile of ["as-child.ts", "chat-shared.tsx", "cn.ts", "slot.tsx"]) {
+    for (const libFile of ["chat-shared.tsx", "cn.ts"]) {
       assert.ok(
         existsSync(join(fixtureDir, "src/shared", libFile)),
         `expected shared lib ${libFile} at the custom lib alias`,

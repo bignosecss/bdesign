@@ -29,7 +29,7 @@ export const ITEM_SCHEMA_URL = "https://ui.shadcn.com/schema/registry-item.json"
 export const REGISTRY_NAMESPACE = "@bdesign";
 export const TOKENS_PACKAGE = "@bignosecss/bdesign";
 export const EXPECTED_UI_COUNT = 33;
-export const EXPECTED_LIB_COUNT = 4;
+export const EXPECTED_LIB_COUNT = 2;
 export const EXPECTED_STYLE_NAMES = ["base", "chat-styles"];
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -724,7 +724,9 @@ export function validateRegistry(registry) {
   const libItems = items.filter((item) => item.type === "registry:lib");
   const styleItems = items.filter((item) => item.type === "registry:style");
   if (items.length !== EXPECTED_UI_COUNT + EXPECTED_LIB_COUNT + EXPECTED_STYLE_NAMES.length) {
-    errors.push(`expected 39 registry items, found ${items.length}`);
+    errors.push(
+      `expected ${EXPECTED_UI_COUNT + EXPECTED_LIB_COUNT + EXPECTED_STYLE_NAMES.length} registry items, found ${items.length}`,
+    );
   }
   if (uiItems.length !== EXPECTED_UI_COUNT) {
     errors.push(`expected ${EXPECTED_UI_COUNT} registry:ui items, found ${uiItems.length}`);

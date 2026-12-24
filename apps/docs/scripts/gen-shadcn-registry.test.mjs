@@ -128,10 +128,8 @@ test("canonicalizeImports fails on an unknown relative import", () => {
 });
 
 test("package roots, style references, registry dependencies, and cycles are derived", () => {
-  assert.equal(
-    packageRootForSpecifier("@base-ui-components/react/dialog"),
-    "@base-ui-components/react",
-  );
+  assert.equal(packageRootForSpecifier("@base-ui/react/dialog"), "@base-ui/react");
+  assert.equal(packageRootForSpecifier("@base-ui/react/use-render"), "@base-ui/react");
   assert.equal(packageRootForSpecifier("@bignosecss/bdesign/tailwind.css"), TOKENS_PACKAGE);
   assert.equal(packageRootForSpecifier("clsx"), "clsx");
   assert.equal(packageRootForSpecifier("react/jsx-runtime"), "react");
@@ -151,9 +149,18 @@ test("package roots, style references, registry dependencies, and cycles are der
   assert.equal(requiresChatStyles('class="bds-chat-shimmer-text"'), true);
   assert.equal(requiresChatStyles('class="rounded-full"'), false);
 
+  assert.deepEqual(deriveRegistryDependencies("button", "registry:ui", '"md-state"', ["cn"]), [
+    "@bdesign/base",
+    "@bdesign/cn",
+  ]);
   assert.deepEqual(
-    deriveRegistryDependencies("button", "registry:ui", '"md-state"', ["slot", "cn"]),
-    ["@bdesign/base", "@bdesign/cn", "@bdesign/slot"],
+    deriveRegistryDependencies(
+      "chat-message",
+      "registry:ui",
+      '"bds-chat-shimmer-text animate-chat-shimmer"',
+      ["button"],
+    ),
+    ["@bdesign/base", "@bdesign/button", "@bdesign/chat-styles"],
   );
   assert.deepEqual(deriveRegistryDependencies("cn", "registry:lib", 'from "clsx"', []), []);
   assert.deepEqual(
@@ -248,17 +255,24 @@ test("generateRegistry is deterministic, schema-valid, and passes all invariants
   const second = generateRegistry();
   assert.deepEqual(validateRegistry(first), []);
   assert.equal(fingerprintRegistry(first), fingerprintRegistry(second));
-  assert.equal(first.files.size, 40);
+  assert.equal(first.files.size, 38);
   assert.ok(first.files.has("registry.json"));
   for (const [name, content] of first.files) {
     assert.ok(content.endsWith("\n"), `${name} must end with a newline`);
   }
 
-  assert.equal(first.items.length, 39);
+  assert.equal(first.items.length, 37);
   assert.equal(first.items.filter((item) => item.type === "registry:ui").length, EXPECTED_UI_COUNT);
   assert.equal(
     first.items.filter((item) => item.type === "registry:lib").length,
     EXPECTED_LIB_COUNT,
+  );
+  assert.deepEqual(
+    first.items
+      .filter((item) => item.type === "registry:lib")
+      .map((item) => item.name)
+      .sort(),
+    ["chat-shared", "cn"],
   );
   assert.deepEqual(
     first.items
@@ -268,7 +282,7 @@ test("generateRegistry is deterministic, schema-valid, and passes all invariants
     [...EXPECTED_STYLE_NAMES].sort(),
   );
   assert.equal(first.catalog.homepage, "https://bdesign.bignose.xyz");
-  assert.equal(first.catalog.items.length, 39);
+  assert.equal(first.catalog.items.length, 37);
   assert.ok(registrySchema.safeParse(first.catalog).success);
   for (const item of first.items) {
     assert.ok(registryItemSchema.safeParse(item).success, item.name);
@@ -291,16 +305,16 @@ test("generateRegistry is deterministic, schema-valid, and passes all invariants
   );
 
   const button = byName.get("button");
-  assert.deepEqual(button.registryDependencies, ["@bdesign/base", "@bdesign/cn", "@bdesign/slot"]);
+  assert.deepEqual(button.registryDependencies, ["@bdesign/base", "@bdesign/cn"]);
   assert.ok(!button.registryDependencies.includes("@bdesign/chat-styles"));
   assert.ok(!byName.get("icon-button").registryDependencies.includes("@bdesign/chat-styles"));
-  assert.deepEqual(button.dependencies, ["class-variance-authority"]);
+  assert.deepEqual(button.dependencies, ["@base-ui/react", "class-variance-authority"]);
   assert.equal(button.files.length, 1);
   assert.equal(button.files[0].path, "components/ui/button.tsx");
   assert.equal(button.files[0].target, "@ui/button.tsx");
   assert.ok(button.files[0].content.startsWith('"use client";'));
+  assert.ok(button.files[0].content.includes('from "@base-ui/react/use-render"'));
   assert.ok(button.files[0].content.includes('from "@/lib/cn"'));
-  assert.ok(button.files[0].content.includes('from "@/lib/slot"'));
   assert.ok(!button.files[0].content.includes("../../lib/"));
   assert.equal(button.docs, "https://bdesign.bignose.xyz/docs/components/button/");
 
@@ -319,5 +333,4 @@ test("generateRegistry is deterministic, schema-valid, and passes all invariants
   const cn = byName.get("cn");
   assert.deepEqual(cn.dependencies, ["clsx", "tailwind-merge"]);
   assert.equal(cn.registryDependencies, undefined);
-  assert.equal(byName.get("as-child").registryDependencies, undefined);
 });
