@@ -499,7 +499,7 @@ loop, or a third consumer package needs shared pipelines.
 
 ## D37 — Compiled npm packages plus a shadcn source-copy registry (2026-12-24)
 
-- **Choice:** ship two complementary channels at version 0.4.0. The compiled npm packages keep
+- **Choice:** ship two complementary channels with a shared version. The compiled npm packages keep
   their names, `@bignosecss/bdesign` (tokens) and `@bignosecss/bdesign-react` (components), and
   `pnpm add @bignosecss/bdesign-react` installs tokens as a dependency. In parallel, a
   shadcn-compatible source-copy registry is published as static JSON from the docs site under the
@@ -521,7 +521,7 @@ loop, or a third consumer package needs shared pipelines.
   `@/lib/*.ts(x)`) and is owned and edited by the consumer.
 - **Alternative:** renaming the npm packages into the `@bdesign` scope; copying token CSS snapshots
   into registry items; writing a bdesign CLI; versioned registry paths such as
-  `/r/v0.4.0/<name>.json`; committing generated registry JSON to git.
+  `/r/v<version>/<name>.json`; committing generated registry JSON to git.
 - **Reason:** the compiled package serves React 19 apps with no Tailwind setup or with a preference
   for versioned compiled CSS, while the shadcn CLI channel serves Tailwind v4 projects that want
   editable source per component. Keeping the npm names avoids breaking existing imports and keeps

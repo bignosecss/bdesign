@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.5.0
+
+### Minor Changes
+
+- **Breaking:** replace the Radix-style `asChild` API and local composition helpers with Base UI's
+  native `render` prop, and move to `@base-ui/react` `^1.10.0`. `Button` and `IconButton` accept
+  element or function `render` targets; `Dialog.Trigger`, `Dialog.Close`, `Menu.Trigger` and
+  `HoverCard.Trigger` expose `render` directly. Components take React 19 `ref` as a normal prop,
+  so consumers must use React and React DOM 19 or newer.
+
+### Patch Changes
+
+- Split the Chat family into standalone Conversation components (`ChatComposer`,
+  `ChatMessageList`, `ChatMessage`, `ChatCitation`, `ChatToolCall`, `ChatToolTimeline`,
+  `ChatApproval`, `ChatStatus`, `ChatStreamingText` and `ChatArtifactPanel`), each with its own
+  metadata, demo, tests and docs page; public named exports stay unchanged.
+- Make the Skeleton sweep loop seamless: linear timing, a narrower symmetric band over a 300%
+  gradient tile, and keyframes that travel exactly one tile per loop.
+- Add the shadcn-compatible source-copy registry under the `@bdesign` namespace, served from the
+  documentation site, alongside the compiled npm packages.
+
 ## 0.4.0
 
 ### Minor Changes

@@ -20,11 +20,18 @@
  * The repo is never modified; the temp directory is removed in `finally`.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const EXPECTED_VERSION = "0.4.0";
 const EXPECTED_LICENSE = "MIT";
 const BUILD_HINT =
   "run package builds first: pnpm --filter @bignosecss/bdesign run build && " +
@@ -190,14 +197,14 @@ function verifyExports(pkg, manifest, files) {
   }
 }
 
-function verifyCommonManifest(pkg, manifest) {
+function verifyCommonManifest(pkg, manifest, expectedVersion) {
   assert(
     manifest.name === pkg.name,
     `${pkg.name}: packed name is ${JSON.stringify(manifest.name)}`,
   );
   assert(
-    manifest.version === EXPECTED_VERSION,
-    `${pkg.name}: packed version is ${JSON.stringify(manifest.version)}, expected ${EXPECTED_VERSION}`,
+    manifest.version === expectedVersion,
+    `${pkg.name}: packed version is ${JSON.stringify(manifest.version)}, expected ${expectedVersion}`,
   );
   assert(
     manifest.publishConfig?.access === "public",
@@ -310,6 +317,22 @@ function main() {
     assert(existsSync(join(root, file)), `${file} is missing — ${BUILD_HINT}`);
   }
 
+  const sourceManifests = PACKAGES.map((pkg) => {
+    const source = JSON.parse(readFileSync(join(root, pkg.directory, "package.json"), "utf8"));
+    assert(source.name === pkg.name, `${pkg.directory}/package.json name is ${source.name}`);
+    assert(
+      typeof source.version === "string" && /^\d+\.\d+\.\d+/.test(source.version),
+      `${pkg.name}: source version ${JSON.stringify(source.version)} is not semver`,
+    );
+    return source;
+  });
+  const [tokensSource, reactSource] = sourceManifests;
+  assert(
+    tokensSource.version === reactSource.version,
+    `source package versions differ: ${tokensSource.version} vs ${reactSource.version}`,
+  );
+  const expectedVersion = tokensSource.version;
+
   let tempRoot;
   try {
     tempRoot = mkdtempSync(join(tmpdir(), "bdesign-verify-packages-"));
@@ -323,7 +346,7 @@ function main() {
 
       verifyEntries(pkg, files);
       verifyExports(pkg, manifest, files);
-      verifyCommonManifest(pkg, manifest);
+      verifyCommonManifest(pkg, manifest, expectedVersion);
 
       let dependency;
       if (pkg.label === "tokens") {

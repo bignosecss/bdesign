@@ -75,7 +75,7 @@ horizontally inside its own container.
 | [`@bignosecss/bdesign-react`](packages/react) | React components, ESM + types + compiled `styles.css`                     |
 | [`@bignosecss/docs`](apps/docs)               | Landing page and documentation site (private, not published)              |
 
-Both published packages share one version, currently 0.4.0, and are released together with
+Both published packages share one version, currently 0.5.0, and are released together with
 Changesets. bdesign ships through two complementary channels: the compiled npm packages and a
 shadcn-compatible source-copy registry under the `@bdesign` namespace. Tokens stay a single npm
 dependency in both channels: the registry installs `@bignosecss/bdesign` instead of copying token
