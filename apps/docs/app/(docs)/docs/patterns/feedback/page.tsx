@@ -1,5 +1,6 @@
-import { Heading, Text } from "@pterosaurscannotfly/bdesign-react";
+import { Heading } from "@pterosaurscannotfly/bdesign-react";
 import { DemoPreview } from "@/components/demo-preview";
+import { PageHeader } from "@/components/page-header";
 import { ProjectStatusList } from "@/components/pattern-demos/feedback.demo";
 import { highlight } from "@/lib/highlight";
 import { getPatternDemoCode } from "@/lib/pattern-registry";
@@ -14,20 +15,20 @@ export default async function FeedbackPattern() {
   const statusHtml = await highlight(code);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <Heading level={1} size="lg">
-          反馈
+    <article className="flex flex-col gap-12">
+      <PageHeader
+        pathname="/docs/patterns/feedback"
+        title="反馈"
+        description="Badge 说状态，Dot 说存在；颜色永远不是唯一信息。错误用 error，需要留意但没失败用 warning。"
+      />
+      <section className="flex flex-col gap-6">
+        <Heading level={2} size="lg">
+          示例
         </Heading>
-        <Text tone="secondary" className="max-w-2xl">
-          Badge 说状态，Dot 说存在，颜色永远不是唯一信息。错误与阻塞用 error，需要留意但没失败用
-          warning。
-        </Text>
-      </div>
-
-      <DemoPreview name="项目状态" code={code} html={statusHtml}>
-        <ProjectStatusList />
-      </DemoPreview>
-    </div>
+        <DemoPreview name="项目状态" code={code} html={statusHtml}>
+          <ProjectStatusList />
+        </DemoPreview>
+      </section>
+    </article>
   );
 }

@@ -171,7 +171,7 @@ export function SearchDialog() {
         setError(null);
       }}
     >
-      <Dialog.Trigger className="hidden h-10 items-center gap-2 rounded-full bg-surface-raised pr-3 pl-3 text-body-md text-content-secondary transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] hover:bg-surface-raised-high hover:text-content-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:inline-flex">
+      <Dialog.Trigger className="hidden h-9 items-center gap-2 rounded-full bg-surface-raised px-3 text-body-md text-content-secondary transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] hover:bg-surface-raised-high hover:text-content-primary motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:inline-flex">
         <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4">
           <circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <path

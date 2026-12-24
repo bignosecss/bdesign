@@ -38,7 +38,7 @@ export function OverlayCard({ className }: { className?: string }) {
             <Dialog.Content>
               <Dialog.Title>关于 bdesign</Dialog.Title>
               <Dialog.Description>
-                bdesign 把 token、组件契约和文档放在同一个仓库里，并用一条命令验证它们没有漂移。
+                token、组件契约和文档在同一个仓库，用一条命令验证没有漂移。
               </Dialog.Description>
               <Dialog.Footer>
                 <Dialog.Close render={<Button variant="text" />}>关闭</Dialog.Close>

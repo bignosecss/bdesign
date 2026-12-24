@@ -20,10 +20,12 @@ export function PrimaryNav() {
                 href={item.href}
                 aria-current={ariaCurrentFor(pathname, item)}
                 className={cn(
-                  "inline-flex h-9 items-center rounded-md px-3 text-label-md no-underline",
-                  "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)]",
+                  "inline-flex h-9 items-center rounded-md px-2.5 text-label-md no-underline",
+                  "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-                  active ? "text-accent-text" : "text-content-secondary hover:text-content-primary",
+                  active
+                    ? "text-accent-text"
+                    : "text-content-secondary hover:bg-surface-raised hover:text-content-primary",
                 )}
               >
                 {item.label}

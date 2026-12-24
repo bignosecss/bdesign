@@ -3,8 +3,9 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * Frame shared by the landing showcase cards: label, component hint and an optional
- * docs link. The visible link text is the accessible name so label-in-name holds.
+ * Shared landing/showcase card: raised surface fill with no border, a label and
+ * component hint, and an optional docs link. The visible link text is the
+ * accessible name so label-in-name holds.
  */
 export function ShowcaseCard({
   slot,
@@ -27,14 +28,14 @@ export function ShowcaseCard({
     <article
       data-showcase={slot}
       className={cn(
-        "flex h-full min-w-0 flex-col rounded-lg border border-border-default bg-surface-default",
+        "flex h-full min-w-0 flex-col gap-4 rounded-lg bg-surface-raised p-4 sm:p-5",
         className,
       )}
     >
-      <header className="flex items-start justify-between gap-3 border-b border-border-default px-4 py-3">
+      <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="text-label-sm text-content-primary">{label}</span>
-          <span className="truncate font-mono text-caption text-content-tertiary">{hint}</span>
+          <span className="truncate font-mono text-caption text-content-secondary">{hint}</span>
         </div>
         {href && linkLabel ? (
           <Link
@@ -45,7 +46,7 @@ export function ShowcaseCard({
           </Link>
         ) : null}
       </header>
-      <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:p-5">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col gap-4">{children}</div>
     </article>
   );
 }

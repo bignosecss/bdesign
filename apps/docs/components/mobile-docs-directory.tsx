@@ -10,7 +10,15 @@ export function MobileDocsDirectory() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger render={<Button variant="outlined" size="sm" className="lg:hidden" />}>
+      <Dialog.Trigger
+        render={
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 rounded-md bg-surface-raised px-2.5 text-label-sm font-medium hover:bg-surface-raised-high lg:hidden"
+          />
+        }
+      >
         <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5">
           <path
             d="M2.5 4h11M2.5 8h11M2.5 12h11"

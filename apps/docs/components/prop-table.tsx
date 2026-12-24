@@ -1,24 +1,23 @@
 import type { PropRow } from "@/lib/registry";
 
-export function PropTable({ props }: { props: PropRow[] }) {
-  if (props.length === 0) {
-    return (
-      <p className="text-body-sm text-content-secondary">
-        没有自定义 props；其余 DOM 属性会透传到底层元素。
-      </p>
-    );
-  }
+const HEADINGS = ["Prop", "Type", "Default", "Notes"];
 
+/**
+ * Open props table: header and rows are separated by hairlines only. The
+ * wrapper scrolls horizontally inside the reading column when the table is
+ * wider than the viewport.
+ */
+export function PropTable({ props }: { props: PropRow[] }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border-default">
-      <table className="w-full border-collapse text-left">
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[36rem] border-collapse text-left">
         <thead>
-          <tr className="bg-surface-muted">
-            {["Prop", "Type", "Default", "Notes"].map((heading) => (
+          <tr>
+            {HEADINGS.map((heading) => (
               <th
                 key={heading}
                 scope="col"
-                className="border-b border-border-default px-3 py-2 text-label-sm text-content-secondary"
+                className="border-b border-border-default pr-3 pb-2 text-label-sm text-content-tertiary"
               >
                 {heading}
               </th>
@@ -26,23 +25,31 @@ export function PropTable({ props }: { props: PropRow[] }) {
           </tr>
         </thead>
         <tbody>
-          {props.map((prop) => (
-            <tr key={prop.name} className="border-b border-border-default last:border-0">
-              <td className="px-3 py-2 align-top font-mono text-body-sm text-content-primary">
-                {prop.name}
-                {prop.required ? <span className="text-error-base"> *</span> : null}
-              </td>
-              <td className="px-3 py-2 align-top font-mono text-body-sm text-accent-text">
-                {prop.type}
-              </td>
-              <td className="px-3 py-2 align-top font-mono text-body-sm text-content-secondary">
-                {prop.defaultValue ?? "—"}
-              </td>
-              <td className="px-3 py-2 align-top text-body-sm text-content-secondary">
-                {prop.description || "—"}
+          {props.length === 0 ? (
+            <tr>
+              <td colSpan={4} className="py-3 text-body-sm text-content-secondary">
+                没有自定义 props；其余 DOM 属性透传到底层元素。
               </td>
             </tr>
-          ))}
+          ) : (
+            props.map((prop) => (
+              <tr key={prop.name}>
+                <td className="border-b border-border-default py-2.5 pr-3 align-top font-mono text-code whitespace-nowrap text-content-primary">
+                  {prop.name}
+                  {prop.required ? <span className="text-error-base"> *</span> : null}
+                </td>
+                <td className="border-b border-border-default py-2.5 pr-3 align-top font-mono text-body-sm wrap-anywhere text-accent-text">
+                  {prop.type}
+                </td>
+                <td className="border-b border-border-default py-2.5 pr-3 align-top font-mono text-body-sm text-content-secondary">
+                  {prop.defaultValue ?? "-"}
+                </td>
+                <td className="border-b border-border-default py-2.5 pr-3 align-top text-body-sm leading-relaxed text-content-secondary">
+                  {prop.description || "-"}
+                </td>
+              </tr>
+            ))
+          )}
         </tbody>
       </table>
     </div>

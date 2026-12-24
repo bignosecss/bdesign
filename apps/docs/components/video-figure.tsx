@@ -32,7 +32,7 @@ export function VideoFigure({
         height={height}
         poster={poster}
         aria-label={label}
-        className="h-auto w-full max-w-[740px] rounded-lg border border-border-default bg-surface-muted"
+        className="h-auto w-full max-w-[740px] rounded-lg bg-surface-raised"
       >
         <source src={src} type="video/mp4" />
       </video>
