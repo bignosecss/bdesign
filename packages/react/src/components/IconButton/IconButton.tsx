@@ -1,9 +1,9 @@
 "use client";
 
+import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
-import { forwardRef, type ButtonHTMLAttributes } from "react";
+import { isValidElement, type ComponentProps } from "react";
 import { cn } from "../../lib/cn";
-import { Slot } from "../../lib/slot";
 
 export const iconButtonVariants = cva(
   [
@@ -34,25 +34,47 @@ export const iconButtonVariants = cva(
   },
 );
 
-export type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-label"> &
+export type IconButtonState = {
+  /** Whether the button is disabled. */
+  disabled: boolean;
+};
+
+export type IconButtonProps = Omit<ComponentProps<"button">, "aria-label"> &
   VariantProps<typeof iconButtonVariants> & {
     /** Accessible name. Required: an icon alone carries no text. */
     label: string;
-    asChild?: boolean;
+    /** Render another element or function instead of the default `button`. */
+    render?: useRender.RenderProp<IconButtonState>;
   };
 
 /** An icon-only action. `label` is mandatory and becomes `aria-label`. */
-export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { variant, size, label, asChild = false, className, type, ...props },
+export function IconButton({
+  variant,
+  size,
+  label,
+  className,
+  type,
+  disabled,
+  render,
   ref,
-) {
+  ...props
+}: IconButtonProps) {
   const classes = cn(iconButtonVariants({ variant, size }), className);
+  const isButtonRender =
+    render === undefined || (isValidElement(render) && render.type === "button");
+  const typeAttr = type ?? (isButtonRender ? "button" : undefined);
 
-  if (asChild) {
-    return <Slot ref={ref} aria-label={label} className={classes} {...props} />;
-  }
-
-  return (
-    <button ref={ref} type={type ?? "button"} aria-label={label} className={classes} {...props} />
-  );
-});
+  return useRender({
+    render,
+    ref,
+    state: { disabled: Boolean(disabled) },
+    props: {
+      ...props,
+      disabled,
+      "aria-label": label,
+      className: classes,
+      ...(typeAttr !== undefined ? { type: typeAttr } : {}),
+    },
+    defaultTagName: "button",
+  });
+}

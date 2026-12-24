@@ -91,8 +91,14 @@ function TermCard({ term, playing }: { term: ChatTerm; playing: boolean }) {
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-label-sm text-content-tertiary">Build with</span>
         {term.buildWith.map((item) => (
-          <Button key={item} asChild variant="outlined" size="xs" className="font-mono">
-            <Link href={buildWithHref(item)}>{item}</Link>
+          <Button
+            key={item}
+            render={<Link href={buildWithHref(item)} />}
+            variant="outlined"
+            size="xs"
+            className="font-mono"
+          >
+            {item}
           </Button>
         ))}
       </div>

@@ -32,11 +32,11 @@ export default function NotFound() {
           下的新地址。
         </Text>
         <div className="flex flex-wrap gap-3">
-          <Button asChild variant="filled">
-            <Link href="/docs">回到文档</Link>
+          <Button render={<Link href="/docs" />} variant="filled">
+            回到文档
           </Button>
-          <Button asChild variant="tonal">
-            <Link href="/">返回首页</Link>
+          <Button render={<Link href="/" />} variant="tonal">
+            返回首页
           </Button>
         </div>
       </main>

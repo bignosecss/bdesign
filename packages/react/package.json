@@ -29,7 +29,7 @@
     "build": "pnpm run build:js && pnpm run build:css",
     "build:js": "tsup",
     "build:css": "tailwindcss -i src/styles.css -o dist/styles.css",
-    "check": "node scripts/check-components.mjs",
+    "check": "node scripts/check-components.mjs && tsc --noEmit",
     "test": "vitest run"
   },
   "peerDependencies": {
@@ -37,7 +37,7 @@
     "react-dom": ">=19"
   },
   "dependencies": {
-    "@base-ui-components/react": "1.0.0-rc.0",
+    "@base-ui/react": "^1.10.0",
     "@bignosecss/bdesign": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

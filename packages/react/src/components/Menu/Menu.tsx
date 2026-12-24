@@ -1,31 +1,18 @@
 "use client";
 
-import { Menu as Primitive } from "@base-ui-components/react/menu";
-import { forwardRef, type ComponentProps, type HTMLAttributes } from "react";
-import { asChildRender } from "../../lib/as-child";
+import { Menu as Primitive } from "@base-ui/react/menu";
+import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 
 const Root = Primitive.Root;
 
-export type MenuTriggerProps = ComponentProps<typeof Primitive.Trigger> & { asChild?: boolean };
+export type MenuTriggerProps = ComponentProps<typeof Primitive.Trigger>;
 
-const Trigger = forwardRef<HTMLButtonElement, MenuTriggerProps>(function Trigger(
-  { asChild, children, ...props },
-  ref,
-) {
-  const render = asChildRender(asChild, children);
-  if (render) return <Primitive.Trigger ref={ref} render={render} {...props} />;
-  return (
-    <Primitive.Trigger ref={ref} {...props}>
-      {children}
-    </Primitive.Trigger>
-  );
-});
+function Trigger({ ref, ...props }: MenuTriggerProps) {
+  return <Primitive.Trigger ref={ref} {...props} />;
+}
 
-const Content = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.Popup>>(function Content(
-  { className, children, ...props },
-  ref,
-) {
+function Content({ className, children, ref, ...props }: ComponentProps<typeof Primitive.Popup>) {
   return (
     <Primitive.Portal>
       <Primitive.Positioner sideOffset={6} className="z-50">
@@ -46,12 +33,9 @@ const Content = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.Popup
       </Primitive.Positioner>
     </Primitive.Portal>
   );
-});
+}
 
-const Item = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.Item>>(function Item(
-  { className, ...props },
-  ref,
-) {
+function Item({ className, ref, ...props }: ComponentProps<typeof Primitive.Item>) {
   return (
     <Primitive.Item
       ref={ref}
@@ -64,39 +48,31 @@ const Item = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.Item>>(f
       {...props}
     />
   );
-});
+}
 
-const Group = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.Group>>(function Group(
-  { className, ...props },
-  ref,
-) {
+function Group({ className, ref, ...props }: ComponentProps<typeof Primitive.Group>) {
   return <Primitive.Group ref={ref} className={cn("py-1", className as string)} {...props} />;
-});
+}
 
-const GroupLabel = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.GroupLabel>>(
-  function GroupLabel({ className, ...props }, ref) {
-    return (
-      <Primitive.GroupLabel
-        ref={ref}
-        className={cn("px-2.5 py-1 text-label-sm text-content-tertiary", className as string)}
-        {...props}
-      />
-    );
-  },
-);
+function GroupLabel({ className, ref, ...props }: ComponentProps<typeof Primitive.GroupLabel>) {
+  return (
+    <Primitive.GroupLabel
+      ref={ref}
+      className={cn("px-2.5 py-1 text-label-sm text-content-tertiary", className as string)}
+      {...props}
+    />
+  );
+}
 
-const Separator = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function Separator(
-  { className, ...props },
-  ref,
-) {
+function Separator({ className, ref, ...props }: ComponentProps<typeof Primitive.Separator>) {
   return (
     <Primitive.Separator
       ref={ref}
       className={cn("my-1 h-px bg-border-default", className)}
-      {...(props as object)}
+      {...props}
     />
   );
-});
+}
 
 type MenuComponent = typeof Root & {
   Trigger: typeof Trigger;

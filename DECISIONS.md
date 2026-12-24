@@ -1,6 +1,6 @@
 # Decisions
 
-Status: active. Last reviewed: 2026-12-23. Revisit a record when the code contradicts it or its
+Status: active. Last reviewed: 2026-12-24. Revisit a record when the code contradicts it or its
 recorded cost stops being acceptable; supersede with a new dated entry instead of rewriting history.
 
 This file records implementation decisions that are not obvious from `DESIGN.md`, the code or git
@@ -474,3 +474,25 @@ loop, or a third consumer package needs shared pipelines.
   of D31 (the prototype's D30, renumbered because PR #23 already holds D30): D31 still listed
   `AI 对话界面` before the Conversation components, while the sidebar now lists the 13
   Conversation components flat without it. D31's flat-shell chrome choices stand.
+
+## D36 — Native Base UI composition and React 19 ref props (2026-12-24)
+
+- **Choice:** `@base-ui/react` `^1.10.0` is the only Base UI dependency. Dialog, Menu, HoverCard
+  and Toast wrappers expose Base UI's native `render` prop directly, while `Button` and
+  `IconButton` implement their own `render` support with `@base-ui/react/use-render`. Public
+  components accept React 19's `ref` as a normal prop with no wrapper component. The Radix-style
+  `asChild` prop, local `Slot` implementation and translation helper are removed without an alias.
+  The component gate rejects legacy composition references in active source, docs, tests,
+  generated files and the lockfile, and verifies that `@base-ui/react` is declared. Supersedes D13
+  and D3's package choice.
+- **Alternative:** keep `asChild` as a compatibility alias or translation layer, or remain on the
+  renamed `@base-ui-components/react` release candidate.
+- **Reason:** Base UI 1.x is the stable package and natively merges element or function render
+  targets into its triggers and controls. Keeping a Radix-style translation layer duplicated the
+  merge contract and hid the props Base UI already supports; React 19 ref-as-prop removes
+  `forwardRef` wrappers while keeping DOM refs on the rendered element.
+- **Cost:** this is a breaking public API migration: consumers replace `<Component asChild>` with
+  `render={<Element />}` (or a function on Base UI wrappers and `Button`/`IconButton`), pass refs
+  as normal props, and must use React 19. The static gate forbids reintroducing the removed tokens
+  in active files, and the composition contract tests cover prop, class, style, event, state and
+  ref merging plus accessibility.

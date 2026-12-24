@@ -1,7 +1,7 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
-import { forwardRef, type HTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 
 export const avatarVariants = cva(
@@ -18,7 +18,7 @@ export const avatarVariants = cva(
   },
 );
 
-export type AvatarProps = HTMLAttributes<HTMLSpanElement> &
+export type AvatarProps = ComponentProps<"span"> &
   VariantProps<typeof avatarVariants> & {
     src?: string;
     /** Accessible name for the person or entity. Required. */
@@ -28,10 +28,7 @@ export type AvatarProps = HTMLAttributes<HTMLSpanElement> &
   };
 
 /** Identity. Falls back to initials when no image is available. */
-export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
-  { src, alt, fallback, size, className, ...props },
-  ref,
-) {
+export function Avatar({ src, alt, fallback, size, className, ref, ...props }: AvatarProps) {
   return (
     <span ref={ref} className={cn(avatarVariants({ size }), className)} {...props}>
       {src ? (
@@ -43,4 +40,4 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
       )}
     </span>
   );
-});
+}

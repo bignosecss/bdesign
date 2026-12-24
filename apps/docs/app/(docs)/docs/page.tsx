@@ -95,11 +95,11 @@ export default function DocsIntroductionPage() {
           API，再用一条命令证明它们没有漂移。它先服务自己的文档站，再服务别的产品。
         </Text>
         <div className="flex flex-wrap items-center gap-3">
-          <Button asChild variant="filled">
-            <Link href={quickStartHref}>快速开始</Link>
+          <Button render={<Link href={quickStartHref} />} variant="filled">
+            快速开始
           </Button>
-          <Button asChild variant="tonal">
-            <Link href="/docs/components">浏览组件</Link>
+          <Button render={<Link href="/docs/components" />} variant="tonal">
+            浏览组件
           </Button>
         </div>
       </header>

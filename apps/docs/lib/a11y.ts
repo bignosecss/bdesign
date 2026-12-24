@@ -11,7 +11,7 @@ export const a11yNotes: Record<string, A11yNote> = {
   },
   Button: {
     keyboard: ["Enter 与 Space 都能触发。", "焦点环由 `:focus-visible` 提供。"],
-    semantics: ['默认为 `type="button"`，不会意外提交表单。', "`asChild` 渲染链接时保留链接语义。"],
+    semantics: ['默认为 `type="button"`，不会意外提交表单。', "`render` 渲染链接时保留链接语义。"],
   },
   IconButton: {
     keyboard: ["Enter 与 Space 都能触发。"],

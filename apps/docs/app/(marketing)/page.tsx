@@ -174,11 +174,11 @@ export default async function MarketingHomePage() {
           </Text>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button asChild variant="filled" size="md">
-              <Link href={quickStartHref}>快速开始</Link>
+            <Button render={<Link href={quickStartHref} />} variant="filled" size="md">
+              快速开始
             </Button>
-            <Button asChild variant="tonal" size="md">
-              <Link href="/docs/components">浏览组件</Link>
+            <Button render={<Link href="/docs/components" />} variant="tonal" size="md">
+              浏览组件
             </Button>
           </div>
         </div>
@@ -314,8 +314,8 @@ export default async function MarketingHomePage() {
             <code className="font-mono text-label-md">@bignosecss/bdesign/tailwind.css</code>。
           </SectionHeader>
           <div>
-            <Button asChild variant="outlined" size="md">
-              <Link href={quickStartHref}>阅读快速开始</Link>
+            <Button render={<Link href={quickStartHref} />} variant="outlined" size="md">
+              阅读快速开始
             </Button>
           </div>
         </div>

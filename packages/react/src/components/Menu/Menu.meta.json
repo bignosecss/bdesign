@@ -21,7 +21,7 @@
   ],
   "variants": {},
   "parts": {
-    "Menu.Trigger": "打开菜单的控件，支持 asChild。",
+    "Menu.Trigger": "打开菜单的控件，支持 render。",
     "Menu.Content": "Portal + Positioner + Popup。",
     "Menu.Item": "一条命令；data-highlighted 表示键盘高亮。",
     "Menu.Group": "动作分组。",
@@ -34,7 +34,7 @@
   },
   "aliases": ["Dropdown", "下拉菜单"],
   "replaces": ["手写 popover + roving tabindex"],
-  "example": "<Menu><Menu.Trigger asChild><Button>更多</Button></Menu.Trigger><Menu.Content><Menu.Item>重命名</Menu.Item></Menu.Content></Menu>",
+  "example": "<Menu><Menu.Trigger render={<Button />}>更多</Menu.Trigger><Menu.Content><Menu.Item>重命名</Menu.Item></Menu.Content></Menu>",
   "tokens": [
     "--surface-default",
     "--surface-muted",

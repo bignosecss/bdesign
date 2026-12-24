@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  forwardRef,
-  useContext,
-  useId,
-  type HTMLAttributes,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 export type FieldControl = {
@@ -24,7 +17,7 @@ export function useFieldControl(): FieldControl | null {
   return useContext(FieldContext);
 }
 
-export type FieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+export type FieldProps = Omit<ComponentProps<"div">, "children"> & {
   /** Visible label text. Associated with the control automatically. */
   label: string;
   /** Optional help text, referenced by `aria-describedby`. */
@@ -39,10 +32,17 @@ export type FieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
  * Wires a label, description and error message to one control.
  * The control reads the wiring from context, so consumers never assemble ids or aria attributes.
  */
-export const Field = forwardRef<HTMLDivElement, FieldProps>(function Field(
-  { label, description, error, required = false, children, className, id, ...props },
+export function Field({
+  label,
+  description,
+  error,
+  required = false,
+  children,
+  className,
+  id,
   ref,
-) {
+  ...props
+}: FieldProps) {
   const autoId = useId();
   const controlId = id ?? `field-${autoId}`;
   const descriptionId = description ? `${controlId}-description` : undefined;
@@ -77,4 +77,4 @@ export const Field = forwardRef<HTMLDivElement, FieldProps>(function Field(
       ) : null}
     </div>
   );
-});
+}

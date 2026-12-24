@@ -8,16 +8,12 @@ import { Dialog } from "./Dialog";
 function Demo() {
   return (
     <Dialog>
-      <Dialog.Trigger asChild>
-        <Button>打开</Button>
-      </Dialog.Trigger>
+      <Dialog.Trigger render={<Button />}>打开</Dialog.Trigger>
       <Dialog.Content>
         <Dialog.Title>确认删除？</Dialog.Title>
         <Dialog.Description>此操作不可撤销。</Dialog.Description>
         <Dialog.Footer>
-          <Dialog.Close asChild>
-            <Button variant="text">取消</Button>
-          </Dialog.Close>
+          <Dialog.Close render={<Button variant="text" />}>取消</Dialog.Close>
         </Dialog.Footer>
       </Dialog.Content>
     </Dialog>

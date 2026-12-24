@@ -21,11 +21,11 @@
   ],
   "variants": {},
   "parts": {
-    "Dialog.Trigger": "打开对话框的控件，支持 asChild。",
+    "Dialog.Trigger": "打开对话框的控件，支持 render。",
     "Dialog.Content": "Portal + Backdrop + Popup 的组合。",
     "Dialog.Title": "必填标题，成为对话框的无障碍名称。",
     "Dialog.Description": "说明文字，关联为 aria-describedby。",
-    "Dialog.Close": "关闭控件，支持 asChild。",
+    "Dialog.Close": "关闭控件，支持 render。",
     "Dialog.Footer": "底部动作区。"
   },
   "limits": {
@@ -35,7 +35,7 @@
   },
   "aliases": ["Modal", "弹窗"],
   "replaces": ["手写 role=dialog + focus trap"],
-  "example": "<Dialog><Dialog.Trigger asChild><Button>删除</Button></Dialog.Trigger><Dialog.Content><Dialog.Title>确认删除？</Dialog.Title></Dialog.Content></Dialog>",
+  "example": "<Dialog><Dialog.Trigger render={<Button />}>删除</Dialog.Trigger><Dialog.Content><Dialog.Title>确认删除？</Dialog.Title></Dialog.Content></Dialog>",
   "tokens": [
     "--scrim",
     "--surface-default",

@@ -7,9 +7,7 @@ import { HoverCard } from "./HoverCard";
 export const Basic = () => (
   <div className="flex items-center gap-3">
     <HoverCard>
-      <HoverCard.Trigger asChild>
-        <Button variant="outlined">查看定义</Button>
-      </HoverCard.Trigger>
+      <HoverCard.Trigger render={<Button variant="outlined" />}>查看定义</HoverCard.Trigger>
       <HoverCard.Content className="w-72 p-3">
         <p className="text-label-sm text-content-primary">HoverCard</p>
         <p className="mt-1 text-body-sm text-content-secondary">
@@ -26,9 +24,7 @@ export const Interactive = () => {
   return (
     <div className="flex items-center gap-3">
       <HoverCard>
-        <HoverCard.Trigger asChild>
-          <Button variant="tonal">查看贡献者</Button>
-        </HoverCard.Trigger>
+        <HoverCard.Trigger render={<Button variant="tonal" />}>查看贡献者</HoverCard.Trigger>
         <HoverCard.Content side="bottom" align="start" sideOffset={8} className="w-72 p-3">
           <p className="text-label-sm text-content-primary">wrenfield</p>
           <p className="mt-1 text-body-sm text-content-secondary">
