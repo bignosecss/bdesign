@@ -12,16 +12,21 @@
  *   - every literal internal link in TSX, navigation tables and the READMEs resolves to a route
  *     derived from the app tree (route groups removed) expanded with the component registry and
  *     the foundation slugs in lib/nav.ts
+ *   - every page under app/(docs)/docs/resources is listed in lib/nav.ts resources and every
+ *     resources entry has a page
+ *   - every `pnpm <name>` command in the getting-started COMMANDS table exists in root
+ *     package.json scripts
  *   - Pagefind scope markers stay on the docs shell and chrome and out of (marketing)
  *
  * Reads the repository; writes nothing. Fails when the registry is stale, a raw color appears,
  * `bd-breakout` reappears, a link or README site URL has no route, the route tree cannot be
- * derived (missing dynamic page, unsupported dynamic route, zero component/foundation slugs), or
- * a Pagefind scope marker is missing or misplaced.
+ * derived (missing dynamic page, unsupported dynamic route, zero component/foundation slugs), a
+ * resource page and lib/nav.ts resources disagree, a getting-started COMMANDS command has no
+ * root script, or a Pagefind scope marker is missing or misplaced.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, relative, sep } from "node:path";
+import { basename, dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -318,6 +323,89 @@ for (const file of files.filter((path) => /\.tsx?$/.test(path))) {
   }
 }
 
+/* 4b. Resources navigation completeness ------------------------------------ */
+const RESOURCES_DIR = join(APP_DIR, "app/(docs)/docs/resources");
+const resourcePageFiles = existsSync(RESOURCES_DIR)
+  ? walk(RESOURCES_DIR).filter((file) => basename(file) === "page.tsx")
+  : [];
+const resourceRouteFor = (file) => {
+  const segments = relative(RESOURCES_DIR, dirname(file)).split(sep).filter(Boolean);
+  return segments.length === 0 ? "/docs/resources" : `/docs/resources/${segments.join("/")}`;
+};
+const resourceRoutesByPage = new Map(
+  resourcePageFiles
+    .map((file) => [resourceRouteFor(file), file])
+    .sort((a, b) => a[0].localeCompare(b[0])),
+);
+const resourcesBlock = navSource.match(/export const resources = \[([\s\S]*?)\] as const;/)?.[1];
+if (resourcesBlock === undefined) {
+  errors.push("could not parse resources from lib/nav.ts");
+} else {
+  const navResources = [...resourcesBlock.matchAll(/href:\s*"(\/docs\/resources[^"]*)"/g)].map(
+    (match) => match[1],
+  );
+  if (navResources.length === 0) {
+    errors.push("lib/nav.ts resources lists no entries");
+  }
+  const seenResourceHrefs = new Set();
+  for (const href of navResources) {
+    if (seenResourceHrefs.has(href)) {
+      errors.push(`lib/nav.ts resources lists "${href}" more than once`);
+    }
+    seenResourceHrefs.add(href);
+    if (!resourceRoutesByPage.has(href)) {
+      errors.push(
+        `lib/nav.ts resources entry "${href}" has no page under app/(docs)/docs/resources/`,
+      );
+    }
+  }
+  for (const [route, file] of resourceRoutesByPage) {
+    if (!seenResourceHrefs.has(route)) {
+      errors.push(
+        `${rel(file)}: resources page route "${route}" is missing from lib/nav.ts resources`,
+      );
+    }
+  }
+}
+
+/* 4c. Getting-started commands exist in root package.json ------------------ */
+const rootPackagePath = join(REPO_DIR, "package.json");
+const rootScripts = new Set();
+if (!existsSync(rootPackagePath)) {
+  errors.push("root package.json is missing");
+} else {
+  try {
+    const rootPackage = JSON.parse(readFileSync(rootPackagePath, "utf8"));
+    for (const name of Object.keys(rootPackage.scripts ?? {})) rootScripts.add(name);
+  } catch (error) {
+    errors.push(`could not parse root package.json (${error.message})`);
+  }
+}
+const gettingStartedFile = join(APP_DIR, "app/(docs)/docs/getting-started/page.tsx");
+if (!existsSync(gettingStartedFile)) {
+  errors.push("app/(docs)/docs/getting-started/page.tsx is missing");
+} else {
+  const gettingStartedSource = readFileSync(gettingStartedFile, "utf8");
+  const commandsBlock = gettingStartedSource.match(
+    /const COMMANDS = \[([\s\S]*?)\] as const;/,
+  )?.[1];
+  if (commandsBlock === undefined) {
+    errors.push("could not parse COMMANDS from app/(docs)/docs/getting-started/page.tsx");
+  } else {
+    const commands = [...commandsBlock.matchAll(/\[\s*"pnpm ([^"]+)"/g)].map((match) => match[1]);
+    if (commands.length === 0) {
+      errors.push("app/(docs)/docs/getting-started/page.tsx COMMANDS lists no pnpm commands");
+    }
+    for (const command of commands) {
+      if (!rootScripts.has(command)) {
+        errors.push(
+          `app/(docs)/docs/getting-started/page.tsx COMMANDS lists "pnpm ${command}" but root package.json has no "${command}" script`,
+        );
+      }
+    }
+  }
+}
+
 for (const readme of ["README.md", "README.zh-CN.md"]) {
   const file = join(REPO_DIR, readme);
   if (!existsSync(file)) {
@@ -373,5 +461,5 @@ const scanned = files.filter((path) => /\.(?:tsx?|css|svg)$/.test(path)).length 
 console.log(
   `docs check passed: registry fresh, ${scanned} files free of raw colors and the removed ` +
     `bd-breakout utility (brand SVGs use token values), ${routes.size} routes derived and links ` +
-    `resolve, Pagefind scope intact`,
+    `resolve, resources nav complete, getting-started commands exist, Pagefind scope intact`,
 );

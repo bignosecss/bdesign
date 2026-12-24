@@ -78,6 +78,36 @@ test.describe("docs information architecture", () => {
       "#cli-install",
     );
     await expect(toc.getByRole("link", { name: "验证命令" })).toBeVisible();
+    expect(await toc.getByRole("link").allTextContents()).toEqual([
+      "环境要求",
+      "通过 shadcn CLI 安装",
+      "通过 npm 安装",
+      "样式与组件",
+      "Tailwind（可选）",
+      "本地开发",
+      "验证命令",
+    ]);
+    expect(
+      await toc
+        .getByRole("link")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    ).toEqual([
+      "#requirements",
+      "#cli-install",
+      "#install",
+      "#usage",
+      "#tailwind",
+      "#local-dev",
+      "#verify",
+    ]);
+
+    const resourcesList = sidebar.getByRole("list", { name: "资源" });
+    await expect(
+      resourcesList.getByRole("link", { name: "CLI 注册表", exact: true }),
+    ).toHaveAttribute("href", "/docs/resources/registry/");
+    await expect(
+      resourcesList.getByRole("link", { name: "DESIGN.md", exact: true }),
+    ).toHaveAttribute("href", "/docs/resources/design-md/");
 
     const pager = page.getByRole("navigation", { name: "上一页和下一页" });
     await expect(pager.getByRole("link", { name: /上一页/ })).toHaveAttribute("href", "/docs/");
@@ -178,9 +208,11 @@ test.describe("docs information architecture", () => {
 
     const toc = page.getByRole("navigation", { name: "本页目录导航" });
     for (const label of [
+      "安装",
+      "使用",
+      "示例",
       "什么时候用",
       "什么时候不用",
-      "示例",
       "Variants",
       "Sizes",
       "Props",
@@ -190,10 +222,31 @@ test.describe("docs information architecture", () => {
     ]) {
       await expect(toc.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
-    await expect(toc.getByRole("link", { name: "安装", exact: true })).toHaveCount(0);
+    expect(await toc.getByRole("link").allTextContents()).toEqual([
+      "安装",
+      "使用",
+      "示例",
+      "什么时候用",
+      "什么时候不用",
+      "Variants",
+      "Sizes",
+      "Props",
+      "使用的 token",
+      "无障碍",
+      "Do / Don't",
+    ]);
+    await expect(toc.getByRole("link", { name: "安装", exact: true })).toHaveAttribute(
+      "href",
+      "#installation",
+    );
+    await expect(toc.getByRole("link", { name: "使用", exact: true })).toHaveAttribute(
+      "href",
+      "#usage",
+    );
     await expect(toc.getByRole("link", { name: "Tones", exact: true })).toHaveCount(0);
     await expect(toc.getByRole("link", { name: "Props" })).toHaveAttribute("href", "#props");
     await expect(page.locator("#props")).toBeVisible();
+    await expect(page.locator("#installation")).toBeVisible();
     await expect(page.locator("#install")).toHaveCount(0);
 
     const pager = page.getByRole("navigation", { name: "上一页和下一页" });
@@ -209,6 +262,174 @@ test.describe("docs information architecture", () => {
     await toc.getByRole("link", { name: "使用的 token" }).click();
     await expect(page).toHaveURL(/#tokens$/);
     await expect(page.locator("#tokens")).toBeInViewport();
+  });
+
+  test("component page Installation switches CLI/Manual, package managers, files and styles", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
+
+    const installation = page.locator("[data-installation]");
+    await expect(installation.getByRole("heading", { level: 2, name: "安装" })).toBeVisible();
+    const cliTab = installation.getByRole("tab", { name: "CLI", exact: true });
+    const manualTab = installation.getByRole("tab", { name: "Manual", exact: true });
+    await expect(cliTab).toHaveAttribute("aria-selected", "true");
+    await expect(manualTab).toHaveAttribute("aria-selected", "false");
+
+    const cliPanel = installation.locator('[data-install-panel="cli"]');
+    const manualPanel = installation.locator('[data-install-panel="manual"]');
+    await expect(cliPanel).toBeVisible();
+    await expect(manualPanel).toBeHidden();
+    await expect(cliPanel.locator('[data-install-command="cli"]')).toHaveText(
+      "pnpm dlx shadcn@latest add @bdesign/button",
+    );
+
+    const managers = installation.getByRole("group", { name: "包管理器" });
+    await expect(managers.getByRole("button", { name: "pnpm", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    for (const [manager, command] of [
+      ["npm", "npx shadcn@latest add @bdesign/button"],
+      ["yarn", "yarn dlx shadcn@latest add @bdesign/button"],
+      ["bun", "bunx --bun shadcn@latest add @bdesign/button"],
+      ["pnpm", "pnpm dlx shadcn@latest add @bdesign/button"],
+    ] as const) {
+      await managers.getByRole("button", { name: manager, exact: true }).click();
+      await expect(managers.getByRole("button", { name: manager, exact: true })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await expect(cliPanel.locator('[data-install-command="cli"]')).toHaveText(command);
+    }
+
+    const cliRow = installation.locator('[data-command-row="cli"]');
+    await cliRow.getByRole("button", { name: "复制 CLI 安装命令：Button" }).click();
+    await expect(cliRow.getByRole("status")).toHaveText("已复制");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "pnpm dlx shadcn@latest add @bdesign/button",
+    );
+
+    await manualTab.click();
+    await expect(manualTab).toHaveAttribute("aria-selected", "true");
+    await expect(cliTab).toHaveAttribute("aria-selected", "false");
+    await expect(manualPanel).toBeVisible();
+    await expect(cliPanel).toBeHidden();
+
+    const depsRow = installation.locator('[data-command-row="deps"]');
+    const depsCommand = await depsRow.locator('[data-install-command="deps"]').textContent();
+    expect(depsCommand).toBe(
+      "pnpm add @base-ui/react @pterosaurscannotfly/bdesign class-variance-authority clsx tailwind-merge",
+    );
+    await depsRow.getByRole("button", { name: "复制依赖安装命令：Button" }).click();
+    await expect(depsRow.getByRole("status")).toHaveText("已复制");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(depsCommand);
+
+    await managers.getByRole("button", { name: "npm", exact: true }).click();
+    await expect(depsRow.locator('[data-install-command="deps"]')).toHaveText(
+      "npm install @base-ui/react @pterosaurscannotfly/bdesign class-variance-authority clsx tailwind-merge",
+    );
+    await managers.getByRole("button", { name: "yarn", exact: true }).click();
+    await expect(depsRow.locator('[data-install-command="deps"]')).toContainText("yarn add ");
+    await managers.getByRole("button", { name: "bun", exact: true }).click();
+    await expect(depsRow.locator('[data-install-command="deps"]')).toContainText("bun add ");
+    await managers.getByRole("button", { name: "pnpm", exact: true }).click();
+
+    const fileCards = manualPanel.locator("[data-install-file]");
+    await expect(fileCards).toHaveCount(2);
+    expect(
+      await fileCards.evaluateAll((cards) =>
+        cards.map((card) => card.getAttribute("data-install-file")),
+      ),
+    ).toEqual(["lib/cn.ts", "components/ui/button.tsx"]);
+
+    const rootCard = manualPanel.locator('[data-install-file="components/ui/button.tsx"]');
+    const toggle = rootCard.getByRole("button", {
+      name: "展开：components/ui/button.tsx",
+    });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    const code = rootCard.locator("[data-install-code]");
+    const collapsedHeight = (await code.boundingBox())?.height ?? 0;
+    expect(collapsedHeight).toBeGreaterThan(0);
+    expect(collapsedHeight).toBeLessThanOrEqual(160);
+    await toggle.click();
+    const collapseToggle = rootCard.getByRole("button", {
+      name: "收起：components/ui/button.tsx",
+    });
+    await expect(collapseToggle).toHaveAttribute("aria-expanded", "true");
+    const expandedHeight = (await code.boundingBox())?.height ?? 0;
+    expect(expandedHeight).toBeGreaterThan(collapsedHeight);
+    await expect(code).toContainText("export function Button");
+    await rootCard.getByRole("button", { name: "复制源码：components/ui/button.tsx" }).click();
+    await expect(rootCard.getByRole("status")).toHaveText("已复制");
+    const copiedSource = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copiedSource).toContain('"use client";');
+    expect(copiedSource).toContain('from "@/lib/cn"');
+
+    const styleCards = manualPanel.locator("[data-install-style]");
+    await expect(styleCards).toHaveCount(1);
+    const appCss = manualPanel.locator('[data-install-style="app.css"]');
+    await expect(appCss).toContainText('@import "@pterosaurscannotfly/bdesign/tailwind.css";');
+    await expect(appCss).toContainText('@import "@pterosaurscannotfly/bdesign/styles.css";');
+    await expect(appCss).toContainText(".md-state");
+    await expect(manualPanel.locator('[data-install-style="chat.css"]')).toHaveCount(0);
+    await appCss.getByRole("button", { name: "复制样式：app.css" }).click();
+    await expect(appCss.getByRole("status")).toHaveText("已复制");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(".md-state");
+
+    const npmAlternative = installation.locator("[data-npm-alternative]");
+    await expect(npmAlternative).toContainText("@pterosaurscannotfly/bdesign-react");
+    await expect(
+      npmAlternative.getByRole("link", { name: "快速开始 · 通过 npm 安装" }),
+    ).toHaveAttribute("href", "/docs/getting-started/#install");
+
+    const usageSection = page.locator("section").filter({ has: page.locator("#usage") });
+    await expect(usageSection.getByRole("heading", { level: 2, name: "使用" })).toBeVisible();
+    const usageSnippet = usageSection.locator("[data-usage-snippet]");
+    await expect(usageSnippet).toContainText('import { Button } from "@/components/ui/button";');
+    await usageSnippet.getByRole("button", { name: "复制 usage import 语句" }).click();
+    await expect(usageSnippet.getByRole("status")).toHaveText("已复制");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      'import { Button } from "@/components/ui/button";',
+    );
+  });
+
+  test("chat component Manual installation includes transitive files and chat styles", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/chat-message/", { waitUntil: "networkidle" });
+    const installation = page.locator("[data-installation]");
+    await installation.getByRole("tab", { name: "Manual", exact: true }).click();
+    const manualPanel = installation.locator('[data-install-panel="manual"]');
+    await expect(manualPanel).toBeVisible();
+
+    expect(
+      await manualPanel
+        .locator("[data-install-file]")
+        .evaluateAll((cards) => cards.map((card) => card.getAttribute("data-install-file"))),
+    ).toEqual([
+      "lib/cn.ts",
+      "components/ui/button.tsx",
+      "components/ui/dot.tsx",
+      "lib/chat-shared.tsx",
+      "components/ui/text.tsx",
+      "components/ui/chat-message.tsx",
+    ]);
+    expect(
+      await manualPanel
+        .locator("[data-install-style]")
+        .evaluateAll((cards) => cards.map((card) => card.getAttribute("data-install-style"))),
+    ).toEqual(["app.css", "chat.css"]);
+    const appCss = manualPanel.locator('[data-install-style="app.css"]');
+    await expect(appCss).toContainText(".md-state");
+    const chatCss = manualPanel.locator('[data-install-style="chat.css"]');
+    await expect(chatCss).toContainText("chat-shimmer");
+    await expect(chatCss).toContainText(".bds-chat-shimmer-text");
+    await expect(chatCss).toContainText("prefers-reduced-motion");
+    await expect(chatCss).toContainText("forced-colors");
+    await expect(manualPanel).toContainText("reduced-motion / forced-colors");
   });
 
   test("CLI registry page lists every component install command", async ({ page, context }) => {
@@ -231,6 +452,12 @@ test.describe("docs information architecture", () => {
     await expect(npmInstall).toHaveAttribute("href", "/docs/getting-started/#install");
     const catalog = main.getByRole("link", { name: "https://bdesign.bignose.xyz/r/registry.json" });
     await expect(catalog).toHaveAttribute("href", "https://bdesign.bignose.xyz/r/registry.json");
+
+    const sidebar = page.getByRole("navigation", { name: "文档", exact: true });
+    await expect(sidebar.getByRole("link", { name: "CLI 注册表", exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
 
     const breadcrumb = page.getByRole("navigation", { name: "面包屑" });
     await expect(breadcrumb.getByRole("link", { name: "CLI 注册表" })).toHaveAttribute(
@@ -398,9 +625,21 @@ test.describe("docs information architecture", () => {
     const links = dialog.locator(".pagefind-ui__result-link");
 
     // "AI 元素与完整目录" only appears on the landing page, which has no pagefind body.
+    // Partial term matches in other docs pages are allowed; the landing URL must never appear.
     await input.fill("AI 元素与完整目录");
+    await expect
+      .poll(async () => dialog.locator(".pagefind-ui__message").textContent(), { timeout: 10_000 })
+      .toMatch(/找到/);
+    const landingLinks = await links.evaluateAll((items) =>
+      items
+        .map((item) => item.getAttribute("href") ?? "")
+        .filter((href) => href === "/" || href.startsWith("/?")),
+    );
+    expect(landingLinks).toEqual([]);
+
+    await input.fill("qxzjvkwp");
     await expect.poll(async () => links.count(), { timeout: 10_000 }).toBe(0);
-    await expect(dialog.getByText("没有找到 AI 元素与完整目录 的结果")).toBeVisible();
+    await expect(dialog.getByText("没有找到 qxzjvkwp 的结果")).toBeVisible();
 
     await input.fill("导航请用链接");
     const buttonResult = dialog.locator(
@@ -614,7 +853,7 @@ test.describe("docs information architecture", () => {
   test("Dot inline demo leaves the decorative dot unlabelled", async ({ page }) => {
     await page.goto("/docs/components/dot/", { waitUntil: "networkidle" });
 
-    const previews = page.locator('main [role="tabpanel"]:not([hidden])');
+    const previews = page.locator('main [data-demo-preview] [role="tabpanel"]:not([hidden])');
     await expect(previews).toHaveCount(3);
     const inline = previews.filter({ hasText: "等待确认" });
     await expect(inline.getByRole("img", { name: "等待确认" })).toHaveCount(0);
