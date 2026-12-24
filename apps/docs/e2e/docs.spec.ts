@@ -69,6 +69,14 @@ test.describe("docs information architecture", () => {
       "href",
       "#requirements",
     );
+    await expect(toc.getByRole("link", { name: "通过 npm 安装" })).toHaveAttribute(
+      "href",
+      "#install",
+    );
+    await expect(toc.getByRole("link", { name: "通过 shadcn CLI 安装" })).toHaveAttribute(
+      "href",
+      "#cli-install",
+    );
     await expect(toc.getByRole("link", { name: "验证命令" })).toBeVisible();
 
     const pager = page.getByRole("navigation", { name: "上一页和下一页" });
@@ -80,21 +88,49 @@ test.describe("docs information architecture", () => {
 
     await expect(page.getByRole("heading", { level: 1, name: "快速开始" })).toBeVisible();
     await expect(page.getByText(/v\d+\.\d+\.\d+/).first()).toBeVisible();
-    await expect(page.locator("main")).toContainText(/bignosecss-bdesign-\d+\.\d+\.\d+\.tgz/);
+    await expect(page.getByRole("heading", { level: 2, name: "通过 npm 安装" })).toBeVisible();
+    const npmSection = page.locator("section").filter({ has: page.locator("#install") });
+    await expect(npmSection).toContainText("pnpm add @bignosecss/bdesign-react");
+    await expect(npmSection).toContainText("@bignosecss/bdesign");
+
+    const cliSection = page.locator("section").filter({ has: page.locator("#cli-install") });
+    await expect(
+      page.getByRole("heading", { level: 2, name: "通过 shadcn CLI 安装（源码分发）" }),
+    ).toBeVisible();
+    await expect(cliSection).toContainText("React 19");
+    await expect(cliSection).toContainText("Tailwind v4");
+    await expect(cliSection).toContainText(
+      '"@bdesign": "https://bdesign.bignose.xyz/r/{name}.json"',
+    );
+    await expect(cliSection).toContainText(
+      "pnpm dlx shadcn@latest registry add @bdesign=https://bdesign.bignose.xyz/r/{name}.json",
+    );
+    await expect(cliSection).toContainText("pnpm dlx shadcn@latest add @bdesign/button");
+    await expect(cliSection).toContainText("https://bdesign.bignose.xyz/r/registry.json");
+    await expect(cliSection).toContainText("@bignosecss/bdesign/styles.css");
+    await expect(cliSection).toContainText("@/components/ui/");
     await expect(page.locator("main")).toContainText("Node.js ≥ 22");
     await expect(page.locator("main")).toContainText("pnpm 12");
+    await expect(page.locator("main")).not.toContainText("暂未发布");
+    await expect(page.locator("main")).not.toContainText("tarball");
 
     const copyLabels = await page
       .locator("main button[aria-label^='复制代码：']")
       .evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label")));
     expect(copyLabels).toEqual(
       expect.arrayContaining([
-        "复制代码：bash · 打包 tarball",
-        "复制代码：bash · 安装 tarball",
+        "复制代码：bash · 安装 npm 包",
+        "复制代码：components.json",
+        "复制代码：bash · 添加命名空间",
+        "复制代码：bash · 添加组件",
         "复制代码：bash · 本地开发",
       ]),
     );
     expect(new Set(copyLabels).size).toBe(copyLabels.length);
+
+    await toc.getByRole("link", { name: "通过 shadcn CLI 安装" }).click();
+    await expect(page).toHaveURL(/#cli-install$/);
+    await expect(page.locator("#cli-install")).toBeInViewport();
 
     await toc.getByRole("link", { name: "验证命令" }).click();
     await expect(page).toHaveURL(/#verify$/);
@@ -137,6 +173,7 @@ test.describe("docs information architecture", () => {
 
     const toc = page.getByRole("navigation", { name: "本页目录导航" });
     for (const label of [
+      "安装",
       "什么时候用",
       "什么时候不用",
       "示例",
@@ -149,9 +186,32 @@ test.describe("docs information architecture", () => {
     ]) {
       await expect(toc.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
+    await expect(toc.getByRole("link", { name: "安装", exact: true })).toHaveAttribute(
+      "href",
+      "#install",
+    );
     await expect(toc.getByRole("link", { name: "Tones", exact: true })).toHaveCount(0);
     await expect(toc.getByRole("link", { name: "Props" })).toHaveAttribute("href", "#props");
     await expect(page.locator("#props")).toBeVisible();
+
+    const install = page.locator("section").filter({ has: page.locator("#install") });
+    await expect(install).toHaveCount(1);
+    await expect(
+      install.getByRole("heading", { level: 2, name: "安装", exact: true }),
+    ).toBeVisible();
+    await expect(install).toContainText("pnpm dlx shadcn@latest add @bdesign/button");
+    await expect(install).toContainText('import { Button } from "@/components/ui/button";');
+    await expect(install).toContainText("React 19");
+    await expect(install).toContainText("Tailwind v4");
+    await expect(install).toContainText("@bignosecss/bdesign-react");
+    await expect(install.getByRole("link", { name: "快速开始" })).toHaveAttribute(
+      "href",
+      "/docs/getting-started/#cli-install",
+    );
+    await expect(install.getByRole("button", { name: "复制安装命令：Button" })).toBeVisible();
+    await expect(
+      install.getByRole("button", { name: "复制源码 import 语句：Button" }),
+    ).toBeVisible();
 
     const pager = page.getByRole("navigation", { name: "上一页和下一页" });
     await expect(pager.getByRole("link", { name: /上一页/ })).toHaveAttribute(
@@ -166,6 +226,24 @@ test.describe("docs information architecture", () => {
     await toc.getByRole("link", { name: "使用的 token" }).click();
     await expect(page).toHaveURL(/#tokens$/);
     await expect(page.locator("#tokens")).toBeInViewport();
+  });
+
+  test("kebab-case component slugs drive the install command and source import", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/ask-user-question/", { waitUntil: "networkidle" });
+
+    const install = page.locator("section").filter({ has: page.locator("#install") });
+    await expect(install).toContainText("pnpm dlx shadcn@latest add @bdesign/ask-user-question");
+    await expect(install).toContainText(
+      'import { AskUserQuestion } from "@/components/ui/ask-user-question";',
+    );
+    await expect(
+      install.getByRole("button", { name: "复制安装命令：AskUserQuestion" }),
+    ).toBeVisible();
+    await expect(
+      install.getByRole("button", { name: "复制源码 import 语句：AskUserQuestion" }),
+    ).toBeVisible();
   });
 
   test("TOC anchors push history entries so Back returns through anchors", async ({ page }) => {
@@ -292,10 +370,11 @@ test.describe("docs information architecture", () => {
     await expect(input).toHaveAttribute("placeholder", "搜索文档…");
     const links = dialog.locator(".pagefind-ui__result-link");
 
-    // "AI 元素与完整目录" only appears on the landing page, which has no pagefind body.
-    await input.fill("AI 元素与完整目录");
+    // "从一份规范到一个站点" is the landing's "how it works" heading; the landing page has no
+    // pagefind body and docs never render the phrase.
+    await input.fill("从一份规范到一个站点");
     await expect.poll(async () => links.count(), { timeout: 10_000 }).toBe(0);
-    await expect(dialog.getByText("没有找到 AI 元素与完整目录 的结果")).toBeVisible();
+    await expect(dialog.getByText("没有找到 从一份规范到一个站点 的结果")).toBeVisible();
 
     await input.fill("导航请用链接");
     const buttonResult = dialog.locator(

@@ -1,6 +1,6 @@
 # Decisions
 
-Status: active. Last reviewed: 2026-12-23. Revisit a record when the code contradicts it or its
+Status: active. Last reviewed: 2026-12-24. Revisit a record when the code contradicts it or its
 recorded cost stops being acceptable; supersede with a new dated entry instead of rewriting history.
 
 This file records implementation decisions that are not obvious from `DESIGN.md`, the code or git
@@ -474,3 +474,48 @@ loop, or a third consumer package needs shared pipelines.
   of D31 (the prototype's D30, renumbered because PR #23 already holds D30): D31 still listed
   `AI 对话界面` before the Conversation components, while the sidebar now lists the 13
   Conversation components flat without it. D31's flat-shell chrome choices stand.
+
+## D36 — Compiled npm packages plus a shadcn source-copy registry
+
+- **Choice:** ship two complementary channels at version 0.4.0. The compiled npm packages keep
+  their names, `@bignosecss/bdesign` (tokens) and `@bignosecss/bdesign-react` (components), and
+  `pnpm add @bignosecss/bdesign-react` installs tokens as a dependency. In parallel, a
+  shadcn-compatible source-copy registry is published as static JSON from the docs site under the
+  `@bdesign` namespace, with item URL template `https://bdesign.bignose.xyz/r/{name}.json` and
+  catalog `https://bdesign.bignose.xyz/r/registry.json`. Consumers configure
+  `"registries": { "@bdesign": "https://bdesign.bignose.xyz/r/{name}.json" }` in `components.json`
+  (authoritative) or run
+  `pnpm dlx shadcn@latest registry add @bdesign=https://bdesign.bignose.xyz/r/{name}.json`, then
+  `pnpm dlx shadcn@latest add @bdesign/<slug>`. The namespace is a `components.json` alias, not an
+  npm scope. Entries are generated from component source, `meta.json` and package manifests into
+  git-ignored `apps/docs/public/r/` during `predev` and `prebuild`; `docs:build` exports them to
+  `out/r/`. Dependencies are declared by bare package names without versions, following the
+  official shadcn registry convention. The `base` item injects
+  `@import "@bignosecss/bdesign/tailwind.css"` and `@import "@bignosecss/bdesign/styles.css"`
+  through the official `css`/`@import` mechanism, and the shared chat styles are transformed from
+  the source CSS with PostCSS into `cssVars.theme` plus `@keyframes`, component and media rules.
+  Tokens stay a single npm dependency and are never copied as a CSS snapshot. Copied source lands
+  in the consumer's `components.json` aliases (defaults `@/components/ui/<slug>.tsx` and
+  `@/lib/*.ts(x)`) and is owned and edited by the consumer.
+- **Alternative:** renaming the npm packages into the `@bdesign` scope; copying token CSS snapshots
+  into registry items; writing a bdesign CLI; versioned registry paths such as
+  `/r/v0.4.0/<name>.json`; committing generated registry JSON to git.
+- **Reason:** the compiled package serves React 19 apps with no Tailwind setup or with a preference
+  for versioned compiled CSS, while the shadcn CLI channel serves Tailwind v4 projects that want
+  editable source per component. Keeping the npm names avoids breaking existing imports and keeps
+  package identity separate from the `components.json` alias. Importing tokens from npm in both
+  channels keeps `DESIGN.md`'s generated CSS as the only token source. Bare-name dependencies let
+  the CLI skip dependencies already declared, keep entries independent of release versions and
+  avoid hand-maintained duplicate version strings; the catalog remains one static file on the
+  existing docs host.
+- **Cost:** the registry must stay in parity with component directories, metadata and package
+  manifests; `pnpm check` enforces entry schema, the dependency graph and style mappings in memory,
+  `pnpm test` runs the official CLI against the generated registry as a hermetic smoke test,
+  `pnpm build` verifies the packed package artifacts, and the docs `postbuild` compares `out/r/`
+  byte-for-byte with freshly generated output. `apps/docs/public/r/` is generated and not
+  committed, so every dev/build run regenerates it. Because dependencies are unversioned, a
+  consumer's copied source installs the latest `@bignosecss/bdesign` available from npm and is
+  updated by re-running `shadcn add`; the registry has no per-version paths. **Revisit trigger:**
+  add versioned registry paths or pinned dependency versions if consumers need reproducible source
+  copies or offline installs, or if source copies drift from published tokens across versions; add
+  a custom CLI only if the official shadcn CLI stops supporting this distribution shape.

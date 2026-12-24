@@ -37,6 +37,20 @@ function tokenHref(token: string): string {
   return "/docs/foundations/color";
 }
 
+function SnippetRow({ code, ariaLabel }: { code: string; ariaLabel: string }) {
+  return (
+    <div
+      data-install-snippet
+      className="flex w-full max-w-xl flex-wrap items-center justify-between gap-2 rounded-lg border border-border-default bg-surface-muted px-3 py-1.5"
+    >
+      <code className="min-w-0 overflow-x-auto font-mono text-body-sm whitespace-nowrap text-content-primary">
+        {code}
+      </code>
+      <CopyButton text={code} label="复制" ariaLabel={ariaLabel} />
+    </div>
+  );
+}
+
 function ProseList({ title, items }: { title: string; items: string[] }) {
   if (items.length === 0) return null;
   return (
@@ -93,6 +107,8 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
   const notes = a11yNotes[entry.name];
   const vocabularyCount = chatTermsForComponent(entry.name).length;
   const importCode = `import { ${entry.name} } from "@bignosecss/bdesign-react";`;
+  const installCode = `pnpm dlx shadcn@latest add @bdesign/${entry.slug}`;
+  const sourceImportCode = `import { ${entry.name} } from "@/components/ui/${entry.slug}";`;
 
   return (
     <article className="flex flex-col gap-10">
@@ -118,6 +134,37 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
           <CopyButton text={importCode} label="复制" ariaLabel="复制 import 语句" />
         </div>
       </header>
+
+      <section className="flex flex-col gap-3">
+        <Heading level={2} id={componentSectionIds.install}>
+          安装
+        </Heading>
+        <Text size="body-sm" tone="secondary" className="max-w-2xl">
+          通过 shadcn CLI 把源码复制进项目，需要 React 19、Tailwind v4 与已初始化的 shadcn
+          项目；命名空间配置与前置条件见
+          <Link
+            href="/docs/getting-started/#cli-install"
+            className="mx-1 rounded-sm text-accent-text underline underline-offset-2 hover:decoration-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
+            快速开始
+          </Link>
+          。也可以安装编译版 @bignosecss/bdesign-react，用页首的 import 语句直接导入。
+        </Text>
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <Text size="body-sm" tone="secondary">
+              添加源码
+            </Text>
+            <SnippetRow code={installCode} ariaLabel={`复制安装命令：${entry.name}`} />
+          </div>
+          <div className="flex flex-col gap-1">
+            <Text size="body-sm" tone="secondary">
+              从源码路径导入（默认 aliases）
+            </Text>
+            <SnippetRow code={sourceImportCode} ariaLabel={`复制源码 import 语句：${entry.name}`} />
+          </div>
+        </div>
+      </section>
 
       <section className="flex flex-col gap-4">
         <Heading level={2} id={componentSectionIds.examples}>

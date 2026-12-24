@@ -17,6 +17,7 @@ export type TocTreeNode = {
 
 /** Stable heading ids shared by component pages and the table of contents. */
 export const componentSectionIds = {
+  install: "install",
   whenToUse: "when-to-use",
   whenNotToUse: "when-not-to-use",
   examples: "examples",
@@ -63,7 +64,8 @@ const STATIC_TOC: Record<string, TocItem[]> = {
   ],
   "/docs/getting-started": [
     { id: "requirements", label: "环境要求" },
-    { id: "install", label: "从仓库打包安装" },
+    { id: "install", label: "通过 npm 安装" },
+    { id: "cli-install", label: "通过 shadcn CLI 安装" },
     { id: "usage", label: "样式与组件" },
     { id: "tailwind", label: "Tailwind（可选）" },
     { id: "local-dev", label: "本地开发" },
@@ -197,7 +199,10 @@ export function getToc(pathname: string): TocItem[] {
     const meta = entry.meta as Record<string, Record<string, string> | undefined>;
     const has = (key: string) => Object.keys(meta[key] ?? {}).length > 0;
     const ids = componentSectionIds;
-    const items: TocItem[] = [{ id: ids.examples, label: "示例" }];
+    const items: TocItem[] = [
+      { id: ids.install, label: "安装" },
+      { id: ids.examples, label: "示例" },
+    ];
     if (entry.name === "AskUserQuestion") {
       items.push({ id: "interaction", label: "交互约定" }, { id: "recording", label: "录屏" });
     }
