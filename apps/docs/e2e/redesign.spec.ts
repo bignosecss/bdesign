@@ -104,6 +104,13 @@ test.describe("copy controls and collapsed code", () => {
     const installation = await openManual(page);
     const root = installation.locator('[data-install-file="components/ui/button.tsx"]');
     const code = root.locator("[data-install-code]");
+    // Overflow is measured after the hidden Manual panel becomes visible; wait
+    // for the fade affordance before reading its computed mask style.
+    const expandAll = root.getByRole("button", { name: "展开全部", exact: true });
+    await expect(expandAll).toBeVisible();
+    await expect
+      .poll(() => code.evaluate((node) => getComputedStyle(node).maskImage))
+      .toContain("linear-gradient");
 
     const collapsedHeight = (await code.boundingBox())?.height ?? 0;
     expect(collapsedHeight).toBeGreaterThan(0);
@@ -116,9 +123,6 @@ test.describe("copy controls and collapsed code", () => {
     expect(collapsedStyle.mask).toContain("linear-gradient");
     expect(collapsedStyle.webkitMask).toContain("linear-gradient");
     expect(collapsedStyle.maxHeight).toBe("160px");
-
-    const expandAll = root.getByRole("button", { name: "展开全部", exact: true });
-    await expect(expandAll).toBeVisible();
     await expect(expandAll).not.toHaveAttribute("aria-expanded", /.+/);
     const headerToggle = root.getByRole("button", {
       name: "展开：components/ui/button.tsx",

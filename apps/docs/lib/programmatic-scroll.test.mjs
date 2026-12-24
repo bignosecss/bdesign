@@ -110,6 +110,21 @@ test("idle fallback settles after the last scroll event", () => {
   });
 });
 
+test("scrollend-capable windows ignore slow gaps between scroll events", () => {
+  withMockTimers(() => {
+    const { window, lock, settled } = setup({ idleMs: 100 });
+    window.onscrollend = null;
+    lock.start(createElement(), { id: "target" });
+    window.dispatch("scroll");
+    mock.timers.tick(500);
+    assert.equal(lock.isLocked(), true);
+    assert.deepEqual(settled, []);
+    window.dispatch("scrollend");
+    assert.equal(lock.isLocked(), false);
+    assert.deepEqual(settled, ["target"]);
+  });
+});
+
 test("settles an already-at-target jump that fires no scroll events", () => {
   withMockTimers(() => {
     const { lock, settled } = setup({ idleMs: 100 });
