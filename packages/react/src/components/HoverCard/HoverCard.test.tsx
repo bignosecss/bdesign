@@ -204,12 +204,10 @@ describe("HoverCard", () => {
     await waitFor(() => expect(getPopup()).toBeNull());
   });
 
-  it("supports asChild triggers", async () => {
+  it("supports render triggers", async () => {
     render(
       <HoverCard>
-        <HoverCard.Trigger asChild>
-          <Button>更多</Button>
-        </HoverCard.Trigger>
+        <HoverCard.Trigger render={<Button />}>更多</HoverCard.Trigger>
         <HoverCard.Content>
           <button type="button">操作</button>
         </HoverCard.Content>

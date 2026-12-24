@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, type HTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 
 const SKELETON_VARIANTS = {
@@ -9,7 +9,7 @@ const SKELETON_VARIANTS = {
   circle: "size-10 rounded-full",
 } as const;
 
-export type SkeletonProps = HTMLAttributes<HTMLDivElement> & {
+export type SkeletonProps = ComponentProps<"div"> & {
   /** Shape role. `text` is a line, `block` a surface, `circle` an avatar. */
   variant?: keyof typeof SKELETON_VARIANTS;
 };
@@ -19,10 +19,7 @@ export type SkeletonProps = HTMLAttributes<HTMLDivElement> & {
  * It is always `aria-hidden`; announce the loading state with `ChatStatus` or
  * another status word. Under reduced motion it becomes a static muted block.
  */
-export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(function Skeleton(
-  { variant = "text", className, ...props },
-  ref,
-) {
+export function Skeleton({ variant = "text", className, ref, ...props }: SkeletonProps) {
   return (
     <div
       ref={ref}
@@ -36,4 +33,4 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(function Skele
       {...props}
     />
   );
-});
+}

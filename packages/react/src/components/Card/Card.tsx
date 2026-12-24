@@ -1,13 +1,10 @@
 "use client";
 
-import { forwardRef, type HTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 
 /** A content container. Structure is expressed with the compound parts below. */
-export const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function Card(
-  { className, ...props },
-  ref,
-) {
+export function Card({ className, ref, ...props }: ComponentProps<"div">) {
   return (
     <div
       ref={ref}
@@ -18,41 +15,28 @@ export const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(f
       {...props}
     />
   );
-});
+}
 
-export const CardHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  function CardHeader({ className, ...props }, ref) {
-    return <div ref={ref} className={cn("flex flex-col gap-1 p-5", className)} {...props} />;
-  },
-);
+export function CardHeader({ className, ref, ...props }: ComponentProps<"div">) {
+  return <div ref={ref} className={cn("flex flex-col gap-1 p-5", className)} {...props} />;
+}
 
-export const CardTitle = forwardRef<HTMLHeadingElement, HTMLAttributes<HTMLHeadingElement>>(
-  function CardTitle({ className, ...props }, ref) {
-    return (
-      <h3 ref={ref} className={cn("text-headline-sm text-content-primary", className)} {...props} />
-    );
-  },
-);
+export function CardTitle({ className, ref, ...props }: ComponentProps<"h3">) {
+  return (
+    <h3 ref={ref} className={cn("text-headline-sm text-content-primary", className)} {...props} />
+  );
+}
 
-export const CardDescription = forwardRef<
-  HTMLParagraphElement,
-  HTMLAttributes<HTMLParagraphElement>
->(function CardDescription({ className, ...props }, ref) {
+export function CardDescription({ className, ref, ...props }: ComponentProps<"p">) {
   return (
     <p ref={ref} className={cn("text-body-sm text-content-secondary", className)} {...props} />
   );
-});
+}
 
-export const CardContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  function CardContent({ className, ...props }, ref) {
-    return <div ref={ref} className={cn("p-5 pt-0 text-body-md", className)} {...props} />;
-  },
-);
+export function CardContent({ className, ref, ...props }: ComponentProps<"div">) {
+  return <div ref={ref} className={cn("p-5 pt-0 text-body-md", className)} {...props} />;
+}
 
-export const CardFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  function CardFooter({ className, ...props }, ref) {
-    return (
-      <div ref={ref} className={cn("flex items-center gap-2 p-5 pt-0", className)} {...props} />
-    );
-  },
-);
+export function CardFooter({ className, ref, ...props }: ComponentProps<"div">) {
+  return <div ref={ref} className={cn("flex items-center gap-2 p-5 pt-0", className)} {...props} />;
+}

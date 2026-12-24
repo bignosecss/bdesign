@@ -1,7 +1,7 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
-import { forwardRef, type HTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 
 export const dotVariants = cva("inline-block shrink-0 rounded-full", {
@@ -22,17 +22,14 @@ export const dotVariants = cva("inline-block shrink-0 rounded-full", {
   defaultVariants: { tone: "neutral", size: "md" },
 });
 
-export type DotProps = HTMLAttributes<HTMLSpanElement> &
+export type DotProps = ComponentProps<"span"> &
   VariantProps<typeof dotVariants> & {
     /** When provided, the dot becomes an image with this accessible name. */
     label?: string;
   };
 
 /** A tiny status indicator. Decorative unless `label` is provided. */
-export const Dot = forwardRef<HTMLSpanElement, DotProps>(function Dot(
-  { tone, size, label, className, ...props },
-  ref,
-) {
+export function Dot({ tone, size, label, className, ref, ...props }: DotProps) {
   if (label) {
     return (
       <span
@@ -52,4 +49,4 @@ export const Dot = forwardRef<HTMLSpanElement, DotProps>(function Dot(
       {...props}
     />
   );
-});
+}

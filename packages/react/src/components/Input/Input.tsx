@@ -1,7 +1,7 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
-import { forwardRef, type InputHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 import { useFieldControl } from "../Field/Field";
 
@@ -24,14 +24,10 @@ export const inputVariants = cva(
   },
 );
 
-export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> &
-  VariantProps<typeof inputVariants>;
+export type InputProps = Omit<ComponentProps<"input">, "size"> & VariantProps<typeof inputVariants>;
 
 /** Single-line text input. Pair with `Field` for label, description and error wiring. */
-export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { size, className, type = "text", ...props },
-  ref,
-) {
+export function Input({ size, className, type = "text", ref, ...props }: InputProps) {
   const field = useFieldControl();
   const describedBy =
     [props["aria-describedby"], field?.describedBy].filter(Boolean).join(" ") || undefined;
@@ -48,4 +44,4 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       {...props}
     />
   );
-});
+}

@@ -1,50 +1,35 @@
 "use client";
 
-import { Dialog as Primitive } from "@base-ui-components/react/dialog";
-import { forwardRef, type ComponentProps, type HTMLAttributes } from "react";
-import { asChildRender } from "../../lib/as-child";
+import { Dialog as Primitive } from "@base-ui/react/dialog";
+import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 
 const Root = Primitive.Root;
 
-export type DialogTriggerProps = ComponentProps<typeof Primitive.Trigger> & { asChild?: boolean };
+export type DialogTriggerProps = ComponentProps<typeof Primitive.Trigger>;
 
-const Trigger = forwardRef<HTMLButtonElement, DialogTriggerProps>(function Trigger(
-  { asChild, children, ...props },
-  ref,
-) {
-  const render = asChildRender(asChild, children);
-  if (render) return <Primitive.Trigger ref={ref} render={render} {...props} />;
+function Trigger({ ref, ...props }: DialogTriggerProps) {
+  return <Primitive.Trigger ref={ref} {...props} />;
+}
+
+function Backdrop({ className, ref, ...props }: ComponentProps<typeof Primitive.Backdrop>) {
   return (
-    <Primitive.Trigger ref={ref} {...props}>
-      {children}
-    </Primitive.Trigger>
+    <Primitive.Backdrop
+      ref={ref}
+      className={cn(
+        "fixed inset-0 z-40 bg-scrim transition-opacity duration-150 motion-reduce:transition-none",
+        "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
+        "motion-reduce:data-[starting-style]:opacity-100",
+        className as string,
+      )}
+      {...props}
+    />
   );
-});
-
-const Backdrop = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.Backdrop>>(
-  function Backdrop({ className, ...props }, ref) {
-    return (
-      <Primitive.Backdrop
-        ref={ref}
-        className={cn(
-          "fixed inset-0 z-40 bg-scrim transition-opacity duration-150 motion-reduce:transition-none",
-          "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
-          "motion-reduce:data-[starting-style]:opacity-100",
-          className as string,
-        )}
-        {...props}
-      />
-    );
-  },
-);
+}
 
 export type DialogContentProps = ComponentProps<typeof Primitive.Popup>;
 
-const Content = forwardRef<HTMLDivElement, DialogContentProps>(function Content(
-  { className, children, ...props },
-  ref,
-) {
+function Content({ className, children, ref, ...props }: DialogContentProps) {
   return (
     <Primitive.Portal>
       <Backdrop />
@@ -65,12 +50,9 @@ const Content = forwardRef<HTMLDivElement, DialogContentProps>(function Content(
       </Primitive.Popup>
     </Primitive.Portal>
   );
-});
+}
 
-const Title = forwardRef<HTMLHeadingElement, ComponentProps<typeof Primitive.Title>>(function Title(
-  { className, ...props },
-  ref,
-) {
+function Title({ className, ref, ...props }: ComponentProps<typeof Primitive.Title>) {
   return (
     <Primitive.Title
       ref={ref}
@@ -78,39 +60,25 @@ const Title = forwardRef<HTMLHeadingElement, ComponentProps<typeof Primitive.Tit
       {...props}
     />
   );
-});
+}
 
-const Description = forwardRef<HTMLParagraphElement, ComponentProps<typeof Primitive.Description>>(
-  function Description({ className, ...props }, ref) {
-    return (
-      <Primitive.Description
-        ref={ref}
-        className={cn("mt-1 text-body-sm text-content-secondary", className as string)}
-        {...props}
-      />
-    );
-  },
-);
-
-export type DialogCloseProps = ComponentProps<typeof Primitive.Close> & { asChild?: boolean };
-
-const Close = forwardRef<HTMLButtonElement, DialogCloseProps>(function Close(
-  { asChild, children, ...props },
-  ref,
-) {
-  const render = asChildRender(asChild, children);
-  if (render) return <Primitive.Close ref={ref} render={render} {...props} />;
+function Description({ className, ref, ...props }: ComponentProps<typeof Primitive.Description>) {
   return (
-    <Primitive.Close ref={ref} {...props}>
-      {children}
-    </Primitive.Close>
+    <Primitive.Description
+      ref={ref}
+      className={cn("mt-1 text-body-sm text-content-secondary", className as string)}
+      {...props}
+    />
   );
-});
+}
 
-const Footer = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function Footer(
-  { className, ...props },
-  ref,
-) {
+export type DialogCloseProps = ComponentProps<typeof Primitive.Close>;
+
+function Close({ ref, ...props }: DialogCloseProps) {
+  return <Primitive.Close ref={ref} {...props} />;
+}
+
+function Footer({ className, ref, ...props }: ComponentProps<"div">) {
   return (
     <div
       ref={ref}
@@ -118,7 +86,7 @@ const Footer = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(functi
       {...props}
     />
   );
-});
+}
 
 export const Dialog = Object.assign(Root, {
   Trigger,

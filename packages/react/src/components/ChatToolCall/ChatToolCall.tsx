@@ -1,7 +1,7 @@
 "use client";
 
-import { Collapsible as CollapsiblePrimitive } from "@base-ui-components/react/collapsible";
-import { forwardRef, type ReactNode } from "react";
+import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
+import type { ReactNode, Ref } from "react";
 import { cn } from "../../lib/cn";
 import { TOOL_STATUS_LABEL, ToolStatusMark, type ToolStatus } from "../../lib/chat-shared";
 import { Card } from "../Card/Card";
@@ -42,16 +42,25 @@ export type ChatToolCallProps = {
   onOpenChange?: (open: boolean) => void;
   /** Extra classes merged onto the card. */
   className?: string;
+  ref?: Ref<HTMLDivElement>;
 };
 
 /**
  * A one-line tool call that expands to its evidence. Expansion changes layout
  * immediately; only opacity and translate animate, never height or grid rows.
  */
-export const ChatToolCall = forwardRef<HTMLDivElement, ChatToolCallProps>(function ChatToolCall(
-  { title, status = "queued", meta, icon, children, defaultOpen, open, onOpenChange, className },
+export function ChatToolCall({
+  title,
+  status = "queued",
+  meta,
+  icon,
+  children,
+  defaultOpen,
+  open,
+  onOpenChange,
+  className,
   ref,
-) {
+}: ChatToolCallProps) {
   return (
     <CollapsiblePrimitive.Root
       open={open}
@@ -101,4 +110,4 @@ export const ChatToolCall = forwardRef<HTMLDivElement, ChatToolCallProps>(functi
       </Card>
     </CollapsiblePrimitive.Root>
   );
-});
+}

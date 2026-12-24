@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ForwardedRef } from "react";
+import { useEffect, useState, type Ref } from "react";
 import { cn } from "./cn";
 import { Dot } from "../components/Dot/Dot";
 
@@ -20,7 +20,7 @@ export function usePrefersReducedMotion() {
   return reduced;
 }
 
-export function assignRef<T>(ref: ForwardedRef<T>, node: T | null) {
+export function assignRef<T>(ref: Ref<T> | undefined, node: T | null) {
   if (typeof ref === "function") ref(node);
   else if (ref) ref.current = node;
 }

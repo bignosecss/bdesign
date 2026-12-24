@@ -33,7 +33,7 @@
   },
   "parts": {
     "HoverCard": "根组件，管理 open / defaultOpen / onOpenChange 以及触发器与卡片之间的焦点交接。",
-    "HoverCard.Trigger": "默认渲染 button 的触发器，支持 asChild、delay、closeDelay；暴露 aria-expanded 与打开时的 aria-controls。",
+    "HoverCard.Trigger": "默认渲染 button 的触发器，支持 render、delay、closeDelay；暴露 aria-expanded 与打开时的 aria-controls。",
     "HoverCard.Content": "Portal + Positioner + Popup；接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。"
   },
   "limits": {
@@ -45,7 +45,7 @@
   },
   "aliases": ["Preview Card", "悬浮卡片", "预览卡片"],
   "replaces": ["手写 hover + focus 浮层", "点击循环切换器"],
-  "example": "<HoverCard><HoverCard.Trigger asChild><Button>查看定义</Button></HoverCard.Trigger><HoverCard.Content><Text size=\"body-sm\">悬停或聚焦触发器时显示。</Text></HoverCard.Content></HoverCard>",
+  "example": "<HoverCard><HoverCard.Trigger render={<Button />}>查看定义</HoverCard.Trigger><HoverCard.Content><Text size=\"body-sm\">悬停或聚焦触发器时显示。</Text></HoverCard.Content></HoverCard>",
   "counterExample": "<HoverCard><HoverCard.Trigger><a>查看定义</a></HoverCard.Trigger><HoverCard.Content role=\"tooltip\"><button>操作</button></HoverCard.Content></HoverCard>",
   "tokens": [
     "--surface-default",

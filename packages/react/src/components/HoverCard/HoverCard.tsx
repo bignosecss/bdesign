@@ -1,9 +1,8 @@
 "use client";
 
-import { PreviewCard as Primitive } from "@base-ui-components/react/preview-card";
+import { PreviewCard as Primitive } from "@base-ui/react/preview-card";
 import {
   createContext,
-  forwardRef,
   useCallback,
   useContext,
   useEffect,
@@ -16,8 +15,8 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent as ReactPointerEvent,
+  type Ref,
 } from "react";
-import { asChildRender } from "../../lib/as-child";
 import { cn } from "../../lib/cn";
 
 type RootProps = ComponentProps<typeof Primitive.Root>;
@@ -568,10 +567,7 @@ function Root({
   );
 }
 
-export type HoverCardTriggerProps = ComponentProps<typeof Primitive.Trigger> & {
-  /** Render the single child element instead of the default `<button>`. */
-  asChild?: boolean;
-};
+export type HoverCardTriggerProps = ComponentProps<typeof Primitive.Trigger>;
 
 type TriggerClickEvent = MouseEvent<HTMLAnchorElement>;
 type TriggerKeyEvent = KeyboardEvent<HTMLAnchorElement>;
@@ -580,27 +576,25 @@ type TriggerPointerEvent = ReactPointerEvent<HTMLAnchorElement>;
 
 /**
  * The control that opens the card. Renders `<button type="button">` by default
- * (Base UI's primitive defaults to a bare `<a>`), or the single child when
- * `asChild` is set. `delay` is the hover/focus open delay and `closeDelay` is
- * the pointer-leave close delay, both in milliseconds. Exposes `aria-expanded`
- * and, while open, `aria-controls` pointing at the card.
+ * (Base UI's primitive defaults to a bare `<a>`), or the `render` element or
+ * function. `delay` is the hover/focus open delay and `closeDelay` is the
+ * pointer-leave close delay, both in milliseconds. Exposes `aria-expanded` and,
+ * while open, `aria-controls` pointing at the card.
  */
-const Trigger = forwardRef<HTMLButtonElement, HoverCardTriggerProps>(function Trigger(
-  {
-    asChild,
-    children,
-    className,
-    delay = DEFAULT_OPEN_DELAY,
-    closeDelay = DEFAULT_CLOSE_DELAY,
-    onClick,
-    onKeyDown,
-    onBlur,
-    onPointerEnter,
-    onPointerLeave,
-    ...props
-  },
+function Trigger({
+  children,
+  className,
+  delay = DEFAULT_OPEN_DELAY,
+  closeDelay = DEFAULT_CLOSE_DELAY,
+  onClick,
+  onKeyDown,
+  onBlur,
+  onPointerEnter,
+  onPointerLeave,
+  render,
   ref,
-) {
+  ...props
+}: HoverCardTriggerProps) {
   const {
     open,
     contentId,
@@ -618,16 +612,14 @@ const Trigger = forwardRef<HTMLButtonElement, HoverCardTriggerProps>(function Tr
   }, [setCloseDelay, closeDelay]);
 
   const composedRef = useCallback(
-    (node: HTMLAnchorElement | HTMLButtonElement | null) => {
+    (node: HTMLElement | null) => {
       registerTrigger(node);
-      const button = node as HTMLButtonElement | null;
-      if (typeof ref === "function") ref(button);
-      else if (ref) ref.current = button;
+      const triggerRef = ref as Ref<HTMLElement> | undefined;
+      if (typeof triggerRef === "function") triggerRef(node);
+      else if (triggerRef) triggerRef.current = node;
     },
     [registerTrigger, ref],
   );
-
-  const render = asChildRender(asChild, children);
 
   const handleClick = (event: TriggerClickEvent) => {
     (onClick as ((event: TriggerClickEvent) => void) | undefined)?.(event);
@@ -677,30 +669,18 @@ const Trigger = forwardRef<HTMLButtonElement, HoverCardTriggerProps>(function Tr
     onPointerLeave: handlePointerLeave,
   };
 
-  if (render) {
-    return (
-      <Primitive.Trigger
-        ref={composedRef}
-        delay={delay}
-        closeDelay={closeDelay}
-        {...sharedProps}
-        render={render}
-      />
-    );
-  }
-
   return (
     <Primitive.Trigger
       ref={composedRef}
       delay={delay}
       closeDelay={closeDelay}
       {...sharedProps}
-      render={<button type="button" />}
+      render={render ?? <button type="button" />}
     >
       {children}
     </Primitive.Trigger>
   );
-});
+}
 
 export type HoverCardContentProps = ComponentProps<typeof Primitive.Popup> & {
   /** Side of the trigger the card opens on. @default "bottom" */
@@ -723,23 +703,21 @@ export type HoverCardContentProps = ComponentProps<typeof Primitive.Popup> & {
  * has one. Motion animates only `opacity` and `scale` with the state-change
  * token and is disabled under `prefers-reduced-motion: reduce`.
  */
-const Content = forwardRef<HTMLDivElement, HoverCardContentProps>(function Content(
-  {
-    className,
-    children,
-    side = "bottom",
-    align = "center",
-    sideOffset = DEFAULT_SIDE_OFFSET,
-    alignOffset,
-    collisionPadding,
-    onPointerEnter,
-    onPointerLeave,
-    onBlur,
-    onKeyDown,
-    ...props
-  },
+function Content({
+  className,
+  children,
+  side = "bottom",
+  align = "center",
+  sideOffset = DEFAULT_SIDE_OFFSET,
+  alignOffset,
+  collisionPadding,
+  onPointerEnter,
+  onPointerLeave,
+  onBlur,
+  onKeyDown,
   ref,
-) {
+  ...props
+}: HoverCardContentProps) {
   const {
     contentId,
     registerContent,
@@ -805,7 +783,7 @@ const Content = forwardRef<HTMLDivElement, HoverCardContentProps>(function Conte
       </Primitive.Positioner>
     </Primitive.Portal>
   );
-});
+}
 
 type HoverCardComponent = typeof Root & {
   Trigger: typeof Trigger;

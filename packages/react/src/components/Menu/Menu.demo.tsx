@@ -9,9 +9,7 @@ export const Basic = () => {
   return (
     <div className="flex items-center gap-3">
       <Menu>
-        <Menu.Trigger asChild>
-          <Button variant="tonal">更多操作</Button>
-        </Menu.Trigger>
+        <Menu.Trigger render={<Button variant="tonal" />}>更多操作</Menu.Trigger>
         <Menu.Content>
           <Menu.Item onClick={() => setLast("重命名")}>重命名</Menu.Item>
           <Menu.Item onClick={() => setLast("复制链接")}>复制链接</Menu.Item>
@@ -26,9 +24,7 @@ export const Basic = () => {
 
 export const Grouped = () => (
   <Menu>
-    <Menu.Trigger asChild>
-      <Button variant="outlined">项目设置</Button>
-    </Menu.Trigger>
+    <Menu.Trigger render={<Button variant="outlined" />}>项目设置</Menu.Trigger>
     <Menu.Content>
       <Menu.Group>
         <Menu.GroupLabel>常规</Menu.GroupLabel>

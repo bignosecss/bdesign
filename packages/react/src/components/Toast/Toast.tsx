@@ -1,7 +1,7 @@
 "use client";
 
-import { Toast as Primitive } from "@base-ui-components/react/toast";
-import { forwardRef, useEffect, type ComponentProps, type ReactNode } from "react";
+import { Toast as Primitive } from "@base-ui/react/toast";
+import { useEffect, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 export type ToastProviderProps = {
@@ -81,17 +81,15 @@ function Provider({ children, timeout = 5000, limit = 3 }: ToastProviderProps) {
   );
 }
 
-const Action = forwardRef<HTMLButtonElement, ComponentProps<typeof Primitive.Action>>(
-  function Action({ className, ...props }, ref) {
-    return (
-      <Primitive.Action
-        ref={ref}
-        className={cn("text-label-sm text-accent-text", className as string)}
-        {...props}
-      />
-    );
-  },
-);
+function Action({ className, ref, ...props }: ComponentProps<typeof Primitive.Action>) {
+  return (
+    <Primitive.Action
+      ref={ref}
+      className={cn("text-label-sm text-accent-text", className as string)}
+      {...props}
+    />
+  );
+}
 
 export const Toast = {
   Provider,

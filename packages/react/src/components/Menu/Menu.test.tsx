@@ -10,9 +10,7 @@ describe("Menu", () => {
     const onSelect = vi.fn();
     render(
       <Menu>
-        <Menu.Trigger asChild>
-          <Button>更多</Button>
-        </Menu.Trigger>
+        <Menu.Trigger render={<Button />}>更多</Menu.Trigger>
         <Menu.Content>
           <Menu.Item onClick={onSelect}>重命名</Menu.Item>
           <Menu.Item>删除</Menu.Item>
@@ -29,9 +27,7 @@ describe("Menu", () => {
   it("exposes menu semantics", async () => {
     render(
       <Menu>
-        <Menu.Trigger asChild>
-          <Button>更多</Button>
-        </Menu.Trigger>
+        <Menu.Trigger render={<Button />}>更多</Menu.Trigger>
         <Menu.Content aria-label="项目操作">
           <Menu.Item>重命名</Menu.Item>
         </Menu.Content>
@@ -45,9 +41,7 @@ describe("Menu", () => {
   it("has no serious accessibility violations when open", async () => {
     render(
       <Menu>
-        <Menu.Trigger asChild>
-          <Button>更多</Button>
-        </Menu.Trigger>
+        <Menu.Trigger render={<Button />}>更多</Menu.Trigger>
         <Menu.Content aria-label="项目操作">
           <Menu.Item>重命名</Menu.Item>
         </Menu.Content>

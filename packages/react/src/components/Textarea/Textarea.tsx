@@ -1,7 +1,7 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
-import { forwardRef, type TextareaHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 import { useFieldControl } from "../Field/Field";
 
@@ -24,14 +24,10 @@ export const textareaVariants = cva(
   },
 );
 
-export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> &
-  VariantProps<typeof textareaVariants>;
+export type TextareaProps = ComponentProps<"textarea"> & VariantProps<typeof textareaVariants>;
 
 /** Multi-line text input. Pair with `Field` for label, description and error wiring. */
-export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  { size, className, ...props },
-  ref,
-) {
+export function Textarea({ size, className, ref, ...props }: TextareaProps) {
   const field = useFieldControl();
   const describedBy =
     [props["aria-describedby"], field?.describedBy].filter(Boolean).join(" ") || undefined;
@@ -47,4 +43,4 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       {...props}
     />
   );
-});
+}
