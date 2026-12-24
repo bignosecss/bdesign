@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { registry } from "../lib/registry";
 
 // The removed spacing.page-max-width shell cap (72rem); the full-bleed shell must exceed it.
 const REMOVED_PAGE_MAX_WIDTH = 72 * 16;
@@ -240,6 +241,44 @@ test.describe("production polish", () => {
         expect(layout.pageOverflow, `${label} page overflow`).toBeLessThanOrEqual(0);
       }
     }
+  });
+
+  test("definition term text never overlaps its description on any component page", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const pages = registry.filter((entry) =>
+      ["variants", "sizes", "tones", "states", "parts"].some(
+        (key) => Object.keys((entry.meta[key] as Record<string, string> | undefined) ?? {}).length,
+      ),
+    );
+    const failures: string[] = [];
+    for (const width of [1280, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const entry of pages) {
+        const path = `/docs/components/${entry.slug}/`;
+        await page.goto(path, { waitUntil: "domcontentloaded" });
+        const overlaps = await page.evaluate(() => {
+          const out: string[] = [];
+          for (const dt of document.querySelectorAll("main dt")) {
+            const dd = dt.nextElementSibling;
+            if (!dd || dd.tagName !== "DD") continue;
+            const range = document.createRange();
+            range.selectNodeContents(dt);
+            const textRight = Math.max(...Array.from(range.getClientRects(), (rect) => rect.right));
+            if (
+              dt.scrollWidth > dt.clientWidth + 1 ||
+              textRight > dd.getBoundingClientRect().left - 1
+            ) {
+              out.push(dt.textContent?.trim() ?? "");
+            }
+          }
+          return out;
+        });
+        for (const name of overlaps) failures.push(`${path} @ ${width}px: ${name}`);
+      }
+    }
+    expect(failures).toEqual([]);
   });
 
   test("reading column reserves the TOC track before the TOC renders", async ({ page }) => {
