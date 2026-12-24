@@ -13,6 +13,7 @@ packages/tokens/src
 apps/docs/lib/registry.ts
 apps/docs/lib/demo-map.ts
 apps/docs/lib/pattern-registry.ts
+apps/docs/public/r
 
 # Generated / binary architecture exports and the bundled page
 docs/architecture/index.html
