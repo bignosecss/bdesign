@@ -76,7 +76,7 @@ horizontally inside its own container.
 | [`@pterosaurscannotfly/bdesign-react`](packages/react) | React components, ESM + types + compiled `styles.css`                     |
 | [`@pterosaurscannotfly/docs`](apps/docs)               | Landing page and documentation site (private, not published)              |
 
-Both published packages share one version, currently 0.5.1, and are released together with
+Both published packages share one version, currently 0.6.0, and are released together with
 Changesets. bdesign ships through two complementary channels: a shadcn-compatible source-copy
 registry under the `@bdesign` namespace and the compiled npm packages. Tokens stay a single npm
 dependency in both channels: the registry installs `@pterosaurscannotfly/bdesign` instead of copying

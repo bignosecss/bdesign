@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0
+
+### Minor Changes
+
+- Add the semantic color token `content.navigation` (`--content-navigation`, Tailwind
+  `text-content-navigation`) for resting navigation and tab-like interactive labels. It meets WCAG
+  AA on every light and dark surface, with hover and active states moving to `content.primary`.
+- Redesign the documentation site with a new shell, component pages and landing page, generated
+  markdown endpoints and `llms.txt`, a Copy Page menu, and hardened markdown and code rendering.
+
 ## 0.5.1
 
 ### Patch Changes
