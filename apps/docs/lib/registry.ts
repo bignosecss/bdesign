@@ -302,7 +302,7 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "render",
-        "type": "RenderProp<ButtonState>",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, ButtonState>",
         "required": false,
         "description": "Render another element or function instead of the default `button`."
       }
@@ -417,7 +417,7 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "render",
-        "type": "RenderProp<IconButtonState>",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, IconButtonState>",
         "required": false,
         "description": "Render another element or function instead of the default `button`."
       }

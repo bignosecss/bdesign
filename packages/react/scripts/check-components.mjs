@@ -363,6 +363,10 @@ const LEGACY_SCAN_FILES = [
   "packages/react/README.md",
   "README.md",
   "README.zh-CN.md",
+  "DESIGN.md",
+  "AGENTS.md",
+  "CLAUDE.md",
+  "apps/docs/AGENTS.md",
 ];
 const TEXT_FILE = /\.(?:tsx?|jsx?|mjs|cjs|json|css|md|ya?ml|html)$/;
 const SKIPPED_DIRS = new Set([

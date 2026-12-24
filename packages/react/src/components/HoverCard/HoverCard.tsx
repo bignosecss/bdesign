@@ -1,6 +1,7 @@
 "use client";
 
 import { PreviewCard as Primitive } from "@base-ui/react/preview-card";
+import type { ComponentRenderFn, HTMLProps } from "@base-ui/react/use-render";
 import {
   createContext,
   useCallback,
@@ -15,6 +16,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent as ReactPointerEvent,
+  type ReactElement,
   type Ref,
 } from "react";
 import { cn } from "../../lib/cn";
@@ -567,7 +569,10 @@ function Root({
   );
 }
 
-export type HoverCardTriggerProps = ComponentProps<typeof Primitive.Trigger>;
+export type HoverCardTriggerProps = Omit<ComponentProps<typeof Primitive.Trigger>, "render"> & {
+  /** Render another element or a button-rendering function instead of the default `button`. */
+  render?: ReactElement | ComponentRenderFn<HTMLProps, { open: boolean }>;
+};
 
 type TriggerClickEvent = MouseEvent<HTMLAnchorElement>;
 type TriggerKeyEvent = KeyboardEvent<HTMLAnchorElement>;

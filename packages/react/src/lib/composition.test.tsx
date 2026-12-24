@@ -16,6 +16,7 @@ import {
   HoverCard,
   IconButton,
   Menu,
+  Select,
   Tabs,
   type ButtonProps,
   type DialogCloseProps,
@@ -54,8 +55,9 @@ export type CompositionContractTypes = [
 
 describe("composition contracts", () => {
   it("renders Button as an anchor with merged classes, styles, attributes and events", async () => {
-    const buttonClick = vi.fn();
-    const renderClick = vi.fn();
+    const events: string[] = [];
+    const buttonClick = vi.fn(() => events.push("button"));
+    const renderClick = vi.fn(() => events.push("render"));
     const buttonKeyDown = vi.fn();
     const renderKeyDown = vi.fn();
 
@@ -110,6 +112,7 @@ describe("composition contracts", () => {
     await userEvent.click(link);
     expect(buttonClick).toHaveBeenCalledOnce();
     expect(renderClick).toHaveBeenCalledOnce();
+    expect(events).toEqual(["render", "button"]);
 
     fireEvent.keyDown(link, { key: "Enter" });
     expect(buttonKeyDown).toHaveBeenCalledOnce();
@@ -145,7 +148,6 @@ describe("composition contracts", () => {
     const buttonClick = vi.fn();
     const { rerender } = render(
       <Button
-        type="button"
         disabled
         onClick={buttonClick}
         render={(props, state) => (
@@ -165,7 +167,6 @@ describe("composition contracts", () => {
 
     rerender(
       <Button
-        type="button"
         onClick={buttonClick}
         render={(props, state) => (
           <button {...props} data-render-state={state.disabled ? "disabled" : "enabled"} />
@@ -192,6 +193,7 @@ describe("composition contracts", () => {
     );
     const icon = screen.getByRole("button", { name: "删除" });
     expect(icon).toBeDisabled();
+    expect(icon).toHaveAttribute("type", "button");
     expect(icon).toHaveAttribute("data-render-state", "disabled");
   });
 
@@ -206,8 +208,21 @@ describe("composition contracts", () => {
     rerender(<Button render={<button />}>保存</Button>);
     expect(screen.getByRole("button", { name: "保存" })).toHaveAttribute("type", "button");
 
+    rerender(<Button render={(props) => <button {...props} />}>保存</Button>);
+    expect(screen.getByRole("button", { name: "保存" })).toHaveAttribute("type", "button");
+
+    rerender(
+      <Button type="submit" render={(props) => <button {...props} />}>
+        提交
+      </Button>,
+    );
+    expect(screen.getByRole("button", { name: "提交" })).toHaveAttribute("type", "submit");
+
     rerender(<Button render={<a href="/save" />}>保存</Button>);
     expect(screen.getByRole("link", { name: "保存" })).not.toHaveAttribute("type");
+
+    rerender(<IconButton label="关闭" render={(props) => <button {...props} />} />);
+    expect(screen.getByRole("button", { name: "关闭" })).toHaveAttribute("type", "button");
   });
 
   it("forwards callback refs across render target changes and cleans up on unmount", () => {
@@ -230,6 +245,14 @@ describe("composition contracts", () => {
     const clearedIndex = nodes.indexOf(null);
     expect(clearedIndex).toBeGreaterThan(-1);
     expect(nodes.indexOf(link)).toBeGreaterThan(clearedIndex);
+
+    rerender(
+      <Button ref={ref} render={(props) => <button {...props} />}>
+        保存
+      </Button>,
+    );
+    const functionButton = screen.getByRole("button", { name: "保存" });
+    expect(nodes.at(-1)).toBe(functionButton);
 
     unmount();
     expect(nodes.at(-1)).toBeNull();
@@ -360,6 +383,39 @@ describe("composition contracts", () => {
     expect(trigger).toHaveFocus();
   });
 
+  it("forwards open state to a function-form HoverCard.Trigger renderer", async () => {
+    render(
+      <HoverCard>
+        <HoverCard.Trigger
+          render={(props, state) => (
+            <Button {...props} data-card-state={state.open ? "open" : "closed"} />
+          )}
+        >
+          查看说明
+        </HoverCard.Trigger>
+        <HoverCard.Content>
+          <button type="button">操作</button>
+        </HoverCard.Content>
+      </HoverCard>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "查看说明" });
+    expect(trigger).toHaveAttribute("type", "button");
+    expect(trigger).toHaveAttribute("data-card-state", "closed");
+
+    trigger.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(await screen.findByRole("button", { name: "操作" })).toBeInTheDocument();
+    await waitFor(() => expect(trigger).toHaveAttribute("data-card-state", "open"));
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "操作" })).not.toBeInTheDocument(),
+    );
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute("data-card-state", "closed");
+  });
+
   it("honors preventDefault from Button handlers on a HoverCard trigger", async () => {
     const onClick = vi.fn((event: ReactMouseEvent<HTMLButtonElement>) => {
       event.preventDefault();
@@ -464,6 +520,30 @@ describe("composition contracts", () => {
     expect(trigger).toHaveAttribute("data-trigger-state", "enabled");
     await userEvent.click(trigger);
     expect(await screen.findByRole("menu")).toBeInTheDocument();
+  });
+
+  it("renders Select.Trigger through a Button render target and keeps selection", async () => {
+    render(
+      <Select defaultValue="todo">
+        <Select.Trigger aria-label="状态" render={<Button variant="outlined" />} />
+        <Select.Content>
+          <Select.Item value="todo">
+            <Select.ItemText>待办</Select.ItemText>
+          </Select.Item>
+          <Select.Item value="done">
+            <Select.ItemText>已完成</Select.ItemText>
+          </Select.Item>
+        </Select.Content>
+      </Select>,
+    );
+
+    const trigger = screen.getByRole("combobox", { name: "状态" });
+    expect(trigger).toHaveClass("md-state");
+    expect(trigger).toHaveTextContent("todo");
+
+    await userEvent.click(trigger);
+    await userEvent.click(await screen.findByRole("option", { name: "已完成" }));
+    expect(trigger).toHaveTextContent("done");
   });
 
   it("has no serious accessibility violations when Button renders a link", async () => {

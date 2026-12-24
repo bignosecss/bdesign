@@ -1,8 +1,8 @@
 "use client";
 
-import { useRender } from "@base-ui/react/use-render";
+import { useRender, type ComponentRenderFn, type HTMLProps } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
-import { isValidElement, type ComponentProps } from "react";
+import { isValidElement, type ComponentProps, type ReactElement } from "react";
 import { cn } from "../../lib/cn";
 
 export const buttonVariants = cva(
@@ -43,7 +43,7 @@ export type ButtonState = {
 export type ButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     /** Render another element or function instead of the default `button`. */
-    render?: useRender.RenderProp<ButtonState>;
+    render?: ReactElement | ComponentRenderFn<HTMLProps, ButtonState>;
   };
 
 /**
@@ -61,9 +61,13 @@ export function Button({
   ...props
 }: ButtonProps) {
   const classes = cn(buttonVariants({ variant, size }), className);
-  const isButtonRender =
-    render === undefined || (isValidElement(render) && render.type === "button");
-  const typeAttr = type ?? (isButtonRender ? "button" : undefined);
+  // Function renderers and the built-in button keep the form-safe default; an
+  // explicit non-button element (a link, for example) must not receive `type`.
+  const defaultsToButton =
+    render === undefined ||
+    typeof render === "function" ||
+    (isValidElement(render) && render.type === "button");
+  const typeAttr = type ?? (defaultsToButton ? "button" : undefined);
 
   return useRender({
     render,
