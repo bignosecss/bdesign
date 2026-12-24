@@ -18,6 +18,7 @@
     "test:e2e": "pnpm --filter @bignosecss/docs run test:e2e",
     "docs:dev": "pnpm --filter @bignosecss/docs run dev",
     "docs:build": "pnpm --filter @bignosecss/docs run build",
+    "deploy:docs": "node scripts/deploy-docs.mjs",
     "lint:design": "node scripts/lint-design.mjs",
     "agents:setup": "node scripts/setup-agent-guidance.mjs",
     "agents:check": "node scripts/setup-agent-guidance.mjs --check",
