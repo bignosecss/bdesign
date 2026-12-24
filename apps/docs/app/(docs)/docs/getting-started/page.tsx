@@ -114,7 +114,7 @@ pnpm dev   # http://localhost:3000/docs/`;
         <Heading level={2} size="lg" id="install">
           通过 npm 安装
         </Heading>
-        <Text tone="secondary" className="max-w-2xl">
+        <Text tone="secondary" className="max-w-2xl break-words">
           编译版组件包 @pterosaurscannotfly/bdesign-react 依赖 token 包
           @pterosaurscannotfly/bdesign，两个包共享同一版本 v{version}。在应用目录安装组件包：
         </Text>
@@ -152,7 +152,7 @@ pnpm dev   # http://localhost:3000/docs/`;
         </Heading>
         <Text tone="secondary" className="max-w-2xl">
           按条目添加源码，把 button 换成任意组件 slug。完整目录见 catalog：
-          <code className="font-mono text-body-sm text-content-primary">
+          <code className="font-mono text-body-sm break-all text-content-primary">
             https://bdesign.bignose.xyz/r/registry.json
           </code>
           ；全部 33 个组件的条目名称与安装命令见
@@ -165,14 +165,14 @@ pnpm dev   # http://localhost:3000/docs/`;
           。
         </Text>
         <CodeBlock html={addComponentHtml} code={addComponentCode} title="bash · 添加组件" />
-        <Text tone="secondary" className="max-w-2xl">
+        <Text tone="secondary" className="max-w-2xl break-words">
           CLI 把源码写入 components.json 配置的 aliases（默认 @/components/ui/&lt;slug&gt;.tsx 与
           @/lib/*.ts(x)），自动安装 npm 依赖 @pterosaurscannotfly/bdesign，并把 @import
           &quot;@pterosaurscannotfly/bdesign/tailwind.css&quot;、@import
           &quot;@pterosaurscannotfly/bdesign/styles.css&quot;、md-state 与 Chat 共享样式注入
           components.json 指定的 CSS 文件。token 始终来自 npm 包，不会复制 token CSS 快照。
         </Text>
-        <Text tone="secondary" className="max-w-2xl">
+        <Text tone="secondary" className="max-w-2xl break-words">
           需要可编辑源码、Tailwind v4 或按组件挑选时用 shadcn CLI；项目没有 Tailwind、想用版本化编译
           CSS 或只消费稳定组件 API 时用上面的 npm 包。两条渠道可以混用，token 都来自
           @pterosaurscannotfly/bdesign。
@@ -183,7 +183,7 @@ pnpm dev   # http://localhost:3000/docs/`;
         <Heading level={2} size="lg" id="usage">
           样式与组件
         </Heading>
-        <Text tone="secondary" className="max-w-2xl">
+        <Text tone="secondary" className="max-w-2xl break-words">
           导入编译后的样式表，再从 @pterosaurscannotfly/bdesign-react 按需导入组件。样式表已经包含
           token 与组件用到的 utility，消费者不需要安装 Tailwind。
         </Text>
@@ -194,7 +194,7 @@ pnpm dev   # http://localhost:3000/docs/`;
         <Heading level={2} size="lg" id="tailwind">
           Tailwind（可选）
         </Heading>
-        <Text tone="secondary" className="max-w-2xl">
+        <Text tone="secondary" className="max-w-2xl break-words">
           如果要在自己的代码里使用 token 工具类，在 @import &quot;tailwindcss&quot; 之后导入
           @pterosaurscannotfly/bdesign/tailwind.css。它把 DESIGN.md
           生成的语义色、圆角、字阶、阴影与缓动映射到 Tailwind v4。通过 shadcn CLI 安装时 Tailwind v4

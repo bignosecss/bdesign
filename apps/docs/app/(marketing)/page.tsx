@@ -302,7 +302,7 @@ export default async function MarketingHomePage() {
         aria-labelledby="quick-start-title"
         className="grid gap-8 border-t border-border-default pt-10 lg:grid-cols-2 lg:items-start lg:gap-12"
       >
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           <SectionHeader
             index="04"
             kicker="Quick start"
@@ -311,7 +311,7 @@ export default async function MarketingHomePage() {
           >
             样式表已经包含 token 与组件用到的样式，消费者不需要安装 Tailwind。需要在自己的代码里写
             token 工具类时，再导入{" "}
-            <code className="font-mono text-label-md">
+            <code className="font-mono text-label-md break-all">
               @pterosaurscannotfly/bdesign/tailwind.css
             </code>
             。
