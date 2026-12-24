@@ -21,6 +21,7 @@ const OVERFLOW_PATHS = [
   "/docs/patterns/forms/",
   "/docs/patterns/feedback/",
   "/docs/resources/design-md/",
+  "/docs/resources/registry/",
   "/docs/resources/changelog/",
   "/does-not-exist/",
 ];
@@ -79,7 +80,7 @@ test.describe("production polish", () => {
     await expect(page.getByRole("contentinfo")).toBeVisible();
   });
 
-  test("metadata, icons, OG image and sitemap resolve under the base path", async ({
+  test("metadata, icons, OG image and sitemap resolve at the site root", async ({
     page,
     request,
   }) => {
@@ -347,6 +348,33 @@ test.describe("mobile overflow", () => {
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );
         expect(overflow, `${path} @ ${width}px`).toBeLessThanOrEqual(0);
+      }
+    });
+
+    test(`component Installation Manual has no horizontal overflow at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 812 });
+      for (const path of [
+        "/docs/components/button/",
+        "/docs/components/chat/",
+        "/docs/components/chat-message/",
+      ]) {
+        await page.goto(path, { waitUntil: "networkidle" });
+        const installation = page.locator("[data-installation]");
+        await installation.getByRole("tab", { name: "Manual", exact: true }).click();
+        const expanders = installation.locator(
+          "[data-install-file] button[aria-expanded], [data-install-style] button[aria-expanded]",
+        );
+        for (let index = 0; index < (await expanders.count()); index += 1) {
+          const toggle = expanders.nth(index);
+          if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
+        }
+        await scrollThroughPage(page);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, `${path} Manual @ ${width}px`).toBeLessThanOrEqual(0);
       }
     });
   }

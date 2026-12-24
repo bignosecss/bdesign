@@ -7,6 +7,7 @@ import {
 } from "@/components/ai-chat/component-extras";
 import { VocabularySection } from "@/components/ai-chat/vocabulary-grid";
 import { CodeBlock } from "@/components/code-block";
+import { ComponentInstallation } from "@/components/component-installation";
 import { CopyButton } from "@/components/copy-button";
 import { DemoRenderer } from "@/components/demo-renderer";
 import { PropTable } from "@/components/prop-table";
@@ -14,6 +15,8 @@ import { a11yNotes } from "@/lib/a11y";
 import { chatTermsForComponent } from "@/lib/chat-vocabulary";
 import { componentSectionIds } from "@/lib/docs-nav";
 import { highlight } from "@/lib/highlight";
+import type { InstallCodeFile } from "@/lib/install";
+import { getComponentInstallation } from "@/lib/install-data";
 import { getEntry, registry } from "@/lib/registry";
 
 export function generateStaticParams() {
@@ -35,6 +38,17 @@ function tokenHref(token: string): string {
   if (token.startsWith("--motion-")) return "/docs/foundations/motion";
   if (token.startsWith("--spacing-")) return "/docs/foundations/spacing";
   return "/docs/foundations/color";
+}
+
+async function highlightInstallFiles(
+  files: { path: string; code: string }[],
+): Promise<InstallCodeFile[]> {
+  return Promise.all(
+    files.map(async (file) => ({
+      ...file,
+      html: await highlight(file.code, file.path.endsWith(".css") ? "css" : "tsx"),
+    })),
+  );
 }
 
 function ProseList({ title, items }: { title: string; items: string[] }) {
@@ -92,7 +106,12 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
   const counterHtml = meta.counterExample ? await highlight(meta.counterExample) : null;
   const notes = a11yNotes[entry.name];
   const vocabularyCount = chatTermsForComponent(entry.name).length;
-  const importCode = `import { ${entry.name} } from "@pterosaurscannotfly/bdesign-react";`;
+  const install = getComponentInstallation(slug);
+  const [installFiles, installStyles] = await Promise.all([
+    highlightInstallFiles(install.files),
+    highlightInstallFiles(install.styles),
+  ]);
+  const importCode = `import { ${entry.name} } from "@/components/ui/${slug}";`;
 
   return (
     <article className="flex flex-col gap-10">
@@ -118,6 +137,56 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
           <CopyButton text={importCode} label="复制" ariaLabel="复制 import 语句" />
         </div>
       </header>
+
+      <section data-installation className="flex flex-col gap-4">
+        <Heading level={2} id={componentSectionIds.installation}>
+          安装
+        </Heading>
+        <ComponentInstallation
+          name={entry.name}
+          slug={slug}
+          cliCommands={install.cliCommands}
+          dependencyCommands={install.dependencyCommands}
+          files={installFiles}
+          styles={installStyles}
+          usesChatStyles={install.usesChatStyles}
+        />
+        <div data-npm-alternative>
+          <Text as="p" size="body-sm" tone="secondary" className="max-w-2xl">
+            不用 Tailwind 或需要编译版：安装{" "}
+            <code className="font-mono text-content-primary">
+              @pterosaurscannotfly/bdesign-react
+            </code>
+            ，见{" "}
+            <Link
+              href="/docs/getting-started/#install"
+              className="rounded-sm text-accent-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            >
+              快速开始 · 通过 npm 安装
+            </Link>
+            。
+          </Text>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <Heading level={2} id={componentSectionIds.usage}>
+          使用
+        </Heading>
+        <Text as="p" size="body-sm" tone="secondary" className="max-w-2xl">
+          从源码路径导入组件；<code>@/</code> 别名遵循项目的 <code>components.json</code>
+          ，默认指向 <code>@/components/ui/{slug}</code> 与 <code>@/lib/*</code>。
+        </Text>
+        <div
+          data-usage-snippet
+          className="flex w-full max-w-xl flex-wrap items-center justify-between gap-2 rounded-lg border border-border-default bg-surface-muted px-3 py-1.5"
+        >
+          <code className="min-w-0 overflow-x-auto font-mono text-body-sm whitespace-nowrap text-content-primary">
+            {importCode}
+          </code>
+          <CopyButton text={importCode} label="复制" ariaLabel="复制 usage import 语句" />
+        </div>
+      </section>
 
       <section className="flex flex-col gap-4">
         <Heading level={2} id={componentSectionIds.examples}>

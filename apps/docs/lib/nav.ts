@@ -98,6 +98,7 @@ export const patterns = [
 
 export const resources = [
   { href: "/docs/resources/design-md", title: "DESIGN.md" },
+  { href: "/docs/resources/registry", title: "CLI 注册表" },
   { href: "/docs/resources/changelog", title: "更新日志" },
 ] as const;
 
@@ -116,6 +117,7 @@ export const footerNav = [
     title: "资源",
     items: [
       { href: "/docs/resources/design-md", label: "DESIGN.md" },
+      { href: "/docs/resources/registry", label: "CLI 注册表" },
       { href: "/docs/resources/changelog", label: "更新日志" },
     ],
   },
