@@ -51,19 +51,17 @@ test.describe("DemoPreview", () => {
     );
   });
 
-  test("copies the header import snippet", async ({ page, context }) => {
+  test("copies the header import snippet from the source-copy path", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
 
     const snippet = page.locator("[data-import-snippet]");
-    await expect(snippet).toContainText(
-      'import { Button } from "@pterosaurscannotfly/bdesign-react";',
-    );
+    const expected = 'import { Button } from "@/components/ui/button";';
+    await expect(snippet).toContainText(expected);
+    await expect(snippet).not.toContainText("@pterosaurscannotfly/bdesign-react");
     await snippet.getByRole("button", { name: "复制 import 语句" }).click();
     await expect(snippet.getByRole("status")).toHaveText("已复制");
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      'import { Button } from "@pterosaurscannotfly/bdesign-react";',
-    );
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
   });
 
   test("reset remounts the demo and restores its initial state", async ({ page }) => {

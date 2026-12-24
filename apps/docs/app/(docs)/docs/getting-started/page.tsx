@@ -7,14 +7,20 @@ import { releaseVersion } from "@/lib/release";
 export const metadata = {
   title: "快速开始",
   description:
-    "环境要求、npm 安装、通过 shadcn CLI 源码安装、样式与组件导入、Tailwind 可选配置、本地开发与验证命令。",
+    "环境要求、通过 shadcn CLI 源码安装、通过 npm 安装（备选）、样式与组件导入、Tailwind 可选配置、本地开发与验证命令。",
 };
 
 const COMMANDS = [
-  ["pnpm check", "tokens、生成文件、组件契约、文档、上下文门禁与 DESIGN.md lint"],
-  ["pnpm test", "token round-trip 与组件单元、axe 测试"],
-  ["pnpm build", "构建两个可发布包"],
-  ["pnpm docs:build", "构建静态文档站与 Pagefind 索引（先重新生成 registry）"],
+  [
+    "pnpm check",
+    "tokens、生成文件、组件契约、文档与 shadcn registry 的 schema/依赖图校验、上下文门禁与 DESIGN.md lint",
+  ],
+  [
+    "pnpm test",
+    "token round-trip、组件单元与 axe 测试，以及官方 shadcn CLI 对生成的 registry 的冒烟测试",
+  ],
+  ["pnpm build", "构建两个发布包并校验打包后的 npm 产物"],
+  ["pnpm docs:build", "静态导出文档站、Pagefind 索引与旧路径重定向，并逐字节校验 out/r registry"],
   ["pnpm test:e2e", "Playwright 视觉与动效回归测试（需要先构建文档站）"],
   [
     "pnpm test:architecture",
@@ -38,6 +44,12 @@ export default async function GettingStartedPage() {
   const registryAddCode = `pnpm dlx shadcn@latest registry add @bdesign=https://bdesign.bignose.xyz/r/{name}.json`;
 
   const addComponentCode = `pnpm dlx shadcn@latest add @bdesign/button`;
+
+  const usageSourceCode = `import { Button } from "@/components/ui/button";
+
+export function SaveButton() {
+  return <Button variant="filled">保存</Button>;
+}`;
 
   const usageCode = `import "@pterosaurscannotfly/bdesign-react/styles.css";
 import { Button, Field, Input } from "@pterosaurscannotfly/bdesign-react";
@@ -64,6 +76,7 @@ pnpm dev   # http://localhost:3000/docs/`;
     registriesHtml,
     registryAddHtml,
     addComponentHtml,
+    usageSourceHtml,
     usageHtml,
     tailwindHtml,
     devHtml,
@@ -72,6 +85,7 @@ pnpm dev   # http://localhost:3000/docs/`;
     highlight(registriesCode, "json"),
     highlight(registryAddCode, "bash"),
     highlight(addComponentCode, "bash"),
+    highlight(usageSourceCode, "tsx"),
     highlight(usageCode, "tsx"),
     highlight(tailwindCode, "css"),
     highlight(devCode, "bash"),
@@ -84,8 +98,8 @@ pnpm dev   # http://localhost:3000/docs/`;
           快速开始
         </Heading>
         <Text size="body-lg" tone="secondary" className="max-w-2xl">
-          从 npm 安装编译后的组件包，或通过 shadcn CLI
-          把组件源码复制进项目，再导入样式与组件并跑通验证命令。当前版本 v{version}。
+          通过 shadcn CLI 把组件源码复制进项目（推荐），或安装编译后的 npm
+          组件包作为备选，再导入样式与组件并跑通验证命令。当前版本 v{version}。
         </Text>
       </header>
 
@@ -111,28 +125,13 @@ pnpm dev   # http://localhost:3000/docs/`;
       </section>
 
       <section className="flex flex-col gap-4">
-        <Heading level={2} size="lg" id="install">
-          通过 npm 安装
-        </Heading>
-        <Text tone="secondary" className="max-w-2xl break-words">
-          编译版组件包 @pterosaurscannotfly/bdesign-react 依赖 token 包
-          @pterosaurscannotfly/bdesign，两个包共享同一版本 v{version}。在应用目录安装组件包：
-        </Text>
-        <CodeBlock html={installNpmHtml} code={installNpmCode} title="bash · 安装 npm 包" />
-        <Text tone="secondary" className="max-w-2xl">
-          不需要安装 Tailwind。样式表已经包含 token 与组件用到的
-          utility，导入方式见下方“样式与组件”。
-        </Text>
-      </section>
-
-      <section className="flex flex-col gap-4">
         <Heading level={2} size="lg" id="cli-install">
           通过 shadcn CLI 安装（源码分发）
         </Heading>
         <Text tone="secondary" className="max-w-2xl">
           shadcn CLI 把 @bdesign/&lt;slug&gt;
-          条目的组件源码复制进你的项目；复制后的文件归你所有，可以直接阅读和修改。@bdesign 是
-          components.json 里的 registry 命名空间，与 npm 包名无关。
+          条目的组件源码复制进你的项目（推荐方式）；复制后的文件归你所有，可以直接阅读和修改。@bdesign
+          是 components.json 里的 registry 命名空间，与 npm 包名无关。
         </Text>
         <Text tone="secondary" className="max-w-2xl">
           前置条件：React 19、Tailwind v4，以及已初始化的 shadcn 项目（components.json 与
@@ -173,9 +172,25 @@ pnpm dev   # http://localhost:3000/docs/`;
           components.json 指定的 CSS 文件。token 始终来自 npm 包，不会复制 token CSS 快照。
         </Text>
         <Text tone="secondary" className="max-w-2xl break-words">
-          需要可编辑源码、Tailwind v4 或按组件挑选时用 shadcn CLI；项目没有 Tailwind、想用版本化编译
-          CSS 或只消费稳定组件 API 时用上面的 npm 包。两条渠道可以混用，token 都来自
-          @pterosaurscannotfly/bdesign。
+          需要可编辑源码、Tailwind v4 或按组件挑选时用 shadcn CLI（默认方式）；项目没有 Tailwind、
+          想用版本化编译 CSS 或只消费稳定组件 API 时用下面的 npm
+          安装（备选）。两条渠道可以混用，token 都来自 @pterosaurscannotfly/bdesign。
+        </Text>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <Heading level={2} size="lg" id="install">
+          通过 npm 安装
+        </Heading>
+        <Text tone="secondary" className="max-w-2xl break-words">
+          如果不使用 Tailwind，或更偏好版本化的编译 CSS，可以安装编译后的组件包作为备选。
+          @pterosaurscannotfly/bdesign-react 依赖 token 包
+          @pterosaurscannotfly/bdesign，两个包共享同一版本 v{version}。在应用目录安装组件包：
+        </Text>
+        <CodeBlock html={installNpmHtml} code={installNpmCode} title="bash · 安装 npm 包" />
+        <Text tone="secondary" className="max-w-2xl">
+          不需要安装 Tailwind。样式表已经包含 token 与组件用到的
+          utility，导入方式见下方“样式与组件”。
         </Text>
       </section>
 
@@ -184,10 +199,20 @@ pnpm dev   # http://localhost:3000/docs/`;
           样式与组件
         </Heading>
         <Text tone="secondary" className="max-w-2xl break-words">
-          导入编译后的样式表，再从 @pterosaurscannotfly/bdesign-react 按需导入组件。样式表已经包含
-          token 与组件用到的 utility，消费者不需要安装 Tailwind。
+          通过 shadcn CLI 安装时，CLI 已把 token CSS 导入、md-state 与 Chat 共享样式注入
+          components.json 指定的 CSS 文件；复制后的组件直接从 @/components/ui/&lt;slug&gt;
+          导入（默认别名），源码归你所有、可以直接修改。
         </Text>
-        <CodeBlock html={usageHtml} code={usageCode} title="SaveForm.tsx" />
+        <CodeBlock
+          html={usageSourceHtml}
+          code={usageSourceCode}
+          title="SaveButton.tsx · 源码复制"
+        />
+        <Text tone="secondary" className="max-w-2xl break-words">
+          使用 npm 编译包时，导入包含 token 与组件用到的 utility 的 styles.css，再从
+          @pterosaurscannotfly/bdesign-react 按需导入组件；消费者不需要安装 Tailwind。
+        </Text>
+        <CodeBlock html={usageHtml} code={usageCode} title="SaveForm.tsx · 编译包" />
       </section>
 
       <section className="flex flex-col gap-4">

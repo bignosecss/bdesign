@@ -14,15 +14,15 @@ An isometric technical drawing of how bdesign works. Every point comes from `k.i
 
 ## What the drawing says
 
-| Part in the drawing                                                                                                        | In bdesign                                                                                                 |
-| -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Document plate `DESIGN.md`                                                                                                 | single source of truth (tokens + prose in one file)                                                        |
-| Machine `tokens · build.mjs` (fan turns, status light on)                                                                  | `packages/tokens` build — compiles DESIGN.md into generated files                                          |
-| 4 plates rising out of the output tray: `styles.css` `tailwind.css` `tokens.json` `tokens.d.ts`                            | generated outputs (`packages/tokens/src`) — never hand-edited                                              |
-| Kiosk `check.mjs`, 4 lights (lint · contrast · parity · freshness), dashed tether to the bus                               | `pnpm check` — validates the source and the generated outputs                                              |
-| Shelf with 9 tiles rising in reading order: `Button`, `Card`, `Dialog`, `Field`, `Text`, `Tabs`, `Badge`, `Chip`, `Avatar` | `packages/react` `@pterosaurscannotfly/bdesign-react` — semantic components (each with meta / demo / test) |
-| `Changesets` block + 2 packages behind the shelf                                                                           | fixed-group release of `@pterosaurscannotfly/bdesign` + `@pterosaurscannotfly/bdesign-react` to npm        |
-| Block `apps/docs · dogfooded` (browser screen fills, exported pages appear)                                                | `apps/docs` — Next.js App Router, static export, built with bdesign itself                                 |
+| Part in the drawing                                                                                                                                        | In bdesign                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Document plate `DESIGN.md`                                                                                                                                 | single source of truth (tokens + prose in one file)                                                                                              |
+| Machine `tokens · build.mjs` (fan turns, status light on)                                                                                                  | `packages/tokens` build — compiles DESIGN.md into generated files                                                                                |
+| 4 plates rising out of the output tray: `styles.css` `tailwind.css` `tokens.json` `tokens.d.ts`                                                            | generated outputs (`packages/tokens/src`) — never hand-edited                                                                                    |
+| Kiosk `check.mjs`, 4 lights (lint · contrast · parity · freshness), dashed tether to the bus                                                               | `pnpm check` — validates the source and the generated outputs                                                                                    |
+| Shelf with 9 representative tiles of 33 components rising in reading order: `Button`, `Card`, `Dialog`, `Field`, `Text`, `Tabs`, `Badge`, `Chip`, `Avatar` | `packages/react` `@pterosaurscannotfly/bdesign-react` — Base UI semantic components composed with native `render` (each with meta / demo / test) |
+| `Changesets` block + 2 packages behind the shelf                                                                                                           | fixed-group release of `@pterosaurscannotfly/bdesign` + `@pterosaurscannotfly/bdesign-react` to npm with `pnpm publish`                          |
+| Block `apps/docs · dogfooded` (`static export · /r registry`; browser screen fills, exported pages appear)                                                 | `apps/docs` — Next.js App Router, static export, built with bdesign itself, hosting the `@bdesign` shadcn source registry at `/r/*.json`         |
 
 Accent (plum in light, plum-light in dark) marks data-driven details only: the small solid lights
 (4 check lights, the machine's status light, the parked flow pips), the `Button` and the docs
@@ -31,19 +31,19 @@ toward accent when published.
 
 ## Animation (10 s loop, 30 fps)
 
-| Time      | Beat                                                                                                                                     |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| 0.0–0.5   | Idle: parts flush in their slots, lights off, no accent                                                                                  |
-| 0.5–1.0   | Flow pip: DESIGN.md → build machine                                                                                                      |
-| 1.0–2.4   | Fan turns; status light on at 1.15; pip → files; the 4 plates rise 30 ms apart from 1.6 s, names appear as they seat                     |
-| 1.5–2.3   | Check signal runs along the tether; 4 check lights on at 1.75 / 1.9 / 2.05 / 2.2                                                         |
-| 2.4–2.7   | Flow pip: files → component shelf                                                                                                        |
-| 2.7–3.4   | 9 component tiles rise out of their slots, 30 ms apart, in reading order; Button wears the accent as it seats                            |
-| 3.5–4.8   | Flow pip: shelf → docs; the docs screen fills (heading, lines, card, primary button, exported pages)                                     |
-| 4.65–5.35 | Flow pip: shelf → Changesets → both packages (last arrives 5.35)                                                                         |
-| 5.35–7.7  | Packages tint to accent (5.35–5.65), then hold: the complete static drawing (exports use the frame at 5.7 s)                             |
-| 7.7–9.0   | Reset: pips vanish at 7.7; lights and tones fade over 0.3 s; tiles sink in reverse order from 7.9 s, plates from 8.58 s; idle from 9.0 s |
-| 9.0–10.0  | Idle hold — identical to frame 0, so the loop is seamless                                                                                |
+| Time      | Beat                                                                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.0–0.5   | Idle: parts flush in their slots, lights off, no accent                                                                                   |
+| 0.5–1.0   | Flow pip: DESIGN.md → build machine                                                                                                       |
+| 1.0–2.4   | Fan turns; status light on at 1.15; pip → files; the 4 plates rise 30 ms apart from 1.6 s, names appear as they seat                      |
+| 1.5–2.3   | Check signal runs along the tether; 4 check lights on at 1.75 / 1.9 / 2.05 / 2.2                                                          |
+| 2.4–2.7   | Flow pip: files → component shelf                                                                                                         |
+| 2.7–3.4   | 9 representative component tiles rise out of their slots, 30 ms apart, in reading order; Button wears the accent as it seats              |
+| 3.5–4.8   | Flow pip: shelf → docs; the docs screen fills (heading, lines, card, primary button, exported pages) and exposes /r/*.json registry items |
+| 4.65–5.35 | Flow pip: shelf → Changesets → both packages (last arrives 5.35)                                                                          |
+| 5.35–7.7  | Packages tint to accent (5.35–5.65), then hold: the complete static drawing (exports use the frame at 5.7 s)                              |
+| 7.7–9.0   | Reset: pips vanish at 7.7; lights and tones fade over 0.3 s; tiles sink in reverse order from 7.9 s, plates from 8.58 s; idle from 9.0 s  |
+| 9.0–10.0  | Idle hold — identical to frame 0, so the loop is seamless                                                                                 |
 
 Motion: one mounted drawing, parts move along world axes, lights come on when a part seats, no
 bounce or overshoot, 0.4 s rises, 0.3 s tone fades for lights and screen details, plate/tile details

@@ -26,7 +26,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/exports/bdesign-architecture-loop-dark.gif" />
-    <img src="docs/architecture/exports/bdesign-architecture-loop-light.gif" width="880" alt="bdesign 架构的等距动画：DESIGN.md 经 tokens build.mjs 编译出 styles.css、tailwind.css、tokens.json 与 tokens.d.ts；check.mjs 校验 lint、对比度、parity 与新鲜度；bdesign-react 组件在托盘上依次就位；自举的文档站屏幕填满；Changesets 把两个包发布到 npm。" />
+    <img src="docs/architecture/exports/bdesign-architecture-loop-light.gif" width="880" alt="bdesign 架构的等距动画：DESIGN.md 经 tokens build.mjs 编译出 styles.css、tailwind.css、tokens.json 与 tokens.d.ts；check.mjs 校验 lint、对比度、parity 与新鲜度；基于 Base UI 的 bdesign-react 组件在托盘上依次就位；自举的文档站屏幕填满并导出 /r/*.json 下的 @bdesign shadcn 源码 registry；Changesets 用 pnpm 发布两个包。" />
   </picture>
 </p>
 
@@ -42,7 +42,7 @@
 - **语义组件。** 组件只暴露角色（`variant`、`size`、`tone`、`state`），不接受 `color`、
   `padding`、`fontSize`。所有颜色来自语义 token 或组件 token。
 - **可验证。** 一条 `pnpm check` 校验结构、明暗 parity、WCAG 对比度、prose 覆盖、生成物新鲜度、
-  组件契约，并运行官方 DESIGN.md linter。
+  组件契约、shadcn registry 的 schema 与依赖图，并运行官方 DESIGN.md linter。
 - **自我展示。** 文档站本身由 bdesign 组件与 token 构建，默认跟随系统主题，可切换浅色/深色。
 
 ## 文档
@@ -67,41 +67,15 @@ TypeScript 类型生成的 props 表、使用的 token、无障碍说明与正�
 | [`@pterosaurscannotfly/bdesign-react`](packages/react) | React 组件，ESM + 类型 + 编译后的 `styles.css`                         |
 | [`@pterosaurscannotfly/docs`](apps/docs)               | 落地页与文档站（私有，不发布）                                         |
 
-两个发布包共享同一个版本（当前 0.5.0），由 Changesets 一起发布。bdesign 通过两条互补渠道分发：编译后的
-npm 包，以及 `@bdesign` 命名空间下兼容 shadcn 的源码复制 registry。两条渠道里 token 都只作为 npm
-依赖存在：registry 安装 `@pterosaurscannotfly/bdesign`，不复制 token CSS。
+两个发布包共享同一个版本（当前 0.5.0），由 Changesets 一起发布。bdesign 通过两条互补渠道分发：`@bdesign`
+命名空间下兼容 shadcn 的源码复制 registry，以及编译后的 npm 包。两条渠道里 token 都只作为 npm 依赖存在：
+registry 安装 `@pterosaurscannotfly/bdesign`，不复制 token CSS。
 
 ## 快速开始
 
 在本仓库开发需要 Node >= 22 与 pnpm 12。消费应用需要 React 与 React DOM 19 或更高版本；shadcn CLI
-渠道还需要 Tailwind v4 与已初始化的 shadcn 项目。
-
-### 使用编译后的 npm 包
-
-```bash
-pnpm add @pterosaurscannotfly/bdesign-react
-```
-
-`@pterosaurscannotfly/bdesign`（token 包）会作为它的依赖一起安装。
-
-```tsx
-import "@pterosaurscannotfly/bdesign-react/styles.css";
-import { Button, Field, Input } from "@pterosaurscannotfly/bdesign-react";
-
-export function SaveForm() {
-  return (
-    <form>
-      <Field label="项目名称" description="用于看板展示">
-        <Input placeholder="例如：移动端改版" />
-      </Field>
-      <Button variant="filled">保存</Button>
-    </form>
-  );
-}
-```
-
-不需要安装 Tailwind。如果你想在自己的代码里使用 token 工具类，在 `@import "tailwindcss"` 之后再加
-`@import "@pterosaurscannotfly/bdesign/tailwind.css"`。
+渠道还需要 Tailwind v4 与已初始化的 shadcn 项目。通过 shadcn CLI 复制源码是主要渠道；不使用 Tailwind
+或更偏好版本化编译 CSS 时，编译后的 npm 包是备选。
 
 ### 通过 shadcn CLI 安装源码
 
@@ -132,6 +106,33 @@ CLI 把源码写入你 `components.json` 的 aliases（默认 `@/components/ui/<
 CSS 导入、`md-state` 与 Chat 共享样式注入 `components.json` 指定的 CSS 文件；token CSS 不会被复制。完整目录见
 <https://bdesign.bignose.xyz/r/registry.json>，全部组件的条目名称与安装命令见
 [CLI 注册表](https://bdesign.bignose.xyz/docs/resources/registry/)。
+
+### 使用编译后的 npm 包（备选）
+
+```bash
+pnpm add @pterosaurscannotfly/bdesign-react
+```
+
+`@pterosaurscannotfly/bdesign`（token 包）会作为它的依赖一起安装。
+
+```tsx
+import "@pterosaurscannotfly/bdesign-react/styles.css";
+import { Button, Field, Input } from "@pterosaurscannotfly/bdesign-react";
+
+export function SaveForm() {
+  return (
+    <form>
+      <Field label="项目名称" description="用于看板展示">
+        <Input placeholder="例如：移动端改版" />
+      </Field>
+      <Button variant="filled">保存</Button>
+    </form>
+  );
+}
+```
+
+不需要安装 Tailwind。如果你想在自己的代码里使用 token 工具类，在 `@import "tailwindcss"` 之后再加
+`@import "@pterosaurscannotfly/bdesign/tailwind.css"`。
 
 ### 开发这套系统
 
@@ -166,15 +167,21 @@ DESIGN.md
   ├─ tokens.json     机器可读值（hex + OKLCH）
   └─ tokens.d.ts     token 名联合类型
         ↓
-  React 组件（cva + token）  →  dist ESM + d.ts + 编译后的 styles.css
+  React 组件（Base UI 原生 render + cva + token）  →  dist ESM + d.ts + 编译后的 styles.css
         ↓
   文档站（Next.js 静态导出，由 meta + token 生成）
+    └─ /r/*.json     @bdesign shadcn registry（可复制源码条目 + catalog）
+        ↓
+  Changesets 固定组  →  pnpm publish  →  @pterosaurscannotfly/bdesign + bdesign-react
 ```
 
 `check.mjs` 在内存里重新生成所有产物并与磁盘比对；同时要求明暗角色同名、通过 WCAG 对比度矩阵
-（正文 4.5:1、UI 3:1）、每个语义角色都有 prose，且文档里没有裸色。`check-components.mjs` 要求每个
+（正文 4.5:1、UI 3:1）、每个语义角色都有 prose。`check-components.mjs` 要求每个
 组件都有 metadata、demo、test 和 index，双向校验文档中的 variant 与源码完全一致，并确认列出的
-token 都真实存在。
+token 都真实存在。`check-docs.mjs` 保证文档 registry 与 `@bdesign` shadcn registry 新鲜（schema、
+依赖图与样式）、链接可解析且应用源码中没有裸色。`pnpm test` 用官方 shadcn CLI 对生成的 registry 跑
+冒烟测试，`pnpm build` 校验打包后的 npm 产物。Changesets 一起版本化两个包并用 `pnpm publish` 发布；
+直接 `npm publish` 不会重写 `workspace:*` 依赖。
 
 ## 仓库导航
 

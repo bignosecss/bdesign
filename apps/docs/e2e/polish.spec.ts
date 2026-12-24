@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { registry } from "../lib/registry";
 
 // The removed spacing.page-max-width shell cap (72rem); the full-bleed shell must exceed it.
 const REMOVED_PAGE_MAX_WIDTH = 72 * 16;
@@ -21,6 +22,7 @@ const OVERFLOW_PATHS = [
   "/docs/patterns/forms/",
   "/docs/patterns/feedback/",
   "/docs/resources/design-md/",
+  "/docs/resources/registry/",
   "/docs/resources/changelog/",
   "/does-not-exist/",
 ];
@@ -79,7 +81,7 @@ test.describe("production polish", () => {
     await expect(page.getByRole("contentinfo")).toBeVisible();
   });
 
-  test("metadata, icons, OG image and sitemap resolve under the base path", async ({
+  test("metadata, icons, OG image and sitemap resolve at the site root", async ({
     page,
     request,
   }) => {
@@ -241,6 +243,44 @@ test.describe("production polish", () => {
     }
   });
 
+  test("definition term text never overlaps its description on any component page", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const pages = registry.filter((entry) =>
+      ["variants", "sizes", "tones", "states", "parts"].some(
+        (key) => Object.keys((entry.meta[key] as Record<string, string> | undefined) ?? {}).length,
+      ),
+    );
+    const failures: string[] = [];
+    for (const width of [1280, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const entry of pages) {
+        const path = `/docs/components/${entry.slug}/`;
+        await page.goto(path, { waitUntil: "domcontentloaded" });
+        const overlaps = await page.evaluate(() => {
+          const out: string[] = [];
+          for (const dt of document.querySelectorAll("main dt")) {
+            const dd = dt.nextElementSibling;
+            if (!dd || dd.tagName !== "DD") continue;
+            const range = document.createRange();
+            range.selectNodeContents(dt);
+            const textRight = Math.max(...Array.from(range.getClientRects(), (rect) => rect.right));
+            if (
+              dt.scrollWidth > dt.clientWidth + 1 ||
+              textRight > dd.getBoundingClientRect().left - 1
+            ) {
+              out.push(dt.textContent?.trim() ?? "");
+            }
+          }
+          return out;
+        });
+        for (const name of overlaps) failures.push(`${path} @ ${width}px: ${name}`);
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
   test("reading column reserves the TOC track before the TOC renders", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
@@ -347,6 +387,33 @@ test.describe("mobile overflow", () => {
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );
         expect(overflow, `${path} @ ${width}px`).toBeLessThanOrEqual(0);
+      }
+    });
+
+    test(`component Installation Manual has no horizontal overflow at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 812 });
+      for (const path of [
+        "/docs/components/button/",
+        "/docs/components/chat/",
+        "/docs/components/chat-message/",
+      ]) {
+        await page.goto(path, { waitUntil: "networkidle" });
+        const installation = page.locator("[data-installation]");
+        await installation.getByRole("tab", { name: "Manual", exact: true }).click();
+        const expanders = installation.locator(
+          "[data-install-file] button[aria-expanded], [data-install-style] button[aria-expanded]",
+        );
+        for (let index = 0; index < (await expanders.count()); index += 1) {
+          const toggle = expanders.nth(index);
+          if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
+        }
+        await scrollThroughPage(page);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, `${path} Manual @ ${width}px`).toBeLessThanOrEqual(0);
       }
     });
   }

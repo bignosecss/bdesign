@@ -257,7 +257,9 @@ function TypographyFoundation() {
               key={name}
               className="flex flex-wrap items-baseline gap-4 border-b border-border-default pb-3"
             >
-              <code className="w-28 shrink-0 font-mono text-label-sm text-accent-text">{name}</code>
+              <code className="w-28 shrink-0 font-mono text-label-sm wrap-anywhere text-accent-text">
+                {name}
+              </code>
               <span
                 className="min-w-0 flex-1"
                 style={{
@@ -343,7 +345,7 @@ function SpacingFoundation() {
           .filter(([name]) => !LAYOUT_KEY_SET.has(name))
           .map(([name, value]) => (
             <div key={name} className="flex items-center gap-4">
-              <code className="w-20 shrink-0 font-mono text-label-sm text-content-secondary">
+              <code className="w-20 shrink-0 font-mono text-label-sm wrap-anywhere text-content-secondary">
                 {name}
               </code>
               <span

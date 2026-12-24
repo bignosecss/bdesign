@@ -1,12 +1,14 @@
 import { Badge, Heading, Text } from "@pterosaurscannotfly/bdesign-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import {
   AskUserQuestionExtras,
   ChatMessageRailExtras,
 } from "@/components/ai-chat/component-extras";
 import { VocabularySection } from "@/components/ai-chat/vocabulary-grid";
 import { CodeBlock } from "@/components/code-block";
+import { ComponentInstallation } from "@/components/component-installation";
 import { CopyButton } from "@/components/copy-button";
 import { DemoRenderer } from "@/components/demo-renderer";
 import { PropTable } from "@/components/prop-table";
@@ -14,6 +16,7 @@ import { a11yNotes } from "@/lib/a11y";
 import { chatTermsForComponent } from "@/lib/chat-vocabulary";
 import { componentSectionIds } from "@/lib/docs-nav";
 import { highlight } from "@/lib/highlight";
+import { getComponentInstallation } from "@/lib/install-data";
 import { getEntry, registry } from "@/lib/registry";
 
 export function generateStaticParams() {
@@ -35,6 +38,51 @@ function tokenHref(token: string): string {
   if (token.startsWith("--motion-")) return "/docs/foundations/motion";
   if (token.startsWith("--spacing-")) return "/docs/foundations/spacing";
   return "/docs/foundations/color";
+}
+
+const META_GROUPS = ["variants", "sizes", "tones", "states", "parts"] as const;
+type MetaGroup = (typeof META_GROUPS)[number];
+
+const META_HEADINGS: Record<MetaGroup, string> = {
+  variants: "Variants",
+  sizes: "sizes",
+  tones: "tones",
+  states: "states",
+  parts: "parts",
+};
+
+const META_DEFAULT_KEYS: Record<MetaGroup, string> = {
+  variants: "variant",
+  sizes: "size",
+  tones: "tone",
+  states: "states",
+  parts: "parts",
+};
+
+function MetaDefinitionList({
+  entries,
+  defaultName,
+}: {
+  entries: Record<string, string>;
+  defaultName?: string | number;
+}) {
+  return (
+    <dl className="grid grid-cols-[minmax(6rem,max-content)_minmax(0,1fr)] gap-x-4 gap-y-2">
+      {Object.entries(entries).map(([name, description]) => (
+        <Fragment key={name}>
+          <dt className="flex max-w-40 min-w-0 flex-wrap items-center gap-1 border-b border-border-default pb-2 font-mono text-body-sm text-accent-text sm:max-w-56">
+            <span className="min-w-0 wrap-anywhere">{name}</span>
+            {defaultName === name ? <Badge tone="accent">默认</Badge> : null}
+          </dt>
+          <dd className="min-w-0 border-b border-border-default pb-2">
+            <Text size="body-sm" tone="secondary">
+              {description}
+            </Text>
+          </dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
 }
 
 function ProseList({ title, items }: { title: string; items: string[] }) {
@@ -92,7 +140,8 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
   const counterHtml = meta.counterExample ? await highlight(meta.counterExample) : null;
   const notes = a11yNotes[entry.name];
   const vocabularyCount = chatTermsForComponent(entry.name).length;
-  const importCode = `import { ${entry.name} } from "@pterosaurscannotfly/bdesign-react";`;
+  const install = getComponentInstallation(slug);
+  const importCode = `import { ${entry.name} } from "@/components/ui/${slug}";`;
 
   return (
     <article className="flex flex-col gap-10">
@@ -118,6 +167,56 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
           <CopyButton text={importCode} label="复制" ariaLabel="复制 import 语句" />
         </div>
       </header>
+
+      <section data-installation className="flex flex-col gap-4">
+        <Heading level={2} id={componentSectionIds.installation}>
+          安装
+        </Heading>
+        <ComponentInstallation
+          name={entry.name}
+          slug={slug}
+          cliCommands={install.cliCommands}
+          dependencyCommands={install.dependencyCommands}
+          files={install.files}
+          styles={install.styles}
+          usesChatStyles={install.usesChatStyles}
+        />
+        <div data-npm-alternative>
+          <Text as="p" size="body-sm" tone="secondary" className="max-w-2xl">
+            不用 Tailwind 或需要编译版：安装{" "}
+            <code className="font-mono text-content-primary">
+              @pterosaurscannotfly/bdesign-react
+            </code>
+            ，见{" "}
+            <Link
+              href="/docs/getting-started/#install"
+              className="rounded-sm text-accent-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            >
+              快速开始 · 通过 npm 安装
+            </Link>
+            。
+          </Text>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <Heading level={2} id={componentSectionIds.usage}>
+          使用
+        </Heading>
+        <Text as="p" size="body-sm" tone="secondary" className="max-w-2xl">
+          从源码路径导入组件；<code>@/</code> 别名遵循项目的 <code>components.json</code>
+          ，默认指向 <code>@/components/ui/{slug}</code> 与 <code>@/lib/*</code>。
+        </Text>
+        <div
+          data-usage-snippet
+          className="flex w-full max-w-xl flex-wrap items-center justify-between gap-2 rounded-lg border border-border-default bg-surface-muted px-3 py-1.5"
+        >
+          <code className="min-w-0 overflow-x-auto font-mono text-body-sm whitespace-nowrap text-content-primary">
+            {importCode}
+          </code>
+          <CopyButton text={importCode} label="复制" ariaLabel="复制 usage import 语句" />
+        </div>
+      </section>
 
       <section className="flex flex-col gap-4">
         <Heading level={2} id={componentSectionIds.examples}>
@@ -157,62 +256,21 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
         </div>
       </section>
 
-      {Object.keys(meta.variants ?? {}).length > 0 ? (
-        <section className="flex flex-col gap-2">
-          <Heading level={2} id={componentSectionIds.variants}>
-            Variants
-          </Heading>
-          <dl className="flex flex-col gap-2">
-            {Object.entries(meta.variants ?? {}).map(([name, description]) => (
-              <div
-                key={name}
-                className="flex flex-wrap gap-x-4 border-b border-border-default pb-2"
-              >
-                <dt className="flex w-24 shrink-0 flex-wrap items-center gap-1 font-mono text-body-sm text-accent-text">
-                  {name}
-                  {meta.defaults?.variant === name ? <Badge tone="accent">默认</Badge> : null}
-                </dt>
-                <dd className="min-w-0 flex-1">
-                  <Text size="body-sm" tone="secondary">
-                    {description}
-                  </Text>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      ) : null}
-
-      {(["sizes", "tones", "states", "parts"] as const).map((key) =>
-        meta[key] && Object.keys(meta[key]).length > 0 ? (
+      {META_GROUPS.map((key) => {
+        const entries = meta[key];
+        if (!entries || Object.keys(entries).length === 0) return null;
+        return (
           <section key={key} className="flex flex-col gap-2">
-            <Heading level={2} id={componentSectionIds[key]} className="capitalize">
-              {key}
+            <Heading level={2} id={componentSectionIds[key]}>
+              {META_HEADINGS[key]}
             </Heading>
-            <dl className="flex flex-col gap-2">
-              {Object.entries(meta[key] ?? {}).map(([name, description]) => (
-                <div
-                  key={name}
-                  className="flex flex-wrap gap-x-4 border-b border-border-default pb-2"
-                >
-                  <dt className="flex w-24 shrink-0 flex-wrap items-center gap-1 font-mono text-body-sm text-accent-text">
-                    {name}
-                    {meta.defaults?.[key === "sizes" ? "size" : key === "tones" ? "tone" : key] ===
-                    name ? (
-                      <Badge tone="accent">默认</Badge>
-                    ) : null}
-                  </dt>
-                  <dd className="min-w-0 flex-1">
-                    <Text size="body-sm" tone="secondary">
-                      {description}
-                    </Text>
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <MetaDefinitionList
+              entries={entries}
+              defaultName={meta.defaults?.[META_DEFAULT_KEYS[key]]}
+            />
           </section>
-        ) : null,
-      )}
+        );
+      })}
 
       <section className="flex flex-col gap-3">
         <Heading level={2} id={componentSectionIds.props}>

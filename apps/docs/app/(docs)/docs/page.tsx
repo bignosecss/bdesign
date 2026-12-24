@@ -13,6 +13,7 @@ import Link from "next/link";
 import { ArchitectureFigure } from "@/components/architecture-figure";
 import { DocsIntroDemos } from "@/components/docs-intro-demos";
 import { quickStartHref } from "@/lib/nav";
+import { registry } from "@/lib/registry";
 import { releaseVersion } from "@/lib/release";
 
 export const metadata = {
@@ -33,7 +34,7 @@ const principles = [
   },
   {
     title: "可验证",
-    body: "一条 pnpm check 验证结构、明暗 parity、WCAG 对比度、prose 覆盖和组件契约。",
+    body: "一条 pnpm check 验证结构、明暗 parity、WCAG 对比度、prose 覆盖、组件契约和 shadcn registry 的 schema/依赖图。",
   },
   {
     title: "自我展示",
@@ -52,7 +53,7 @@ const starts = [
   {
     href: "/docs/getting-started",
     title: "快速开始",
-    body: "从 npm 安装编译包或通过 shadcn CLI 复制源码，再导入样式与组件并运行验证命令。",
+    body: "通过 shadcn CLI 把组件源码复制进项目（默认），或安装编译后的 npm 包（备选），再导入样式与组件并运行验证命令。",
   },
   {
     href: "/docs/foundations",
@@ -73,6 +74,11 @@ const starts = [
     href: "/docs/resources/design-md",
     title: "DESIGN.md",
     body: "唯一事实源的结构、布局规则、生成管线与计数概览。",
+  },
+  {
+    href: "/docs/resources/registry",
+    title: "CLI 注册表",
+    body: `全部 ${registry.length} 个组件的 @bdesign 条目名称与安装命令，按名称排序。`,
   },
 ];
 
@@ -139,6 +145,7 @@ export default function DocsIntroductionPage() {
           </Heading>
           <Text tone="secondary" className="max-w-2xl">
             {`DESIGN.md 经 build.mjs 编译成 CSS、Tailwind bridge、JSON 与类型；check.mjs 重新生成一遍并比对磁盘；组件消费语义 token，文档站再用这些组件构建自己。` +
+              `文档站同时导出 /r/*.json 的 @bdesign shadcn 源码 registry；Changesets 用 pnpm 发布两个包。` +
               `文档页自身也应用这套布局：全幅外壳与居中 ${spacing["content-max-width"]} 阅读列。`}
           </Text>
         </div>

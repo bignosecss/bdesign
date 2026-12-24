@@ -300,8 +300,9 @@ const html = `<!doctype html>
           <p class="eyebrow">bdesign · docs</p>
           <h1>Architecture</h1>
           <p class="lede">
-            One source of truth, compiled into tokens, verified, turned into semantic components and
-            a dogfooded docs site, then released. The loop shows that path end to end.
+            One source of truth, compiled into tokens, verified, turned into Base UI semantic
+            components and a dogfooded docs site that exports the @bdesign source registry, then
+            released with pnpm. The loop shows that path end to end.
           </p>
         </div>
         <div class="controls">
@@ -319,7 +320,8 @@ const html = `<!doctype html>
           <figcaption>
             <span
               >DESIGN.md → tokens (build.mjs) → 4 generated files → check.mjs → bdesign-react
-              components → apps/docs · dogfooded Next.js export → Changesets → npm</span
+              (Base UI) components → apps/docs · dogfooded static export + @bdesign /r registry →
+              Changesets → pnpm publish</span
             >
             <span class="legend"
               ><span class="swatch"></span>accent = lights, flow pips, the primary controls and the
