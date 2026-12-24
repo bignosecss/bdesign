@@ -130,7 +130,8 @@ pnpm dlx shadcn@latest add @bdesign/button
 CLI 把源码写入你 `components.json` 的 aliases（默认 `@/components/ui/<slug>.tsx` 与
 `@/lib/*.ts(x)`），源码归你所有、可以直接修改。CLI 会从 npm 安装 `@bignosecss/bdesign`，并把 token
 CSS 导入、`md-state` 与 Chat 共享样式注入 `components.json` 指定的 CSS 文件；token CSS 不会被复制。完整目录见
-<https://bdesign.bignose.xyz/r/registry.json>，每个组件页也会给出该组件自己的命令。
+<https://bdesign.bignose.xyz/r/registry.json>，全部组件的条目名称与安装命令见
+[CLI 注册表](https://bdesign.bignose.xyz/docs/resources/registry/)。
 
 ### 开发这套系统
 

@@ -141,7 +141,9 @@ The CLI writes source into your `components.json` aliases (defaults `@/component
 and `@/lib/*.ts(x)`); you own and can edit it. It installs `@bignosecss/bdesign` from npm and
 injects the token CSS imports, `md-state` and shared Chat styles into the CSS file configured in
 `components.json`; token CSS is never copied. The catalog is
-<https://bdesign.bignose.xyz/r/registry.json>, and each component page shows its own command.
+<https://bdesign.bignose.xyz/r/registry.json>, and the
+[CLI registry](https://bdesign.bignose.xyz/docs/resources/registry/) lists every component's
+install command.
 
 ### Work on the system
 

@@ -1,4 +1,5 @@
 import { Heading, Text } from "@bignosecss/bdesign-react";
+import Link from "next/link";
 import { CodeBlock } from "@/components/code-block";
 import { highlight } from "@/lib/highlight";
 import { releaseVersion } from "@/lib/release";
@@ -154,7 +155,14 @@ pnpm dev   # http://localhost:3000/docs/`;
           <code className="font-mono text-body-sm text-content-primary">
             https://bdesign.bignose.xyz/r/registry.json
           </code>
-          ，每个组件页的“安装”区也给出该组件自己的命令。
+          ；全部 33 个组件的条目名称与安装命令见
+          <Link
+            href="/docs/resources/registry"
+            className="mx-1 rounded-sm text-accent-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
+            CLI 注册表
+          </Link>
+          。
         </Text>
         <CodeBlock html={addComponentHtml} code={addComponentCode} title="bash · 添加组件" />
         <Text tone="secondary" className="max-w-2xl">

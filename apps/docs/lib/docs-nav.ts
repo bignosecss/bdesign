@@ -17,7 +17,6 @@ export type TocTreeNode = {
 
 /** Stable heading ids shared by component pages and the table of contents. */
 export const componentSectionIds = {
-  install: "install",
   whenToUse: "when-to-use",
   whenNotToUse: "when-not-to-use",
   examples: "examples",
@@ -75,6 +74,10 @@ const STATIC_TOC: Record<string, TocItem[]> = {
     { id: "token-overview", label: "Token 概览" },
     { id: "layout", label: "布局规则" },
     { id: "pipeline", label: "生成管线" },
+  ],
+  "/docs/resources/registry": [
+    { id: "cli", label: "安装方式" },
+    { id: "components", label: "组件命令" },
   ],
 };
 
@@ -179,7 +182,9 @@ export function getBreadcrumbs(pathname: string): Crumb[] {
 
   if (parts[1] === "resources") {
     const page = resources.find((item) => item.href === path);
-    return [root, { label: "资源" }, { label: page?.title ?? parts[2] ?? "资源" }];
+    const title =
+      path === "/docs/resources/registry" ? "CLI 注册表" : (page?.title ?? parts[2] ?? "资源");
+    return [root, { label: "资源" }, { label: title }];
   }
 
   return [root];
@@ -199,10 +204,7 @@ export function getToc(pathname: string): TocItem[] {
     const meta = entry.meta as Record<string, Record<string, string> | undefined>;
     const has = (key: string) => Object.keys(meta[key] ?? {}).length > 0;
     const ids = componentSectionIds;
-    const items: TocItem[] = [
-      { id: ids.install, label: "安装" },
-      { id: ids.examples, label: "示例" },
-    ];
+    const items: TocItem[] = [{ id: ids.examples, label: "示例" }];
     if (entry.name === "AskUserQuestion") {
       items.push({ id: "interaction", label: "交互约定" }, { id: "recording", label: "录屏" });
     }
