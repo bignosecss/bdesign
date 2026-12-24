@@ -1,4 +1,4 @@
-import { Heading, Text } from "@bignosecss/bdesign-react";
+import { Heading, Text } from "@pterosaurscannotfly/bdesign-react";
 import Link from "next/link";
 import { CodeBlock } from "@/components/code-block";
 import { CopyButton } from "@/components/copy-button";
@@ -37,7 +37,7 @@ export default async function RegistryPage() {
         <Text tone="secondary" className="max-w-2xl">
           bdesign 同时提供编译版 npm 包与 shadcn 源码复制注册表。@bdesign 是 components.json 里的
           registry 命名空间，与 npm 包名无关；CLI 把组件源码写入你的项目，并安装 npm 依赖
-          @bignosecss/bdesign。
+          @pterosaurscannotfly/bdesign。
         </Text>
       </div>
 
@@ -75,7 +75,7 @@ export default async function RegistryPage() {
             https://bdesign.bignose.xyz/r/registry.json
           </a>
           。项目没有 Tailwind 或只需要版本化编译 CSS 时，改用 npm 包
-          @bignosecss/bdesign-react，安装方式见
+          @pterosaurscannotfly/bdesign-react，安装方式见
           <Link
             href="/docs/getting-started/#install"
             className="mx-1 rounded-sm text-accent-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
@@ -94,7 +94,7 @@ export default async function RegistryPage() {
           全部 {entries.length} 个组件条目。每个条目给出组件名、slug 与安装命令；源码写入
           components.json 的 aliases（默认
           @/components/ui/&lt;slug&gt;.tsx），归你所有并可直接修改。 token 始终来自 npm 包
-          @bignosecss/bdesign，不会复制 token CSS 快照。
+          @pterosaurscannotfly/bdesign，不会复制 token CSS 快照。
         </Text>
         <ul className="flex flex-col gap-2" data-registry-list>
           {entries.map((entry) => {

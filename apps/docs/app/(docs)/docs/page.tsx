@@ -7,8 +7,8 @@ import {
   CardTitle,
   Heading,
   Text,
-} from "@bignosecss/bdesign-react";
-import tokens from "@bignosecss/bdesign/tokens.json";
+} from "@pterosaurscannotfly/bdesign-react";
+import tokens from "@pterosaurscannotfly/bdesign/tokens.json";
 import Link from "next/link";
 import { ArchitectureFigure } from "@/components/architecture-figure";
 import { DocsIntroDemos } from "@/components/docs-intro-demos";

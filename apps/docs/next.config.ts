@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
-  transpilePackages: ["@bignosecss/bdesign-react", "@bignosecss/bdesign"],
+  transpilePackages: ["@pterosaurscannotfly/bdesign-react", "@pterosaurscannotfly/bdesign"],
 };
 
 export default nextConfig;

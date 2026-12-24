@@ -1,18 +1,18 @@
-# @bignosecss/bdesign-react
+# @pterosaurscannotfly/bdesign-react
 
 Role-based React components for bdesign, built on Base UI. Components expose `variant`, `size`,
 `tone` and `state` roles instead of raw color or spacing props. React and React DOM 19 or later are
 required.
 
-Install the compiled package from npm; `@bignosecss/bdesign` (tokens) installs as its dependency:
+Install the compiled package from npm; `@pterosaurscannotfly/bdesign` (tokens) installs as its dependency:
 
 ```bash
-pnpm add @bignosecss/bdesign-react
+pnpm add @pterosaurscannotfly/bdesign-react
 ```
 
 ```tsx
-import "@bignosecss/bdesign-react/styles.css";
-import { Button, Field, Input } from "@bignosecss/bdesign-react";
+import "@pterosaurscannotfly/bdesign-react/styles.css";
+import { Button, Field, Input } from "@pterosaurscannotfly/bdesign-react";
 
 export function SaveForm() {
   return (
@@ -35,7 +35,7 @@ Pass `render` to replace a component's default element while keeping its props, 
 and refs merged into the result. `ref` is a normal React 19 prop throughout the package.
 
 ```tsx
-import { Button, Dialog } from "@bignosecss/bdesign-react";
+import { Button, Dialog } from "@pterosaurscannotfly/bdesign-react";
 
 export function SettingsDialogTrigger() {
   return (
@@ -63,7 +63,7 @@ a component by slug:
 pnpm dlx shadcn@latest add @bdesign/button
 ```
 
-The CLI installs `@bignosecss/bdesign`, injects the token CSS imports and shared styles into your
+The CLI installs `@pterosaurscannotfly/bdesign`, injects the token CSS imports and shared styles into your
 CSS, and writes editable source into your `components.json` aliases (default
 `@/components/ui/<slug>.tsx`). Tokens stay an npm dependency and are never copied.
 
@@ -71,4 +71,4 @@ See the [documentation](https://bdesign.bignose.xyz/) for every component, its p
 accessibility notes, and [Getting Started](https://bdesign.bignose.xyz/docs/getting-started/#cli-install)
 for the registry prerequisites. The package is published to npm from the
 [bdesign repository](https://github.com/bignosecss/bdesign) and shares its version with
-`@bignosecss/bdesign` through Changesets.
+`@pterosaurscannotfly/bdesign` through Changesets.

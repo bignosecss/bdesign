@@ -10,7 +10,7 @@ import {
   Field,
   Input,
   Textarea,
-} from "@bignosecss/bdesign-react";
+} from "@pterosaurscannotfly/bdesign-react";
 
 export const NewProjectForm = () => (
   <Card className="max-w-xl">

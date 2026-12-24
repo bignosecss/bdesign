@@ -56,11 +56,13 @@ test.describe("DemoPreview", () => {
     await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
 
     const snippet = page.locator("[data-import-snippet]");
-    await expect(snippet).toContainText('import { Button } from "@bignosecss/bdesign-react";');
+    await expect(snippet).toContainText(
+      'import { Button } from "@pterosaurscannotfly/bdesign-react";',
+    );
     await snippet.getByRole("button", { name: "复制 import 语句" }).click();
     await expect(snippet.getByRole("status")).toHaveText("已复制");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      'import { Button } from "@bignosecss/bdesign-react";',
+      'import { Button } from "@pterosaurscannotfly/bdesign-react";',
     );
   });
 

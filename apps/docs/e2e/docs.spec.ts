@@ -90,8 +90,8 @@ test.describe("docs information architecture", () => {
     await expect(page.getByText(/v\d+\.\d+\.\d+/).first()).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "通过 npm 安装" })).toBeVisible();
     const npmSection = page.locator("section").filter({ has: page.locator("#install") });
-    await expect(npmSection).toContainText("pnpm add @bignosecss/bdesign-react");
-    await expect(npmSection).toContainText("@bignosecss/bdesign");
+    await expect(npmSection).toContainText("pnpm add @pterosaurscannotfly/bdesign-react");
+    await expect(npmSection).toContainText("@pterosaurscannotfly/bdesign");
 
     const cliSection = page.locator("section").filter({ has: page.locator("#cli-install") });
     await expect(
@@ -107,7 +107,7 @@ test.describe("docs information architecture", () => {
     );
     await expect(cliSection).toContainText("pnpm dlx shadcn@latest add @bdesign/button");
     await expect(cliSection).toContainText("https://bdesign.bignose.xyz/r/registry.json");
-    await expect(cliSection).toContainText("@bignosecss/bdesign/styles.css");
+    await expect(cliSection).toContainText("@pterosaurscannotfly/bdesign/styles.css");
     await expect(cliSection).toContainText("@/components/ui/");
     await expect(cliSection.getByRole("link", { name: "CLI 注册表" })).toHaveAttribute(
       "href",

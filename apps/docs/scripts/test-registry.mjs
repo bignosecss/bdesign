@@ -519,7 +519,7 @@ async function main() {
       type: "module",
       dependencies: {
         "@base-ui/react": "^1.10.0",
-        "@bignosecss/bdesign": `file:${resolve(REPO_DIR, "packages/tokens")}`,
+        "@pterosaurscannotfly/bdesign": `file:${resolve(REPO_DIR, "packages/tokens")}`,
         "class-variance-authority": "^0.7.1",
         clsx: "^2.1.1",
         react: "19.3.1",

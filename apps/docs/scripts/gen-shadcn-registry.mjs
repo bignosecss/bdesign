@@ -27,7 +27,7 @@ export { slugify };
 export const REGISTRY_SCHEMA_URL = "https://ui.shadcn.com/schema/registry.json";
 export const ITEM_SCHEMA_URL = "https://ui.shadcn.com/schema/registry-item.json";
 export const REGISTRY_NAMESPACE = "@bdesign";
-export const TOKENS_PACKAGE = "@bignosecss/bdesign";
+export const TOKENS_PACKAGE = "@pterosaurscannotfly/bdesign";
 export const EXPECTED_UI_COUNT = 33;
 export const EXPECTED_LIB_COUNT = 2;
 export const EXPECTED_STYLE_NAMES = ["base", "chat-styles"];
@@ -1168,7 +1168,9 @@ export function validateRegistry(registry) {
       } else {
         const reactDep = reactDependencies[TOKENS_PACKAGE];
         if (!reactDep) {
-          errors.push(`${TOKENS_PACKAGE} is not a dependency of @bignosecss/bdesign-react`);
+          errors.push(
+            `${TOKENS_PACKAGE} is not a dependency of @pterosaurscannotfly/bdesign-react`,
+          );
         } else if (reactDep === "workspace:*") {
           if (reactPackage.version !== tokensPackage.version) {
             errors.push(

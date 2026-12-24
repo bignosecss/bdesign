@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, Dialog, IconButton } from "@bignosecss/bdesign-react";
+import { Badge, Button, Dialog, IconButton } from "@pterosaurscannotfly/bdesign-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";

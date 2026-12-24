@@ -1,4 +1,4 @@
-// GENERATED FILE - run `pnpm --filter @bignosecss/docs registry` after changing pattern demos.
+// GENERATED FILE - run `pnpm --filter @pterosaurscannotfly/docs registry` after changing pattern demos.
 export type PatternDemoCode = { name: string; code: string };
 
 export const patternDemos: Record<string, PatternDemoCode[]> = {

@@ -1,4 +1,4 @@
-// GENERATED FILE - run `pnpm --filter @bignosecss/docs registry` after changing component metadata.
+// GENERATED FILE - run `pnpm --filter @pterosaurscannotfly/docs registry` after changing component metadata.
 export type PropRow = {
   name: string;
   type: string;

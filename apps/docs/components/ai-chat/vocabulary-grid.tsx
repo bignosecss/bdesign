@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button } from "@bignosecss/bdesign-react";
+import { Badge, Button } from "@pterosaurscannotfly/bdesign-react";
 import Link from "next/link";
 import { useRef, type ComponentType } from "react";
 import { cn } from "@/lib/cn";

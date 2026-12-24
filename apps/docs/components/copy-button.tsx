@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@bignosecss/bdesign-react";
+import { Button } from "@pterosaurscannotfly/bdesign-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 

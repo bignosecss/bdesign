@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Dialog, IconButton } from "@bignosecss/bdesign-react";
+import { Button, Dialog, IconButton } from "@pterosaurscannotfly/bdesign-react";
 import { useState } from "react";
 import { DocsSidebarGroups } from "./docs-sidebar-groups";
 

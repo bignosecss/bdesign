@@ -1,6 +1,6 @@
 "use client";
 
-import { Field, Input, Select, Textarea } from "@bignosecss/bdesign-react";
+import { Field, Input, Select, Textarea } from "@pterosaurscannotfly/bdesign-react";
 import { useState } from "react";
 import { ShowcaseCard } from "./card-shell";
 

@@ -1,4 +1,4 @@
-import { Button, Heading, Text } from "@bignosecss/bdesign-react";
+import { Button, Heading, Text } from "@pterosaurscannotfly/bdesign-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";

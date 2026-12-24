@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Dialog, Menu, Text, Toast } from "@bignosecss/bdesign-react";
+import { Button, Dialog, Menu, Text, Toast } from "@pterosaurscannotfly/bdesign-react";
 import { useState } from "react";
 import { ShowcaseCard } from "./card-shell";
 

@@ -1,4 +1,4 @@
-import { Heading, Text } from "@bignosecss/bdesign-react";
+import { Heading, Text } from "@pterosaurscannotfly/bdesign-react";
 import Link from "next/link";
 import { CodeBlock } from "@/components/code-block";
 import { highlight } from "@/lib/highlight";
@@ -27,7 +27,7 @@ const COMMANDS = [
 export default async function GettingStartedPage() {
   const version = releaseVersion;
 
-  const installNpmCode = `pnpm add @bignosecss/bdesign-react`;
+  const installNpmCode = `pnpm add @pterosaurscannotfly/bdesign-react`;
 
   const registriesCode = `{
   "registries": {
@@ -39,8 +39,8 @@ export default async function GettingStartedPage() {
 
   const addComponentCode = `pnpm dlx shadcn@latest add @bdesign/button`;
 
-  const usageCode = `import "@bignosecss/bdesign-react/styles.css";
-import { Button, Field, Input } from "@bignosecss/bdesign-react";
+  const usageCode = `import "@pterosaurscannotfly/bdesign-react/styles.css";
+import { Button, Field, Input } from "@pterosaurscannotfly/bdesign-react";
 
 export function SaveForm() {
   return (
@@ -54,7 +54,7 @@ export function SaveForm() {
 }`;
 
   const tailwindCode = `@import "tailwindcss";
-@import "@bignosecss/bdesign/tailwind.css";`;
+@import "@pterosaurscannotfly/bdesign/tailwind.css";`;
 
   const devCode = `pnpm install
 pnpm dev   # http://localhost:3000/docs/`;
@@ -115,8 +115,8 @@ pnpm dev   # http://localhost:3000/docs/`;
           通过 npm 安装
         </Heading>
         <Text tone="secondary" className="max-w-2xl">
-          编译版组件包 @bignosecss/bdesign-react 依赖 token 包
-          @bignosecss/bdesign，两个包共享同一版本 v{version}。在应用目录安装组件包：
+          编译版组件包 @pterosaurscannotfly/bdesign-react 依赖 token 包
+          @pterosaurscannotfly/bdesign，两个包共享同一版本 v{version}。在应用目录安装组件包：
         </Text>
         <CodeBlock html={installNpmHtml} code={installNpmCode} title="bash · 安装 npm 包" />
         <Text tone="secondary" className="max-w-2xl">
@@ -167,15 +167,15 @@ pnpm dev   # http://localhost:3000/docs/`;
         <CodeBlock html={addComponentHtml} code={addComponentCode} title="bash · 添加组件" />
         <Text tone="secondary" className="max-w-2xl">
           CLI 把源码写入 components.json 配置的 aliases（默认 @/components/ui/&lt;slug&gt;.tsx 与
-          @/lib/*.ts(x)），自动安装 npm 依赖 @bignosecss/bdesign，并把 @import
-          &quot;@bignosecss/bdesign/tailwind.css&quot;、@import
-          &quot;@bignosecss/bdesign/styles.css&quot;、md-state 与 Chat 共享样式注入 components.json
-          指定的 CSS 文件。token 始终来自 npm 包，不会复制 token CSS 快照。
+          @/lib/*.ts(x)），自动安装 npm 依赖 @pterosaurscannotfly/bdesign，并把 @import
+          &quot;@pterosaurscannotfly/bdesign/tailwind.css&quot;、@import
+          &quot;@pterosaurscannotfly/bdesign/styles.css&quot;、md-state 与 Chat 共享样式注入
+          components.json 指定的 CSS 文件。token 始终来自 npm 包，不会复制 token CSS 快照。
         </Text>
         <Text tone="secondary" className="max-w-2xl">
           需要可编辑源码、Tailwind v4 或按组件挑选时用 shadcn CLI；项目没有 Tailwind、想用版本化编译
           CSS 或只消费稳定组件 API 时用上面的 npm 包。两条渠道可以混用，token 都来自
-          @bignosecss/bdesign。
+          @pterosaurscannotfly/bdesign。
         </Text>
       </section>
 
@@ -184,8 +184,8 @@ pnpm dev   # http://localhost:3000/docs/`;
           样式与组件
         </Heading>
         <Text tone="secondary" className="max-w-2xl">
-          导入编译后的样式表，再从 @bignosecss/bdesign-react 按需导入组件。样式表已经包含 token
-          与组件用到的 utility，消费者不需要安装 Tailwind。
+          导入编译后的样式表，再从 @pterosaurscannotfly/bdesign-react 按需导入组件。样式表已经包含
+          token 与组件用到的 utility，消费者不需要安装 Tailwind。
         </Text>
         <CodeBlock html={usageHtml} code={usageCode} title="SaveForm.tsx" />
       </section>
@@ -196,7 +196,7 @@ pnpm dev   # http://localhost:3000/docs/`;
         </Heading>
         <Text tone="secondary" className="max-w-2xl">
           如果要在自己的代码里使用 token 工具类，在 @import &quot;tailwindcss&quot; 之后导入
-          @bignosecss/bdesign/tailwind.css。它把 DESIGN.md
+          @pterosaurscannotfly/bdesign/tailwind.css。它把 DESIGN.md
           生成的语义色、圆角、字阶、阴影与缓动映射到 Tailwind v4。通过 shadcn CLI 安装时 Tailwind v4
           已配置，CLI 会自动注入这条导入。
         </Text>

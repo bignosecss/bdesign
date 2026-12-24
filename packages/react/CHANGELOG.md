@@ -1,4 +1,4 @@
-# @bignosecss/bdesign-react
+# @pterosaurscannotfly/bdesign-react
 
 ## 0.5.0
 
@@ -29,7 +29,7 @@
   keyframes travel exactly one tile per loop. Previously `ease-in-out` timing and a 200%
   background-position travel made the second pass stall mid-bar and snap off at the loop seam.
 - Updated dependencies [225b8e3]
-  - @bignosecss/bdesign@0.5.0
+  - @pterosaurscannotfly/bdesign@0.5.0
 
 ## 0.4.0
 
@@ -61,7 +61,7 @@
 - Updated dependencies [90ba8bb]
 - Updated dependencies [42c7675]
 - Updated dependencies [fd71098]
-  - @bignosecss/bdesign@0.4.0
+  - @pterosaurscannotfly/bdesign@0.4.0
 
 ## 0.3.0
 
@@ -79,7 +79,7 @@
 ### Patch Changes
 
 - Updated dependencies [47e2831, d215fcf]
-  - @bignosecss/bdesign@0.3.0
+  - @pterosaurscannotfly/bdesign@0.3.0
 
 ## 0.2.2
 
@@ -92,7 +92,7 @@
   every frame so both behaviours stay covered.
 
 - Updated dependencies [6e9d02e]
-  - @bignosecss/bdesign@0.2.2
+  - @pterosaurscannotfly/bdesign@0.2.2
 
 ## 0.2.1
 
@@ -107,7 +107,7 @@
   so overlays scale and slide smoothly on enter and exit.
 
 - Updated dependencies [9d0d542]
-  - @bignosecss/bdesign@0.2.1
+  - @pterosaurscannotfly/bdesign@0.2.1
 
 ## 0.2.0
 
@@ -127,7 +127,7 @@
 ### Patch Changes
 
 - Updated dependencies
-  - @bignosecss/bdesign@0.2.0
+  - @pterosaurscannotfly/bdesign@0.2.0
 
 ## 0.1.0
 
@@ -146,4 +146,4 @@
 ### Patch Changes
 
 - Updated dependencies
-  - @bignosecss/bdesign@0.1.0
+  - @pterosaurscannotfly/bdesign@0.1.0

@@ -1,4 +1,4 @@
-# @bignosecss/bdesign
+# @pterosaurscannotfly/bdesign
 
 ## 0.5.0
 

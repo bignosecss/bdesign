@@ -8,7 +8,7 @@ import {
   CardTitle,
   Dot,
   Text,
-} from "@bignosecss/bdesign-react";
+} from "@pterosaurscannotfly/bdesign-react";
 
 export const ProjectStatusList = () => {
   const rows = [

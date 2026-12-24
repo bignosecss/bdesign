@@ -1,6 +1,6 @@
 "use client";
 
-import { Dialog, IconButton } from "@bignosecss/bdesign-react";
+import { Dialog, IconButton } from "@pterosaurscannotfly/bdesign-react";
 import { useEffect, useRef, useState } from "react";
 
 type PagefindUI = new (options: {

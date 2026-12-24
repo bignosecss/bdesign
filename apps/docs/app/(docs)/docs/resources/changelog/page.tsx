@@ -1,4 +1,4 @@
-import { Heading, Text } from "@bignosecss/bdesign-react";
+import { Heading, Text } from "@pterosaurscannotfly/bdesign-react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 

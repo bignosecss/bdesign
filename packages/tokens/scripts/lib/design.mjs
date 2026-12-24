@@ -314,7 +314,7 @@ function assertRoundTrip(leaf) {
 
 const HEADER = `/* GENERATED FILE - do not edit.
  * Source: DESIGN.md
- * Regenerate: pnpm --filter @bignosecss/bdesign build
+ * Regenerate: pnpm --filter @pterosaurscannotfly/bdesign build
  */`;
 
 function cssValue(raw, knownVars, context) {
@@ -534,7 +534,7 @@ function generateDts(tokens) {
   const union = names.map((name) => `  | ${JSON.stringify(name)}`).join("\n");
   return `// GENERATED FILE - do not edit.
 // Source: DESIGN.md
-// Regenerate: pnpm --filter @bignosecss/bdesign build
+// Regenerate: pnpm --filter @pterosaurscannotfly/bdesign build
 
 export type Token =
 ${union};

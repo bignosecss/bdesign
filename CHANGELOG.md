@@ -99,7 +99,7 @@
 
 ### Minor Changes
 
-- Initial release of `@bignosecss/bdesign` and `@bignosecss/bdesign-react`.
+- Initial release of `@pterosaurscannotfly/bdesign` and `@pterosaurscannotfly/bdesign-react`.
 - `DESIGN.md` as the single source of truth, compiled to OKLCH CSS, a Tailwind v4 bridge,
   `tokens.json` and token types.
 - A checker that enforces structure, light/dark parity, WCAG contrast, prose coverage and

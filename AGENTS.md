@@ -11,7 +11,7 @@ edit this file once. Deeper docs, decisions and skills are indexed in
   and metadata prose.
 - `packages/tokens` — compiles `DESIGN.md` into `styles.css`, `tailwind.css`, `tokens.json` and
   `tokens.d.ts`.
-- `packages/react` — React components (`@bignosecss/bdesign-react`) built on Base UI.
+- `packages/react` — React components (`@pterosaurscannotfly/bdesign-react`) built on Base UI.
 - `apps/docs` — Next.js static documentation site (base path `/bdesign`). `apps/docs/AGENTS.md`,
   maintained by Next.js, applies when working inside that app.
 
@@ -38,7 +38,7 @@ run.
 - `DESIGN.md` is the only token source. Never hand-edit `packages/tokens/src/*`; edit `DESIGN.md`
   and run `pnpm build`.
 - Generated docs files `apps/docs/lib/registry.ts`, `demo-map.ts` and `pattern-registry.ts` are
-  refreshed with `pnpm --filter @bignosecss/docs registry`; never hand-edit them.
+  refreshed with `pnpm --filter @pterosaurscannotfly/docs registry`; never hand-edit them.
 - Components expose roles (`variant`, `size`, `tone`, `state`), never style props such as `color`,
   `padding` or `fontSize` declared on `*Props`; `pnpm check` rejects those (inherited HTML attributes
   are not checked). Never use raw colors (`#hex`, `rgb()`, `hsl()`, `oklch()`) or primitive utilities

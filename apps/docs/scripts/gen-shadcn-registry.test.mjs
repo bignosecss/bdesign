@@ -130,7 +130,10 @@ test("canonicalizeImports fails on an unknown relative import", () => {
 test("package roots, style references, registry dependencies, and cycles are derived", () => {
   assert.equal(packageRootForSpecifier("@base-ui/react/dialog"), "@base-ui/react");
   assert.equal(packageRootForSpecifier("@base-ui/react/use-render"), "@base-ui/react");
-  assert.equal(packageRootForSpecifier("@bignosecss/bdesign/tailwind.css"), TOKENS_PACKAGE);
+  assert.equal(
+    packageRootForSpecifier("@pterosaurscannotfly/bdesign/tailwind.css"),
+    TOKENS_PACKAGE,
+  );
   assert.equal(packageRootForSpecifier("clsx"), "clsx");
   assert.equal(packageRootForSpecifier("react/jsx-runtime"), "react");
   assert.equal(packageRootForSpecifier("@/lib/cn"), null);

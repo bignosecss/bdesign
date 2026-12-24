@@ -1,4 +1,4 @@
-import { Badge, Heading, Text } from "@bignosecss/bdesign-react";
+import { Badge, Heading, Text } from "@pterosaurscannotfly/bdesign-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -92,7 +92,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
   const counterHtml = meta.counterExample ? await highlight(meta.counterExample) : null;
   const notes = a11yNotes[entry.name];
   const vocabularyCount = chatTermsForComponent(entry.name).length;
-  const importCode = `import { ${entry.name} } from "@bignosecss/bdesign-react";`;
+  const importCode = `import { ${entry.name} } from "@pterosaurscannotfly/bdesign-react";`;
 
   return (
     <article className="flex flex-col gap-10">

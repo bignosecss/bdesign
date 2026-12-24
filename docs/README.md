@@ -15,7 +15,7 @@ rules live in [`AGENTS.md`](../AGENTS.md); this file says where to go next.
 
 Pending release notes live in `.changeset/*.md`; Changesets consumes them when versioning. Do not
 hand-edit the generated docs files `apps/docs/lib/registry.ts`, `apps/docs/lib/demo-map.ts` and
-`apps/docs/lib/pattern-registry.ts` — run `pnpm --filter @bignosecss/docs registry`.
+`apps/docs/lib/pattern-registry.ts` — run `pnpm --filter @pterosaurscannotfly/docs registry`.
 
 ## Skills
 

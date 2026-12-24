@@ -52,7 +52,7 @@ history.
 
 ## D7 — Changesets fixed group
 
-- **Choice:** `@bignosecss/bdesign` and `@bignosecss/bdesign-react` share a version.
+- **Choice:** `@pterosaurscannotfly/bdesign` and `@pterosaurscannotfly/bdesign-react` share a version.
 - **Reason:** tokens and components must be upgraded together.
 - **Cost:** a change in either package bumps both.
 
@@ -450,7 +450,7 @@ loop, or a third consumer package needs shared pipelines.
   join `Chat`, `ChatComposer`, `ChatMessageRail` and `AskUserQuestion` as the 13 flat,
   alphabetical `Conversation` entries under sidebar `AI 元素`; every slug is a real
   `/docs/components/<slug>/` route with no hash links. Public named exports from
-  `@bignosecss/bdesign-react` are unchanged. `/docs/patterns/ai-chat` and its navigation, TOC
+  `@pterosaurscannotfly/bdesign-react` are unchanged. `/docs/patterns/ai-chat` and its navigation, TOC
   and demo registry entries are deleted; its 21 motion-vocabulary terms move to their owning
   component docs (each page renders a docs-only vocabulary section backed by the shared
   playback implementation) and its two recordings move to `AskUserQuestion` and
@@ -500,8 +500,8 @@ loop, or a third consumer package needs shared pipelines.
 ## D37 — Compiled npm packages plus a shadcn source-copy registry (2026-12-24)
 
 - **Choice:** ship two complementary channels with a shared version. The compiled npm packages keep
-  their names, `@bignosecss/bdesign` (tokens) and `@bignosecss/bdesign-react` (components), and
-  `pnpm add @bignosecss/bdesign-react` installs tokens as a dependency. In parallel, a
+  their names, `@pterosaurscannotfly/bdesign` (tokens) and `@pterosaurscannotfly/bdesign-react` (components), and
+  `pnpm add @pterosaurscannotfly/bdesign-react` installs tokens as a dependency. In parallel, a
   shadcn-compatible source-copy registry is published as static JSON from the docs site under the
   `@bdesign` namespace, with item URL template `https://bdesign.bignose.xyz/r/{name}.json` and
   catalog `https://bdesign.bignose.xyz/r/registry.json`. Consumers configure
@@ -513,7 +513,7 @@ loop, or a third consumer package needs shared pipelines.
   git-ignored `apps/docs/public/r/` during `predev` and `prebuild`; `docs:build` exports them to
   `out/r/`. Dependencies are declared by bare package names without versions, following the
   official shadcn registry convention. The `base` item injects
-  `@import "@bignosecss/bdesign/tailwind.css"` and `@import "@bignosecss/bdesign/styles.css"`
+  `@import "@pterosaurscannotfly/bdesign/tailwind.css"` and `@import "@pterosaurscannotfly/bdesign/styles.css"`
   through the official `css`/`@import` mechanism, and the shared chat styles are transformed from
   the source CSS with PostCSS into `cssVars.theme` plus `@keyframes`, component and media rules.
   Tokens stay a single npm dependency and are never copied as a CSS snapshot. Copied source lands
@@ -536,7 +536,7 @@ loop, or a third consumer package needs shared pipelines.
   `pnpm build` verifies the packed package artifacts, and the docs `postbuild` compares `out/r/`
   byte-for-byte with freshly generated output. `apps/docs/public/r/` is generated and not
   committed, so every dev/build run regenerates it. Because dependencies are unversioned, a
-  consumer's copied source installs the latest `@bignosecss/bdesign` available from npm and is
+  consumer's copied source installs the latest `@pterosaurscannotfly/bdesign` available from npm and is
   updated by re-running `shadcn add`; the registry has no per-version paths. **Revisit trigger:**
   add versioned registry paths or pinned dependency versions if consumers need reproducible source
   copies or offline installs, or if source copies drift from published tokens across versions; add

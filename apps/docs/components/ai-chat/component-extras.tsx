@@ -1,4 +1,4 @@
-import { Card, Heading, Text } from "@bignosecss/bdesign-react";
+import { Card, Heading, Text } from "@pterosaurscannotfly/bdesign-react";
 import { VideoFigure } from "@/components/video-figure";
 
 const conventions = [

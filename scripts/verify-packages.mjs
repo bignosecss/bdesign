@@ -2,19 +2,19 @@
 /**
  * Verify the npm tarballs for both workspace packages.
  *
- * Packs `@bignosecss/bdesign` and `@bignosecss/bdesign-react` into a temp directory with
+ * Packs `@pterosaurscannotfly/bdesign` and `@pterosaurscannotfly/bdesign-react` into a temp directory with
  * `pnpm pack`, then inspects the archives with `tar`:
  *   - every required file is present and no source/test/script files leaked in
  *   - every `exports` target in the packed manifest resolves inside the tarball
  *   - the packed manifest has the expected name, version, license, repository directory
  *     and `publishConfig.access = "public"`
- *   - react's packed dependency on `@bignosecss/bdesign` was rewritten from `workspace:*`
+ *   - react's packed dependency on `@pterosaurscannotfly/bdesign` was rewritten from `workspace:*`
  *     to the tokens version
  *   - generated CSS and declarations contain the expected tokens, classes and exports
  *
  * Run after both package builds:
- *   pnpm --filter @bignosecss/bdesign run build &&
- *     pnpm --filter @bignosecss/bdesign-react run build &&
+ *   pnpm --filter @pterosaurscannotfly/bdesign run build &&
+ *     pnpm --filter @pterosaurscannotfly/bdesign-react run build &&
  *     node scripts/verify-packages.mjs
  *
  * The repo is never modified; the temp directory is removed in `finally`.
@@ -34,13 +34,13 @@ import { join } from "node:path";
 
 const EXPECTED_LICENSE = "MIT";
 const BUILD_HINT =
-  "run package builds first: pnpm --filter @bignosecss/bdesign run build && " +
-  "pnpm --filter @bignosecss/bdesign-react run build";
+  "run package builds first: pnpm --filter @pterosaurscannotfly/bdesign run build && " +
+  "pnpm --filter @pterosaurscannotfly/bdesign-react run build";
 
 const PACKAGES = [
   {
     label: "tokens",
-    name: "@bignosecss/bdesign",
+    name: "@pterosaurscannotfly/bdesign",
     directory: "packages/tokens",
     requiredEntries: [
       "package/package.json",
@@ -54,7 +54,7 @@ const PACKAGES = [
   },
   {
     label: "react",
-    name: "@bignosecss/bdesign-react",
+    name: "@pterosaurscannotfly/bdesign-react",
     directory: "packages/react",
     requiredEntries: [
       "package/package.json",
@@ -228,13 +228,13 @@ function verifyTokensContents(tarball) {
   const styles = readTarFile(tarball, "package/src/styles.css");
   assert(
     styles.includes("--surface-page"),
-    "@bignosecss/bdesign: src/styles.css is missing the --surface-page token",
+    "@pterosaurscannotfly/bdesign: src/styles.css is missing the --surface-page token",
   );
 
   const tailwind = readTarFile(tarball, "package/src/tailwind.css");
   assert(
     tailwind.includes("--color-surface-page"),
-    "@bignosecss/bdesign: src/tailwind.css is missing the --color-surface-page mapping",
+    "@pterosaurscannotfly/bdesign: src/tailwind.css is missing the --color-surface-page mapping",
   );
 
   const tokensRaw = readTarFile(tarball, "package/src/tokens.json");
@@ -242,32 +242,34 @@ function verifyTokensContents(tarball) {
   try {
     tokens = JSON.parse(tokensRaw);
   } catch (error) {
-    throw new Error(`@bignosecss/bdesign: src/tokens.json is not valid JSON: ${error.message}`);
+    throw new Error(
+      `@pterosaurscannotfly/bdesign: src/tokens.json is not valid JSON: ${error.message}`,
+    );
   }
   assert(
     tokens !== null && typeof tokens === "object",
-    "@bignosecss/bdesign: src/tokens.json must parse to an object",
+    "@pterosaurscannotfly/bdesign: src/tokens.json must parse to an object",
   );
 
   const declarations = readTarFile(tarball, "package/src/tokens.d.ts");
-  assert(declarations.trim().length > 0, "@bignosecss/bdesign: src/tokens.d.ts is empty");
+  assert(declarations.trim().length > 0, "@pterosaurscannotfly/bdesign: src/tokens.d.ts is empty");
 }
 
 function verifyReactContents(pkg, manifest, tarball, tokensVersion) {
-  const dependency = manifest.dependencies?.["@bignosecss/bdesign"];
+  const dependency = manifest.dependencies?.["@pterosaurscannotfly/bdesign"];
   assert(
     typeof dependency === "string" && dependency.length > 0,
-    `${pkg.name}: packed dependencies["@bignosecss/bdesign"] is missing`,
+    `${pkg.name}: packed dependencies["@pterosaurscannotfly/bdesign"] is missing`,
   );
   assert(
     !/^(?:workspace|file|link):/.test(dependency),
-    `${pkg.name}: packed dependency on @bignosecss/bdesign is unresolved (${JSON.stringify(
+    `${pkg.name}: packed dependency on @pterosaurscannotfly/bdesign is unresolved (${JSON.stringify(
       dependency,
     )})`,
   );
   assert(
     dependency === tokensVersion,
-    `${pkg.name}: packed dependency on @bignosecss/bdesign is ${JSON.stringify(
+    `${pkg.name}: packed dependency on @pterosaurscannotfly/bdesign is ${JSON.stringify(
       dependency,
     )}, expected ${JSON.stringify(tokensVersion)}`,
   );

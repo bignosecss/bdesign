@@ -6,7 +6,7 @@ import {
   CardTitle,
   Heading,
   Text,
-} from "@bignosecss/bdesign-react";
+} from "@pterosaurscannotfly/bdesign-react";
 import Link from "next/link";
 import { categories, registry } from "@/lib/registry";
 
