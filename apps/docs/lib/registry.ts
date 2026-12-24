@@ -190,6 +190,12 @@ export const registry: RegistryEntry[] = [
         "type": "ElementType",
         "required": false,
         "description": "Rendered element. Defaults to `span`."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLElement>",
+        "required": false,
+        "description": ""
       }
     ],
     "demos": [
@@ -224,7 +230,7 @@ export const registry: RegistryEntry[] = [
       "whenNotToUse": [
         {
           "case": "只是跳转到另一个页面",
-          "useInstead": "路由的 <Link>，或 <Button asChild> 包住它"
+          "useInstead": "路由的 <Link>，或用 <Button render={<Link href=\"/settings\" />}> 渲染链接"
         },
         {
           "case": "空间很窄的纯图标动作",
@@ -295,11 +301,10 @@ export const registry: RegistryEntry[] = [
         "description": ""
       },
       {
-        "name": "asChild",
-        "type": "boolean",
+        "name": "render",
+        "type": "RenderProp<ButtonState>",
         "required": false,
-        "defaultValue": "false",
-        "description": "Render the child element instead of a `button`, merging props and ref."
+        "description": "Render another element or function instead of the default `button`."
       }
     ],
     "demos": [
@@ -317,7 +322,7 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "AsLink",
-        "code": "export const AsLink = () => (\n  <Button asChild variant=\"text\">\n    <a href=\"/settings\">打开配置</a>\n  </Button>\n);"
+        "code": "export const AsLink = () => (\n  <Button render={<a href=\"/settings\" />} variant=\"text\">\n    打开配置\n  </Button>\n);"
       },
       {
         "name": "Disabled",
@@ -411,11 +416,10 @@ export const registry: RegistryEntry[] = [
         "description": "Accessible name. Required: an icon alone carries no text."
       },
       {
-        "name": "asChild",
-        "type": "boolean",
+        "name": "render",
+        "type": "RenderProp<IconButtonState>",
         "required": false,
-        "defaultValue": "false",
-        "description": ""
+        "description": "Render another element or function instead of the default `button`."
       }
     ],
     "demos": [
@@ -682,6 +686,18 @@ export const registry: RegistryEntry[] = [
         "description": "Identifies the field when a form is submitted."
       },
       {
+        "name": "form",
+        "type": "string",
+        "required": false,
+        "description": "Identifies the form that owns the hidden input.\nUseful when the select is rendered outside the form."
+      },
+      {
+        "name": "autoComplete",
+        "type": "string",
+        "required": false,
+        "description": "Provides a hint to the browser for autofill.\n@see https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete"
+      },
+      {
         "name": "id",
         "type": "string",
         "required": false,
@@ -723,6 +739,12 @@ export const registry: RegistryEntry[] = [
         "description": "Whether moving the pointer over items should highlight them.\nDisabling this prop allows CSS `:hover` to be differentiated from the `:focus` (`data-highlighted`) state."
       },
       {
+        "name": "onItemHighlighted",
+        "type": "((itemValue: Value, eventDetails: SelectRootHighlightEventDetails) => void)",
+        "required": false,
+        "description": "Callback fired when an item is highlighted or unhighlighted.\nReceives the highlighted item value (or `undefined` if no item is highlighted) and event details with a `reason` property describing why the highlight changed.\nThe `reason` can be:\n- `'keyboard'`: the highlight changed due to keyboard navigation or typeahead.\n- `'pointer'`: the highlight changed due to pointer hovering. The event may be a `MouseEvent`\n  rather than a `PointerEvent`.\n- `'none'`: the highlight changed for another reason, such as filtering, the item list\n  changing, or the popup opening or closing."
+      },
+      {
         "name": "defaultOpen",
         "type": "boolean",
         "required": false,
@@ -731,7 +753,7 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "onOpenChange",
-        "type": "((open: boolean, eventDetails: SelectRootChangeEventDetails) => void)",
+        "type": "((open: boolean, eventDetails: SelectRootOpenChangeEventDetails) => void)",
         "required": false,
         "description": "Event handler called when the select popup is opened or closed."
       },
@@ -752,17 +774,17 @@ export const registry: RegistryEntry[] = [
         "type": "boolean",
         "required": false,
         "defaultValue": "true",
-        "description": "Determines if the select enters a modal state when open.\n- `true`: user interaction is limited to the select: document page scroll is locked and and pointer interactions on outside elements are disabled.\n- `false`: user interaction with the rest of the document is allowed."
+        "description": "Determines if the select enters a modal state when open.\n- `true`: user interaction is limited to the select: document page scroll is locked and pointer interactions on outside elements are disabled.\n- `false`: user interaction with the rest of the document is allowed.\n\nOn touch devices, a `true` modal blocks outside taps but leaves the page scrollable unless the popup spans nearly the full viewport width, matching native iOS behavior."
       },
       {
         "name": "actionsRef",
-        "type": "RefObject<SelectRootActions>",
+        "type": "RefObject<SelectRootActions | null>",
         "required": false,
-        "description": "A ref to imperative actions.\n- `unmount`: When specified, the select will not be unmounted when closed.\nInstead, the `unmount` function must be called to unmount the select manually.\nUseful when the select's animation is controlled by an external library."
+        "description": "A ref to imperative actions.\n- `unmount`: Ends the closing phase of the select after an externally controlled closing animation finishes.\nCall `preventUnmountOnClose()` in `onOpenChange` first, otherwise the select completes closing on its own.\nWhether it leaves the DOM is decided by `keepMounted` on the portal.\n- `close`: Closes the select imperatively when called."
       },
       {
         "name": "items",
-        "type": "Record<string, ReactNode> | readonly { label: ReactNode; value: any; }[]",
+        "type": "Record<string, ReactNode> | readonly { label: ReactNode; value: any; }[] | readonly Group<any>[]",
         "required": false,
         "description": "Data structure of the items rendered in the select popup.\nWhen specified, `<Select.Value>` renders the label of the selected item instead of the raw value.\n@example ```tsx\nconst items = {\n  sans: 'Sans-serif',\n  serif: 'Serif',\n  mono: 'Monospace',\n  cursive: 'Cursive',\n};\n<Select.Root items={items} />\n```"
       },
@@ -786,19 +808,19 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "defaultValue",
-        "type": "SelectValueType<Value, Multiple>",
+        "type": "SelectInputValue<Value, Multiple>",
         "required": false,
-        "description": "The uncontrolled value of the select when it’s initially rendered.\n\nTo render a controlled select, use the `value` prop instead."
+        "description": "The uncontrolled value of the select when it's initially rendered.\n\nTo render a controlled select, use the `value` prop instead."
       },
       {
         "name": "value",
-        "type": "SelectValueType<Value, Multiple>",
+        "type": "SelectInputValue<Value, Multiple>",
         "required": false,
         "description": "The value of the select. Use when controlled."
       },
       {
         "name": "onValueChange",
-        "type": "((value: SelectValueType<Value, Multiple> | (Multiple extends true ? never : null), eventDetails: SelectRootChangeEventDetails) => void)",
+        "type": "((value: SelectOutputValue<Value, Multiple> | (Multiple extends true ? never : null), eventDetails: SelectRootChangeEventDetails) => void)",
         "required": false,
         "description": "Event handler called when the value of the select changes."
       }
@@ -1893,6 +1915,12 @@ export const registry: RegistryEntry[] = [
         "type": "string",
         "required": false,
         "description": "Extra classes merged onto the panel container."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<ChatArtifactPanelHandle>",
+        "required": false,
+        "description": ""
       }
     ],
     "demos": [
@@ -2899,6 +2927,12 @@ export const registry: RegistryEntry[] = [
         "type": "string",
         "required": false,
         "description": "Extra classes merged onto the card."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "description": ""
       }
     ],
     "demos": [
@@ -3040,7 +3074,7 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "parts": {
-        "Menu.Trigger": "打开菜单的控件，支持 asChild。",
+        "Menu.Trigger": "打开菜单的控件，支持 render。",
         "Menu.Content": "Portal + Positioner + Popup。",
         "Menu.Item": "一条命令；data-highlighted 表示键盘高亮。",
         "Menu.Group": "动作分组。",
@@ -3058,7 +3092,7 @@ export const registry: RegistryEntry[] = [
       "replaces": [
         "手写 popover + roving tabindex"
       ],
-      "example": "<Menu><Menu.Trigger asChild><Button>更多</Button></Menu.Trigger><Menu.Content><Menu.Item>重命名</Menu.Item></Menu.Content></Menu>",
+      "example": "<Menu><Menu.Trigger render={<Button />}>更多</Menu.Trigger><Menu.Content><Menu.Item>重命名</Menu.Item></Menu.Content></Menu>",
       "tokens": [
         "--surface-default",
         "--surface-muted",
@@ -3095,7 +3129,7 @@ export const registry: RegistryEntry[] = [
         "type": "boolean",
         "required": false,
         "defaultValue": "true",
-        "description": "Determines if the menu enters a modal state when open.\n- `true`: user interaction is limited to the menu: document page scroll is locked and and pointer interactions on outside elements are disabled.\n- `false`: user interaction with the rest of the document is allowed."
+        "description": "Determines if the menu enters a modal state when open.\n- `true`: user interaction is limited to the menu: document page scroll is locked and pointer interactions on outside elements are disabled.\n- `false`: user interaction with the rest of the document is allowed.\n\nOn touch devices, a `true` modal blocks outside taps but leaves the page scrollable unless the popup spans nearly the full viewport width, matching native iOS behavior.\n\nNested menus ignore this prop, and menus opened by hover are never modal."
       },
       {
         "name": "onOpenChange",
@@ -3107,7 +3141,13 @@ export const registry: RegistryEntry[] = [
         "name": "onOpenChangeComplete",
         "type": "((open: boolean) => void)",
         "required": false,
-        "description": "Event handler called after any animations complete when the menu is closed."
+        "description": "Event handler called after any animations complete when the menu is opened or closed."
+      },
+      {
+        "name": "onItemHighlighted",
+        "type": "((highlightedItem: HTMLElement, eventDetails: MenuRootHighlightEventDetails) => void)",
+        "required": false,
+        "description": "Callback fired when an item is highlighted or unhighlighted.\nReceives the highlighted item element (or `undefined` if no item is highlighted) and details\ncontaining the reason for the change, the event, and the item's text label.\nThe `reason` can be:\n- `'keyboard'`: the highlight changed due to keyboard navigation.\n- `'pointer'`: the highlight changed due to pointer hovering. The event may be a `MouseEvent`\n  rather than a `PointerEvent`.\n- `'none'`: the highlight changed for another reason, such as automatic highlighting while\n  filtering, the item list changing, or the popup opening or closing."
       },
       {
         "name": "open",
@@ -3133,48 +3173,48 @@ export const registry: RegistryEntry[] = [
         "name": "closeParentOnEsc",
         "type": "boolean",
         "required": false,
-        "defaultValue": "true",
+        "defaultValue": "false",
         "description": "When in a submenu, determines whether pressing the Escape key\ncloses the entire menu, or only the current child menu."
       },
       {
         "name": "actionsRef",
-        "type": "RefObject<MenuRootActions>",
+        "type": "RefObject<MenuRootActions | null>",
         "required": false,
-        "description": "A ref to imperative actions.\n- `unmount`: When specified, the menu will not be unmounted when closed.\n   Instead, the `unmount` function must be called to unmount the menu manually.\n  Useful when the menu's animation is controlled by an external library.\n- `close`: When specified, the menu can be closed imperatively."
+        "description": "A ref to imperative actions.\n- `unmount`: Ends the closing phase of the menu after an externally controlled closing animation finishes.\n  Call `preventUnmountOnClose()` in `onOpenChange` first, otherwise the menu completes closing on its own.\n  Whether it leaves the DOM is decided by `keepMounted` on the portal.\n- `close`: Closes the menu imperatively when called."
       },
       {
         "name": "triggerId",
         "type": "string",
         "required": false,
-        "description": "ID of the trigger that the popover is associated with.\nThis is useful in conjuntion with the `open` prop to create a controlled popover.\nThere's no need to specify this prop when the popover is uncontrolled (i.e. when the `open` prop is not set)."
+        "description": "ID of the trigger that the menu is associated with.\nThis is useful in conjunction with the `open` prop to create a controlled menu.\nThere's no need to specify this prop when the menu is uncontrolled (that is, when the `open` prop is not set)."
       },
       {
         "name": "defaultTriggerId",
         "type": "string",
         "required": false,
-        "description": "ID of the trigger that the popover is associated with.\nThis is useful in conjuntion with the `defaultOpen` prop to create an initially open popover."
+        "description": "ID of the trigger that the menu is associated with.\nThis is useful in conjunction with the `defaultOpen` prop to create an initially open menu."
       },
       {
         "name": "handle",
         "type": "MenuHandle<Payload>",
         "required": false,
-        "description": "A handle to associate the popover with a trigger.\nIf specified, allows external triggers to control the popover's open state."
+        "description": "A handle to associate the menu with a trigger.\nIf specified, allows external triggers to control the menu's open state."
       },
       {
         "name": "children",
         "type": "ReactNode | PayloadChildRenderFunction<Payload>",
         "required": false,
-        "description": "The content of the popover.\nThis can be a regular React node or a render function that receives the `payload` of the active trigger."
+        "description": "The content of the menu.\nThis can be a regular React node or a render function that receives the `payload` of the active trigger."
       }
     ],
     "demos": [
       {
         "name": "Basic",
-        "code": "export const Basic = () => {\n  const [last, setLast] = useState(\"未选择\");\n  return (\n    <div className=\"flex items-center gap-3\">\n      <Menu>\n        <Menu.Trigger asChild>\n          <Button variant=\"tonal\">更多操作</Button>\n        </Menu.Trigger>\n        <Menu.Content>\n          <Menu.Item onClick={() => setLast(\"重命名\")}>重命名</Menu.Item>\n          <Menu.Item onClick={() => setLast(\"复制链接\")}>复制链接</Menu.Item>\n          <Menu.Separator />\n          <Menu.Item onClick={() => setLast(\"删除\")}>删除</Menu.Item>\n        </Menu.Content>\n      </Menu>\n      <span className=\"text-body-sm text-content-secondary\">上次：{last}</span>\n    </div>\n  );\n};"
+        "code": "export const Basic = () => {\n  const [last, setLast] = useState(\"未选择\");\n  return (\n    <div className=\"flex items-center gap-3\">\n      <Menu>\n        <Menu.Trigger render={<Button variant=\"tonal\" />}>更多操作</Menu.Trigger>\n        <Menu.Content>\n          <Menu.Item onClick={() => setLast(\"重命名\")}>重命名</Menu.Item>\n          <Menu.Item onClick={() => setLast(\"复制链接\")}>复制链接</Menu.Item>\n          <Menu.Separator />\n          <Menu.Item onClick={() => setLast(\"删除\")}>删除</Menu.Item>\n        </Menu.Content>\n      </Menu>\n      <span className=\"text-body-sm text-content-secondary\">上次：{last}</span>\n    </div>\n  );\n};"
       },
       {
         "name": "Grouped",
-        "code": "export const Grouped = () => (\n  <Menu>\n    <Menu.Trigger asChild>\n      <Button variant=\"outlined\">项目设置</Button>\n    </Menu.Trigger>\n    <Menu.Content>\n      <Menu.Group>\n        <Menu.GroupLabel>常规</Menu.GroupLabel>\n        <Menu.Item>重命名</Menu.Item>\n        <Menu.Item>归档</Menu.Item>\n      </Menu.Group>\n      <Menu.Separator />\n      <Menu.Group>\n        <Menu.GroupLabel>危险操作</Menu.GroupLabel>\n        <Menu.Item>删除</Menu.Item>\n      </Menu.Group>\n    </Menu.Content>\n  </Menu>\n);"
+        "code": "export const Grouped = () => (\n  <Menu>\n    <Menu.Trigger render={<Button variant=\"outlined\" />}>项目设置</Menu.Trigger>\n    <Menu.Content>\n      <Menu.Group>\n        <Menu.GroupLabel>常规</Menu.GroupLabel>\n        <Menu.Item>重命名</Menu.Item>\n        <Menu.Item>归档</Menu.Item>\n      </Menu.Group>\n      <Menu.Separator />\n      <Menu.Group>\n        <Menu.GroupLabel>危险操作</Menu.GroupLabel>\n        <Menu.Item>删除</Menu.Item>\n      </Menu.Group>\n    </Menu.Content>\n  </Menu>\n);"
       }
     ]
   },
@@ -3244,7 +3284,7 @@ export const registry: RegistryEntry[] = [
         "name": "className",
         "type": "string | ((state: TabsRootState) => string)",
         "required": false,
-        "description": "CSS class applied to the element, or a function that\nreturns a class based on the component’s state."
+        "description": "CSS class applied to the element, or a function that\nreturns a class based on the component's state."
       },
       {
         "name": "defaultValue",
@@ -3252,6 +3292,12 @@ export const registry: RegistryEntry[] = [
         "required": false,
         "defaultValue": "0",
         "description": "The default value. Use when the component is not controlled.\nWhen the value is `null`, no Tab will be active."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties | ((state: TabsRootState) => CSSProperties)",
+        "required": false,
+        "description": "Style applied to the element, or a function that\nreturns a style object based on the component's state."
       },
       {
         "name": "value",
@@ -3268,21 +3314,20 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "onValueChange",
-        "type": "((value: any, eventDetails: BaseUIChangeEventDetail<\"none\", { activationDirection: TabsTabActivationDirection; }>) => void)",
+        "type": "((value: any, eventDetails: TabsRootChangeEventDetails) => void)",
         "required": false,
-        "description": "Callback invoked when new value is being set."
+        "description": "Callback invoked when new value is being set.\n\nThe event `reason` is `'none'` for user-initiated changes, such as a click\nor keyboard navigation; `'initial'` for the first automatic selection or\nfallback in uncontrolled roots when `defaultValue` is omitted or\n`undefined`, including when the implicit initial value is disabled or\nmissing; `'disabled'` for automatic fallback when the selected tab becomes\ndisabled in uncontrolled roots; or `'missing'` for automatic fallback when\nthe selected tab is removed, or when an explicit `defaultValue` never\nmatches a mounted tab in uncontrolled roots.\n\nFor automatic changes, the selected value can be `null` when no enabled Tab\nis available as a fallback.\n\nAutomatic changes cannot be canceled; calling `eventDetails.cancel()` for\n`'initial'`, `'disabled'`, or `'missing'` has no effect."
       },
       {
         "name": "render",
-        "type": "ReactElement<Record<string, unknown>, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps<any>, TabsRootState>",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, TabsRootState>",
         "required": false,
-        "description": "Allows you to replace the component’s HTML element\nwith a different tag, or compose it with another component.\n\nAccepts a `ReactElement` or a function that returns the element to render."
+        "description": "Allows you to replace the component's HTML element\nwith a different tag, or compose it with another component.\n\nAccepts a `ReactElement` or a function that returns the element to render."
       },
       {
         "name": "variant",
         "type": "undefined | \"filled\" | \"underlined\"",
         "required": false,
-        "defaultValue": "filled",
         "description": "Visual treatment of the tab list."
       }
     ],
@@ -3327,11 +3372,11 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "parts": {
-        "Dialog.Trigger": "打开对话框的控件，支持 asChild。",
+        "Dialog.Trigger": "打开对话框的控件，支持 render。",
         "Dialog.Content": "Portal + Backdrop + Popup 的组合。",
         "Dialog.Title": "必填标题，成为对话框的无障碍名称。",
         "Dialog.Description": "说明文字，关联为 aria-describedby。",
-        "Dialog.Close": "关闭控件，支持 asChild。",
+        "Dialog.Close": "关闭控件，支持 render。",
         "Dialog.Footer": "底部动作区。"
       },
       "limits": {
@@ -3346,7 +3391,7 @@ export const registry: RegistryEntry[] = [
       "replaces": [
         "手写 role=dialog + focus trap"
       ],
-      "example": "<Dialog><Dialog.Trigger asChild><Button>删除</Button></Dialog.Trigger><Dialog.Content><Dialog.Title>确认删除？</Dialog.Title></Dialog.Content></Dialog>",
+      "example": "<Dialog><Dialog.Trigger render={<Button />}>删除</Dialog.Trigger><Dialog.Content><Dialog.Title>确认删除？</Dialog.Title></Dialog.Content></Dialog>",
       "tokens": [
         "--scrim",
         "--surface-default",
@@ -3375,7 +3420,7 @@ export const registry: RegistryEntry[] = [
         "type": "boolean | \"trap-focus\"",
         "required": false,
         "defaultValue": "true",
-        "description": "Determines if the dialog enters a modal state when open.\n- `true`: user interaction is limited to just the dialog: focus is trapped, document page scroll is locked, and pointer interactions on outside elements are disabled.\n- `false`: user interaction with the rest of the document is allowed.\n- `'trap-focus'`: focus is trapped inside the dialog, but document page scroll is not locked and pointer interactions outside of it remain enabled."
+        "description": "Determines if the dialog enters a modal state when open.\n- `true`: user interaction is limited to just the dialog: focus is trapped, document page scroll is locked, and pointer interactions on outside elements are disabled.\n- `false`: user interaction with the rest of the document is allowed.\n- `'trap-focus'`: focus is trapped inside the dialog, but document page scroll is not locked and pointer interactions outside of it remain enabled.\n\nWhen `modal` is `true` or `'trap-focus'`, render `<Dialog.Close>` inside `<Dialog.Popup>` so\ntouch screen readers can escape the popup."
       },
       {
         "name": "onOpenChange",
@@ -3394,19 +3439,19 @@ export const registry: RegistryEntry[] = [
         "type": "boolean",
         "required": false,
         "defaultValue": "false",
-        "description": "Determines whether the dialog should close on outside clicks."
+        "description": "Whether to prevent the dialog from closing on outside presses.\nFor non-modal dialogs, this also prevents the dialog from closing when focus moves outside of it."
       },
       {
         "name": "actionsRef",
-        "type": "RefObject<DialogRootActions>",
+        "type": "RefObject<DialogRootActions | null>",
         "required": false,
-        "description": "A ref to imperative actions.\n- `unmount`: When specified, the dialog will not be unmounted when closed.\nInstead, the `unmount` function must be called to unmount the dialog manually.\nUseful when the dialog's animation is controlled by an external library."
+        "description": "A ref to imperative actions.\n- `unmount`: Ends the closing phase of the dialog after an externally controlled closing animation finishes.\nCall `preventUnmountOnClose()` in `onOpenChange` first, otherwise the dialog completes closing on its own.\nWhether it leaves the DOM is decided by `keepMounted` on the portal.\n- `close`: Closes the dialog imperatively when called."
       },
       {
         "name": "handle",
         "type": "DialogHandle<Payload>",
         "required": false,
-        "description": "A handle to associate the popover with a trigger.\nIf specified, allows external triggers to control the popover's open state.\nCan be created with the Dialog.createHandle() method."
+        "description": "A handle to associate the dialog with a trigger.\nIf specified, allows external triggers to control the dialog's open state.\nCan be created with the Dialog.createHandle() method."
       },
       {
         "name": "children",
@@ -3418,7 +3463,7 @@ export const registry: RegistryEntry[] = [
         "name": "triggerId",
         "type": "string",
         "required": false,
-        "description": "ID of the trigger that the dialog is associated with.\nThis is useful in conjuntion with the `open` prop to create a controlled dialog.\nThere's no need to specify this prop when the popover is uncontrolled (i.e. when the `open` prop is not set)."
+        "description": "ID of the trigger that the dialog is associated with.\nThis is useful in conjunction with the `open` prop to create a controlled dialog.\nThere's no need to specify this prop when the dialog is uncontrolled (that is, when the `open` prop is not set)."
       },
       {
         "name": "defaultTriggerId",
@@ -3430,11 +3475,11 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Basic",
-        "code": "export const Basic = () => (\n  <Dialog>\n    <Dialog.Trigger asChild>\n      <Button variant=\"tonal\">打开对话框</Button>\n    </Dialog.Trigger>\n    <Dialog.Content>\n      <Dialog.Title>关于 bdesign</Dialog.Title>\n      <Dialog.Description>\n        bdesign 把 token、组件契约和文档放在同一个仓库里，并用一条命令验证它们没有漂移。\n      </Dialog.Description>\n      <Dialog.Footer>\n        <Dialog.Close asChild>\n          <Button variant=\"text\">关闭</Button>\n        </Dialog.Close>\n      </Dialog.Footer>\n    </Dialog.Content>\n  </Dialog>\n);"
+        "code": "export const Basic = () => (\n  <Dialog>\n    <Dialog.Trigger render={<Button variant=\"tonal\" />}>打开对话框</Dialog.Trigger>\n    <Dialog.Content>\n      <Dialog.Title>关于 bdesign</Dialog.Title>\n      <Dialog.Description>\n        bdesign 把 token、组件契约和文档放在同一个仓库里，并用一条命令验证它们没有漂移。\n      </Dialog.Description>\n      <Dialog.Footer>\n        <Dialog.Close render={<Button variant=\"text\" />}>关闭</Dialog.Close>\n      </Dialog.Footer>\n    </Dialog.Content>\n  </Dialog>\n);"
       },
       {
         "name": "Destructive",
-        "code": "export const Destructive = () => (\n  <Dialog>\n    <Dialog.Trigger asChild>\n      <Button variant=\"text\">删除项目</Button>\n    </Dialog.Trigger>\n    <Dialog.Content>\n      <Dialog.Title>确认删除？</Dialog.Title>\n      <Dialog.Description>此操作不可撤销，项目内的任务会一并删除。</Dialog.Description>\n      <Dialog.Footer>\n        <Dialog.Close asChild>\n          <Button variant=\"text\">取消</Button>\n        </Dialog.Close>\n        <Button variant=\"filled\">删除</Button>\n      </Dialog.Footer>\n    </Dialog.Content>\n  </Dialog>\n);"
+        "code": "export const Destructive = () => (\n  <Dialog>\n    <Dialog.Trigger render={<Button variant=\"text\" />}>删除项目</Dialog.Trigger>\n    <Dialog.Content>\n      <Dialog.Title>确认删除？</Dialog.Title>\n      <Dialog.Description>此操作不可撤销，项目内的任务会一并删除。</Dialog.Description>\n      <Dialog.Footer>\n        <Dialog.Close render={<Button variant=\"text\" />}>取消</Dialog.Close>\n        <Button variant=\"filled\">删除</Button>\n      </Dialog.Footer>\n    </Dialog.Content>\n  </Dialog>\n);"
       }
     ]
   },
@@ -3480,7 +3525,7 @@ export const registry: RegistryEntry[] = [
       },
       "parts": {
         "HoverCard": "根组件，管理 open / defaultOpen / onOpenChange 以及触发器与卡片之间的焦点交接。",
-        "HoverCard.Trigger": "默认渲染 button 的触发器，支持 asChild、delay、closeDelay；暴露 aria-expanded 与打开时的 aria-controls。",
+        "HoverCard.Trigger": "默认渲染 button 的触发器，支持 render、delay、closeDelay；暴露 aria-expanded 与打开时的 aria-controls。",
         "HoverCard.Content": "Portal + Positioner + Popup；接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。"
       },
       "limits": {
@@ -3499,7 +3544,7 @@ export const registry: RegistryEntry[] = [
         "手写 hover + focus 浮层",
         "点击循环切换器"
       ],
-      "example": "<HoverCard><HoverCard.Trigger asChild><Button>查看定义</Button></HoverCard.Trigger><HoverCard.Content><Text size=\"body-sm\">悬停或聚焦触发器时显示。</Text></HoverCard.Content></HoverCard>",
+      "example": "<HoverCard><HoverCard.Trigger render={<Button />}>查看定义</HoverCard.Trigger><HoverCard.Content><Text size=\"body-sm\">悬停或聚焦触发器时显示。</Text></HoverCard.Content></HoverCard>",
       "counterExample": "<HoverCard><HoverCard.Trigger><a>查看定义</a></HoverCard.Trigger><HoverCard.Content role=\"tooltip\"><button>操作</button></HoverCard.Content></HoverCard>",
       "tokens": [
         "--surface-default",
@@ -3538,19 +3583,43 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "actionsRef",
-        "type": "RefObject<PreviewCardRootActions>",
+        "type": "RefObject<PreviewCardRootActions | null>",
         "required": false,
-        "description": "A ref to imperative actions.\n- `unmount`: When specified, the preview card will not be unmounted when closed.\nInstead, the `unmount` function must be called to unmount the preview card manually.\nUseful when the preview card's animation is controlled by an external library."
+        "description": "A ref to imperative actions.\n- `unmount`: Ends the closing phase of the preview card after an externally controlled closing animation finishes.\nCall `preventUnmountOnClose()` in `onOpenChange` first, otherwise the preview card completes closing on its own.\nWhether it leaves the DOM is decided by `keepMounted` on the portal.\n- `close`: Closes the preview card imperatively when called."
+      },
+      {
+        "name": "handle",
+        "type": "PreviewCardHandle<unknown>",
+        "required": false,
+        "description": "A handle to associate the preview card with a trigger.\nIf specified, allows external triggers to control the card's open state.\nCan be created with the PreviewCard.createHandle() method."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode | PayloadChildRenderFunction<unknown>",
+        "required": false,
+        "description": "The content of the preview card.\nThis can be a regular React node or a render function that receives the `payload` of the active trigger."
+      },
+      {
+        "name": "triggerId",
+        "type": "string",
+        "required": false,
+        "description": "ID of the trigger that the preview card is associated with.\nThis is useful in conjunction with the `open` prop to create a controlled preview card.\nThere's no need to specify this prop when the preview card is uncontrolled (that is, when the `open` prop is not set)."
+      },
+      {
+        "name": "defaultTriggerId",
+        "type": "string",
+        "required": false,
+        "description": "ID of the trigger that the preview card is associated with.\nThis is useful in conjunction with the `defaultOpen` prop to create an initially open preview card."
       }
     ],
     "demos": [
       {
         "name": "Basic",
-        "code": "export const Basic = () => (\n  <div className=\"flex items-center gap-3\">\n    <HoverCard>\n      <HoverCard.Trigger asChild>\n        <Button variant=\"outlined\">查看定义</Button>\n      </HoverCard.Trigger>\n      <HoverCard.Content className=\"w-72 p-3\">\n        <p className=\"text-label-sm text-content-primary\">HoverCard</p>\n        <p className=\"mt-1 text-body-sm text-content-secondary\">\n          悬停或聚焦触发器时显示补充信息；指针可以移入卡片继续阅读或操作其中的链接与按钮。\n        </p>\n      </HoverCard.Content>\n    </HoverCard>\n    <span className=\"text-body-sm text-content-secondary\">悬停或聚焦查看定义</span>\n  </div>\n);"
+        "code": "export const Basic = () => (\n  <div className=\"flex items-center gap-3\">\n    <HoverCard>\n      <HoverCard.Trigger render={<Button variant=\"outlined\" />}>查看定义</HoverCard.Trigger>\n      <HoverCard.Content className=\"w-72 p-3\">\n        <p className=\"text-label-sm text-content-primary\">HoverCard</p>\n        <p className=\"mt-1 text-body-sm text-content-secondary\">\n          悬停或聚焦触发器时显示补充信息；指针可以移入卡片继续阅读或操作其中的链接与按钮。\n        </p>\n      </HoverCard.Content>\n    </HoverCard>\n    <span className=\"text-body-sm text-content-secondary\">悬停或聚焦查看定义</span>\n  </div>\n);"
       },
       {
         "name": "Interactive",
-        "code": "export const Interactive = () => {\n  const [follows, setFollows] = useState(0);\n  return (\n    <div className=\"flex items-center gap-3\">\n      <HoverCard>\n        <HoverCard.Trigger asChild>\n          <Button variant=\"tonal\">查看贡献者</Button>\n        </HoverCard.Trigger>\n        <HoverCard.Content side=\"bottom\" align=\"start\" sideOffset={8} className=\"w-72 p-3\">\n          <p className=\"text-label-sm text-content-primary\">wrenfield</p>\n          <p className=\"mt-1 text-body-sm text-content-secondary\">\n            维护 bdesign 的 token 管线和文档站，最近提交了 12 个组件。\n          </p>\n          <Button\n            variant=\"text\"\n            size=\"sm\"\n            className=\"mt-2\"\n            onClick={() => setFollows((count) => count + 1)}\n          >\n            关注（{follows}）\n          </Button>\n        </HoverCard.Content>\n      </HoverCard>\n      <span className=\"text-body-sm text-content-secondary\">已关注 {follows} 次</span>\n    </div>\n  );\n};"
+        "code": "export const Interactive = () => {\n  const [follows, setFollows] = useState(0);\n  return (\n    <div className=\"flex items-center gap-3\">\n      <HoverCard>\n        <HoverCard.Trigger render={<Button variant=\"tonal\" />}>查看贡献者</HoverCard.Trigger>\n        <HoverCard.Content side=\"bottom\" align=\"start\" sideOffset={8} className=\"w-72 p-3\">\n          <p className=\"text-label-sm text-content-primary\">wrenfield</p>\n          <p className=\"mt-1 text-body-sm text-content-secondary\">\n            维护 bdesign 的 token 管线和文档站，最近提交了 12 个组件。\n          </p>\n          <Button\n            variant=\"text\"\n            size=\"sm\"\n            className=\"mt-2\"\n            onClick={() => setFollows((count) => count + 1)}\n          >\n            关注（{follows}）\n          </Button>\n        </HoverCard.Content>\n      </HoverCard>\n      <span className=\"text-body-sm text-content-secondary\">已关注 {follows} 次</span>\n    </div>\n  );\n};"
       }
     ]
   },
@@ -3722,7 +3791,7 @@ export const registry: RegistryEntry[] = [
     "props": [
       {
         "name": "variant",
-        "type": "undefined | \"text\" | \"block\" | \"circle\"",
+        "type": "undefined | \"circle\" | \"text\" | \"block\"",
         "required": false,
         "defaultValue": "text",
         "description": "Shape role. `text` is a line, `block` a surface, `circle` an avatar."

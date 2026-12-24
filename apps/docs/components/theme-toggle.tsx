@@ -97,10 +97,12 @@ export function ThemeToggle() {
 
   return (
     <HoverCard>
-      <HoverCard.Trigger asChild delay={OPEN_DELAY} closeDelay={CLOSE_DELAY}>
-        <IconButton label={`主题：${LABELS[mode]}`} variant="ghost" size="sm">
-          <ModeIcon mode={mode} />
-        </IconButton>
+      <HoverCard.Trigger
+        render={<IconButton label={`主题：${LABELS[mode]}`} variant="ghost" size="sm" />}
+        delay={OPEN_DELAY}
+        closeDelay={CLOSE_DELAY}
+      >
+        <ModeIcon mode={mode} />
       </HoverCard.Trigger>
       <HoverCard.Content side="bottom" align="end" sideOffset={8} className="w-56">
         <div

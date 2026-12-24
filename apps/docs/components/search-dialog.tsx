@@ -184,18 +184,18 @@ export function SearchDialog() {
         <span>搜索文档…</span>
         <kbd className="font-mono text-caption text-content-tertiary">⌘K</kbd>
       </Dialog.Trigger>
-      <Dialog.Trigger asChild>
-        <IconButton label="搜索文档" variant="ghost" size="sm" className="lg:hidden">
-          <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4">
-            <circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <path
-              d="M13.2 13.2L17 17"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-        </IconButton>
+      <Dialog.Trigger
+        render={<IconButton label="搜索文档" variant="ghost" size="sm" className="lg:hidden" />}
+      >
+        <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4">
+          <circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <path
+            d="M13.2 13.2L17 17"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
       </Dialog.Trigger>
       <Dialog.Content className="flex max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100vw-2rem))] flex-col">
         <div className="flex items-start justify-between gap-3">
@@ -203,17 +203,15 @@ export function SearchDialog() {
             <Dialog.Title>搜索文档</Dialog.Title>
             <Dialog.Description>按组件名、token 名或用法搜索。</Dialog.Description>
           </div>
-          <Dialog.Close asChild>
-            <IconButton label="关闭搜索" variant="ghost" size="sm">
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
-                <path
-                  d="M4 4l8 8M12 4l-8 8"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </IconButton>
+          <Dialog.Close render={<IconButton label="关闭搜索" variant="ghost" size="sm" />}>
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
+              <path
+                d="M4 4l8 8M12 4l-8 8"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
           </Dialog.Close>
         </div>
         <div ref={container} className="mt-4 min-h-0 flex-1 overflow-y-auto" />

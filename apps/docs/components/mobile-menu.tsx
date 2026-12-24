@@ -21,17 +21,17 @@ export function MobileMenu({ version }: { version: string }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger asChild>
-        <IconButton label="打开菜单" variant="ghost" size="sm" className="lg:hidden">
-          <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4">
-            <path
-              d="M3 5.5h14M3 10h14M3 14.5h14"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-        </IconButton>
+      <Dialog.Trigger
+        render={<IconButton label="打开菜单" variant="ghost" size="sm" className="lg:hidden" />}
+      >
+        <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4">
+          <path
+            d="M3 5.5h14M3 10h14M3 14.5h14"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
       </Dialog.Trigger>
       <Dialog.Content
         data-pagefind-ignore
@@ -39,17 +39,15 @@ export function MobileMenu({ version }: { version: string }) {
       >
         <div className="flex items-start justify-between gap-3">
           <Dialog.Title>站点导航</Dialog.Title>
-          <Dialog.Close asChild>
-            <IconButton label="关闭菜单" variant="ghost" size="sm">
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
-                <path
-                  d="M4 4l8 8M12 4l-8 8"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </IconButton>
+          <Dialog.Close render={<IconButton label="关闭菜单" variant="ghost" size="sm" />}>
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
+              <path
+                d="M4 4l8 8M12 4l-8 8"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
           </Dialog.Close>
         </div>
 
@@ -80,10 +78,11 @@ export function MobileMenu({ version }: { version: string }) {
         </nav>
 
         <div className="mt-6 flex flex-col gap-3 border-t border-border-default pt-5">
-          <Button asChild variant="filled">
-            <Link href={quickStartHref} onClick={() => setOpen(false)}>
-              快速开始
-            </Link>
+          <Button
+            render={<Link href={quickStartHref} onClick={() => setOpen(false)} />}
+            variant="filled"
+          >
+            快速开始
           </Button>
           <div className="flex flex-wrap items-center gap-2">
             <a
