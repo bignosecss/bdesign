@@ -33,7 +33,7 @@ history.
 - **Choice:** `output: "export"` at the root, Pagefind for search, static files served by nginx on
   `seoul-derp`.
 - **Reason:** portable static output with no Node runtime in production.
-- **Cost:** no server-side search or dynamic API; deployment is a manual static upload.
+- **Cost:** no server-side search or dynamic API; deployment is a static upload.
 
 ## D5 — Registry and metadata drive the docs
 
@@ -183,7 +183,8 @@ button labels, empty/error states, and date/number conventions.
 The static export is served at <https://bdesign.bignose.xyz/> from `seoul-derp` (nginx static
 root `/var/www/bdesign`, Let's Encrypt via `acme.sh` webroot `/var/www/letsencrypt`, systemd
 `nginx`). The build runs at the root, so metadata, sitemap, Pagefind and redirects resolve at the
-apex. GitHub Pages is not used.
+apex. GitHub Pages is not used. `pnpm deploy:docs` builds the export, streams it over SSH into a
+staging directory under `/var/www`, swaps it into `/var/www/bdesign` and checks the live URL.
 
 ## D20 — No Turborepo (yet)
 
