@@ -1,6 +1,7 @@
-import { Badge, Heading, Text } from "@pterosaurscannotfly/bdesign-react";
+import { Heading, Text } from "@pterosaurscannotfly/bdesign-react";
 import tokens from "@pterosaurscannotfly/bdesign/tokens.json";
 import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/page-header";
 import { layoutRule } from "@/lib/layout-rule";
 import { foundations } from "@/lib/nav";
 
@@ -19,6 +20,15 @@ const colors = tokens.colors as unknown as {
   dark: ColorMap;
 };
 
+const DESCRIPTIONS: Record<string, string> = {
+  color: "品牌色、明暗语义角色与实时计算的对比度矩阵。",
+  typography: "系统字体栈与每一档字号、字重、行高。",
+  spacing: "4px 网格、全幅外壳与 48rem 阅读列。",
+  radius: "按尺寸命名的圆角档位与嵌套规则。",
+  elevation: "表面分档与只用于浮层的阴影。",
+  motion: "状态时长、缓动曲线与减少动态规则。",
+};
+
 export function generateStaticParams() {
   return foundations.map((page) => ({ slug: page.slug }));
 }
@@ -28,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const page = foundations.find((item) => item.slug === slug);
   return {
     title: page?.title ?? "基础",
-    description: `${page?.title ?? "基础"}基础页面：${page?.hint ?? "来自 DESIGN.md 的值与用法"}。`,
+    description: DESCRIPTIONS[slug] ?? page?.hint ?? "来自 DESIGN.md 的值与用法。",
   };
 }
 
@@ -75,17 +85,17 @@ function group(entries: ColorMap) {
 
 function Swatch({ path, entry }: { path: string; entry: ColorEntry }) {
   return (
-    <li className="flex min-w-0 items-center gap-3 rounded-md border border-border-default p-2">
+    <li className="flex min-w-0 items-center gap-3 rounded-md bg-surface-raised p-2">
       <span
         aria-hidden="true"
-        className="size-9 shrink-0 rounded-md border border-border-default"
+        className="size-8 shrink-0 rounded-sm"
         style={{ backgroundColor: entry.hex ?? entry.value }}
       />
       <span className="min-w-0 flex-1">
         <span className="block font-mono text-body-sm wrap-anywhere text-content-primary">
           {path}
         </span>
-        <span className="block font-mono text-label-sm wrap-anywhere text-content-tertiary">
+        <span className="block font-mono text-caption wrap-anywhere text-content-secondary">
           {entry.hex ?? entry.value} · {entry.cssVar}
         </span>
       </span>
@@ -96,7 +106,7 @@ function Swatch({ path, entry }: { path: string; entry: ColorEntry }) {
 function ColorColumn({ title, entries }: { title: string; entries: ColorMap }) {
   const groups = group(entries);
   return (
-    <section className="flex min-w-0 flex-col gap-4">
+    <section className="flex min-w-0 flex-col gap-5">
       <Heading level={3} size="sm">
         {title}
       </Heading>
@@ -137,15 +147,15 @@ function ContrastTable({ entries }: { entries: ColorMap }) {
   pairs.push(["border.control", "surface.default", 3], ["focus.ring", "surface.page", 3]);
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-border-default">
-      <table className="w-full border-collapse text-left">
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[36rem] border-collapse text-left">
         <thead>
-          <tr className="bg-surface-muted">
+          <tr>
             {["前景", "背景", "对比度", "要求", "结果"].map((heading) => (
               <th
                 key={heading}
                 scope="col"
-                className="border-b border-border-default px-3 py-2 text-label-sm text-content-secondary"
+                className="border-b border-border-default pr-3 pb-2 text-label-sm text-content-tertiary"
               >
                 {heading}
               </th>
@@ -162,18 +172,20 @@ function ContrastTable({ entries }: { entries: ColorMap }) {
             return (
               <tr
                 key={`${foreground}-${background}`}
-                className="border-b border-border-default last:border-0"
+                className="border-b border-border-default last:border-b-0"
               >
-                <td className="px-3 py-1.5 font-mono text-body-sm">{foreground}</td>
-                <td className="px-3 py-1.5 font-mono text-body-sm text-content-secondary">
+                <td className="py-2 pr-3 font-mono text-body-sm">{foreground}</td>
+                <td className="py-2 pr-3 font-mono text-body-sm text-content-secondary">
                   {background}
                 </td>
-                <td className="px-3 py-1.5 font-mono text-body-sm">{value.toFixed(2)}:1</td>
-                <td className="px-3 py-1.5 font-mono text-body-sm text-content-secondary">
+                <td className="py-2 pr-3 font-mono text-body-sm">{value.toFixed(2)}:1</td>
+                <td className="py-2 pr-3 font-mono text-body-sm text-content-secondary">
                   {minimum}:1
                 </td>
-                <td className="px-3 py-1.5">
-                  <Badge tone={pass ? "success" : "error"}>{pass ? "通过" : "失败"}</Badge>
+                <td
+                  className={`py-2 pr-3 font-mono text-body-sm ${pass ? "text-success-base" : "text-error-base"}`}
+                >
+                  {pass ? "通过" : "失败"}
                 </td>
               </tr>
             );
@@ -186,14 +198,9 @@ function ContrastTable({ entries }: { entries: ColorMap }) {
 
 function ColorFoundation() {
   return (
-    <div className="flex flex-col gap-8">
-      <PageIntro
-        title="颜色"
-        body="Mode-agnostic 的品牌色在顶层；适应明暗的表面、文字、边框与强调色在 light/dark 组里同名；组件 token 只引用语义角色。对比度矩阵由 tokens.json 实时计算。"
-      />
-
+    <>
       <section className="flex flex-col gap-3">
-        <Heading level={2} size="md" id="palette">
+        <Heading level={2} size="lg" id="palette">
           Palette
         </Heading>
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -209,19 +216,19 @@ function ColorFoundation() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <Heading level={2} size="md" id="contrast-light">
+        <Heading level={2} size="lg" id="contrast-light">
           对比度矩阵 · 浅色
         </Heading>
         <ContrastTable entries={colors.light} />
       </section>
 
       <section className="flex flex-col gap-3">
-        <Heading level={2} size="md" id="contrast-dark">
+        <Heading level={2} size="lg" id="contrast-dark">
           对比度矩阵 · 深色
         </Heading>
         <ContrastTable entries={colors.dark} />
       </section>
-    </div>
+    </>
   );
 }
 
@@ -241,21 +248,16 @@ const typography = tokens.typography as unknown as Record<string, TypographySpec
 
 function TypographyFoundation() {
   return (
-    <div className="flex flex-col gap-8">
-      <PageIntro
-        title="字体"
-        body="系统 UI 字体优先，中文 fallback 明确指定 PingFang 与 YaHei。每个 typography token 自带字体栈、字号、字重与行高。"
-      />
-
+    <>
       <section className="flex flex-col gap-3">
-        <Heading level={2} size="md" id="type-scale">
+        <Heading level={2} size="lg" id="type-scale">
           Type scale
         </Heading>
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col">
           {Object.entries(typography).map(([name, spec]) => (
             <div
               key={name}
-              className="flex flex-wrap items-baseline gap-4 border-b border-border-default pb-3"
+              className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-border-default py-3"
             >
               <code className="w-28 shrink-0 font-mono text-label-sm wrap-anywhere text-accent-text">
                 {name}
@@ -272,7 +274,7 @@ function TypographyFoundation() {
               >
                 设计系统让每个决定只写一次
               </span>
-              <span className="font-mono text-label-sm text-content-tertiary">
+              <span className="font-mono text-caption text-content-secondary">
                 {spec.fontSize} / {spec.lineHeight} / {spec.fontWeight}
               </span>
             </div>
@@ -280,30 +282,30 @@ function TypographyFoundation() {
         </div>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <Heading level={2} size="md" id="font-stack">
+      <section className="flex flex-col gap-4">
+        <Heading level={2} size="lg" id="font-stack">
           字体栈
         </Heading>
-        <div className="rounded-lg border border-border-default p-4">
-          <p className="text-label-sm text-content-tertiary">--font-sans</p>
+        <div className="flex flex-col gap-1">
+          <p className="font-mono text-label-sm text-content-tertiary">--font-sans</p>
           <p
-            className="mt-1 text-body-md break-all"
+            className="text-body-md break-all"
             style={{ fontFamily: typography["body-md"]?.fontFamily }}
           >
             bdesign 设计系统 · The quick brown fox
           </p>
         </div>
-        <div className="rounded-lg border border-border-default p-4">
-          <p className="text-label-sm text-content-tertiary">--font-mono</p>
+        <div className="flex flex-col gap-1">
+          <p className="font-mono text-label-sm text-content-tertiary">--font-mono</p>
           <p
-            className="mt-1 text-body-md break-all"
+            className="text-body-md break-all"
             style={{ fontFamily: typography["code"]?.fontFamily }}
           >
-            const token = "--accent-base";
+            const token = &quot;--accent-base&quot;;
           </p>
         </div>
       </section>
-    </div>
+    </>
   );
 }
 
@@ -332,39 +334,42 @@ const LAYOUT_DESCRIPTIONS: Record<(typeof LAYOUT_KEYS)[number], string> = {
 
 function SpacingFoundation() {
   return (
-    <div className="flex flex-col gap-8">
-      <PageIntro
-        title="间距"
-        body="4px 基础网格。scale 保持很短；页面布局常量单独列出，用来定义全幅外壳与阅读列。"
-      />
+    <>
       <section className="flex flex-col gap-3">
-        <Heading level={2} size="md" id="scale">
+        <Heading level={2} size="lg" id="scale">
           Scale
         </Heading>
-        {Object.entries(spacing)
-          .filter(([name]) => !LAYOUT_KEY_SET.has(name))
-          .map(([name, value]) => (
-            <div key={name} className="flex items-center gap-4">
-              <code className="w-20 shrink-0 font-mono text-label-sm wrap-anywhere text-content-secondary">
-                {name}
-              </code>
-              <span
-                className="h-3 rounded-sm bg-accent-base"
-                style={{ width: value }}
-                aria-hidden="true"
-              />
-              <span className="font-mono text-label-sm text-content-tertiary">{value}</span>
-            </div>
-          ))}
+        <ul className="flex flex-col gap-2.5">
+          {Object.entries(spacing)
+            .filter(([name]) => !LAYOUT_KEY_SET.has(name))
+            .map(([name, value]) => (
+              <li key={name} className="flex items-center gap-4">
+                <code className="w-20 shrink-0 font-mono text-label-sm wrap-anywhere text-content-secondary">
+                  {name}
+                </code>
+                <span
+                  className="h-3 rounded-sm bg-accent-base"
+                  style={{ width: value }}
+                  aria-hidden="true"
+                />
+                <span className="font-mono text-label-sm text-content-secondary">{value}</span>
+              </li>
+            ))}
+        </ul>
       </section>
       <section className="flex flex-col gap-4">
-        <Heading level={2} size="md" id="layout">
+        <Heading level={2} size="lg" id="layout">
           页面布局
         </Heading>
-        <Text tone="secondary">{layoutRule}</Text>
-        <ul className="flex flex-col gap-2">
+        <Text as="p" tone="secondary" className="max-w-[42rem]">
+          {layoutRule}
+        </Text>
+        <ul className="flex flex-col">
           {LAYOUT_KEYS.map((name) => (
-            <li key={name} className="flex flex-col gap-1 border-b border-border-default pb-3">
+            <li
+              key={name}
+              className="flex flex-col gap-1 border-b border-border-default py-3 last:border-b-0"
+            >
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <code className="font-mono text-body-sm">spacing.{name}</code>
                 <span className="font-mono text-body-sm text-content-secondary">
@@ -378,34 +383,28 @@ function SpacingFoundation() {
           ))}
         </ul>
       </section>
-    </div>
+    </>
   );
 }
 
 function RadiusFoundation() {
   return (
-    <div className="flex flex-col gap-8">
-      <PageIntro
-        title="圆角"
-        body="尺寸相关，不按角色命名。lg 与 xl 有意同值，它们是同一视觉档位的两个名字。"
-      />
-      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        {Object.entries(rounded).map(([name, value]) => (
-          <li key={name} className="flex flex-col gap-2">
-            <span
-              aria-hidden="true"
-              className="flex h-20 items-center justify-center border border-border-strong bg-surface-raised"
-              style={{ borderRadius: value }}
-            >
-              <span className="text-label-sm text-content-secondary">{name}</span>
-            </span>
-            <span className="font-mono text-label-sm text-content-tertiary">
-              --rounded-{name} · {value}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      {Object.entries(rounded).map(([name, value]) => (
+        <li key={name} className="flex flex-col gap-2">
+          <span
+            aria-hidden="true"
+            className="flex h-20 items-center justify-center bg-surface-raised"
+            style={{ borderRadius: value }}
+          >
+            <span className="text-label-sm text-content-secondary">{name}</span>
+          </span>
+          <span className="font-mono text-label-sm text-content-secondary">
+            --rounded-{name} · {value}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -415,39 +414,32 @@ function ElevationFoundation() {
     { name: "elevation-overlay", token: componentTokens["elevation-overlay.shadow"] },
   ];
   return (
-    <div className="flex flex-col gap-8">
-      <PageIntro
-        title="层级"
-        body="页面内的层级用表面分档；浮起来、可关闭的层才用阴影。卡片永远不靠阴影表达层级。"
-      />
-      <ul className="grid gap-6 sm:grid-cols-2">
-        {shadows.map(({ name, token }) => (
-          <li key={name} className="flex flex-col gap-2">
-            <span
-              aria-hidden="true"
-              className="flex h-24 items-center justify-center rounded-lg border border-border-default bg-surface-default"
-              style={{ boxShadow: token?.value }}
-            >
-              <span className="text-label-sm text-content-secondary">{name}</span>
-            </span>
-            <span className="font-mono text-label-sm text-content-tertiary">{token?.cssVar}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="grid gap-8 sm:grid-cols-2">
+      {shadows.map(({ name, token }) => (
+        <li key={name} className="flex flex-col gap-2">
+          <span
+            aria-hidden="true"
+            className="flex h-24 items-center justify-center rounded-lg bg-surface-default"
+            style={{ boxShadow: token?.value }}
+          >
+            <span className="text-label-sm text-content-secondary">{name}</span>
+          </span>
+          <span className="font-mono text-label-sm text-content-secondary">{token?.cssVar}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
 function MotionFoundation() {
   return (
-    <div className="flex flex-col gap-8">
-      <PageIntro
-        title="动效"
-        body="动效只表达状态，不做装饰。状态变化 150ms；到达高亮只播一次。减少动态时去掉位移与渐变，但保留信息。"
-      />
-      <ul className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
+      <ul className="flex flex-col">
         {Object.entries(motion).map(([name, spec]) => (
-          <li key={name} className="flex flex-col gap-2 border-b border-border-default pb-4">
+          <li
+            key={name}
+            className="flex flex-col gap-2 border-b border-border-default py-4 last:border-b-0"
+          >
             <span className="font-mono text-body-sm text-accent-text">motion.{name}</span>
             <dl className="grid grid-cols-3 gap-2 text-body-sm">
               <div>
@@ -466,28 +458,10 @@ function MotionFoundation() {
           </li>
         ))}
       </ul>
-      <section className="rounded-lg border border-border-default bg-surface-muted p-4">
-        <Text size="body-sm" tone="secondary">
-          在 <code className="font-mono">prefers-reduced-motion: reduce</code> 下，组件不播放位移与
-          渐隐；`.md-state` 的状态层直接切换颜色，不插入过渡。
-        </Text>
-      </section>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Shared                                                                     */
-/* -------------------------------------------------------------------------- */
-
-function PageIntro({ title, body }: { title: string; body: string }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <Heading level={1} size="lg">
-        {title}
-      </Heading>
-      <Text tone="secondary" className="max-w-2xl">
-        {body}
+      <Text as="p" size="body-sm" tone="secondary" className="max-w-[42rem]">
+        在 <code className="font-mono text-content-primary">prefers-reduced-motion: reduce</code>{" "}
+        下，组件不播放位移与渐隐；<code className="font-mono text-content-primary">.md-state</code>{" "}
+        的状态层直接切换颜色，不插入过渡。
       </Text>
     </div>
   );
@@ -495,21 +469,41 @@ function PageIntro({ title, body }: { title: string; body: string }) {
 
 export default async function FoundationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const page = foundations.find((item) => item.slug === slug);
+  if (!page) notFound();
 
+  let content;
   switch (slug) {
     case "color":
-      return <ColorFoundation />;
+      content = <ColorFoundation />;
+      break;
     case "typography":
-      return <TypographyFoundation />;
+      content = <TypographyFoundation />;
+      break;
     case "spacing":
-      return <SpacingFoundation />;
+      content = <SpacingFoundation />;
+      break;
     case "radius":
-      return <RadiusFoundation />;
+      content = <RadiusFoundation />;
+      break;
     case "elevation":
-      return <ElevationFoundation />;
+      content = <ElevationFoundation />;
+      break;
     case "motion":
-      return <MotionFoundation />;
+      content = <MotionFoundation />;
+      break;
     default:
       notFound();
   }
+
+  return (
+    <article className="flex flex-col gap-12">
+      <PageHeader
+        pathname={`/docs/foundations/${slug}`}
+        title={page.title}
+        description={DESCRIPTIONS[slug] ?? page.hint}
+      />
+      {content}
+    </article>
+  );
 }

@@ -200,7 +200,7 @@ export const a11yNotes: Record<string, A11yNote> = {
   AskUserQuestion: {
     keyboard: [
       "原生 radio / checkbox 语义：Space 切换，单选组内用方向键移动选项。",
-      "数字键 1–9 选择对应选项；焦点在自由输入框内时不拦截按键。",
+      "数字键 1-9 选择对应选项；焦点在自由输入框内时不拦截按键。",
       "单选在非最后一题选择后 200ms 自动进入下一题，并把焦点送到新题标题；最后一题始终显式提交。",
       "收起按钮带 aria-expanded / aria-controls；收起后题体使用 hidden 离开 Tab 顺序。",
     ],

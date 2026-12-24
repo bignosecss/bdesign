@@ -11,7 +11,7 @@ const ARCH_ALT =
 export function ArchitectureFigure() {
   return (
     <figure className="flex min-w-0 flex-col gap-3">
-      <div className="relative aspect-[960/620] w-full overflow-hidden rounded-lg border border-border-default bg-surface-page">
+      <div className="relative aspect-[960/620] w-full overflow-hidden rounded-lg bg-surface-raised">
         <img
           data-arch-media="light-motion"
           className="arch-media arch-media-light-motion absolute inset-0 h-full w-full object-contain"
@@ -24,6 +24,7 @@ export function ArchitectureFigure() {
         />
         <img
           data-arch-media="dark-motion"
+          data-md-ignore
           className="arch-media arch-media-dark-motion absolute inset-0 h-full w-full object-contain"
           src={`${ARCH_MEDIA}/bdesign-architecture-loop-dark.gif`}
           alt={ARCH_ALT}
@@ -34,6 +35,7 @@ export function ArchitectureFigure() {
         />
         <img
           data-arch-media="light-still"
+          data-md-ignore
           className="arch-media arch-media-light-still absolute inset-0 h-full w-full object-contain"
           src={`${ARCH_MEDIA}/bdesign-architecture-light.png`}
           alt={ARCH_ALT}
@@ -44,6 +46,7 @@ export function ArchitectureFigure() {
         />
         <img
           data-arch-media="dark-still"
+          data-md-ignore
           className="arch-media arch-media-dark-still absolute inset-0 h-full w-full object-contain"
           src={`${ARCH_MEDIA}/bdesign-architecture-dark.png`}
           alt={ARCH_ALT}
@@ -55,7 +58,7 @@ export function ArchitectureFigure() {
       </div>
       <figcaption>
         <p className="font-sans text-body-sm text-content-secondary">
-          10 秒无缝循环。系统开启“减少动态”时显示静态终帧。
+          10 秒循环；减少动态时显示静态终帧。
         </p>
       </figcaption>
     </figure>

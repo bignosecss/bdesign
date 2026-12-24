@@ -5,9 +5,10 @@
  * the target, so the scroll-spy would mark intermediate sections active. The lock
  * suppresses those reads until the scroll settles. It does not trust the
  * `scrollIntoView` promise, which resolves before the root scroller finishes in
- * Chrome; it settles on `scrollend` or a quiet period after the last scroll
- * event. A newer jump, user input, or dispose cancels the operation without
- * calling `onSettle`, so a stale operation cannot overwrite a newer target.
+ * Chrome; it settles on `scrollend`, or on a quiet period after the last scroll
+ * event when `scrollend` is unavailable. A newer jump, user input, or dispose
+ * cancels the operation without calling `onSettle`, so a stale operation cannot
+ * overwrite a newer target.
  */
 export type ProgrammaticScrollLockOptions = {
   /** Document that receives `scrollend` for root scrolling. */
@@ -76,12 +77,25 @@ export function createProgrammaticScrollLock(
       release();
       options.onSettle?.(id);
     };
+    const hasScrollEnd = "onscrollend" in window;
+    const clearIdle = () => {
+      if (idle !== undefined) {
+        clearTimeout(idle);
+        idle = undefined;
+      }
+    };
     const armIdle = () => {
-      if (idle !== undefined) clearTimeout(idle);
+      clearIdle();
       idle = setTimeout(settle, idleMs);
     };
     const onScroll = () => {
-      if (isCurrent()) armIdle();
+      if (!isCurrent()) return;
+      // Browsers that fire scrollend end the jump explicitly. Once scrolling
+      // starts, a slow frame gap must not settle early and leak intermediate
+      // sections into the scroll-spy; keep the idle timer only for the
+      // already-at-target case or browsers without scrollend.
+      if (hasScrollEnd) clearIdle();
+      else armIdle();
     };
     const onScrollEnd = () => {
       if (isCurrent()) settle();

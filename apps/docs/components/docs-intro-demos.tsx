@@ -11,7 +11,7 @@ import { ShowcaseCard } from "./showcase/card-shell";
  */
 export function DocsIntroDemos() {
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid gap-4 md:grid-cols-3" data-md-ignore>
       <ShowcaseCard
         slot="intro-field"
         label="表单"

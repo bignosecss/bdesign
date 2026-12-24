@@ -47,14 +47,15 @@
   animation-play-state: paused !important;
 }
 
-/* Shiki emits --shiki-light / --shiki-dark on every token. */
+/* Shiki emits --shiki-light / --shiki-dark on every token. Code panels are
+   unframed: a surface-raised fill carries the block without a border. */
 .shiki {
   margin: 0;
-  padding: 1rem;
+  padding: 0.5rem 1rem 1rem;
   overflow-x: auto;
-  background: var(--surface-muted) !important;
-  font-size: 13px;
-  line-height: 1.6;
+  background: var(--surface-raised) !important;
+  font-size: var(--text-code);
+  line-height: var(--text-code--line-height);
 }
 .shiki code {
   font-family: var(--font-mono);
@@ -62,11 +63,23 @@
 .shiki span {
   color: var(--shiki-light);
 }
-html.dark .shiki {
-  background: var(--surface-raised) !important;
-}
 html.dark .shiki span {
   color: var(--shiki-dark);
+}
+
+/* Collapsed Manual code files fade their bottom edge via CSS masking; the
+   fade only applies while the file is longer than the collapsed preview. */
+.bd-code-fade {
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 0%, black 45%, transparent 100%);
+}
+
+/* Horizontal code scrollers hide their scrollbar while keeping wheel/keyboard scroll. */
+.bd-no-scrollbar {
+  scrollbar-width: none;
+}
+.bd-no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Pagefind UI, mapped onto bdesign tokens. */

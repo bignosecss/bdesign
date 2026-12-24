@@ -1,6 +1,6 @@
-import { Heading, Text } from "@pterosaurscannotfly/bdesign-react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata = {
   title: "更新日志",
@@ -16,14 +16,18 @@ export default function ChangelogPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <Heading level={1} size="lg">
-        更新日志
-      </Heading>
-      <Text tone="secondary">由 Changesets 维护；每个版本对应一个 git tag。</Text>
-      <pre className="whitespace-pre-wrap rounded-lg border border-border-default bg-surface-muted p-4 font-mono text-body-sm text-content-secondary">
+    <article className="flex flex-col gap-12">
+      <PageHeader
+        pathname="/docs/resources/changelog"
+        title="更新日志"
+        description="由 Changesets 维护；每个版本对应一个 git tag。"
+      />
+      <pre
+        data-md-lang="markdown"
+        className="overflow-hidden rounded-lg bg-surface-raised p-4 font-mono text-code whitespace-pre-wrap break-words text-content-secondary"
+      >
         {changelog}
       </pre>
-    </div>
+    </article>
   );
 }

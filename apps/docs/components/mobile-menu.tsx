@@ -77,7 +77,7 @@ export function MobileMenu({ version }: { version: string }) {
           </ul>
         </nav>
 
-        <div className="mt-6 flex flex-col gap-3 border-t border-border-default pt-5">
+        <div className="mt-6 flex flex-col gap-3 pt-2">
           <Button
             render={<Link href={quickStartHref} onClick={() => setOpen(false)} />}
             variant="filled"
