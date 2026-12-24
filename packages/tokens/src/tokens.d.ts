@@ -26,6 +26,7 @@ export type Token =
   | "--card-bg"
   | "--card-fg"
   | "--card-radius"
+  | "--content-navigation"
   | "--content-primary"
   | "--content-secondary"
   | "--content-tertiary"

@@ -126,7 +126,12 @@ function ColorColumn({ title, entries }: { title: string; entries: ColorMap }) {
 
 function ContrastTable({ entries }: { entries: ColorMap }) {
   const pairs: Array<[string, string, number]> = [];
-  for (const role of ["content.primary", "content.secondary", "accent.text"]) {
+  for (const role of [
+    "content.primary",
+    "content.secondary",
+    "content.navigation",
+    "accent.text",
+  ]) {
     for (const surface of SURFACES) pairs.push([role, surface, 4.5]);
   }
   pairs.push(

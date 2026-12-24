@@ -60,3 +60,49 @@ test("the Tailwind bridge maps semantic scales without legacy utilities", () => 
   assert.match(tailwind, /--shadow-overlay: var\(--elevation-overlay-shadow\);/);
   assert.match(tailwind, /--ease-state-change: var\(--motion-state-change-timing-function\);/);
 });
+
+test("content.navigation is emitted in both modes and meets AA on every surface", () => {
+  const expected = {
+    light: { hex: "#5c6567", page: 5.85, min: 4.64 },
+    dark: { hex: "#96a1a3", page: 6.99, min: 4.67 },
+  };
+  const surfaces = [
+    "surface.page",
+    "surface.default",
+    "surface.raised",
+    "surface.raised-high",
+    "surface.raised-highest",
+    "surface.muted",
+  ];
+  const channel = (value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  const luminance = (hex) => {
+    const value = Number.parseInt(hex.slice(1), 16);
+    return (
+      0.2126 * channel(((value >> 16) & 255) / 255) +
+      0.7152 * channel(((value >> 8) & 255) / 255) +
+      0.0722 * channel((value & 255) / 255)
+    );
+  };
+  const contrast = (foreground, background) => {
+    const a = luminance(foreground);
+    const b = luminance(background);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  };
+
+  assert.match(css, /--content-navigation:/);
+  assert.match(tailwind, /--color-content-navigation: var\(--content-navigation\);/);
+
+  for (const mode of ["light", "dark"]) {
+    const entry = result.json.colors[mode]["content.navigation"];
+    assert.equal(entry.value, expected[mode].hex, `${mode} authored value`);
+    assert.equal(entry.hex, expected[mode].hex, `${mode} resolved hex`);
+    assert.equal(entry.cssVar, "--content-navigation", `${mode} css var`);
+    const ratios = surfaces.map((surface) =>
+      contrast(entry.hex, result.json.colors[mode][surface].hex),
+    );
+    assert.ok(Math.abs(ratios[0] - expected[mode].page) < 0.01, `${mode} page contrast`);
+    const lowest = Math.min(...ratios);
+    assert.ok(Math.abs(lowest - expected[mode].min) < 0.01, `${mode} minimum contrast`);
+    assert.ok(lowest >= 4.5, `${mode} all-surface AA`);
+  }
+});

@@ -13,6 +13,7 @@
   --color-surface-muted: var(--surface-muted);
   --color-content-primary: var(--content-primary);
   --color-content-secondary: var(--content-secondary);
+  --color-content-navigation: var(--content-navigation);
   --color-content-tertiary: var(--content-tertiary);
   --color-border-default: var(--border-default);
   --color-border-strong: var(--border-strong);
