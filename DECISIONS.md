@@ -364,3 +364,112 @@ loop, or a third consumer package needs shared pipelines.
   the reading column stays 768px. `check-docs.mjs` rejects `bd-breakout` in docs sources and CSS,
   and the e2e layout gate checks every visible element inside the reading column across viewports
   and key pages for containment and a single width.
+
+## D31 — Flat docs shell: line-free chrome, flat lists and per-row hover
+
+- **Choice:** the header, sidebar and TOC rely on surface steps and type instead of rules: no
+  header border, no TOC rule, chevron breadcrumbs and tinted pills only for active and hovered
+  rows. The header bar turns translucent with a blur only while stuck (scroll-state query, solid
+  fallback). The sidebar is flat: 开始 (介绍, 快速开始, 基础), 组件 (registry components
+  alphabetical, then 表单 and 反馈), AI 元素 (AI 对话界面, then the Conversation components) and
+  资源. 基础 is one sidebar item; its six pages and the active page's sections move into the
+  right-hand TOC tree. The header primary nav becomes 文档 / 组件 / AI 元素 / 基础; the 模式 group
+  is removed. Sidebar rows use `body-sm` (12px) instead of the previous 14px `label-md`, and each
+  row owns its hover pill (150ms color fade, active pill persists) with no sliding indicator.
+- **Alternative:** floating header/sidebar panels, an editorial-sized index, a filter-first
+  sidebar, a tinted rail, and a shared highlight pill that slides between rows with a trailing
+  layer.
+- **Reason:** the shell had borders on almost every edge and a nested category tree. Flat lists
+  match how readers scan component docs, and per-row highlights avoid the geometry lag,
+  cross-row smearing and colour morph of a moving pill.
+- **Cost:** the header still occupies 56px while reading; the foundations hierarchy exists only
+  in the right rail (hidden below `xl`, where the mobile directory shows just 基础); primary-nav
+  matching needs explicit exclusions so AI element pages do not also light up 组件; the landing
+  and intro copy stop saying 模式, and the visual baselines change.
+
+## D32 — The AI chat vocabulary stays one page; its categories live in the TOC
+
+- **Choice:** `AI 对话界面` remains the first, single entry under `AI 元素`; its 21 vocabulary
+  terms and 8 categories are not split into flat sidebar items. The right-hand TOC renders a
+  tree for `/docs/patterns/ai-chat`: the page's five sections, then `词汇表 → 8 category anchors`
+  pointing at each category's first term card. `getTocTree` owns both the foundations tree and
+  this AI chat tree, and `TableOfContents` renders arbitrary trees recursively.
+- **Alternative:** promoting the vocabulary terms to sidebar rows, or adding 21 term pages.
+- **Reason:** the terms are motion vocabulary and live demos implemented by the existing `Chat`
+  family, not reusable component APIs with their own props/tests; flat sidebar items would
+  either duplicate the TOC with anchors or create empty pages. Only real `Conversation`
+  components (`AskUserQuestion`, `Chat`, `ChatMessageRail`) belong as flat `AI 元素` entries,
+  and new ones arrive through the registry.
+- **Cost:** the six category jumps in the TOC point at their first term card (the page's grid
+  has no category headings to anchor to), and the TOC scroll-spy threshold has to include each
+  anchor's `scroll-margin-top` so clicking a term card marks its category active.
+
+## D33 — ChatComposer is a standalone Conversation component
+
+- **Choice:** `ChatComposer` moves out of the `Chat` family into its own
+  `packages/react/src/components/ChatComposer/` directory with its own `meta.json`, demos, tests
+  and docs page (`category: "Conversation"`, `since: 0.4.0`). `Chat` keeps the remaining parts
+  and its example still composes `ChatComposer` alongside it; both stay exported from the
+  package entry point.
+- **Alternative:** keeping every part in the `Chat` family page or splitting all 10+ parts at
+  once.
+- **Reason:** the composer is a controlled input with attachments and a generating/idle send
+  toggle, used and searched on its own; the family page's generated props table only covered the
+  `Chat` root, so the composer's props and accessibility notes were invisible. The other parts
+  share the conversation state and stay in the family until they have standalone use.
+- **Cost:** `Chat`'s demo list loses the two composer demos, the sidebar `AI 元素` list grows by
+  one entry, and `Chat.meta.json` no longer documents composer variants — they live in
+  `ChatComposer.meta.json`.
+
+## D34 — AI vocabulary categories move from the TOC tree into the flat AI 元素 sidebar
+
+- **Choice:** the eight AI chat vocabulary categories (`Streaming`, `Status`, `Agents`, `Loading`,
+  `Conversation`, `Composer`, `Errors`, `Layout`) are flat items in the sidebar's `AI 元素`
+  group, between `AI 对话界面` and the Conversation component pages. Each links to the first
+  term card of its category (`/docs/patterns/ai-chat#streaming-blur-in`). The right-hand TOC for
+  the AI chat guide goes back to its five page sections. Clicking a category on the same page
+  replaces the hash, asks the vocabulary grid to clear any filter hiding the target, and scrolls
+  to the card; arriving from another page lands on the card after mount. Sidebar hash links mark
+  the category active with `aria-current="location"` while the page link stays active for plain
+  visits and other section hashes.
+- **Alternative:** keeping the categories as children of `词汇表` in the right-hand TOC (D32), or
+  nesting them under `AI 对话界面` in the sidebar.
+- **Reason:** the user wants the categories reachable from the primary navigation as first-class
+  flat rows; D32's TOC tree duplicated that list in the right rail and the filtered grid could
+  make its targets absent. Supersedes the AI chat part of D32; the foundations TOC tree stays.
+- **Cost:** sidebar `AI 元素` grows to 13 rows; hash links need `HASH_CHANGE_EVENT` resync so
+  sidebar active state, `replaceHash` calls and category clicks agree; the vocabulary grid now
+  responds to `bd:anchor-jump` and scrolls to an initial hash.
+
+## D35 — Conversation components are standalone AI elements; the AI chat page is removed
+
+- **Choice:** the `Chat` family is split into standalone components with their own metadata,
+  demos, tests and docs pages: `ChatMessageList`, `ChatMessage`, `ChatCitation`, `ChatToolCall`,
+  `ChatToolTimeline`, `ChatApproval`, `ChatStatus`, `ChatStreamingText` and `ChatArtifactPanel`
+  join `Chat`, `ChatComposer`, `ChatMessageRail` and `AskUserQuestion` as the 13 flat,
+  alphabetical `Conversation` entries under sidebar `AI 元素`; every slug is a real
+  `/docs/components/<slug>/` route with no hash links. Public named exports from
+  `@bignosecss/bdesign-react` are unchanged. `/docs/patterns/ai-chat` and its navigation, TOC
+  and demo registry entries are deleted; its 21 motion-vocabulary terms move to their owning
+  component docs (each page renders a docs-only vocabulary section backed by the shared
+  playback implementation) and its two recordings move to `AskUserQuestion` and
+  `ChatMessageRail`, with `QuestionPromptDemo` on the AskUserQuestion page. The header and
+  footer `AI 元素` link points at `/docs/components/chat` and matches all 13 Conversation
+  routes; `组件` excludes them and keeps `表单`/`反馈`. Static postbuild redirects send
+  `/docs/patterns/ai-chat/` and `/patterns/ai-chat/` to `/docs/components/chat/`.
+- **Alternative:** keeping the single `/docs/patterns/ai-chat` guide and its hash category rows
+  (D32/D34), or adding 21 separate term pages.
+- **Reason:** the vocabulary's demos are implemented by real components, and the family page's
+  generated props table only documented the `Chat` root, so every part except the composer was
+  invisible as an API. Flat real routes make each part searchable, testable and independently
+  documented while preserving the vocabulary demos, metadata and recordings on the pages that
+  own them.
+- **Cost:** the docs app grows nine component directories and a docs-only vocabulary section per
+  owning page; the sidebar `AI 元素` list is 13 component rows and no longer mirrors the eight
+  vocabulary categories; the AI chat guide's "four moments" framing disappears and its terms are
+  spread across component pages. `Chat.meta.json` shrinks to the layout root only, and each new
+  component documents its own variants, states, limits, tokens and example. Supersedes the AI
+  chat parts of D32 and D34 (the prototype's D31 and D33), plus the `AI 元素` sidebar-list half
+  of D31 (the prototype's D30, renumbered because PR #23 already holds D30): D31 still listed
+  `AI 对话界面` before the Conversation components, while the sidebar now lists the 13
+  Conversation components flat without it. D31's flat-shell chrome choices stand.

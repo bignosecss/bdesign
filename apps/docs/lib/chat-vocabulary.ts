@@ -1,9 +1,11 @@
 /**
- * Content model for the AI chat vocabulary pattern page.
+ * Content model for the AI chat motion vocabulary rendered on component docs.
  *
- * The terms were collected from the T3 Code thread “AI Chat UI 动画术语可视词典”
- * and tightened against bdesign's semantic roles. This file is data only so the
- * page shell, filters and tests can import it from a server component.
+ * Each term names the published component that implements it; its card, live
+ * demo and recording live on that component's docs page. The terms were
+ * collected from the T3 Code thread “AI Chat UI 动画术语可视词典” and tightened
+ * against bdesign's semantic roles. This file is data only so server
+ * components, the client vocabulary grid and tests can import it.
  */
 
 export type ChatCategoryId =
@@ -26,7 +28,9 @@ export type ChatTerm = {
   impl: string;
   related: string[];
   buildWith: string[];
-  /** Cards whose demo needs the full two-column width. */
+  /** Published component whose docs page owns this term's card and live demo. */
+  component: string;
+  /** Cards whose demo needs the taller stage height. */
   wide?: boolean;
 };
 
@@ -44,6 +48,7 @@ export const chatCategories: ChatCategory[] = [
 export const chatTerms: ChatTerm[] = [
   {
     id: "streaming-blur-in",
+    component: "ChatStreamingText",
     term: "Streaming blur-in",
     aliases: ["block fade-in", "de-blur reveal"],
     category: "streaming",
@@ -57,6 +62,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "streaming-caret",
+    component: "ChatStreamingText",
     term: "Streaming caret",
     aliases: ["streaming cursor", "blink caret"],
     category: "streaming",
@@ -70,6 +76,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "typewriter",
+    component: "ChatStreamingText",
     term: "Typewriter effect",
     aliases: ["typewriter", "character reveal"],
     category: "streaming",
@@ -82,6 +89,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "progressive-markdown",
+    component: "ChatStreamingText",
     term: "Progressive markdown",
     aliases: ["incremental markdown", "partial markdown"],
     category: "streaming",
@@ -95,6 +103,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "shimmer-label",
+    component: "ChatStatus",
     term: "Shimmer label",
     aliases: ["shimmer text", "thinking shimmer"],
     category: "status",
@@ -107,6 +116,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "typing-dots",
+    component: "ChatStatus",
     term: "Typing dots",
     aliases: ["thinking dots", "typing indicator"],
     category: "status",
@@ -119,6 +129,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "status-ticker",
+    component: "ChatStatus",
     term: "Status ticker",
     aliases: ["live elapsed timer", "status ticker"],
     category: "status",
@@ -131,6 +142,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "phase-label",
+    component: "ChatStatus",
     term: "Phase label",
     aliases: ["phase status", "progress label"],
     category: "status",
@@ -144,6 +156,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "tool-timeline",
+    component: "ChatToolTimeline",
     term: "Tool-call timeline",
     aliases: ["activity rail", "agent timeline"],
     category: "agents",
@@ -156,6 +169,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "crossfade-swap",
+    component: "ChatToolTimeline",
     term: "Crossfade swap",
     aliases: ["state swap", "dissolve"],
     category: "agents",
@@ -169,6 +183,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "tool-call-card",
+    component: "ChatToolCall",
     term: "Tool-call card",
     aliases: ["function-call card", "tool card"],
     category: "agents",
@@ -182,6 +197,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "approval-card",
+    component: "ChatApproval",
     term: "Approval card",
     aliases: ["permission card", "confirmation card"],
     category: "agents",
@@ -194,6 +210,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "skeleton-shimmer",
+    component: "Skeleton",
     term: "Skeleton + shimmer",
     aliases: ["skeleton screen", "content placeholder"],
     category: "loading",
@@ -206,6 +223,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "determinate-progress",
+    component: "Progress",
     term: "Determinate progress",
     aliases: ["progress ring", "determinate loader"],
     category: "loading",
@@ -218,6 +236,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "citation-chip",
+    component: "ChatCitation",
     term: "Citation chip",
     aliases: ["source chip", "citation pill"],
     category: "conversation",
@@ -230,6 +249,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "message-actions",
+    component: "ChatMessage",
     term: "Message actions",
     aliases: ["hover actions", "message toolbar"],
     category: "conversation",
@@ -242,6 +262,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "message-minimap",
+    component: "ChatMessageRail",
     term: "Message minimap",
     aliases: ["message rail", "conversation map", "timeline minimap"],
     category: "conversation",
@@ -255,6 +276,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "composer-states",
+    component: "ChatComposer",
     term: "Composer states",
     aliases: ["composer morph", "send/stop toggle"],
     category: "composer",
@@ -268,6 +290,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "error-retry",
+    component: "ChatMessage",
     term: "Error + retry",
     aliases: ["inline retry", "partial failure"],
     category: "errors",
@@ -280,6 +303,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "push-drawer",
+    component: "ChatArtifactPanel",
     term: "Push drawer",
     aliases: ["slide-over", "artifact panel", "FLIP layout"],
     category: "layout",
@@ -294,6 +318,7 @@ export const chatTerms: ChatTerm[] = [
   },
   {
     id: "stick-to-bottom",
+    component: "ChatMessageList",
     term: "Stick to bottom",
     aliases: ["auto-scroll", "scroll anchoring", "follow output"],
     category: "layout",
@@ -310,4 +335,20 @@ export const chatTerms: ChatTerm[] = [
 
 export function getChatTerm(id: string): ChatTerm | undefined {
   return chatTerms.find((term) => term.id === id);
+}
+
+/** Component names that own at least one vocabulary term, derived in term order. */
+export const chatVocabularyComponents = [...new Set(chatTerms.map((term) => term.component))];
+
+/** Terms whose card and live demo render on the given component's docs page. */
+export function chatTermsForComponent(component: string): ChatTerm[] {
+  return chatTerms.filter((term) => term.component === component);
+}
+
+/** Docs slug for a component name, matching gen-registry's slugify. */
+export function chatComponentSlug(name: string): string {
+  return name
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
+    .toLowerCase();
 }

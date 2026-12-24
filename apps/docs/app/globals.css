@@ -148,9 +148,48 @@ html.dark .arch-media-dark-motion {
   outline-offset: 2px;
 }
 
-/* Breadcrumb separators stay decorative and out of the accessibility tree. */
-.bd-breadcrumb > ol > li + li::before {
-  content: "/" / "";
-  margin-inline: 0.5rem;
-  color: var(--content-tertiary);
+/* Shared header: solid at rest, translucent and blurred while stuck (scroll-state query). */
+.bd-header {
+  container-type: scroll-state;
+  container-name: bd-header;
+}
+.bd-header__bar {
+  background: var(--surface-page);
+  transition: background-color 150ms ease-out;
+}
+@container bd-header scroll-state(stuck: top) {
+  .bd-header__bar {
+    background: color-mix(in srgb, var(--surface-page) 82%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  @container bd-header scroll-state(stuck: top) {
+    .bd-header__bar {
+      background: var(--surface-page);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bd-header__bar {
+    transition: none;
+  }
+}
+
+/* Small internal scroll areas (sidebar, TOC) keep a thin, quiet scrollbar. */
+.bd-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--content-tertiary) 42%, transparent) transparent;
+}
+.bd-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.bd-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--content-tertiary) 42%, transparent);
+  border-radius: 4px;
+}
+.bd-scroll::-webkit-scrollbar-track {
+  background: transparent;
 }

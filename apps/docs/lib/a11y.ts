@@ -109,17 +109,92 @@ export const a11yNotes: Record<string, A11yNote> = {
     semantics: ["默认 `aria-hidden`；颜色有含义时必须提供 `label`。"],
   },
   Chat: {
+    keyboard: ["布局容器本身不可聚焦；消息滚动、操作与面板的键盘约定由内部组件负责。"],
+    semantics: [
+      "渲染为普通 div 列布局，不引入额外的 ARIA 角色。",
+      "内部由 ChatMessageList（region）、ChatMessage（group）、ChatStatus（status）等组件提供语义。",
+    ],
+  },
+  ChatMessageList: {
     keyboard: [
-      "`ChatMessageList` 是 `role=region` 的可聚焦滚动区域，Tab 进入后可用方向键与 Page Up/Down 滚动。",
-      "消息操作在悬停或键盘聚焦时出现；隐藏时 `inert`，不进入 tab 顺序。",
-      "工具卡触发器使用 Enter / Space 展开；引用胶囊悬停或聚焦时打开来源卡。",
-      "`ChatArtifactPanel` 在用户触发开关后把焦点送到面板或主列。",
+      "滚动区域可 Tab 聚焦，获得焦点后可用方向键与 Page Up / Down 滚动。",
+      "stickToBottom 时 Jump to latest 按钮在离开底部后进入 Tab 顺序，隐藏时 inert。",
     ],
     semantics: [
-      "`ChatMessage.from` 决定发送者语义；`state=streaming` 在气泡上标记 `aria-busy`。",
-      "`ChatStatus` 把循环和状态词绑定；`ChatApproval` 的结果使用 `role=status`。",
-      "错误消息保留已生成文本，Retry 是行内按钮而不是 toast。",
-      "产物面板关闭时同时 `inert` 与 `aria-hidden`。",
+      "滚动容器使用 role=region 与必填的 aria-label。",
+      "Jump to latest 是原生 button，不依赖 hover。",
+    ],
+  },
+  ChatMessage: {
+    keyboard: [
+      "消息操作在悬停或键盘聚焦时出现；隐藏时 inert，不进入 Tab 顺序。",
+      "Retry 是行内 button，Enter / Space 触发。",
+    ],
+    semantics: [
+      "每条消息是带名称的 group，名称默认为 User / Assistant / System message。",
+      "state=streaming 在气泡上标记 aria-busy；错误使用 role=alert 并保留已有文本。",
+    ],
+  },
+  ChatCitation: {
+    keyboard: ["Tab 聚焦引用胶囊；悬停或聚焦时来源卡打开。"],
+    semantics: [
+      "胶囊按钮的无障碍名称由 label 提供。",
+      "来源卡是 role=tooltip 的预览层，不是可聚焦的第二个动作。",
+    ],
+  },
+  ChatToolCall: {
+    keyboard: ["Enter / Space 展开或收起证据面板；焦点环由 focus-visible 提供。"],
+    semantics: [
+      "触发器保留 aria-expanded / aria-controls（由 Base UI Collapsible 提供）。",
+      "状态名通过 sr-only 附加到标题后，屏幕阅读器能听到 Queued / Running / Done / Error。",
+    ],
+  },
+  ChatToolTimeline: {
+    keyboard: ["列表本身不可聚焦；条目标题与状态按文档顺序被朗读。"],
+    semantics: [
+      "使用有序列表 ol，label 提供无障碍名称。",
+      "heading 以 aria-live=polite 播报计数；每条状态通过 sr-only 补全。",
+    ],
+  },
+  ChatApproval: {
+    keyboard: ["Allow / Deny 是两个原生 button，Enter / Space 触发。"],
+    semantics: [
+      "卡片是带 aria-labelledby 的 group，标题使用 h3。",
+      "结果出现后以 role=status 播报，并移除两个动作按钮。",
+    ],
+  },
+  ChatStatus: {
+    keyboard: ["不可交互；状态词只读。"],
+    semantics: [
+      "每个变体都使用 role=status，label 必填且始终可见。",
+      "循环进行中 aria-live=off，完成或失败后切换为 polite。",
+    ],
+  },
+  ChatStreamingText: {
+    keyboard: ["不可聚焦；纯阅读内容。"],
+    semantics: [
+      "caret 与打字机光标 aria-hidden，不改变文本内容。",
+      "typewriter 只影响视觉揭示；完整文本在 reduced motion 下直接显示。",
+    ],
+  },
+  ChatArtifactPanel: {
+    keyboard: [
+      "requestOpen(next, { focus: true }) 在切换后把焦点送到面板或主列。",
+      "面板内控件只在面板打开时可聚焦。",
+    ],
+    semantics: [
+      "面板是带 aria-label 的 region；关闭时同时 inert 与 aria-hidden。",
+      "push 模式的主列与面板焦点环都由 focus-visible 提供。",
+    ],
+  },
+  ChatComposer: {
+    keyboard: [
+      "输入框内 Enter 提交原生 form；生成中按钮切换为停止。",
+      "附件移除按钮与发送/停止按钮都单独可聚焦。",
+    ],
+    semantics: [
+      "label 通过 sr-only label 与输入框关联；生成中表单标记 aria-busy。",
+      "发送/停止 IconButton 的无障碍名称随状态切换，图标 aria-hidden。",
     ],
   },
   AskUserQuestion: {

@@ -1,15 +1,18 @@
+import { chatTermsForComponent } from "./chat-vocabulary";
 import { docStartPages, foundations, patterns, resources } from "./nav";
-import { categories, registry } from "./registry";
+import { registry } from "./registry";
 
 export type TocItem = { id: string; label: string };
 export type Crumb = { label: string; href?: string };
 export type PagerEntry = { href: string; title: string };
 export type SidebarLink = { href: string; title: string };
-export type SidebarGroup = {
-  title: string;
-  items?: SidebarLink[];
-  overview?: SidebarLink;
-  categories?: { title: string; items: SidebarLink[] }[];
+export type SidebarGroup = { title: string; items: SidebarLink[] };
+export type TocTreeNode = {
+  id?: string;
+  href?: string;
+  label: string;
+  active?: boolean;
+  children?: TocTreeNode[];
 };
 
 /** Stable heading ids shared by component pages and the table of contents. */
@@ -17,6 +20,7 @@ export const componentSectionIds = {
   whenToUse: "when-to-use",
   whenNotToUse: "when-not-to-use",
   examples: "examples",
+  vocabulary: "vocabulary",
   variants: "variants",
   sizes: "sizes",
   tones: "tones",
@@ -65,13 +69,6 @@ const STATIC_TOC: Record<string, TocItem[]> = {
     { id: "local-dev", label: "本地开发" },
     { id: "verify", label: "验证命令" },
   ],
-  "/docs/patterns/ai-chat": [
-    { id: "moments", label: "四个瞬间" },
-    { id: "question", label: "提问卡片：AskUserQuestion" },
-    { id: "recording-question", label: "录屏：提问卡片" },
-    { id: "recording-minimap", label: "录屏：消息小地图" },
-    { id: "vocabulary", label: "词汇表" },
-  ],
   "/docs/resources/design-md": [
     { id: "token-overview", label: "Token 概览" },
     { id: "layout", label: "布局规则" },
@@ -90,41 +87,54 @@ export const docPages: PagerEntry[] = [
   ...resources.map((resource) => ({ href: resource.href, title: resource.title })),
 ];
 
-/** Grouped sidebar tree: 开始, 基础, 组件 by category, 模式, 资源. */
+const byTitle = (a: { title: string }, b: { title: string }) =>
+  a.title.localeCompare(b.title, "en");
+
+const componentEntries = registry.filter((entry) => entry.category !== "Conversation");
+const aiEntries = registry.filter((entry) => entry.category === "Conversation");
+
+const entryLinks = (entries: typeof registry): SidebarLink[] =>
+  entries
+    .map((entry) => ({ href: `/docs/components/${entry.slug}`, title: entry.name }))
+    .sort(byTitle);
+
+/**
+ * Flat sidebar sections: 开始, 组件, AI 元素, 资源. Component and AI-element lists are
+ * flat (no category subheads); guide pages (表单/反馈) live in 组件, every Conversation
+ * component is a real AI 元素 page, and 基础 is one item whose page hierarchy lives in
+ * the right-hand TOC.
+ */
 export const sidebarGroups: SidebarGroup[] = [
   {
     title: "开始",
-    items: docStartPages.map((page) => ({ href: page.href, title: page.title })),
-  },
-  {
-    title: "基础",
-    items: foundations.map((page) => ({
-      href: `/docs/foundations/${page.slug}`,
-      title: page.title,
-    })),
+    items: [
+      ...docStartPages.map((page) => ({ href: page.href, title: page.title })),
+      { href: "/docs/foundations", title: "基础" },
+    ],
   },
   {
     title: "组件",
-    overview: { href: "/docs/components", title: "全部组件" },
-    categories: categories.map((category) => ({
-      title: category.name,
-      items: category.components
-        .map((slug): SidebarLink | null => {
-          const entry = registry.find((item) => item.slug === slug);
-          return entry ? { href: `/docs/components/${slug}`, title: entry.name } : null;
-        })
-        .filter((item): item is SidebarLink => item !== null),
-    })),
+    items: [
+      ...entryLinks(componentEntries),
+      ...patterns.map((pattern) => ({ href: pattern.href, title: pattern.title })),
+    ],
   },
   {
-    title: "模式",
-    items: patterns.map((pattern) => ({ href: pattern.href, title: pattern.title })),
+    title: "AI 元素",
+    items: entryLinks(aiEntries),
   },
   {
     title: "资源",
     items: resources.map((resource) => ({ href: resource.href, title: resource.title })),
   },
 ];
+
+/** Exact link match, plus 基础 staying active on every foundation subpage. */
+export function isSidebarLinkActive(href: string, pathname: string): boolean {
+  const path = normalizePath(pathname);
+  if (path === href) return true;
+  return href === "/docs/foundations" && path.startsWith("/docs/foundations/");
+}
 
 /** Breadcrumb trail for the current docs pathname. */
 export function getBreadcrumbs(pathname: string): Crumb[] {
@@ -150,12 +160,19 @@ export function getBreadcrumbs(pathname: string): Crumb[] {
     const slug = parts[2];
     const entry = slug ? registry.find((item) => item.slug === slug) : undefined;
     if (!slug) return [root, { label: "组件" }];
+    if (entry?.category === "Conversation") {
+      return [root, { label: "AI 元素", href: "/docs/components/chat" }, { label: entry.name }];
+    }
     return [root, { label: "组件", href: "/docs/components" }, { label: entry?.name ?? slug }];
   }
 
   if (parts[1] === "patterns") {
     const page = patterns.find((item) => item.href === path);
-    return [root, { label: "模式" }, { label: page?.title ?? parts[2] ?? "模式" }];
+    return [
+      root,
+      { label: "组件", href: "/docs/components" },
+      { label: page?.title ?? parts[2] ?? "文档" },
+    ];
   }
 
   if (parts[1] === "resources") {
@@ -180,11 +197,17 @@ export function getToc(pathname: string): TocItem[] {
     const meta = entry.meta as Record<string, Record<string, string> | undefined>;
     const has = (key: string) => Object.keys(meta[key] ?? {}).length > 0;
     const ids = componentSectionIds;
-    const items: TocItem[] = [
-      { id: ids.examples, label: "示例" },
+    const items: TocItem[] = [{ id: ids.examples, label: "示例" }];
+    if (entry.name === "AskUserQuestion") {
+      items.push({ id: "interaction", label: "交互约定" }, { id: "recording", label: "录屏" });
+    }
+    if (entry.name === "ChatMessageRail") {
+      items.push({ id: "recording", label: "录屏" });
+    }
+    items.push(
       { id: ids.whenToUse, label: "什么时候用" },
       { id: ids.whenNotToUse, label: "什么时候不用" },
-    ];
+    );
     if (has("variants")) items.push({ id: ids.variants, label: "Variants" });
     if (has("sizes")) items.push({ id: ids.sizes, label: "Sizes" });
     if (has("tones")) items.push({ id: ids.tones, label: "Tones" });
@@ -194,11 +217,45 @@ export function getToc(pathname: string): TocItem[] {
       { id: ids.props, label: "Props" },
       { id: ids.tokens, label: "使用的 token" },
       { id: ids.accessibility, label: "无障碍" },
-      { id: ids.doDont, label: "Do / Don't" },
     );
+    if (chatTermsForComponent(entry.name).length > 0) {
+      items.push({ id: ids.vocabulary, label: "词汇表" });
+    }
+    items.push({ id: ids.doDont, label: "Do / Don't" });
     return items;
   }
   return [];
+}
+
+/**
+ * Right-hand TOC tree for foundations: 基础 → six pages → the active page's sections.
+ * Every other route (including component pages) uses the flat page-section TOC. */
+export function getTocTree(pathname: string): TocTreeNode[] | null {
+  const path = normalizePath(pathname);
+  if (path === "/docs/foundations" || path.startsWith("/docs/foundations/")) {
+    const sections = path === "/docs/foundations" ? [] : getToc(path);
+    return [
+      {
+        href: "/docs/foundations",
+        label: "基础",
+        active: path === "/docs/foundations",
+        children: foundations.map((foundation) => {
+          const href = `/docs/foundations/${foundation.slug}`;
+          const active = path === href;
+          return {
+            href,
+            label: foundation.title,
+            active,
+            children:
+              active && sections.length > 0
+                ? sections.map((section) => ({ id: section.id, label: section.label }))
+                : undefined,
+          };
+        }),
+      },
+    ];
+  }
+  return null;
 }
 
 /** Previous and next docs pages for the pager. */

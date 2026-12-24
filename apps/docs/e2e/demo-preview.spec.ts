@@ -87,8 +87,8 @@ test.describe("DemoPreview", () => {
       preview.locator('[role="tabpanel"]').filter({ hasText: "export const NewProjectForm" }),
     ).toBeVisible();
 
-    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
-    const question = page.locator('[data-demo-preview="提问卡片"]');
+    await page.goto("/docs/components/ask-user-question/", { waitUntil: "networkidle" });
+    const question = page.locator('[data-demo-preview="QuestionPromptDemo"]');
     await expect(question.getByRole("tab", { name: "预览" })).toHaveAttribute(
       "aria-selected",
       "true",

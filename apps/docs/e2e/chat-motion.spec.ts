@@ -26,8 +26,17 @@ declare global {
   }
 }
 
-const CHAT_PAGE = "/docs/components/chat/";
+const CHAT_CITATION_PAGE = "/docs/components/chat-citation/";
+const CHAT_ARTIFACT_PAGE = "/docs/components/chat-artifact-panel/";
+const CHAT_TOOL_CALL_PAGE = "/docs/components/chat-tool-call/";
 const CHAT_MESSAGE_RAIL_PAGE = "/docs/components/chat-message-rail/";
+
+/** Freeze the vocabulary demos so only the component demo under test animates. */
+async function pauseVocabulary(page: Page) {
+  const pause = page.getByRole("button", { name: "暂停所有演示" });
+  if ((await pause.count()) > 0) await pause.click();
+  await expect(page.getByTestId("chat-vocabulary")).toHaveAttribute("data-playing", "false");
+}
 
 async function trackScopedViewTransitions(page: Page) {
   await page.addInitScript(() => {
@@ -156,9 +165,12 @@ function hasMidTransition(values: number[]) {
 test.describe("ChatCitation hover card", () => {
   test("animates opacity and scale from the trigger", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto(CHAT_PAGE, { waitUntil: "networkidle" });
+    await page.goto(CHAT_CITATION_PAGE, { waitUntil: "networkidle" });
+    await pauseVocabulary(page);
 
-    const trigger = page.getByRole("button", { name: "Source 1: wrenfield.com" });
+    const trigger = page
+      .locator('[data-demo-preview="Citations"]')
+      .getByRole("button", { name: "Source 1: wrenfield.com" });
     await trigger.scrollIntoViewIfNeeded();
 
     await startSampler(page, "[data-chat-citation-card]");
@@ -178,9 +190,12 @@ test.describe("ChatCitation hover card", () => {
 
   test("respects prefers-reduced-motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(CHAT_PAGE, { waitUntil: "networkidle" });
+    await page.goto(CHAT_CITATION_PAGE, { waitUntil: "networkidle" });
+    await pauseVocabulary(page);
 
-    const trigger = page.getByRole("button", { name: "Source 1: wrenfield.com" });
+    const trigger = page
+      .locator('[data-demo-preview="Citations"]')
+      .getByRole("button", { name: "Source 1: wrenfield.com" });
     await trigger.scrollIntoViewIfNeeded();
 
     await startSampler(page, "[data-chat-citation-card]");
@@ -195,16 +210,20 @@ test.describe("ChatCitation hover card", () => {
   });
 });
 
+const ARTIFACT_PANEL_SELECTOR = '[data-demo-preview="ArtifactPanel"] [data-chat-artifact-panel]';
+
 test.describe("ChatArtifactPanel", () => {
   test("translates the panel with the panel token and does not animate layout", async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await trackScopedViewTransitions(page);
-    await page.goto(CHAT_PAGE, { waitUntil: "networkidle" });
+    await page.goto(CHAT_ARTIFACT_PAGE, { waitUntil: "networkidle" });
+    await pauseVocabulary(page);
 
+    const preview = page.locator('[data-demo-preview="ArtifactPanel"]');
     // The demo starts open; close it, let the exit settle, then sample the enter.
-    const close = page.getByRole("button", { name: "Close panel" }).first();
+    const close = preview.getByRole("button", { name: "Close panel" }).first();
     await close.scrollIntoViewIfNeeded();
     await close.click();
     await page.waitForTimeout(500);
@@ -212,8 +231,8 @@ test.describe("ChatArtifactPanel", () => {
     await page.evaluate(() => {
       window.__scopedViewTransitions = 0;
     });
-    await startFixedSampler(page, "[data-chat-artifact-panel]", 1500);
-    await page.getByRole("button", { name: "Open artifact" }).first().click();
+    await startFixedSampler(page, ARTIFACT_PANEL_SELECTOR, 1500);
+    await preview.getByRole("button", { name: "Open artifact" }).first().click();
     const samples = await readSamples(page);
 
     // The push reflow is an element-scoped View Transition when supported;
@@ -235,12 +254,12 @@ test.describe("ChatArtifactPanel", () => {
     expect(samples[0]?.transitionDuration).toContain("0.38s");
     expect(hasMidTransition(translateValues(samples))).toBe(true);
 
-    await page.waitForFunction(() => {
-      const node = document.querySelector("[data-chat-artifact-panel]");
+    await page.waitForFunction((selector) => {
+      const node = document.querySelector(selector);
       return node !== null && Number.parseFloat(getComputedStyle(node).translate) === 0;
-    });
+    }, ARTIFACT_PANEL_SELECTOR);
     expect(
-      await page
+      await preview
         .locator("[data-chat-artifact-panel]")
         .first()
         .evaluate((node) => Number.parseFloat(getComputedStyle(node).translate)),
@@ -250,9 +269,11 @@ test.describe("ChatArtifactPanel", () => {
   test("respects prefers-reduced-motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await trackScopedViewTransitions(page);
-    await page.goto(CHAT_PAGE, { waitUntil: "networkidle" });
+    await page.goto(CHAT_ARTIFACT_PAGE, { waitUntil: "networkidle" });
+    await pauseVocabulary(page);
 
-    const close = page.getByRole("button", { name: "Close panel" }).first();
+    const preview = page.locator('[data-demo-preview="ArtifactPanel"]');
+    const close = preview.getByRole("button", { name: "Close panel" }).first();
     await close.scrollIntoViewIfNeeded();
     await close.click();
     await page.waitForTimeout(100);
@@ -260,8 +281,8 @@ test.describe("ChatArtifactPanel", () => {
     await page.evaluate(() => {
       window.__scopedViewTransitions = 0;
     });
-    await startFixedSampler(page, "[data-chat-artifact-panel]", 800);
-    await page.getByRole("button", { name: "Open artifact" }).first().click();
+    await startFixedSampler(page, ARTIFACT_PANEL_SELECTOR, 800);
+    await preview.getByRole("button", { name: "Open artifact" }).first().click();
     const samples = await readSamples(page);
 
     // The reduced-motion path never starts a View Transition.
@@ -270,10 +291,10 @@ test.describe("ChatArtifactPanel", () => {
     expect(samples[0]?.transitionProperty).toBe("none");
     expect(hasMidTransition(translateValues(samples))).toBe(false);
 
-    await page.waitForFunction(() => {
-      const node = document.querySelector("[data-chat-artifact-panel]");
+    await page.waitForFunction((selector) => {
+      const node = document.querySelector(selector);
       return node !== null && Number.parseFloat(getComputedStyle(node).translate) === 0;
-    });
+    }, ARTIFACT_PANEL_SELECTOR);
   });
 });
 
@@ -282,13 +303,15 @@ test.describe("ChatToolCall expansion", () => {
 
   test("changes layout instantly and animates only opacity/translate", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto(CHAT_PAGE, { waitUntil: "networkidle" });
+    await page.goto(CHAT_TOOL_CALL_PAGE, { waitUntil: "networkidle" });
+    await pauseVocabulary(page);
 
-    const trigger = page.getByRole("button", { name: triggerName });
+    const preview = page.locator('[data-demo-preview="ToolCalls"]');
+    const trigger = preview.getByRole("button", { name: triggerName });
     await trigger.scrollIntoViewIfNeeded();
     await trigger.click();
 
-    const panel = page.locator("[data-chat-tool-call-panel]").last();
+    const panel = preview.locator("[data-chat-tool-call-panel]").last();
     await expect(panel).toBeVisible();
 
     const result = await panel.evaluate((node) => {
@@ -308,13 +331,15 @@ test.describe("ChatToolCall expansion", () => {
 
   test("respects prefers-reduced-motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(CHAT_PAGE, { waitUntil: "networkidle" });
+    await page.goto(CHAT_TOOL_CALL_PAGE, { waitUntil: "networkidle" });
+    await pauseVocabulary(page);
 
-    const trigger = page.getByRole("button", { name: triggerName });
+    const preview = page.locator('[data-demo-preview="ToolCalls"]');
+    const trigger = preview.getByRole("button", { name: triggerName });
     await trigger.scrollIntoViewIfNeeded();
     await trigger.click();
 
-    const panel = page.locator("[data-chat-tool-call-panel]").last();
+    const panel = preview.locator("[data-chat-tool-call-panel]").last();
     await expect(panel).toBeVisible();
     await expect
       .poll(() => panel.evaluate((node) => getComputedStyle(node).transitionProperty))
@@ -323,6 +348,19 @@ test.describe("ChatToolCall expansion", () => {
 });
 
 test.describe("ChatMessageRail", () => {
+  test("documents the minimap recording on the component page", async ({ page }) => {
+    await page.goto(CHAT_MESSAGE_RAIL_PAGE, { waitUntil: "networkidle" });
+
+    const video = page.getByLabel("消息小地图交互录屏");
+    await video.scrollIntoViewIfNeeded();
+    await expect(video).toBeVisible();
+    await expect(video).toHaveAttribute("poster", "/media/chat-message-rail/minimap-poster.png");
+    await expect(video.locator("source")).toHaveAttribute(
+      "src",
+      "/media/chat-message-rail/minimap-6s.mp4",
+    );
+  });
+
   test("uses the centered 8px strip and animates only tick scale", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto(CHAT_MESSAGE_RAIL_PAGE, { waitUntil: "networkidle" });

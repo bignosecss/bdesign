@@ -65,9 +65,9 @@ const starts = [
     body: "语义组件的用法、props 表、live demo 与无障碍说明。",
   },
   {
-    href: "/docs/patterns/ai-chat",
-    title: "模式",
-    body: "AI 对话界面、表单与反馈的组合方式与 live demo。",
+    href: "/docs/components/chat",
+    title: "AI 元素",
+    body: "13 个 Conversation 组件：消息、流式文本、状态、工具与产物，以及分布在各组件页的词汇表 live demo。",
   },
   {
     href: "/docs/resources/design-md",

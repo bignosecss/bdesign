@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ChatMessage, ChatMessageList } from "../Chat/Chat";
+import { ChatMessage } from "../ChatMessage/ChatMessage";
+import { ChatMessageList } from "../ChatMessageList/ChatMessageList";
 import { ChatMessageRail, type ChatMessageRailItem } from "./ChatMessageRail";
 
 const RAIL_ITEMS: ChatMessageRailItem[] = [

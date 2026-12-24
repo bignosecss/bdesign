@@ -57,9 +57,9 @@ test.describe("landing page", () => {
       "href",
       "/docs/getting-started/",
     );
-    await expect(main.getByRole("link", { name: "浏览 AI 对话词汇 →" })).toHaveAttribute(
+    await expect(main.getByRole("link", { name: "浏览 AI 元素组件 →" })).toHaveAttribute(
       "href",
-      "/docs/patterns/ai-chat/",
+      "/docs/components/chat/",
     );
     await expect(main.getByRole("link", { name: "浏览全部组件 →" })).toHaveAttribute(
       "href",

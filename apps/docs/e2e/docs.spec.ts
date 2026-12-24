@@ -1,4 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { chatComponentSlug } from "../lib/chat-vocabulary";
+import { registry } from "../lib/registry";
+
+const CONVERSATION_COMPONENTS = registry
+  .filter((entry) => entry.category === "Conversation")
+  .map((entry) => entry.name)
+  .sort((a, b) => a.localeCompare(b, "en"));
 
 test.describe("docs information architecture", () => {
   test("getting started shows grouped sidebar, breadcrumb, TOC, pager and footer", async ({
@@ -23,17 +30,38 @@ test.describe("docs information architecture", () => {
       "aria-current",
       "page",
     );
-    for (const group of ["开始", "基础", "组件", "模式", "资源"]) {
+    for (const group of ["开始", "组件", "AI 元素", "资源"]) {
       await expect(sidebar.getByText(group, { exact: true })).toBeVisible();
     }
+    await expect(sidebar.getByText("模式", { exact: true })).toHaveCount(0);
+    await expect(sidebar.getByRole("link", { name: "基础", exact: true })).toHaveAttribute(
+      "href",
+      "/docs/foundations/",
+    );
     await expect(sidebar.getByRole("link", { name: "Button", exact: true })).toHaveAttribute(
       "href",
       "/docs/components/button/",
     );
-    await expect(sidebar.getByRole("link", { name: "表单", exact: true })).toHaveAttribute(
+    const components = sidebar.getByRole("list", { name: "组件" });
+    await expect(components.getByRole("link", { name: "表单", exact: true })).toHaveAttribute(
       "href",
       "/docs/patterns/forms/",
     );
+    await expect(components.getByRole("link", { name: "反馈", exact: true })).toHaveAttribute(
+      "href",
+      "/docs/patterns/feedback/",
+    );
+    const aiElements = sidebar.getByRole("list", { name: "AI 元素" });
+    await expect(aiElements.getByRole("link")).toHaveCount(13);
+    expect(await aiElements.getByRole("link").allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
+    for (const name of CONVERSATION_COMPONENTS) {
+      const link = aiElements.getByRole("link", { name, exact: true });
+      const href = `/docs/components/${chatComponentSlug(name)}/`;
+      await expect(link).toHaveAttribute("href", href);
+      expect(href).not.toContain("#");
+      await expect(components.getByRole("link", { name, exact: true })).toHaveCount(0);
+    }
+    await expect(aiElements.getByRole("link", { name: "AI 对话界面" })).toHaveCount(0);
 
     const toc = page.getByRole("navigation", { name: "本页目录导航" });
     await expect(toc).toBeVisible();
@@ -140,6 +168,19 @@ test.describe("docs information architecture", () => {
     await expect(page.locator("#tokens")).toBeInViewport();
   });
 
+  test("TOC anchors push history entries so Back returns through anchors", async ({ page }) => {
+    await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
+    const toc = page.getByRole("navigation", { name: "本页目录导航" });
+    await toc.getByRole("link", { name: "使用的 token" }).click();
+    await expect(page).toHaveURL(/#tokens$/);
+    await toc.getByRole("link", { name: "Props" }).click();
+    await expect(page).toHaveURL(/#props$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/#tokens$/);
+    await page.goBack();
+    await expect(page).not.toHaveURL(/#/);
+  });
+
   test("docs introduction keeps live demos and start links", async ({ page }) => {
     await page.goto("/docs/", { waitUntil: "networkidle" });
 
@@ -159,7 +200,7 @@ test.describe("docs information architecture", () => {
       "/docs/getting-started/",
       "/docs/foundations/",
       "/docs/components/",
-      "/docs/patterns/ai-chat/",
+      "/docs/components/chat/",
       "/docs/resources/design-md/",
     ]) {
       await expect(main.locator(`a[href="${href}"]`).first()).toBeVisible();
@@ -251,10 +292,10 @@ test.describe("docs information architecture", () => {
     await expect(input).toHaveAttribute("placeholder", "搜索文档…");
     const links = dialog.locator(".pagefind-ui__result-link");
 
-    // "模式与完整目录" only appears on the landing page, which has no pagefind body.
-    await input.fill("模式与完整目录");
+    // "AI 元素与完整目录" only appears on the landing page, which has no pagefind body.
+    await input.fill("AI 元素与完整目录");
     await expect.poll(async () => links.count(), { timeout: 10_000 }).toBe(0);
-    await expect(dialog.getByText("没有找到 模式与完整目录 的结果")).toBeVisible();
+    await expect(dialog.getByText("没有找到 AI 元素与完整目录 的结果")).toBeVisible();
 
     await input.fill("导航请用链接");
     const buttonResult = dialog.locator(
@@ -288,29 +329,171 @@ test.describe("docs information architecture", () => {
     ).toBeVisible();
   });
 
-  test("AI chat pattern links, including token build-with chips, resolve", async ({
+  test("foundations use one sidebar item and a hierarchical TOC", async ({ page }) => {
+    await page.goto("/docs/foundations/color/", { waitUntil: "networkidle" });
+
+    const headerNav = page.getByRole("banner").getByRole("navigation", { name: "主导航" });
+    await expect(headerNav.getByRole("link", { name: "基础" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+
+    const sidebar = page.getByRole("navigation", { name: "文档", exact: true });
+    await expect(sidebar.getByRole("link", { name: "基础", exact: true })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await expect(sidebar.getByRole("link", { name: "颜色", exact: true })).toHaveCount(0);
+
+    const toc = page.getByRole("navigation", { name: "本页目录导航" });
+    await expect(toc.getByRole("link", { name: "基础", exact: true })).toHaveAttribute(
+      "href",
+      "/docs/foundations/",
+    );
+    for (const label of ["颜色", "字体", "间距", "圆角", "层级", "动效"]) {
+      await expect(toc.getByRole("link", { name: label, exact: true })).toBeVisible();
+    }
+    await expect(toc.getByRole("link", { name: "颜色", exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(toc.getByRole("link", { name: "Palette" })).toHaveAttribute("href", "#palette");
+    await toc.getByRole("link", { name: "Palette" }).click();
+    await expect(page).toHaveURL(/#palette$/);
+    await expect(page.locator("#palette")).toBeInViewport();
+  });
+
+  test("AI element pages highlight AI 元素 in the header, not 组件", async ({ page }) => {
+    await page.goto("/docs/components/chat/", { waitUntil: "networkidle" });
+
+    const headerNav = page.getByRole("banner").getByRole("navigation", { name: "主导航" });
+    await expect(headerNav.getByRole("link", { name: "AI 元素" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(headerNav.getByRole("link", { name: "组件" })).not.toHaveAttribute(
+      "aria-current",
+      /.+/,
+    );
+  });
+
+  test("ChatComposer is documented as its own Conversation component", async ({ page }) => {
+    await page.goto("/docs/components/chat-composer/", { waitUntil: "networkidle" });
+
+    const headerNav = page.getByRole("banner").getByRole("navigation", { name: "主导航" });
+    await expect(headerNav.getByRole("link", { name: "AI 元素" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+
+    const sidebar = page.getByRole("navigation", { name: "文档", exact: true });
+    await expect(sidebar.getByRole("link", { name: "ChatComposer", exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    await expect(page.getByRole("heading", { level: 1, name: "ChatComposer" })).toBeVisible();
+    await expect(page.locator("main table")).toContainText("onValueChange");
+    await expect(page.locator("main table")).toContainText("attachments");
+    await expect(page.getByRole("button", { name: "Send" }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Stop generating" }).first()).toBeVisible();
+  });
+
+  test("AI 元素 lists 13 flat Conversation component pages", async ({ page }) => {
+    await page.goto("/docs/components/chat-streaming-text/", { waitUntil: "networkidle" });
+
+    const sidebar = page.getByRole("navigation", { name: "文档", exact: true });
+    const aiElements = sidebar.getByRole("list", { name: "AI 元素" });
+    const links = aiElements.getByRole("link");
+    await expect(links).toHaveCount(13);
+    expect(await links.allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
+    const hrefs = await links.evaluateAll((items) =>
+      items.map((item) => item.getAttribute("href")),
+    );
+    expect(hrefs).toEqual(
+      CONVERSATION_COMPONENTS.map((name) => `/docs/components/${chatComponentSlug(name)}/`),
+    );
+    for (const href of hrefs) expect(href).not.toContain("#");
+    await expect(aiElements.getByRole("link", { name: "AI 对话界面" })).toHaveCount(0);
+    await expect(
+      aiElements.getByRole("link", { name: "ChatStreamingText", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
+
+    const breadcrumb = page.getByRole("navigation", { name: "面包屑" });
+    await expect(breadcrumb.getByRole("link", { name: "AI 元素" })).toHaveAttribute(
+      "href",
+      "/docs/components/chat/",
+    );
+
+    const toc = page.getByRole("navigation", { name: "本页目录导航" });
+    await expect(toc.getByRole("link", { name: "词汇表", exact: true })).toHaveAttribute(
+      "href",
+      "#vocabulary",
+    );
+  });
+
+  test("conversation component pages highlight AI 元素 and their main links resolve", async ({
     page,
     request,
   }) => {
-    await page.goto("/docs/patterns/ai-chat/", { waitUntil: "networkidle" });
+    const hrefs = new Set<string>();
 
-    const elevation = page
-      .locator('main a[href="/docs/foundations/elevation/"]')
-      .filter({ hasText: "--elevation-overlay" });
-    await expect(elevation.first()).toBeVisible();
-
-    const hrefs = await page
-      .locator('main a[href^="/"]')
-      .evaluateAll((links) =>
-        [...new Set(links.map((link) => link.getAttribute("href") ?? ""))].filter(
-          (href) => href.length > 0 && !href.includes("#"),
-        ),
+    for (const component of CONVERSATION_COMPONENTS) {
+      await page.goto(`/docs/components/${chatComponentSlug(component)}/`, {
+        waitUntil: "networkidle",
+      });
+      await expect(page.getByRole("heading", { level: 1, name: component })).toBeVisible();
+      const headerNav = page.getByRole("banner").getByRole("navigation", { name: "主导航" });
+      await expect(headerNav.getByRole("link", { name: "AI 元素" })).toHaveAttribute(
+        "aria-current",
+        component === "Chat" ? "page" : "true",
       );
-    expect(hrefs.length).toBeGreaterThan(5);
+      await expect(headerNav.getByRole("link", { name: "组件" })).not.toHaveAttribute(
+        "aria-current",
+        /.+/,
+      );
+    }
+
+    for (const component of [
+      "ChatStreamingText",
+      "Skeleton",
+      "Progress",
+      ...CONVERSATION_COMPONENTS,
+    ]) {
+      await page.goto(`/docs/components/${chatComponentSlug(component)}/`, {
+        waitUntil: "networkidle",
+      });
+      const pageHrefs = await page
+        .locator('main a[href^="/"]')
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
+      for (const href of pageHrefs) {
+        const clean = href.split("#")[0] ?? "";
+        if (clean.length > 0) hrefs.add(clean);
+      }
+    }
+
+    expect(hrefs.size).toBeGreaterThan(5);
     for (const href of hrefs) {
       const response = await request.get(href);
       expect(response.status(), href).toBe(200);
     }
+
+    await page.goto("/docs/components/chat-streaming-text/", { waitUntil: "networkidle" });
+    const motionChip = page
+      .locator('main a[href="/docs/foundations/motion/"]')
+      .filter({ hasText: "--motion-stream-in" });
+    await expect(motionChip.first()).toBeVisible();
+    const componentChip = page
+      .locator('main a[href="/docs/components/chat-streaming-text/"]')
+      .filter({ hasText: "ChatStreamingText" });
+    await expect(componentChip.first()).toBeVisible();
+    const related = page.locator('article[data-term="streaming-blur-in"] a', {
+      hasText: "Streaming caret",
+    });
+    await expect(related).toHaveAttribute(
+      "href",
+      "/docs/components/chat-streaming-text/#streaming-caret",
+    );
   });
 
   test("feedback pattern demo states each status once", async ({ page }) => {

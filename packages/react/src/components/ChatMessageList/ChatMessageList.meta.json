@@ -1,0 +1,45 @@
+{
+  "name": "ChatMessageList",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.4.0",
+  "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest。",
+  "whenToUse": "承载一条对话的多条消息，需要键盘可滚动的命名区域与可选的新消息跟随。",
+  "whenNotToUse": [
+    {
+      "case": "只需要静态展示一段消息",
+      "useInstead": "ChatMessage + 普通布局，不需要滚动区"
+    },
+    {
+      "case": "页面本身滚动而不需要内部滚动区",
+      "useInstead": "直接排列 ChatMessage"
+    },
+    {
+      "case": "需要消息目录或定位控件",
+      "useInstead": "ChatMessageRail"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "stickToBottom": "新消息到达或重渲染后自动滚到底部；用户向上滚轮、触摸上滑或滚出 40px 阈值时立即放手。",
+    "jump": "离开底部后 Jump to latest 按钮可聚焦并可点击操作；回到阈值内时重新 inert 并淡出。",
+    "reduced-motion": "Jump to latest 的滚动使用 instant，按钮淡入淡出过渡移除。"
+  },
+  "limits": {
+    "label": "label 必填，成为 role=region 的无障碍名称。",
+    "threshold": "距底部 40px 内视为贴底；向上滚动后停止自动跟随。",
+    "scrollbar": "保留原生滚动条；滚动区域可 Tab 聚焦并带 focus-visible 焦点环。"
+  },
+  "aliases": ["message list", "chat scroll region", "stick to bottom"],
+  "replaces": ["手写 div overflow-y-auto + 滚动监听"],
+  "example": "<ChatMessageList label=\"Conversation\" stickToBottom className=\"h-64\">…</ChatMessageList>",
+  "counterExample": "<div className=\"overflow-y-auto\">…</div>（没有 label、不可聚焦，也没有新消息跟随）",
+  "tokens": [
+    "--content-primary",
+    "--border-default",
+    "--surface-default",
+    "--focus-ring",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function"
+  ]
+}

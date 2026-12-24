@@ -6,6 +6,8 @@
  *     hex is a current value in tokens.json, so a palette change without a favicon update fails
  *   - the removed `bd-breakout` utility never returns to docs source or CSS; every docs section
  *     stays in the single reading column
+ *   - lib/nav.ts conversationPaths matches every category "Conversation" component slug in
+ *     lib/registry.ts in both directions
  *   - every literal internal link in TSX, navigation tables and the READMEs resolves to a route
  *     derived from the app tree (route groups removed) expanded with the component registry and
  *     the foundation slugs in lib/nav.ts
@@ -115,6 +117,52 @@ if (foundationSlugs.length === 0) {
 const componentSlugs = [...registrySource.matchAll(/"slug": "([^"]+)"/g)].map((m) => m[1]);
 if (componentSlugs.length === 0) {
   errors.push("could not read component slugs from lib/registry.ts");
+}
+
+const registryStart = "export const registry: RegistryEntry[] = ";
+const registryEnd = "\n\nexport const categories:";
+const registryStartIndex = registrySource.indexOf(registryStart);
+const registryEndIndex = registrySource.indexOf(registryEnd, registryStartIndex);
+let registryEntries = [];
+if (registryStartIndex === -1 || registryEndIndex === -1) {
+  errors.push("could not parse registry entries from lib/registry.ts");
+} else {
+  try {
+    const raw = registrySource
+      .slice(registryStartIndex + registryStart.length, registryEndIndex)
+      .trim()
+      .replace(/;$/, "");
+    registryEntries = JSON.parse(raw);
+  } catch (error) {
+    errors.push(`could not parse registry entries from lib/registry.ts (${error.message})`);
+  }
+}
+const conversationSlugs = registryEntries
+  .filter((entry) => entry.category === "Conversation")
+  .map((entry) => entry.slug);
+
+const conversationBlock = navSource.match(/const conversationPaths = \[([\s\S]*?)\];/)?.[1] ?? "";
+const conversationPathSlugs = [...conversationBlock.matchAll(/"\/docs\/components\/([^"]+)"/g)].map(
+  (match) => match[1],
+);
+if (conversationPathSlugs.length === 0) {
+  errors.push("could not read conversationPaths from lib/nav.ts");
+}
+const navConversation = new Set(conversationPathSlugs);
+const registryConversation = new Set(conversationSlugs);
+for (const slug of registryConversation) {
+  if (!navConversation.has(slug)) {
+    errors.push(
+      `lib/nav.ts conversationPaths is missing Conversation component "${slug}" from lib/registry.ts`,
+    );
+  }
+}
+for (const slug of navConversation) {
+  if (!registryConversation.has(slug)) {
+    errors.push(
+      `lib/nav.ts conversationPaths lists "${slug}" which is not a category "Conversation" component in lib/registry.ts`,
+    );
+  }
 }
 
 const APP_ROUTES_DIR = join(APP_DIR, "app");
