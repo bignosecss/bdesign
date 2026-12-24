@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="iso" role="img" aria-labelledby="arch-title arch-desc" viewBox="0 0 1440 929" width="1440" height="929">
 <title id="arch-title">bdesign — architecture</title>
-<desc id="arch-desc">Isometric architecture diagram of bdesign. DESIGN.md is the single source of truth; tokens build.mjs compiles it into styles.css, tailwind.css, tokens.json and tokens.d.ts; check.mjs verifies lint, contrast, parity and freshness; bdesign-react provides semantic components; apps/docs is the dogfooded Next.js site; Changesets publishes both packages to npm with a fixed group.</desc>
+<desc id="arch-desc">Isometric architecture diagram of bdesign. DESIGN.md is the single source of truth; tokens build.mjs compiles it into styles.css, tailwind.css, tokens.json and tokens.d.ts; check.mjs verifies lint, contrast, parity and freshness; bdesign-react provides semantic components using the Base UI native render prop; apps/docs is the dogfooded Next.js static export and hosts the @bdesign shadcn source registry under /r/*.json; Changesets releases both packages together with pnpm publish in a fixed group.</desc>
 <style>
   .iso { --iso-page:#fafdfd;--iso-surface:#f8fafa;--iso-ink:#191c1d;--iso-accent:#8c4382;--iso-top:#f8fafa;--iso-left:#f1f2f2;--iso-right:#e8eaea;--iso-edge:#b1b3b3;--iso-etch:#d4d6d6;--iso-name:#697274;--iso-file:#697274; color-scheme: light dark; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: miter; font-family: system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
   @media (prefers-color-scheme: dark) { .iso:not([data-theme="light"]) { --iso-page:#101415;--iso-surface:#101415;--iso-ink:#e1e3e3;--iso-accent:#ffabee;--iso-top:#323536;--iso-left:#272b2b;--iso-right:#1d2021;--iso-edge:#747778;--iso-etch:#4a4e4f;--iso-name:#8d9698;--iso-file:#bfc8ca; } }
@@ -101,7 +101,7 @@
 <path class="leader" d="M1225.9 615.6L1225.9 84"/>
 <circle class="anchor" cx="1225.9" cy="615.6" r="3.2"/>
 <text class="name" x="1217.9" y="60" text-anchor="end">apps/docs · dogfooded</text>
-<text class="value" x="1217.9" y="80" text-anchor="end">Next.js · static export</text>
+<text class="value" x="1217.9" y="80" text-anchor="end">static export · /r registry</text>
 <path class="leader" d="M97.7 207.2L97.7 42"/>
 <circle class="anchor" cx="97.7" cy="207.2" r="3.2"/>
 <text class="name" x="105.7" y="20" text-anchor="start">check.mjs</text>
@@ -109,7 +109,7 @@
 <path class="leader" d="M1024.9 440.6L1024.9 42"/>
 <circle class="anchor" cx="1024.9" cy="440.6" r="3.2"/>
 <text class="name" x="1032.9" y="20" text-anchor="start">Changesets</text>
-<text class="value" x="1032.9" y="38" text-anchor="start">fixed group → npm publish</text>
+<text class="value" x="1032.9" y="38" text-anchor="start">fixed group → pnpm publish</text>
 </g>
 </svg>
 

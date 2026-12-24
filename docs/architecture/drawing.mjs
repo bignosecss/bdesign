@@ -662,9 +662,9 @@ const LABELS = [
   {
     at: [212, 8, 22],
     name: "apps/docs · dogfooded",
-    value: "Next.js · static export",
+    value: "static export · /r registry",
     tier: "A",
-    w: 148,
+    w: 182,
   },
   {
     at: [8, 56, 23],
@@ -676,9 +676,9 @@ const LABELS = [
   {
     at: [139.2, -19.9, 5.5],
     name: "Changesets",
-    value: "fixed group → npm publish",
+    value: "fixed group → pnpm publish",
     tier: "B",
-    w: 184,
+    w: 200,
   },
 ];
 
@@ -721,7 +721,7 @@ const vars = (t) =>
 
 export const SVG_TITLE = "bdesign — architecture";
 export const SVG_DESC =
-  "Isometric architecture diagram of bdesign. DESIGN.md is the single source of truth; tokens build.mjs compiles it into styles.css, tailwind.css, tokens.json and tokens.d.ts; check.mjs verifies lint, contrast, parity and freshness; bdesign-react provides semantic components; apps/docs is the dogfooded Next.js site; Changesets publishes both packages to npm with a fixed group.";
+  "Isometric architecture diagram of bdesign. DESIGN.md is the single source of truth; tokens build.mjs compiles it into styles.css, tailwind.css, tokens.json and tokens.d.ts; check.mjs verifies lint, contrast, parity and freshness; bdesign-react provides semantic components using the Base UI native render prop; apps/docs is the dogfooded Next.js static export and hosts the @bdesign shadcn source registry under /r/*.json; Changesets releases both packages together with pnpm publish in a fixed group.";
 
 export function svgForFrame(t, { theme } = {}) {
   DEFS.length = 0;

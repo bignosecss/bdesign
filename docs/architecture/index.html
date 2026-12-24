@@ -174,8 +174,9 @@
           <p class="eyebrow">bdesign · docs</p>
           <h1>Architecture</h1>
           <p class="lede">
-            One source of truth, compiled into tokens, verified, turned into semantic components and
-            a dogfooded docs site, then released. The loop shows that path end to end.
+            One source of truth, compiled into tokens, verified, turned into Base UI semantic
+            components and a dogfooded docs site that exports the @bdesign source registry, then
+            released with pnpm. The loop shows that path end to end.
           </p>
         </div>
         <div class="controls">
@@ -193,7 +194,8 @@
           <figcaption>
             <span
               >DESIGN.md → tokens (build.mjs) → 4 generated files → check.mjs → bdesign-react
-              components → apps/docs · dogfooded Next.js export → Changesets → npm</span
+              (Base UI) components → apps/docs · dogfooded static export + @bdesign /r registry →
+              Changesets → pnpm publish</span
             >
             <span class="legend"
               ><span class="swatch"></span>accent = lights, flow pips, the primary controls and the
@@ -1231,9 +1233,9 @@ const LABELS = [
   {
     at: [212, 8, 22],
     name: "apps/docs · dogfooded",
-    value: "Next.js · static export",
+    value: "static export · /r registry",
     tier: "A",
-    w: 148,
+    w: 182,
   },
   {
     at: [8, 56, 23],
@@ -1245,9 +1247,9 @@ const LABELS = [
   {
     at: [139.2, -19.9, 5.5],
     name: "Changesets",
-    value: "fixed group → npm publish",
+    value: "fixed group → pnpm publish",
     tier: "B",
-    w: 184,
+    w: 200,
   },
 ];
 
@@ -1290,7 +1292,7 @@ const vars = (t) =>
 
 const SVG_TITLE = "bdesign — architecture";
 const SVG_DESC =
-  "Isometric architecture diagram of bdesign. DESIGN.md is the single source of truth; tokens build.mjs compiles it into styles.css, tailwind.css, tokens.json and tokens.d.ts; check.mjs verifies lint, contrast, parity and freshness; bdesign-react provides semantic components; apps/docs is the dogfooded Next.js site; Changesets publishes both packages to npm with a fixed group.";
+  "Isometric architecture diagram of bdesign. DESIGN.md is the single source of truth; tokens build.mjs compiles it into styles.css, tailwind.css, tokens.json and tokens.d.ts; check.mjs verifies lint, contrast, parity and freshness; bdesign-react provides semantic components using the Base UI native render prop; apps/docs is the dogfooded Next.js static export and hosts the @bdesign shadcn source registry under /r/*.json; Changesets releases both packages together with pnpm publish in a fixed group.";
 
 function svgForFrame(t, { theme } = {}) {
   DEFS.length = 0;
