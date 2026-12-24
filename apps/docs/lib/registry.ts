@@ -304,7 +304,7 @@ export const registry: RegistryEntry[] = [
         "name": "render",
         "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, ButtonState>",
         "required": false,
-        "description": "Render another element or function instead of the default `button`."
+        "description": "Render another element or function instead of the default `button`. Function targets\nkeep the form-safe `type=\"button\"` default; use an element target for links."
       }
     ],
     "demos": [
@@ -419,7 +419,7 @@ export const registry: RegistryEntry[] = [
         "name": "render",
         "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, IconButtonState>",
         "required": false,
-        "description": "Render another element or function instead of the default `button`."
+        "description": "Render another element or function instead of the default `button`. Function targets\nkeep the form-safe `type=\"button\"` default; use an element target for links."
       }
     ],
     "demos": [

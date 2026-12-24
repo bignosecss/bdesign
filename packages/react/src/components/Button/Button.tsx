@@ -42,13 +42,17 @@ export type ButtonState = {
 
 export type ButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
-    /** Render another element or function instead of the default `button`. */
+    /**
+     * Render another element or function instead of the default `button`. Function targets
+     * keep the form-safe `type="button"` default; use an element target for links.
+     */
     render?: ReactElement | ComponentRenderFn<HTMLProps, ButtonState>;
   };
 
 /**
  * Triggers an action. Navigation belongs in a link — use `render` with an anchor or your router's Link.
- * Defaults to `type="button"` so it never submits a form by accident.
+ * Defaults to `type="button"` for the built-in button and function targets so it never submits a
+ * form by accident.
  */
 export function Button({
   variant,

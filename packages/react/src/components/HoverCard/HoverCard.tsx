@@ -569,7 +569,12 @@ function Root({
   );
 }
 
-export type HoverCardTriggerProps = Omit<ComponentProps<typeof Primitive.Trigger>, "render"> & {
+export type HoverCardTriggerProps = Omit<
+  ComponentProps<typeof Primitive.Trigger>,
+  "render" | "ref"
+> & {
+  /** Ref to the rendered trigger element, a `button` by default. */
+  ref?: Ref<HTMLButtonElement>;
   /** Render another element or a button-rendering function instead of the default `button`. */
   render?: ReactElement | ComponentRenderFn<HTMLProps, { open: boolean }>;
 };

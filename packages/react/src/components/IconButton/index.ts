@@ -1,1 +1,6 @@
-export { IconButton, iconButtonVariants, type IconButtonProps } from "./IconButton";
+export {
+  IconButton,
+  iconButtonVariants,
+  type IconButtonProps,
+  type IconButtonState,
+} from "./IconButton";

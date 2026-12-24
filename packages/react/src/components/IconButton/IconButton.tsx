@@ -43,7 +43,10 @@ export type IconButtonProps = Omit<ComponentProps<"button">, "aria-label"> &
   VariantProps<typeof iconButtonVariants> & {
     /** Accessible name. Required: an icon alone carries no text. */
     label: string;
-    /** Render another element or function instead of the default `button`. */
+    /**
+     * Render another element or function instead of the default `button`. Function targets
+     * keep the form-safe `type="button"` default; use an element target for links.
+     */
     render?: ReactElement | ComponentRenderFn<HTMLProps, IconButtonState>;
   };
 

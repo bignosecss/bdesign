@@ -139,6 +139,7 @@ describe("composition contracts", () => {
     expect(link).toHaveAttribute("id", "home-link");
     expect(link).toHaveClass("md-state", "size-9", "render-icon");
     expect(link).not.toHaveClass("size-12");
+    expect(link).not.toHaveAttribute("type");
 
     await userEvent.click(link);
     expect(onClick).toHaveBeenCalledOnce();
@@ -223,6 +224,12 @@ describe("composition contracts", () => {
 
     rerender(<IconButton label="关闭" render={(props) => <button {...props} />} />);
     expect(screen.getByRole("button", { name: "关闭" })).toHaveAttribute("type", "button");
+
+    rerender(<IconButton label="提交" type="submit" render={(props) => <button {...props} />} />);
+    expect(screen.getByRole("button", { name: "提交" })).toHaveAttribute("type", "submit");
+
+    rerender(<IconButton label="链接" render={<a href="/home" />} />);
+    expect(screen.getByRole("link", { name: "链接" })).not.toHaveAttribute("type");
   });
 
   it("forwards callback refs across render target changes and cleans up on unmount", () => {
@@ -414,6 +421,23 @@ describe("composition contracts", () => {
     );
     expect(trigger).toHaveFocus();
     expect(trigger).toHaveAttribute("data-card-state", "closed");
+  });
+
+  it("accepts a button ref on HoverCard.Trigger rendered as a Button", () => {
+    const ref = createRef<HTMLButtonElement>();
+    render(
+      <HoverCard>
+        <HoverCard.Trigger ref={ref} render={<Button variant="outlined" />}>
+          查看定义
+        </HoverCard.Trigger>
+        <HoverCard.Content>
+          <p>定义内容</p>
+        </HoverCard.Content>
+      </HoverCard>,
+    );
+
+    expect(ref.current).toBe(screen.getByRole("button", { name: "查看定义" }));
+    expect(ref.current?.tagName).toBe("BUTTON");
   });
 
   it("honors preventDefault from Button handlers on a HoverCard trigger", async () => {
