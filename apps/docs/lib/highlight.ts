@@ -19,5 +19,9 @@ export async function highlight(code: string, lang: "tsx" | "css" | "bash" | "js
     defaultColor: false,
   });
   // Shiki omits the language class, so keep it on the pre for the Markdown converter.
-  return html.replace('<pre class="shiki', `<pre data-md-lang="${lang}" class="shiki`);
+  const tagged = html.replace('<pre class="shiki', `<pre data-md-lang="${lang}" class="shiki`);
+  if (!tagged.includes(`data-md-lang="${lang}"`)) {
+    throw new Error(`highlight: unexpected Shiki markup for ${lang}`);
+  }
+  return tagged;
 }

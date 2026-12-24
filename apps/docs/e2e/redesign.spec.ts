@@ -388,6 +388,10 @@ test.describe("Markdown endpoints and llms.txt", () => {
     expect(text).toContain("export const Filled = () =>");
     expect(text).toContain("## Props");
     expect(text).toContain("| Prop | Type | Default | Notes |");
+    expect(text).toContain("**example**");
+    expect(text).toContain("**incorrect**");
+    expect(text).not.toContain("\nexample\n");
+    expect(text).not.toContain("\nincorrect\n");
     expect(text).not.toContain("<button");
     expect(text).not.toContain("data-demo-preview");
     expect(text).not.toContain("复制代码：Filled");
@@ -398,6 +402,10 @@ test.describe("Markdown endpoints and llms.txt", () => {
     expect(intro).toContain("## 四个原则");
     expect(intro).not.toContain("今天有三个待办");
     expect(intro).not.toContain("data-demo");
+
+    const gettingStarted = await (await request.get("/docs/getting-started.md")).text();
+    expect(gettingStarted).toContain("@bdesign/\\<slug>");
+    expect(gettingStarted).not.toContain("@bdesign/<slug>");
 
     const auq = await (await request.get("/docs/components/ask-user-question.md")).text();
     expect(auq).toContain("### SingleChoice");

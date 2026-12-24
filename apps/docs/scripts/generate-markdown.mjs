@@ -161,6 +161,12 @@ function inlineCode(text) {
   return `\`${text}\``;
 }
 
+function escapeText(value) {
+  // Raw "<" starts an HTML tag in Markdown renderers; escape it in prose while
+  // leaving fenced and inline code untouched.
+  return value.replace(/</g, "\\<");
+}
+
 function needsSeparator(out, piece) {
   if (!out || !piece) return false;
   if (/\s$/.test(out) || /^\s/.test(piece)) return false;
@@ -173,7 +179,7 @@ function renderInlineNodes(nodes) {
   let out = "";
   for (const node of nodes ?? []) {
     if (node.nodeName === "#text") {
-      const value = (node.value ?? "").replace(/\s+/g, " ");
+      const value = escapeText((node.value ?? "").replace(/\s+/g, " "));
       if (value.trim() === "") {
         if (out && !/\s$/.test(out)) out += " ";
         continue;
@@ -196,7 +202,7 @@ function renderInlineNodes(nodes) {
 }
 
 function renderInline(node) {
-  if (node.nodeName === "#text") return (node.value ?? "").replace(/\s+/g, " ");
+  if (node.nodeName === "#text") return escapeText((node.value ?? "").replace(/\s+/g, " "));
   if (shouldSkip(node)) return "";
   const tag = node.nodeName;
   if (tag === "br") return " ";
@@ -408,7 +414,7 @@ function renderChildren(nodes) {
 
   for (const node of nodes ?? []) {
     if (node.nodeName === "#text") {
-      const value = (node.value ?? "").replace(/\s+/g, " ");
+      const value = escapeText((node.value ?? "").replace(/\s+/g, " "));
       if (value.trim() === "") {
         if (inline && !/\s$/.test(inline)) inline += " ";
         continue;
