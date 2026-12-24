@@ -67,29 +67,22 @@ TypeScript 类型生成的 props 表、使用的 token、无障碍说明与正�
 | [`@bignosecss/bdesign-react`](packages/react) | React 组件，ESM + 类型 + 编译后的 `styles.css`                         |
 | [`@bignosecss/docs`](apps/docs)               | 落地页与文档站（私有，不发布）                                         |
 
-两个发布包共享同一个版本，由 Changesets 一起发布。
+两个发布包共享同一个版本（当前 0.4.0），由 Changesets 一起发布。bdesign 通过两条互补渠道分发：编译后的
+npm 包，以及 `@bdesign` 命名空间下兼容 shadcn 的源码复制 registry。两条渠道里 token 都只作为 npm
+依赖存在：registry 安装 `@bignosecss/bdesign`，不复制 token CSS。
 
 ## 快速开始
 
-v0.4 从本仓库消费，暂未发布到 npm。需要 Node >= 22 与 pnpm 12。
+在本仓库开发需要 Node >= 22 与 pnpm 12。消费应用需要 React 与 React DOM 19 或更高版本；shadcn CLI
+渠道还需要 Tailwind v4 与已初始化的 shadcn 项目。
 
-### 在应用中使用
-
-```bash
-git clone https://github.com/bignosecss/bdesign.git
-cd bdesign
-pnpm install
-pnpm build
-
-pnpm --filter @bignosecss/bdesign pack --pack-destination /tmp/bdesign
-pnpm --filter @bignosecss/bdesign-react pack --pack-destination /tmp/bdesign
-```
-
-然后在你的应用里安装这两个 tarball：
+### 使用编译后的 npm 包
 
 ```bash
-pnpm add /tmp/bdesign/bignosecss-bdesign-0.4.0.tgz /tmp/bdesign/bignosecss-bdesign-react-0.4.0.tgz
+pnpm add @bignosecss/bdesign-react
 ```
+
+`@bignosecss/bdesign`（token 包）会作为它的依赖一起安装。
 
 ```tsx
 import "@bignosecss/bdesign-react/styles.css";
@@ -109,6 +102,36 @@ export function SaveForm() {
 
 不需要安装 Tailwind。如果你想在自己的代码里使用 token 工具类，在 `@import "tailwindcss"` 之后再加
 `@import "@bignosecss/bdesign/tailwind.css"`。
+
+### 通过 shadcn CLI 安装源码
+
+React 19、Tailwind v4 且已初始化 shadcn 的项目（`components.json` 带 `@/*` 路径别名）可以把组件源码复制进
+自己的代码库。在 `components.json` 中把 `@bdesign` 命名空间指向 registry（权威配置），也可以用 CLI
+命令添加同一项：
+
+```json
+{
+  "registries": {
+    "@bdesign": "https://bdesign.bignose.xyz/r/{name}.json"
+  }
+}
+```
+
+```bash
+pnpm dlx shadcn@latest registry add @bdesign=https://bdesign.bignose.xyz/r/{name}.json
+```
+
+然后按 slug 添加组件：
+
+```bash
+pnpm dlx shadcn@latest add @bdesign/button
+```
+
+CLI 把源码写入你 `components.json` 的 aliases（默认 `@/components/ui/<slug>.tsx` 与
+`@/lib/*.ts(x)`），源码归你所有、可以直接修改。CLI 会从 npm 安装 `@bignosecss/bdesign`，并把 token
+CSS 导入、`md-state` 与 Chat 共享样式注入 `components.json` 指定的 CSS 文件；token CSS 不会被复制。完整目录见
+<https://bdesign.bignose.xyz/r/registry.json>，全部组件的条目名称与安装命令见
+[CLI 注册表](https://bdesign.bignose.xyz/docs/resources/registry/)。
 
 ### 开发这套系统
 

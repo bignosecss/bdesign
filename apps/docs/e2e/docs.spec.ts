@@ -69,6 +69,14 @@ test.describe("docs information architecture", () => {
       "href",
       "#requirements",
     );
+    await expect(toc.getByRole("link", { name: "通过 npm 安装" })).toHaveAttribute(
+      "href",
+      "#install",
+    );
+    await expect(toc.getByRole("link", { name: "通过 shadcn CLI 安装" })).toHaveAttribute(
+      "href",
+      "#cli-install",
+    );
     await expect(toc.getByRole("link", { name: "验证命令" })).toBeVisible();
 
     const pager = page.getByRole("navigation", { name: "上一页和下一页" });
@@ -80,21 +88,54 @@ test.describe("docs information architecture", () => {
 
     await expect(page.getByRole("heading", { level: 1, name: "快速开始" })).toBeVisible();
     await expect(page.getByText(/v\d+\.\d+\.\d+/).first()).toBeVisible();
-    await expect(page.locator("main")).toContainText(/bignosecss-bdesign-\d+\.\d+\.\d+\.tgz/);
+    await expect(page.getByRole("heading", { level: 2, name: "通过 npm 安装" })).toBeVisible();
+    const npmSection = page.locator("section").filter({ has: page.locator("#install") });
+    await expect(npmSection).toContainText("pnpm add @bignosecss/bdesign-react");
+    await expect(npmSection).toContainText("@bignosecss/bdesign");
+
+    const cliSection = page.locator("section").filter({ has: page.locator("#cli-install") });
+    await expect(
+      page.getByRole("heading", { level: 2, name: "通过 shadcn CLI 安装（源码分发）" }),
+    ).toBeVisible();
+    await expect(cliSection).toContainText("React 19");
+    await expect(cliSection).toContainText("Tailwind v4");
+    await expect(cliSection).toContainText(
+      '"@bdesign": "https://bdesign.bignose.xyz/r/{name}.json"',
+    );
+    await expect(cliSection).toContainText(
+      "pnpm dlx shadcn@latest registry add @bdesign=https://bdesign.bignose.xyz/r/{name}.json",
+    );
+    await expect(cliSection).toContainText("pnpm dlx shadcn@latest add @bdesign/button");
+    await expect(cliSection).toContainText("https://bdesign.bignose.xyz/r/registry.json");
+    await expect(cliSection).toContainText("@bignosecss/bdesign/styles.css");
+    await expect(cliSection).toContainText("@/components/ui/");
+    await expect(cliSection.getByRole("link", { name: "CLI 注册表" })).toHaveAttribute(
+      "href",
+      "/docs/resources/registry/",
+    );
+    await expect(cliSection).not.toContainText("每个组件页");
     await expect(page.locator("main")).toContainText("Node.js ≥ 22");
     await expect(page.locator("main")).toContainText("pnpm 12");
+    await expect(page.locator("main")).not.toContainText("暂未发布");
+    await expect(page.locator("main")).not.toContainText("tarball");
 
     const copyLabels = await page
       .locator("main button[aria-label^='复制代码：']")
       .evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label")));
     expect(copyLabels).toEqual(
       expect.arrayContaining([
-        "复制代码：bash · 打包 tarball",
-        "复制代码：bash · 安装 tarball",
+        "复制代码：bash · 安装 npm 包",
+        "复制代码：components.json",
+        "复制代码：bash · 添加命名空间",
+        "复制代码：bash · 添加组件",
         "复制代码：bash · 本地开发",
       ]),
     );
     expect(new Set(copyLabels).size).toBe(copyLabels.length);
+
+    await toc.getByRole("link", { name: "通过 shadcn CLI 安装" }).click();
+    await expect(page).toHaveURL(/#cli-install$/);
+    await expect(page.locator("#cli-install")).toBeInViewport();
 
     await toc.getByRole("link", { name: "验证命令" }).click();
     await expect(page).toHaveURL(/#verify$/);
@@ -149,9 +190,11 @@ test.describe("docs information architecture", () => {
     ]) {
       await expect(toc.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
+    await expect(toc.getByRole("link", { name: "安装", exact: true })).toHaveCount(0);
     await expect(toc.getByRole("link", { name: "Tones", exact: true })).toHaveCount(0);
     await expect(toc.getByRole("link", { name: "Props" })).toHaveAttribute("href", "#props");
     await expect(page.locator("#props")).toBeVisible();
+    await expect(page.locator("#install")).toHaveCount(0);
 
     const pager = page.getByRole("navigation", { name: "上一页和下一页" });
     await expect(pager.getByRole("link", { name: /上一页/ })).toHaveAttribute(
@@ -166,6 +209,68 @@ test.describe("docs information architecture", () => {
     await toc.getByRole("link", { name: "使用的 token" }).click();
     await expect(page).toHaveURL(/#tokens$/);
     await expect(page.locator("#tokens")).toBeInViewport();
+  });
+
+  test("CLI registry page lists every component install command", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/docs/resources/registry/", { waitUntil: "networkidle" });
+
+    await expect(page.getByRole("heading", { level: 1, name: "CLI 注册表" })).toBeVisible();
+    const main = page.getByRole("main");
+    await expect(main).toContainText("React 19");
+    await expect(main).toContainText("Tailwind v4");
+    await expect(main).toContainText('"@bdesign": "https://bdesign.bignose.xyz/r/{name}.json"');
+    await expect(main).toContainText(
+      "pnpm dlx shadcn@latest registry add @bdesign=https://bdesign.bignose.xyz/r/{name}.json",
+    );
+    await expect(main).toContainText("pnpm dlx shadcn@latest add @bdesign/button");
+
+    const gettingStarted = main.getByRole("link", { name: "快速开始 · 通过 shadcn CLI 安装" });
+    await expect(gettingStarted).toHaveAttribute("href", "/docs/getting-started/#cli-install");
+    const npmInstall = main.getByRole("link", { name: "快速开始 · 通过 npm 安装" });
+    await expect(npmInstall).toHaveAttribute("href", "/docs/getting-started/#install");
+    const catalog = main.getByRole("link", { name: "https://bdesign.bignose.xyz/r/registry.json" });
+    await expect(catalog).toHaveAttribute("href", "https://bdesign.bignose.xyz/r/registry.json");
+
+    const breadcrumb = page.getByRole("navigation", { name: "面包屑" });
+    await expect(breadcrumb.getByRole("link", { name: "CLI 注册表" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    const toc = page.getByRole("navigation", { name: "本页目录导航" });
+    await expect(toc.getByRole("link", { name: "安装方式" })).toHaveAttribute("href", "#cli");
+    await expect(toc.getByRole("link", { name: "组件命令" })).toHaveAttribute(
+      "href",
+      "#components",
+    );
+    await expect(page.locator("#cli")).toBeVisible();
+    await expect(page.locator("#components")).toBeVisible();
+
+    const sorted = [...registry].sort((a, b) => a.name.localeCompare(b.name, "en"));
+    const rows = main.locator("[data-registry-entry]");
+    await expect(rows).toHaveCount(sorted.length);
+    await expect(rows).toHaveCount(33);
+    expect(await main.locator("[data-registry-command]").allTextContents()).toEqual(
+      sorted.map((entry) => `pnpm dlx shadcn@latest add @bdesign/${entry.slug}`),
+    );
+    const labels = await main
+      .locator("button[aria-label^='复制安装命令：']")
+      .evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label")));
+    expect(labels).toEqual(sorted.map((entry) => `复制安装命令：${entry.name}`));
+
+    const kebab = main.locator('[data-registry-entry="ask-user-question"]');
+    await expect(kebab).toContainText("AskUserQuestion");
+    await expect(kebab).toContainText("ask-user-question");
+    await expect(kebab).toContainText("pnpm dlx shadcn@latest add @bdesign/ask-user-question");
+    await kebab.getByRole("button", { name: "复制安装命令：AskUserQuestion" }).click();
+    await expect(kebab.getByRole("status")).toHaveText("已复制");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "pnpm dlx shadcn@latest add @bdesign/ask-user-question",
+    );
+
+    await gettingStarted.click();
+    await expect(page).toHaveURL(/\/docs\/getting-started\/#cli-install$/);
+    await expect(page.locator("#cli-install")).toBeInViewport();
   });
 
   test("TOC anchors push history entries so Back returns through anchors", async ({ page }) => {

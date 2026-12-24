@@ -52,7 +52,7 @@ const starts = [
   {
     href: "/docs/getting-started",
     title: "快速开始",
-    body: "从仓库打包安装、导入样式与组件，并运行验证命令。",
+    body: "从 npm 安装编译包或通过 shadcn CLI 复制源码，再导入样式与组件并运行验证命令。",
   },
   {
     href: "/docs/foundations",
