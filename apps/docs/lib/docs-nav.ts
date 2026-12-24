@@ -63,7 +63,8 @@ const STATIC_TOC: Record<string, TocItem[]> = {
   ],
   "/docs/getting-started": [
     { id: "requirements", label: "环境要求" },
-    { id: "install", label: "从仓库打包安装" },
+    { id: "install", label: "通过 npm 安装" },
+    { id: "cli-install", label: "通过 shadcn CLI 安装" },
     { id: "usage", label: "样式与组件" },
     { id: "tailwind", label: "Tailwind（可选）" },
     { id: "local-dev", label: "本地开发" },
@@ -73,6 +74,10 @@ const STATIC_TOC: Record<string, TocItem[]> = {
     { id: "token-overview", label: "Token 概览" },
     { id: "layout", label: "布局规则" },
     { id: "pipeline", label: "生成管线" },
+  ],
+  "/docs/resources/registry": [
+    { id: "cli", label: "安装方式" },
+    { id: "components", label: "组件命令" },
   ],
 };
 
@@ -177,7 +182,9 @@ export function getBreadcrumbs(pathname: string): Crumb[] {
 
   if (parts[1] === "resources") {
     const page = resources.find((item) => item.href === path);
-    return [root, { label: "资源" }, { label: page?.title ?? parts[2] ?? "资源" }];
+    const title =
+      path === "/docs/resources/registry" ? "CLI 注册表" : (page?.title ?? parts[2] ?? "资源");
+    return [root, { label: "资源" }, { label: title }];
   }
 
   return [root];

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Dialog, IconButton } from "@bignosecss/bdesign-react";
+import { Button, Dialog, IconButton } from "@pterosaurscannotfly/bdesign-react";
 import { useState } from "react";
 import { DocsSidebarGroups } from "./docs-sidebar-groups";
 
@@ -10,18 +10,16 @@ export function MobileDocsDirectory() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger asChild>
-        <Button variant="outlined" size="sm" className="lg:hidden">
-          <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5">
-            <path
-              d="M2.5 4h11M2.5 8h11M2.5 12h11"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-          文档目录
-        </Button>
+      <Dialog.Trigger render={<Button variant="outlined" size="sm" className="lg:hidden" />}>
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5">
+          <path
+            d="M2.5 4h11M2.5 8h11M2.5 12h11"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
+        文档目录
       </Dialog.Trigger>
       <Dialog.Content
         data-pagefind-ignore
@@ -29,17 +27,15 @@ export function MobileDocsDirectory() {
       >
         <div className="flex items-start justify-between gap-3">
           <Dialog.Title>文档目录</Dialog.Title>
-          <Dialog.Close asChild>
-            <IconButton label="关闭文档目录" variant="ghost" size="sm">
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
-                <path
-                  d="M4 4l8 8M12 4l-8 8"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </IconButton>
+          <Dialog.Close render={<IconButton label="关闭文档目录" variant="ghost" size="sm" />}>
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
+              <path
+                d="M4 4l8 8M12 4l-8 8"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
           </Dialog.Close>
         </div>
         <nav aria-label="文档目录" className="mt-5 flex flex-col gap-6">

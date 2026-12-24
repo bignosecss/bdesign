@@ -7,8 +7,8 @@ import {
   CardTitle,
   Heading,
   Text,
-} from "@bignosecss/bdesign-react";
-import tokens from "@bignosecss/bdesign/tokens.json";
+} from "@pterosaurscannotfly/bdesign-react";
+import tokens from "@pterosaurscannotfly/bdesign/tokens.json";
 import Link from "next/link";
 import { ArchitectureFigure } from "@/components/architecture-figure";
 import { DocsIntroDemos } from "@/components/docs-intro-demos";
@@ -52,7 +52,7 @@ const starts = [
   {
     href: "/docs/getting-started",
     title: "快速开始",
-    body: "从仓库打包安装、导入样式与组件，并运行验证命令。",
+    body: "从 npm 安装编译包或通过 shadcn CLI 复制源码，再导入样式与组件并运行验证命令。",
   },
   {
     href: "/docs/foundations",
@@ -95,11 +95,11 @@ export default function DocsIntroductionPage() {
           API，再用一条命令证明它们没有漂移。它先服务自己的文档站，再服务别的产品。
         </Text>
         <div className="flex flex-wrap items-center gap-3">
-          <Button asChild variant="filled">
-            <Link href={quickStartHref}>快速开始</Link>
+          <Button render={<Link href={quickStartHref} />} variant="filled">
+            快速开始
           </Button>
-          <Button asChild variant="tonal">
-            <Link href="/docs/components">浏览组件</Link>
+          <Button render={<Link href="/docs/components" />} variant="tonal">
+            浏览组件
           </Button>
         </div>
       </header>

@@ -39,11 +39,11 @@ advisories.push(...result.advisories);
 for (const file of GENERATED_FILES) {
   const target = join(SRC_DIR, file);
   if (!existsSync(target)) {
-    fail(`${file} is missing - run \`pnpm --filter @bignosecss/bdesign build\``);
+    fail(`${file} is missing - run \`pnpm --filter @pterosaurscannotfly/bdesign build\``);
     continue;
   }
   if (readFileSync(target, "utf8") !== result.files[file]) {
-    fail(`${file} is stale - run \`pnpm --filter @bignosecss/bdesign build\``);
+    fail(`${file} is stale - run \`pnpm --filter @pterosaurscannotfly/bdesign build\``);
   }
 }
 

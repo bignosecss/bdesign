@@ -69,39 +69,34 @@ horizontally inside its own container.
 
 ## Packages
 
-| Package                                       | Contents                                                                  |
-| --------------------------------------------- | ------------------------------------------------------------------------- |
-| [`@bignosecss/bdesign`](packages/tokens)      | Design tokens: `styles.css`, `tailwind.css`, `tokens.json`, `tokens.d.ts` |
-| [`@bignosecss/bdesign-react`](packages/react) | React components, ESM + types + compiled `styles.css`                     |
-| [`@bignosecss/docs`](apps/docs)               | Landing page and documentation site (private, not published)              |
+| Package                                                | Contents                                                                  |
+| ------------------------------------------------------ | ------------------------------------------------------------------------- |
+| [`@pterosaurscannotfly/bdesign`](packages/tokens)      | Design tokens: `styles.css`, `tailwind.css`, `tokens.json`, `tokens.d.ts` |
+| [`@pterosaurscannotfly/bdesign-react`](packages/react) | React components, ESM + types + compiled `styles.css`                     |
+| [`@pterosaurscannotfly/docs`](apps/docs)               | Landing page and documentation site (private, not published)              |
 
-Both published packages share one version and are released together with Changesets.
+Both published packages share one version, currently 0.5.0, and are released together with
+Changesets. bdesign ships through two complementary channels: the compiled npm packages and a
+shadcn-compatible source-copy registry under the `@bdesign` namespace. Tokens stay a single npm
+dependency in both channels: the registry installs `@pterosaurscannotfly/bdesign` instead of copying token
+CSS.
 
 ## Quick start
 
-v0.4 is consumed from this repository; it is not on npm yet. Node >= 22 and pnpm 12 are required.
+Node >= 22 and pnpm 12 are required to work on the repository. Consumer apps need React and React
+DOM 19 or later; the shadcn CLI channel also needs Tailwind v4 and an initialized shadcn project.
 
-### Use it in an app
-
-```bash
-git clone https://github.com/bignosecss/bdesign.git
-cd bdesign
-pnpm install
-pnpm build
-
-pnpm --filter @bignosecss/bdesign pack --pack-destination /tmp/bdesign
-pnpm --filter @bignosecss/bdesign-react pack --pack-destination /tmp/bdesign
-```
-
-Then install the two tarballs in your app:
+### Use the compiled npm package
 
 ```bash
-pnpm add /tmp/bdesign/bignosecss-bdesign-0.4.0.tgz /tmp/bdesign/bignosecss-bdesign-react-0.4.0.tgz
+pnpm add @pterosaurscannotfly/bdesign-react
 ```
+
+`@pterosaurscannotfly/bdesign` (tokens) installs as its dependency.
 
 ```tsx
-import "@bignosecss/bdesign-react/styles.css";
-import { Button, Field, Input } from "@bignosecss/bdesign-react";
+import "@pterosaurscannotfly/bdesign-react/styles.css";
+import { Button, Field, Input } from "@pterosaurscannotfly/bdesign-react";
 
 export function SaveForm() {
   return (
@@ -116,7 +111,39 @@ export function SaveForm() {
 ```
 
 Tailwind is not required. If you want token utilities in your own code, also import
-`@bignosecss/bdesign/tailwind.css` after `@import "tailwindcss"`.
+`@pterosaurscannotfly/bdesign/tailwind.css` after `@import "tailwindcss"`.
+
+### Install source with the shadcn CLI
+
+Projects with React 19, Tailwind v4 and an initialized shadcn project (`components.json` with the
+`@/*` path alias) can copy component source into their own tree. Point the `@bdesign` namespace at
+the registry by editing `components.json` (authoritative), or add the same entry with the CLI:
+
+```json
+{
+  "registries": {
+    "@bdesign": "https://bdesign.bignose.xyz/r/{name}.json"
+  }
+}
+```
+
+```bash
+pnpm dlx shadcn@latest registry add @bdesign=https://bdesign.bignose.xyz/r/{name}.json
+```
+
+Then add a component by slug:
+
+```bash
+pnpm dlx shadcn@latest add @bdesign/button
+```
+
+The CLI writes source into your `components.json` aliases (defaults `@/components/ui/<slug>.tsx`
+and `@/lib/*.ts(x)`); you own and can edit it. It installs `@pterosaurscannotfly/bdesign` from npm and
+injects the token CSS imports, `md-state` and shared Chat styles into the CSS file configured in
+`components.json`; token CSS is never copied. The catalog is
+<https://bdesign.bignose.xyz/r/registry.json>, and the
+[CLI registry](https://bdesign.bignose.xyz/docs/resources/registry/) lists every component's
+install command.
 
 ### Work on the system
 
@@ -181,7 +208,7 @@ generated files.
 Visual tests use the system Chrome on macOS; baselines are keyed by macOS major version
 (`*-chrome-darwin26.png`, `*-chrome-darwin27.png`) because system font metrics differ between
 majors. After `pnpm docs:build`, update your machine's set with
-`pnpm --filter @bignosecss/docs exec playwright test --update-snapshots=all`.
+`pnpm --filter @pterosaurscannotfly/docs exec playwright test --update-snapshots=all`.
 
 ## License
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 export const chipVariants = cva(
@@ -21,7 +21,7 @@ export const chipVariants = cva(
   },
 );
 
-export type ChipProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onRemove"> &
+export type ChipProps = Omit<ComponentProps<"button">, "onRemove"> &
   VariantProps<typeof chipVariants> & {
     /** Toggle state. Rendered as `aria-pressed`. */
     selected?: boolean;
@@ -36,10 +36,15 @@ export type ChipProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onRemove"
  * A filter or token the user can select, and optionally remove.
  * A removable chip is two controls, so it renders a wrapper with two buttons.
  */
-export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
-  { selected = false, onRemove, removeLabel = "移除", className, children, ...props },
+export function Chip({
+  selected = false,
+  onRemove,
+  removeLabel = "移除",
+  className,
+  children,
   ref,
-) {
+  ...props
+}: ChipProps) {
   const labelClasses = cn(chipVariants({ selected }), "h-7 px-3 text-label-sm", className);
 
   if (onRemove) {
@@ -72,4 +77,4 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
       {children}
     </button>
   );
-});
+}

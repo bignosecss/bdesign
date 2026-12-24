@@ -1,0 +1,339 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { registryItemSchema, registrySchema } from "shadcn/schema";
+import {
+  buildBaseCss,
+  canonicalizeImports,
+  COMPONENTS_DIR,
+  convertChatCss,
+  convertMdStateCss,
+  deriveRegistryDependencies,
+  EXPECTED_LIB_COUNT,
+  EXPECTED_STYLE_NAMES,
+  EXPECTED_UI_COUNT,
+  extractStyleReferences,
+  fingerprintRegistry,
+  generateRegistry,
+  LIB_DIR,
+  maskModuleSpecifiers,
+  normalizeCssSelector,
+  normalizeCssWhitespace,
+  packageRootForSpecifier,
+  REPO_DIR,
+  requiresChatStyles,
+  resolveRelativeImport,
+  slugify,
+  TOKENS_PACKAGE,
+  topologicalSort,
+  validateRegistry,
+} from "./gen-shadcn-registry.mjs";
+
+const mdStateCss = readFileSync(join(REPO_DIR, "packages/react/src/md-state.css"), "utf8");
+const chatCss = readFileSync(join(REPO_DIR, "packages/react/src/chat.css"), "utf8");
+
+test("slugify matches the shared component kebab-case rule", () => {
+  assert.equal(slugify("AskUserQuestion"), "ask-user-question");
+  assert.equal(slugify("ChatToolCall"), "chat-tool-call");
+  assert.equal(slugify("ChatStreamingText"), "chat-streaming-text");
+  assert.equal(slugify("IconButton"), "icon-button");
+  assert.equal(slugify("HoverCard"), "hover-card");
+  assert.equal(slugify("Text"), "text");
+});
+
+test("resolveRelativeImport resolves component and lib imports and rejects unknown targets", () => {
+  const inputFile = join(COMPONENTS_DIR, "Input", "Input.tsx");
+  assert.deepEqual(
+    {
+      ...resolveRelativeImport(inputFile, "../Field/Field"),
+      resolvedFile: undefined,
+    },
+    {
+      canonical: "@/components/ui/field",
+      itemName: "field",
+      relativePath: "components/Field/Field.tsx",
+      resolvedFile: undefined,
+    },
+  );
+
+  const chatSharedFile = join(LIB_DIR, "chat-shared.tsx");
+  assert.deepEqual(
+    {
+      ...resolveRelativeImport(chatSharedFile, "./cn"),
+      resolvedFile: undefined,
+    },
+    {
+      canonical: "@/lib/cn",
+      itemName: "cn",
+      relativePath: "lib/cn.ts",
+      resolvedFile: undefined,
+    },
+  );
+
+  assert.throws(
+    () => resolveRelativeImport(inputFile, "../Missing/Missing"),
+    /Cannot resolve relative import "\.\.\/Missing\/Missing" from components\/Input\/Input\.tsx/,
+  );
+  assert.throws(
+    () =>
+      resolveRelativeImport(join(COMPONENTS_DIR, "Button", "Button.tsx"), "../Button/Button.demo"),
+    /Unsupported relative import target/,
+  );
+});
+
+test("canonicalizeImports only rewrites relative module specifier strings", () => {
+  const sourceFile = join(COMPONENTS_DIR, "Button", "Button.tsx");
+  const source = `"use client";
+
+// Keep this comment and its "./relative-looking" text.
+import { cva } from 'class-variance-authority';
+import type { ReactNode } from "react";
+import { cn } from "../../lib/cn";
+import { Dot } from '../Dot/Dot';
+import type { ButtonProps } from "../Button/index";
+export type { Variant } from "../../lib/cn";
+export { clsx } from "clsx";
+const lazy = () => import("../../lib/chat-shared");
+export const value = cva("md-state", { variants: {} as Record<string, ReactNode> });
+`;
+  const result = canonicalizeImports(source, sourceFile);
+  assert.ok(result.content.startsWith('"use client";'));
+  assert.ok(result.content.includes('// Keep this comment and its "./relative-looking" text.'));
+  assert.ok(result.content.includes(`from 'class-variance-authority'`));
+  assert.ok(result.content.includes('from "react"'));
+  assert.ok(result.content.includes('from "@/lib/cn"'));
+  assert.ok(result.content.includes('from "@/components/ui/dot"'));
+  assert.ok(result.content.includes('from "@/components/ui/button"'));
+  assert.ok(result.content.includes('import("@/lib/chat-shared")'));
+  assert.ok(result.content.includes('export { clsx } from "clsx"'));
+  assert.deepEqual(result.localDependencies, ["button", "chat-shared", "cn", "dot"]);
+  assert.deepEqual(result.dependencies, ["class-variance-authority", "clsx"]);
+  assert.equal(
+    maskModuleSpecifiers(source, sourceFile),
+    maskModuleSpecifiers(result.content, sourceFile),
+  );
+});
+
+test("canonicalizeImports fails on an unknown relative import", () => {
+  const sourceFile = join(COMPONENTS_DIR, "Button", "Button.tsx");
+  assert.throws(
+    () => canonicalizeImports('import value from "./missing";\n', sourceFile),
+    /Cannot resolve relative import "\.\/missing"/,
+  );
+  assert.throws(
+    () => canonicalizeImports('import value from "@/registry/button";\n', sourceFile),
+    /Unsupported internal alias import/,
+  );
+});
+
+test("package roots, style references, registry dependencies, and cycles are derived", () => {
+  assert.equal(packageRootForSpecifier("@base-ui/react/dialog"), "@base-ui/react");
+  assert.equal(packageRootForSpecifier("@base-ui/react/use-render"), "@base-ui/react");
+  assert.equal(
+    packageRootForSpecifier("@pterosaurscannotfly/bdesign/tailwind.css"),
+    TOKENS_PACKAGE,
+  );
+  assert.equal(packageRootForSpecifier("clsx"), "clsx");
+  assert.equal(packageRootForSpecifier("react/jsx-runtime"), "react");
+  assert.equal(packageRootForSpecifier("@/lib/cn"), null);
+  assert.equal(packageRootForSpecifier("./cn"), null);
+
+  const references = extractStyleReferences(
+    'class="md-state bds-chat-shimmer-text animate-chat-shimmer"',
+  );
+  assert.deepEqual(references, {
+    usesMdState: true,
+    chatSelectors: ["bds-chat-shimmer-text"],
+    chatAnimations: ["animate-chat-shimmer"],
+  });
+  assert.equal(requiresChatStyles('class="md-state"'), false);
+  assert.equal(requiresChatStyles('class="animate-chat-spin"'), true);
+  assert.equal(requiresChatStyles('class="bds-chat-shimmer-text"'), true);
+  assert.equal(requiresChatStyles('class="rounded-full"'), false);
+
+  assert.deepEqual(deriveRegistryDependencies("button", "registry:ui", '"md-state"', ["cn"]), [
+    "@bdesign/base",
+    "@bdesign/cn",
+  ]);
+  assert.deepEqual(
+    deriveRegistryDependencies(
+      "chat-message",
+      "registry:ui",
+      '"bds-chat-shimmer-text animate-chat-shimmer"',
+      ["button"],
+    ),
+    ["@bdesign/base", "@bdesign/button", "@bdesign/chat-styles"],
+  );
+  assert.deepEqual(deriveRegistryDependencies("cn", "registry:lib", 'from "clsx"', []), []);
+  assert.deepEqual(
+    deriveRegistryDependencies("chat-shared", "registry:lib", "animate-chat-spin", ["dot", "cn"]),
+    ["@bdesign/chat-styles", "@bdesign/cn", "@bdesign/dot"],
+  );
+  assert.throws(
+    () => deriveRegistryDependencies("dot", "registry:lib", "", ["dot"]),
+    /depends on itself/,
+  );
+
+  const order = topologicalSort([
+    { name: "base", registryDependencies: [] },
+    { name: "chat-styles", registryDependencies: ["@bdesign/base"] },
+    { name: "dot", registryDependencies: [] },
+    {
+      name: "chat-shared",
+      registryDependencies: ["@bdesign/chat-styles", "@bdesign/dot"],
+    },
+  ]);
+  assert.ok(order.indexOf("base") < order.indexOf("chat-styles"));
+  assert.ok(order.indexOf("chat-styles") < order.indexOf("chat-shared"));
+  assert.ok(order.indexOf("dot") < order.indexOf("chat-shared"));
+  assert.throws(
+    () =>
+      topologicalSort([
+        { name: "a", registryDependencies: ["@bdesign/b"] },
+        { name: "b", registryDependencies: ["@bdesign/a"] },
+      ]),
+    /cycle/,
+  );
+});
+
+test("md-state.css converts via PostCSS into the base style CSS object", () => {
+  const css = convertMdStateCss(mdStateCss);
+  const layer = css["@layer components"];
+  assert.ok(layer);
+  assert.deepEqual(layer[".md-state"], { position: "relative", isolation: "isolate" });
+  assert.deepEqual(layer['.md-state:disabled::after, .md-state[aria-disabled="true"]::after'], {
+    display: "none",
+  });
+  assert.deepEqual(layer["@media (prefers-reduced-motion: reduce)"], {
+    ".md-state::after": { transition: "none" },
+  });
+
+  const base = buildBaseCss(mdStateCss);
+  assert.deepEqual(Object.keys(base).slice(0, 2), [
+    `@import "${TOKENS_PACKAGE}/tailwind.css"`,
+    `@import "${TOKENS_PACKAGE}/styles.css"`,
+  ]);
+  assert.deepEqual(base[`@import "${TOKENS_PACKAGE}/tailwind.css"`], {});
+  assert.deepEqual(base[`@import "${TOKENS_PACKAGE}/styles.css"`], {});
+  assert.deepEqual(base["@layer components"], layer);
+  assert.deepEqual(convertMdStateCss(mdStateCss), css);
+});
+
+test("chat.css converts via PostCSS into theme variables and registry CSS", () => {
+  const converted = convertChatCss(chatCss);
+  assert.equal(Object.keys(converted.theme).length, 11);
+  assert.equal(
+    converted.theme["animate-chat-shimmer"],
+    "chat-shimmer var(--motion-shimmer-duration) var(--motion-shimmer-timing-function) infinite",
+  );
+  assert.ok(!Object.keys(converted.theme).some((key) => key.startsWith("--")));
+
+  assert.deepEqual(converted.css["@keyframes chat-shimmer"], {
+    from: { "background-position": "160% 0" },
+    to: { "background-position": "-60% 0" },
+  });
+  assert.ok(converted.css["@keyframes chat-spin"]);
+  const layer = converted.css["@layer components"];
+  assert.deepEqual(layer[".bds-chat-skeleton-surface"], {
+    "background-image":
+      "linear-gradient( 90deg, var(--surface-raised) 42%, var(--surface-muted) 50%, var(--surface-raised) 58% )",
+    "background-size": "300% 100%",
+  });
+  const reducedMotion = converted.css["@media (prefers-reduced-motion: reduce)"];
+  assert.ok(reducedMotion[".bds-chat-shimmer-text"]);
+  assert.equal(
+    reducedMotion["::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*)"]
+      .animation,
+    "none !important",
+  );
+  assert.ok(converted.css["@media (forced-colors: active)"][".bds-chat-shimmer-text"]);
+  assert.deepEqual(convertChatCss(chatCss), converted);
+  assert.equal(normalizeCssSelector("  .a,\n  .b  "), ".a, .b");
+  assert.equal(normalizeCssWhitespace(" a\n   b "), "a b");
+});
+
+test("generateRegistry is deterministic, schema-valid, and passes all invariants", () => {
+  const first = generateRegistry();
+  const second = generateRegistry();
+  assert.deepEqual(validateRegistry(first), []);
+  assert.equal(fingerprintRegistry(first), fingerprintRegistry(second));
+  assert.equal(first.files.size, 38);
+  assert.ok(first.files.has("registry.json"));
+  for (const [name, content] of first.files) {
+    assert.ok(content.endsWith("\n"), `${name} must end with a newline`);
+  }
+
+  assert.equal(first.items.length, 37);
+  assert.equal(first.items.filter((item) => item.type === "registry:ui").length, EXPECTED_UI_COUNT);
+  assert.equal(
+    first.items.filter((item) => item.type === "registry:lib").length,
+    EXPECTED_LIB_COUNT,
+  );
+  assert.deepEqual(
+    first.items
+      .filter((item) => item.type === "registry:lib")
+      .map((item) => item.name)
+      .sort(),
+    ["chat-shared", "cn"],
+  );
+  assert.deepEqual(
+    first.items
+      .filter((item) => item.type === "registry:style")
+      .map((item) => item.name)
+      .sort(),
+    [...EXPECTED_STYLE_NAMES].sort(),
+  );
+  assert.equal(first.catalog.homepage, "https://bdesign.bignose.xyz");
+  assert.equal(first.catalog.items.length, 37);
+  assert.ok(registrySchema.safeParse(first.catalog).success);
+  for (const item of first.items) {
+    assert.ok(registryItemSchema.safeParse(item).success, item.name);
+  }
+
+  const byName = new Map(first.items.map((item) => [item.name, item]));
+  const base = byName.get("base");
+  assert.deepEqual(base.dependencies, [TOKENS_PACKAGE]);
+  assert.equal(base.registryDependencies, undefined);
+  assert.equal(base.files, undefined);
+  assert.ok(base.css[`@import "${TOKENS_PACKAGE}/tailwind.css"`]);
+  assert.ok(base.css[`@import "${TOKENS_PACKAGE}/styles.css"`]);
+
+  const chatStyles = byName.get("chat-styles");
+  assert.deepEqual(chatStyles.registryDependencies, ["@bdesign/base"]);
+  assert.equal(chatStyles.files, undefined);
+  assert.equal(
+    chatStyles.cssVars.theme["animate-chat-shimmer"],
+    "chat-shimmer var(--motion-shimmer-duration) var(--motion-shimmer-timing-function) infinite",
+  );
+
+  const button = byName.get("button");
+  assert.deepEqual(button.registryDependencies, ["@bdesign/base", "@bdesign/cn"]);
+  assert.ok(!button.registryDependencies.includes("@bdesign/chat-styles"));
+  assert.ok(!byName.get("icon-button").registryDependencies.includes("@bdesign/chat-styles"));
+  assert.deepEqual(button.dependencies, ["@base-ui/react", "class-variance-authority"]);
+  assert.equal(button.files.length, 1);
+  assert.equal(button.files[0].path, "components/ui/button.tsx");
+  assert.equal(button.files[0].target, "@ui/button.tsx");
+  assert.ok(button.files[0].content.startsWith('"use client";'));
+  assert.ok(button.files[0].content.includes('from "@base-ui/react/use-render"'));
+  assert.ok(button.files[0].content.includes('from "@/lib/cn"'));
+  assert.ok(!button.files[0].content.includes("../../lib/"));
+  assert.equal(button.docs, "https://bdesign.bignose.xyz/docs/components/button/");
+
+  assert.ok(byName.get("chat-message").registryDependencies.includes("@bdesign/chat-styles"));
+  assert.ok(byName.get("skeleton").registryDependencies.includes("@bdesign/chat-styles"));
+
+  const chatShared = byName.get("chat-shared");
+  assert.deepEqual(chatShared.registryDependencies, [
+    "@bdesign/chat-styles",
+    "@bdesign/cn",
+    "@bdesign/dot",
+  ]);
+  assert.equal(chatShared.files[0].target, "@lib/chat-shared.tsx");
+  assert.ok(chatShared.files[0].content.startsWith('"use client";'));
+
+  const cn = byName.get("cn");
+  assert.deepEqual(cn.dependencies, ["clsx", "tailwind-merge"]);
+  assert.equal(cn.registryDependencies, undefined);
+});

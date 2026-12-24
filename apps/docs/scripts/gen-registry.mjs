@@ -15,6 +15,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { withCompilerOptions } from "react-docgen-typescript";
+import { slugify } from "./lib/slugify.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const APP_DIR = join(HERE, "..");
@@ -51,13 +52,6 @@ const parser = withCompilerOptions(
     },
   },
 );
-
-function slugify(name) {
-  return name
-    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
-    .toLowerCase();
-}
 
 function presentType(prop) {
   const name = prop.type?.name ?? "unknown";
@@ -150,7 +144,7 @@ const categories = CATEGORY_ORDER.map((category) => ({
   components: entries.filter((entry) => entry.category === category).map((entry) => entry.slug),
 })).filter((category) => category.components.length > 0);
 
-const registrySource = `// GENERATED FILE - run \`pnpm --filter @bignosecss/docs registry\` after changing component metadata.
+const registrySource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannotfly/docs registry\` after changing component metadata.
 export type PropRow = {
   name: string;
   type: string;
@@ -184,7 +178,7 @@ export function getEntry(slug: string): RegistryEntry | undefined {
 }
 `;
 
-const demoMapSource = `// GENERATED FILE - run \`pnpm --filter @bignosecss/docs registry\` after adding a component.
+const demoMapSource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannotfly/docs registry\` after adding a component.
 "use client";
 
 import type { ComponentType } from "react";
@@ -200,7 +194,7 @@ ${entries.map((entry) => `  ${entry.name}: ${entry.name}Demos as unknown as Reco
 };
 `;
 
-const patternRegistrySource = `// GENERATED FILE - run \`pnpm --filter @bignosecss/docs registry\` after changing pattern demos.
+const patternRegistrySource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannotfly/docs registry\` after changing pattern demos.
 export type PatternDemoCode = { name: string; code: string };
 
 export const patternDemos: Record<string, PatternDemoCode[]> = ${JSON.stringify(patternEntries, null, 2)};
@@ -225,7 +219,7 @@ if (process.argv.includes("--check")) {
   });
   if (stale.length > 0) {
     console.error(`registry is stale: ${stale.map(([file]) => file).join(", ")}`);
-    console.error("run `pnpm --filter @bignosecss/docs registry`");
+    console.error("run `pnpm --filter @pterosaurscannotfly/docs registry`");
     process.exit(1);
   }
 } else {

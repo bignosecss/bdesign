@@ -1,4 +1,4 @@
-import { Text } from "@bignosecss/bdesign-react";
+import { Text } from "@pterosaurscannotfly/bdesign-react";
 
 /**
  * A captioned recording for docs pages. The media is silent, so the caption is

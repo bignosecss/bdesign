@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Tabs } from "@bignosecss/bdesign-react";
+import { Button, Tabs } from "@pterosaurscannotfly/bdesign-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CopyButton } from "./copy-button";
 

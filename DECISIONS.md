@@ -1,6 +1,6 @@
 # Decisions
 
-Status: active. Last reviewed: 2026-12-23. Revisit a record when the code contradicts it or its
+Status: active. Last reviewed: 2026-12-24. Revisit a record when the code contradicts it or its
 recorded cost stops being acceptable; supersede with a new dated entry instead of rewriting history.
 
 This file records implementation decisions that are not obvious from `DESIGN.md`, the code or git
@@ -52,7 +52,7 @@ history.
 
 ## D7 — Changesets fixed group
 
-- **Choice:** `@bignosecss/bdesign` and `@bignosecss/bdesign-react` share a version.
+- **Choice:** `@pterosaurscannotfly/bdesign` and `@pterosaurscannotfly/bdesign-react` share a version.
 - **Reason:** tokens and components must be upgraded together.
 - **Cost:** a change in either package bumps both.
 
@@ -450,7 +450,7 @@ loop, or a third consumer package needs shared pipelines.
   join `Chat`, `ChatComposer`, `ChatMessageRail` and `AskUserQuestion` as the 13 flat,
   alphabetical `Conversation` entries under sidebar `AI 元素`; every slug is a real
   `/docs/components/<slug>/` route with no hash links. Public named exports from
-  `@bignosecss/bdesign-react` are unchanged. `/docs/patterns/ai-chat` and its navigation, TOC
+  `@pterosaurscannotfly/bdesign-react` are unchanged. `/docs/patterns/ai-chat` and its navigation, TOC
   and demo registry entries are deleted; its 21 motion-vocabulary terms move to their owning
   component docs (each page renders a docs-only vocabulary section backed by the shared
   playback implementation) and its two recordings move to `AskUserQuestion` and
@@ -474,3 +474,70 @@ loop, or a third consumer package needs shared pipelines.
   of D31 (the prototype's D30, renumbered because PR #23 already holds D30): D31 still listed
   `AI 对话界面` before the Conversation components, while the sidebar now lists the 13
   Conversation components flat without it. D31's flat-shell chrome choices stand.
+
+## D36 — Native Base UI composition and React 19 ref props (2026-12-24)
+
+- **Choice:** `@base-ui/react` `^1.10.0` is the only Base UI dependency. Dialog, Menu, HoverCard
+  and Toast wrappers expose Base UI's native `render` prop directly, while `Button` and
+  `IconButton` implement their own `render` support with `@base-ui/react/use-render`. Public
+  components accept React 19's `ref` as a normal prop with no wrapper component. The Radix-style
+  `asChild` prop, local `Slot` implementation and translation helper are removed without an alias.
+  The component gate rejects legacy composition references in active source, docs, tests,
+  generated files and the lockfile, and verifies that `@base-ui/react` is declared. Supersedes D13
+  and D3's package choice.
+- **Alternative:** keep `asChild` as a compatibility alias or translation layer, or remain on the
+  renamed `@base-ui-components/react` release candidate.
+- **Reason:** Base UI 1.x is the stable package and natively merges element or function render
+  targets into its triggers and controls. Keeping a Radix-style translation layer duplicated the
+  merge contract and hid the props Base UI already supports; React 19 ref-as-prop removes
+  `forwardRef` wrappers while keeping DOM refs on the rendered element.
+- **Cost:** this is a breaking public API migration: consumers replace `<Component asChild>` with
+  `render={<Element />}` (or a function on Base UI wrappers and `Button`/`IconButton`), pass refs
+  as normal props, and must use React 19. The static gate forbids reintroducing the removed tokens
+  in active files, and the composition contract tests cover prop, class, style, event, state and
+  ref merging plus accessibility.
+
+## D37 — Compiled npm packages plus a shadcn source-copy registry (2026-12-24)
+
+- **Choice:** ship two complementary channels with a shared version. The compiled npm packages keep
+  their names, `@pterosaurscannotfly/bdesign` (tokens) and `@pterosaurscannotfly/bdesign-react` (components), and
+  `pnpm add @pterosaurscannotfly/bdesign-react` installs tokens as a dependency. In parallel, a
+  shadcn-compatible source-copy registry is published as static JSON from the docs site under the
+  `@bdesign` namespace, with item URL template `https://bdesign.bignose.xyz/r/{name}.json` and
+  catalog `https://bdesign.bignose.xyz/r/registry.json`. Consumers configure
+  `"registries": { "@bdesign": "https://bdesign.bignose.xyz/r/{name}.json" }` in `components.json`
+  (authoritative) or run
+  `pnpm dlx shadcn@latest registry add @bdesign=https://bdesign.bignose.xyz/r/{name}.json`, then
+  `pnpm dlx shadcn@latest add @bdesign/<slug>`. The namespace is a `components.json` alias, not an
+  npm scope. Entries are generated from component source, `meta.json` and package manifests into
+  git-ignored `apps/docs/public/r/` during `predev` and `prebuild`; `docs:build` exports them to
+  `out/r/`. Dependencies are declared by bare package names without versions, following the
+  official shadcn registry convention. The `base` item injects
+  `@import "@pterosaurscannotfly/bdesign/tailwind.css"` and `@import "@pterosaurscannotfly/bdesign/styles.css"`
+  through the official `css`/`@import` mechanism, and the shared chat styles are transformed from
+  the source CSS with PostCSS into `cssVars.theme` plus `@keyframes`, component and media rules.
+  Tokens stay a single npm dependency and are never copied as a CSS snapshot. Copied source lands
+  in the consumer's `components.json` aliases (defaults `@/components/ui/<slug>.tsx` and
+  `@/lib/*.ts(x)`) and is owned and edited by the consumer.
+- **Alternative:** renaming the npm packages into the `@bdesign` scope; copying token CSS snapshots
+  into registry items; writing a bdesign CLI; versioned registry paths such as
+  `/r/v<version>/<name>.json`; committing generated registry JSON to git.
+- **Reason:** the compiled package serves React 19 apps with no Tailwind setup or with a preference
+  for versioned compiled CSS, while the shadcn CLI channel serves Tailwind v4 projects that want
+  editable source per component. Keeping the npm names avoids breaking existing imports and keeps
+  package identity separate from the `components.json` alias. Importing tokens from npm in both
+  channels keeps `DESIGN.md`'s generated CSS as the only token source. Bare-name dependencies let
+  the CLI skip dependencies already declared, keep entries independent of release versions and
+  avoid hand-maintained duplicate version strings; the catalog remains one static file on the
+  existing docs host.
+- **Cost:** the registry must stay in parity with component directories, metadata and package
+  manifests; `pnpm check` enforces entry schema, the dependency graph and style mappings in memory,
+  `pnpm test` runs the official CLI against the generated registry as a hermetic smoke test,
+  `pnpm build` verifies the packed package artifacts, and the docs `postbuild` compares `out/r/`
+  byte-for-byte with freshly generated output. `apps/docs/public/r/` is generated and not
+  committed, so every dev/build run regenerates it. Because dependencies are unversioned, a
+  consumer's copied source installs the latest `@pterosaurscannotfly/bdesign` available from npm and is
+  updated by re-running `shadcn add`; the registry has no per-version paths. **Revisit trigger:**
+  add versioned registry paths or pinned dependency versions if consumers need reproducible source
+  copies or offline installs, or if source copies drift from published tokens across versions; add
+  a custom CLI only if the official shadcn CLI stops supporting this distribution shape.

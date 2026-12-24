@@ -7,6 +7,6 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   tsconfig: "tsconfig.json",
-  external: ["react", "react-dom", "@bignosecss/bdesign", "@base-ui-components/react"],
+  external: ["react", "react-dom", "@pterosaurscannotfly/bdesign", "@base-ui/react"],
   banner: { js: '"use client";' },
 });

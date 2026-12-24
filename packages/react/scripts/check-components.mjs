@@ -13,14 +13,16 @@
  *   - components expose roles (variant/size/tone); style props such as color or padding are
  *     rejected when declared directly on their `*Props` types (inherited HTML attributes not checked)
  *   - the documented example only uses declared variants
+ *   - active source, docs, tests and generated files use native Base UI composition only
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PKG_DIR = join(HERE, "..");
+const REPO_DIR = join(PKG_DIR, "../..");
 const COMPONENTS_DIR = join(PKG_DIR, "src/components");
 const TOKENS_JSON = join(PKG_DIR, "..", "tokens/src/tokens.json");
 
@@ -284,6 +286,135 @@ for (const dir of dirs) {
   }
 }
 
+/* Native composition contract --------------------------------------------- */
+const packageJsonPath = join(PKG_DIR, "package.json");
+let manifest = null;
+try {
+  manifest = JSON.parse(readFileSync(packageJsonPath, "utf8"));
+} catch (error) {
+  errors.push(`packages/react/package.json is unreadable (${error.message})`);
+}
+
+if (manifest) {
+  const dependencyGroups = [
+    "dependencies",
+    "devDependencies",
+    "peerDependencies",
+    "optionalDependencies",
+  ];
+  const declaredBaseUi = dependencyGroups.flatMap((group) =>
+    Object.keys(manifest[group] ?? {}).filter((name) => name.startsWith("@base-ui")),
+  );
+  for (const name of declaredBaseUi) {
+    if (name !== "@base-ui/react") {
+      errors.push(
+        `packages/react/package.json: remove Base UI package "${name}" — @base-ui/react is the only supported dependency`,
+      );
+    }
+  }
+  if (!manifest.dependencies?.["@base-ui/react"]) {
+    errors.push('packages/react/package.json: "dependencies" must declare "@base-ui/react"');
+  }
+}
+
+const LOCKFILE = join(REPO_DIR, "pnpm-lock.yaml");
+if (!existsSync(LOCKFILE)) {
+  errors.push("pnpm-lock.yaml is missing");
+} else {
+  const lockfile = readFileSync(LOCKFILE, "utf8");
+  if (lockfile.includes("@base-ui-components")) {
+    errors.push("pnpm-lock.yaml: remove stale @base-ui-components entries");
+  }
+  if (!lockfile.includes("@base-ui/react@")) {
+    errors.push("pnpm-lock.yaml: @base-ui/react is not resolved");
+  }
+}
+
+const REMOVED_HELPERS = [
+  "packages/react/src/lib/slot.tsx",
+  "packages/react/src/lib/slot.ts",
+  "packages/react/src/lib/as-child.ts",
+  "packages/react/src/lib/as-child.tsx",
+];
+for (const relPath of REMOVED_HELPERS) {
+  if (existsSync(join(REPO_DIR, relPath))) {
+    errors.push(`${relPath}: compatibility helper must stay deleted; use Base UI render`);
+  }
+}
+
+const LEGACY_API_TOKENS = [
+  "asChild",
+  "forwardRef",
+  "@base-ui-components",
+  "lib/slot",
+  "lib/as-child",
+];
+const LEGACY_SCAN_ROOTS = [
+  "packages/react/src",
+  "apps/docs/app",
+  "apps/docs/components",
+  "apps/docs/lib",
+  "apps/docs/e2e",
+  "apps/docs/scripts",
+  "docs",
+];
+const LEGACY_SCAN_FILES = [
+  "packages/react/package.json",
+  "packages/react/README.md",
+  "README.md",
+  "README.zh-CN.md",
+  "DESIGN.md",
+  "AGENTS.md",
+  "CLAUDE.md",
+  "apps/docs/AGENTS.md",
+];
+const TEXT_FILE = /\.(?:tsx?|jsx?|mjs|cjs|json|css|md|ya?ml|html)$/;
+const SKIPPED_DIRS = new Set([
+  "node_modules",
+  "dist",
+  ".next",
+  "out",
+  "coverage",
+  "test-results",
+  "playwright-report",
+]);
+
+function repoPath(file) {
+  return relative(REPO_DIR, file).split(sep).join("/");
+}
+
+function collectTextFiles(dir, out = []) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (SKIPPED_DIRS.has(entry.name)) continue;
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) collectTextFiles(full, out);
+    else if (TEXT_FILE.test(entry.name)) out.push(full);
+  }
+  return out;
+}
+
+const legacyScanFiles = [];
+for (const relRoot of LEGACY_SCAN_ROOTS) {
+  const full = join(REPO_DIR, relRoot);
+  if (existsSync(full)) collectTextFiles(full, legacyScanFiles);
+  else errors.push(`${relRoot}: legacy API scan root is missing`);
+}
+for (const relFile of LEGACY_SCAN_FILES) {
+  const full = join(REPO_DIR, relFile);
+  if (existsSync(full)) legacyScanFiles.push(full);
+  else errors.push(`${relFile}: legacy API scan file is missing`);
+}
+
+for (const file of legacyScanFiles) {
+  const content = readFileSync(file, "utf8");
+  for (const token of LEGACY_API_TOKENS) {
+    const index = content.indexOf(token);
+    if (index === -1) continue;
+    const line = content.slice(0, index).split("\n").length;
+    errors.push(`${repoPath(file)}:${line}: legacy composition reference "${token}"`);
+  }
+}
+
 if (errors.length > 0) {
   console.error(`component check failed with ${errors.length} error(s):`);
   for (const error of errors) console.error(`  - ${error}`);
@@ -292,3 +423,6 @@ if (errors.length > 0) {
 
 console.log(`component check passed: ${dirs.length} components with meta, demo, test and index`);
 console.log(`  ${knownVars.size} token variables available to metadata`);
+console.log(
+  `  native composition gate passed: ${legacyScanFiles.length} active files scanned; @base-ui/react declared; removed helpers absent`,
+);

@@ -14,15 +14,15 @@ An isometric technical drawing of how bdesign works. Every point comes from `k.i
 
 ## What the drawing says
 
-| Part in the drawing                                                                                                        | In bdesign                                                                                        |
-| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Document plate `DESIGN.md`                                                                                                 | single source of truth (tokens + prose in one file)                                               |
-| Machine `tokens · build.mjs` (fan turns, status light on)                                                                  | `packages/tokens` build — compiles DESIGN.md into generated files                                 |
-| 4 plates rising out of the output tray: `styles.css` `tailwind.css` `tokens.json` `tokens.d.ts`                            | generated outputs (`packages/tokens/src`) — never hand-edited                                     |
-| Kiosk `check.mjs`, 4 lights (lint · contrast · parity · freshness), dashed tether to the bus                               | `pnpm check` — validates the source and the generated outputs                                     |
-| Shelf with 9 tiles rising in reading order: `Button`, `Card`, `Dialog`, `Field`, `Text`, `Tabs`, `Badge`, `Chip`, `Avatar` | `packages/react` `@bignosecss/bdesign-react` — semantic components (each with meta / demo / test) |
-| `Changesets` block + 2 packages behind the shelf                                                                           | fixed-group release of `@bignosecss/bdesign` + `@bignosecss/bdesign-react` to npm                 |
-| Block `apps/docs · dogfooded` (browser screen fills, exported pages appear)                                                | `apps/docs` — Next.js App Router, static export, built with bdesign itself                        |
+| Part in the drawing                                                                                                        | In bdesign                                                                                                 |
+| -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Document plate `DESIGN.md`                                                                                                 | single source of truth (tokens + prose in one file)                                                        |
+| Machine `tokens · build.mjs` (fan turns, status light on)                                                                  | `packages/tokens` build — compiles DESIGN.md into generated files                                          |
+| 4 plates rising out of the output tray: `styles.css` `tailwind.css` `tokens.json` `tokens.d.ts`                            | generated outputs (`packages/tokens/src`) — never hand-edited                                              |
+| Kiosk `check.mjs`, 4 lights (lint · contrast · parity · freshness), dashed tether to the bus                               | `pnpm check` — validates the source and the generated outputs                                              |
+| Shelf with 9 tiles rising in reading order: `Button`, `Card`, `Dialog`, `Field`, `Text`, `Tabs`, `Badge`, `Chip`, `Avatar` | `packages/react` `@pterosaurscannotfly/bdesign-react` — semantic components (each with meta / demo / test) |
+| `Changesets` block + 2 packages behind the shelf                                                                           | fixed-group release of `@pterosaurscannotfly/bdesign` + `@pterosaurscannotfly/bdesign-react` to npm        |
+| Block `apps/docs · dogfooded` (browser screen fills, exported pages appear)                                                | `apps/docs` — Next.js App Router, static export, built with bdesign itself                                 |
 
 Accent (plum in light, plum-light in dark) marks data-driven details only: the small solid lights
 (4 check lights, the machine's status light, the parked flow pips), the `Button` and the docs

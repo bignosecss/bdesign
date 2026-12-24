@@ -1,19 +1,16 @@
 "use client";
 
-import { forwardRef, type HTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 
 /* -------------------------------------------------------------------------- */
 /* Chat                                                                       */
 /* -------------------------------------------------------------------------- */
 
-export type ChatProps = HTMLAttributes<HTMLDivElement>;
+export type ChatProps = ComponentProps<"div">;
 
 /** Layout root for a conversation: a column with a message list and composer. */
-export const Chat = forwardRef<HTMLDivElement, ChatProps>(function Chat(
-  { className, ...props },
-  ref,
-) {
+export function Chat({ className, ref, ...props }: ChatProps) {
   return (
     <div
       ref={ref}
@@ -24,4 +21,4 @@ export const Chat = forwardRef<HTMLDivElement, ChatProps>(function Chat(
       {...props}
     />
   );
-});
+}

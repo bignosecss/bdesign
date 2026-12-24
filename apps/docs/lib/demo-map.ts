@@ -1,4 +1,4 @@
-// GENERATED FILE - run `pnpm --filter @bignosecss/docs registry` after adding a component.
+// GENERATED FILE - run `pnpm --filter @pterosaurscannotfly/docs registry` after adding a component.
 "use client";
 
 import type { ComponentType } from "react";

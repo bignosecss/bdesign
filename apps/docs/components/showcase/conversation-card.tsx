@@ -6,7 +6,7 @@ import {
   Text,
   type AskUserQuestionAnswer,
   type AskUserQuestionItem,
-} from "@bignosecss/bdesign-react";
+} from "@pterosaurscannotfly/bdesign-react";
 import { useState } from "react";
 import { ShowcaseCard } from "./card-shell";
 

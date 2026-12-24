@@ -1,4 +1,4 @@
-import tokens from "@bignosecss/bdesign/tokens.json";
+import tokens from "@pterosaurscannotfly/bdesign/tokens.json";
 
 const spacing = tokens.spacing as unknown as Record<string, string>;
 

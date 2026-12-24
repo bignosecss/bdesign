@@ -2,6 +2,7 @@
 /**
  * Docs gate:
  *   - the generated registry is fresh
+ *   - the shadcn registry passes official schema, graph, dependency, and style validation
  *   - no raw colors in docs source or CSS; brand SVGs under app/ may use hexes only when every
  *     hex is a current value in tokens.json, so a palette change without a favicon update fails
  *   - the removed `bd-breakout` utility never returns to docs source or CSS; every docs section
@@ -37,6 +38,14 @@ const registryCheck = spawnSync("node", [join(HERE, "gen-registry.mjs"), "--chec
 });
 if (registryCheck.status !== 0) {
   errors.push(registryCheck.stderr.trim() || "registry is stale");
+}
+
+const shadcnRegistryCheck = spawnSync("node", [join(HERE, "gen-shadcn-registry.mjs"), "--check"], {
+  cwd: APP_DIR,
+  encoding: "utf8",
+});
+if (shadcnRegistryCheck.status !== 0) {
+  errors.push(shadcnRegistryCheck.stderr.trim() || "shadcn registry check failed");
 }
 
 /* 2. Raw colors ------------------------------------------------------------ */

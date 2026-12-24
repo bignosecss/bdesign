@@ -22,8 +22,8 @@ export const Sizes = () => (
 );
 
 export const AsLink = () => (
-  <Button asChild variant="text">
-    <a href="/settings">打开配置</a>
+  <Button render={<a href="/settings" />} variant="text">
+    打开配置
   </Button>
 );
 

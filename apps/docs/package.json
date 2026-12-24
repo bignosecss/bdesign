@@ -1,22 +1,23 @@
 {
-  "name": "@bignosecss/docs",
+  "name": "@pterosaurscannotfly/docs",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "registry": "node scripts/gen-registry.mjs",
+    "registry": "node scripts/gen-registry.mjs && node scripts/gen-shadcn-registry.mjs",
     "predev": "pnpm registry && node scripts/sync-architecture.mjs",
     "dev": "next dev -p 3000",
     "prebuild": "pnpm registry && node scripts/sync-architecture.mjs",
     "build": "next build",
     "postbuild": "node scripts/postbuild.mjs",
     "check": "node scripts/check-docs.mjs",
+    "test:registry": "node --test scripts/gen-shadcn-registry.test.mjs && node scripts/test-registry.mjs",
     "test:e2e": "playwright test",
     "serve": "node scripts/serve.mjs"
   },
   "dependencies": {
-    "@bignosecss/bdesign": "workspace:*",
-    "@bignosecss/bdesign-react": "workspace:*",
+    "@pterosaurscannotfly/bdesign": "workspace:*",
+    "@pterosaurscannotfly/bdesign-react": "workspace:*",
     "next": "^16.5.1",
     "next-themes": "^0.4.6",
     "pagefind": "^1.6.0",
@@ -32,6 +33,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "postcss": "^8.5.34",
+    "shadcn": "4.24.1",
     "tailwindcss": "^4.3.5",
     "typescript": "5.9.3"
   }

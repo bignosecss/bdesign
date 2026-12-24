@@ -8,7 +8,7 @@
   "whenNotToUse": [
     {
       "case": "只是跳转到另一个页面",
-      "useInstead": "路由的 <Link>，或 <Button asChild> 包住它"
+      "useInstead": "路由的 <Link>，或用 <Button render={<Link href=\"/settings\" />}> 渲染链接"
     },
     {
       "case": "空间很窄的纯图标动作",

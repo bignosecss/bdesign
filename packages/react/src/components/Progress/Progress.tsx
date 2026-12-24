@@ -1,7 +1,7 @@
 "use client";
 
-import { Progress as Primitive } from "@base-ui-components/react/progress";
-import { forwardRef, type HTMLAttributes } from "react";
+import { Progress as Primitive } from "@base-ui/react/progress";
+import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 
 const PROGRESS_VARIANTS = {
@@ -9,7 +9,7 @@ const PROGRESS_VARIANTS = {
   ring: "",
 } as const;
 
-export type ProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+export type ProgressProps = Omit<ComponentProps<"div">, "children"> & {
   /** Current value. Always determinate; indeterminate progress is a status word. */
   value: number;
   /** Maximum value. Defaults to 100. */
@@ -24,10 +24,15 @@ export type ProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
  * A determinate progress indicator. The value is real or the component should
  * not be used; use `ChatStatus` for work with no known duration.
  */
-export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progress(
-  { value, max = 100, label, variant = "bar", className, ...props },
+export function Progress({
+  value,
+  max = 100,
+  label,
+  variant = "bar",
+  className,
   ref,
-) {
+  ...props
+}: ProgressProps) {
   const safeMax = Number.isFinite(max) && max > 0 ? max : 100;
   const safeValue = Number.isFinite(value) ? Math.min(Math.max(value, 0), safeMax) : 0;
   const ratio = safeValue / safeMax;
@@ -90,4 +95,4 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
       )}
     </Primitive.Root>
   );
-});
+}

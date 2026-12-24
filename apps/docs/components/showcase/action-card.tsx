@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, Chip, Text } from "@bignosecss/bdesign-react";
+import { Badge, Button, Chip, Text } from "@pterosaurscannotfly/bdesign-react";
 import { useState } from "react";
 import { ShowcaseCard } from "./card-shell";
 

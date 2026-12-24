@@ -1,12 +1,12 @@
 "use client";
 
-import { forwardRef, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { assignRef } from "../../lib/chat-shared";
 import { Button } from "../Button/Button";
 import { Text } from "../Text/Text";
 
-export type ChatMessageProps = Omit<HTMLAttributes<HTMLDivElement>, "actions"> & {
+export type ChatMessageProps = Omit<ComponentProps<"div">, "actions"> & {
   /** Sender role; controls alignment and bubble surface. */
   from: "user" | "assistant" | "system";
   /** Delivery state; streaming marks the bubble busy and error adds the retry row. */
@@ -45,24 +45,22 @@ const MESSAGE_STATE_CLASSES: Record<NonNullable<ChatMessageProps["state"]>, stri
  * One transcript message. Actions are always mounted at a fixed row height so
  * revealing them never moves the bubble; they stay inert until hover or focus.
  */
-export const ChatMessage = forwardRef<HTMLDivElement, ChatMessageProps>(function ChatMessage(
-  {
-    from,
-    state = "complete",
-    actions,
-    actionsOpen,
-    defaultActionsOpen = false,
-    onActionsOpenChange,
-    onRetry,
-    retryLabel = "Retry",
-    errorLabel = "Response failed",
-    label,
-    className,
-    children,
-    ...props
-  },
+export function ChatMessage({
+  from,
+  state = "complete",
+  actions,
+  actionsOpen,
+  defaultActionsOpen = false,
+  onActionsOpenChange,
+  onRetry,
+  retryLabel = "Retry",
+  errorLabel = "Response failed",
+  label,
+  className,
+  children,
   ref,
-) {
+  ...props
+}: ChatMessageProps) {
   const innerRef = useRef<HTMLDivElement>(null);
   const [uncontrolledActionsOpen, setUncontrolledActionsOpen] = useState(defaultActionsOpen);
   const interactive = Boolean(actions);
@@ -162,4 +160,4 @@ export const ChatMessage = forwardRef<HTMLDivElement, ChatMessageProps>(function
       ) : null}
     </div>
   );
-});
+}

@@ -1,5 +1,5 @@
-import { Badge, Button, Heading, Text } from "@bignosecss/bdesign-react";
-import tokens from "@bignosecss/bdesign/tokens.json";
+import { Badge, Button, Heading, Text } from "@pterosaurscannotfly/bdesign-react";
+import tokens from "@pterosaurscannotfly/bdesign/tokens.json";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArchitectureFigure } from "@/components/architecture-figure";
@@ -52,8 +52,8 @@ const typeScale: TypeSpecimen[] = TYPE_SAMPLES.filter((item) => {
   sample: item.sample,
 }));
 
-const USAGE_CODE = `import "@bignosecss/bdesign-react/styles.css";
-import { Button, Field, Input } from "@bignosecss/bdesign-react";
+const USAGE_CODE = `import "@pterosaurscannotfly/bdesign-react/styles.css";
+import { Button, Field, Input } from "@pterosaurscannotfly/bdesign-react";
 
 export function SaveForm() {
   return (
@@ -174,11 +174,11 @@ export default async function MarketingHomePage() {
           </Text>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button asChild variant="filled" size="md">
-              <Link href={quickStartHref}>快速开始</Link>
+            <Button render={<Link href={quickStartHref} />} variant="filled" size="md">
+              快速开始
             </Button>
-            <Button asChild variant="tonal" size="md">
-              <Link href="/docs/components">浏览组件</Link>
+            <Button render={<Link href="/docs/components" />} variant="tonal" size="md">
+              浏览组件
             </Button>
           </div>
         </div>
@@ -302,7 +302,7 @@ export default async function MarketingHomePage() {
         aria-labelledby="quick-start-title"
         className="grid gap-8 border-t border-border-default pt-10 lg:grid-cols-2 lg:items-start lg:gap-12"
       >
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           <SectionHeader
             index="04"
             kicker="Quick start"
@@ -311,11 +311,14 @@ export default async function MarketingHomePage() {
           >
             样式表已经包含 token 与组件用到的样式，消费者不需要安装 Tailwind。需要在自己的代码里写
             token 工具类时，再导入{" "}
-            <code className="font-mono text-label-md">@bignosecss/bdesign/tailwind.css</code>。
+            <code className="font-mono text-label-md break-all">
+              @pterosaurscannotfly/bdesign/tailwind.css
+            </code>
+            。
           </SectionHeader>
           <div>
-            <Button asChild variant="outlined" size="md">
-              <Link href={quickStartHref}>阅读快速开始</Link>
+            <Button render={<Link href={quickStartHref} />} variant="outlined" size="md">
+              阅读快速开始
             </Button>
           </div>
         </div>

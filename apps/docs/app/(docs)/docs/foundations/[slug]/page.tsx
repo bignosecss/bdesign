@@ -1,5 +1,5 @@
-import { Badge, Heading, Text } from "@bignosecss/bdesign-react";
-import tokens from "@bignosecss/bdesign/tokens.json";
+import { Badge, Heading, Text } from "@pterosaurscannotfly/bdesign-react";
+import tokens from "@pterosaurscannotfly/bdesign/tokens.json";
 import { notFound } from "next/navigation";
 import { layoutRule } from "@/lib/layout-rule";
 import { foundations } from "@/lib/nav";

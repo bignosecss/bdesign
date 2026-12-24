@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Dialog, Menu, Text, Toast } from "@bignosecss/bdesign-react";
+import { Button, Dialog, Menu, Text, Toast } from "@pterosaurscannotfly/bdesign-react";
 import { useState } from "react";
 import { ShowcaseCard } from "./card-shell";
 
@@ -32,10 +32,8 @@ export function OverlayCard({ className }: { className?: string }) {
       <Toast.Provider>
         <div className="flex flex-wrap items-center gap-2">
           <Dialog>
-            <Dialog.Trigger asChild>
-              <Button variant="tonal" size="sm">
-                打开对话框
-              </Button>
+            <Dialog.Trigger render={<Button variant="tonal" size="sm" />}>
+              打开对话框
             </Dialog.Trigger>
             <Dialog.Content>
               <Dialog.Title>关于 bdesign</Dialog.Title>
@@ -43,19 +41,13 @@ export function OverlayCard({ className }: { className?: string }) {
                 bdesign 把 token、组件契约和文档放在同一个仓库里，并用一条命令验证它们没有漂移。
               </Dialog.Description>
               <Dialog.Footer>
-                <Dialog.Close asChild>
-                  <Button variant="text">关闭</Button>
-                </Dialog.Close>
+                <Dialog.Close render={<Button variant="text" />}>关闭</Dialog.Close>
               </Dialog.Footer>
             </Dialog.Content>
           </Dialog>
           <ToastButton />
           <Menu>
-            <Menu.Trigger asChild>
-              <Button variant="ghost" size="sm">
-                更多操作
-              </Button>
-            </Menu.Trigger>
+            <Menu.Trigger render={<Button variant="ghost" size="sm" />}>更多操作</Menu.Trigger>
             <Menu.Content>
               <Menu.Item onClick={() => setLast("重命名")}>重命名</Menu.Item>
               <Menu.Item onClick={() => setLast("复制链接")}>复制链接</Menu.Item>

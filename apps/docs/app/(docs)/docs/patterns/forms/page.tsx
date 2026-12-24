@@ -1,4 +1,4 @@
-import { Heading, Text } from "@bignosecss/bdesign-react";
+import { Heading, Text } from "@pterosaurscannotfly/bdesign-react";
 import { DemoPreview } from "@/components/demo-preview";
 import { InvalidEmailForm, NewProjectForm } from "@/components/pattern-demos/forms.demo";
 import { highlight } from "@/lib/highlight";

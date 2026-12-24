@@ -1,6 +1,6 @@
 "use client";
 
-import { PreviewCard as PreviewCardPrimitive } from "@base-ui-components/react/preview-card";
+import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { Button } from "../Button/Button";

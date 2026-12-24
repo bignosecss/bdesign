@@ -1,7 +1,7 @@
 "use client";
 
-import { Tabs as Primitive } from "@base-ui-components/react/tabs";
-import { createContext, forwardRef, useContext, type ComponentProps } from "react";
+import { Tabs as Primitive } from "@base-ui/react/tabs";
+import { createContext, useContext, type ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 
 type TabsVariant = "filled" | "underlined";
@@ -13,16 +13,13 @@ export type TabsRootProps = ComponentProps<typeof Primitive.Root> & {
   variant?: TabsVariant;
 };
 
-const Root = forwardRef<HTMLDivElement, TabsRootProps>(function Root(
-  { variant = "filled", className, ...props },
-  ref,
-) {
+function Root({ variant = "filled", className, ref, ...props }: TabsRootProps) {
   return (
     <VariantContext.Provider value={variant}>
       <Primitive.Root ref={ref} className={className as string} {...props} />
     </VariantContext.Provider>
   );
-});
+}
 
 const LIST_CLASSES: Record<TabsVariant, string> = {
   filled: "inline-flex items-center gap-1 rounded-full bg-surface-muted p-1",
@@ -36,10 +33,7 @@ const TAB_CLASSES: Record<TabsVariant, string> = {
     "border-b-2 border-transparent px-1 py-2 text-label-md text-content-secondary outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring data-[active]:border-accent-base data-[active]:text-content-primary data-[disabled]:opacity-50",
 };
 
-const List = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.List>>(function List(
-  { className, ...props },
-  ref,
-) {
+function List({ className, ref, ...props }: ComponentProps<typeof Primitive.List>) {
   const variant = useContext(VariantContext);
   return (
     <Primitive.List
@@ -48,22 +42,16 @@ const List = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.List>>(f
       {...props}
     />
   );
-});
+}
 
-const Tab = forwardRef<HTMLButtonElement, ComponentProps<typeof Primitive.Tab>>(function Tab(
-  { className, ...props },
-  ref,
-) {
+function Tab({ className, ref, ...props }: ComponentProps<typeof Primitive.Tab>) {
   const variant = useContext(VariantContext);
   return (
     <Primitive.Tab ref={ref} className={cn(TAB_CLASSES[variant], className as string)} {...props} />
   );
-});
+}
 
-const Panel = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.Panel>>(function Panel(
-  { className, ...props },
-  ref,
-) {
+function Panel({ className, ref, ...props }: ComponentProps<typeof Primitive.Panel>) {
   return (
     <Primitive.Panel
       ref={ref}
@@ -71,13 +59,11 @@ const Panel = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.Panel>>
       {...props}
     />
   );
-});
+}
 
-const Indicator = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.Indicator>>(
-  function Indicator({ className, ...props }, ref) {
-    return <Primitive.Indicator ref={ref} className={className as string} {...props} />;
-  },
-);
+function Indicator({ className, ref, ...props }: ComponentProps<typeof Primitive.Indicator>) {
+  return <Primitive.Indicator ref={ref} className={className as string} {...props} />;
+}
 
 export const Tabs = Object.assign(Root, { List, Tab, Panel, Indicator });
 

@@ -1,7 +1,7 @@
 "use client";
 
-import { Select as Primitive } from "@base-ui-components/react/select";
-import { forwardRef, type ComponentProps, type ReactNode } from "react";
+import { Select as Primitive } from "@base-ui/react/select";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 const Root = Primitive.Root;
@@ -14,10 +14,13 @@ export type SelectTriggerProps = ComponentProps<typeof Primitive.Trigger> & {
   placeholder?: ReactNode;
 };
 
-const Trigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(function Trigger(
-  { className, placeholder = "请选择", children, ...props },
+function Trigger({
+  className,
+  placeholder = "请选择",
+  children,
   ref,
-) {
+  ...props
+}: SelectTriggerProps) {
   return (
     <Primitive.Trigger ref={ref} className={cn(TRIGGER_CLASSES, className as string)} {...props}>
       <Primitive.Value>
@@ -44,12 +47,9 @@ const Trigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(function Trigg
       </Primitive.Icon>
     </Primitive.Trigger>
   );
-});
+}
 
-const Content = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.Popup>>(function Content(
-  { className, children, ...props },
-  ref,
-) {
+function Content({ className, children, ref, ...props }: ComponentProps<typeof Primitive.Popup>) {
   return (
     <Primitive.Portal>
       <Primitive.Positioner sideOffset={4} className="z-50">
@@ -70,12 +70,9 @@ const Content = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.Popup
       </Primitive.Positioner>
     </Primitive.Portal>
   );
-});
+}
 
-const Item = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.Item>>(function Item(
-  { className, ...props },
-  ref,
-) {
+function Item({ className, ref, ...props }: ComponentProps<typeof Primitive.Item>) {
   return (
     <Primitive.Item
       ref={ref}
@@ -89,51 +86,46 @@ const Item = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.Item>>(f
       {...props}
     />
   );
-});
+}
 
-const ItemText = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.ItemText>>(
-  function ItemText({ className, ...props }, ref) {
-    return <Primitive.ItemText ref={ref} className={className as string} {...props} />;
-  },
-);
+function ItemText({ className, ref, ...props }: ComponentProps<typeof Primitive.ItemText>) {
+  return <Primitive.ItemText ref={ref} className={className as string} {...props} />;
+}
 
-const ItemIndicator = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.ItemIndicator>>(
-  function ItemIndicator({ className, ...props }, ref) {
-    return (
-      <Primitive.ItemIndicator ref={ref} className={className as string} {...props}>
-        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5">
-          <path
-            d="M3 8.5l3.2 3L13 5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </Primitive.ItemIndicator>
-    );
-  },
-);
-
-const Group = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.Group>>(function Group(
-  { className, ...props },
+function ItemIndicator({
+  className,
   ref,
-) {
-  return <Primitive.Group ref={ref} className={cn("py-1", className as string)} {...props} />;
-});
+  ...props
+}: ComponentProps<typeof Primitive.ItemIndicator>) {
+  return (
+    <Primitive.ItemIndicator ref={ref} className={className as string} {...props}>
+      <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5">
+        <path
+          d="M3 8.5l3.2 3L13 5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </Primitive.ItemIndicator>
+  );
+}
 
-const GroupLabel = forwardRef<HTMLDivElement, ComponentProps<typeof Primitive.GroupLabel>>(
-  function GroupLabel({ className, ...props }, ref) {
-    return (
-      <Primitive.GroupLabel
-        ref={ref}
-        className={cn("px-2.5 py-1 text-label-sm text-content-tertiary", className as string)}
-        {...props}
-      />
-    );
-  },
-);
+function Group({ className, ref, ...props }: ComponentProps<typeof Primitive.Group>) {
+  return <Primitive.Group ref={ref} className={cn("py-1", className as string)} {...props} />;
+}
+
+function GroupLabel({ className, ref, ...props }: ComponentProps<typeof Primitive.GroupLabel>) {
+  return (
+    <Primitive.GroupLabel
+      ref={ref}
+      className={cn("px-2.5 py-1 text-label-sm text-content-tertiary", className as string)}
+      {...props}
+    />
+  );
+}
 
 export const Select = Object.assign(Root, {
   Trigger,

@@ -1,4 +1,35 @@
-# @bignosecss/bdesign-react
+# @pterosaurscannotfly/bdesign-react
+
+## 0.5.0
+
+### Minor Changes
+
+- d5992bd: Replace the Radix-style `asChild` API and local composition helpers with Base UI's native `render`
+  prop, and upgrade from `@base-ui-components/react` to `@base-ui/react` `^1.10.0`. Dialog, Menu and
+  HoverCard triggers now accept `render` directly; `Button` and `IconButton` support both element and
+  function `render` targets and merge props, classes, styles, events and refs into the rendered
+  element. References are now ordinary React 19 props, so `forwardRef` wrappers are removed.
+
+  This is a breaking API change. Replace `<Button asChild><Link href="/settings">设置</Link></Button>`
+  with `<Button render={<Link href="/settings" />}>设置</Button>`, and apply the same translation to
+  `IconButton`, `Dialog.Trigger`, `Dialog.Close`, `Menu.Trigger` and `HoverCard.Trigger`. Consumers
+  must use React and React DOM 19 or newer.
+
+### Patch Changes
+
+- 03ddc27: Split the `Chat` family into standalone Conversation component modules — `ChatComposer`,
+  `ChatMessageList`, `ChatMessage`, `ChatCitation`, `ChatToolCall`, `ChatToolTimeline`,
+  `ChatApproval`, `ChatStatus`, `ChatStreamingText` and `ChatArtifactPanel` — each with its own
+  metadata, demo, tests and generated docs page. Public named exports stay unchanged. The 21-term
+  AI chat vocabulary and both recordings move to the component pages that own them, the
+  `/docs/patterns/ai-chat` page is removed, and its docs and legacy URLs statically redirect to
+  `/docs/components/chat/`.
+- 225b8e3: Make the Skeleton sweep loop seamless: the `skeleton` motion token now uses `linear` timing,
+  the band is a narrower symmetric `surface.muted` sweep over a 300% gradient tile, and the
+  keyframes travel exactly one tile per loop. Previously `ease-in-out` timing and a 200%
+  background-position travel made the second pass stall mid-bar and snap off at the loop seam.
+- Updated dependencies [225b8e3]
+  - @pterosaurscannotfly/bdesign@0.5.0
 
 ## 0.4.0
 
@@ -30,7 +61,7 @@
 - Updated dependencies [90ba8bb]
 - Updated dependencies [42c7675]
 - Updated dependencies [fd71098]
-  - @bignosecss/bdesign@0.4.0
+  - @pterosaurscannotfly/bdesign@0.4.0
 
 ## 0.3.0
 
@@ -48,7 +79,7 @@
 ### Patch Changes
 
 - Updated dependencies [47e2831, d215fcf]
-  - @bignosecss/bdesign@0.3.0
+  - @pterosaurscannotfly/bdesign@0.3.0
 
 ## 0.2.2
 
@@ -61,7 +92,7 @@
   every frame so both behaviours stay covered.
 
 - Updated dependencies [6e9d02e]
-  - @bignosecss/bdesign@0.2.2
+  - @pterosaurscannotfly/bdesign@0.2.2
 
 ## 0.2.1
 
@@ -76,7 +107,7 @@
   so overlays scale and slide smoothly on enter and exit.
 
 - Updated dependencies [9d0d542]
-  - @bignosecss/bdesign@0.2.1
+  - @pterosaurscannotfly/bdesign@0.2.1
 
 ## 0.2.0
 
@@ -96,7 +127,7 @@
 ### Patch Changes
 
 - Updated dependencies
-  - @bignosecss/bdesign@0.2.0
+  - @pterosaurscannotfly/bdesign@0.2.0
 
 ## 0.1.0
 
@@ -115,4 +146,4 @@
 ### Patch Changes
 
 - Updated dependencies
-  - @bignosecss/bdesign@0.1.0
+  - @pterosaurscannotfly/bdesign@0.1.0

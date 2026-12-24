@@ -1,9 +1,9 @@
 "use client";
 
+import { useRender, type ComponentRenderFn, type HTMLProps } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
-import { forwardRef, type ButtonHTMLAttributes } from "react";
+import { isValidElement, type ComponentProps, type ReactElement } from "react";
 import { cn } from "../../lib/cn";
-import { Slot } from "../../lib/slot";
 
 export const buttonVariants = cva(
   [
@@ -35,25 +35,54 @@ export const buttonVariants = cva(
   },
 );
 
-export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
+export type ButtonState = {
+  /** Whether the button is disabled. */
+  disabled: boolean;
+};
+
+export type ButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
-    /** Render the child element instead of a `button`, merging props and ref. */
-    asChild?: boolean;
+    /**
+     * Render another element or function instead of the default `button`. Function targets
+     * keep the form-safe `type="button"` default; use an element target for links.
+     */
+    render?: ReactElement | ComponentRenderFn<HTMLProps, ButtonState>;
   };
 
 /**
- * Triggers an action. Navigation belongs in a link — use `asChild` with your router's Link.
- * Defaults to `type="button"` so it never submits a form by accident.
+ * Triggers an action. Navigation belongs in a link — use `render` with an anchor or your router's Link.
+ * Defaults to `type="button"` for the built-in button and function targets so it never submits a
+ * form by accident.
  */
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant, size, asChild = false, className, type, ...props },
+export function Button({
+  variant,
+  size,
+  className,
+  type,
+  disabled,
+  render,
   ref,
-) {
+  ...props
+}: ButtonProps) {
   const classes = cn(buttonVariants({ variant, size }), className);
+  // Function renderers and the built-in button keep the form-safe default; an
+  // explicit non-button element (a link, for example) must not receive `type`.
+  const defaultsToButton =
+    render === undefined ||
+    typeof render === "function" ||
+    (isValidElement(render) && render.type === "button");
+  const typeAttr = type ?? (defaultsToButton ? "button" : undefined);
 
-  if (asChild) {
-    return <Slot ref={ref} className={classes} {...props} />;
-  }
-
-  return <button ref={ref} type={type ?? "button"} className={classes} {...props} />;
-});
+  return useRender({
+    render,
+    ref,
+    state: { disabled: Boolean(disabled) },
+    props: {
+      ...props,
+      disabled,
+      className: classes,
+      ...(typeAttr !== undefined ? { type: typeAttr } : {}),
+    },
+    defaultTagName: "button",
+  });
+}

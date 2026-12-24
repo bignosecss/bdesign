@@ -1,6 +1,6 @@
 "use client";
 
-import { Progress, Skeleton, Tabs, Text } from "@bignosecss/bdesign-react";
+import { Progress, Skeleton, Tabs, Text } from "@pterosaurscannotfly/bdesign-react";
 import { ShowcaseCard } from "./card-shell";
 
 export function FeedbackCard({ className }: { className?: string }) {

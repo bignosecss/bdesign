@@ -26,7 +26,7 @@ Playwright snapshots, visual baselines, media binaries; `node_modules/`, `dist/`
 
 Gates, types, tests and generated outputs outrank authored prose. Never edit a generated output to
 match prose; fix its owner and regenerate: `DESIGN.md` (normative spec, only token source) →
-`pnpm --filter @bignosecss/bdesign build`; `*.meta.json` → `pnpm --filter @bignosecss/docs run registry`;
+`pnpm --filter @pterosaurscannotfly/bdesign build`; `*.meta.json` → `pnpm --filter @pterosaurscannotfly/docs run registry`;
 `docs/architecture/drawing.mjs` → `node docs/architecture/build-page.mjs`.
 
 ## Preserve the complete proposition

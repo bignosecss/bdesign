@@ -589,8 +589,8 @@ components:
 - Don't put `content.tertiary` on a raised surface; contrast falls below AA in light mode on every raised step and in dark mode on `surface.raised-highest` and `surface.muted`.
 - Don't add a second `filled` button to the same view.
 - Don't animate `height`, `width` or `top`.
-- Don't import from `@base-ui-components/react` in application code; import bdesign's wrapped
-  components instead.
+- Don't import from `@base-ui/react` in application code; import bdesign's wrapped components
+  instead.
 - Don't hand-edit generated CSS or JSON. Edit this file and rebuild.
 
 ## Appendix — Token naming

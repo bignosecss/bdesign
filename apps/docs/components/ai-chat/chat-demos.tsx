@@ -20,7 +20,7 @@ import {
   Text,
   type ChatArtifactPanelHandle,
   type ChatMessageRailItem,
-} from "@bignosecss/bdesign-react";
+} from "@pterosaurscannotfly/bdesign-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
 import { cn } from "@/lib/cn";

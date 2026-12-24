@@ -1,6 +1,6 @@
 "use client";
 
-import { Text } from "@bignosecss/bdesign-react";
+import { Text } from "@pterosaurscannotfly/bdesign-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ShowcaseCard } from "./card-shell";

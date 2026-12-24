@@ -5,7 +5,7 @@ import {
   CardTitle,
   Heading,
   Text,
-} from "@bignosecss/bdesign-react";
+} from "@pterosaurscannotfly/bdesign-react";
 import Link from "next/link";
 import { foundations } from "@/lib/nav";
 

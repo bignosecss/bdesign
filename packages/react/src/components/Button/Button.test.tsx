@@ -17,10 +17,10 @@ describe("Button", () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
-  it("renders the child element with asChild and keeps the classes", () => {
+  it("renders a custom element with render and keeps the classes", () => {
     render(
-      <Button asChild variant="text">
-        <a href="/settings">配置</a>
+      <Button render={<a href="/settings" />} variant="text">
+        配置
       </Button>,
     );
     const link = screen.getByRole("link", { name: "配置" });

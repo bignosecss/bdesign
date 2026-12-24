@@ -1,7 +1,7 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
-import { forwardRef, type ElementType, type HTMLAttributes } from "react";
+import type { ComponentProps, ElementType, Ref } from "react";
 import { cn } from "../../lib/cn";
 
 const textVariants = cva("font-sans", {
@@ -23,19 +23,17 @@ const textVariants = cva("font-sans", {
   defaultVariants: { size: "body-md", tone: "primary" },
 });
 
-export type TextProps = HTMLAttributes<HTMLElement> &
+export type TextProps = Omit<ComponentProps<"span">, "ref"> &
   VariantProps<typeof textVariants> & {
     /** Rendered element. Defaults to `span`. */
     as?: ElementType;
+    ref?: Ref<HTMLElement>;
   };
 
 /** Body text. Use `tone` for hierarchy, never a raw color. */
-export const Text = forwardRef<HTMLElement, TextProps>(function Text(
-  { as, size, tone, className, ...props },
-  ref,
-) {
+export function Text({ as, size, tone, className, ref, ...props }: TextProps) {
   const Component: ElementType = as ?? "span";
   return <Component ref={ref} className={cn(textVariants({ size, tone }), className)} {...props} />;
-});
+}
 
 export { textVariants };

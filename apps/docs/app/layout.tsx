@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import tokens from "@bignosecss/bdesign/tokens.json";
+import tokens from "@pterosaurscannotfly/bdesign/tokens.json";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { siteUrl } from "@/lib/site";

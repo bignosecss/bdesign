@@ -1,4 +1,4 @@
-import { Text } from "@bignosecss/bdesign-react";
+import { Text } from "@pterosaurscannotfly/bdesign-react";
 import Link from "next/link";
 import { footerNav, githubUrl, licenseUrl } from "@/lib/nav";
 import { Wordmark } from "./wordmark";

@@ -5,14 +5,16 @@
  *   - write static legacy redirect pages (meta refresh + canonical + visible link) for every
  *     old /components, /foundations, /patterns and /resources URL, plus the removed
  *     /docs/patterns/ai-chat and /patterns/ai-chat pages pointing at /docs/components/chat/
+ *   - verify out/r/ contains the exact fresh registry catalog and item JSON files
  *
  * Reads the exported tree under out/ (Next runs with trailingSlash true and the site at the
  * root); writes out/pagefind/ and redirect index.html files. Fails when Pagefind exits non-zero,
  * when out/docs is missing, or when no legacy section pages are found to redirect.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { generateRegistry, validateRegistry } from "./gen-shadcn-registry.mjs";
 
 const OUT = "out";
 const CANONICAL_ORIGIN = "https://bdesign.bignose.xyz";
@@ -89,4 +91,38 @@ if (count === 0) {
   process.exit(1);
 }
 
+const registry = generateRegistry();
+const registryErrors = validateRegistry(registry);
+if (registryErrors.length > 0) {
+  console.error(`docs: fresh registry validation failed (${registryErrors.length} error(s)):`);
+  for (const error of registryErrors) console.error(`  - ${error}`);
+  process.exit(1);
+}
+
+const registryProblems = [];
+const outRegistryDir = join(OUT, "r");
+for (const [name, expected] of registry.files) {
+  const file = join(outRegistryDir, name);
+  if (!existsSync(file)) {
+    registryProblems.push(`missing out/r/${name}`);
+    continue;
+  }
+  if (readFileSync(file, "utf8") !== expected) {
+    registryProblems.push(`stale out/r/${name}`);
+  }
+}
+if (existsSync(outRegistryDir)) {
+  for (const name of readdirSync(outRegistryDir)) {
+    if (!registry.files.has(name)) registryProblems.push(`unexpected out/r/${name}`);
+  }
+}
+if (registryProblems.length > 0) {
+  console.error(
+    `docs: built registry is missing or differs from fresh generation (${registryProblems.length} problem(s)):`,
+  );
+  for (const problem of registryProblems) console.error(`  - ${problem}`);
+  process.exit(1);
+}
+
 console.log(`docs: Pagefind index in out/pagefind, ${count} legacy redirect page(s) written`);
+console.log(`docs: out/r verified (${registry.files.size} files match fresh generation)`);
