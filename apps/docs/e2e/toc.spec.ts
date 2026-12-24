@@ -181,8 +181,10 @@ test.describe("TOC navigation label color", () => {
         "color",
         tertiary,
       );
-      const nested = tree.locator('a[href^="#"]').first();
-      await expect(nested).toHaveCSS("color", tertiary);
+      await expect(tree.getByRole("link", { name: "对比度矩阵 · 浅色", exact: true })).toHaveCSS(
+        "color",
+        tertiary,
+      );
     });
   }
 });

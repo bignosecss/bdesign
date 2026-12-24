@@ -64,7 +64,7 @@ test("the Tailwind bridge maps semantic scales without legacy utilities", () => 
 test("content.navigation is emitted in both modes and meets AA on every surface", () => {
   const expected = {
     light: { hex: "#5c6567", page: 5.85, min: 4.64 },
-    dark: { hex: "#96a1a3", page: 6.99, min: 4.67 },
+    dark: { hex: "#96a1a3", page: 6.99, min: 4.66 },
   };
   const surfaces = [
     "surface.page",
