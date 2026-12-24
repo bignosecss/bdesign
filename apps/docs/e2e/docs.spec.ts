@@ -327,14 +327,20 @@ test.describe("docs information architecture", () => {
     await expect(depsRow.getByRole("status")).toHaveText("已复制");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(depsCommand);
 
+    const dependencyList =
+      "@base-ui/react @pterosaurscannotfly/bdesign class-variance-authority clsx tailwind-merge";
     await managers.getByRole("button", { name: "npm", exact: true }).click();
     await expect(depsRow.locator('[data-install-command="deps"]')).toHaveText(
-      "npm install @base-ui/react @pterosaurscannotfly/bdesign class-variance-authority clsx tailwind-merge",
+      `npm install ${dependencyList}`,
     );
     await managers.getByRole("button", { name: "yarn", exact: true }).click();
-    await expect(depsRow.locator('[data-install-command="deps"]')).toContainText("yarn add ");
+    await expect(depsRow.locator('[data-install-command="deps"]')).toHaveText(
+      `yarn add ${dependencyList}`,
+    );
     await managers.getByRole("button", { name: "bun", exact: true }).click();
-    await expect(depsRow.locator('[data-install-command="deps"]')).toContainText("bun add ");
+    await expect(depsRow.locator('[data-install-command="deps"]')).toHaveText(
+      `bun add ${dependencyList}`,
+    );
     await managers.getByRole("button", { name: "pnpm", exact: true }).click();
 
     const fileCards = manualPanel.locator("[data-install-file]");
@@ -424,12 +430,15 @@ test.describe("docs information architecture", () => {
     ).toEqual(["app.css", "chat.css"]);
     const appCss = manualPanel.locator('[data-install-style="app.css"]');
     await expect(appCss).toContainText(".md-state");
+    await expect(appCss).toContainText('@import "./chat.css";');
     const chatCss = manualPanel.locator('[data-install-style="chat.css"]');
     await expect(chatCss).toContainText("chat-shimmer");
     await expect(chatCss).toContainText(".bds-chat-shimmer-text");
     await expect(chatCss).toContainText("prefers-reduced-motion");
     await expect(chatCss).toContainText("forced-colors");
-    await expect(manualPanel).toContainText("reduced-motion / forced-colors");
+    await expect(manualPanel).toContainText(
+      '把 chat.css 与 app.css 放在同一目录，下方 app.css 已用 @import "./chat.css"; 引入它',
+    );
   });
 
   test("CLI registry page lists every component install command", async ({ page, context }) => {
@@ -629,7 +638,8 @@ test.describe("docs information architecture", () => {
     await input.fill("AI 元素与完整目录");
     await expect
       .poll(async () => dialog.locator(".pagefind-ui__message").textContent(), { timeout: 10_000 })
-      .toMatch(/找到/);
+      .toMatch(/找到\s*[1-9]\d*/);
+    await expect.poll(async () => links.count(), { timeout: 10_000 }).toBeGreaterThan(0);
     const landingLinks = await links.evaluateAll((items) =>
       items
         .map((item) => item.getAttribute("href") ?? "")

@@ -15,7 +15,6 @@ import { a11yNotes } from "@/lib/a11y";
 import { chatTermsForComponent } from "@/lib/chat-vocabulary";
 import { componentSectionIds } from "@/lib/docs-nav";
 import { highlight } from "@/lib/highlight";
-import type { InstallCodeFile } from "@/lib/install";
 import { getComponentInstallation } from "@/lib/install-data";
 import { getEntry, registry } from "@/lib/registry";
 
@@ -38,17 +37,6 @@ function tokenHref(token: string): string {
   if (token.startsWith("--motion-")) return "/docs/foundations/motion";
   if (token.startsWith("--spacing-")) return "/docs/foundations/spacing";
   return "/docs/foundations/color";
-}
-
-async function highlightInstallFiles(
-  files: { path: string; code: string }[],
-): Promise<InstallCodeFile[]> {
-  return Promise.all(
-    files.map(async (file) => ({
-      ...file,
-      html: await highlight(file.code, file.path.endsWith(".css") ? "css" : "tsx"),
-    })),
-  );
 }
 
 function ProseList({ title, items }: { title: string; items: string[] }) {
@@ -107,10 +95,6 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
   const notes = a11yNotes[entry.name];
   const vocabularyCount = chatTermsForComponent(entry.name).length;
   const install = getComponentInstallation(slug);
-  const [installFiles, installStyles] = await Promise.all([
-    highlightInstallFiles(install.files),
-    highlightInstallFiles(install.styles),
-  ]);
   const importCode = `import { ${entry.name} } from "@/components/ui/${slug}";`;
 
   return (
@@ -147,8 +131,8 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
           slug={slug}
           cliCommands={install.cliCommands}
           dependencyCommands={install.dependencyCommands}
-          files={installFiles}
-          styles={installStyles}
+          files={install.files}
+          styles={install.styles}
           usesChatStyles={install.usesChatStyles}
         />
         <div data-npm-alternative>

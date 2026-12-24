@@ -13,6 +13,7 @@ import Link from "next/link";
 import { ArchitectureFigure } from "@/components/architecture-figure";
 import { DocsIntroDemos } from "@/components/docs-intro-demos";
 import { quickStartHref } from "@/lib/nav";
+import { registry } from "@/lib/registry";
 import { releaseVersion } from "@/lib/release";
 
 export const metadata = {
@@ -77,7 +78,7 @@ const starts = [
   {
     href: "/docs/resources/registry",
     title: "CLI 注册表",
-    body: "全部 33 个组件的 @bdesign 条目名称与安装命令，按名称排序。",
+    body: `全部 ${registry.length} 个组件的 @bdesign 条目名称与安装命令，按名称排序。`,
   },
 ];
 

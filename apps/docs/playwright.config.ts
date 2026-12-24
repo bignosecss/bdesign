@@ -17,6 +17,9 @@ function platformTag(): string {
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  // Several tests traverse every conversation or overflow page serially; 30 s left too little
+  // headroom for the static export on slower CI runners.
+  timeout: 60_000,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",

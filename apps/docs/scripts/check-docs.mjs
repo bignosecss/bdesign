@@ -392,11 +392,19 @@ if (!existsSync(gettingStartedFile)) {
   if (commandsBlock === undefined) {
     errors.push("could not parse COMMANDS from app/(docs)/docs/getting-started/page.tsx");
   } else {
-    const commands = [...commandsBlock.matchAll(/\[\s*"pnpm ([^"]+)"/g)].map((match) => match[1]);
-    if (commands.length === 0) {
-      errors.push("app/(docs)/docs/getting-started/page.tsx COMMANDS lists no pnpm commands");
+    const commandRows = [...commandsBlock.matchAll(/\[\s*"([^"]+)"/g)].map((match) => match[1]);
+    if (commandRows.length === 0) {
+      errors.push("app/(docs)/docs/getting-started/page.tsx COMMANDS lists no commands");
     }
-    for (const command of commands) {
+    for (const raw of commandRows) {
+      const match = raw.match(/^pnpm ([\w:.-]+)$/);
+      if (!match) {
+        errors.push(
+          `app/(docs)/docs/getting-started/page.tsx COMMANDS entry "${raw}" must be a bare "pnpm <script>" command`,
+        );
+        continue;
+      }
+      const command = match[1];
       if (!rootScripts.has(command)) {
         errors.push(
           `app/(docs)/docs/getting-started/page.tsx COMMANDS lists "pnpm ${command}" but root package.json has no "${command}" script`,

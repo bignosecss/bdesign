@@ -151,18 +151,19 @@ export function getComponentInstallation(slug: string): InstallationData {
   if (!base) fail(`component "${slug}" closure does not include the base style item`);
   const tokenImports = Object.keys(base.css ?? {}).filter((key) => key.startsWith("@import "));
   if (tokenImports.length === 0) fail(`base style item has no token @import rules`);
+  const usesChatStyles = closure.some(
+    (item) => item.name === "chat-styles" && item.type === "registry:style",
+  );
   mdStateCssCache ??= readSourceCss(MD_STATE_CSS, "md-state.css");
   const appCss = [
     '@import "tailwindcss";',
     ...tokenImports.map((key) => `${key};`),
+    ...(usesChatStyles ? ['@import "./chat.css";'] : []),
     "",
     mdStateCssCache,
     "",
   ].join("\n");
 
-  const usesChatStyles = closure.some(
-    (item) => item.name === "chat-styles" && item.type === "registry:style",
-  );
   const styles = [{ path: "app.css", code: appCss }];
   if (usesChatStyles) {
     chatCssCache ??= readSourceCss(CHAT_CSS, "chat.css");

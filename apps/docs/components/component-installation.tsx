@@ -115,7 +115,9 @@ function CodeCard({ file, kind }: { file: InstallCodeFile; kind: "file" | "style
         data-install-code
         className={cn("min-w-0 overflow-hidden", !expanded && "max-h-40")}
       >
-        <div className="min-w-0" dangerouslySetInnerHTML={{ __html: file.html }} />
+        <pre className="m-0 min-w-0 overflow-x-auto p-3 font-mono text-body-sm leading-relaxed text-content-primary">
+          <code>{file.code}</code>
+        </pre>
       </div>
     </div>
   );
@@ -201,7 +203,7 @@ export function ComponentInstallation({
               </Heading>
               <Text as="p" size="body-sm" tone="secondary" className="max-w-2xl">
                 共 {files.length} 个文件，按依赖顺序排列，组件入口在最后；路径遵循 components.json
-                的别名（默认 @/components/ui/… 与 @/lib/…）。
+                的别名（默认省略 @/ 前缀，显示为 components/ui/… 与 lib/…）。
               </Text>
               <ul className="flex flex-col gap-2">
                 {files.map((file) => (
@@ -216,11 +218,11 @@ export function ComponentInstallation({
                 3. 样式前置
               </Heading>
               <Text as="p" size="body-sm" tone="secondary" className="max-w-2xl">
-                在 @import &quot;tailwindcss&quot; 之后导入 token 样式并加入 md-state 基础规则
+                在 @import &quot;tailwindcss&quot; 之后导入 token 样式并加入 md-state 基础规则。
                 {usesChatStyles
-                  ? "；该组件还用到 Chat 共享样式（@theme、关键帧、.bds-chat-* 与 reduced-motion / forced-colors 规则）"
+                  ? '该组件还用到 Chat 共享样式（@theme、关键帧、.bds-chat-* 与 reduced-motion / forced-colors 规则）：把 chat.css 与 app.css 放在同一目录，下方 app.css 已用 @import "./chat.css"; 引入它。'
                   : ""}
-                。项目没有 Tailwind 时可改用编译版 npm 包。
+                项目没有 Tailwind 时可改用编译版 npm 包。
               </Text>
               <ul className="flex flex-col gap-2">
                 {styles.map((style) => (

@@ -7,10 +7,8 @@ export type PackageManager = (typeof packageManagers)[number];
 export type InstallCodeFile = {
   /** Install path relative to the project root, e.g. `components/ui/button.tsx`. */
   path: string;
-  /** Plain text passed to the copy button. */
+  /** Plain source text rendered in the code frame and passed to the copy button. */
   code: string;
-  /** Build-time Shiki HTML rendered inside the code frame. */
-  html: string;
 };
 
 /** Registry data derived for one component page. */
