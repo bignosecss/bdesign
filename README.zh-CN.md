@@ -67,7 +67,7 @@ TypeScript 类型生成的 props 表、使用的 token、无障碍说明与正�
 | [`@pterosaurscannotfly/bdesign-react`](packages/react) | React 组件，ESM + 类型 + 编译后的 `styles.css`                         |
 | [`@pterosaurscannotfly/docs`](apps/docs)               | 落地页与文档站（私有，不发布）                                         |
 
-两个发布包共享同一个版本（当前 0.5.0），由 Changesets 一起发布。bdesign 通过两条互补渠道分发：`@bdesign`
+两个发布包共享同一个版本（当前 0.5.1），由 Changesets 一起发布。bdesign 通过两条互补渠道分发：`@bdesign`
 命名空间下兼容 shadcn 的源码复制 registry，以及编译后的 npm 包。两条渠道里 token 都只作为 npm 依赖存在：
 registry 安装 `@pterosaurscannotfly/bdesign`，不复制 token CSS。
 

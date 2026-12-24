@@ -1,5 +1,13 @@
 # @pterosaurscannotfly/bdesign-react
 
+## 0.5.1
+
+### Patch Changes
+
+- Keep the documentation table-of-contents dot on the clicked section while smooth scrolling, fade dots with opacity transitions, and share a programmatic-scroll guard with a static gate against mismatched transition properties.
+- Updated dependencies
+  - @pterosaurscannotfly/bdesign@0.5.1
+
 ## 0.5.0
 
 ### Minor Changes
