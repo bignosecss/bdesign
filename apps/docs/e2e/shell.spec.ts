@@ -31,10 +31,9 @@ test.describe("site shell", () => {
       "href",
       "https://github.com/bignosecss/bdesign",
     );
-    await expect(header.getByRole("link", { name: "快速开始" })).toHaveAttribute(
-      "href",
-      "/docs/getting-started/",
-    );
+    // The approved prototype simplifies the desktop header: quick start lives in
+    // the hero and the mobile menu, not as a second header CTA.
+    await expect(header.getByRole("link", { name: "快速开始", exact: true })).toHaveCount(0);
 
     const footer = page.getByRole("contentinfo");
     await expect(footer.getByRole("link", { name: "快速开始" })).toHaveAttribute(

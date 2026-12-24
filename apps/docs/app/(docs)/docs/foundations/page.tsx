@@ -1,12 +1,6 @@
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Heading,
-  Text,
-} from "@pterosaurscannotfly/bdesign-react";
+import { Heading, Text } from "@pterosaurscannotfly/bdesign-react";
 import Link from "next/link";
+import { PageHeader } from "@/components/page-header";
 import { foundations } from "@/lib/nav";
 
 export const metadata = {
@@ -16,28 +10,33 @@ export const metadata = {
 
 export default function FoundationsIndex() {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <Heading level={1} size="lg">
-          基础
-        </Heading>
-        <Text tone="secondary">
-          所有值都来自 DESIGN.md。页面上的色板、字号和间距不是手写的，是构建时从 tokens.json
-          生成的。
-        </Text>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+    <div className="flex flex-col gap-12">
+      <PageHeader
+        pathname="/docs/foundations"
+        title="基础"
+        description="所有值都来自 DESIGN.md；色板、字号与间距在构建时从 tokens.json 生成。"
+      />
+      <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
         {foundations.map((page) => (
-          <Link key={page.slug} href={`/docs/foundations/${page.slug}`} className="no-underline">
-            <Card className="h-full hover:border-border-strong">
-              <CardHeader>
-                <CardTitle>{page.title}</CardTitle>
-                <CardDescription>{page.hint}</CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
+          <li key={page.slug} className="min-w-0 border-t border-border-default pt-3">
+            <Link
+              href={`/docs/foundations/${page.slug}`}
+              className="group flex min-w-0 flex-col gap-1 rounded-sm no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            >
+              <Heading
+                level={2}
+                size="lg"
+                className="group-hover:underline group-hover:underline-offset-4"
+              >
+                {page.title}
+              </Heading>
+              <Text as="p" size="body-sm" tone="secondary">
+                {page.hint}
+              </Text>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

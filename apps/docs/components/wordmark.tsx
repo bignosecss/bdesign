@@ -1,24 +1,18 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
-/** Geometric b mark: a plum stem and bowl with the brand pink as the counter. */
+/** Rounded brand mark: the pink fill with near-black ink, per the color contract. */
 export function WordmarkMark({ className }: { className?: string }) {
   return (
-    <svg
+    <span
       aria-hidden="true"
-      viewBox="0 0 28 24"
-      className={cn("size-6 shrink-0 text-accent-text", className)}
+      className={cn(
+        "inline-flex size-6 shrink-0 items-center justify-center rounded-sm bg-accent-base pb-px text-headline-sm leading-none font-bold text-accent-foreground",
+        className,
+      )}
     >
-      <rect x="3" y="2" width="5" height="20" rx="2.5" fill="currentColor" />
-      <circle
-        cx="15.5"
-        cy="14.5"
-        r="6"
-        className="fill-accent-base"
-        stroke="currentColor"
-        strokeWidth="4"
-      />
-    </svg>
+      b
+    </span>
   );
 }
 
@@ -33,7 +27,7 @@ export function Wordmark({ className }: { className?: string }) {
       )}
     >
       <WordmarkMark />
-      <span className="text-label-md font-bold text-content-primary">bdesign</span>
+      <span className="text-headline-sm font-bold text-content-primary">bdesign</span>
     </Link>
   );
 }

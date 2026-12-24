@@ -20,10 +20,10 @@ export function FeedbackCard({ className }: { className?: string }) {
         </Tabs.List>
         <Tabs.Panel value="progress" className="flex min-h-80 flex-col gap-5">
           <Progress value={64} label="索引 25 个来源" />
-          <div className="flex items-center gap-4 rounded-lg border border-border-default bg-surface-muted p-3">
+          <div className="flex items-center gap-4">
             <Progress value={60} label="已校验组件" variant="ring" className="w-24 shrink-0" />
             <Text as="p" size="body-sm" tone="secondary">
-              环形进度用于紧凑的单值；数值来自真实进度，没有已知时长的等待交给状态词。
+              环形进度用于紧凑的单值；没有已知时长的等待交给状态词。
             </Text>
           </div>
         </Tabs.Panel>

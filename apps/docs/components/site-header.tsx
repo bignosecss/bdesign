@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { githubUrl, quickStartHref } from "@/lib/nav";
+import { githubUrl } from "@/lib/nav";
 import { MobileMenu } from "./mobile-menu";
 import { PrimaryNav } from "./primary-nav";
 import { SearchDialog } from "./search-dialog";
@@ -7,7 +7,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { Wordmark } from "./wordmark";
 
 const stateTransition =
-  "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)]";
+  "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none";
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
@@ -15,12 +15,12 @@ const focusRing =
 export function SiteHeader({ version }: { version: string }) {
   return (
     <header className="bd-header sticky top-0 z-40" data-pagefind-ignore>
-      <div className="bd-header__bar flex h-14 items-center gap-1 px-5">
+      <div className="bd-header__bar flex h-14 w-full items-center gap-1 px-5">
         <Wordmark />
         <Link
           href="/docs/resources/changelog"
           aria-label={`版本 v${version} 更新日志`}
-          className={`ml-2 hidden items-center rounded-md px-1 py-2 font-mono text-caption text-content-tertiary no-underline hover:text-content-secondary sm:inline-flex ${stateTransition} ${focusRing}`}
+          className={`ml-1 hidden items-center rounded-md px-1 py-2 font-mono text-caption text-content-tertiary no-underline hover:text-content-secondary sm:inline-flex ${stateTransition} ${focusRing}`}
         >
           v{version}
         </Link>
@@ -33,7 +33,7 @@ export function SiteHeader({ version }: { version: string }) {
             target="_blank"
             rel="noreferrer"
             aria-label="GitHub 仓库"
-            className={`hidden size-10 shrink-0 items-center justify-center rounded-full text-content-primary hover:bg-surface-raised lg:inline-flex ${stateTransition} ${focusRing}`}
+            className={`hidden size-9 shrink-0 items-center justify-center rounded-full text-content-primary hover:bg-surface-raised lg:inline-flex ${stateTransition} ${focusRing}`}
           >
             <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
               <path
@@ -42,24 +42,6 @@ export function SiteHeader({ version }: { version: string }) {
               />
             </svg>
           </a>
-          <Link
-            href={quickStartHref}
-            className={`ml-1 hidden h-10 items-center gap-1.5 rounded-full px-3 text-label-md text-accent-text no-underline hover:bg-accent-muted-container lg:inline-flex ${stateTransition} ${focusRing}`}
-          >
-            快速开始
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 16 16"
-              className="size-3.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M3.5 8h9M8.5 4l4 4-4 4" />
-            </svg>
-          </Link>
           <MobileMenu version={version} />
         </div>
       </div>

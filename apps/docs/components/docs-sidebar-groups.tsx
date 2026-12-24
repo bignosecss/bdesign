@@ -45,7 +45,7 @@ function NavLink({
             touch ? "min-h-11 text-body-md" : "h-7 text-body-sm",
             stateTransition,
             active
-              ? "bg-accent-container text-accent-container-foreground"
+              ? "bg-surface-raised text-content-primary"
               : "text-content-secondary group-hover:bg-surface-raised group-hover:text-content-primary",
             "group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-focus-ring",
           )}
@@ -59,8 +59,8 @@ function NavLink({
 
 /**
  * Flat docs navigation shared by the desktop sidebar and mobile directory dialog.
- * Each row owns its background: the current page keeps an accent pill, and hovered rows
- * fade their own surface pill in place (no moving indicator to lag or smear).
+ * Each row owns its background: the current page uses a neutral raised surface,
+ * and hovered rows fade their own surface fill in place (no moving indicator).
  */
 export function DocsSidebarGroups({
   onNavigate,

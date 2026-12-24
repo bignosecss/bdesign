@@ -20,7 +20,7 @@ function Dot({ active }: { active: boolean }) {
     <span aria-hidden="true" className="inline-flex w-3 shrink-0 items-center">
       <span
         className={cn(
-          "size-1 rounded-full bg-accent-base",
+          "size-1 rounded-full bg-accent-text",
           dotTransition,
           active ? "opacity-100" : "opacity-0",
         )}

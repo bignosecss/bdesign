@@ -54,11 +54,9 @@ export function ConversationCard({ className }: { className?: string }) {
               组件把这一批答案交给调用方，由应用决定下一步。
             </Text>
           </div>
-          <div className="rounded-md border border-border-default bg-surface-muted p-3">
-            <Text as="p" size="body-sm" className="font-mono">
-              {answers[0]?.id} · {formatAnswer(answers[0])}
-            </Text>
-          </div>
+          <Text as="p" size="body-sm" className="font-mono text-content-secondary">
+            {answers[0]?.id} · {formatAnswer(answers[0])}
+          </Text>
           <Button
             variant="outlined"
             size="sm"

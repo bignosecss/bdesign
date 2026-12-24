@@ -71,7 +71,7 @@ export function TokenCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <Text as="p" size="body-sm" tone="secondary">
-          由 tokens.json 生成。点击色块或字阶复制 CSS 变量，明暗主题自动切换。
+          点击色块或字阶复制 CSS 变量；主题跟随系统切换。
         </Text>
         <p
           role="status"
@@ -91,15 +91,15 @@ export function TokenCard({
                 type="button"
                 onClick={() => copyToken(swatch.token)}
                 aria-label={`复制 CSS 变量 ${swatch.label}（${swatch.token}）`}
-                className="flex w-full flex-col gap-1.5 rounded-md border border-border-default bg-surface-default p-1.5 text-left transition-colors hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                className="flex w-full flex-col gap-1.5 rounded-sm bg-surface-muted p-1.5 text-left transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] hover:bg-surface-raised-high motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               >
                 <span
                   aria-hidden="true"
-                  className="flex h-10 w-full items-center justify-center rounded-sm border border-border-default"
+                  className="flex h-10 w-full items-center justify-center rounded-sm"
                   style={{ backgroundColor: `var(${swatch.token})` }}
                 >
                   {isCopied ? (
-                    <span className="rounded-full border border-border-default bg-surface-default p-0.5 text-content-primary">
+                    <span className="rounded-full bg-surface-default p-0.5 text-content-primary">
                       <CheckIcon />
                     </span>
                   ) : null}
@@ -118,7 +118,7 @@ export function TokenCard({
         })}
       </ul>
 
-      <ul className="grid gap-3 border-t border-border-default pt-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {typeScale.map((spec) => {
           const isCopied = copied === spec.token;
           return (
@@ -127,12 +127,12 @@ export function TokenCard({
                 type="button"
                 onClick={() => copyToken(spec.token)}
                 aria-label={`复制 CSS 变量 ${spec.token}（${spec.sample}）`}
-                className="flex w-full flex-col gap-1 rounded-md p-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                className="flex w-full flex-col gap-1 rounded-sm p-1 text-left transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] hover:bg-surface-muted motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               >
                 <span className={`${spec.className} block truncate text-content-primary`}>
                   {spec.sample}
                 </span>
-                <span className="flex items-center gap-1 font-mono text-caption text-content-tertiary">
+                <span className="flex items-center gap-1 font-mono text-caption text-content-secondary">
                   {spec.token}
                   {isCopied ? (
                     <span className="text-accent-text" aria-hidden="true">
@@ -146,14 +146,14 @@ export function TokenCard({
         })}
       </ul>
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border-default pt-3">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
         <Link
           href="/docs/foundations/color"
           className="inline-flex min-h-6 items-center rounded-sm text-label-sm text-accent-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         >
           查看全部 token →
         </Link>
-        <Text as="p" size="body-sm" tone="tertiary">
+        <Text as="p" size="body-sm" tone="secondary">
           每个值由 DESIGN.md 编译，check.mjs 校验明暗 parity 与对比度。
         </Text>
       </div>

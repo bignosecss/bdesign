@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button } from "@pterosaurscannotfly/bdesign-react";
+import { Button } from "@pterosaurscannotfly/bdesign-react";
 import Link from "next/link";
 import { useRef, type ComponentType } from "react";
 import { cn } from "@/lib/cn";
@@ -41,7 +41,7 @@ function TermCard({ term, playing }: { term: ChatTerm; playing: boolean }) {
       id={term.id}
       aria-labelledby={`${term.id}-title`}
       data-term={term.id}
-      className="flex min-w-0 scroll-mt-32 flex-col gap-3 rounded-lg border border-border-default bg-surface-default p-4"
+      className="flex min-w-0 scroll-mt-32 flex-col gap-3 border-t border-border-default pt-4"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -52,9 +52,9 @@ function TermCard({ term, playing }: { term: ChatTerm; playing: boolean }) {
             {term.aliases.join(" · ")}
           </p>
         </div>
-        <Badge tone="neutral" lang="en">
+        <span lang="en" className="shrink-0 text-caption text-content-secondary">
           {categoryLabel(term.category)}
-        </Badge>
+        </span>
       </div>
 
       <p className="text-body-sm text-content-secondary">{term.zh}</p>
@@ -63,8 +63,9 @@ function TermCard({ term, playing }: { term: ChatTerm; playing: boolean }) {
         ref={stageRef}
         data-demo={term.id}
         data-playing={demoPlaying}
+        data-md-ignore
         className={cn(
-          "relative flex min-w-0 items-center justify-center overflow-hidden rounded-lg border border-border-default bg-surface-muted p-4",
+          "relative flex min-w-0 items-center justify-center overflow-hidden rounded-lg bg-surface-muted p-4",
           term.wide ? "min-h-56" : "min-h-44",
         )}
       >
@@ -84,22 +85,18 @@ function TermCard({ term, playing }: { term: ChatTerm; playing: boolean }) {
         </p>
       </div>
 
-      <p className="border-t border-dashed border-border-default pt-2 font-mono text-label-sm text-content-tertiary">
-        {term.impl}
-      </p>
+      <p className="font-mono text-label-sm text-content-tertiary">{term.impl}</p>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="text-label-sm text-content-tertiary">Build with</span>
         {term.buildWith.map((item) => (
-          <Button
+          <Link
             key={item}
-            render={<Link href={buildWithHref(item)} />}
-            variant="outlined"
-            size="xs"
-            className="font-mono"
+            href={buildWithHref(item)}
+            className="rounded-sm font-mono text-label-sm text-accent-text underline decoration-border-strong underline-offset-2 hover:decoration-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             {item}
-          </Button>
+          </Link>
         ))}
       </div>
 
@@ -129,12 +126,18 @@ function VocabularySectionInner({ component }: { component: string }) {
 
   return (
     <div className="flex flex-col gap-5" data-testid="chat-vocabulary" data-playing={playing}>
-      <div className="flex flex-wrap items-center gap-2 border-b border-border-default pb-3">
+      <div className="flex flex-wrap items-center gap-2">
         <span className="text-label-sm text-content-tertiary" aria-live="polite">
           {terms.length} {terms.length === 1 ? "term" : "terms"}
         </span>
         <div className="ml-auto">
-          <Button type="button" variant="outlined" size="sm" onClick={() => setPlaying(!playing)}>
+          <Button
+            type="button"
+            variant="text"
+            size="sm"
+            className="h-7 rounded-sm px-2 text-label-sm"
+            onClick={() => setPlaying(!playing)}
+          >
             {playing ? "暂停所有演示" : "播放所有演示"}
           </Button>
         </div>
@@ -146,7 +149,7 @@ function VocabularySectionInner({ component }: { component: string }) {
         </p>
       ) : null}
 
-      <div className="grid grid-cols-1 items-start gap-4">
+      <div className="grid grid-cols-1 items-start gap-6">
         {terms.map((term) => (
           <TermCard key={term.id} term={term} playing={playing} />
         ))}

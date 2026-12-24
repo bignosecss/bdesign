@@ -13,9 +13,11 @@ function getHighlighter() {
 /** Build-time syntax highlighting. Dual themes are emitted as CSS variables. */
 export async function highlight(code: string, lang: "tsx" | "css" | "bash" | "json" = "tsx") {
   const highlighter = await getHighlighter();
-  return highlighter.codeToHtml(code, {
+  const html = await highlighter.codeToHtml(code, {
     lang,
     themes: { light: "github-light", dark: "github-dark" },
     defaultColor: false,
   });
+  // Shiki omits the language class, so keep it on the pre for the Markdown converter.
+  return html.replace('<pre class="shiki', `<pre data-md-lang="${lang}" class="shiki`);
 }
