@@ -1,12 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { TocItem, TocTreeNode } from "@/lib/docs-nav";
+import {
+  createProgrammaticScrollLock,
+  type ProgrammaticScrollLock,
+} from "@/lib/programmatic-scroll";
 
 const stateTransition =
   "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)]";
+const dotTransition =
+  "transition-opacity duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none";
 const itemBase = `flex items-center rounded-sm py-1.5 text-body-sm no-underline ${stateTransition} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring`;
 
 function Dot({ active }: { active: boolean }) {
@@ -15,7 +21,7 @@ function Dot({ active }: { active: boolean }) {
       <span
         className={cn(
           "size-1 rounded-full bg-accent-base",
-          stateTransition,
+          dotTransition,
           active ? "opacity-100" : "opacity-0",
         )}
       />
@@ -56,6 +62,7 @@ export function TableOfContents({
     [tree, items],
   );
   const [activeId, setActiveId] = useState<string | null>(null);
+  const lockRef = useRef<ProgrammaticScrollLock | null>(null);
 
   useEffect(() => {
     setActiveId(null);
@@ -64,8 +71,7 @@ export function TableOfContents({
   useEffect(() => {
     if (anchorIds.length === 0) return;
     let frame = 0;
-    const update = () => {
-      frame = 0;
+    const computeActive = () => {
       let current: string | null = null;
       for (const id of anchorIds) {
         const element = document.getElementById(id);
@@ -75,10 +81,29 @@ export function TableOfContents({
         const margin = Number.parseFloat(getComputedStyle(element).scrollMarginTop) || 0;
         if (element.getBoundingClientRect().top <= 88 + margin) current = id;
       }
-      setActiveId(current);
+      return current;
     };
+    const update = () => {
+      frame = 0;
+      if (lockRef.current?.isLocked()) return;
+      setActiveId(computeActive());
+    };
+    const recompute = () => {
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      update();
+    };
+    const lock = createProgrammaticScrollLock({
+      document,
+      window,
+      onUserTakeover: recompute,
+    });
+    lockRef.current = lock;
     const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      if (lock.isLocked() || frame) return;
+      frame = requestAnimationFrame(update);
     };
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -87,6 +112,8 @@ export function TableOfContents({
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);
+      lock.dispose();
+      if (lockRef.current === lock) lockRef.current = null;
     };
   }, [anchorIds, pathname]);
 
@@ -96,14 +123,20 @@ export function TableOfContents({
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     window.history.pushState(null, "", `#${id}`);
+    setActiveId(id);
     const element = document.getElementById(id);
+    const lock = lockRef.current;
     if (!element) {
-      setActiveId(id);
+      lock?.cancel();
       return;
     }
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    element.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    setActiveId(id);
+    const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
+    if (lock) {
+      lock.start(element, { id, behavior });
+    } else {
+      element.scrollIntoView({ behavior, block: "start" });
+    }
   };
 
   const anchorItem = (label: string, id: string, depth: number, key: string) => {
