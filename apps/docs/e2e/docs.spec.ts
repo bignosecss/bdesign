@@ -385,11 +385,9 @@ test.describe("docs information architecture", () => {
     await expect(appCss.getByRole("status")).toHaveText("已复制");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(".md-state");
 
-    const npmAlternative = installation.locator("[data-npm-alternative]");
-    await expect(npmAlternative).toContainText("@pterosaurscannotfly/bdesign-react");
-    await expect(
-      npmAlternative.getByRole("link", { name: "快速开始 · 通过 npm 安装" }),
-    ).toHaveAttribute("href", "/docs/getting-started/#install");
+    // The approved redesign removed the component-page npm alternative; the
+    // npm path lives on Getting Started and the CLI registry page.
+    await expect(installation.locator("[data-npm-alternative]")).toHaveCount(0);
 
     const usageSection = page.locator("section").filter({ has: page.locator("#usage") });
     await expect(usageSection.getByRole("heading", { level: 2, name: "使用" })).toBeVisible();
@@ -436,9 +434,8 @@ test.describe("docs information architecture", () => {
     await expect(chatCss).toContainText(".bds-chat-shimmer-text");
     await expect(chatCss).toContainText("prefers-reduced-motion");
     await expect(chatCss).toContainText("forced-colors");
-    await expect(manualPanel).toContainText(
-      '把 chat.css 与 app.css 放在同一目录，下方 app.css 已用 @import "./chat.css"; 引入它',
-    );
+    // Manual is commands and files only; the import link is visible in app.css.
+    await expect(manualPanel.locator("p")).toHaveCount(0);
   });
 
   test("CLI registry page lists every component install command", async ({ page, context }) => {
@@ -633,8 +630,8 @@ test.describe("docs information architecture", () => {
     await expect(input).toHaveAttribute("placeholder", "搜索文档…");
     const links = dialog.locator(".pagefind-ui__result-link");
 
-    // "AI 元素与完整目录" only appears on the landing page, which has no pagefind body.
-    // Partial term matches in other docs pages are allowed; the landing URL must never appear.
+    // The landing page has no pagefind body. The query matches docs pages, but the
+    // landing URL must never appear in results.
     await input.fill("AI 元素与完整目录");
     await expect
       .poll(async () => dialog.locator(".pagefind-ui__message").textContent(), { timeout: 10_000 })
