@@ -19,6 +19,9 @@
     "src",
     "README.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     "./styles.css": "./src/styles.css",
     "./tailwind.css": "./src/tailwind.css",

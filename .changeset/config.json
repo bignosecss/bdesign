@@ -4,7 +4,7 @@
   "commit": false,
   "fixed": [["@bignosecss/bdesign", "@bignosecss/bdesign-react"]],
   "linked": [],
-  "access": "restricted",
+  "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "ignore": ["@bignosecss/docs"]
