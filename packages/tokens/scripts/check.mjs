@@ -89,7 +89,7 @@ const SURFACES = [
   "surface.muted",
 ];
 
-const TEXT_ROLES = ["content.primary", "content.secondary", "accent.text"];
+const TEXT_ROLES = ["content.primary", "content.secondary", "content.navigation", "accent.text"];
 const FOREGROUND_PAIRS = [
   ["accent.base", "accent.foreground"],
   ["accent.container", "accent.container-foreground"],

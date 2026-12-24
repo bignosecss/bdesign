@@ -60,8 +60,9 @@ neutral scale for everything structural.
 
 - Use `accent.base` for fills and `accent.text` for text. They are different jobs, even when a
   value happens to be similar.
-- Use `content.primary` for text that the user acts on, `content.secondary` for explanation, and
-  `content.tertiary` only for information the user can safely skip.
+- Use `content.primary` for text that the user acts on, `content.secondary` for explanation,
+  `content.navigation` for resting navigation and tab-like labels, and `content.tertiary` only for
+  information the user can safely skip.
 - Never put `content.tertiary` on a raised surface: in light mode it drops below AA on every raised
   step and `surface.muted`, and in dark mode on `surface.raised-highest` and `surface.muted`.
 - Borders are split by job: `border.default` for decoration, `border.control` for form controls,
@@ -89,6 +90,7 @@ colors:
     content:
       primary: "#191c1d"
       secondary: "#3f484a"
+      navigation: "#5c6567"
       tertiary: "#697274"
     border:
       default: "#bfc8ca"
@@ -138,6 +140,7 @@ colors:
     content:
       primary: "#e1e3e3"
       secondary: "#bfc8ca"
+      navigation: "#96a1a3"
       tertiary: "#8d9698"
     border:
       default: "#3f484a"
@@ -188,6 +191,7 @@ colors:
 - **`surface.muted`** — de-emphasized surface. Use: muted badges, disabled regions, empty states. Avoid: primary content cards.
 - **`content.primary`** — primary text. Use: headings, body copy, actionable labels. Avoid: supporting metadata. Why: it stays at ≥ 13:1 in light and ≥ 9.5:1 in dark on every surface, so it never needs re-checking.
 - **`content.secondary`** — supporting text. Use: descriptions, metadata, input placeholders. Avoid: long-form paragraphs.
+- **`content.navigation`** — resting navigation text. Use: resting navigation and tab-like interactive labels, such as top-level docs table-of-contents labels; hover and active states move to `content.primary`, while deeper nested anchors may step down to `content.tertiary`. Avoid: body copy, explanatory text, static metadata (use `content.primary`, `content.secondary` or `content.tertiary`). Why: it reaches WCAG AA on every surface in both modes — at least 4.64:1 in light and 4.66:1 in dark — so navigation labels can sit on `surface.page`, `surface.default`, `surface.raised*` or `surface.muted` without the contrast failures of `content.tertiary`.
 - **`content.tertiary`** — skippable information. Use: table units, timestamps, disabled labels. Avoid: `surface.raised*`; in light mode contrast falls below AA on every raised step and `surface.muted`, and in dark mode on `surface.raised-highest` and `surface.muted`. Why: it trades legibility for hierarchy, and only on page/default.
 - **`border.default`** — decorative divider. Use: card outlines, separators. Avoid: form-control boundaries. Why: it is decorative and does not carry the 3:1 non-text requirement.
 - **`border.strong`** — emphasized edge. Use: containers that need a visible boundary, outlined buttons. Avoid: hairline dividers.
@@ -580,6 +584,8 @@ components:
   it here before adding a raw value.
 - Use `accent.text` for text and `accent.base` for fills.
 - Use `border.control` on inputs and `border.default` for decoration.
+- Use `content.navigation` for navigation labels at rest, and move them to `content.primary` on
+  hover or when active.
 - Use a surface step for hierarchy inside a page and `elevation-overlay` for floating layers.
 - Put the single most important action in `filled`; everything else defaults to `tonal`.
 
@@ -587,6 +593,8 @@ components:
 
 - Don't use `accent.base` as a text color. Use `accent.text`.
 - Don't put `content.tertiary` on a raised surface; contrast falls below AA in light mode on every raised step and in dark mode on `surface.raised-highest` and `surface.muted`.
+- Don't use `content.navigation` for body copy, explanatory text or static metadata; it is only
+  for resting navigation labels.
 - Don't add a second `filled` button to the same view.
 - Don't animate `height`, `width` or `top`.
 - Don't import from `@base-ui/react` in application code; import bdesign's wrapped components
@@ -602,7 +610,7 @@ role name, and a token that no component uses is not part of the system.
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Palette    | `brand.primary`, `brand.on-primary`, `brand.plum`, `brand.plum-light`                                                                                                                  |
 | Surface    | `surface.page`, `surface.default`, `surface.raised`, `surface.raised-high`, `surface.raised-highest`, `surface.muted`                                                                  |
-| Content    | `content.primary`, `content.secondary`, `content.tertiary`                                                                                                                             |
+| Content    | `content.primary`, `content.secondary`, `content.navigation`, `content.tertiary`                                                                                                       |
 | Border     | `border.default`, `border.strong`, `border.control`                                                                                                                                    |
 | Decoration | `decoration.grid`                                                                                                                                                                      |
 | Accent     | `accent.base`, `accent.foreground`, `accent.container`, `accent.container-foreground`, `accent.muted-container`, `accent.muted-container-foreground`, `accent.text`                    |

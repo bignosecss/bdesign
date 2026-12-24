@@ -155,7 +155,7 @@ export function TableOfContents({
             ? "text-content-primary"
             : depth > 1
               ? "text-content-tertiary"
-              : "text-content-secondary",
+              : "text-content-navigation",
         )}
       >
         <Dot active={active} />
@@ -173,7 +173,7 @@ export function TableOfContents({
         itemBase,
         "hover:text-content-primary",
         depthIndent(depth),
-        active ? "text-content-primary" : "text-content-secondary",
+        active ? "text-content-primary" : "text-content-navigation",
       )}
     >
       <Dot active={active} />

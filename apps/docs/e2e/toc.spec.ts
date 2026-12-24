@@ -114,6 +114,81 @@ test.describe("TOC active state", () => {
   });
 });
 
+/** Resolve a CSS custom property to the computed color it produces in the current theme. */
+async function resolveTokenColor(page: Page, token: string): Promise<string> {
+  return page.evaluate((name) => {
+    const probe = document.createElement("span");
+    probe.style.color = `var(${name})`;
+    probe.setAttribute("aria-hidden", "true");
+    document.body.append(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  }, token);
+}
+
+test.describe("TOC navigation label color", () => {
+  for (const scheme of ["light", "dark"] as const) {
+    test(`rest uses content.navigation and hover/active use content.primary in ${scheme}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "no-preference" });
+      await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
+      await page.waitForFunction(
+        (dark) => document.documentElement.classList.contains("dark") === dark,
+        scheme === "dark",
+      );
+
+      const navigation = await resolveTokenColor(page, "--content-navigation");
+      const primary = await resolveTokenColor(page, "--content-primary");
+      const tertiary = await resolveTokenColor(page, "--content-tertiary");
+      expect(navigation).not.toBe(primary);
+      expect(navigation).not.toBe(tertiary);
+
+      const link = page
+        .getByRole("navigation", { name: "本页目录导航" })
+        .getByRole("link", { name: "Props", exact: true });
+      await expect(link).not.toHaveAttribute("aria-current", /.+/);
+      await expect(link).toHaveCSS("color", navigation);
+      await expect(link).toHaveCSS("transition-property", /(?:^|, )color(?:,|$)/);
+      await expect(link).toHaveCSS("transition-duration", "0.15s");
+      await expect(link).toHaveCSS("transition-timing-function", "cubic-bezier(0.4, 0, 0.2, 1)");
+
+      await link.hover();
+      await expect(link).toHaveCSS("color", primary);
+
+      await link.click();
+      await expect(page).toHaveURL(/#props$/);
+      await expect(link).toHaveAttribute("aria-current", "location");
+      await expect(link).toHaveCSS("color", primary);
+
+      // A nested tree anchor keeps the tertiary skippable level at rest.
+      await page.goto("/docs/foundations/color/", { waitUntil: "networkidle" });
+      await page.waitForFunction(
+        (dark) => document.documentElement.classList.contains("dark") === dark,
+        scheme === "dark",
+      );
+      const tree = page.getByRole("navigation", { name: "本页目录导航" });
+      const pageLink = tree.getByRole("link", { name: "颜色", exact: true });
+      await expect(pageLink).toHaveAttribute("aria-current", "page");
+      await expect(pageLink).toHaveCSS("color", primary);
+      const foundationPage = tree.getByRole("link", { name: "基础", exact: true });
+      await expect(foundationPage).not.toHaveAttribute("aria-current", /.+/);
+      await expect(foundationPage).toHaveCSS("color", navigation);
+      const siblingPage = tree.getByRole("link", { name: "字体", exact: true });
+      await expect(siblingPage).toHaveCSS("color", navigation);
+      await expect(tree.getByRole("link", { name: "Palette", exact: true })).toHaveCSS(
+        "color",
+        tertiary,
+      );
+      await expect(tree.getByRole("link", { name: "对比度矩阵 · 浅色", exact: true })).toHaveCSS(
+        "color",
+        tertiary,
+      );
+    });
+  }
+});
+
 test.describe("TOC dot motion", () => {
   const targetHref = "#do-dont";
 

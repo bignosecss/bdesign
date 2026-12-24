@@ -19,6 +19,7 @@
   --surface-muted: oklch(91.42899% 0.00216 197.11978);
   --content-primary: oklch(22.36917% 0.00495 219.69098);
   --content-secondary: oklch(39.42824% 0.0122 212.58151);
+  --content-navigation: oklch(49.96745% 0.01158 212.55207);
   --content-tertiary: oklch(54.51136% 0.01136 212.54491);
   --border-default: oklch(82.6401% 0.01031 212.5255);
   --border-strong: oklch(56.80518% 0.01209 204.04843);
@@ -185,6 +186,7 @@
   --surface-muted: oklch(32.6412% 0.00453 219.61503);
   --content-primary: oklch(91.42899% 0.00216 197.11978);
   --content-secondary: oklch(82.6401% 0.01031 212.5255);
+  --content-navigation: oklch(70.08255% 0.01289 209.80012);
   --content-tertiary: oklch(66.64311% 0.01084 212.53316);
   --border-default: oklch(39.42824% 0.0122 212.58151);
   --border-strong: oklch(65.32391% 0.01089 212.53409);
