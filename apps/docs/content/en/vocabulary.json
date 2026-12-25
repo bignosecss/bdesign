@@ -36,7 +36,7 @@
   "terms": [
     {
       "id": "streaming-blur-in",
-      "component": "ChatStreamingText",
+      "component": "StreamingText",
       "term": "Streaming blur-in",
       "aliases": ["block fade-in", "de-blur reveal"],
       "category": "streaming",
@@ -45,11 +45,11 @@
       "sayThis": "Fade each newly inserted markdown block in over 600ms with @starting-style; keep opacity only and don't animate every token.",
       "impl": "opacity 0→1 · 600ms ease-out · @starting-style · block-level · no filter",
       "related": ["streaming-caret", "progressive-markdown", "typewriter"],
-      "buildWith": ["ChatStreamingText", "--motion-stream-in"]
+      "buildWith": ["StreamingText", "--motion-stream-in"]
     },
     {
       "id": "streaming-caret",
-      "component": "ChatStreamingText",
+      "component": "StreamingText",
       "term": "Streaming caret",
       "aliases": ["streaming cursor", "blink caret"],
       "category": "streaming",
@@ -58,11 +58,11 @@
       "sayThis": "Keep a blinking block caret at the end of the text while the answer streams, and remove it when done.",
       "impl": "motion.caret-blink · 8×16px · hide on done",
       "related": ["streaming-blur-in", "typewriter"],
-      "buildWith": ["ChatStreamingText", "--motion-caret-blink"]
+      "buildWith": ["StreamingText", "--motion-caret-blink"]
     },
     {
       "id": "typewriter",
-      "component": "ChatStreamingText",
+      "component": "StreamingText",
       "term": "Typewriter effect",
       "aliases": ["typewriter", "character reveal"],
       "category": "streaming",
@@ -71,11 +71,11 @@
       "sayThis": "Reveal the intro line with a typewriter at 45ms per character, with no blur.",
       "impl": "motion.typewriter cadence · fixed cadence · steps(1) caret",
       "related": ["streaming-caret", "streaming-blur-in"],
-      "buildWith": ["ChatStreamingText", "--motion-typewriter"]
+      "buildWith": ["StreamingText", "--motion-typewriter"]
     },
     {
       "id": "progressive-markdown",
-      "component": "ChatStreamingText",
+      "component": "StreamingText",
       "term": "Progressive markdown",
       "aliases": ["incremental markdown", "partial markdown"],
       "category": "streaming",
@@ -84,11 +84,11 @@
       "sayThis": "Stream markdown progressively, but only commit bold and links at safe token boundaries.",
       "impl": "incremental parse · commit on boundary · motion.markdown-flash",
       "related": ["streaming-blur-in", "citation-chip"],
-      "buildWith": ["ChatStreamingText", "--motion-markdown-flash"]
+      "buildWith": ["StreamingText", "--motion-markdown-flash"]
     },
     {
       "id": "shimmer-label",
-      "component": "ChatStatus",
+      "component": "StatusIndicator",
       "term": "Shimmer label",
       "aliases": ["shimmer text", "thinking shimmer"],
       "category": "status",
@@ -97,11 +97,11 @@
       "sayThis": "Show a ‘Thinking…’ label with a slow shimmer sweep instead of a spinner.",
       "impl": "background-clip:text · narrow 200% sweep · motion.shimmer",
       "related": ["phase-label", "typing-dots"],
-      "buildWith": ["ChatStatus", "--motion-shimmer"]
+      "buildWith": ["StatusIndicator", "--motion-shimmer"]
     },
     {
       "id": "typing-dots",
-      "component": "ChatStatus",
+      "component": "StatusIndicator",
       "term": "Typing dots",
       "aliases": ["thinking dots", "typing indicator"],
       "category": "status",
@@ -110,11 +110,11 @@
       "sayThis": "Use three-dot typing dots for short waits, not for long generations.",
       "impl": "3 × 6px dots · motion.typing-dots · 150ms stagger",
       "related": ["shimmer-label", "status-ticker"],
-      "buildWith": ["ChatStatus", "--motion-typing-dots"]
+      "buildWith": ["StatusIndicator", "--motion-typing-dots"]
     },
     {
       "id": "status-ticker",
-      "component": "ChatStatus",
+      "component": "StatusIndicator",
       "term": "Status ticker",
       "aliases": ["live elapsed timer", "status ticker"],
       "category": "status",
@@ -123,11 +123,11 @@
       "sayThis": "Show elapsed time as ‘Working 3s’, then switch to ‘Worked for 12s’ when it finishes.",
       "impl": "900ms tick · tabular-nums · Working → Worked",
       "related": ["phase-label", "tool-timeline"],
-      "buildWith": ["ChatStatus", "Dot"]
+      "buildWith": ["StatusIndicator", "Dot"]
     },
     {
       "id": "phase-label",
-      "component": "ChatStatus",
+      "component": "StatusIndicator",
       "term": "Phase label",
       "aliases": ["phase status", "progress label"],
       "category": "status",
@@ -136,11 +136,11 @@
       "sayThis": "Name the current phase ('Searching the web', 'Reading 3 sources', 'Drafting') instead of a generic spinner.",
       "impl": "1.9s per phase · swap-out 280ms / swap-in 320ms · verb + object",
       "related": ["status-ticker", "tool-timeline"],
-      "buildWith": ["ChatStatus", "Dot", "--motion-swap-out", "--motion-swap-in"]
+      "buildWith": ["StatusIndicator", "Dot", "--motion-swap-out", "--motion-swap-in"]
     },
     {
       "id": "tool-timeline",
-      "component": "ChatToolTimeline",
+      "component": "ToolTimeline",
       "term": "Tool-call timeline",
       "aliases": ["activity rail", "agent timeline"],
       "category": "agents",
@@ -149,11 +149,11 @@
       "sayThis": "Render each tool call on a vertical timeline: queued dot, spinning arc, checkmark.",
       "impl": "event-driven stagger · 950ms/row · rail 1px · motion.spin",
       "related": ["tool-call-card", "status-ticker", "crossfade-swap"],
-      "buildWith": ["ChatToolTimeline", "--motion-row-in", "--motion-spin"]
+      "buildWith": ["ToolTimeline", "--motion-row-in", "--motion-spin"]
     },
     {
       "id": "crossfade-swap",
-      "component": "ChatToolTimeline",
+      "component": "ToolTimeline",
       "term": "Crossfade swap",
       "aliases": ["state swap", "dissolve"],
       "category": "agents",
@@ -162,11 +162,11 @@
       "sayThis": "Crossfade the running tool list into the result card; make the exit faster than the enter.",
       "impl": "exit 280ms ease-out · enter 320ms cubic-bezier(.32,.72,0,1) · opacity/translate",
       "related": ["tool-call-card", "tool-timeline"],
-      "buildWith": ["ChatToolTimeline", "Card", "--motion-swap-out", "--motion-swap-in"]
+      "buildWith": ["ToolTimeline", "Card", "--motion-swap-out", "--motion-swap-in"]
     },
     {
       "id": "tool-call-card",
-      "component": "ChatToolCall",
+      "component": "ToolCall",
       "term": "Tool-call card",
       "aliases": ["function-call card", "tool card"],
       "category": "agents",
@@ -175,11 +175,11 @@
       "sayThis": "Collapse each tool call into a one-line card that expands to show its input and output.",
       "impl": "instant layout · opacity/translate motion.row-in · chevron rotate",
       "related": ["tool-timeline", "approval-card"],
-      "buildWith": ["ChatToolCall", "Card"]
+      "buildWith": ["ToolCall", "Card"]
     },
     {
       "id": "approval-card",
-      "component": "ChatApproval",
+      "component": "Confirmation",
       "term": "Approval card",
       "aliases": ["permission card", "confirmation card"],
       "category": "agents",
@@ -188,7 +188,7 @@
       "sayThis": "Ask for permission with an inline approval card, not a blocking modal.",
       "impl": "row-in motion · inline · two equal actions",
       "related": ["tool-call-card", "error-retry"],
-      "buildWith": ["ChatApproval", "Button", "--motion-row-in"]
+      "buildWith": ["Confirmation", "Button", "--motion-row-in"]
     },
     {
       "id": "skeleton-shimmer",
@@ -218,7 +218,7 @@
     },
     {
       "id": "citation-chip",
-      "component": "ChatCitation",
+      "component": "InlineCitation",
       "term": "Citation chip",
       "aliases": ["source chip", "citation pill"],
       "category": "conversation",
@@ -227,11 +227,11 @@
       "sayThis": "Use inline citation chips that open a source hover card on hover or focus.",
       "impl": "full-radius pill · hover/focus card · motion.state-change · elevation-overlay",
       "related": ["progressive-markdown", "message-actions"],
-      "buildWith": ["ChatCitation", "--motion-state-change", "--elevation-overlay"]
+      "buildWith": ["InlineCitation", "--motion-state-change", "--elevation-overlay"]
     },
     {
       "id": "message-actions",
-      "component": "ChatMessage",
+      "component": "Message",
       "term": "Message actions",
       "aliases": ["hover actions", "message toolbar"],
       "category": "conversation",
@@ -240,11 +240,11 @@
       "sayThis": "Reveal copy, retry, and feedback actions on message hover and keyboard focus.",
       "impl": "opacity/translate · motion.state-change · hover/focus · fixed row",
       "related": ["citation-chip", "composer-states"],
-      "buildWith": ["ChatMessage", "Button", "--motion-state-change"]
+      "buildWith": ["Message", "Button", "--motion-state-change"]
     },
     {
       "id": "message-minimap",
-      "component": "ChatMessageRail",
+      "component": "MessageRail",
       "term": "Message minimap",
       "aliases": ["message rail", "conversation map", "timeline minimap"],
       "category": "conversation",
@@ -253,11 +253,11 @@
       "sayThis": "Add a 72px message minimap where hovering or arrowing along the rail previews the nearest user message and clicking jumps to it.",
       "impl": "nearest tick by pointer Y · scale 1/.667/.417/.333 · 150ms scale/opacity · preview 320px · click jump",
       "related": ["message-actions", "stick-to-bottom", "citation-chip"],
-      "buildWith": ["ChatMessageRail", "--motion-state-change", "--elevation-overlay"]
+      "buildWith": ["MessageRail", "--motion-state-change", "--elevation-overlay"]
     },
     {
       "id": "composer-states",
-      "component": "ChatComposer",
+      "component": "PromptInput",
       "term": "Composer states",
       "aliases": ["composer morph", "send/stop toggle"],
       "category": "composer",
@@ -266,11 +266,11 @@
       "sayThis": "Morph the send button into a stop square while generating, and show attachments as removable chips.",
       "impl": "morph motion.state-change · chip swap-in · Input body-md",
       "related": ["message-actions", "stick-to-bottom"],
-      "buildWith": ["ChatComposer", "IconButton", "Chip", "Input", "--motion-state-change"]
+      "buildWith": ["PromptInput", "IconButton", "Chip", "Input", "--motion-state-change"]
     },
     {
       "id": "error-retry",
-      "component": "ChatMessage",
+      "component": "Message",
       "term": "Error + retry",
       "aliases": ["inline retry", "partial failure"],
       "category": "errors",
@@ -279,11 +279,11 @@
       "sayThis": "On failure, keep the partial answer and show an inline Retry instead of a toast.",
       "impl": "motion.shake · inline retry · keep partial text",
       "related": ["approval-card", "status-ticker"],
-      "buildWith": ["ChatMessage", "Button", "--motion-shake"]
+      "buildWith": ["Message", "Button", "--motion-shake"]
     },
     {
       "id": "push-drawer",
-      "component": "ChatArtifactPanel",
+      "component": "ArtifactPanel",
       "term": "Push drawer",
       "aliases": ["slide-over", "artifact panel", "FLIP layout"],
       "category": "layout",
@@ -292,12 +292,12 @@
       "sayThis": "Push the chat column narrower as the artifact panel slides in from the right; don’t overlay it.",
       "impl": "translateX(100%)→0 · motion.panel · scoped View Transition · overflow clip",
       "related": ["stick-to-bottom", "message-actions"],
-      "buildWith": ["ChatArtifactPanel", "Button", "--motion-panel"],
+      "buildWith": ["ArtifactPanel", "Button", "--motion-panel"],
       "wide": true
     },
     {
       "id": "stick-to-bottom",
-      "component": "ChatMessageList",
+      "component": "MessageScroller",
       "term": "Stick to bottom",
       "aliases": ["auto-scroll", "scroll anchoring", "follow output"],
       "category": "layout",
@@ -306,7 +306,7 @@
       "sayThis": "Stick to the newest message while streaming, but stop if the user scrolls up and show a jump pill.",
       "impl": "threshold 40px · scroll event · Jump to latest",
       "related": ["push-drawer", "status-ticker"],
-      "buildWith": ["ChatMessageList", "Button"],
+      "buildWith": ["MessageScroller", "Button"],
       "wide": true
     }
   ]

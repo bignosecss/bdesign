@@ -66,19 +66,19 @@
       "id": "ai-elements",
       "label": "AI Elements",
       "routes": [
-        "/docs/components/ask-user-question",
+        "/docs/components/artifact-panel",
         "/docs/components/chat",
-        "/docs/components/chat-approval",
-        "/docs/components/chat-artifact-panel",
-        "/docs/components/chat-citation",
-        "/docs/components/chat-composer",
-        "/docs/components/chat-message",
-        "/docs/components/chat-message-list",
-        "/docs/components/chat-message-rail",
-        "/docs/components/chat-status",
-        "/docs/components/chat-streaming-text",
-        "/docs/components/chat-tool-call",
-        "/docs/components/chat-tool-timeline"
+        "/docs/components/confirmation",
+        "/docs/components/inline-citation",
+        "/docs/components/message",
+        "/docs/components/message-rail",
+        "/docs/components/message-scroller",
+        "/docs/components/prompt-input",
+        "/docs/components/questionnaire",
+        "/docs/components/status-indicator",
+        "/docs/components/streaming-text",
+        "/docs/components/tool-call",
+        "/docs/components/tool-timeline"
       ]
     },
     {
@@ -135,19 +135,19 @@
     "/docs/components/card",
     "/docs/components/chip",
     "/docs/components/dot",
-    "/docs/components/ask-user-question",
+    "/docs/components/artifact-panel",
     "/docs/components/chat",
-    "/docs/components/chat-approval",
-    "/docs/components/chat-artifact-panel",
-    "/docs/components/chat-citation",
-    "/docs/components/chat-composer",
-    "/docs/components/chat-message",
-    "/docs/components/chat-message-list",
-    "/docs/components/chat-message-rail",
-    "/docs/components/chat-status",
-    "/docs/components/chat-streaming-text",
-    "/docs/components/chat-tool-call",
-    "/docs/components/chat-tool-timeline",
+    "/docs/components/confirmation",
+    "/docs/components/inline-citation",
+    "/docs/components/message",
+    "/docs/components/message-rail",
+    "/docs/components/message-scroller",
+    "/docs/components/prompt-input",
+    "/docs/components/questionnaire",
+    "/docs/components/status-indicator",
+    "/docs/components/streaming-text",
+    "/docs/components/tool-call",
+    "/docs/components/tool-timeline",
     "/docs/components/menu",
     "/docs/components/tabs",
     "/docs/components/dialog",
@@ -509,13 +509,13 @@
       "description": "Tiny status dot that is decorative by default.",
       "navLabel": "Dot"
     },
-    "/docs/components/ask-user-question": {
+    "/docs/components/questionnaire": {
       "kind": "component",
-      "slug": "ask-user-question",
-      "title": "AskUserQuestion",
-      "heading": "AskUserQuestion",
+      "slug": "questionnaire",
+      "title": "Questionnaire",
+      "heading": "Questionnaire",
       "description": "Inline question card for agent conversations that asks single-choice, multi-choice, and free-text questions one at a time, with progress, skip, collapse, and explicit submit.",
-      "navLabel": "AskUserQuestion"
+      "navLabel": "Questionnaire"
     },
     "/docs/components/chat": {
       "kind": "component",
@@ -525,93 +525,93 @@
       "description": "Layout root for an agent conversation that stacks the message list, composer, and artifact panel in one column.",
       "navLabel": "Chat"
     },
-    "/docs/components/chat-approval": {
+    "/docs/components/confirmation": {
       "kind": "component",
-      "slug": "chat-approval",
-      "title": "ChatApproval",
-      "heading": "ChatApproval",
+      "slug": "confirmation",
+      "title": "Confirmation",
+      "heading": "Confirmation",
       "description": "Inline approval card that keeps conversation context, asks permission with two equal Allow and Deny actions, and announces the result through role=status.",
-      "navLabel": "ChatApproval"
+      "navLabel": "Confirmation"
     },
-    "/docs/components/chat-artifact-panel": {
+    "/docs/components/artifact-panel": {
       "kind": "component",
-      "slug": "chat-artifact-panel",
-      "title": "ChatArtifactPanel",
-      "heading": "ChatArtifactPanel",
+      "slug": "artifact-panel",
+      "title": "ArtifactPanel",
+      "heading": "ArtifactPanel",
       "description": "Artifact side panel that pushes and narrows the conversation column in push mode and slides in from the right with translate, using element-level View Transitions where supported.",
-      "navLabel": "ChatArtifactPanel"
+      "navLabel": "ArtifactPanel"
     },
-    "/docs/components/chat-citation": {
+    "/docs/components/inline-citation": {
       "kind": "component",
-      "slug": "chat-citation",
-      "title": "ChatCitation",
-      "heading": "ChatCitation",
+      "slug": "inline-citation",
+      "title": "InlineCitation",
+      "heading": "InlineCitation",
       "description": "Inline full-radius citation pill that opens an overlay-level source card on hover or focus.",
-      "navLabel": "ChatCitation"
+      "navLabel": "InlineCitation"
     },
-    "/docs/components/chat-composer": {
+    "/docs/components/prompt-input": {
       "kind": "component",
-      "slug": "chat-composer",
-      "title": "ChatComposer",
-      "heading": "ChatComposer",
+      "slug": "prompt-input",
+      "title": "PromptInput",
+      "heading": "PromptInput",
       "description": "Agent conversation input area with a controlled single-line input, removable attachment chips, and a send/stop button that switches with the generating state.",
-      "navLabel": "ChatComposer"
+      "navLabel": "PromptInput"
     },
-    "/docs/components/chat-message": {
+    "/docs/components/message": {
       "kind": "component",
-      "slug": "chat-message",
-      "title": "ChatMessage",
-      "heading": "ChatMessage",
+      "slug": "message",
+      "title": "Message",
+      "heading": "Message",
       "description": "One conversation message that distinguishes the sender by from and expresses generating or error with state; its action row keeps a fixed height and becomes inert while hidden.",
-      "navLabel": "ChatMessage"
+      "navLabel": "Message"
     },
-    "/docs/components/chat-message-list": {
+    "/docs/components/message-scroller": {
       "kind": "component",
-      "slug": "chat-message-list",
-      "title": "ChatMessageList",
-      "heading": "ChatMessageList",
+      "slug": "message-scroller",
+      "title": "MessageScroller",
+      "heading": "MessageScroller",
       "description": "Focusable scroll region for messages; stickToBottom keeps the newest message in view and offers Jump to latest after the user scrolls away.",
-      "navLabel": "ChatMessageList"
+      "navLabel": "MessageScroller"
     },
-    "/docs/components/chat-message-rail": {
+    "/docs/components/message-rail": {
       "kind": "component",
-      "slug": "chat-message-rail",
-      "title": "ChatMessageRail",
-      "heading": "ChatMessageRail",
+      "slug": "message-rail",
+      "title": "MessageRail",
+      "heading": "MessageRail",
       "description": "Message minimap for AI conversations with one tick per user message, previewed by hover or keyboard and visited on activation.",
-      "navLabel": "ChatMessageRail"
+      "navLabel": "MessageRail"
     },
-    "/docs/components/chat-status": {
+    "/docs/components/status-indicator": {
       "kind": "component",
-      "slug": "chat-status",
-      "title": "ChatStatus",
-      "heading": "ChatStatus",
+      "slug": "status-indicator",
+      "title": "StatusIndicator",
+      "heading": "StatusIndicator",
       "description": "Required status phrase with a loop that suits the wait: typing dots, shimmer, ticker, or crossfaded phase labels.",
-      "navLabel": "ChatStatus"
+      "navLabel": "StatusIndicator"
     },
-    "/docs/components/chat-streaming-text": {
+    "/docs/components/streaming-text": {
       "kind": "component",
-      "slug": "chat-streaming-text",
-      "title": "ChatStreamingText",
-      "heading": "ChatStreamingText",
+      "slug": "streaming-text",
+      "title": "StreamingText",
+      "heading": "StreamingText",
       "description": "Four streaming text presentations: new-block fade-in, trailing block caret, typewriter, and committed markdown fragments.",
-      "navLabel": "ChatStreamingText"
+      "navLabel": "StreamingText"
     },
-    "/docs/components/chat-tool-call": {
+    "/docs/components/tool-call": {
       "kind": "component",
-      "slug": "chat-tool-call",
-      "title": "ChatToolCall",
-      "heading": "ChatToolCall",
+      "slug": "tool-call",
+      "title": "ToolCall",
+      "heading": "ToolCall",
       "description": "One-line tool-call card that gives the conclusion collapsed and the evidence expanded; expansion changes layout instantly and animates only opacity and translate.",
-      "navLabel": "ChatToolCall"
+      "navLabel": "ToolCall"
     },
-    "/docs/components/chat-tool-timeline": {
+    "/docs/components/tool-timeline": {
       "kind": "component",
-      "slug": "chat-tool-timeline",
-      "title": "ChatToolTimeline",
-      "heading": "ChatToolTimeline",
+      "slug": "tool-timeline",
+      "title": "ToolTimeline",
+      "heading": "ToolTimeline",
       "description": "Ordered tool rows on a vertical rail; new rows enter with row-in and state dots crossfade from a spinning arc to a checkmark.",
-      "navLabel": "ChatToolTimeline"
+      "navLabel": "ToolTimeline"
     },
     "/docs/components/menu": {
       "kind": "component",

@@ -26,8 +26,8 @@
     -moz-osx-font-smoothing: grayscale;
   }
   ::selection {
-    background: var(--accent-container);
-    color: var(--accent-container-foreground);
+    background: var(--accent-base);
+    color: var(--accent-foreground);
   }
   button,
   a,

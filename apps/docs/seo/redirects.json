@@ -1,55 +1,46 @@
 {
   "version": 1,
   "reviewedAt": "2026-12-25",
-  "description": "Expected permanent redirects (301 or 308, at most one hop) for free legacy section aliases and removed ai-chat pages. English owns the unprefixed /docs/... paths, so old Chinese /docs/... URLs cannot redirect; only free legacy paths redirect to /zh/. Every target is a member of urls.target.json.",
+  "description": "Expected permanent redirects (301 or 308, at most one hop): free legacy section aliases, removed ai-chat pages, and renamed Conversation component pages in both locales (/docs/... within English, /zh/docs/... within Chinese). Every target is a member of urls.target.json.",
   "counts": {
-    "legacy-section": 46,
+    "legacy-section": 116,
+    "renamed-page": 48,
     "removed-page": 4
   },
   "cases": [
+    {
+      "source": "/components",
+      "target": "/zh/docs/components/",
+      "kind": "legacy-section"
+    },
     {
       "source": "/components/",
       "target": "/zh/docs/components/",
       "kind": "legacy-section"
     },
     {
-      "source": "/components/heading/",
-      "target": "/zh/docs/components/heading/",
+      "source": "/components/artifact-panel",
+      "target": "/zh/docs/components/artifact-panel/",
       "kind": "legacy-section"
     },
     {
-      "source": "/components/text/",
-      "target": "/zh/docs/components/text/",
+      "source": "/components/artifact-panel/",
+      "target": "/zh/docs/components/artifact-panel/",
       "kind": "legacy-section"
     },
     {
-      "source": "/components/button/",
-      "target": "/zh/docs/components/button/",
+      "source": "/components/ask-user-question",
+      "target": "/zh/docs/components/questionnaire/",
       "kind": "legacy-section"
     },
     {
-      "source": "/components/icon-button/",
-      "target": "/zh/docs/components/icon-button/",
+      "source": "/components/ask-user-question/",
+      "target": "/zh/docs/components/questionnaire/",
       "kind": "legacy-section"
     },
     {
-      "source": "/components/field/",
-      "target": "/zh/docs/components/field/",
-      "kind": "legacy-section"
-    },
-    {
-      "source": "/components/input/",
-      "target": "/zh/docs/components/input/",
-      "kind": "legacy-section"
-    },
-    {
-      "source": "/components/select/",
-      "target": "/zh/docs/components/select/",
-      "kind": "legacy-section"
-    },
-    {
-      "source": "/components/textarea/",
-      "target": "/zh/docs/components/textarea/",
+      "source": "/components/avatar",
+      "target": "/zh/docs/components/avatar/",
       "kind": "legacy-section"
     },
     {
@@ -58,8 +49,28 @@
       "kind": "legacy-section"
     },
     {
+      "source": "/components/badge",
+      "target": "/zh/docs/components/badge/",
+      "kind": "legacy-section"
+    },
+    {
       "source": "/components/badge/",
       "target": "/zh/docs/components/badge/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/button",
+      "target": "/zh/docs/components/button/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/button/",
+      "target": "/zh/docs/components/button/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/card",
+      "target": "/zh/docs/components/card/",
       "kind": "legacy-section"
     },
     {
@@ -68,18 +79,118 @@
       "kind": "legacy-section"
     },
     {
-      "source": "/components/chip/",
-      "target": "/zh/docs/components/chip/",
+      "source": "/components/chat",
+      "target": "/zh/docs/components/chat/",
       "kind": "legacy-section"
     },
     {
-      "source": "/components/dot/",
-      "target": "/zh/docs/components/dot/",
+      "source": "/components/chat-approval",
+      "target": "/zh/docs/components/confirmation/",
       "kind": "legacy-section"
     },
     {
-      "source": "/components/ask-user-question/",
-      "target": "/zh/docs/components/ask-user-question/",
+      "source": "/components/chat-approval/",
+      "target": "/zh/docs/components/confirmation/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-artifact-panel",
+      "target": "/zh/docs/components/artifact-panel/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-artifact-panel/",
+      "target": "/zh/docs/components/artifact-panel/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-citation",
+      "target": "/zh/docs/components/inline-citation/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-citation/",
+      "target": "/zh/docs/components/inline-citation/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-composer",
+      "target": "/zh/docs/components/prompt-input/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-composer/",
+      "target": "/zh/docs/components/prompt-input/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-message",
+      "target": "/zh/docs/components/message/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-message-list",
+      "target": "/zh/docs/components/message-scroller/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-message-list/",
+      "target": "/zh/docs/components/message-scroller/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-message-rail",
+      "target": "/zh/docs/components/message-rail/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-message-rail/",
+      "target": "/zh/docs/components/message-rail/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-message/",
+      "target": "/zh/docs/components/message/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-status",
+      "target": "/zh/docs/components/status-indicator/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-status/",
+      "target": "/zh/docs/components/status-indicator/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-streaming-text",
+      "target": "/zh/docs/components/streaming-text/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-streaming-text/",
+      "target": "/zh/docs/components/streaming-text/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-tool-call",
+      "target": "/zh/docs/components/tool-call/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-tool-call/",
+      "target": "/zh/docs/components/tool-call/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-tool-timeline",
+      "target": "/zh/docs/components/tool-timeline/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/chat-tool-timeline/",
+      "target": "/zh/docs/components/tool-timeline/",
       "kind": "legacy-section"
     },
     {
@@ -88,68 +199,28 @@
       "kind": "legacy-section"
     },
     {
-      "source": "/components/chat-approval/",
-      "target": "/zh/docs/components/chat-approval/",
+      "source": "/components/chip",
+      "target": "/zh/docs/components/chip/",
       "kind": "legacy-section"
     },
     {
-      "source": "/components/chat-artifact-panel/",
-      "target": "/zh/docs/components/chat-artifact-panel/",
+      "source": "/components/chip/",
+      "target": "/zh/docs/components/chip/",
       "kind": "legacy-section"
     },
     {
-      "source": "/components/chat-citation/",
-      "target": "/zh/docs/components/chat-citation/",
+      "source": "/components/confirmation",
+      "target": "/zh/docs/components/confirmation/",
       "kind": "legacy-section"
     },
     {
-      "source": "/components/chat-composer/",
-      "target": "/zh/docs/components/chat-composer/",
+      "source": "/components/confirmation/",
+      "target": "/zh/docs/components/confirmation/",
       "kind": "legacy-section"
     },
     {
-      "source": "/components/chat-message/",
-      "target": "/zh/docs/components/chat-message/",
-      "kind": "legacy-section"
-    },
-    {
-      "source": "/components/chat-message-list/",
-      "target": "/zh/docs/components/chat-message-list/",
-      "kind": "legacy-section"
-    },
-    {
-      "source": "/components/chat-message-rail/",
-      "target": "/zh/docs/components/chat-message-rail/",
-      "kind": "legacy-section"
-    },
-    {
-      "source": "/components/chat-status/",
-      "target": "/zh/docs/components/chat-status/",
-      "kind": "legacy-section"
-    },
-    {
-      "source": "/components/chat-streaming-text/",
-      "target": "/zh/docs/components/chat-streaming-text/",
-      "kind": "legacy-section"
-    },
-    {
-      "source": "/components/chat-tool-call/",
-      "target": "/zh/docs/components/chat-tool-call/",
-      "kind": "legacy-section"
-    },
-    {
-      "source": "/components/chat-tool-timeline/",
-      "target": "/zh/docs/components/chat-tool-timeline/",
-      "kind": "legacy-section"
-    },
-    {
-      "source": "/components/menu/",
-      "target": "/zh/docs/components/menu/",
-      "kind": "legacy-section"
-    },
-    {
-      "source": "/components/tabs/",
-      "target": "/zh/docs/components/tabs/",
+      "source": "/components/dialog",
+      "target": "/zh/docs/components/dialog/",
       "kind": "legacy-section"
     },
     {
@@ -158,8 +229,118 @@
       "kind": "legacy-section"
     },
     {
+      "source": "/components/dot",
+      "target": "/zh/docs/components/dot/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/dot/",
+      "target": "/zh/docs/components/dot/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/field",
+      "target": "/zh/docs/components/field/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/field/",
+      "target": "/zh/docs/components/field/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/heading",
+      "target": "/zh/docs/components/heading/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/heading/",
+      "target": "/zh/docs/components/heading/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/hover-card",
+      "target": "/zh/docs/components/hover-card/",
+      "kind": "legacy-section"
+    },
+    {
       "source": "/components/hover-card/",
       "target": "/zh/docs/components/hover-card/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/icon-button",
+      "target": "/zh/docs/components/icon-button/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/icon-button/",
+      "target": "/zh/docs/components/icon-button/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/inline-citation",
+      "target": "/zh/docs/components/inline-citation/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/inline-citation/",
+      "target": "/zh/docs/components/inline-citation/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/input",
+      "target": "/zh/docs/components/input/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/input/",
+      "target": "/zh/docs/components/input/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/menu",
+      "target": "/zh/docs/components/menu/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/menu/",
+      "target": "/zh/docs/components/menu/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/message",
+      "target": "/zh/docs/components/message/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/message-rail",
+      "target": "/zh/docs/components/message-rail/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/message-rail/",
+      "target": "/zh/docs/components/message-rail/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/message-scroller",
+      "target": "/zh/docs/components/message-scroller/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/message-scroller/",
+      "target": "/zh/docs/components/message-scroller/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/message/",
+      "target": "/zh/docs/components/message/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/progress",
+      "target": "/zh/docs/components/progress/",
       "kind": "legacy-section"
     },
     {
@@ -168,8 +349,98 @@
       "kind": "legacy-section"
     },
     {
+      "source": "/components/prompt-input",
+      "target": "/zh/docs/components/prompt-input/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/prompt-input/",
+      "target": "/zh/docs/components/prompt-input/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/questionnaire",
+      "target": "/zh/docs/components/questionnaire/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/questionnaire/",
+      "target": "/zh/docs/components/questionnaire/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/select",
+      "target": "/zh/docs/components/select/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/select/",
+      "target": "/zh/docs/components/select/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/skeleton",
+      "target": "/zh/docs/components/skeleton/",
+      "kind": "legacy-section"
+    },
+    {
       "source": "/components/skeleton/",
       "target": "/zh/docs/components/skeleton/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/status-indicator",
+      "target": "/zh/docs/components/status-indicator/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/status-indicator/",
+      "target": "/zh/docs/components/status-indicator/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/streaming-text",
+      "target": "/zh/docs/components/streaming-text/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/streaming-text/",
+      "target": "/zh/docs/components/streaming-text/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/tabs",
+      "target": "/zh/docs/components/tabs/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/tabs/",
+      "target": "/zh/docs/components/tabs/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/text",
+      "target": "/zh/docs/components/text/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/text/",
+      "target": "/zh/docs/components/text/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/textarea",
+      "target": "/zh/docs/components/textarea/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/textarea/",
+      "target": "/zh/docs/components/textarea/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/toast",
+      "target": "/zh/docs/components/toast/",
       "kind": "legacy-section"
     },
     {
@@ -178,8 +449,168 @@
       "kind": "legacy-section"
     },
     {
+      "source": "/components/tool-call",
+      "target": "/zh/docs/components/tool-call/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/tool-call/",
+      "target": "/zh/docs/components/tool-call/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/tool-timeline",
+      "target": "/zh/docs/components/tool-timeline/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/components/tool-timeline/",
+      "target": "/zh/docs/components/tool-timeline/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/docs/components/ask-user-question",
+      "target": "/docs/components/questionnaire/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/ask-user-question/",
+      "target": "/docs/components/questionnaire/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-approval",
+      "target": "/docs/components/confirmation/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-approval/",
+      "target": "/docs/components/confirmation/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-artifact-panel",
+      "target": "/docs/components/artifact-panel/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-artifact-panel/",
+      "target": "/docs/components/artifact-panel/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-citation",
+      "target": "/docs/components/inline-citation/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-citation/",
+      "target": "/docs/components/inline-citation/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-composer",
+      "target": "/docs/components/prompt-input/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-composer/",
+      "target": "/docs/components/prompt-input/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-message",
+      "target": "/docs/components/message/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-message-list",
+      "target": "/docs/components/message-scroller/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-message-list/",
+      "target": "/docs/components/message-scroller/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-message-rail",
+      "target": "/docs/components/message-rail/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-message-rail/",
+      "target": "/docs/components/message-rail/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-message/",
+      "target": "/docs/components/message/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-status",
+      "target": "/docs/components/status-indicator/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-status/",
+      "target": "/docs/components/status-indicator/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-streaming-text",
+      "target": "/docs/components/streaming-text/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-streaming-text/",
+      "target": "/docs/components/streaming-text/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-tool-call",
+      "target": "/docs/components/tool-call/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-tool-call/",
+      "target": "/docs/components/tool-call/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-tool-timeline",
+      "target": "/docs/components/tool-timeline/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/components/chat-tool-timeline/",
+      "target": "/docs/components/tool-timeline/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/docs/patterns/ai-chat",
+      "target": "/zh/docs/components/chat/",
+      "kind": "removed-page"
+    },
+    {
+      "source": "/docs/patterns/ai-chat/",
+      "target": "/zh/docs/components/chat/",
+      "kind": "removed-page"
+    },
+    {
+      "source": "/foundations",
+      "target": "/zh/docs/foundations/",
+      "kind": "legacy-section"
+    },
+    {
       "source": "/foundations/",
       "target": "/zh/docs/foundations/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/foundations/color",
+      "target": "/zh/docs/foundations/color/",
       "kind": "legacy-section"
     },
     {
@@ -188,18 +619,8 @@
       "kind": "legacy-section"
     },
     {
-      "source": "/foundations/typography/",
-      "target": "/zh/docs/foundations/typography/",
-      "kind": "legacy-section"
-    },
-    {
-      "source": "/foundations/spacing/",
-      "target": "/zh/docs/foundations/spacing/",
-      "kind": "legacy-section"
-    },
-    {
-      "source": "/foundations/radius/",
-      "target": "/zh/docs/foundations/radius/",
+      "source": "/foundations/elevation",
+      "target": "/zh/docs/foundations/elevation/",
       "kind": "legacy-section"
     },
     {
@@ -208,33 +629,43 @@
       "kind": "legacy-section"
     },
     {
+      "source": "/foundations/motion",
+      "target": "/zh/docs/foundations/motion/",
+      "kind": "legacy-section"
+    },
+    {
       "source": "/foundations/motion/",
       "target": "/zh/docs/foundations/motion/",
       "kind": "legacy-section"
     },
     {
-      "source": "/patterns/forms/",
-      "target": "/zh/docs/patterns/forms/",
+      "source": "/foundations/radius",
+      "target": "/zh/docs/foundations/radius/",
       "kind": "legacy-section"
     },
     {
-      "source": "/patterns/feedback/",
-      "target": "/zh/docs/patterns/feedback/",
+      "source": "/foundations/radius/",
+      "target": "/zh/docs/foundations/radius/",
       "kind": "legacy-section"
     },
     {
-      "source": "/resources/design-md/",
-      "target": "/zh/docs/resources/design-md/",
+      "source": "/foundations/spacing",
+      "target": "/zh/docs/foundations/spacing/",
       "kind": "legacy-section"
     },
     {
-      "source": "/resources/registry/",
-      "target": "/zh/docs/resources/registry/",
+      "source": "/foundations/spacing/",
+      "target": "/zh/docs/foundations/spacing/",
       "kind": "legacy-section"
     },
     {
-      "source": "/resources/changelog/",
-      "target": "/zh/docs/resources/changelog/",
+      "source": "/foundations/typography",
+      "target": "/zh/docs/foundations/typography/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/foundations/typography/",
+      "target": "/zh/docs/foundations/typography/",
       "kind": "legacy-section"
     },
     {
@@ -248,14 +679,174 @@
       "kind": "removed-page"
     },
     {
-      "source": "/docs/patterns/ai-chat",
-      "target": "/zh/docs/components/chat/",
-      "kind": "removed-page"
+      "source": "/patterns/feedback",
+      "target": "/zh/docs/patterns/feedback/",
+      "kind": "legacy-section"
     },
     {
-      "source": "/docs/patterns/ai-chat/",
-      "target": "/zh/docs/components/chat/",
-      "kind": "removed-page"
+      "source": "/patterns/feedback/",
+      "target": "/zh/docs/patterns/feedback/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/patterns/forms",
+      "target": "/zh/docs/patterns/forms/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/patterns/forms/",
+      "target": "/zh/docs/patterns/forms/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/resources/changelog",
+      "target": "/zh/docs/resources/changelog/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/resources/changelog/",
+      "target": "/zh/docs/resources/changelog/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/resources/design-md",
+      "target": "/zh/docs/resources/design-md/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/resources/design-md/",
+      "target": "/zh/docs/resources/design-md/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/resources/registry",
+      "target": "/zh/docs/resources/registry/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/resources/registry/",
+      "target": "/zh/docs/resources/registry/",
+      "kind": "legacy-section"
+    },
+    {
+      "source": "/zh/docs/components/ask-user-question",
+      "target": "/zh/docs/components/questionnaire/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/ask-user-question/",
+      "target": "/zh/docs/components/questionnaire/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-approval",
+      "target": "/zh/docs/components/confirmation/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-approval/",
+      "target": "/zh/docs/components/confirmation/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-artifact-panel",
+      "target": "/zh/docs/components/artifact-panel/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-artifact-panel/",
+      "target": "/zh/docs/components/artifact-panel/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-citation",
+      "target": "/zh/docs/components/inline-citation/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-citation/",
+      "target": "/zh/docs/components/inline-citation/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-composer",
+      "target": "/zh/docs/components/prompt-input/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-composer/",
+      "target": "/zh/docs/components/prompt-input/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-message",
+      "target": "/zh/docs/components/message/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-message-list",
+      "target": "/zh/docs/components/message-scroller/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-message-list/",
+      "target": "/zh/docs/components/message-scroller/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-message-rail",
+      "target": "/zh/docs/components/message-rail/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-message-rail/",
+      "target": "/zh/docs/components/message-rail/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-message/",
+      "target": "/zh/docs/components/message/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-status",
+      "target": "/zh/docs/components/status-indicator/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-status/",
+      "target": "/zh/docs/components/status-indicator/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-streaming-text",
+      "target": "/zh/docs/components/streaming-text/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-streaming-text/",
+      "target": "/zh/docs/components/streaming-text/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-tool-call",
+      "target": "/zh/docs/components/tool-call/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-tool-call/",
+      "target": "/zh/docs/components/tool-call/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-tool-timeline",
+      "target": "/zh/docs/components/tool-timeline/",
+      "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/components/chat-tool-timeline/",
+      "target": "/zh/docs/components/tool-timeline/",
+      "kind": "renamed-page"
     }
   ]
 }

@@ -26,10 +26,10 @@ declare global {
   }
 }
 
-const CHAT_CITATION_PAGE = "/docs/components/chat-citation/";
-const CHAT_ARTIFACT_PAGE = "/docs/components/chat-artifact-panel/";
-const CHAT_TOOL_CALL_PAGE = "/docs/components/chat-tool-call/";
-const CHAT_MESSAGE_RAIL_PAGE = "/docs/components/chat-message-rail/";
+const CHAT_CITATION_PAGE = "/docs/components/inline-citation/";
+const CHAT_ARTIFACT_PAGE = "/docs/components/artifact-panel/";
+const CHAT_TOOL_CALL_PAGE = "/docs/components/tool-call/";
+const CHAT_MESSAGE_RAIL_PAGE = "/docs/components/message-rail/";
 
 /** Freeze the vocabulary demos so only the component demo under test animates. */
 async function pauseVocabulary(page: Page) {
@@ -162,7 +162,7 @@ function hasMidTransition(values: number[]) {
   return values.some((value) => value > 1 && value < max - 1);
 }
 
-test.describe("ChatCitation hover card", () => {
+test.describe("InlineCitation hover card", () => {
   test("animates opacity and scale from the trigger", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto(CHAT_CITATION_PAGE, { waitUntil: "networkidle" });
@@ -173,7 +173,7 @@ test.describe("ChatCitation hover card", () => {
       .getByRole("button", { name: "Source 1: wrenfield.com" });
     await trigger.scrollIntoViewIfNeeded();
 
-    await startSampler(page, "[data-chat-citation-card]");
+    await startSampler(page, "[data-inline-citation-card]");
     await trigger.hover();
     const samples = await readSamples(page);
 
@@ -198,7 +198,7 @@ test.describe("ChatCitation hover card", () => {
       .getByRole("button", { name: "Source 1: wrenfield.com" });
     await trigger.scrollIntoViewIfNeeded();
 
-    await startSampler(page, "[data-chat-citation-card]");
+    await startSampler(page, "[data-inline-citation-card]");
     await trigger.hover();
     const samples = await readSamples(page);
 
@@ -210,9 +210,9 @@ test.describe("ChatCitation hover card", () => {
   });
 });
 
-const ARTIFACT_PANEL_SELECTOR = '[data-demo-preview="ArtifactPanel"] [data-chat-artifact-panel]';
+const ARTIFACT_PANEL_SELECTOR = '[data-demo-preview="ArtifactPanel"] [data-artifact-panel]';
 
-test.describe("ChatArtifactPanel", () => {
+test.describe("ArtifactPanel", () => {
   test("translates the panel with the panel token and does not animate layout", async ({
     page,
   }) => {
@@ -260,7 +260,7 @@ test.describe("ChatArtifactPanel", () => {
     }, ARTIFACT_PANEL_SELECTOR);
     expect(
       await preview
-        .locator("[data-chat-artifact-panel]")
+        .locator("[data-artifact-panel]")
         .first()
         .evaluate((node) => Number.parseFloat(getComputedStyle(node).translate)),
     ).toBe(0);
@@ -298,7 +298,7 @@ test.describe("ChatArtifactPanel", () => {
   });
 });
 
-test.describe("ChatToolCall expansion", () => {
+test.describe("ToolCall expansion", () => {
   const triggerName = /Scrubbing YouTube videos/;
 
   test("changes layout instantly and animates only opacity/translate", async ({ page }) => {
@@ -311,7 +311,7 @@ test.describe("ChatToolCall expansion", () => {
     await trigger.scrollIntoViewIfNeeded();
     await trigger.click();
 
-    const panel = preview.locator("[data-chat-tool-call-panel]").last();
+    const panel = preview.locator("[data-tool-call-panel]").last();
     await expect(panel).toBeVisible();
 
     const result = await panel.evaluate((node) => {
@@ -339,7 +339,7 @@ test.describe("ChatToolCall expansion", () => {
     await trigger.scrollIntoViewIfNeeded();
     await trigger.click();
 
-    const panel = preview.locator("[data-chat-tool-call-panel]").last();
+    const panel = preview.locator("[data-tool-call-panel]").last();
     await expect(panel).toBeVisible();
     await expect
       .poll(() => panel.evaluate((node) => getComputedStyle(node).transitionProperty))
@@ -347,17 +347,17 @@ test.describe("ChatToolCall expansion", () => {
   });
 });
 
-test.describe("ChatMessageRail", () => {
+test.describe("MessageRail", () => {
   test("documents the minimap recording on the component page", async ({ page }) => {
     await page.goto(CHAT_MESSAGE_RAIL_PAGE, { waitUntil: "networkidle" });
 
     const video = page.getByLabel("Message minimap interaction recording");
     await video.scrollIntoViewIfNeeded();
     await expect(video).toBeVisible();
-    await expect(video).toHaveAttribute("poster", "/media/chat-message-rail/minimap-poster.png");
+    await expect(video).toHaveAttribute("poster", "/media/message-rail/minimap-poster.png");
     await expect(video.locator("source")).toHaveAttribute(
       "src",
-      "/media/chat-message-rail/minimap-6s.mp4",
+      "/media/message-rail/minimap-6s.mp4",
     );
   });
 
@@ -365,8 +365,8 @@ test.describe("ChatMessageRail", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto(CHAT_MESSAGE_RAIL_PAGE, { waitUntil: "networkidle" });
 
-    const rail = page.locator("[data-chat-message-rail]").first();
-    const strip = page.locator("[data-chat-message-rail-strip]").first();
+    const rail = page.locator("[data-message-rail]").first();
+    const strip = page.locator("[data-message-rail-strip]").first();
     await rail.scrollIntoViewIfNeeded();
 
     const box = await rail.boundingBox();
@@ -377,7 +377,7 @@ test.describe("ChatMessageRail", () => {
     expect(stripBox.height).toBeCloseTo(32, 0);
 
     const restScale = await page
-      .locator("[data-chat-message-rail-tick]")
+      .locator("[data-message-rail-tick]")
       .first()
       .evaluate((node) => Number.parseFloat(getComputedStyle(node).scale));
     expect(restScale).toBeCloseTo(0.333, 2);
@@ -385,7 +385,7 @@ test.describe("ChatMessageRail", () => {
     await page.mouse.move(0, 0);
     await page.waitForTimeout(250);
 
-    await startFixedSampler(page, "[data-chat-message-rail-tick]", 500);
+    await startFixedSampler(page, "[data-message-rail-tick]", 500);
     await page.mouse.move(box.x + 8, box.y + 1);
     const samples = await readSamples(page);
 
@@ -400,7 +400,7 @@ test.describe("ChatMessageRail", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto(CHAT_MESSAGE_RAIL_PAGE, { waitUntil: "networkidle" });
 
-    const rail = page.locator("[data-chat-message-rail]").first();
+    const rail = page.locator("[data-message-rail]").first();
     await rail.scrollIntoViewIfNeeded();
     const box = await rail.boundingBox();
     if (!box) throw new Error("rail has no bounding box");
@@ -408,7 +408,7 @@ test.describe("ChatMessageRail", () => {
     await page.mouse.move(0, 0);
     await page.waitForTimeout(250);
 
-    await startFixedSampler(page, "[data-chat-message-rail-preview]", 500);
+    await startFixedSampler(page, "[data-message-rail-preview]", 500);
     await page.mouse.move(box.x + 8, box.y + box.height / 2);
     const samples = await readSamples(page);
 
@@ -421,7 +421,7 @@ test.describe("ChatMessageRail", () => {
     expect(samples.at(-1)?.opacity).toBeCloseTo(1, 1);
 
     const positionerTransition = await page
-      .locator("[data-chat-message-rail-preview-position]")
+      .locator("[data-message-rail-preview-position]")
       .first()
       .evaluate((node) => getComputedStyle(node).transitionProperty);
     expect(positionerTransition).toBe("none");
@@ -431,7 +431,7 @@ test.describe("ChatMessageRail", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(CHAT_MESSAGE_RAIL_PAGE, { waitUntil: "networkidle" });
 
-    const rail = page.locator("[data-chat-message-rail]").first();
+    const rail = page.locator("[data-message-rail]").first();
     await rail.scrollIntoViewIfNeeded();
     const box = await rail.boundingBox();
     if (!box) throw new Error("rail has no bounding box");
@@ -439,7 +439,7 @@ test.describe("ChatMessageRail", () => {
     await page.mouse.move(0, 0);
     await page.waitForTimeout(250);
 
-    await startFixedSampler(page, "[data-chat-message-rail-tick]", 350);
+    await startFixedSampler(page, "[data-message-rail-tick]", 350);
     await page.mouse.move(box.x + 8, box.y + 1);
     const tickSamples = await readSamples(page);
 
@@ -455,7 +455,7 @@ test.describe("ChatMessageRail", () => {
 
     await page.mouse.move(0, 0);
     await page.waitForTimeout(250);
-    await startFixedSampler(page, "[data-chat-message-rail-preview]", 350);
+    await startFixedSampler(page, "[data-message-rail-preview]", 350);
     await page.mouse.move(box.x + 8, box.y + box.height / 2);
     const previewSamples = await readSamples(page);
 
@@ -466,7 +466,7 @@ test.describe("ChatMessageRail", () => {
     expect(intermediates(previewSamples, "scale")).toHaveLength(0);
     expect(
       await page
-        .locator("[data-chat-message-rail-preview-position]")
+        .locator("[data-message-rail-preview-position]")
         .first()
         .evaluate((node) => getComputedStyle(node).transitionProperty),
     ).toBe("none");

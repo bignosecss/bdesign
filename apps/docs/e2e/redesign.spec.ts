@@ -379,7 +379,7 @@ test.describe("trimmed component copy", () => {
     for (const label of ["Variants", "Sizes"]) {
       await expect(page.getByRole("heading", { level: 2, name: label, exact: true })).toBeVisible();
     }
-    await page.goto("/docs/components/ask-user-question/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/questionnaire/", { waitUntil: "networkidle" });
     for (const label of ["States", "Parts"]) {
       await expect(page.getByRole("heading", { level: 2, name: label, exact: true })).toBeVisible();
     }
@@ -474,7 +474,7 @@ test.describe("Markdown endpoints and llms.txt", () => {
     expect(gettingStarted).toContain("@bdesign/\\<slug>");
     expect(gettingStarted).not.toContain("@bdesign/<slug>");
 
-    const auq = await (await request.get("/docs/components/ask-user-question.md")).text();
+    const auq = await (await request.get("/docs/components/questionnaire.md")).text();
     expect(auq).toContain("### SingleChoice");
     expect(auq).toContain("export const SingleChoice");
 

@@ -5,8 +5,8 @@ import { getComponentOverlay } from "@/lib/content/components";
 import type { Locale } from "@/lib/i18n";
 
 /** Docs-only interaction notes and recording migrated from the removed AI chat page. */
-export function AskUserQuestionExtras({ locale }: { locale: Locale }) {
-  const extras = getComponentOverlay(locale, "ask-user-question")?.extras;
+export function QuestionnaireExtras({ locale }: { locale: Locale }) {
+  const extras = getComponentOverlay(locale, "questionnaire")?.extras;
   const interaction = extras?.interaction;
   const recording = extras?.recording;
   if (!interaction && !recording) return null;
@@ -36,8 +36,8 @@ export function AskUserQuestionExtras({ locale }: { locale: Locale }) {
             {recording.description}
           </Text>
           <VideoFigure
-            src="/media/ask-user-question/ask-user-question-12s.mp4"
-            poster="/media/ask-user-question/ask-user-question-poster.png"
+            src="/media/questionnaire/questionnaire-12s.mp4"
+            poster="/media/questionnaire/questionnaire-poster.png"
             width={578}
             height={540}
             label={recording.videoLabel}
@@ -50,8 +50,8 @@ export function AskUserQuestionExtras({ locale }: { locale: Locale }) {
 }
 
 /** Docs-only recording migrated from the removed AI chat page. */
-export function ChatMessageRailExtras({ locale }: { locale: Locale }) {
-  const recording = getComponentOverlay(locale, "chat-message-rail")?.extras?.recording;
+export function MessageRailExtras({ locale }: { locale: Locale }) {
+  const recording = getComponentOverlay(locale, "message-rail")?.extras?.recording;
   if (!recording) return null;
   return (
     <section className="flex flex-col gap-4">
@@ -62,8 +62,8 @@ export function ChatMessageRailExtras({ locale }: { locale: Locale }) {
         {recording.description}
       </Text>
       <VideoFigure
-        src="/media/chat-message-rail/minimap-6s.mp4"
-        poster="/media/chat-message-rail/minimap-poster.png"
+        src="/media/message-rail/minimap-6s.mp4"
+        poster="/media/message-rail/minimap-poster.png"
         width={740}
         height={620}
         label={recording.videoLabel}

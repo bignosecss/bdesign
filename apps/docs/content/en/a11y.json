@@ -140,10 +140,10 @@
     ],
     "semantics": [
       "Renders as a plain div column layout and adds no extra ARIA roles.",
-      "Inner components such as ChatMessageList (region), ChatMessage (group), and ChatStatus (status) provide semantics."
+      "Inner components such as MessageScroller (region), Message (group), and StatusIndicator (status) provide semantics."
     ]
   },
-  "ChatMessageList": {
+  "MessageScroller": {
     "keyboard": [
       "The scroll region is Tab-focusable; once focused, arrow keys and Page Up / Down scroll it.",
       "With stickToBottom, the Jump to latest button enters the tab order after leaving the bottom and is inert while hidden."
@@ -153,7 +153,7 @@
       "Jump to latest is a native button and does not rely on hover."
     ]
   },
-  "ChatMessage": {
+  "Message": {
     "keyboard": [
       "Message actions appear on hover or keyboard focus; while hidden they are inert and not in the tab order.",
       "Retry is an inline button triggered by Enter / Space."
@@ -163,14 +163,14 @@
       "state=streaming marks the bubble with aria-busy; errors use role=alert and keep the existing text."
     ]
   },
-  "ChatCitation": {
+  "InlineCitation": {
     "keyboard": ["Tab focuses the citation pill; the source card opens on hover or focus."],
     "semantics": [
       "The accessible name of the pill button comes from label.",
       "The source card is a role=tooltip preview layer, not a second focusable action."
     ]
   },
-  "ChatToolCall": {
+  "ToolCall": {
     "keyboard": [
       "Enter / Space expand or collapse the evidence panel; the focus ring comes from focus-visible."
     ],
@@ -179,7 +179,7 @@
       "The status name is appended to the title via sr-only so screen readers hear Queued / Running / Done / Error."
     ]
   },
-  "ChatToolTimeline": {
+  "ToolTimeline": {
     "keyboard": [
       "The list itself is not focusable; item titles and statuses are read in document order."
     ],
@@ -188,28 +188,28 @@
       "heading is announced as a count with aria-live=polite; each row's status is completed via sr-only."
     ]
   },
-  "ChatApproval": {
+  "Confirmation": {
     "keyboard": ["Allow / Deny are two native buttons, triggered by Enter / Space."],
     "semantics": [
       "The card is a group labelled by aria-labelledby, with an h3 title.",
       "Once a result appears it is announced with role=status and both action buttons are removed."
     ]
   },
-  "ChatStatus": {
+  "StatusIndicator": {
     "keyboard": ["Not interactive; the status phrase is read-only."],
     "semantics": [
       "Every variant uses role=status; label is required and always visible.",
       "While looping, aria-live=off; after completion or failure it switches to polite."
     ]
   },
-  "ChatStreamingText": {
+  "StreamingText": {
     "keyboard": ["Not focusable; pure reading content."],
     "semantics": [
       "The caret and typewriter cursor are aria-hidden and do not change the text content.",
       "typewriter only affects visual reveal; the full text shows immediately under reduced motion."
     ]
   },
-  "ChatArtifactPanel": {
+  "ArtifactPanel": {
     "keyboard": [
       "requestOpen(next, { focus: true }) moves focus to the panel or main column after switching.",
       "Controls inside the panel are focusable only while the panel is open."
@@ -219,7 +219,7 @@
       "Focus rings on the main column and panel in push mode come from focus-visible."
     ]
   },
-  "ChatComposer": {
+  "PromptInput": {
     "keyboard": [
       "Enter in the input submits the native form; while generating the button switches to stop.",
       "The attachment remove button and the send/stop button are both separately focusable."
@@ -229,7 +229,7 @@
       "The send/stop IconButton's accessible name switches with state; the icon is aria-hidden."
     ]
   },
-  "AskUserQuestion": {
+  "Questionnaire": {
     "keyboard": [
       "Native radio / checkbox semantics: Space toggles, and arrow keys move between options in a single-choice group.",
       "Number keys 1-9 select the corresponding option; keys are not intercepted while focus is in the free-text input.",
@@ -243,7 +243,7 @@
       "Pressing Next / Submit without answering shows a hint in role=status and moves focus to the first control."
     ]
   },
-  "ChatMessageRail": {
+  "MessageRail": {
     "keyboard": [
       "Tab focuses the whole rail; the focus ring is always visible.",
       "ArrowUp / ArrowDown move one tick, and Home / End jump to the first or last.",
@@ -267,7 +267,7 @@
     "semantics": [
       "Uses the native `role=progressbar` and exposes `aria-valuenow` / `aria-valuemax`.",
       "`label` is required and associated through `aria-labelledby`.",
-      "Only determinate progress is supported; use `ChatStatus` for indeterminate work."
+      "Only determinate progress is supported; use `StatusIndicator` for indeterminate work."
     ]
   }
 }

@@ -1362,14 +1362,948 @@ export const registry: RegistryEntry[] = [
     ]
   },
   {
-    "name": "AskUserQuestion",
-    "slug": "ask-user-question",
+    "name": "ArtifactPanel",
+    "slug": "artifact-panel",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.4.0",
+    "description": "产物侧栏：push 模式挤压对话主列、保留上下文，面板用 translate 从右侧滑入；支持时用元素级 View Transition 重排。",
+    "meta": {
+      "name": "ArtifactPanel",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.4.0",
+      "description": "产物侧栏：push 模式挤压对话主列、保留上下文，面板用 translate 从右侧滑入；支持时用元素级 View Transition 重排。",
+      "whenToUse": "对话旁边的文档、代码或图片等产物需要打开查看，同时希望保留对话上下文时。",
+      "whenNotToUse": [
+        {
+          "case": "需要阻断当前任务的模态确认",
+          "useInstead": "Dialog"
+        },
+        {
+          "case": "只是展示一行可展开的工具证据",
+          "useInstead": "ToolCall"
+        },
+        {
+          "case": "内容需要独立路由页面",
+          "useInstead": "应用路由或链接"
+        }
+      ],
+      "variants": {
+        "push": "挤压主列到一半宽度，对话文字重新换行。",
+        "overlay": "覆盖在主列之上，用 overlay 阴影分层。"
+      },
+      "states": {
+        "open": "面板 translate-x-0 可见，关闭时 translate-x-full 并保持 inert 与 aria-hidden。",
+        "reflow": "支持的浏览器用元素级 startViewTransition 完成 push 重排；不支持或 reduced motion 时即时切换。",
+        "reduced-motion": "不启动 View Transition，面板 translate 过渡移除，焦点仍按请求移动。"
+      },
+      "limits": {
+        "width": "面板固定占容器一半宽度；容器本身负责圆角、边框与 overflow-hidden。",
+        "focus": "requestOpen(next, { focus: true }) 在切换后把焦点送到面板或主列。",
+        "closedContent": "关闭时面板同时 inert 与 aria-hidden，内部焦点与指针都不可达。"
+      },
+      "aliases": [
+        "push-drawer",
+        "artifact panel",
+        "slide-over",
+        "push drawer"
+      ],
+      "replaces": [
+        "自建 overlay drawer 与手写 FLIP 宽度动画"
+      ],
+      "example": "<ArtifactPanel open={open} onOpenChange={setOpen} label=\"Artifact\" panel={<Artifact />}>…</ArtifactPanel>",
+      "counterExample": "对 width 做 CSS transition 来模拟 push（布局属性动画会抖动；用 View Transition 或即时切换）",
+      "tokens": [
+        "--surface-default",
+        "--surface-raised",
+        "--border-default",
+        "--focus-ring",
+        "--elevation-overlay-shadow",
+        "--motion-panel-duration",
+        "--motion-panel-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": true,
+        "description": "Whether the artifact panel is open."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": true,
+        "description": "Called with the requested open state."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name for the artifact region. Required."
+      },
+      {
+        "name": "panel",
+        "type": "ReactNode",
+        "required": true,
+        "description": "Content rendered inside the artifact panel."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "Main conversation column shown beside or under the panel."
+      },
+      {
+        "name": "mode",
+        "type": "undefined | \"push\" | \"overlay\"",
+        "required": false,
+        "defaultValue": "push",
+        "description": "Layout mode; push narrows the main column and overlay covers it. Defaults to \"push\"."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the panel container."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<ArtifactPanelHandle>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "ArtifactPanel",
+        "code": "export const ArtifactPanel = () => {\n  const [open, setOpen] = useState(true);\n  const panelRef = useRef<ArtifactPanelHandle>(null);\n\n  return (\n    <div className=\"flex w-full max-w-xl flex-col gap-2\">\n      <ArtifactPanelRoot\n        ref={panelRef}\n        open={open}\n        onOpenChange={setOpen}\n        label=\"Artifact\"\n        className=\"h-48\"\n        panel={\n          <div className=\"flex flex-col gap-2\">\n            <Text size=\"label-sm\">25 New Blogs</Text>\n            <Text size=\"caption\" tone=\"secondary\">\n              Drafts grouped by search intent.\n            </Text>\n            <div className=\"flex flex-col gap-2\">\n              <span className=\"h-2 w-11/12 rounded-full bg-border-default\" />\n              <span className=\"h-2 w-3/4 rounded-full bg-border-default\" />\n              <span className=\"h-2 w-4/5 rounded-full bg-border-default\" />\n            </div>\n          </div>\n        }\n      >\n        <div className=\"flex flex-col gap-2 p-3\">\n          <Text size=\"label-sm\">Battery life and health</Text>\n          <Text size=\"body-sm\" tone=\"secondary\">\n            Battery life is now the strongest angle for Wrenfield. I drafted 25 blog topics from the\n            top cited videos.\n          </Text>\n        </div>\n      </ArtifactPanelRoot>\n      <Button\n        variant=\"outlined\"\n        size=\"sm\"\n        className=\"self-start\"\n        onClick={() => panelRef.current?.requestOpen(!open, { focus: true })}\n      >\n        {open ? \"Close panel\" : \"Open artifact\"}\n      </Button>\n    </div>\n  );\n};"
+      }
+    ]
+  },
+  {
+    "name": "Chat",
+    "slug": "chat",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.3.0",
+    "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列。",
+    "meta": {
+      "name": "Chat",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.3.0",
+      "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列。",
+      "whenToUse": "组装 agent 对话界面时作为外层容器，内部放 MessageScroller、PromptInput 等独立组件。",
+      "whenNotToUse": [
+        {
+          "case": "只需要一条消息气泡或一个滚动区",
+          "useInstead": "Message 或 MessageScroller"
+        },
+        {
+          "case": "需要全屏的富文本编辑器",
+          "useInstead": "Textarea 或应用自己的编辑器"
+        },
+        {
+          "case": "只需要一次性的通知",
+          "useInstead": "Toast"
+        }
+      ],
+      "variants": {},
+      "states": {},
+      "limits": {
+        "layout": "仅提供 flex min-h-0 flex-col gap-3 的布局语义；消息、滚动、输入与产物行为由各自组件负责。",
+        "type": "继承 font-sans、text-body-md 与 text-content-primary；不渲染额外容器。"
+      },
+      "aliases": [
+        "conversation layout",
+        "agent chat layout"
+      ],
+      "replaces": [
+        "手写 flex flex-col 对话容器"
+      ],
+      "example": "<Chat className=\"h-96\"><MessageScroller label=\"Conversation\"><Message from=\"assistant\">…</Message></MessageScroller><PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
+      "counterExample": "<div className=\"flex flex-col gap-2\"><PromptInput … /></div>（漏掉 min-h-0，滚动区无法收缩）",
+      "tokens": [
+        "--font-sans",
+        "--text-body-md",
+        "--content-primary"
+      ]
+    },
+    "props": [],
+    "demos": [
+      {
+        "name": "Conversation",
+        "code": "export const Conversation = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n\n  return (\n    <Chat className=\"w-full max-w-md\">\n      <MessageScroller label=\"Conversation\" className=\"h-64\">\n        <Message from=\"user\">What is the strongest angle for Wrenfield?</Message>\n        <Message\n          from=\"assistant\"\n          actions={\n            <>\n              <Button variant=\"text\" size=\"xs\">\n                Copy\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Retry\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Good\n              </Button>\n            </>\n          }\n        >\n          Battery life is the strongest angle. I drafted three ads around it.\n        </Message>\n        <Message from=\"assistant\" state=\"streaming\">\n          Prompt volumes exceed 5,000 a week\n        </Message>\n      </MessageScroller>\n      <PromptInput\n        label=\"Message\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => setValue(\"\")}\n      />\n    </Chat>\n  );\n};"
+      }
+    ]
+  },
+  {
+    "name": "Confirmation",
+    "slug": "confirmation",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.4.0",
+    "description": "内联授权卡：保留对话上下文，用 Allow / Deny 两个对等动作询问许可，并把结果以 role=status 播报。",
+    "meta": {
+      "name": "Confirmation",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.4.0",
+      "description": "内联授权卡：保留对话上下文，用 Allow / Deny 两个对等动作询问许可，并把结果以 role=status 播报。",
+      "whenToUse": "agent 准备执行有副作用的动作，需要用户在对话流里就地允许或拒绝时。",
+      "whenNotToUse": [
+        {
+          "case": "必须阻断整个界面的确认",
+          "useInstead": "Dialog"
+        },
+        {
+          "case": "只是提示用户结果，不需要选择",
+          "useInstead": "Toast 或 StatusIndicator"
+        },
+        {
+          "case": "只是工具调用的详情展开",
+          "useInstead": "ToolCall"
+        }
+      ],
+      "variants": {
+        "idle": "等待授权：显示等宽的 Allow / Deny 两个动作。",
+        "approved": "已允许：用 success 色显示结果，role=status 播报。",
+        "denied": "已拒绝：用 error 色显示结果，role=status 播报。"
+      },
+      "states": {
+        "row-in": "挂载时用 row-in token 淡入上移；reduced motion 下不播放。"
+      },
+      "limits": {
+        "actions": "两个动作等宽、同级；结果出现后不再渲染按钮。",
+        "title": "title 必填并作为 group 的无障碍名称（aria-labelledby）。",
+        "result": "result 由应用状态驱动；组件不自行改变结果。"
+      },
+      "aliases": [
+        "approval-card",
+        "permission card",
+        "confirmation card"
+      ],
+      "replaces": [
+        "阻塞式 confirm 弹窗"
+      ],
+      "example": "<Confirmation title=\"Publish 3 drafts?\" description=\"This makes them public.\" onAllow={allow} onDeny={deny} result={result} />",
+      "counterExample": "onAllow 和 onDeny 共用同一个回调（两个动作必须可区分）",
+      "tokens": [
+        "--surface-default",
+        "--border-default",
+        "--content-primary",
+        "--content-secondary",
+        "--success-base",
+        "--error-base",
+        "--motion-row-in-duration",
+        "--motion-row-in-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Inline permission question rendered as the card heading. Required."
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "required": false,
+        "description": "Supporting consequence text shown under the title."
+      },
+      {
+        "name": "result",
+        "type": "undefined | \"idle\" | \"approved\" | \"denied\"",
+        "required": false,
+        "defaultValue": "idle",
+        "description": "Current approval state; idle renders the actions, approved/denied render the status line."
+      },
+      {
+        "name": "onAllow",
+        "type": "() => void",
+        "required": true,
+        "description": "Called when the user chooses the allow action."
+      },
+      {
+        "name": "onDeny",
+        "type": "() => void",
+        "required": true,
+        "description": "Called when the user chooses the deny action."
+      },
+      {
+        "name": "allowLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Allow",
+        "description": "Label of the allow action. Defaults to \"Allow\"."
+      },
+      {
+        "name": "denyLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Deny",
+        "description": "Label of the deny action. Defaults to \"Deny\"."
+      },
+      {
+        "name": "approvedText",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Approved — the action is live",
+        "description": "Status text announced after approval. Defaults to \"Approved — the action is live\"."
+      },
+      {
+        "name": "deniedText",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Denied — nothing happened",
+        "description": "Status text announced after denial. Defaults to \"Denied — nothing happened\"."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the card root."
+      }
+    ],
+    "demos": [
+      {
+        "name": "Approval",
+        "code": "export const Approval = () => {\n  const [result, setResult] = useState<\"idle\" | \"approved\" | \"denied\">(\"idle\");\n\n  return (\n    <Confirmation\n      title=\"Publish 3 drafts to Wrenfield?\"\n      description=\"This makes them public on your blog and newsletter.\"\n      result={result}\n      onAllow={() => setResult(\"approved\")}\n      onDeny={() => setResult(\"denied\")}\n    />\n  );\n};"
+      }
+    ]
+  },
+  {
+    "name": "InlineCitation",
+    "slug": "inline-citation",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.4.0",
+    "description": "行内全圆角引用胶囊；悬停或聚焦时弹出带 overlay 层级的来源卡。",
+    "meta": {
+      "name": "InlineCitation",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.4.0",
+      "description": "行内全圆角引用胶囊；悬停或聚焦时弹出带 overlay 层级的来源卡。",
+      "whenToUse": "在回答正文里标注来源，并让读者就地从胶囊查看来源标题与域名。",
+      "whenNotToUse": [
+        {
+          "case": "来源需要独立阅读全文或长列表",
+          "useInstead": "普通链接或页面脚注区域"
+        },
+        {
+          "case": "需要在多个来源之间切换的复杂弹层",
+          "useInstead": "HoverCard"
+        },
+        {
+          "case": "只是标签或状态词",
+          "useInstead": "Badge"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "open": "悬停或聚焦胶囊时来源卡打开；受控时由 open / onOpenChange 驱动。",
+        "reduced-motion": "来源卡直接显示或隐藏，去掉位移、缩放与淡入淡出。"
+      },
+      "limits": {
+        "label": "label 必填，成为引用胶囊的无障碍名称，例如 Source 1: wrenfield.com。",
+        "pill": "全圆角胶囊，标签尽量不超过 12 字符；来源卡不是第二个可聚焦动作。",
+        "elevation": "来源卡使用 elevation-overlay 阴影，不额外叠加边框层级。"
+      },
+      "aliases": [
+        "citation chip",
+        "source chip",
+        "citation pill"
+      ],
+      "replaces": [
+        "手写 sup 脚注 + 自建 popover"
+      ],
+      "example": "<InlineCitation label=\"Source 1: wrenfield.com\" domain=\"wrenfield.com\" title=\"E-bike battery guide\">1</InlineCitation>",
+      "counterExample": "<InlineCitation domain=\"wrenfield.com\" title=\"…\">1</InlineCitation>（label 必填）",
+      "tokens": [
+        "--surface-default",
+        "--border-default",
+        "--content-primary",
+        "--content-secondary",
+        "--focus-ring",
+        "--elevation-overlay-shadow",
+        "--rounded-full",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name, e.g. \"Source 1: wrenfield.com\". Required."
+      },
+      {
+        "name": "domain",
+        "type": "string",
+        "required": true,
+        "description": "Source domain shown on the first line of the source card."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Source title shown on the second line of the source card."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "Visible pill content, typically a short citation number or label."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled open state of the source card."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean) => void)",
+        "required": false,
+        "description": "Called when hover or focus requests the source card to open or close."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the citation pill."
+      }
+    ],
+    "demos": [
+      {
+        "name": "Citations",
+        "code": "export const Citations = () => (\n  <p className=\"max-w-md text-body-sm leading-6 text-content-primary\">\n    Battery life{\" \"}\n    <InlineCitation\n      label=\"Source 1: wrenfield.com\"\n      domain=\"wrenfield.com\"\n      title=\"E-bike battery life and health: the 2026 buyer guide\"\n    >\n      1\n    </InlineCitation>{\" \"}\n    is the strongest angle for Wrenfield.\n  </p>\n);"
+      }
+    ]
+  },
+  {
+    "name": "Message",
+    "slug": "message",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.4.0",
+    "description": "一条对话消息：按 from 区分发送者、按 state 表达生成或失败，操作栏固定行高并在隐藏时 inert。",
+    "meta": {
+      "name": "Message",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.4.0",
+      "description": "一条对话消息：按 from 区分发送者、按 state 表达生成或失败，操作栏固定行高并在隐藏时 inert。",
+      "whenToUse": "在对话记录里渲染单条用户、助手或系统消息，并提供悬停/聚焦操作与错误重试。",
+      "whenNotToUse": [
+        {
+          "case": "整段对话需要滚动与贴底跟随",
+          "useInstead": "MessageScroller"
+        },
+        {
+          "case": "只需要一个通知或提示条",
+          "useInstead": "Toast 或 Card"
+        },
+        {
+          "case": "需要内联授权确认",
+          "useInstead": "Confirmation"
+        }
+      ],
+      "variants": {
+        "user": "用户消息：右对齐，raised 表面。",
+        "assistant": "助手消息：左对齐，默认表面与边框。",
+        "system": "系统提示：居中、无气泡。"
+      },
+      "states": {
+        "complete": "完成态，气泡无状态标记。",
+        "streaming": "生成中：气泡标记 aria-busy。",
+        "error": "失败：保留已有文本，显示 role=alert 与行内 Retry，并轻微 shake。",
+        "actionsOpen": "受控展开消息操作；不传时由 hover / focus 控制，隐藏时 inert。",
+        "reduced-motion": "错误 shake 与操作栏淡入移除，其余语义不变。"
+      },
+      "limits": {
+        "actions": "操作栏始终挂载在固定行高内；隐藏时 inert 且不进入 Tab 顺序。",
+        "error": "失败时不得清空已生成文本；Retry 必须在行内。",
+        "label": "默认按发送者给出无障碍名称，可用 label 覆盖。"
+      },
+      "aliases": [
+        "message bubble",
+        "chat message",
+        "transcript row"
+      ],
+      "replaces": [
+        "手写消息气泡 + 悬停操作条"
+      ],
+      "example": "<Message from=\"assistant\" actions={<Button size=\"xs\">Copy</Button>}>Battery life is the strongest angle.</Message>",
+      "counterExample": "<Message from=\"assistant\" state=\"error\" onRetry={retry}>…</Message> 之外再弹 Toast（保留正文并在行内重试）",
+      "tokens": [
+        "--surface-default",
+        "--surface-raised",
+        "--border-default",
+        "--content-primary",
+        "--content-secondary",
+        "--error-base",
+        "--focus-ring",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function",
+        "--motion-shake-duration"
+      ]
+    },
+    "props": [
+      {
+        "name": "from",
+        "type": "\"user\" | \"assistant\" | \"system\"",
+        "required": true,
+        "description": "Sender role; controls alignment and bubble surface."
+      },
+      {
+        "name": "state",
+        "type": "undefined | \"complete\" | \"streaming\" | \"error\"",
+        "required": false,
+        "defaultValue": "complete",
+        "description": "Delivery state; streaming marks the bubble busy and error adds the retry row."
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Toolbar slot. Kept in the DOM at a fixed height and inert while hidden."
+      },
+      {
+        "name": "actionsOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled visibility of the actions row. When omitted, hover and focus control it."
+      },
+      {
+        "name": "defaultActionsOpen",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Initial visibility when the actions row is uncontrolled."
+      },
+      {
+        "name": "onActionsOpenChange",
+        "type": "((open: boolean) => void)",
+        "required": false,
+        "description": "Called when hover or focus asks the actions row to open or close."
+      },
+      {
+        "name": "onRetry",
+        "type": "(() => void)",
+        "required": false,
+        "description": "Called when the inline Retry action is pressed in the error state."
+      },
+      {
+        "name": "retryLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Retry",
+        "description": "Label of the inline retry action. Defaults to \"Retry\"."
+      },
+      {
+        "name": "errorLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Response failed",
+        "description": "Error message announced in the alert row. Defaults to \"Response failed\"."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name for the message group. Defaults to the sender role."
+      }
+    ],
+    "demos": [
+      {
+        "name": "Senders",
+        "code": "export const Senders = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message from=\"user\">What is the strongest angle for Wrenfield?</Message>\n    <Message from=\"assistant\">Battery life is the strongest angle.</Message>\n    <Message from=\"system\">Conversation started · 10:42</Message>\n  </div>\n);"
+      },
+      {
+        "name": "Actions",
+        "code": "export const Actions = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message\n      from=\"assistant\"\n      label=\"Assistant answer\"\n      actions={\n        <>\n          <Button variant=\"text\" size=\"xs\">\n            Copy\n          </Button>\n          <Button variant=\"text\" size=\"xs\">\n            Retry\n          </Button>\n          <Button variant=\"text\" size=\"xs\">\n            Good\n          </Button>\n        </>\n      }\n    >\n      Battery life is the strongest angle. I drafted three ads around it.\n    </Message>\n  </div>\n);"
+      },
+      {
+        "name": "ErrorRetry",
+        "code": "export const ErrorRetry = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message from=\"assistant\" state=\"error\" onRetry={() => {}}>\n      Battery life is the strongest angle.\n    </Message>\n  </div>\n);"
+      }
+    ]
+  },
+  {
+    "name": "MessageRail",
+    "slug": "message-rail",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.4.0",
+    "description": "AI 对话的消息迷你地图：每条用户消息一个刻度，悬停或键盘预览后跳转。",
+    "meta": {
+      "name": "MessageRail",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.4.0",
+      "description": "AI 对话的消息迷你地图：每条用户消息一个刻度，悬停或键盘预览后跳转。",
+      "whenToUse": "长对话需要快速定位历史用户消息时，叠加在消息滚动区的起始侧。",
+      "whenNotToUse": [
+        {
+          "case": "只有一两条消息",
+          "useInstead": "直接显示消息，不需要定位控件"
+        },
+        {
+          "case": "需要完整的消息目录或搜索",
+          "useInstead": "在应用侧提供目录，并用 MessageScroller 承载消息"
+        },
+        {
+          "case": "触摸设备",
+          "useInstead": "rail 在 pointer: coarse 下隐藏，使用消息内跳转或普通滚动"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "active": "activeIndex 对应视口内消息，刻度叠加深色 foreground。",
+        "preview": "指针或键盘选择最近的刻度时，显示右侧预览卡；点击后清除。",
+        "controlled": "传入 previewIndex 时预览完全受控，否则由组件内部管理。",
+        "coarse-pointer": "pointer: coarse 时整个 rail 隐藏，避免触摸误触。",
+        "reduced-motion": "刻度缩放和预览显隐过渡立即完成，预览不缩放、不位移。"
+      },
+      "limits": {
+        "itemCount": "少于两条消息时返回 null。",
+        "railWidth": "固定 72px；命中 strip 在 start-8、宽 40px；刻度 24×2px 从 strip 左缘开始。",
+        "previewWidth": "320px；user 单行省略，assistant 最多 3 行、60px。",
+        "focus": "整条 rail 是一个原生 button；预览卡不抢焦点、不进入 tab 顺序。",
+        "motion": "只使用 motion.state-change；只动 scale / translate / opacity。"
+      },
+      "aliases": [
+        "message minimap",
+        "conversation minimap",
+        "timeline rail"
+      ],
+      "replaces": [
+        "手写滚动条标记",
+        "手写消息目录"
+      ],
+      "example": "<MessageRail label=\"Conversation messages\" items={items} activeIndex={activeIndex} onJump={(item, index) => jumpTo(index)} />",
+      "counterExample": "<MessageRail items={items} onJump={() => {}} />（label 必填，预览动作需要无障碍名称）",
+      "tokens": [
+        "--surface-default",
+        "--border-strong",
+        "--content-primary",
+        "--content-secondary",
+        "--focus-ring",
+        "--elevation-overlay-shadow",
+        "--rounded-full",
+        "--rounded-xl",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "items",
+        "type": "MessageRailItem[]",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name for the rail group. The button name is derived per message."
+      },
+      {
+        "name": "activeIndex",
+        "type": "number",
+        "required": false,
+        "description": "Message currently in view. Used for the active tick and the first keyboard preview."
+      },
+      {
+        "name": "previewIndex",
+        "type": "number",
+        "required": false,
+        "description": "Controlled preview index. Omit to let the rail manage preview state itself."
+      },
+      {
+        "name": "onPreviewIndexChange",
+        "type": "((index: number | null) => void)",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "onJump",
+        "type": "(item: MessageRailItem, index: number) => void",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "ConversationRail",
+        "code": "export const ConversationRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n  const [previewIndex, setPreviewIndex] = useState<number | null>(null);\n  const listRef = useRef<HTMLDivElement>(null);\n\n  const jumpToMessage = (index: number) => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const target = root?.querySelector<HTMLElement>(`[data-rail-message=\"${index}\"]`);\n    if (!region || !target) return;\n\n    const top =\n      target.getBoundingClientRect().top -\n      region.getBoundingClientRect().top +\n      region.scrollTop -\n      8;\n    region.scrollTo({ top, behavior: \"auto\" });\n  };\n\n  return (\n    <div className=\"relative h-72 w-full max-w-md rounded-lg border border-border-default bg-surface-default\">\n      <MessageScroller ref={listRef} label=\"Demo conversation\" className=\"h-full rounded-lg ps-20\">\n        {RAIL_ITEMS.map((item, index) => (\n          <div key={item.id} className=\"flex flex-col gap-3\">\n            <Message from=\"user\" data-rail-message={index}>\n              {item.user}\n            </Message>\n            {item.assistant ? <Message from=\"assistant\">{item.assistant}</Message> : null}\n          </div>\n        ))}\n      </MessageScroller>\n      <MessageRail\n        label=\"Conversation message minimap\"\n        items={RAIL_ITEMS}\n        activeIndex={activeIndex}\n        previewIndex={previewIndex}\n        onPreviewIndexChange={setPreviewIndex}\n        onJump={(item, index) => {\n          setActiveIndex(RAIL_ITEMS.indexOf(item));\n          jumpToMessage(index);\n        }}\n      />\n    </div>\n  );\n};"
+      }
+    ]
+  },
+  {
+    "name": "MessageScroller",
+    "slug": "message-scroller",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.4.0",
+    "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest。",
+    "meta": {
+      "name": "MessageScroller",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.4.0",
+      "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest。",
+      "whenToUse": "承载一条对话的多条消息，需要键盘可滚动的命名区域与可选的新消息跟随。",
+      "whenNotToUse": [
+        {
+          "case": "只需要静态展示一段消息",
+          "useInstead": "Message + 普通布局，不需要滚动区"
+        },
+        {
+          "case": "页面本身滚动而不需要内部滚动区",
+          "useInstead": "直接排列 Message"
+        },
+        {
+          "case": "需要消息目录或定位控件",
+          "useInstead": "MessageRail"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "stickToBottom": "新消息到达或重渲染后自动滚到底部；用户向上滚轮、触摸上滑或滚出 40px 阈值时立即放手。",
+        "jump": "离开底部后 Jump to latest 按钮可聚焦并可点击操作；回到阈值内时重新 inert 并淡出。",
+        "reduced-motion": "Jump to latest 的滚动使用 instant，按钮淡入淡出过渡移除。"
+      },
+      "limits": {
+        "label": "label 必填，成为 role=region 的无障碍名称。",
+        "threshold": "距底部 40px 内视为贴底；向上滚动后停止自动跟随。",
+        "scrollbar": "保留原生滚动条；滚动区域可 Tab 聚焦并带 focus-visible 焦点环。"
+      },
+      "aliases": [
+        "message list",
+        "chat scroll region",
+        "stick to bottom"
+      ],
+      "replaces": [
+        "手写 div overflow-y-auto + 滚动监听"
+      ],
+      "example": "<MessageScroller label=\"Conversation\" stickToBottom className=\"h-64\">…</MessageScroller>",
+      "counterExample": "<div className=\"overflow-y-auto\">…</div>（没有 label、不可聚焦，也没有新消息跟随）",
+      "tokens": [
+        "--content-primary",
+        "--border-default",
+        "--surface-default",
+        "--focus-ring",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name for the scroll region. Required."
+      },
+      {
+        "name": "stickToBottom",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Follow the newest message until the user scrolls away."
+      },
+      {
+        "name": "jumpLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Jump to latest",
+        "description": "Label of the button that returns to the newest message."
+      }
+    ],
+    "demos": [
+      {
+        "name": "StickToBottom",
+        "code": "export const StickToBottom = () => (\n  <MessageScroller\n    label=\"Conversation messages\"\n    stickToBottom\n    className=\"h-56 w-full max-w-md rounded-lg border border-border-default bg-surface-default\"\n  >\n    {[\n      \"I pulled the top 25 videos cited for this topic.\",\n      \"Three of them are from the same channel.\",\n      \"Draft 1: Do e-bike batteries lose range in cold weather?\",\n      \"Draft 2: How long should a charge really last?\",\n      \"Draft 3: Five habits that quietly drain your battery.\",\n      \"I grouped them by search intent.\",\n      \"Informational queries dominate the set.\",\n      \"Commercial queries are a smaller but warmer segment.\",\n    ].map((line, index) => (\n      <Message key={line} from={index % 3 === 0 ? \"user\" : \"assistant\"}>\n        {line}\n      </Message>\n    ))}\n  </MessageScroller>\n);"
+      }
+    ]
+  },
+  {
+    "name": "PromptInput",
+    "slug": "prompt-input",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.4.0",
+    "description": "Agent 对话的输入区：受控单行输入、可移除附件 Chip，以及随生成态切换的发送/停止按钮。",
+    "meta": {
+      "name": "PromptInput",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.4.0",
+      "description": "Agent 对话的输入区：受控单行输入、可移除附件 Chip，以及随生成态切换的发送/停止按钮。",
+      "whenToUse": "在 agent 对话底部收集一条受控输入，附带可移除附件，并在生成中提供停止动作。",
+      "whenNotToUse": [
+        {
+          "case": "多行长文本或富文本编辑",
+          "useInstead": "Textarea 或应用自己的编辑器"
+        },
+        {
+          "case": "只需要一个独立输入框，没有附件和发送状态",
+          "useInstead": "Input"
+        },
+        {
+          "case": "只需要一次性的允许或拒绝确认",
+          "useInstead": "Confirmation"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "idle": "等待输入；发送按钮以 submit 提交表单，空内容或纯空白不会触发 onSubmit。",
+        "generating": "生成中：表单标记 aria-busy，发送按钮切换为停止；没有 onStop 时按钮禁用。",
+        "attachments": "有附件时在输入上方渲染可移除 Chip；每个 Chip 的移除按钮单独可聚焦。",
+        "reduced-motion": "发送与停止图标直接替换，去掉缩放与淡入。"
+      },
+      "limits": {
+        "input": "受控单行 Input；空字符串或纯空白不会提交。",
+        "send": "发送/停止是同一个 IconButton，label 随状态变为 submitLabel 或 stopLabel。",
+        "attachments": "移除按钮的无障碍名称固定为 Remove <label>。",
+        "form": "回车提交走原生 form submit；Enter 在输入框内可提交。"
+      },
+      "aliases": [
+        "composer",
+        "prompt input",
+        "chat input",
+        "message composer"
+      ],
+      "replaces": [
+        "手写表单 + 发送图标按钮",
+        "手写附件 chip 移除按钮"
+      ],
+      "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />",
+      "counterExample": "<PromptInput value={value} onValueChange={setValue} onSubmit={send} />（label 必填）",
+      "tokens": [
+        "--surface-default",
+        "--surface-raised",
+        "--surface-muted",
+        "--border-default",
+        "--border-strong",
+        "--content-primary",
+        "--content-secondary",
+        "--accent-base",
+        "--accent-container",
+        "--accent-container-foreground",
+        "--focus-ring",
+        "--rounded-full",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function",
+        "--motion-row-in-duration"
+      ]
+    },
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Visible-to-assistive-tech label for the input. Required."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "description": "Controlled input value."
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string) => void",
+        "required": true,
+        "description": "Called with the next input value on every edit."
+      },
+      {
+        "name": "onSubmit",
+        "type": "() => void",
+        "required": true,
+        "description": "Called when the form submits non-empty, non-whitespace text while idle."
+      },
+      {
+        "name": "onStop",
+        "type": "(() => void)",
+        "required": false,
+        "description": "Called when the stop button is pressed while generating."
+      },
+      {
+        "name": "state",
+        "type": "undefined | \"idle\" | \"generating\"",
+        "required": false,
+        "defaultValue": "idle",
+        "description": "Composer state; generating swaps send for stop and marks the form busy. Defaults to \"idle\"."
+      },
+      {
+        "name": "attachments",
+        "type": "PromptInputAttachment[]",
+        "required": false,
+        "defaultValue": "[]",
+        "description": "Removable attachments shown as Chips above the input."
+      },
+      {
+        "name": "onRemoveAttachment",
+        "type": "((id: string) => void)",
+        "required": false,
+        "description": "Called with the attachment id when its remove button is pressed."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Ask a question or make a change",
+        "description": "Input placeholder text. Defaults to \"Ask a question or make a change\"."
+      },
+      {
+        "name": "submitLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Send",
+        "description": "Accessible label of the send button. Defaults to \"Send\"."
+      },
+      {
+        "name": "stopLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Stop generating",
+        "description": "Accessible label of the stop button. Defaults to \"Stop generating\"."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the form."
+      }
+    ],
+    "demos": [
+      {
+        "name": "Composer",
+        "code": "export const Composer = () => {\n  const [value, setValue] = useState(\"\");\n  const [attachments, setAttachments] = useState([{ id: \"brief\", label: \"brief.pdf\" }]);\n\n  return (\n    <PromptInput\n      className=\"max-w-md\"\n      label=\"Message\"\n      value={value}\n      onValueChange={setValue}\n      onSubmit={() => setValue(\"\")}\n      attachments={attachments}\n      onRemoveAttachment={(id) =>\n        setAttachments((current) => current.filter((item) => item.id !== id))\n      }\n    />\n  );\n};"
+      },
+      {
+        "name": "ComposerGenerating",
+        "code": "export const ComposerGenerating = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n  const [attachments, setAttachments] = useState([{ id: \"brief\", label: \"brief.pdf\" }]);\n  const [generating, setGenerating] = useState(true);\n\n  return (\n    <PromptInput\n      className=\"max-w-md\"\n      label=\"Message\"\n      value={value}\n      onValueChange={setValue}\n      onSubmit={() => setGenerating(true)}\n      onStop={() => setGenerating(false)}\n      state={generating ? \"generating\" : \"idle\"}\n      attachments={attachments}\n      onRemoveAttachment={(id) =>\n        setAttachments((current) => current.filter((item) => item.id !== id))\n      }\n    />\n  );\n};"
+      }
+    ]
+  },
+  {
+    "name": "Questionnaire",
+    "slug": "questionnaire",
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
     "description": "Agent 对话中的提问卡片：逐题呈现单选、多选与自由输入，带进度、跳过、收起和显式提交。",
     "meta": {
-      "name": "AskUserQuestion",
+      "name": "Questionnaire",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
@@ -1378,7 +2312,7 @@ export const registry: RegistryEntry[] = [
       "whenNotToUse": [
         {
           "case": "只需要一次性的允许或拒绝确认",
-          "useInstead": "ChatApproval"
+          "useInstead": "Confirmation"
         },
         {
           "case": "只需要一个独立的单行文本输入",
@@ -1427,8 +2361,8 @@ export const registry: RegistryEntry[] = [
         "手写 question form",
         "手写选项卡片"
       ],
-      "example": "<AskUserQuestion label=\"Agent question\" questions={questions} onSubmit={handleAnswers} />",
-      "counterExample": "<AskUserQuestion questions={questions} />（label 必填；表单没有无障碍名称）",
+      "example": "<Questionnaire label=\"Agent question\" questions={questions} onSubmit={handleAnswers} />",
+      "counterExample": "<Questionnaire questions={questions} />（label 必填；表单没有无障碍名称）",
       "tokens": [
         "--surface-default",
         "--surface-raised",
@@ -1460,13 +2394,13 @@ export const registry: RegistryEntry[] = [
     "props": [
       {
         "name": "questions",
-        "type": "AskUserQuestionItem[]",
+        "type": "QuestionnaireItem[]",
         "required": true,
         "description": "Questions to ask, in order."
       },
       {
         "name": "onSubmit",
-        "type": "(answers: AskUserQuestionAnswer[]) => void",
+        "type": "(answers: QuestionnaireAnswer[]) => void",
         "required": true,
         "description": "Called with one answer per question when the last step is submitted."
       },
@@ -1600,965 +2534,31 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "SingleChoice",
-        "code": "export const SingleChoice = () => {\n  const [answers, setAnswers] = useState<AskUserQuestionAnswer[] | null>(null);\n  const [dismissed, setDismissed] = useState(false);\n\n  if (dismissed) {\n    return (\n      <Card className=\"flex w-full max-w-md flex-col items-start gap-3 p-4\">\n        <Text as=\"p\" size=\"body-sm\" tone=\"secondary\">\n          Question dismissed. The agent keeps going without an answer.\n        </Text>\n        <Button variant=\"outlined\" size=\"sm\" onClick={() => setDismissed(false)}>\n          Ask again\n        </Button>\n      </Card>\n    );\n  }\n\n  if (answers) {\n    return <AnswerSummary answers={answers} onReset={() => setAnswers(null)} />;\n  }\n\n  return (\n    <AskUserQuestion\n      label=\"Battery angle question\"\n      questions={ANGLE_QUESTIONS}\n      onSubmit={setAnswers}\n      onDismiss={() => setDismissed(true)}\n    />\n  );\n};\n\nconst CAMPAIGN_QUESTIONS: AskUserQuestionItem[] = [\n  {\n    id: \"channel\",\n    header: \"Channel\",\n    question: \"Which channel should lead the campaign?\",\n    options: [\n      {\n        label: \"Newsletter\",\n        description: \"Warmer audience; the fastest way to test an angle.\",\n        recommended: true,\n      },\n      {\n        label: \"YouTube\",\n        description: \"Higher reach, slower to produce.\",\n      },\n      {\n        label: \"Instagram\",\n        description: \"Visual proof needs photos from real riders.\",\n      },\n    ],\n    customPlaceholder: \"Other channel…\",\n  },\n  {\n    id: \"topics\",\n    header: \"Topics\",\n    question: \"Which topics should the drafts cover?\",\n    detail: \"Select all that apply, or add a topic of your own.\",\n    multiSelect: true,\n    options: [\n      {\n        label: \"Battery life in cold weather\",\n        description: \"Mechanism, data, and a short buying checklist.\",\n      },\n      { label: \"Charging habits\", description: \"When and how often to top up.\" },\n      { label: \"Repair costs\", description: \"What parts fail and what they cost.\" },\n    ],\n    customPlaceholder: \"Other topic…\",\n  },\n];"
+        "code": "export const SingleChoice = () => {\n  const [answers, setAnswers] = useState<QuestionnaireAnswer[] | null>(null);\n  const [dismissed, setDismissed] = useState(false);\n\n  if (dismissed) {\n    return (\n      <Card className=\"flex w-full max-w-md flex-col items-start gap-3 p-4\">\n        <Text as=\"p\" size=\"body-sm\" tone=\"secondary\">\n          Question dismissed. The agent keeps going without an answer.\n        </Text>\n        <Button variant=\"outlined\" size=\"sm\" onClick={() => setDismissed(false)}>\n          Ask again\n        </Button>\n      </Card>\n    );\n  }\n\n  if (answers) {\n    return <AnswerSummary answers={answers} onReset={() => setAnswers(null)} />;\n  }\n\n  return (\n    <Questionnaire\n      label=\"Battery angle question\"\n      questions={ANGLE_QUESTIONS}\n      onSubmit={setAnswers}\n      onDismiss={() => setDismissed(true)}\n    />\n  );\n};\n\nconst CAMPAIGN_QUESTIONS: QuestionnaireItem[] = [\n  {\n    id: \"channel\",\n    header: \"Channel\",\n    question: \"Which channel should lead the campaign?\",\n    options: [\n      {\n        label: \"Newsletter\",\n        description: \"Warmer audience; the fastest way to test an angle.\",\n        recommended: true,\n      },\n      {\n        label: \"YouTube\",\n        description: \"Higher reach, slower to produce.\",\n      },\n      {\n        label: \"Instagram\",\n        description: \"Visual proof needs photos from real riders.\",\n      },\n    ],\n    customPlaceholder: \"Other channel…\",\n  },\n  {\n    id: \"topics\",\n    header: \"Topics\",\n    question: \"Which topics should the drafts cover?\",\n    detail: \"Select all that apply, or add a topic of your own.\",\n    multiSelect: true,\n    options: [\n      {\n        label: \"Battery life in cold weather\",\n        description: \"Mechanism, data, and a short buying checklist.\",\n      },\n      { label: \"Charging habits\", description: \"When and how often to top up.\" },\n      { label: \"Repair costs\", description: \"What parts fail and what they cost.\" },\n    ],\n    customPlaceholder: \"Other topic…\",\n  },\n];"
       },
       {
         "name": "MultipleQuestions",
-        "code": "export const MultipleQuestions = () => {\n  const [answers, setAnswers] = useState<AskUserQuestionAnswer[] | null>(null);\n\n  if (answers) {\n    return <AnswerSummary answers={answers} onReset={() => setAnswers(null)} />;\n  }\n\n  return (\n    <AskUserQuestion\n      label=\"Campaign questions\"\n      questions={CAMPAIGN_QUESTIONS}\n      onSubmit={setAnswers}\n    />\n  );\n};\n\nconst BRIEF_QUESTIONS: AskUserQuestionItem[] = [\n  {\n    id: \"next\",\n    header: \"Follow-up\",\n    question: \"What should I prioritize in the next pass?\",\n    detail: \"Add any constraints, people, or sources I should keep in mind.\",\n    customPlaceholder: \"e.g. Focus on European commuters\",\n  },\n];"
+        "code": "export const MultipleQuestions = () => {\n  const [answers, setAnswers] = useState<QuestionnaireAnswer[] | null>(null);\n\n  if (answers) {\n    return <AnswerSummary answers={answers} onReset={() => setAnswers(null)} />;\n  }\n\n  return (\n    <Questionnaire\n      label=\"Campaign questions\"\n      questions={CAMPAIGN_QUESTIONS}\n      onSubmit={setAnswers}\n    />\n  );\n};\n\nconst BRIEF_QUESTIONS: QuestionnaireItem[] = [\n  {\n    id: \"next\",\n    header: \"Follow-up\",\n    question: \"What should I prioritize in the next pass?\",\n    detail: \"Add any constraints, people, or sources I should keep in mind.\",\n    customPlaceholder: \"e.g. Focus on European commuters\",\n  },\n];"
       },
       {
         "name": "FreeText",
-        "code": "export const FreeText = () => {\n  const [answers, setAnswers] = useState<AskUserQuestionAnswer[] | null>(null);\n\n  if (answers) {\n    return <AnswerSummary answers={answers} onReset={() => setAnswers(null)} />;\n  }\n\n  return (\n    <AskUserQuestion\n      label=\"Research brief question\"\n      questions={BRIEF_QUESTIONS}\n      onSubmit={setAnswers}\n    />\n  );\n};"
+        "code": "export const FreeText = () => {\n  const [answers, setAnswers] = useState<QuestionnaireAnswer[] | null>(null);\n\n  if (answers) {\n    return <AnswerSummary answers={answers} onReset={() => setAnswers(null)} />;\n  }\n\n  return (\n    <Questionnaire\n      label=\"Research brief question\"\n      questions={BRIEF_QUESTIONS}\n      onSubmit={setAnswers}\n    />\n  );\n};"
       },
       {
         "name": "QuestionPromptDemo",
-        "code": "export const QuestionPromptDemo = () => {\n  const questions: AskUserQuestionItem[] = [\n    {\n      id: \"direction\",\n      header: \"Direction\",\n      question: \"Which direction should the launch post lead with?\",\n      detail: \"I compared the top cited videos with the questions buyers ask.\",\n      options: [\n        {\n          label: \"Battery life in cold weather\",\n          description: \"About 40% of buyer questions; every source agrees on the mechanism.\",\n          recommended: true,\n        },\n        {\n          label: \"Charging speed and habits\",\n          description: \"High search volume, but the evidence is thinner.\",\n        },\n        {\n          label: \"Repair cost and longevity\",\n          description: \"A smaller audience that stays loyal.\",\n        },\n      ],\n      customPlaceholder: \"Other direction…\",\n    },\n    {\n      id: \"proof\",\n      header: \"Proof\",\n      question: \"Which proof points should the post include?\",\n      detail: \"Select all that apply, or add one of your own.\",\n      multiSelect: true,\n      options: [\n        { label: \"Cold-weather range test\", description: \"One chart with the measured drop.\" },\n        { label: \"Buyer checklist\", description: \"Five questions to ask before buying.\" },\n        { label: \"Charging habits\", description: \"When and how often to top up.\" },\n      ],\n      customPlaceholder: \"Other proof point…\",\n    },\n  ];\n  const [answers, setAnswers] = useState<AskUserQuestionAnswer[] | null>(null);\n\n  const formatAnswer = (answer: AskUserQuestionAnswer) => {\n    if (answer.skipped) return \"Skipped\";\n    const parts = [...answer.selected, ...(answer.custom ? [`Other: ${answer.custom}`] : [])];\n    return parts.length > 0 ? parts.join(\", \") : \"No answer\";\n  };\n\n  if (answers) {\n    return (\n      <Card className=\"flex w-full max-w-md flex-col gap-3 p-4\">\n        <div className=\"flex flex-col gap-0.5\">\n          <Text as=\"p\" size=\"label-md\">\n            Answers sent\n          </Text>\n          <Text as=\"p\" size=\"body-sm\" tone=\"secondary\">\n            The agent receives one batch with both questions.\n          </Text>\n        </div>\n        <ul className=\"flex flex-col gap-1.5\">\n          {answers.map((answer) => (\n            <li key={answer.id} className=\"flex gap-2 text-body-sm\">\n              <span className=\"w-16 shrink-0 font-mono text-caption text-content-secondary\">\n                {answer.id}\n              </span>\n              <span className=\"min-w-0 text-content-primary\">{formatAnswer(answer)}</span>\n            </li>\n          ))}\n        </ul>\n        <Button\n          variant=\"outlined\"\n          size=\"sm\"\n          className=\"self-start\"\n          onClick={() => setAnswers(null)}\n        >\n          Ask again\n        </Button>\n      </Card>\n    );\n  }\n\n  return (\n    <AskUserQuestion label=\"Launch post questions\" questions={questions} onSubmit={setAnswers} />\n  );\n};"
+        "code": "export const QuestionPromptDemo = () => {\n  const questions: QuestionnaireItem[] = [\n    {\n      id: \"direction\",\n      header: \"Direction\",\n      question: \"Which direction should the launch post lead with?\",\n      detail: \"I compared the top cited videos with the questions buyers ask.\",\n      options: [\n        {\n          label: \"Battery life in cold weather\",\n          description: \"About 40% of buyer questions; every source agrees on the mechanism.\",\n          recommended: true,\n        },\n        {\n          label: \"Charging speed and habits\",\n          description: \"High search volume, but the evidence is thinner.\",\n        },\n        {\n          label: \"Repair cost and longevity\",\n          description: \"A smaller audience that stays loyal.\",\n        },\n      ],\n      customPlaceholder: \"Other direction…\",\n    },\n    {\n      id: \"proof\",\n      header: \"Proof\",\n      question: \"Which proof points should the post include?\",\n      detail: \"Select all that apply, or add one of your own.\",\n      multiSelect: true,\n      options: [\n        { label: \"Cold-weather range test\", description: \"One chart with the measured drop.\" },\n        { label: \"Buyer checklist\", description: \"Five questions to ask before buying.\" },\n        { label: \"Charging habits\", description: \"When and how often to top up.\" },\n      ],\n      customPlaceholder: \"Other proof point…\",\n    },\n  ];\n  const [answers, setAnswers] = useState<QuestionnaireAnswer[] | null>(null);\n\n  const formatAnswer = (answer: QuestionnaireAnswer) => {\n    if (answer.skipped) return \"Skipped\";\n    const parts = [...answer.selected, ...(answer.custom ? [`Other: ${answer.custom}`] : [])];\n    return parts.length > 0 ? parts.join(\", \") : \"No answer\";\n  };\n\n  if (answers) {\n    return (\n      <Card className=\"flex w-full max-w-md flex-col gap-3 p-4\">\n        <div className=\"flex flex-col gap-0.5\">\n          <Text as=\"p\" size=\"label-md\">\n            Answers sent\n          </Text>\n          <Text as=\"p\" size=\"body-sm\" tone=\"secondary\">\n            The agent receives one batch with both questions.\n          </Text>\n        </div>\n        <ul className=\"flex flex-col gap-1.5\">\n          {answers.map((answer) => (\n            <li key={answer.id} className=\"flex gap-2 text-body-sm\">\n              <span className=\"w-16 shrink-0 font-mono text-caption text-content-secondary\">\n                {answer.id}\n              </span>\n              <span className=\"min-w-0 text-content-primary\">{formatAnswer(answer)}</span>\n            </li>\n          ))}\n        </ul>\n        <Button\n          variant=\"outlined\"\n          size=\"sm\"\n          className=\"self-start\"\n          onClick={() => setAnswers(null)}\n        >\n          Ask again\n        </Button>\n      </Card>\n    );\n  }\n\n  return (\n    <Questionnaire label=\"Launch post questions\" questions={questions} onSubmit={setAnswers} />\n  );\n};"
       }
     ]
   },
   {
-    "name": "Chat",
-    "slug": "chat",
-    "category": "Conversation",
-    "status": "stable",
-    "since": "0.3.0",
-    "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列。",
-    "meta": {
-      "name": "Chat",
-      "category": "Conversation",
-      "status": "stable",
-      "since": "0.3.0",
-      "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列。",
-      "whenToUse": "组装 agent 对话界面时作为外层容器，内部放 ChatMessageList、ChatComposer 等独立组件。",
-      "whenNotToUse": [
-        {
-          "case": "只需要一条消息气泡或一个滚动区",
-          "useInstead": "ChatMessage 或 ChatMessageList"
-        },
-        {
-          "case": "需要全屏的富文本编辑器",
-          "useInstead": "Textarea 或应用自己的编辑器"
-        },
-        {
-          "case": "只需要一次性的通知",
-          "useInstead": "Toast"
-        }
-      ],
-      "variants": {},
-      "states": {},
-      "limits": {
-        "layout": "仅提供 flex min-h-0 flex-col gap-3 的布局语义；消息、滚动、输入与产物行为由各自组件负责。",
-        "type": "继承 font-sans、text-body-md 与 text-content-primary；不渲染额外容器。"
-      },
-      "aliases": [
-        "conversation layout",
-        "agent chat layout"
-      ],
-      "replaces": [
-        "手写 flex flex-col 对话容器"
-      ],
-      "example": "<Chat className=\"h-96\"><ChatMessageList label=\"Conversation\"><ChatMessage from=\"assistant\">…</ChatMessage></ChatMessageList><ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
-      "counterExample": "<div className=\"flex flex-col gap-2\"><ChatComposer … /></div>（漏掉 min-h-0，滚动区无法收缩）",
-      "tokens": [
-        "--font-sans",
-        "--text-body-md",
-        "--content-primary"
-      ]
-    },
-    "props": [],
-    "demos": [
-      {
-        "name": "Conversation",
-        "code": "export const Conversation = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n\n  return (\n    <Chat className=\"w-full max-w-md\">\n      <ChatMessageList label=\"Conversation\" className=\"h-64\">\n        <ChatMessage from=\"user\">What is the strongest angle for Wrenfield?</ChatMessage>\n        <ChatMessage\n          from=\"assistant\"\n          actions={\n            <>\n              <Button variant=\"text\" size=\"xs\">\n                Copy\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Retry\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Good\n              </Button>\n            </>\n          }\n        >\n          Battery life is the strongest angle. I drafted three ads around it.\n        </ChatMessage>\n        <ChatMessage from=\"assistant\" state=\"streaming\">\n          Prompt volumes exceed 5,000 a week\n        </ChatMessage>\n      </ChatMessageList>\n      <ChatComposer\n        label=\"Message\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => setValue(\"\")}\n      />\n    </Chat>\n  );\n};"
-      }
-    ]
-  },
-  {
-    "name": "ChatApproval",
-    "slug": "chat-approval",
-    "category": "Conversation",
-    "status": "stable",
-    "since": "0.4.0",
-    "description": "内联授权卡：保留对话上下文，用 Allow / Deny 两个对等动作询问许可，并把结果以 role=status 播报。",
-    "meta": {
-      "name": "ChatApproval",
-      "category": "Conversation",
-      "status": "stable",
-      "since": "0.4.0",
-      "description": "内联授权卡：保留对话上下文，用 Allow / Deny 两个对等动作询问许可，并把结果以 role=status 播报。",
-      "whenToUse": "agent 准备执行有副作用的动作，需要用户在对话流里就地允许或拒绝时。",
-      "whenNotToUse": [
-        {
-          "case": "必须阻断整个界面的确认",
-          "useInstead": "Dialog"
-        },
-        {
-          "case": "只是提示用户结果，不需要选择",
-          "useInstead": "Toast 或 ChatStatus"
-        },
-        {
-          "case": "只是工具调用的详情展开",
-          "useInstead": "ChatToolCall"
-        }
-      ],
-      "variants": {
-        "idle": "等待授权：显示等宽的 Allow / Deny 两个动作。",
-        "approved": "已允许：用 success 色显示结果，role=status 播报。",
-        "denied": "已拒绝：用 error 色显示结果，role=status 播报。"
-      },
-      "states": {
-        "row-in": "挂载时用 row-in token 淡入上移；reduced motion 下不播放。"
-      },
-      "limits": {
-        "actions": "两个动作等宽、同级；结果出现后不再渲染按钮。",
-        "title": "title 必填并作为 group 的无障碍名称（aria-labelledby）。",
-        "result": "result 由应用状态驱动；组件不自行改变结果。"
-      },
-      "aliases": [
-        "approval-card",
-        "permission card",
-        "confirmation card"
-      ],
-      "replaces": [
-        "阻塞式 confirm 弹窗"
-      ],
-      "example": "<ChatApproval title=\"Publish 3 drafts?\" description=\"This makes them public.\" onAllow={allow} onDeny={deny} result={result} />",
-      "counterExample": "onAllow 和 onDeny 共用同一个回调（两个动作必须可区分）",
-      "tokens": [
-        "--surface-default",
-        "--border-default",
-        "--content-primary",
-        "--content-secondary",
-        "--success-base",
-        "--error-base",
-        "--motion-row-in-duration",
-        "--motion-row-in-timing-function"
-      ]
-    },
-    "props": [
-      {
-        "name": "title",
-        "type": "string",
-        "required": true,
-        "description": "Inline permission question rendered as the card heading. Required."
-      },
-      {
-        "name": "description",
-        "type": "string",
-        "required": false,
-        "description": "Supporting consequence text shown under the title."
-      },
-      {
-        "name": "result",
-        "type": "undefined | \"idle\" | \"approved\" | \"denied\"",
-        "required": false,
-        "defaultValue": "idle",
-        "description": "Current approval state; idle renders the actions, approved/denied render the status line."
-      },
-      {
-        "name": "onAllow",
-        "type": "() => void",
-        "required": true,
-        "description": "Called when the user chooses the allow action."
-      },
-      {
-        "name": "onDeny",
-        "type": "() => void",
-        "required": true,
-        "description": "Called when the user chooses the deny action."
-      },
-      {
-        "name": "allowLabel",
-        "type": "string",
-        "required": false,
-        "defaultValue": "Allow",
-        "description": "Label of the allow action. Defaults to \"Allow\"."
-      },
-      {
-        "name": "denyLabel",
-        "type": "string",
-        "required": false,
-        "defaultValue": "Deny",
-        "description": "Label of the deny action. Defaults to \"Deny\"."
-      },
-      {
-        "name": "approvedText",
-        "type": "string",
-        "required": false,
-        "defaultValue": "Approved — the action is live",
-        "description": "Status text announced after approval. Defaults to \"Approved — the action is live\"."
-      },
-      {
-        "name": "deniedText",
-        "type": "string",
-        "required": false,
-        "defaultValue": "Denied — nothing happened",
-        "description": "Status text announced after denial. Defaults to \"Denied — nothing happened\"."
-      },
-      {
-        "name": "className",
-        "type": "string",
-        "required": false,
-        "description": "Extra classes merged onto the card root."
-      }
-    ],
-    "demos": [
-      {
-        "name": "Approval",
-        "code": "export const Approval = () => {\n  const [result, setResult] = useState<\"idle\" | \"approved\" | \"denied\">(\"idle\");\n\n  return (\n    <ChatApproval\n      title=\"Publish 3 drafts to Wrenfield?\"\n      description=\"This makes them public on your blog and newsletter.\"\n      result={result}\n      onAllow={() => setResult(\"approved\")}\n      onDeny={() => setResult(\"denied\")}\n    />\n  );\n};"
-      }
-    ]
-  },
-  {
-    "name": "ChatArtifactPanel",
-    "slug": "chat-artifact-panel",
-    "category": "Conversation",
-    "status": "stable",
-    "since": "0.4.0",
-    "description": "产物侧栏：push 模式挤压对话主列、保留上下文，面板用 translate 从右侧滑入；支持时用元素级 View Transition 重排。",
-    "meta": {
-      "name": "ChatArtifactPanel",
-      "category": "Conversation",
-      "status": "stable",
-      "since": "0.4.0",
-      "description": "产物侧栏：push 模式挤压对话主列、保留上下文，面板用 translate 从右侧滑入；支持时用元素级 View Transition 重排。",
-      "whenToUse": "对话旁边的文档、代码或图片等产物需要打开查看，同时希望保留对话上下文时。",
-      "whenNotToUse": [
-        {
-          "case": "需要阻断当前任务的模态确认",
-          "useInstead": "Dialog"
-        },
-        {
-          "case": "只是展示一行可展开的工具证据",
-          "useInstead": "ChatToolCall"
-        },
-        {
-          "case": "内容需要独立路由页面",
-          "useInstead": "应用路由或链接"
-        }
-      ],
-      "variants": {
-        "push": "挤压主列到一半宽度，对话文字重新换行。",
-        "overlay": "覆盖在主列之上，用 overlay 阴影分层。"
-      },
-      "states": {
-        "open": "面板 translate-x-0 可见，关闭时 translate-x-full 并保持 inert 与 aria-hidden。",
-        "reflow": "支持的浏览器用元素级 startViewTransition 完成 push 重排；不支持或 reduced motion 时即时切换。",
-        "reduced-motion": "不启动 View Transition，面板 translate 过渡移除，焦点仍按请求移动。"
-      },
-      "limits": {
-        "width": "面板固定占容器一半宽度；容器本身负责圆角、边框与 overflow-hidden。",
-        "focus": "requestOpen(next, { focus: true }) 在切换后把焦点送到面板或主列。",
-        "closedContent": "关闭时面板同时 inert 与 aria-hidden，内部焦点与指针都不可达。"
-      },
-      "aliases": [
-        "push-drawer",
-        "artifact panel",
-        "slide-over",
-        "push drawer"
-      ],
-      "replaces": [
-        "自建 overlay drawer 与手写 FLIP 宽度动画"
-      ],
-      "example": "<ChatArtifactPanel open={open} onOpenChange={setOpen} label=\"Artifact\" panel={<Artifact />}>…</ChatArtifactPanel>",
-      "counterExample": "对 width 做 CSS transition 来模拟 push（布局属性动画会抖动；用 View Transition 或即时切换）",
-      "tokens": [
-        "--surface-default",
-        "--surface-raised",
-        "--border-default",
-        "--focus-ring",
-        "--elevation-overlay-shadow",
-        "--motion-panel-duration",
-        "--motion-panel-timing-function"
-      ]
-    },
-    "props": [
-      {
-        "name": "open",
-        "type": "boolean",
-        "required": true,
-        "description": "Whether the artifact panel is open."
-      },
-      {
-        "name": "onOpenChange",
-        "type": "(open: boolean) => void",
-        "required": true,
-        "description": "Called with the requested open state."
-      },
-      {
-        "name": "label",
-        "type": "string",
-        "required": true,
-        "description": "Accessible name for the artifact region. Required."
-      },
-      {
-        "name": "panel",
-        "type": "ReactNode",
-        "required": true,
-        "description": "Content rendered inside the artifact panel."
-      },
-      {
-        "name": "children",
-        "type": "ReactNode",
-        "required": true,
-        "description": "Main conversation column shown beside or under the panel."
-      },
-      {
-        "name": "mode",
-        "type": "undefined | \"push\" | \"overlay\"",
-        "required": false,
-        "defaultValue": "push",
-        "description": "Layout mode; push narrows the main column and overlay covers it. Defaults to \"push\"."
-      },
-      {
-        "name": "className",
-        "type": "string",
-        "required": false,
-        "description": "Extra classes merged onto the panel container."
-      },
-      {
-        "name": "ref",
-        "type": "Ref<ChatArtifactPanelHandle>",
-        "required": false,
-        "description": ""
-      }
-    ],
-    "demos": [
-      {
-        "name": "ArtifactPanel",
-        "code": "export const ArtifactPanel = () => {\n  const [open, setOpen] = useState(true);\n  const panelRef = useRef<ChatArtifactPanelHandle>(null);\n\n  return (\n    <div className=\"flex w-full max-w-xl flex-col gap-2\">\n      <ChatArtifactPanel\n        ref={panelRef}\n        open={open}\n        onOpenChange={setOpen}\n        label=\"Artifact\"\n        className=\"h-48\"\n        panel={\n          <div className=\"flex flex-col gap-2\">\n            <Text size=\"label-sm\">25 New Blogs</Text>\n            <Text size=\"caption\" tone=\"secondary\">\n              Drafts grouped by search intent.\n            </Text>\n            <div className=\"flex flex-col gap-2\">\n              <span className=\"h-2 w-11/12 rounded-full bg-border-default\" />\n              <span className=\"h-2 w-3/4 rounded-full bg-border-default\" />\n              <span className=\"h-2 w-4/5 rounded-full bg-border-default\" />\n            </div>\n          </div>\n        }\n      >\n        <div className=\"flex flex-col gap-2 p-3\">\n          <Text size=\"label-sm\">Battery life and health</Text>\n          <Text size=\"body-sm\" tone=\"secondary\">\n            Battery life is now the strongest angle for Wrenfield. I drafted 25 blog topics from the\n            top cited videos.\n          </Text>\n        </div>\n      </ChatArtifactPanel>\n      <Button\n        variant=\"outlined\"\n        size=\"sm\"\n        className=\"self-start\"\n        onClick={() => panelRef.current?.requestOpen(!open, { focus: true })}\n      >\n        {open ? \"Close panel\" : \"Open artifact\"}\n      </Button>\n    </div>\n  );\n};"
-      }
-    ]
-  },
-  {
-    "name": "ChatCitation",
-    "slug": "chat-citation",
-    "category": "Conversation",
-    "status": "stable",
-    "since": "0.4.0",
-    "description": "行内全圆角引用胶囊；悬停或聚焦时弹出带 overlay 层级的来源卡。",
-    "meta": {
-      "name": "ChatCitation",
-      "category": "Conversation",
-      "status": "stable",
-      "since": "0.4.0",
-      "description": "行内全圆角引用胶囊；悬停或聚焦时弹出带 overlay 层级的来源卡。",
-      "whenToUse": "在回答正文里标注来源，并让读者就地从胶囊查看来源标题与域名。",
-      "whenNotToUse": [
-        {
-          "case": "来源需要独立阅读全文或长列表",
-          "useInstead": "普通链接或页面脚注区域"
-        },
-        {
-          "case": "需要在多个来源之间切换的复杂弹层",
-          "useInstead": "HoverCard"
-        },
-        {
-          "case": "只是标签或状态词",
-          "useInstead": "Badge"
-        }
-      ],
-      "variants": {},
-      "states": {
-        "open": "悬停或聚焦胶囊时来源卡打开；受控时由 open / onOpenChange 驱动。",
-        "reduced-motion": "来源卡直接显示或隐藏，去掉位移、缩放与淡入淡出。"
-      },
-      "limits": {
-        "label": "label 必填，成为引用胶囊的无障碍名称，例如 Source 1: wrenfield.com。",
-        "pill": "全圆角胶囊，标签尽量不超过 12 字符；来源卡不是第二个可聚焦动作。",
-        "elevation": "来源卡使用 elevation-overlay 阴影，不额外叠加边框层级。"
-      },
-      "aliases": [
-        "citation chip",
-        "source chip",
-        "citation pill"
-      ],
-      "replaces": [
-        "手写 sup 脚注 + 自建 popover"
-      ],
-      "example": "<ChatCitation label=\"Source 1: wrenfield.com\" domain=\"wrenfield.com\" title=\"E-bike battery guide\">1</ChatCitation>",
-      "counterExample": "<ChatCitation domain=\"wrenfield.com\" title=\"…\">1</ChatCitation>（label 必填）",
-      "tokens": [
-        "--surface-default",
-        "--border-default",
-        "--content-primary",
-        "--content-secondary",
-        "--focus-ring",
-        "--elevation-overlay-shadow",
-        "--rounded-full",
-        "--motion-state-change-duration",
-        "--motion-state-change-timing-function"
-      ]
-    },
-    "props": [
-      {
-        "name": "label",
-        "type": "string",
-        "required": true,
-        "description": "Accessible name, e.g. \"Source 1: wrenfield.com\". Required."
-      },
-      {
-        "name": "domain",
-        "type": "string",
-        "required": true,
-        "description": "Source domain shown on the first line of the source card."
-      },
-      {
-        "name": "title",
-        "type": "string",
-        "required": true,
-        "description": "Source title shown on the second line of the source card."
-      },
-      {
-        "name": "children",
-        "type": "ReactNode",
-        "required": true,
-        "description": "Visible pill content, typically a short citation number or label."
-      },
-      {
-        "name": "open",
-        "type": "boolean",
-        "required": false,
-        "description": "Controlled open state of the source card."
-      },
-      {
-        "name": "onOpenChange",
-        "type": "((open: boolean) => void)",
-        "required": false,
-        "description": "Called when hover or focus requests the source card to open or close."
-      },
-      {
-        "name": "className",
-        "type": "string",
-        "required": false,
-        "description": "Extra classes merged onto the citation pill."
-      }
-    ],
-    "demos": [
-      {
-        "name": "Citations",
-        "code": "export const Citations = () => (\n  <p className=\"max-w-md text-body-sm leading-6 text-content-primary\">\n    Battery life{\" \"}\n    <ChatCitation\n      label=\"Source 1: wrenfield.com\"\n      domain=\"wrenfield.com\"\n      title=\"E-bike battery life and health: the 2026 buyer guide\"\n    >\n      1\n    </ChatCitation>{\" \"}\n    is the strongest angle for Wrenfield.\n  </p>\n);"
-      }
-    ]
-  },
-  {
-    "name": "ChatComposer",
-    "slug": "chat-composer",
-    "category": "Conversation",
-    "status": "stable",
-    "since": "0.4.0",
-    "description": "Agent 对话的输入区：受控单行输入、可移除附件 Chip，以及随生成态切换的发送/停止按钮。",
-    "meta": {
-      "name": "ChatComposer",
-      "category": "Conversation",
-      "status": "stable",
-      "since": "0.4.0",
-      "description": "Agent 对话的输入区：受控单行输入、可移除附件 Chip，以及随生成态切换的发送/停止按钮。",
-      "whenToUse": "在 agent 对话底部收集一条受控输入，附带可移除附件，并在生成中提供停止动作。",
-      "whenNotToUse": [
-        {
-          "case": "多行长文本或富文本编辑",
-          "useInstead": "Textarea 或应用自己的编辑器"
-        },
-        {
-          "case": "只需要一个独立输入框，没有附件和发送状态",
-          "useInstead": "Input"
-        },
-        {
-          "case": "只需要一次性的允许或拒绝确认",
-          "useInstead": "ChatApproval"
-        }
-      ],
-      "variants": {},
-      "states": {
-        "idle": "等待输入；发送按钮以 submit 提交表单，空内容或纯空白不会触发 onSubmit。",
-        "generating": "生成中：表单标记 aria-busy，发送按钮切换为停止；没有 onStop 时按钮禁用。",
-        "attachments": "有附件时在输入上方渲染可移除 Chip；每个 Chip 的移除按钮单独可聚焦。",
-        "reduced-motion": "发送与停止图标直接替换，去掉缩放与淡入。"
-      },
-      "limits": {
-        "input": "受控单行 Input；空字符串或纯空白不会提交。",
-        "send": "发送/停止是同一个 IconButton，label 随状态变为 submitLabel 或 stopLabel。",
-        "attachments": "移除按钮的无障碍名称固定为 Remove <label>。",
-        "form": "回车提交走原生 form submit；Enter 在输入框内可提交。"
-      },
-      "aliases": [
-        "composer",
-        "prompt input",
-        "chat input",
-        "message composer"
-      ],
-      "replaces": [
-        "手写表单 + 发送图标按钮",
-        "手写附件 chip 移除按钮"
-      ],
-      "example": "<ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />",
-      "counterExample": "<ChatComposer value={value} onValueChange={setValue} onSubmit={send} />（label 必填）",
-      "tokens": [
-        "--surface-default",
-        "--surface-raised",
-        "--surface-muted",
-        "--border-default",
-        "--border-strong",
-        "--content-primary",
-        "--content-secondary",
-        "--accent-base",
-        "--accent-container",
-        "--accent-container-foreground",
-        "--focus-ring",
-        "--rounded-full",
-        "--motion-state-change-duration",
-        "--motion-state-change-timing-function",
-        "--motion-row-in-duration"
-      ]
-    },
-    "props": [
-      {
-        "name": "label",
-        "type": "string",
-        "required": true,
-        "description": "Visible-to-assistive-tech label for the input. Required."
-      },
-      {
-        "name": "value",
-        "type": "string",
-        "required": true,
-        "description": "Controlled input value."
-      },
-      {
-        "name": "onValueChange",
-        "type": "(value: string) => void",
-        "required": true,
-        "description": "Called with the next input value on every edit."
-      },
-      {
-        "name": "onSubmit",
-        "type": "() => void",
-        "required": true,
-        "description": "Called when the form submits non-empty, non-whitespace text while idle."
-      },
-      {
-        "name": "onStop",
-        "type": "(() => void)",
-        "required": false,
-        "description": "Called when the stop button is pressed while generating."
-      },
-      {
-        "name": "state",
-        "type": "undefined | \"idle\" | \"generating\"",
-        "required": false,
-        "defaultValue": "idle",
-        "description": "Composer state; generating swaps send for stop and marks the form busy. Defaults to \"idle\"."
-      },
-      {
-        "name": "attachments",
-        "type": "ChatAttachment[]",
-        "required": false,
-        "defaultValue": "[]",
-        "description": "Removable attachments shown as Chips above the input."
-      },
-      {
-        "name": "onRemoveAttachment",
-        "type": "((id: string) => void)",
-        "required": false,
-        "description": "Called with the attachment id when its remove button is pressed."
-      },
-      {
-        "name": "placeholder",
-        "type": "string",
-        "required": false,
-        "defaultValue": "Ask a question or make a change",
-        "description": "Input placeholder text. Defaults to \"Ask a question or make a change\"."
-      },
-      {
-        "name": "submitLabel",
-        "type": "string",
-        "required": false,
-        "defaultValue": "Send",
-        "description": "Accessible label of the send button. Defaults to \"Send\"."
-      },
-      {
-        "name": "stopLabel",
-        "type": "string",
-        "required": false,
-        "defaultValue": "Stop generating",
-        "description": "Accessible label of the stop button. Defaults to \"Stop generating\"."
-      },
-      {
-        "name": "className",
-        "type": "string",
-        "required": false,
-        "description": "Extra classes merged onto the form."
-      }
-    ],
-    "demos": [
-      {
-        "name": "Composer",
-        "code": "export const Composer = () => {\n  const [value, setValue] = useState(\"\");\n  const [attachments, setAttachments] = useState([{ id: \"brief\", label: \"brief.pdf\" }]);\n\n  return (\n    <ChatComposer\n      className=\"max-w-md\"\n      label=\"Message\"\n      value={value}\n      onValueChange={setValue}\n      onSubmit={() => setValue(\"\")}\n      attachments={attachments}\n      onRemoveAttachment={(id) =>\n        setAttachments((current) => current.filter((item) => item.id !== id))\n      }\n    />\n  );\n};"
-      },
-      {
-        "name": "ComposerGenerating",
-        "code": "export const ComposerGenerating = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n  const [attachments, setAttachments] = useState([{ id: \"brief\", label: \"brief.pdf\" }]);\n  const [generating, setGenerating] = useState(true);\n\n  return (\n    <ChatComposer\n      className=\"max-w-md\"\n      label=\"Message\"\n      value={value}\n      onValueChange={setValue}\n      onSubmit={() => setGenerating(true)}\n      onStop={() => setGenerating(false)}\n      state={generating ? \"generating\" : \"idle\"}\n      attachments={attachments}\n      onRemoveAttachment={(id) =>\n        setAttachments((current) => current.filter((item) => item.id !== id))\n      }\n    />\n  );\n};"
-      }
-    ]
-  },
-  {
-    "name": "ChatMessage",
-    "slug": "chat-message",
-    "category": "Conversation",
-    "status": "stable",
-    "since": "0.4.0",
-    "description": "一条对话消息：按 from 区分发送者、按 state 表达生成或失败，操作栏固定行高并在隐藏时 inert。",
-    "meta": {
-      "name": "ChatMessage",
-      "category": "Conversation",
-      "status": "stable",
-      "since": "0.4.0",
-      "description": "一条对话消息：按 from 区分发送者、按 state 表达生成或失败，操作栏固定行高并在隐藏时 inert。",
-      "whenToUse": "在对话记录里渲染单条用户、助手或系统消息，并提供悬停/聚焦操作与错误重试。",
-      "whenNotToUse": [
-        {
-          "case": "整段对话需要滚动与贴底跟随",
-          "useInstead": "ChatMessageList"
-        },
-        {
-          "case": "只需要一个通知或提示条",
-          "useInstead": "Toast 或 Card"
-        },
-        {
-          "case": "需要内联授权确认",
-          "useInstead": "ChatApproval"
-        }
-      ],
-      "variants": {
-        "user": "用户消息：右对齐，raised 表面。",
-        "assistant": "助手消息：左对齐，默认表面与边框。",
-        "system": "系统提示：居中、无气泡。"
-      },
-      "states": {
-        "complete": "完成态，气泡无状态标记。",
-        "streaming": "生成中：气泡标记 aria-busy。",
-        "error": "失败：保留已有文本，显示 role=alert 与行内 Retry，并轻微 shake。",
-        "actionsOpen": "受控展开消息操作；不传时由 hover / focus 控制，隐藏时 inert。",
-        "reduced-motion": "错误 shake 与操作栏淡入移除，其余语义不变。"
-      },
-      "limits": {
-        "actions": "操作栏始终挂载在固定行高内；隐藏时 inert 且不进入 Tab 顺序。",
-        "error": "失败时不得清空已生成文本；Retry 必须在行内。",
-        "label": "默认按发送者给出无障碍名称，可用 label 覆盖。"
-      },
-      "aliases": [
-        "message bubble",
-        "chat message",
-        "transcript row"
-      ],
-      "replaces": [
-        "手写消息气泡 + 悬停操作条"
-      ],
-      "example": "<ChatMessage from=\"assistant\" actions={<Button size=\"xs\">Copy</Button>}>Battery life is the strongest angle.</ChatMessage>",
-      "counterExample": "<ChatMessage from=\"assistant\" state=\"error\" onRetry={retry}>…</ChatMessage> 之外再弹 Toast（保留正文并在行内重试）",
-      "tokens": [
-        "--surface-default",
-        "--surface-raised",
-        "--border-default",
-        "--content-primary",
-        "--content-secondary",
-        "--error-base",
-        "--focus-ring",
-        "--motion-state-change-duration",
-        "--motion-state-change-timing-function",
-        "--motion-shake-duration"
-      ]
-    },
-    "props": [
-      {
-        "name": "from",
-        "type": "\"user\" | \"assistant\" | \"system\"",
-        "required": true,
-        "description": "Sender role; controls alignment and bubble surface."
-      },
-      {
-        "name": "state",
-        "type": "undefined | \"complete\" | \"streaming\" | \"error\"",
-        "required": false,
-        "defaultValue": "complete",
-        "description": "Delivery state; streaming marks the bubble busy and error adds the retry row."
-      },
-      {
-        "name": "actions",
-        "type": "ReactNode",
-        "required": false,
-        "description": "Toolbar slot. Kept in the DOM at a fixed height and inert while hidden."
-      },
-      {
-        "name": "actionsOpen",
-        "type": "boolean",
-        "required": false,
-        "description": "Controlled visibility of the actions row. When omitted, hover and focus control it."
-      },
-      {
-        "name": "defaultActionsOpen",
-        "type": "boolean",
-        "required": false,
-        "defaultValue": "false",
-        "description": "Initial visibility when the actions row is uncontrolled."
-      },
-      {
-        "name": "onActionsOpenChange",
-        "type": "((open: boolean) => void)",
-        "required": false,
-        "description": "Called when hover or focus asks the actions row to open or close."
-      },
-      {
-        "name": "onRetry",
-        "type": "(() => void)",
-        "required": false,
-        "description": "Called when the inline Retry action is pressed in the error state."
-      },
-      {
-        "name": "retryLabel",
-        "type": "string",
-        "required": false,
-        "defaultValue": "Retry",
-        "description": "Label of the inline retry action. Defaults to \"Retry\"."
-      },
-      {
-        "name": "errorLabel",
-        "type": "string",
-        "required": false,
-        "defaultValue": "Response failed",
-        "description": "Error message announced in the alert row. Defaults to \"Response failed\"."
-      },
-      {
-        "name": "label",
-        "type": "string",
-        "required": false,
-        "description": "Accessible name for the message group. Defaults to the sender role."
-      }
-    ],
-    "demos": [
-      {
-        "name": "Senders",
-        "code": "export const Senders = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <ChatMessage from=\"user\">What is the strongest angle for Wrenfield?</ChatMessage>\n    <ChatMessage from=\"assistant\">Battery life is the strongest angle.</ChatMessage>\n    <ChatMessage from=\"system\">Conversation started · 10:42</ChatMessage>\n  </div>\n);"
-      },
-      {
-        "name": "Actions",
-        "code": "export const Actions = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <ChatMessage\n      from=\"assistant\"\n      label=\"Assistant answer\"\n      actions={\n        <>\n          <Button variant=\"text\" size=\"xs\">\n            Copy\n          </Button>\n          <Button variant=\"text\" size=\"xs\">\n            Retry\n          </Button>\n          <Button variant=\"text\" size=\"xs\">\n            Good\n          </Button>\n        </>\n      }\n    >\n      Battery life is the strongest angle. I drafted three ads around it.\n    </ChatMessage>\n  </div>\n);"
-      },
-      {
-        "name": "ErrorRetry",
-        "code": "export const ErrorRetry = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <ChatMessage from=\"assistant\" state=\"error\" onRetry={() => {}}>\n      Battery life is the strongest angle.\n    </ChatMessage>\n  </div>\n);"
-      }
-    ]
-  },
-  {
-    "name": "ChatMessageList",
-    "slug": "chat-message-list",
-    "category": "Conversation",
-    "status": "stable",
-    "since": "0.4.0",
-    "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest。",
-    "meta": {
-      "name": "ChatMessageList",
-      "category": "Conversation",
-      "status": "stable",
-      "since": "0.4.0",
-      "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest。",
-      "whenToUse": "承载一条对话的多条消息，需要键盘可滚动的命名区域与可选的新消息跟随。",
-      "whenNotToUse": [
-        {
-          "case": "只需要静态展示一段消息",
-          "useInstead": "ChatMessage + 普通布局，不需要滚动区"
-        },
-        {
-          "case": "页面本身滚动而不需要内部滚动区",
-          "useInstead": "直接排列 ChatMessage"
-        },
-        {
-          "case": "需要消息目录或定位控件",
-          "useInstead": "ChatMessageRail"
-        }
-      ],
-      "variants": {},
-      "states": {
-        "stickToBottom": "新消息到达或重渲染后自动滚到底部；用户向上滚轮、触摸上滑或滚出 40px 阈值时立即放手。",
-        "jump": "离开底部后 Jump to latest 按钮可聚焦并可点击操作；回到阈值内时重新 inert 并淡出。",
-        "reduced-motion": "Jump to latest 的滚动使用 instant，按钮淡入淡出过渡移除。"
-      },
-      "limits": {
-        "label": "label 必填，成为 role=region 的无障碍名称。",
-        "threshold": "距底部 40px 内视为贴底；向上滚动后停止自动跟随。",
-        "scrollbar": "保留原生滚动条；滚动区域可 Tab 聚焦并带 focus-visible 焦点环。"
-      },
-      "aliases": [
-        "message list",
-        "chat scroll region",
-        "stick to bottom"
-      ],
-      "replaces": [
-        "手写 div overflow-y-auto + 滚动监听"
-      ],
-      "example": "<ChatMessageList label=\"Conversation\" stickToBottom className=\"h-64\">…</ChatMessageList>",
-      "counterExample": "<div className=\"overflow-y-auto\">…</div>（没有 label、不可聚焦，也没有新消息跟随）",
-      "tokens": [
-        "--content-primary",
-        "--border-default",
-        "--surface-default",
-        "--focus-ring",
-        "--motion-state-change-duration",
-        "--motion-state-change-timing-function"
-      ]
-    },
-    "props": [
-      {
-        "name": "label",
-        "type": "string",
-        "required": true,
-        "description": "Accessible name for the scroll region. Required."
-      },
-      {
-        "name": "stickToBottom",
-        "type": "boolean",
-        "required": false,
-        "defaultValue": "false",
-        "description": "Follow the newest message until the user scrolls away."
-      },
-      {
-        "name": "jumpLabel",
-        "type": "string",
-        "required": false,
-        "defaultValue": "Jump to latest",
-        "description": "Label of the button that returns to the newest message."
-      }
-    ],
-    "demos": [
-      {
-        "name": "StickToBottom",
-        "code": "export const StickToBottom = () => (\n  <ChatMessageList\n    label=\"Conversation messages\"\n    stickToBottom\n    className=\"h-56 w-full max-w-md rounded-lg border border-border-default bg-surface-default\"\n  >\n    {[\n      \"I pulled the top 25 videos cited for this topic.\",\n      \"Three of them are from the same channel.\",\n      \"Draft 1: Do e-bike batteries lose range in cold weather?\",\n      \"Draft 2: How long should a charge really last?\",\n      \"Draft 3: Five habits that quietly drain your battery.\",\n      \"I grouped them by search intent.\",\n      \"Informational queries dominate the set.\",\n      \"Commercial queries are a smaller but warmer segment.\",\n    ].map((line, index) => (\n      <ChatMessage key={line} from={index % 3 === 0 ? \"user\" : \"assistant\"}>\n        {line}\n      </ChatMessage>\n    ))}\n  </ChatMessageList>\n);"
-      }
-    ]
-  },
-  {
-    "name": "ChatMessageRail",
-    "slug": "chat-message-rail",
-    "category": "Conversation",
-    "status": "stable",
-    "since": "0.4.0",
-    "description": "AI 对话的消息迷你地图：每条用户消息一个刻度，悬停或键盘预览后跳转。",
-    "meta": {
-      "name": "ChatMessageRail",
-      "category": "Conversation",
-      "status": "stable",
-      "since": "0.4.0",
-      "description": "AI 对话的消息迷你地图：每条用户消息一个刻度，悬停或键盘预览后跳转。",
-      "whenToUse": "长对话需要快速定位历史用户消息时，叠加在消息滚动区的起始侧。",
-      "whenNotToUse": [
-        {
-          "case": "只有一两条消息",
-          "useInstead": "直接显示消息，不需要定位控件"
-        },
-        {
-          "case": "需要完整的消息目录或搜索",
-          "useInstead": "在应用侧提供目录，并用 ChatMessageList 承载消息"
-        },
-        {
-          "case": "触摸设备",
-          "useInstead": "rail 在 pointer: coarse 下隐藏，使用消息内跳转或普通滚动"
-        }
-      ],
-      "variants": {},
-      "states": {
-        "active": "activeIndex 对应视口内消息，刻度叠加深色 foreground。",
-        "preview": "指针或键盘选择最近的刻度时，显示右侧预览卡；点击后清除。",
-        "controlled": "传入 previewIndex 时预览完全受控，否则由组件内部管理。",
-        "coarse-pointer": "pointer: coarse 时整个 rail 隐藏，避免触摸误触。",
-        "reduced-motion": "刻度缩放和预览显隐过渡立即完成，预览不缩放、不位移。"
-      },
-      "limits": {
-        "itemCount": "少于两条消息时返回 null。",
-        "railWidth": "固定 72px；命中 strip 在 start-8、宽 40px；刻度 24×2px 从 strip 左缘开始。",
-        "previewWidth": "320px；user 单行省略，assistant 最多 3 行、60px。",
-        "focus": "整条 rail 是一个原生 button；预览卡不抢焦点、不进入 tab 顺序。",
-        "motion": "只使用 motion.state-change；只动 scale / translate / opacity。"
-      },
-      "aliases": [
-        "message minimap",
-        "conversation minimap",
-        "timeline rail"
-      ],
-      "replaces": [
-        "手写滚动条标记",
-        "手写消息目录"
-      ],
-      "example": "<ChatMessageRail label=\"Conversation messages\" items={items} activeIndex={activeIndex} onJump={(item, index) => jumpTo(index)} />",
-      "counterExample": "<ChatMessageRail items={items} onJump={() => {}} />（label 必填，预览动作需要无障碍名称）",
-      "tokens": [
-        "--surface-default",
-        "--border-strong",
-        "--content-primary",
-        "--content-secondary",
-        "--focus-ring",
-        "--elevation-overlay-shadow",
-        "--rounded-full",
-        "--rounded-xl",
-        "--motion-state-change-duration",
-        "--motion-state-change-timing-function"
-      ]
-    },
-    "props": [
-      {
-        "name": "items",
-        "type": "ChatMessageRailItem[]",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "label",
-        "type": "string",
-        "required": true,
-        "description": "Accessible name for the rail group. The button name is derived per message."
-      },
-      {
-        "name": "activeIndex",
-        "type": "number",
-        "required": false,
-        "description": "Message currently in view. Used for the active tick and the first keyboard preview."
-      },
-      {
-        "name": "previewIndex",
-        "type": "number",
-        "required": false,
-        "description": "Controlled preview index. Omit to let the rail manage preview state itself."
-      },
-      {
-        "name": "onPreviewIndexChange",
-        "type": "((index: number | null) => void)",
-        "required": false,
-        "description": ""
-      },
-      {
-        "name": "onJump",
-        "type": "(item: ChatMessageRailItem, index: number) => void",
-        "required": true,
-        "description": ""
-      }
-    ],
-    "demos": [
-      {
-        "name": "ConversationRail",
-        "code": "export const ConversationRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n  const [previewIndex, setPreviewIndex] = useState<number | null>(null);\n  const listRef = useRef<HTMLDivElement>(null);\n\n  const jumpToMessage = (index: number) => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const target = root?.querySelector<HTMLElement>(`[data-rail-message=\"${index}\"]`);\n    if (!region || !target) return;\n\n    const top =\n      target.getBoundingClientRect().top -\n      region.getBoundingClientRect().top +\n      region.scrollTop -\n      8;\n    region.scrollTo({ top, behavior: \"auto\" });\n  };\n\n  return (\n    <div className=\"relative h-72 w-full max-w-md rounded-lg border border-border-default bg-surface-default\">\n      <ChatMessageList ref={listRef} label=\"Demo conversation\" className=\"h-full rounded-lg ps-20\">\n        {RAIL_ITEMS.map((item, index) => (\n          <div key={item.id} className=\"flex flex-col gap-3\">\n            <ChatMessage from=\"user\" data-rail-message={index}>\n              {item.user}\n            </ChatMessage>\n            {item.assistant ? <ChatMessage from=\"assistant\">{item.assistant}</ChatMessage> : null}\n          </div>\n        ))}\n      </ChatMessageList>\n      <ChatMessageRail\n        label=\"Conversation message minimap\"\n        items={RAIL_ITEMS}\n        activeIndex={activeIndex}\n        previewIndex={previewIndex}\n        onPreviewIndexChange={setPreviewIndex}\n        onJump={(item, index) => {\n          setActiveIndex(RAIL_ITEMS.indexOf(item));\n          jumpToMessage(index);\n        }}\n      />\n    </div>\n  );\n};"
-      }
-    ]
-  },
-  {
-    "name": "ChatStatus",
-    "slug": "chat-status",
+    "name": "StatusIndicator",
+    "slug": "status-indicator",
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
     "description": "状态词加上适合等待时长的循环：三点、扫光、计时器或阶段名交叉淡化；状态词必填。",
     "meta": {
-      "name": "ChatStatus",
+      "name": "StatusIndicator",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
@@ -2575,7 +2575,7 @@ export const registry: RegistryEntry[] = [
         },
         {
           "case": "需要展示多步工具调用",
-          "useInstead": "ChatToolTimeline"
+          "useInstead": "ToolTimeline"
         }
       ],
       "variants": {
@@ -2606,8 +2606,8 @@ export const registry: RegistryEntry[] = [
       "replaces": [
         "无限旋转 spinner"
       ],
-      "example": "<ChatStatus variant=\"shimmer\" label=\"Thinking about your request…\" state=\"thinking\" />",
-      "counterExample": "<ChatStatus variant=\"dots\" label=\"\" />（label 必填）",
+      "example": "<StatusIndicator variant=\"shimmer\" label=\"Thinking about your request…\" state=\"thinking\" />",
+      "counterExample": "<StatusIndicator variant=\"dots\" label=\"\" />（label 必填）",
       "tokens": [
         "--content-primary",
         "--content-secondary",
@@ -2655,19 +2655,19 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Status",
-        "code": "export const Status = () => (\n  <DemoPlayback>\n    <div className=\"flex flex-col gap-3\">\n      <ChatStatus variant=\"dots\" label=\"Assistant is thinking\" />\n      <ChatStatus variant=\"shimmer\" label=\"Thinking about your request…\" />\n      <ChatStatus variant=\"ticker\" label=\"Working 3s\" state=\"working\" />\n      <ChatStatus variant=\"phase\" label=\"Reading 3 sources\" state=\"working\" />\n      <ChatStatus variant=\"ticker\" label=\"Worked for 12s\" state=\"done\" />\n      <ChatStatus variant=\"phase\" label=\"The request failed\" state=\"error\" />\n    </div>\n  </DemoPlayback>\n);"
+        "code": "export const Status = () => (\n  <DemoPlayback>\n    <div className=\"flex flex-col gap-3\">\n      <StatusIndicator variant=\"dots\" label=\"Assistant is thinking\" />\n      <StatusIndicator variant=\"shimmer\" label=\"Thinking about your request…\" />\n      <StatusIndicator variant=\"ticker\" label=\"Working 3s\" state=\"working\" />\n      <StatusIndicator variant=\"phase\" label=\"Reading 3 sources\" state=\"working\" />\n      <StatusIndicator variant=\"ticker\" label=\"Worked for 12s\" state=\"done\" />\n      <StatusIndicator variant=\"phase\" label=\"The request failed\" state=\"error\" />\n    </div>\n  </DemoPlayback>\n);"
       }
     ]
   },
   {
-    "name": "ChatStreamingText",
-    "slug": "chat-streaming-text",
+    "name": "StreamingText",
+    "slug": "streaming-text",
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
     "description": "四种流式文本呈现：新块淡入、末尾方块光标、逐字打字机与已提交的 markdown 片段。",
     "meta": {
-      "name": "ChatStreamingText",
+      "name": "StreamingText",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
@@ -2680,11 +2680,11 @@ export const registry: RegistryEntry[] = [
         },
         {
           "case": "只需要说明正在思考，还没有文本",
-          "useInstead": "ChatStatus"
+          "useInstead": "StatusIndicator"
         },
         {
           "case": "需要把回答拆成多条消息",
-          "useInstead": "ChatMessage + ChatMessageList"
+          "useInstead": "Message + MessageScroller"
         }
       ],
       "variants": {
@@ -2713,8 +2713,8 @@ export const registry: RegistryEntry[] = [
       "replaces": [
         "手写 setInterval 打字机与闪烁光标"
       ],
-      "example": "<ChatStreamingText variant=\"fade\" blocks={[\"First block\", \"Second block\"]} />",
-      "counterExample": "<ChatStreamingText variant=\"caret\" text=\"…\" streaming={false} /> 时仍期待光标出现（光标只在 streaming 为真时保留）",
+      "example": "<StreamingText variant=\"fade\" blocks={[\"First block\", \"Second block\"]} />",
+      "counterExample": "<StreamingText variant=\"caret\" text=\"…\" streaming={false} /> 时仍期待光标出现（光标只在 streaming 为真时保留）",
       "tokens": [
         "--content-primary",
         "--accent-container",
@@ -2777,7 +2777,7 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "segments",
-        "type": "ChatStreamingSegment[]",
+        "type": "StreamingTextSegment[]",
         "required": false,
         "defaultValue": "[]",
         "description": "Markdown: committed segments, in order."
@@ -2792,19 +2792,19 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Streaming",
-        "code": "export const Streaming = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-4\">\n    <ChatStreamingText\n      variant=\"fade\"\n      blocks={[\n        \"Based on your marketing meeting, I noticed that battery life is a major focus for the SEO team.\",\n        \"Prompt volumes exceed 5,000 a week, so it is a good one to focus on.\",\n      ]}\n    />\n    <ChatStreamingText variant=\"caret\" text=\"I pulled the top 25 videos\" streaming />\n    <ChatStreamingText variant=\"typewriter\" text=\"I can help with that. Let me pull the numbers.\" />\n    <ChatStreamingText\n      variant=\"markdown\"\n      segments={[\n        { id: \"lead\", content: \"The strongest angle is \" },\n        { id: \"commit\", content: \"battery life\", emphasis: true },\n        { id: \"tail\", content: \" — it drives 40% of buyer questions.\" },\n      ]}\n    />\n  </div>\n);"
+        "code": "export const Streaming = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-4\">\n    <StreamingText\n      variant=\"fade\"\n      blocks={[\n        \"Based on your marketing meeting, I noticed that battery life is a major focus for the SEO team.\",\n        \"Prompt volumes exceed 5,000 a week, so it is a good one to focus on.\",\n      ]}\n    />\n    <StreamingText variant=\"caret\" text=\"I pulled the top 25 videos\" streaming />\n    <StreamingText variant=\"typewriter\" text=\"I can help with that. Let me pull the numbers.\" />\n    <StreamingText\n      variant=\"markdown\"\n      segments={[\n        { id: \"lead\", content: \"The strongest angle is \" },\n        { id: \"commit\", content: \"battery life\", emphasis: true },\n        { id: \"tail\", content: \" — it drives 40% of buyer questions.\" },\n      ]}\n    />\n  </div>\n);"
       }
     ]
   },
   {
-    "name": "ChatToolCall",
-    "slug": "chat-tool-call",
+    "name": "ToolCall",
+    "slug": "tool-call",
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
     "description": "一行工具调用卡片，折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
     "meta": {
-      "name": "ChatToolCall",
+      "name": "ToolCall",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
@@ -2813,11 +2813,11 @@ export const registry: RegistryEntry[] = [
       "whenNotToUse": [
         {
           "case": "多次工具调用需要按时间轴排列",
-          "useInstead": "ChatToolTimeline"
+          "useInstead": "ToolTimeline"
         },
         {
           "case": "需要人类授权才能继续",
-          "useInstead": "ChatApproval"
+          "useInstead": "Confirmation"
         },
         {
           "case": "只是静态信息卡片",
@@ -2847,8 +2847,8 @@ export const registry: RegistryEntry[] = [
       "replaces": [
         "手写 details/summary 工具调用"
       ],
-      "example": "<ChatToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>…</ChatToolCall>",
-      "counterExample": "<ChatToolCall title=\"Searched the web\" status=\"running\">…</ChatToolCall> 嵌套在 ChatToolTimeline 中（两者只选其一）",
+      "example": "<ToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>…</ToolCall>",
+      "counterExample": "<ToolCall title=\"Searched the web\" status=\"running\">…</ToolCall> 嵌套在 ToolTimeline 中（两者只选其一）",
       "tokens": [
         "--surface-default",
         "--surface-muted",
@@ -2938,19 +2938,19 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "ToolCalls",
-        "code": "export const ToolCalls = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-2\">\n    <ChatToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>\n      <ul className=\"flex flex-col gap-2\">\n        <li>\n          <b className=\"font-medium text-content-primary\">wrenfield.com</b> — Battery life guide\n        </li>\n        <li>\n          <b className=\"font-medium text-content-primary\">ebike-review.com</b> — Range in cold\n          weather\n        </li>\n        <li>\n          <b className=\"font-medium text-content-primary\">reddit.com</b> — r/ebikes battery thread\n        </li>\n      </ul>\n    </ChatToolCall>\n    <ChatToolCall title=\"Scrubbing YouTube videos\" status=\"running\" meta=\"3 sources\" />\n  </div>\n);"
+        "code": "export const ToolCalls = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-2\">\n    <ToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>\n      <ul className=\"flex flex-col gap-2\">\n        <li>\n          <b className=\"font-medium text-content-primary\">wrenfield.com</b> — Battery life guide\n        </li>\n        <li>\n          <b className=\"font-medium text-content-primary\">ebike-review.com</b> — Range in cold\n          weather\n        </li>\n        <li>\n          <b className=\"font-medium text-content-primary\">reddit.com</b> — r/ebikes battery thread\n        </li>\n      </ul>\n    </ToolCall>\n    <ToolCall title=\"Scrubbing YouTube videos\" status=\"running\" meta=\"3 sources\" />\n  </div>\n);"
       }
     ]
   },
   {
-    "name": "ChatToolTimeline",
-    "slug": "chat-tool-timeline",
+    "name": "ToolTimeline",
+    "slug": "tool-timeline",
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
     "description": "带竖轨的有序工具行；新行用 row-in 进入，状态点从旋转弧交叉淡化为对勾。",
     "meta": {
-      "name": "ChatToolTimeline",
+      "name": "ToolTimeline",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
@@ -2959,7 +2959,7 @@ export const registry: RegistryEntry[] = [
       "whenNotToUse": [
         {
           "case": "只需要单个可展开详情的工具调用",
-          "useInstead": "ChatToolCall"
+          "useInstead": "ToolCall"
         },
         {
           "case": "展示可测量的整体完成百分比",
@@ -2967,7 +2967,7 @@ export const registry: RegistryEntry[] = [
         },
         {
           "case": "展示等待中的单一状态词",
-          "useInstead": "ChatStatus"
+          "useInstead": "StatusIndicator"
         }
       ],
       "variants": {},
@@ -2992,8 +2992,8 @@ export const registry: RegistryEntry[] = [
       "replaces": [
         "手写时间轴列表与状态圆点"
       ],
-      "example": "<ChatToolTimeline label=\"Tool activity\" heading=\"Running 2 tools\" items={[{ id: \"search\", title: \"Searching\", status: \"running\" }]} />",
-      "counterExample": "<ChatToolTimeline items={items} label=\"\" />（label 必填）",
+      "example": "<ToolTimeline label=\"Tool activity\" heading=\"Running 2 tools\" items={[{ id: \"search\", title: \"Searching\", status: \"running\" }]} />",
+      "counterExample": "<ToolTimeline items={items} label=\"\" />（label 必填）",
       "tokens": [
         "--surface-muted",
         "--border-strong",
@@ -3026,7 +3026,7 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "items",
-        "type": "ChatToolTimelineItem[]",
+        "type": "ToolTimelineItem[]",
         "required": true,
         "description": "Ordered tool calls rendered from top to bottom."
       },
@@ -3040,7 +3040,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "ToolTimeline",
-        "code": "export const ToolTimeline = () => (\n  <DemoPlayback>\n    <ChatToolTimeline\n      label=\"Tool activity\"\n      heading=\"Running 2 tools\"\n      className=\"max-w-md\"\n      items={[\n        { id: \"brainstorm\", title: \"Brainstorm capabilities\", status: \"done\" },\n        { id: \"youtube\", title: \"Scrubbing YouTube videos\", status: \"running\" },\n        { id: \"draft\", title: \"Writing capabilities\", status: \"queued\" },\n      ]}\n    />\n  </DemoPlayback>\n);"
+        "code": "export const ToolTimeline = () => (\n  <DemoPlayback>\n    <ToolTimelineRoot\n      label=\"Tool activity\"\n      heading=\"Running 2 tools\"\n      className=\"max-w-md\"\n      items={[\n        { id: \"brainstorm\", title: \"Brainstorm capabilities\", status: \"done\" },\n        { id: \"youtube\", title: \"Scrubbing YouTube videos\", status: \"running\" },\n        { id: \"draft\", title: \"Writing capabilities\", status: \"queued\" },\n      ]}\n    />\n  </DemoPlayback>\n);"
       }
     ]
   },
@@ -3640,7 +3640,7 @@ export const registry: RegistryEntry[] = [
       "whenNotToUse": [
         {
           "case": "完成度不可测量",
-          "useInstead": "ChatStatus（状态词 + spin / typing dots）"
+          "useInstead": "StatusIndicator（状态词 + spin / typing dots）"
         },
         {
           "case": "只是占位布局",
@@ -3648,7 +3648,7 @@ export const registry: RegistryEntry[] = [
         },
         {
           "case": "需要步骤而不是百分比",
-          "useInstead": "ChatToolTimeline"
+          "useInstead": "ToolTimeline"
         }
       ],
       "variants": {
@@ -3670,7 +3670,7 @@ export const registry: RegistryEntry[] = [
         "手写 <div style={{ width: percent }}> 进度条"
       ],
       "example": "<Progress value={64} label=\"Indexing 25 sources\" variant=\"ring\" />",
-      "counterExample": "<Progress value={null} label=\"Loading\" />（不确定进度用 ChatStatus）",
+      "counterExample": "<Progress value={null} label=\"Loading\" />（不确定进度用 StatusIndicator）",
       "tokens": [
         "--surface-muted",
         "--border-default",
@@ -3749,7 +3749,7 @@ export const registry: RegistryEntry[] = [
       "whenNotToUse": [
         {
           "case": "AI 回答的长度和结构都未知",
-          "useInstead": "ChatStatus（状态词 + typing dots / shimmer）"
+          "useInstead": "StatusIndicator（状态词 + typing dots / shimmer）"
         },
         {
           "case": "需要展示可测量的完成度",
@@ -3932,19 +3932,19 @@ export const categories: { name: string; components: string[] }[] = [
   {
     "name": "Conversation",
     "components": [
-      "ask-user-question",
+      "artifact-panel",
       "chat",
-      "chat-approval",
-      "chat-artifact-panel",
-      "chat-citation",
-      "chat-composer",
-      "chat-message",
-      "chat-message-list",
-      "chat-message-rail",
-      "chat-status",
-      "chat-streaming-text",
-      "chat-tool-call",
-      "chat-tool-timeline"
+      "confirmation",
+      "inline-citation",
+      "message",
+      "message-rail",
+      "message-scroller",
+      "prompt-input",
+      "questionnaire",
+      "status-indicator",
+      "streaming-text",
+      "tool-call",
+      "tool-timeline"
     ]
   },
   {

@@ -2,17 +2,17 @@
 
 import { Button } from "@bdesign-react/Button";
 import { Card } from "@bdesign-react/Card";
-import { ChatApproval } from "@bdesign-react/ChatApproval";
-import { ChatArtifactPanel, type ChatArtifactPanelHandle } from "@bdesign-react/ChatArtifactPanel";
-import { ChatCitation } from "@bdesign-react/ChatCitation";
-import { ChatComposer } from "@bdesign-react/ChatComposer";
-import { ChatMessage } from "@bdesign-react/ChatMessage";
-import { ChatMessageList } from "@bdesign-react/ChatMessageList";
-import { ChatMessageRail, type ChatMessageRailItem } from "@bdesign-react/ChatMessageRail";
-import { ChatStatus } from "@bdesign-react/ChatStatus";
-import { ChatStreamingText } from "@bdesign-react/ChatStreamingText";
-import { ChatToolCall } from "@bdesign-react/ChatToolCall";
-import { ChatToolTimeline } from "@bdesign-react/ChatToolTimeline";
+import { Confirmation } from "@bdesign-react/Confirmation";
+import { ArtifactPanel, type ArtifactPanelHandle } from "@bdesign-react/ArtifactPanel";
+import { InlineCitation } from "@bdesign-react/InlineCitation";
+import { PromptInput } from "@bdesign-react/PromptInput";
+import { Message } from "@bdesign-react/Message";
+import { MessageScroller } from "@bdesign-react/MessageScroller";
+import { MessageRail, type MessageRailItem } from "@bdesign-react/MessageRail";
+import { StatusIndicator } from "@bdesign-react/StatusIndicator";
+import { StreamingText } from "@bdesign-react/StreamingText";
+import { ToolCall } from "@bdesign-react/ToolCall";
+import { ToolTimeline } from "@bdesign-react/ToolTimeline";
 import { Chip } from "@bdesign-react/Chip";
 import { Progress } from "@bdesign-react/Progress";
 import { Skeleton } from "@bdesign-react/Skeleton";
@@ -342,7 +342,7 @@ function StreamingBlurIn({ playing }: ChatDemoProps) {
       }
     >
       {mode === "smooth" ? (
-        <ChatStreamingText
+        <StreamingText
           key={`smooth-${replayKey}`}
           variant="fade"
           blocks={blocks}
@@ -386,7 +386,7 @@ function StreamingCaret({ playing }: ChatDemoProps) {
 
   return (
     <Frame term="streaming caret" playing={playing} onReplay={handleReplay} align="start">
-      <ChatStreamingText
+      <StreamingText
         variant="caret"
         text={CARET_TEXT.slice(0, count)}
         streaming={showCaret}
@@ -427,7 +427,7 @@ function Typewriter({ playing }: ChatDemoProps) {
 
   return (
     <Frame term="typewriter" playing={playing} onReplay={handleReplay} align="start">
-      <ChatStreamingText
+      <StreamingText
         key={`${runKey}-${replayKey}`}
         variant="typewriter"
         text={TYPE_TEXT}
@@ -498,7 +498,7 @@ function ProgressiveMarkdown({ playing }: ChatDemoProps) {
 
   return (
     <Frame term="progressive markdown" playing={playing} onReplay={handleReplay} align="start">
-      <ChatStreamingText
+      <StreamingText
         key={replayKey}
         variant="markdown"
         segments={MD_SEGMENTS.slice(0, chunks)}
@@ -517,7 +517,7 @@ function ShimmerLabel({ playing }: ChatDemoProps) {
 
   return (
     <Frame term="shimmer label" playing={playing} onReplay={replay}>
-      <ChatStatus
+      <StatusIndicator
         key={replayKey}
         variant="shimmer"
         label="Thinking about your request…"
@@ -536,7 +536,12 @@ function TypingDots({ playing }: ChatDemoProps) {
 
   return (
     <Frame term="typing dots" playing={playing} onReplay={replay}>
-      <ChatStatus key={replayKey} variant="dots" label="Assistant is thinking" state="thinking" />
+      <StatusIndicator
+        key={replayKey}
+        variant="dots"
+        label="Assistant is thinking"
+        state="thinking"
+      />
     </Frame>
   );
 }
@@ -593,7 +598,7 @@ function StatusTicker({ playing }: ChatDemoProps) {
 
   return (
     <Frame term="status ticker" playing={playing} onReplay={replay}>
-      <ChatStatus
+      <StatusIndicator
         variant="ticker"
         state={done ? "done" : "working"}
         label={done ? "Worked for 4s" : `Working ${seconds}s`}
@@ -629,7 +634,7 @@ function PhaseLabel({ playing }: ChatDemoProps) {
 
   return (
     <Frame term="phase label" playing={playing} onReplay={replay}>
-      <ChatStatus variant="phase" label={phase} state="thinking" />
+      <StatusIndicator variant="phase" label={phase} state="thinking" />
     </Frame>
   );
 }
@@ -645,7 +650,7 @@ const TOOLS = [
   { icon: "doc", label: "Crafting content and blogs" },
 ] as const;
 
-function ToolTimeline({ playing }: ChatDemoProps) {
+function ToolTimelineDemo({ playing }: ChatDemoProps) {
   const [rowCount, setRowCount] = useState(1);
   const [allDone, setAllDone] = useState(false);
   const { replayKey, replay } = useReplayKey();
@@ -704,7 +709,7 @@ function ToolTimeline({ playing }: ChatDemoProps) {
 
   return (
     <Frame term="tool-call timeline" playing={playing} onReplay={replay}>
-      <ChatToolTimeline label="Tool activity" heading={head} items={items} className="max-w-sm" />
+      <ToolTimeline label="Tool activity" heading={head} items={items} className="max-w-sm" />
     </Frame>
   );
 }
@@ -784,11 +789,7 @@ function CrossfadeSwap({ playing }: ChatDemoProps) {
             showDone ? "-translate-y-1 opacity-0" : "translate-y-0 opacity-100",
           )}
         >
-          <ChatToolTimeline
-            label="Running tools"
-            heading="Running 2 tools"
-            items={CROSSFADE_RUNNING}
-          />
+          <ToolTimeline label="Running tools" heading="Running 2 tools" items={CROSSFADE_RUNNING} />
         </div>
         <div
           aria-hidden={!showDone}
@@ -800,11 +801,7 @@ function CrossfadeSwap({ playing }: ChatDemoProps) {
             showDone ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0",
           )}
         >
-          <ChatToolTimeline
-            label="Executed tools"
-            heading="Executed 2 tools"
-            items={CROSSFADE_DONE}
-          />
+          <ToolTimeline label="Executed tools" heading="Executed 2 tools" items={CROSSFADE_DONE} />
           <Card className="flex items-center gap-2 p-2">
             <span className="text-warning-base" aria-hidden="true">
               <ToolIcon name="doc" />
@@ -869,7 +866,7 @@ function ToolCallCard({ playing }: ChatDemoProps) {
 
   return (
     <Frame term="tool-call card" playing={playing} onReplay={handleReplay}>
-      <ChatToolCall
+      <ToolCall
         title="Searched the web"
         status="done"
         meta="12 results"
@@ -898,7 +895,7 @@ function ToolCallCard({ playing }: ChatDemoProps) {
             <span className="text-content-tertiary">3</span>
           </li>
         </ul>
-      </ChatToolCall>
+      </ToolCall>
     </Frame>
   );
 }
@@ -928,7 +925,7 @@ function ApprovalCard({ playing }: ChatDemoProps) {
 
   return (
     <Frame term="approval card" playing={playing} onReplay={handleReplay}>
-      <ChatApproval
+      <Confirmation
         key={replayKey}
         title="Publish 3 drafts to Wrenfield?"
         description="This makes them public on your blog and newsletter."
@@ -1138,7 +1135,7 @@ function CitationChip({ playing }: ChatDemoProps) {
     <Frame term="citation chip" playing={playing} onReplay={handleReplay} align="start">
       <p className="w-full max-w-md text-body-sm leading-6 text-content-primary">
         Battery life{" "}
-        <ChatCitation
+        <InlineCitation
           label="Source 1: wrenfield.com"
           domain="wrenfield.com"
           title="E-bike battery life and health: the 2026 buyer guide"
@@ -1149,7 +1146,7 @@ function CitationChip({ playing }: ChatDemoProps) {
           }}
         >
           1
-        </ChatCitation>{" "}
+        </InlineCitation>{" "}
         is the strongest angle for Wrenfield.
       </p>
     </Frame>
@@ -1199,7 +1196,7 @@ function MessageActions({ playing }: ChatDemoProps) {
 
   return (
     <Frame term="message actions" playing={playing} onReplay={handleReplay}>
-      <ChatMessage
+      <Message
         from="assistant"
         actionsOpen={show}
         onActionsOpenChange={setShow}
@@ -1223,7 +1220,7 @@ function MessageActions({ playing }: ChatDemoProps) {
         }
       >
         Battery life is the strongest angle. I drafted three ads around it.
-      </ChatMessage>
+      </Message>
     </Frame>
   );
 }
@@ -1232,7 +1229,7 @@ function MessageActions({ playing }: ChatDemoProps) {
 /* 17. Message minimap                                                         */
 /* -------------------------------------------------------------------------- */
 
-const MINIMAP_ITEMS: ChatMessageRailItem[] = [
+const MINIMAP_ITEMS: MessageRailItem[] = [
   {
     id: "research",
     user: "Can you map the battery research for Wrenfield?",
@@ -1291,23 +1288,21 @@ function MessageMinimap({ playing }: ChatDemoProps) {
     <Frame term="message minimap" playing={playing} onReplay={handleReplay} wide>
       <div className="flex w-full max-w-md flex-col gap-2">
         <div className="relative h-72 w-full rounded-lg border border-border-default bg-surface-default">
-          <ChatMessageList
+          <MessageScroller
             ref={listRef}
             label="Minimap demo conversation"
             className="h-full rounded-lg ps-20"
           >
             {MINIMAP_ITEMS.map((item, index) => (
               <div key={item.id} className="flex flex-col gap-3">
-                <ChatMessage from="user" data-minimap-message={index}>
+                <Message from="user" data-minimap-message={index}>
                   {item.user}
-                </ChatMessage>
-                {item.assistant ? (
-                  <ChatMessage from="assistant">{item.assistant}</ChatMessage>
-                ) : null}
+                </Message>
+                {item.assistant ? <Message from="assistant">{item.assistant}</Message> : null}
               </div>
             ))}
-          </ChatMessageList>
-          <ChatMessageRail
+          </MessageScroller>
+          <MessageRail
             label="Conversation message minimap"
             items={MINIMAP_ITEMS}
             activeIndex={activeIndex}
@@ -1382,7 +1377,7 @@ function ComposerStates({ playing }: ChatDemoProps) {
 
   return (
     <Frame term="composer states" playing={playing} onReplay={handleReplay}>
-      <ChatComposer
+      <PromptInput
         label="Message"
         value={value}
         onValueChange={setValue}
@@ -1449,7 +1444,7 @@ function ErrorRetry({ playing }: ChatDemoProps) {
 
   return (
     <Frame term="error retry" playing={playing} onReplay={retry}>
-      <ChatMessage
+      <Message
         from="assistant"
         state={failed ? "error" : "complete"}
         onRetry={retry}
@@ -1457,7 +1452,7 @@ function ErrorRetry({ playing }: ChatDemoProps) {
         className="w-full max-w-sm"
       >
         Battery life is the strongest angle. I drafted three ads —
-      </ChatMessage>
+      </Message>
     </Frame>
   );
 }
@@ -1470,7 +1465,7 @@ function PushDrawer({ playing }: ChatDemoProps) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"push" | "overlay">("push");
   const [touched, setTouched] = useState(false);
-  const panelRef = useRef<ChatArtifactPanelHandle>(null);
+  const panelRef = useRef<ArtifactPanelHandle>(null);
   const { replayKey, replay } = useReplayKey();
 
   useEffect(() => {
@@ -1526,7 +1521,7 @@ function PushDrawer({ playing }: ChatDemoProps) {
       }
     >
       <div className="flex w-full max-w-xl flex-col items-start gap-2">
-        <ChatArtifactPanel
+        <ArtifactPanel
           ref={panelRef}
           open={open}
           onOpenChange={setOpen}
@@ -1552,7 +1547,7 @@ function PushDrawer({ playing }: ChatDemoProps) {
               the top cited videos.
             </Text>
           </div>
-        </ChatArtifactPanel>
+        </ArtifactPanel>
         <Button
           type="button"
           variant="outlined"
@@ -1631,17 +1626,17 @@ function StickToBottom({ playing }: ChatDemoProps) {
   return (
     <Frame term="stick to bottom" playing={playing} onReplay={handleReplay} wide>
       <div className="flex w-full max-w-xl flex-col items-center gap-2">
-        <ChatMessageList
+        <MessageScroller
           label="Conversation messages"
           stickToBottom
           className="h-40 w-full rounded-lg border border-border-default bg-surface-default"
         >
           {lines.map((line) => (
-            <ChatMessage key={line.id} from={line.user ? "user" : "assistant"}>
+            <Message key={line.id} from={line.user ? "user" : "assistant"}>
               {line.text}
-            </ChatMessage>
+            </Message>
           ))}
-        </ChatMessageList>
+        </MessageScroller>
         <Text size="caption" tone="secondary">
           Scroll up to break the stick
         </Text>
@@ -1663,7 +1658,7 @@ export const chatDemos: Record<string, ComponentType<ChatDemoProps>> = {
   "typing-dots": TypingDots,
   "status-ticker": StatusTicker,
   "phase-label": PhaseLabel,
-  "tool-timeline": ToolTimeline,
+  "tool-timeline": ToolTimelineDemo,
   "crossfade-swap": CrossfadeSwap,
   "tool-call-card": ToolCallCard,
   "approval-card": ApprovalCard,

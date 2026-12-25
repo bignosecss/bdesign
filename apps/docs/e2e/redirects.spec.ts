@@ -3,16 +3,20 @@ import { routeContent, routeIn } from "./helpers";
 
 /**
  * The static server applies the generated 301 redirect manifest before reading
- * files: legacy `/components|foundations|patterns|resources/...` paths and the
- * removed ai-chat pages permanently redirect in one hop to their Chinese
- * `/zh/docs/...` routes. Unprefixed `/docs/...` paths belong to English and
- * must serve 200 without redirecting.
+ * files: legacy `/components|foundations|patterns|resources/...` paths, the
+ * removed ai-chat pages and renamed Conversation components permanently
+ * redirect in one hop. Legacy and removed pages land on `/zh/docs/...`;
+ * renamed pages stay within their own locale. Indexable `/docs/...` pages must
+ * serve 200 without redirecting.
  */
 const LEGACY_REDIRECTS = [
   ["/components", "/zh/docs/components/"],
   ["/components/", "/zh/docs/components/"],
   ["/components/button", "/zh/docs/components/button/"],
   ["/components/button/", "/zh/docs/components/button/"],
+  ["/components/ask-user-question/", "/zh/docs/components/questionnaire/"],
+  ["/components/chat-message/", "/zh/docs/components/message/"],
+  ["/components/chat-composer/", "/zh/docs/components/prompt-input/"],
   ["/foundations/color/", "/zh/docs/foundations/color/"],
   ["/patterns/forms/", "/zh/docs/patterns/forms/"],
   ["/resources/design-md/", "/zh/docs/resources/design-md/"],
@@ -21,6 +25,22 @@ const LEGACY_REDIRECTS = [
   ["/docs/patterns/ai-chat", "/zh/docs/components/chat/"],
   ["/docs/patterns/ai-chat/", "/zh/docs/components/chat/"],
 ] as const;
+
+/** Old Conversation component slugs mapped to their current generic names. */
+const RENAMED_COMPONENTS = {
+  "ask-user-question": "questionnaire",
+  "chat-approval": "confirmation",
+  "chat-artifact-panel": "artifact-panel",
+  "chat-citation": "inline-citation",
+  "chat-composer": "prompt-input",
+  "chat-message": "message",
+  "chat-message-list": "message-scroller",
+  "chat-message-rail": "message-rail",
+  "chat-status": "status-indicator",
+  "chat-streaming-text": "streaming-text",
+  "chat-tool-call": "tool-call",
+  "chat-tool-timeline": "tool-timeline",
+} as const;
 
 const ENGLISH_OWNED_ROUTES = [
   "/docs/",
@@ -60,6 +80,37 @@ test.describe("permanent redirects from legacy paths", () => {
       "href",
       "https://bdesign.bignose.xyz/zh/docs/components/dialog/",
     );
+  });
+
+  test("renamed component pages redirect within their locale in one hop", async ({ request }) => {
+    for (const [from, to] of Object.entries(RENAMED_COMPONENTS)) {
+      for (const [source, target] of [
+        [`/docs/components/${from}`, `/docs/components/${to}/`],
+        [`/docs/components/${from}/`, `/docs/components/${to}/`],
+        [`/zh/docs/components/${from}`, `/zh/docs/components/${to}/`],
+        [`/zh/docs/components/${from}/`, `/zh/docs/components/${to}/`],
+        [`/components/${from}`, `/zh/docs/components/${to}/`],
+        [`/components/${from}/`, `/zh/docs/components/${to}/`],
+      ] as const) {
+        const response = await request.get(source, { maxRedirects: 0 });
+        expect(response.status(), source).toBe(301);
+        expect(response.headers().location, source).toBe(target);
+        const destination = await request.get(target, { maxRedirects: 0 });
+        expect(destination.status(), target).toBe(200);
+      }
+    }
+  });
+
+  test("old English and Chinese component URLs land on the renamed pages", async ({ page }) => {
+    await page.goto("/docs/components/chat-composer/");
+    await expect(page).toHaveURL(/\/docs\/components\/prompt-input\/$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { level: 1, name: "PromptInput" })).toBeVisible();
+
+    await page.goto("/zh/docs/components/ask-user-question/");
+    await expect(page).toHaveURL(/\/zh\/docs\/components\/questionnaire\/$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await expect(page.getByRole("heading", { level: 1, name: "Questionnaire" })).toBeVisible();
   });
 
   test("the removed ai-chat URL lands on the Chinese Chat component page", async ({ page }) => {

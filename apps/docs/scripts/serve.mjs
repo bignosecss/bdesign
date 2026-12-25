@@ -5,8 +5,8 @@
  *
  * Reads files from out/ only; writes nothing. The 301 redirect manifest built
  * from content/en/routes.json is applied before the filesystem so legacy
- * /components|foundations|patterns|resources aliases and removed ai-chat pages
- * get a real permanent redirect in one hop. Unknown or missing paths return
+ * /components|foundations|patterns|resources aliases, removed ai-chat pages and
+ * renamed component pages get a real permanent redirect in one hop. Unknown or missing paths return
  * out/404.html with status 404 (matching the production nginx vhost) so the
  * not-found page can be exercised locally. Text assets (HTML, CSS, JS, JSON,
  * SVG, XML, Markdown, plain text) are gzip-compressed when the client accepts

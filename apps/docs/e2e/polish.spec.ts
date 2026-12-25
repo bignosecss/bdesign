@@ -18,8 +18,8 @@ const OVERFLOW_PATHS = [
   "/docs/components/button/",
   "/docs/components/chat/",
   "/docs/components/dialog/",
-  "/docs/components/chat-streaming-text/",
-  "/docs/components/chat-artifact-panel/",
+  "/docs/components/streaming-text/",
+  "/docs/components/artifact-panel/",
   "/docs/patterns/forms/",
   "/docs/patterns/feedback/",
   "/docs/resources/design-md/",
@@ -35,7 +35,7 @@ const ZH_OVERFLOW_PATHS = [
   "/zh/docs/foundations/color/",
   "/zh/docs/components/button/",
   "/zh/docs/components/chat/",
-  "/zh/docs/components/chat-streaming-text/",
+  "/zh/docs/components/streaming-text/",
   "/zh/docs/patterns/forms/",
   "/zh/docs/resources/design-md/",
   "/zh/docs/resources/registry/",
@@ -64,9 +64,9 @@ const LAYOUT_PATHS = [
   "/docs/components/",
   "/docs/components/button/",
   "/docs/components/icon-button/",
-  "/docs/components/chat-streaming-text/",
-  "/docs/components/chat-artifact-panel/",
-  "/docs/components/chat-status/",
+  "/docs/components/streaming-text/",
+  "/docs/components/artifact-panel/",
+  "/docs/components/status-indicator/",
   "/docs/patterns/forms/",
   "/docs/patterns/feedback/",
   "/docs/resources/design-md/",
@@ -295,7 +295,7 @@ test.describe("production polish", () => {
         (key) => Object.keys((entry.meta[key] as Record<string, string> | undefined) ?? {}).length,
       ),
     );
-    const zhSample = ["button", "field", "dialog", "ask-user-question", "chip", "toast"];
+    const zhSample = ["button", "field", "dialog", "questionnaire", "chip", "toast"];
     const targets = [
       ...pages.map((entry) => ({ path: `/docs/components/${entry.slug}/`, width: 0 })),
       ...zhSample
@@ -412,8 +412,8 @@ test.describe("production polish", () => {
       "/docs/getting-started/",
       "/docs/foundations/color/",
       "/docs/components/button/",
-      "/docs/components/chat-streaming-text/",
-      "/docs/components/chat-status/",
+      "/docs/components/streaming-text/",
+      "/docs/components/status-indicator/",
       "/docs/patterns/forms/",
       "/docs/patterns/feedback/",
       "/docs/resources/design-md/",
@@ -463,7 +463,7 @@ test.describe("mobile overflow", () => {
       for (const path of [
         "/docs/components/button/",
         "/docs/components/chat/",
-        "/docs/components/chat-message/",
+        "/docs/components/message/",
         "/zh/docs/components/button/",
       ]) {
         await page.goto(path, { waitUntil: "networkidle" });

@@ -564,3 +564,31 @@ loop, or a third consumer package needs shared pipelines.
   divider so each half keeps its full pill radius and focus ring; the copy control is wider than
   before, and the menu rows keep the default Menu height (28px) rather than a taller docs-only
   override.
+
+## D39 — Conversation components use role names, not a Chat prefix (2026-12-25)
+
+- **Choice:** rename the 12 non-root Conversation components to generic role names —
+  `AskUserQuestion` → `Questionnaire`, `ChatApproval` → `Confirmation`,
+  `ChatArtifactPanel` → `ArtifactPanel`, `ChatCitation` → `InlineCitation`,
+  `ChatComposer` → `PromptInput`, `ChatMessage` → `Message`,
+  `ChatMessageList` → `MessageScroller`, `ChatMessageRail` → `MessageRail`,
+  `ChatStatus` → `StatusIndicator`, `ChatStreamingText` → `StreamingText`,
+  `ChatToolCall` → `ToolCall` and `ChatToolTimeline` → `ToolTimeline`; `Chat` keeps its name.
+  Props, item and handle types drop the prefix with their components. Docs slugs, shadcn registry
+  item names, README links, demos, metadata and tests follow the component names, while internal
+  `bds-chat-*` CSS classes, `chat.css`, `chat-shared`, the `chat-styles` registry item and the
+  vocabulary helper names stay unchanged. Old component pages redirect in one hop within their
+  locale; legacy `/components/<old>/` aliases redirect to the new Chinese page.
+- **Alternative:** keep the old names as deprecated aliases; rename only display copy; or also
+  rename the internal chat CSS and shared library modules in the same change.
+- **Reason:** the AI Elements are reusable conversation primitives, not a sub-component family of
+  `Chat`; generic role names match the vocabulary consumers already know from current AI Elements
+  libraries and keep searchable docs and copyable registry paths readable. Keeping `Chat` preserves
+  the shell and its existing `/docs/components/chat/` links and redirects. Leaving internal chat
+  infrastructure names alone keeps the behavior and stylesheet blast radius separate from the
+  public API rename.
+- **Cost:** this is a breaking public API and URL migration for consumers: old named exports and
+  old component URLs are removed rather than aliased, and the docs, metadata, registry JSON,
+  redirect fixture and visual baselines change together. The generated redirect manifest grows to
+  cover both locale variants of every renamed page plus the legacy aliases, and the SEO fixture
+  target URL set follows the new slugs while the frozen current production set stays historical.

@@ -16,7 +16,7 @@ export type SkeletonProps = ComponentProps<"div"> & {
 
 /**
  * A decorative placeholder for a structure whose shape is already known.
- * It is always `aria-hidden`; announce the loading state with `ChatStatus` or
+ * It is always `aria-hidden`; announce the loading state with `StatusIndicator` or
  * another status word. Under reduced motion it becomes a static muted block.
  */
 export function Skeleton({ variant = "text", className, ref, ...props }: SkeletonProps) {

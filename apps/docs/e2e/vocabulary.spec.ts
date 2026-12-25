@@ -48,7 +48,7 @@ test.describe("AI chat vocabulary on component pages", () => {
   });
 
   test("pauses and resumes every demo on a vocabulary page", async ({ page }) => {
-    await page.goto("/docs/components/chat-streaming-text/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/streaming-text/", { waitUntil: "networkidle" });
 
     const gallery = page.getByTestId("chat-vocabulary");
     await expect(gallery).toHaveAttribute("data-playing", "true");
@@ -68,7 +68,7 @@ test.describe("AI chat vocabulary on component pages", () => {
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/docs/components/chat-status/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/status-indicator/", { waitUntil: "networkidle" });
 
     const gallery = page.getByTestId("chat-vocabulary");
     await expect(gallery).toHaveAttribute("data-playing", "false");
@@ -108,7 +108,7 @@ test.describe("AI chat vocabulary on component pages", () => {
   });
 
   test("renders the citation as a full-radius pill", async ({ page }) => {
-    await page.goto("/docs/components/chat-citation/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/inline-citation/", { waitUntil: "networkidle" });
 
     const citation = page.locator(
       '[data-demo="citation-chip"] button[aria-label="Source 1: wrenfield.com"]',
@@ -127,7 +127,7 @@ test.describe("AI chat vocabulary on component pages", () => {
   });
 
   test("uses an icon-only IconButton for composer send and stop", async ({ page }) => {
-    await page.goto("/docs/components/chat-composer/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/prompt-input/", { waitUntil: "networkidle" });
 
     const composer = page.locator('[data-demo="composer-states"]');
     const send = composer.getByRole("button", { name: /^(Send|Stop generating)$/ });
@@ -139,7 +139,7 @@ test.describe("AI chat vocabulary on component pages", () => {
   });
 
   test("opens the artifact push drawer", async ({ page }) => {
-    await page.goto("/docs/components/chat-artifact-panel/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/artifact-panel/", { waitUntil: "networkidle" });
 
     const drawer = page.locator('[data-demo="push-drawer"]');
     await drawer.scrollIntoViewIfNeeded();
@@ -152,7 +152,7 @@ test.describe("AI chat vocabulary on component pages", () => {
   });
 
   test("keeps the narrow shimmer sweep and a readable forced-colors fallback", async ({ page }) => {
-    await page.goto("/docs/components/chat-status/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/status-indicator/", { waitUntil: "networkidle" });
     const shimmer = page.locator('article[data-term="shimmer-label"] .bds-chat-shimmer-text');
 
     const gradient = await shimmer.evaluate((node) => getComputedStyle(node).backgroundImage);
@@ -180,7 +180,7 @@ test.describe("Chinese vocabulary parity", () => {
   test("Chinese vocabulary descriptions, headings and controls are localized under /zh", async ({
     page,
   }) => {
-    await page.goto("/zh/docs/components/chat-streaming-text/", { waitUntil: "networkidle" });
+    await page.goto("/zh/docs/components/streaming-text/", { waitUntil: "networkidle" });
 
     await expect(page.getByRole("heading", { name: "词汇表", level: 2 })).toBeVisible();
     const cards = page.locator("article[data-term]");

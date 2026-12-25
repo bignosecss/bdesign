@@ -8,7 +8,7 @@
   "whenNotToUse": [
     {
       "case": "完成度不可测量",
-      "useInstead": "ChatStatus（状态词 + spin / typing dots）"
+      "useInstead": "StatusIndicator（状态词 + spin / typing dots）"
     },
     {
       "case": "只是占位布局",
@@ -16,7 +16,7 @@
     },
     {
       "case": "需要步骤而不是百分比",
-      "useInstead": "ChatToolTimeline"
+      "useInstead": "ToolTimeline"
     }
   ],
   "variants": {
@@ -32,7 +32,7 @@
   "aliases": ["progress bar", "progress ring", "determinate loader"],
   "replaces": ["手写 <div style={{ width: percent }}> 进度条"],
   "example": "<Progress value={64} label=\"Indexing 25 sources\" variant=\"ring\" />",
-  "counterExample": "<Progress value={null} label=\"Loading\" />（不确定进度用 ChatStatus）",
+  "counterExample": "<Progress value={null} label=\"Loading\" />（不确定进度用 StatusIndicator）",
   "tokens": [
     "--surface-muted",
     "--border-default",

@@ -46,10 +46,10 @@ const REQUESTED_ITEMS = [
   "@bdesign/input",
   "@bdesign/dialog",
   "@bdesign/hover-card",
-  "@bdesign/chat-tool-call",
-  "@bdesign/chat-message",
+  "@bdesign/tool-call",
+  "@bdesign/message",
   "@bdesign/skeleton",
-  "@bdesign/ask-user-question",
+  "@bdesign/questionnaire",
 ];
 const REQUESTED_UI_NAMES = REQUESTED_ITEMS.map((item) => item.replace("@bdesign/", ""));
 
@@ -684,7 +684,7 @@ async function main() {
     const requestsAfterFirst = server.requests.length;
     await spawnCheckedAsync(
       SHADCN_BIN,
-      ["add", "-y", "-s", "-c", fixtureDir, "@bdesign/chat-message"],
+      ["add", "-y", "-s", "-c", fixtureDir, "@bdesign/message"],
       { cwd: fixtureDir, env: cliEnv },
       "shadcn add idempotency re-run",
     );

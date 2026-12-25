@@ -90,7 +90,7 @@ test.describe("DemoPreview", () => {
       preview.locator('[role="tabpanel"]').filter({ hasText: "export const NewProjectForm" }),
     ).toBeVisible();
 
-    await page.goto("/docs/components/ask-user-question/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/questionnaire/", { waitUntil: "networkidle" });
     const question = page.locator('[data-demo-preview="QuestionPromptDemo"]');
     await expect(question.getByRole("tab", { name: "Preview" })).toHaveAttribute(
       "aria-selected",

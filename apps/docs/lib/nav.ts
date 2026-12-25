@@ -16,19 +16,19 @@ export type PrimaryNavItem = NavMatch & {
 
 /** Conversation components that live under AI 元素 and stay out of 组件. */
 const conversationPaths = [
-  "/docs/components/ask-user-question",
+  "/docs/components/artifact-panel",
   "/docs/components/chat",
-  "/docs/components/chat-artifact-panel",
-  "/docs/components/chat-approval",
-  "/docs/components/chat-citation",
-  "/docs/components/chat-composer",
-  "/docs/components/chat-message",
-  "/docs/components/chat-message-list",
-  "/docs/components/chat-message-rail",
-  "/docs/components/chat-status",
-  "/docs/components/chat-streaming-text",
-  "/docs/components/chat-tool-call",
-  "/docs/components/chat-tool-timeline",
+  "/docs/components/confirmation",
+  "/docs/components/inline-citation",
+  "/docs/components/message",
+  "/docs/components/message-rail",
+  "/docs/components/message-scroller",
+  "/docs/components/prompt-input",
+  "/docs/components/questionnaire",
+  "/docs/components/status-indicator",
+  "/docs/components/streaming-text",
+  "/docs/components/tool-call",
+  "/docs/components/tool-timeline",
 ];
 
 export const conversationComponentPaths: readonly string[] = conversationPaths;

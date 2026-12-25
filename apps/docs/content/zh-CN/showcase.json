@@ -58,8 +58,8 @@
   },
   "conversation": {
     "label": "对话",
-    "hint": "AskUserQuestion · Radio · 自由输入",
-    "linkLabel": "AskUserQuestion 文档 →",
+    "hint": "Questionnaire · Radio · 自由输入",
+    "linkLabel": "Questionnaire 文档 →",
     "question": {
       "header": "下一步",
       "question": "先从哪里开始了解 bdesign？",

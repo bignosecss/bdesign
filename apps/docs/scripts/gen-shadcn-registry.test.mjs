@@ -34,9 +34,9 @@ const mdStateCss = readFileSync(join(REPO_DIR, "packages/react/src/md-state.css"
 const chatCss = readFileSync(join(REPO_DIR, "packages/react/src/chat.css"), "utf8");
 
 test("slugify matches the shared component kebab-case rule", () => {
-  assert.equal(slugify("AskUserQuestion"), "ask-user-question");
-  assert.equal(slugify("ChatToolCall"), "chat-tool-call");
-  assert.equal(slugify("ChatStreamingText"), "chat-streaming-text");
+  assert.equal(slugify("Questionnaire"), "questionnaire");
+  assert.equal(slugify("ToolCall"), "tool-call");
+  assert.equal(slugify("StreamingText"), "streaming-text");
   assert.equal(slugify("IconButton"), "icon-button");
   assert.equal(slugify("HoverCard"), "hover-card");
   assert.equal(slugify("Text"), "text");
@@ -158,7 +158,7 @@ test("package roots, style references, registry dependencies, and cycles are der
   ]);
   assert.deepEqual(
     deriveRegistryDependencies(
-      "chat-message",
+      "message",
       "registry:ui",
       '"bds-chat-shimmer-text animate-chat-shimmer"',
       ["button"],
@@ -321,7 +321,7 @@ test("generateRegistry is deterministic, schema-valid, and passes all invariants
   assert.ok(!button.files[0].content.includes("../../lib/"));
   assert.equal(button.docs, "https://bdesign.bignose.xyz/docs/components/button/");
 
-  assert.ok(byName.get("chat-message").registryDependencies.includes("@bdesign/chat-styles"));
+  assert.ok(byName.get("message").registryDependencies.includes("@bdesign/chat-styles"));
   assert.ok(byName.get("skeleton").registryDependencies.includes("@bdesign/chat-styles"));
 
   const chatShared = byName.get("chat-shared");

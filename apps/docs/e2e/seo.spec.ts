@@ -64,6 +64,8 @@ const HEAD_ROUTES = [
   "/docs/getting-started",
   "/docs/foundations/color",
   "/docs/components/button",
+  "/docs/components/message",
+  "/docs/components/questionnaire",
   "/docs/patterns/forms",
   "/docs/resources/design-md",
   "/docs/components/chat",
@@ -163,13 +165,24 @@ for (const logical of HEAD_ROUTES) {
       expect(pageNode?.url).toBe(expectedCanonical);
       expect(pageNode?.inLanguage).toBe(htmlLangByLocale[locale]);
 
-      if (logical === "/docs/components/button") {
+      if (
+        logical === "/docs/components/button" ||
+        logical === "/docs/components/message" ||
+        logical === "/docs/components/questionnaire"
+      ) {
         const breadcrumbs = nodes.find((node) => node["@type"] === "BreadcrumbList");
         const names = (breadcrumbs?.itemListElement as Array<{ name: string }> | undefined)?.map(
           (item) => item.name,
         );
+        const label = logical.split("/").pop();
+        const expectedLabel =
+          label === "button" ? "Button" : label === "message" ? "Message" : "Questionnaire";
+        const section = logical === "/docs/components/button" ? ["Components"] : ["AI Elements"];
+        const zhSection = logical === "/docs/components/button" ? ["组件"] : ["AI 元素"];
         expect(names).toEqual(
-          locale === "en" ? ["Documentation", "Components", "Button"] : ["文档", "组件", "Button"],
+          locale === "en"
+            ? ["Documentation", ...section, expectedLabel]
+            : ["文档", ...zhSection, expectedLabel],
         );
       }
 

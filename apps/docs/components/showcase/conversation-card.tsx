@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  AskUserQuestion,
-  type AskUserQuestionAnswer,
-  type AskUserQuestionItem,
-} from "@bdesign-react/AskUserQuestion";
+  Questionnaire,
+  type QuestionnaireAnswer,
+  type QuestionnaireItem,
+} from "@bdesign-react/Questionnaire";
 import { Button } from "@bdesign-react/Button";
 import { Text } from "@bdesign-react/Text";
 import { useState } from "react";
@@ -15,7 +15,7 @@ import { useLocale } from "@/lib/use-locale";
 import { ShowcaseCard } from "./card-shell";
 
 function formatAnswer(
-  answer: AskUserQuestionAnswer | undefined,
+  answer: QuestionnaireAnswer | undefined,
   copy: ShowcaseContent["conversation"],
 ) {
   if (!answer) return copy.unanswered;
@@ -30,8 +30,8 @@ function formatAnswer(
 export function ConversationCard({ className }: { className?: string }) {
   const locale = useLocale();
   const copy = getShowcase(locale).conversation;
-  const [answers, setAnswers] = useState<AskUserQuestionAnswer[] | null>(null);
-  const questions: AskUserQuestionItem[] = [
+  const [answers, setAnswers] = useState<QuestionnaireAnswer[] | null>(null);
+  const questions: QuestionnaireItem[] = [
     {
       id: "start",
       header: copy.question.header,
@@ -50,7 +50,7 @@ export function ConversationCard({ className }: { className?: string }) {
       slot="conversation"
       label={copy.label}
       hint={copy.hint}
-      href={localePath(locale, "/docs/components/ask-user-question")}
+      href={localePath(locale, "/docs/components/questionnaire")}
       linkLabel={copy.linkLabel}
       className={className}
     >
@@ -77,7 +77,7 @@ export function ConversationCard({ className }: { className?: string }) {
           </Button>
         </div>
       ) : (
-        <AskUserQuestion
+        <Questionnaire
           label={copy.labels.card}
           questions={questions}
           submitLabel={copy.labels.submit}

@@ -17,7 +17,7 @@ const CARD_LINKS = [
   ["Field docs →", "/docs/components/field/"],
   ["Dialog docs →", "/docs/components/dialog/"],
   ["Tabs docs →", "/docs/components/tabs/"],
-  ["AskUserQuestion docs →", "/docs/components/ask-user-question/"],
+  ["Questionnaire docs →", "/docs/components/questionnaire/"],
 ] as const;
 
 const TOAST_ROOT = 'div[role="dialog"][aria-labelledby].shadow-overlay';
@@ -170,7 +170,7 @@ test.describe("landing page", () => {
     await expect(conversation.getByText("Recommended")).toHaveCount(0);
     await expect(conversation.getByRole("button", { name: "Collapse question" })).toBeVisible();
     await question
-      .locator("[data-ask-user-question-option]")
+      .locator("[data-questionnaire-option]")
       .filter({ hasText: "Getting started" })
       .click();
     await question.getByRole("button", { name: "Send answer" }).click();

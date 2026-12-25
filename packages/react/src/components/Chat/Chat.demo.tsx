@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Button } from "../Button/Button";
-import { ChatComposer } from "../ChatComposer/ChatComposer";
-import { ChatMessage } from "../ChatMessage/ChatMessage";
-import { ChatMessageList } from "../ChatMessageList/ChatMessageList";
+import { PromptInput } from "../PromptInput/PromptInput";
+import { Message } from "../Message/Message";
+import { MessageScroller } from "../MessageScroller/MessageScroller";
 import { Chat } from "./Chat";
 
 export const Conversation = () => {
@@ -12,9 +12,9 @@ export const Conversation = () => {
 
   return (
     <Chat className="w-full max-w-md">
-      <ChatMessageList label="Conversation" className="h-64">
-        <ChatMessage from="user">What is the strongest angle for Wrenfield?</ChatMessage>
-        <ChatMessage
+      <MessageScroller label="Conversation" className="h-64">
+        <Message from="user">What is the strongest angle for Wrenfield?</Message>
+        <Message
           from="assistant"
           actions={
             <>
@@ -31,12 +31,12 @@ export const Conversation = () => {
           }
         >
           Battery life is the strongest angle. I drafted three ads around it.
-        </ChatMessage>
-        <ChatMessage from="assistant" state="streaming">
+        </Message>
+        <Message from="assistant" state="streaming">
           Prompt volumes exceed 5,000 a week
-        </ChatMessage>
-      </ChatMessageList>
-      <ChatComposer
+        </Message>
+      </MessageScroller>
+      <PromptInput
         label="Message"
         value={value}
         onValueChange={setValue}
