@@ -6,7 +6,7 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
   "Heading": [
     {
       "name": "Levels",
-      "code": "export const Levels = () => (\n  <div className=\"flex flex-col gap-2\">\n    <Heading level={1} size=\"lg\">\n      页面标题\n    </Heading>\n    <Heading level={2}>区块标题</Heading>\n    <Heading level={3} size=\"sm\">\n      小节标题\n    </Heading>\n  </div>\n);"
+      "code": "export const Levels = () => (\n  <div className=\"flex flex-col gap-2\">\n    <Heading level={1} size=\"lg\">\n      Page title\n    </Heading>\n    <Heading level={2}>Section title</Heading>\n    <Heading level={3} size=\"sm\">\n      Subsection title\n    </Heading>\n  </div>\n);"
     },
     {
       "name": "Sizes",
@@ -16,7 +16,7 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
   "Text": [
     {
       "name": "Tones",
-      "code": "export const Tones = () => (\n  <div className=\"flex flex-col gap-2\">\n    <Text>主要正文，承载可操作的信息。</Text>\n    <Text tone=\"secondary\">次要说明，解释上面的正文。</Text>\n    <Text tone=\"tertiary\">可跳过的元数据，例如时间戳。</Text>\n  </div>\n);"
+      "code": "export const Tones = () => (\n  <div className=\"flex flex-col gap-2\">\n    <Text>Primary body copy that carries actionable information.</Text>\n    <Text tone=\"secondary\">Secondary supporting copy that explains the body above.</Text>\n    <Text tone=\"tertiary\">Skippable metadata, such as a timestamp.</Text>\n  </div>\n);"
     },
     {
       "name": "Sizes",
@@ -24,143 +24,143 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
     },
     {
       "name": "Paragraph",
-      "code": "export const Paragraph = () => (\n  <Text as=\"p\" tone=\"secondary\">\n    Text 通过 <code>as</code> 选择元素，通过 <code>tone</code> 表达层级，不接受字号或颜色 props。\n  </Text>\n);"
+      "code": "export const Paragraph = () => (\n  <Text as=\"p\" tone=\"secondary\">\n    Text chooses its element with <code>as</code> and expresses hierarchy with <code>tone</code>; it\n    accepts no font-size or colour props.\n  </Text>\n);"
     }
   ],
   "Button": [
     {
       "name": "Filled",
-      "code": "export const Filled = () => <Button variant=\"filled\">保存</Button>;"
+      "code": "export const Filled = () => <Button variant=\"filled\">Save</Button>;"
     },
     {
       "name": "Variants",
-      "code": "export const Variants = () => (\n  <div className=\"flex flex-wrap items-center gap-3\">\n    <Button variant=\"filled\">保存</Button>\n    <Button variant=\"tonal\">预览</Button>\n    <Button variant=\"text\">取消</Button>\n    <Button variant=\"outlined\">导出</Button>\n    <Button variant=\"ghost\">更多</Button>\n  </div>\n);"
+      "code": "export const Variants = () => (\n  <div className=\"flex flex-wrap items-center gap-3\">\n    <Button variant=\"filled\">Save</Button>\n    <Button variant=\"tonal\">Preview</Button>\n    <Button variant=\"text\">Cancel</Button>\n    <Button variant=\"outlined\">Export</Button>\n    <Button variant=\"ghost\">More</Button>\n  </div>\n);"
     },
     {
       "name": "Sizes",
-      "code": "export const Sizes = () => (\n  <div className=\"flex flex-wrap items-center gap-3\">\n    <Button size=\"xs\">行内</Button>\n    <Button size=\"sm\">小</Button>\n    <Button size=\"md\">默认</Button>\n    <Button size=\"lg\">大</Button>\n  </div>\n);"
+      "code": "export const Sizes = () => (\n  <div className=\"flex flex-wrap items-center gap-3\">\n    <Button size=\"xs\">Inline</Button>\n    <Button size=\"sm\">Small</Button>\n    <Button size=\"md\">Default</Button>\n    <Button size=\"lg\">Large</Button>\n  </div>\n);"
     },
     {
       "name": "AsLink",
-      "code": "export const AsLink = () => (\n  <Button render={<a href=\"/settings\" />} variant=\"text\">\n    打开配置\n  </Button>\n);"
+      "code": "export const AsLink = () => (\n  <Button render={<a href=\"/settings\" />} variant=\"text\">\n    Open settings\n  </Button>\n);"
     },
     {
       "name": "Disabled",
-      "code": "export const Disabled = () => <Button disabled>不可用</Button>;"
+      "code": "export const Disabled = () => <Button disabled>Disabled</Button>;"
     }
   ],
   "IconButton": [
     {
       "name": "Ghost",
-      "code": "export const Ghost = () => (\n  <IconButton label=\"关闭\">\n    <CloseIcon />\n  </IconButton>\n);"
+      "code": "export const Ghost = () => (\n  <IconButton label=\"Close\">\n    <CloseIcon />\n  </IconButton>\n);"
     },
     {
       "name": "Variants",
-      "code": "export const Variants = () => (\n  <div className=\"flex items-center gap-3\">\n    <IconButton label=\"新建\" variant=\"filled\">\n      <PlusIcon />\n    </IconButton>\n    <IconButton label=\"新建\" variant=\"tonal\">\n      <PlusIcon />\n    </IconButton>\n    <IconButton label=\"关闭\" variant=\"outlined\">\n      <CloseIcon />\n    </IconButton>\n    <IconButton label=\"关闭\" variant=\"text\">\n      <CloseIcon />\n    </IconButton>\n  </div>\n);"
+      "code": "export const Variants = () => (\n  <div className=\"flex items-center gap-3\">\n    <IconButton label=\"New\" variant=\"filled\">\n      <PlusIcon />\n    </IconButton>\n    <IconButton label=\"New\" variant=\"tonal\">\n      <PlusIcon />\n    </IconButton>\n    <IconButton label=\"Close\" variant=\"outlined\">\n      <CloseIcon />\n    </IconButton>\n    <IconButton label=\"Close\" variant=\"text\">\n      <CloseIcon />\n    </IconButton>\n  </div>\n);"
     },
     {
       "name": "Sizes",
-      "code": "export const Sizes = () => (\n  <div className=\"flex items-center gap-3\">\n    <IconButton label=\"关闭\" size=\"sm\">\n      <CloseIcon />\n    </IconButton>\n    <IconButton label=\"关闭\" size=\"md\">\n      <CloseIcon />\n    </IconButton>\n    <IconButton label=\"关闭\" size=\"lg\">\n      <CloseIcon />\n    </IconButton>\n  </div>\n);"
+      "code": "export const Sizes = () => (\n  <div className=\"flex items-center gap-3\">\n    <IconButton label=\"Close\" size=\"sm\">\n      <CloseIcon />\n    </IconButton>\n    <IconButton label=\"Close\" size=\"md\">\n      <CloseIcon />\n    </IconButton>\n    <IconButton label=\"Close\" size=\"lg\">\n      <CloseIcon />\n    </IconButton>\n  </div>\n);"
     }
   ],
   "Field": [
     {
       "name": "Basic",
-      "code": "export const Basic = () => (\n  <Field label=\"项目名称\" description=\"用于看板展示，最多 24 个字。\">\n    <Input placeholder=\"例如：移动端改版\" />\n  </Field>\n);"
+      "code": "export const Basic = () => (\n  <Field label=\"Project name\" description=\"Shown on the board, 24 characters max.\">\n    <Input placeholder=\"e.g. Mobile redesign\" />\n  </Field>\n);"
     },
     {
       "name": "Required",
-      "code": "export const Required = () => (\n  <Field label=\"负责人\" required>\n    <Input placeholder=\"输入姓名\" />\n  </Field>\n);"
+      "code": "export const Required = () => (\n  <Field label=\"Owner\" required>\n    <Input placeholder=\"Enter a name\" />\n  </Field>\n);"
     },
     {
       "name": "Invalid",
-      "code": "export const Invalid = () => (\n  <Field label=\"邮箱\" error=\"请输入有效的邮箱地址\">\n    <Input type=\"email\" defaultValue=\"not-an-email\" />\n  </Field>\n);"
+      "code": "export const Invalid = () => (\n  <Field label=\"Email\" error=\"Enter a valid email address\">\n    <Input type=\"email\" defaultValue=\"not-an-email\" />\n  </Field>\n);"
     }
   ],
   "Input": [
     {
       "name": "Basic",
-      "code": "export const Basic = () => (\n  <Field label=\"项目名称\">\n    <Input placeholder=\"例如：移动端改版\" />\n  </Field>\n);"
+      "code": "export const Basic = () => (\n  <Field label=\"Project name\">\n    <Input placeholder=\"e.g. Mobile redesign\" />\n  </Field>\n);"
     },
     {
       "name": "Sizes",
-      "code": "export const Sizes = () => (\n  <div className=\"flex flex-col gap-3\">\n    <Input size=\"sm\" aria-label=\"小号\" placeholder=\"小号\" />\n    <Input size=\"md\" aria-label=\"默认\" placeholder=\"默认\" />\n  </div>\n);"
+      "code": "export const Sizes = () => (\n  <div className=\"flex flex-col gap-3\">\n    <Input size=\"sm\" aria-label=\"Small\" placeholder=\"Small\" />\n    <Input size=\"md\" aria-label=\"Default\" placeholder=\"Default\" />\n  </div>\n);"
     },
     {
       "name": "Invalid",
-      "code": "export const Invalid = () => (\n  <Field label=\"邮箱\" error=\"请输入有效的邮箱地址\">\n    <Input type=\"email\" defaultValue=\"not-an-email\" />\n  </Field>\n);"
+      "code": "export const Invalid = () => (\n  <Field label=\"Email\" error=\"Enter a valid email address\">\n    <Input type=\"email\" defaultValue=\"not-an-email\" />\n  </Field>\n);"
     },
     {
       "name": "Disabled",
-      "code": "export const Disabled = () => (\n  <Field label=\"只读字段\">\n    <Input disabled defaultValue=\"不可编辑\" />\n  </Field>\n);"
+      "code": "export const Disabled = () => (\n  <Field label=\"Read-only field\">\n    <Input disabled defaultValue=\"Not editable\" />\n  </Field>\n);"
     }
   ],
   "Select": [
     {
       "name": "Basic",
-      "code": "export const Basic = () => (\n  <div className=\"w-64\">\n    <Select defaultValue=\"todo\">\n      <Select.Trigger aria-label=\"状态\" />\n      <Select.Content>\n        <Select.Item value=\"todo\">\n          <Select.ItemText>待办</Select.ItemText>\n          <Select.ItemIndicator />\n        </Select.Item>\n        <Select.Item value=\"doing\">\n          <Select.ItemText>进行中</Select.ItemText>\n          <Select.ItemIndicator />\n        </Select.Item>\n        <Select.Item value=\"done\">\n          <Select.ItemText>已完成</Select.ItemText>\n          <Select.ItemIndicator />\n        </Select.Item>\n      </Select.Content>\n    </Select>\n  </div>\n);"
+      "code": "export const Basic = () => (\n  <div className=\"w-64\">\n    <Select defaultValue=\"todo\">\n      <Select.Trigger aria-label=\"Status\" />\n      <Select.Content>\n        <Select.Item value=\"todo\">\n          <Select.ItemText>To do</Select.ItemText>\n          <Select.ItemIndicator />\n        </Select.Item>\n        <Select.Item value=\"doing\">\n          <Select.ItemText>In progress</Select.ItemText>\n          <Select.ItemIndicator />\n        </Select.Item>\n        <Select.Item value=\"done\">\n          <Select.ItemText>Done</Select.ItemText>\n          <Select.ItemIndicator />\n        </Select.Item>\n      </Select.Content>\n    </Select>\n  </div>\n);"
     },
     {
       "name": "InField",
-      "code": "export const InField = () => {\n  const [value, setValue] = useState<string | null>(null);\n  return (\n    <div className=\"w-64\">\n      <Field label=\"优先级\" description=\"决定任务在列表中的顺序。\">\n        <Select value={value} onValueChange={(next) => setValue(next as string | null)}>\n          <Select.Trigger placeholder=\"选择优先级\" />\n          <Select.Content>\n            <Select.Item value=\"high\">\n              <Select.ItemText>高</Select.ItemText>\n              <Select.ItemIndicator />\n            </Select.Item>\n            <Select.Item value=\"medium\">\n              <Select.ItemText>中</Select.ItemText>\n              <Select.ItemIndicator />\n            </Select.Item>\n            <Select.Item value=\"low\">\n              <Select.ItemText>低</Select.ItemText>\n              <Select.ItemIndicator />\n            </Select.Item>\n          </Select.Content>\n        </Select>\n      </Field>\n      <p className=\"mt-2 text-body-sm text-content-secondary\">当前值：{value ?? \"未选择\"}</p>\n    </div>\n  );\n};"
+      "code": "export const InField = () => {\n  const [value, setValue] = useState<string | null>(null);\n  return (\n    <div className=\"w-64\">\n      <Field label=\"Priority\" description=\"Controls the order of tasks in the list.\">\n        <Select value={value} onValueChange={(next) => setValue(next as string | null)}>\n          <Select.Trigger placeholder=\"Select priority\" />\n          <Select.Content>\n            <Select.Item value=\"high\">\n              <Select.ItemText>High</Select.ItemText>\n              <Select.ItemIndicator />\n            </Select.Item>\n            <Select.Item value=\"medium\">\n              <Select.ItemText>Medium</Select.ItemText>\n              <Select.ItemIndicator />\n            </Select.Item>\n            <Select.Item value=\"low\">\n              <Select.ItemText>Low</Select.ItemText>\n              <Select.ItemIndicator />\n            </Select.Item>\n          </Select.Content>\n        </Select>\n      </Field>\n      <p className=\"mt-2 text-body-sm text-content-secondary\">\n        Current value: {value ?? \"Not selected\"}\n      </p>\n    </div>\n  );\n};"
     }
   ],
   "Textarea": [
     {
       "name": "Basic",
-      "code": "export const Basic = () => (\n  <Field label=\"备注\" description=\"最多 500 字。\">\n    <Textarea rows={4} placeholder=\"补充说明…\" />\n  </Field>\n);"
+      "code": "export const Basic = () => (\n  <Field label=\"Notes\" description=\"500 characters max.\">\n    <Textarea rows={4} placeholder=\"Add more detail…\" />\n  </Field>\n);"
     },
     {
       "name": "Invalid",
-      "code": "export const Invalid = () => (\n  <Field label=\"备注\" error=\"内容超出长度限制\">\n    <Textarea rows={3} defaultValue=\"这是一段超出限制的说明。\" />\n  </Field>\n);"
+      "code": "export const Invalid = () => (\n  <Field label=\"Notes\" error=\"Content exceeds the length limit\">\n    <Textarea rows={3} defaultValue=\"This note is over the limit.\" />\n  </Field>\n);"
     }
   ],
   "Avatar": [
     {
       "name": "Fallback",
-      "code": "export const Fallback = () => <Avatar alt=\"安冉\" fallback=\"安\" />;"
+      "code": "export const Fallback = () => <Avatar alt=\"Avery\" fallback=\"A\" />;"
     },
     {
       "name": "Sizes",
-      "code": "export const Sizes = () => (\n  <div className=\"flex items-end gap-3\">\n    <Avatar alt=\"安冉\" fallback=\"安\" size=\"sm\" />\n    <Avatar alt=\"安冉\" fallback=\"安\" size=\"md\" />\n    <Avatar alt=\"安冉\" fallback=\"安\" size=\"lg\" />\n  </div>\n);"
+      "code": "export const Sizes = () => (\n  <div className=\"flex items-end gap-3\">\n    <Avatar alt=\"Avery\" fallback=\"A\" size=\"sm\" />\n    <Avatar alt=\"Avery\" fallback=\"A\" size=\"md\" />\n    <Avatar alt=\"Avery\" fallback=\"A\" size=\"lg\" />\n  </div>\n);"
     },
     {
       "name": "WithImage",
-      "code": "export const WithImage = () => (\n  <Avatar\n    alt=\"安冉\"\n    fallback=\"安\"\n    src=\"data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23ffcbf1'/%3E%3Ccircle cx='24' cy='18' r='8' fill='%238c4382'/%3E%3Cpath d='M8 46c2-10 8-14 16-14s14 4 16 14z' fill='%238c4382'/%3E%3C/svg%3E\"\n  />\n);"
+      "code": "export const WithImage = () => (\n  <Avatar\n    alt=\"Avery\"\n    fallback=\"A\"\n    src=\"data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23ffcbf1'/%3E%3Ccircle cx='24' cy='18' r='8' fill='%238c4382'/%3E%3Cpath d='M8 46c2-10 8-14 16-14s14 4 16 14z' fill='%238c4382'/%3E%3C/svg%3E\"\n  />\n);"
     }
   ],
   "Badge": [
     {
       "name": "Tones",
-      "code": "export const Tones = () => (\n  <div className=\"flex flex-wrap items-center gap-2\">\n    <Badge>默认</Badge>\n    <Badge tone=\"accent\">品牌</Badge>\n    <Badge tone=\"success\">已完成</Badge>\n    <Badge tone=\"warning\">待确认</Badge>\n    <Badge tone=\"info\">提示</Badge>\n    <Badge tone=\"error\">阻塞</Badge>\n  </div>\n);"
+      "code": "export const Tones = () => (\n  <div className=\"flex flex-wrap items-center gap-2\">\n    <Badge>Default</Badge>\n    <Badge tone=\"accent\">Brand</Badge>\n    <Badge tone=\"success\">Done</Badge>\n    <Badge tone=\"warning\">Needs review</Badge>\n    <Badge tone=\"info\">Info</Badge>\n    <Badge tone=\"error\">Blocked</Badge>\n  </div>\n);"
     },
     {
       "name": "Sizes",
-      "code": "export const Sizes = () => (\n  <div className=\"flex items-center gap-2\">\n    <Badge size=\"sm\">小号</Badge>\n    <Badge size=\"md\">默认</Badge>\n  </div>\n);"
+      "code": "export const Sizes = () => (\n  <div className=\"flex items-center gap-2\">\n    <Badge size=\"sm\">Small</Badge>\n    <Badge size=\"md\">Default</Badge>\n  </div>\n);"
     }
   ],
   "Card": [
     {
       "name": "Basic",
-      "code": "export const Basic = () => (\n  <Card className=\"max-w-sm\">\n    <CardHeader>\n      <CardTitle>移动端改版</CardTitle>\n      <CardDescription>最近更新 3 分钟前</CardDescription>\n    </CardHeader>\n    <CardContent>三个进行中的任务，预计本周五完成。</CardContent>\n  </Card>\n);"
+      "code": "export const Basic = () => (\n  <Card className=\"max-w-sm\">\n    <CardHeader>\n      <CardTitle>Mobile redesign</CardTitle>\n      <CardDescription>Updated 3 minutes ago</CardDescription>\n    </CardHeader>\n    <CardContent>Three tasks in progress, due this Friday.</CardContent>\n  </Card>\n);"
     },
     {
       "name": "WithFooter",
-      "code": "export const WithFooter = () => (\n  <Card className=\"max-w-sm\">\n    <CardHeader>\n      <CardTitle>项目设置</CardTitle>\n      <CardDescription>修改后立即生效。</CardDescription>\n    </CardHeader>\n    <CardContent>成员、通知与权限。</CardContent>\n    <CardFooter>\n      <Button variant=\"tonal\" size=\"sm\">\n        查看\n      </Button>\n      <Button variant=\"text\" size=\"sm\">\n        取消\n      </Button>\n    </CardFooter>\n  </Card>\n);"
+      "code": "export const WithFooter = () => (\n  <Card className=\"max-w-sm\">\n    <CardHeader>\n      <CardTitle>Project settings</CardTitle>\n      <CardDescription>Changes apply immediately.</CardDescription>\n    </CardHeader>\n    <CardContent>Members, notifications, and permissions.</CardContent>\n    <CardFooter>\n      <Button variant=\"tonal\" size=\"sm\">\n        View\n      </Button>\n      <Button variant=\"text\" size=\"sm\">\n        Cancel\n      </Button>\n    </CardFooter>\n  </Card>\n);"
     }
   ],
   "Chip": [
     {
       "name": "Selectable",
-      "code": "export const Selectable = () => {\n  const [selected, setSelected] = useState(true);\n  return (\n    <Chip selected={selected} onClick={() => setSelected((value) => !value)}>\n      已完成\n    </Chip>\n  );\n};"
+      "code": "export const Selectable = () => {\n  const [selected, setSelected] = useState(true);\n  return (\n    <Chip selected={selected} onClick={() => setSelected((value) => !value)}>\n      Done\n    </Chip>\n  );\n};"
     },
     {
       "name": "FilterRow",
-      "code": "export const FilterRow = () => {\n  const [active, setActive] = useState<string[]>([\"进行中\"]);\n  const options = [\"全部\", \"进行中\", \"已归档\"];\n  return (\n    <div className=\"flex flex-wrap gap-2\">\n      {options.map((option) => (\n        <Chip\n          key={option}\n          selected={active.includes(option)}\n          onClick={() =>\n            setActive((current) =>\n              current.includes(option)\n                ? current.filter((value) => value !== option)\n                : [...current, option],\n            )\n          }\n        >\n          {option}\n        </Chip>\n      ))}\n    </div>\n  );\n};"
+      "code": "export const FilterRow = () => {\n  const [active, setActive] = useState<string[]>([\"In progress\"]);\n  const options = [\"All\", \"In progress\", \"Archived\"];\n  return (\n    <div className=\"flex flex-wrap gap-2\">\n      {options.map((option) => (\n        <Chip\n          key={option}\n          selected={active.includes(option)}\n          onClick={() =>\n            setActive((current) =>\n              current.includes(option)\n                ? current.filter((value) => value !== option)\n                : [...current, option],\n            )\n          }\n        >\n          {option}\n        </Chip>\n      ))}\n    </div>\n  );\n};"
     },
     {
       "name": "Removable",
-      "code": "export const Removable = () => {\n  const [visible, setVisible] = useState(true);\n  if (!visible) return null;\n  return (\n    <Chip selected onRemove={() => setVisible(false)} removeLabel=\"移除“设计评审”\">\n      设计评审\n    </Chip>\n  );\n};"
+      "code": "export const Removable = () => {\n  const [visible, setVisible] = useState(true);\n  if (!visible) return null;\n  return (\n    <Chip selected onRemove={() => setVisible(false)} removeLabel=\"Remove Design review\">\n      Design review\n    </Chip>\n  );\n};"
     }
   ],
   "Dot": [
@@ -170,11 +170,11 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
     },
     {
       "name": "WithLabel",
-      "code": "export const WithLabel = () => <Dot tone=\"success\" label=\"在线\" />;"
+      "code": "export const WithLabel = () => <Dot tone=\"success\" label=\"Online\" />;"
     },
     {
       "name": "Inline",
-      "code": "export const Inline = () => (\n  <span className=\"inline-flex items-center gap-2 text-body-sm text-content-secondary\">\n    <Dot tone=\"warning\" />\n    等待确认\n  </span>\n);"
+      "code": "export const Inline = () => (\n  <span className=\"inline-flex items-center gap-2 text-body-sm text-content-secondary\">\n    <Dot tone=\"warning\" />\n    Waiting for review\n  </span>\n);"
     }
   ],
   "AskUserQuestion": [
@@ -282,41 +282,41 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
   "Menu": [
     {
       "name": "Basic",
-      "code": "export const Basic = () => {\n  const [last, setLast] = useState(\"未选择\");\n  return (\n    <div className=\"flex items-center gap-3\">\n      <Menu>\n        <Menu.Trigger render={<Button variant=\"tonal\" />}>更多操作</Menu.Trigger>\n        <Menu.Content>\n          <Menu.Item onClick={() => setLast(\"重命名\")}>重命名</Menu.Item>\n          <Menu.Item onClick={() => setLast(\"复制链接\")}>复制链接</Menu.Item>\n          <Menu.Separator />\n          <Menu.Item onClick={() => setLast(\"删除\")}>删除</Menu.Item>\n        </Menu.Content>\n      </Menu>\n      <span className=\"text-body-sm text-content-secondary\">上次：{last}</span>\n    </div>\n  );\n};"
+      "code": "export const Basic = () => {\n  const [last, setLast] = useState(\"Nothing selected\");\n  return (\n    <div className=\"flex items-center gap-3\">\n      <Menu>\n        <Menu.Trigger render={<Button variant=\"tonal\" />}>More actions</Menu.Trigger>\n        <Menu.Content>\n          <Menu.Item onClick={() => setLast(\"Rename\")}>Rename</Menu.Item>\n          <Menu.Item onClick={() => setLast(\"Copy link\")}>Copy link</Menu.Item>\n          <Menu.Separator />\n          <Menu.Item onClick={() => setLast(\"Delete\")}>Delete</Menu.Item>\n        </Menu.Content>\n      </Menu>\n      <span className=\"text-body-sm text-content-secondary\">Last: {last}</span>\n    </div>\n  );\n};"
     },
     {
       "name": "Grouped",
-      "code": "export const Grouped = () => (\n  <Menu>\n    <Menu.Trigger render={<Button variant=\"outlined\" />}>项目设置</Menu.Trigger>\n    <Menu.Content>\n      <Menu.Group>\n        <Menu.GroupLabel>常规</Menu.GroupLabel>\n        <Menu.Item>重命名</Menu.Item>\n        <Menu.Item>归档</Menu.Item>\n      </Menu.Group>\n      <Menu.Separator />\n      <Menu.Group>\n        <Menu.GroupLabel>危险操作</Menu.GroupLabel>\n        <Menu.Item>删除</Menu.Item>\n      </Menu.Group>\n    </Menu.Content>\n  </Menu>\n);"
+      "code": "export const Grouped = () => (\n  <Menu>\n    <Menu.Trigger render={<Button variant=\"outlined\" />}>Project settings</Menu.Trigger>\n    <Menu.Content>\n      <Menu.Group>\n        <Menu.GroupLabel>General</Menu.GroupLabel>\n        <Menu.Item>Rename</Menu.Item>\n        <Menu.Item>Archive</Menu.Item>\n      </Menu.Group>\n      <Menu.Separator />\n      <Menu.Group>\n        <Menu.GroupLabel>Danger zone</Menu.GroupLabel>\n        <Menu.Item>Delete</Menu.Item>\n      </Menu.Group>\n    </Menu.Content>\n  </Menu>\n);"
     }
   ],
   "Tabs": [
     {
       "name": "Filled",
-      "code": "export const Filled = () => (\n  <Tabs defaultValue=\"daily\" variant=\"filled\">\n    <Tabs.List>\n      <Tabs.Tab value=\"daily\">日常工作</Tabs.Tab>\n      <Tabs.Tab value=\"weekly\">周报月报</Tabs.Tab>\n    </Tabs.List>\n    <Tabs.Panel value=\"daily\">今天有三个待办，两个已完成。</Tabs.Panel>\n    <Tabs.Panel value=\"weekly\">本周完成 12 项，较上周多 3 项。</Tabs.Panel>\n  </Tabs>\n);"
+      "code": "export const Filled = () => (\n  <Tabs defaultValue=\"daily\" variant=\"filled\">\n    <Tabs.List>\n      <Tabs.Tab value=\"daily\">Daily work</Tabs.Tab>\n      <Tabs.Tab value=\"weekly\">Weekly reports</Tabs.Tab>\n    </Tabs.List>\n    <Tabs.Panel value=\"daily\">Three tasks today, two done.</Tabs.Panel>\n    <Tabs.Panel value=\"weekly\">12 items completed this week, 3 more than last week.</Tabs.Panel>\n  </Tabs>\n);"
     },
     {
       "name": "Underlined",
-      "code": "export const Underlined = () => (\n  <Tabs defaultValue=\"overview\" variant=\"underlined\">\n    <Tabs.List>\n      <Tabs.Tab value=\"overview\">概览</Tabs.Tab>\n      <Tabs.Tab value=\"members\">成员</Tabs.Tab>\n      <Tabs.Tab value=\"settings\">设置</Tabs.Tab>\n    </Tabs.List>\n    <Tabs.Panel value=\"overview\">项目概览。</Tabs.Panel>\n    <Tabs.Panel value=\"members\">成员列表。</Tabs.Panel>\n    <Tabs.Panel value=\"settings\">项目设置。</Tabs.Panel>\n  </Tabs>\n);"
+      "code": "export const Underlined = () => (\n  <Tabs defaultValue=\"overview\" variant=\"underlined\">\n    <Tabs.List>\n      <Tabs.Tab value=\"overview\">Overview</Tabs.Tab>\n      <Tabs.Tab value=\"members\">Members</Tabs.Tab>\n      <Tabs.Tab value=\"settings\">Settings</Tabs.Tab>\n    </Tabs.List>\n    <Tabs.Panel value=\"overview\">Project overview.</Tabs.Panel>\n    <Tabs.Panel value=\"members\">Member list.</Tabs.Panel>\n    <Tabs.Panel value=\"settings\">Project settings.</Tabs.Panel>\n  </Tabs>\n);"
     }
   ],
   "Dialog": [
     {
       "name": "Basic",
-      "code": "export const Basic = () => (\n  <Dialog>\n    <Dialog.Trigger render={<Button variant=\"tonal\" />}>打开对话框</Dialog.Trigger>\n    <Dialog.Content>\n      <Dialog.Title>关于 bdesign</Dialog.Title>\n      <Dialog.Description>\n        bdesign 把 token、组件契约和文档放在同一个仓库里，并用一条命令验证它们没有漂移。\n      </Dialog.Description>\n      <Dialog.Footer>\n        <Dialog.Close render={<Button variant=\"text\" />}>关闭</Dialog.Close>\n      </Dialog.Footer>\n    </Dialog.Content>\n  </Dialog>\n);"
+      "code": "export const Basic = () => (\n  <Dialog>\n    <Dialog.Trigger render={<Button variant=\"tonal\" />}>Open dialog</Dialog.Trigger>\n    <Dialog.Content>\n      <Dialog.Title>About bdesign</Dialog.Title>\n      <Dialog.Description>\n        bdesign keeps tokens, component contracts, and documentation in one repository and verifies\n        with a single command that they have not drifted.\n      </Dialog.Description>\n      <Dialog.Footer>\n        <Dialog.Close render={<Button variant=\"text\" />}>Close</Dialog.Close>\n      </Dialog.Footer>\n    </Dialog.Content>\n  </Dialog>\n);"
     },
     {
       "name": "Destructive",
-      "code": "export const Destructive = () => (\n  <Dialog>\n    <Dialog.Trigger render={<Button variant=\"text\" />}>删除项目</Dialog.Trigger>\n    <Dialog.Content>\n      <Dialog.Title>确认删除？</Dialog.Title>\n      <Dialog.Description>此操作不可撤销，项目内的任务会一并删除。</Dialog.Description>\n      <Dialog.Footer>\n        <Dialog.Close render={<Button variant=\"text\" />}>取消</Dialog.Close>\n        <Button variant=\"filled\">删除</Button>\n      </Dialog.Footer>\n    </Dialog.Content>\n  </Dialog>\n);"
+      "code": "export const Destructive = () => (\n  <Dialog>\n    <Dialog.Trigger render={<Button variant=\"text\" />}>Delete project</Dialog.Trigger>\n    <Dialog.Content>\n      <Dialog.Title>Delete this project?</Dialog.Title>\n      <Dialog.Description>\n        This cannot be undone. Tasks in the project are deleted too.\n      </Dialog.Description>\n      <Dialog.Footer>\n        <Dialog.Close render={<Button variant=\"text\" />}>Cancel</Dialog.Close>\n        <Button variant=\"filled\">Delete</Button>\n      </Dialog.Footer>\n    </Dialog.Content>\n  </Dialog>\n);"
     }
   ],
   "HoverCard": [
     {
       "name": "Basic",
-      "code": "export const Basic = () => (\n  <div className=\"flex items-center gap-3\">\n    <HoverCard>\n      <HoverCard.Trigger render={<Button variant=\"outlined\" />}>查看定义</HoverCard.Trigger>\n      <HoverCard.Content className=\"w-72 p-3\">\n        <p className=\"text-label-sm text-content-primary\">HoverCard</p>\n        <p className=\"mt-1 text-body-sm text-content-secondary\">\n          悬停或聚焦触发器时显示补充信息；指针可以移入卡片继续阅读或操作其中的链接与按钮。\n        </p>\n      </HoverCard.Content>\n    </HoverCard>\n    <span className=\"text-body-sm text-content-secondary\">悬停或聚焦查看定义</span>\n  </div>\n);"
+      "code": "export const Basic = () => (\n  <div className=\"flex items-center gap-3\">\n    <HoverCard>\n      <HoverCard.Trigger render={<Button variant=\"outlined\" />}>View definition</HoverCard.Trigger>\n      <HoverCard.Content className=\"w-72 p-3\">\n        <p className=\"text-label-sm text-content-primary\">HoverCard</p>\n        <p className=\"mt-1 text-body-sm text-content-secondary\">\n          Shows supporting information on hover or focus; the pointer can move into the card to keep\n          reading or use its links and buttons.\n        </p>\n      </HoverCard.Content>\n    </HoverCard>\n    <span className=\"text-body-sm text-content-secondary\">\n      Hover or focus to view the definition\n    </span>\n  </div>\n);"
     },
     {
       "name": "Interactive",
-      "code": "export const Interactive = () => {\n  const [follows, setFollows] = useState(0);\n  return (\n    <div className=\"flex items-center gap-3\">\n      <HoverCard>\n        <HoverCard.Trigger render={<Button variant=\"tonal\" />}>查看贡献者</HoverCard.Trigger>\n        <HoverCard.Content side=\"bottom\" align=\"start\" sideOffset={8} className=\"w-72 p-3\">\n          <p className=\"text-label-sm text-content-primary\">wrenfield</p>\n          <p className=\"mt-1 text-body-sm text-content-secondary\">\n            维护 bdesign 的 token 管线和文档站，最近提交了 12 个组件。\n          </p>\n          <Button\n            variant=\"text\"\n            size=\"sm\"\n            className=\"mt-2\"\n            onClick={() => setFollows((count) => count + 1)}\n          >\n            关注（{follows}）\n          </Button>\n        </HoverCard.Content>\n      </HoverCard>\n      <span className=\"text-body-sm text-content-secondary\">已关注 {follows} 次</span>\n    </div>\n  );\n};"
+      "code": "export const Interactive = () => {\n  const [follows, setFollows] = useState(0);\n  return (\n    <div className=\"flex items-center gap-3\">\n      <HoverCard>\n        <HoverCard.Trigger render={<Button variant=\"tonal\" />}>View contributors</HoverCard.Trigger>\n        <HoverCard.Content side=\"bottom\" align=\"start\" sideOffset={8} className=\"w-72 p-3\">\n          <p className=\"text-label-sm text-content-primary\">wrenfield</p>\n          <p className=\"mt-1 text-body-sm text-content-secondary\">\n            Maintains bdesign&apos;s token pipeline and docs site; recently contributed 12\n            components.\n          </p>\n          <Button\n            variant=\"text\"\n            size=\"sm\"\n            className=\"mt-2\"\n            onClick={() => setFollows((count) => count + 1)}\n          >\n            Follow ({follows})\n          </Button>\n        </HoverCard.Content>\n      </HoverCard>\n      <span className=\"text-body-sm text-content-secondary\">Followed {follows} times</span>\n    </div>\n  );\n};"
     }
   ],
   "Progress": [
