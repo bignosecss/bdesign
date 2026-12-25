@@ -25,7 +25,7 @@ test.describe("site shell", () => {
     }
     await expect(header.getByRole("link", { name: "AI Elements", exact: true })).toHaveAttribute(
       "href",
-      "/docs/components/chat/",
+      "/docs/patterns/ai/",
     );
 
     await expect(header.getByRole("button", { name: EN.search.triggerLabel })).toBeVisible();

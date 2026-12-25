@@ -19,6 +19,8 @@ const LEGACY_REDIRECTS = [
   ["/components/chat-composer/", "/zh/docs/components/prompt-input/"],
   ["/foundations/color/", "/zh/docs/foundations/color/"],
   ["/patterns/forms/", "/zh/docs/patterns/forms/"],
+  ["/patterns/ai/", "/zh/docs/patterns/ai/"],
+  ["/patterns/ai/permission/", "/zh/docs/patterns/ai/permission/"],
   ["/resources/design-md/", "/zh/docs/resources/design-md/"],
   ["/patterns/ai-chat", "/zh/docs/components/chat/"],
   ["/patterns/ai-chat/", "/zh/docs/components/chat/"],
@@ -49,6 +51,8 @@ const ENGLISH_OWNED_ROUTES = [
   "/docs/components/chat/",
   "/docs/foundations/color/",
   "/docs/patterns/forms/",
+  "/docs/patterns/ai/",
+  "/docs/patterns/ai/research-answer/",
   "/docs/resources/design-md/",
 ] as const;
 

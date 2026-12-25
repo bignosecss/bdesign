@@ -54,21 +54,32 @@ test("urls.current.json is the 49-route current production set", () => {
   assert.ok(current.urls.includes("/docs/patterns/forms/"));
 });
 
-test("urls.target.json is the 98-URL en root + /zh mirror set with renamed components", () => {
+test("urls.target.json is the 112-URL en root + /zh mirror set with renamed components", () => {
   assert.equal(validateUrlSet(target).valid, true);
   assert.equal(target.name, "target");
   assert.equal(target.requireHreflang, true);
   assert.equal(target.requireRobotsTxt, true);
-  assert.equal(target.urls.length, 98);
-  assert.equal(new Set(target.urls).size, 98);
+  assert.equal(target.urls.length, 112);
+  assert.equal(new Set(target.urls).size, 112);
   const renamedCurrent = current.urls.map((path) => {
     for (const [oldSlug, newSlug] of Object.entries(RENAMED_COMPONENTS)) {
       if (path === `/docs/components/${oldSlug}/`) return `/docs/components/${newSlug}/`;
     }
     return path;
   });
-  assert.deepEqual(target.urls.slice(0, 49), renamedCurrent);
-  assert.deepEqual(target.urls.slice(49), mirrorPaths(renamedCurrent, "/zh"));
+  const aiPatterns = [
+    "/docs/patterns/ai/",
+    "/docs/patterns/ai/research-answer/",
+    "/docs/patterns/ai/permission/",
+    "/docs/patterns/ai/clarify/",
+    "/docs/patterns/ai/long-task/",
+    "/docs/patterns/ai/failure-retry/",
+    "/docs/patterns/ai/long-conversation/",
+  ];
+  const expectedEnglish = [...renamedCurrent];
+  expectedEnglish.splice(expectedEnglish.indexOf("/docs/resources/design-md/"), 0, ...aiPatterns);
+  assert.deepEqual(target.urls.slice(0, 56), expectedEnglish);
+  assert.deepEqual(target.urls.slice(56), mirrorPaths(expectedEnglish, "/zh"));
   const count = (pattern) => target.urls.filter((path) => pattern.test(path)).length;
   assert.equal(count(/^\/docs\/components\/[^/]+\/$/), 33);
   assert.equal(count(/^\/zh\/docs\/components\/[^/]+\/$/), 33);

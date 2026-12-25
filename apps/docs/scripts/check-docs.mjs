@@ -11,10 +11,13 @@
  *     stays in the single reading column
  *   - lib/nav.ts conversationPaths matches every category "Conversation" component slug in
  *     lib/registry.ts in both directions
- *   - the app route tree (route groups removed) yields 49 English + 49 Chinese routes with
+ *   - the app route tree (route groups removed) yields 56 English + 56 Chinese routes with
  *     locale parity; every route has routes.json metadata in both locales; every literal internal
- *     link, navigation table entry and README site URL resolves to one of the 98 routes, with
+ *     link, navigation table entry and README site URL resolves to one of the 112 routes, with
  *     README.md pointing at English default URLs and README.zh-CN.md at /zh/ URLs
+ *   - the bilingual AI pattern manifest has identical structure, every element is a Conversation
+ *     component, all 13 Conversation components are covered, and related and whenNotToUse links
+ *     resolve to real routes
  *   - every page under app/(en)/docs/resources is listed in lib/nav.ts resources, has a /zh
  *     mirror and every resources entry has a page
  *   - every `pnpm <name>` command in the AGENTS.md Commands table exists in root package.json
@@ -331,8 +334,8 @@ for (const template of DYNAMIC_ROUTES.keys()) {
 if (!routes.has("/") || !routes.has("/docs")) {
   errors.push("derived route set is missing / or /docs — the app directory changed unexpectedly");
 }
-if (routes.size !== 98) {
-  errors.push(`derived ${routes.size} routes; expected 98 (49 en + 49 zh)`);
+if (routes.size !== 112) {
+  errors.push(`derived ${routes.size} routes; expected 112 (56 en + 56 zh)`);
 }
 let enRouteCount = 0;
 let zhRouteCount = 0;
@@ -347,14 +350,14 @@ for (const route of routes) {
         : `/zh${route}`;
   if (!routes.has(mirror)) errors.push(`locale parity: missing ${mirror} mirror for ${route}`);
 }
-if (enRouteCount !== 49 || zhRouteCount !== 49) {
-  errors.push(`locale parity: ${enRouteCount} en / ${zhRouteCount} zh routes; expected 49 / 49`);
+if (enRouteCount !== 56 || zhRouteCount !== 56) {
+  errors.push(`locale parity: ${enRouteCount} en / ${zhRouteCount} zh routes; expected 56 / 56`);
 }
 
 const routesJson = JSON.parse(readFileSync(join(APP_DIR, "content/en/routes.json"), "utf8")).routes;
 const logicalRoutes = Object.keys(routesJson);
-if (logicalRoutes.length !== 49) {
-  errors.push(`content/en/routes.json has ${logicalRoutes.length} routes; expected 49`);
+if (logicalRoutes.length !== 56) {
+  errors.push(`content/en/routes.json has ${logicalRoutes.length} routes; expected 56`);
 }
 for (const logical of logicalRoutes) {
   const mirror = logical === "/" ? "/zh" : `/zh${logical}`;
@@ -694,6 +697,247 @@ if (!existsSync(nginxPath)) {
   );
 }
 
+/* 7. AI patterns manifest --------------------------------------------------- */
+const aiPatterns = {};
+for (const locale of ["en", "zh-CN"]) {
+  const file = join(APP_DIR, "content", locale, "ai-patterns.json");
+  if (!existsSync(file)) {
+    errors.push(`content/${locale}/ai-patterns.json is missing`);
+    continue;
+  }
+  try {
+    aiPatterns[locale] = JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) {
+    errors.push(`content/${locale}/ai-patterns.json: invalid JSON (${error.message})`);
+  }
+}
+
+function compareManifestShape(en, zh, path) {
+  const enType = Array.isArray(en) ? "array" : en === null ? "null" : typeof en;
+  const zhType = Array.isArray(zh) ? "array" : zh === null ? "null" : typeof zh;
+  if (enType !== zhType) {
+    errors.push(`ai-patterns parity: ${path} is ${enType} in en and ${zhType} in zh-CN`);
+    return;
+  }
+  if (enType === "array") {
+    if (en.length !== zh.length) {
+      errors.push(`ai-patterns parity: ${path} length ${en.length} != ${zh.length}`);
+    }
+    for (let index = 0; index < Math.min(en.length, zh.length); index += 1) {
+      compareManifestShape(en[index], zh[index], `${path}[${index}]`);
+    }
+    return;
+  }
+  if (enType === "object") {
+    const enKeys = Object.keys(en).sort();
+    const zhKeys = Object.keys(zh).sort();
+    for (const key of enKeys) {
+      if (!Object.hasOwn(zh, key))
+        errors.push(`ai-patterns parity: ${path}.${key} missing in zh-CN`);
+    }
+    for (const key of zhKeys) {
+      if (!Object.hasOwn(en, key)) errors.push(`ai-patterns parity: ${path}.${key} missing in en`);
+    }
+    for (const key of enKeys) {
+      if (Object.hasOwn(zh, key)) compareManifestShape(en[key], zh[key], `${path}.${key}`);
+    }
+  }
+}
+
+const registryNames = new Set(registryEntries.map((entry) => entry.name));
+const conversationNames = new Set(
+  registryEntries.filter((entry) => entry.category === "Conversation").map((entry) => entry.name),
+);
+
+if (aiPatterns.en && aiPatterns["zh-CN"]) {
+  compareManifestShape(aiPatterns.en, aiPatterns["zh-CN"], "$");
+  const enPatterns = Array.isArray(aiPatterns.en.patterns) ? aiPatterns.en.patterns : [];
+  const zhPatterns = Array.isArray(aiPatterns["zh-CN"].patterns)
+    ? aiPatterns["zh-CN"].patterns
+    : [];
+  const manifestSlugs = enPatterns.map((pattern) => pattern.slug);
+  const routePatternSlugs = [...routes]
+    .filter((route) => route.startsWith("/docs/patterns/ai/"))
+    .map((route) => route.slice("/docs/patterns/ai/".length));
+  if (new Set(manifestSlugs).size !== manifestSlugs.length) {
+    errors.push("ai-patterns manifest has duplicate pattern slugs");
+  }
+  for (const slug of routePatternSlugs) {
+    if (!manifestSlugs.includes(slug)) {
+      errors.push(
+        `ai-patterns manifest is missing pattern "${slug}" for route /docs/patterns/ai/${slug}`,
+      );
+    }
+  }
+  for (const slug of manifestSlugs) {
+    if (!routePatternSlugs.includes(slug)) {
+      errors.push(
+        `ai-patterns manifest pattern "${slug}" has no app route /docs/patterns/ai/${slug}`,
+      );
+    }
+  }
+  if (enPatterns.length !== zhPatterns.length) {
+    errors.push(
+      `ai-patterns parity: ${enPatterns.length} en patterns != ${zhPatterns.length} zh-CN patterns`,
+    );
+  }
+
+  const covered = new Set();
+  for (const [index, pattern] of enPatterns.entries()) {
+    const zhPattern = zhPatterns[index];
+    const slug = pattern.slug;
+    if (zhPattern) {
+      if (pattern.demoName !== zhPattern.demoName) {
+        errors.push(`ai-patterns parity: patterns[${index}].demoName differs between locales`);
+      }
+      if (JSON.stringify(pattern.related) !== JSON.stringify(zhPattern.related)) {
+        errors.push(`ai-patterns parity: patterns[${index}].related differs between locales`);
+      }
+      if (
+        JSON.stringify(pattern.elements.map((entry) => entry.component)) !==
+        JSON.stringify(zhPattern.elements.map((entry) => entry.component))
+      ) {
+        errors.push(
+          `ai-patterns parity: patterns[${index}].elements components differ between locales`,
+        );
+      }
+      if (
+        JSON.stringify(pattern.whenNotToUse.map((entry) => entry.target)) !==
+        JSON.stringify(zhPattern.whenNotToUse.map((entry) => entry.target))
+      ) {
+        errors.push(
+          `ai-patterns parity: patterns[${index}].whenNotToUse targets differ between locales`,
+        );
+      }
+    }
+
+    const demoFile = join(APP_DIR, "components/pattern-demos", `ai-${slug}.demo.tsx`);
+    if (!existsSync(demoFile)) {
+      errors.push(`ai-patterns: missing demo file components/pattern-demos/ai-${slug}.demo.tsx`);
+    } else if (!readFileSync(demoFile, "utf8").includes(`export const ${pattern.demoName}`)) {
+      errors.push(`ai-patterns: ai-${slug}.demo.tsx does not export ${pattern.demoName}`);
+    }
+
+    for (const element of pattern.elements ?? []) {
+      if (!registryNames.has(element.component)) {
+        errors.push(
+          `ai-patterns: pattern "${slug}" references unknown component "${element.component}"`,
+        );
+        continue;
+      }
+      if (!conversationNames.has(element.component)) {
+        errors.push(
+          `ai-patterns: pattern "${slug}" references "${element.component}", which is not a Conversation component`,
+        );
+      }
+      covered.add(element.component);
+    }
+
+    for (const related of pattern.related ?? []) {
+      if (!manifestSlugs.includes(related)) {
+        errors.push(
+          `ai-patterns: pattern "${slug}" related "${related}" is not a manifest pattern`,
+        );
+      } else if (!routes.has(`/docs/patterns/ai/${related}`)) {
+        errors.push(
+          `ai-patterns: pattern "${slug}" related route /docs/patterns/ai/${related} is missing`,
+        );
+      }
+    }
+
+    for (const item of pattern.whenNotToUse ?? []) {
+      const target = item.target ?? {};
+      if (target.kind === "component") {
+        const entry = registryEntries.find((candidate) => candidate.name === target.name);
+        if (!entry) {
+          errors.push(
+            `ai-patterns: pattern "${slug}" whenNotToUse component "${target.name}" is not in the registry`,
+          );
+        } else if (!routes.has(`/docs/components/${entry.slug}`)) {
+          errors.push(
+            `ai-patterns: pattern "${slug}" whenNotToUse component route /docs/components/${entry.slug} is missing`,
+          );
+        }
+      } else if (target.kind === "pattern") {
+        if (!manifestSlugs.includes(target.slug)) {
+          errors.push(
+            `ai-patterns: pattern "${slug}" whenNotToUse pattern "${target.slug}" is not a manifest pattern`,
+          );
+        } else if (!routes.has(`/docs/patterns/ai/${target.slug}`)) {
+          errors.push(
+            `ai-patterns: pattern "${slug}" whenNotToUse pattern route /docs/patterns/ai/${target.slug} is missing`,
+          );
+        }
+      } else if (target.kind === "route") {
+        if (typeof target.href !== "string" || !routes.has(normalizeHref(target.href))) {
+          errors.push(
+            `ai-patterns: pattern "${slug}" whenNotToUse route "${target.href}" is missing`,
+          );
+        }
+      } else {
+        errors.push(
+          `ai-patterns: pattern "${slug}" whenNotToUse has unknown target kind "${target.kind}"`,
+        );
+      }
+    }
+  }
+
+  for (const name of conversationNames) {
+    if (!covered.has(name)) {
+      errors.push(`ai-patterns: Conversation component "${name}" is not used by any pattern`);
+    }
+  }
+
+  for (const route of [
+    "/docs/patterns/ai",
+    ...manifestSlugs.map((slug) => `/docs/patterns/ai/${slug}`),
+  ]) {
+    const meta = routesJson[route];
+    if (!meta) continue;
+    const expectedKind = route === "/docs/patterns/ai" ? "ai-pattern-index" : "ai-pattern";
+    if (meta.kind !== expectedKind) {
+      errors.push(
+        `content/en/routes.json ${route} kind is "${meta.kind}", expected "${expectedKind}"`,
+      );
+    }
+  }
+
+  const hubMeta = routesJson["/docs/patterns/ai"];
+  if (hubMeta && !hubMeta.toc?.some((item) => item.id === "elements")) {
+    errors.push("content/en/routes.json /docs/patterns/ai is missing its elements TOC entry");
+  }
+  for (const pattern of enPatterns) {
+    const meta = routesJson[`/docs/patterns/ai/${pattern.slug}`];
+    if (!meta) continue;
+    const tocIds = new Set((meta.toc ?? []).map((item) => item.id));
+    for (const required of [
+      "demo",
+      "elements",
+      "states",
+      "when-to-use",
+      "when-not-to-use",
+      "related",
+    ]) {
+      if (!tocIds.has(required)) {
+        errors.push(
+          `content/en/routes.json /docs/patterns/ai/${pattern.slug} TOC is missing "${required}"`,
+        );
+      }
+    }
+    const decisionsToc = tocIds.has("decisions");
+    if (pattern.decisions?.length > 0 && !decisionsToc) {
+      errors.push(
+        `content/en/routes.json /docs/patterns/ai/${pattern.slug} TOC is missing "decisions"`,
+      );
+    }
+    if ((!pattern.decisions || pattern.decisions.length === 0) && decisionsToc) {
+      errors.push(
+        `content/en/routes.json /docs/patterns/ai/${pattern.slug} TOC has "decisions" without decisions`,
+      );
+    }
+  }
+}
+
 /* Report ------------------------------------------------------------------- */
 if (errors.length > 0) {
   console.error(`docs check failed with ${errors.length} error(s):`);
@@ -707,5 +951,6 @@ console.log(
     `bd-breakout utility (brand SVGs use token values and match the wordmark and favicon), ` +
     `${routes.size} routes derived (${enRouteCount} en + ${zhRouteCount} zh) and links resolve, ` +
     `resources nav complete, AGENTS.md commands and quick-start links exist, Pagefind scope ` +
-    `intact, redirects (${manifest.cases.length} cases) and nginx snippet fresh`,
+    `intact, ${aiPatterns.en?.patterns?.length ?? 0} AI patterns cover ` +
+    `${conversationNames.size} Conversation components, redirects (${manifest.cases.length} cases) and nginx snippet fresh`,
 );

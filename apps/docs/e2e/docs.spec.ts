@@ -40,9 +40,9 @@ test.describe("docs information architecture", () => {
       "aria-current",
       "page",
     );
-    for (const group of enRoutes.sidebar.map((entry) => entry.label)) {
-      await expect(sidebar.getByText(group, { exact: true })).toBeVisible();
-    }
+    expect(await sidebar.locator("section > p").allInnerTexts()).toEqual(
+      enRoutes.sidebar.map((entry) => entry.label),
+    );
     await expect(sidebar.getByText("Patterns", { exact: true })).toHaveCount(0);
     await expect(sidebar.getByRole("link", { name: "Foundations", exact: true })).toHaveAttribute(
       "href",
@@ -70,6 +70,33 @@ test.describe("docs information architecture", () => {
       await expect(link).toHaveAttribute("href", href);
       expect(href).not.toContain("#");
       await expect(components.getByRole("link", { name, exact: true })).toHaveCount(0);
+    }
+    const aiPatterns = sidebar.getByRole("list", { name: "AI Patterns" });
+    await expect(aiPatterns.getByRole("link")).toHaveCount(7);
+    expect(await aiPatterns.getByRole("link").allInnerTexts()).toEqual([
+      "AI Patterns",
+      "Research and answer",
+      "Permission before action",
+      "Clarify before acting",
+      "Long task with artifact",
+      "Failure and retry",
+      "Long conversation",
+    ]);
+    await expect(
+      aiPatterns.getByRole("link", { name: "AI Patterns", exact: true }),
+    ).toHaveAttribute("href", "/docs/patterns/ai/");
+    for (const [label, href] of [
+      ["Research and answer", "/docs/patterns/ai/research-answer/"],
+      ["Permission before action", "/docs/patterns/ai/permission/"],
+      ["Clarify before acting", "/docs/patterns/ai/clarify/"],
+      ["Long task with artifact", "/docs/patterns/ai/long-task/"],
+      ["Failure and retry", "/docs/patterns/ai/failure-retry/"],
+      ["Long conversation", "/docs/patterns/ai/long-conversation/"],
+    ] as const) {
+      await expect(aiPatterns.getByRole("link", { name: label, exact: true })).toHaveAttribute(
+        "href",
+        href,
+      );
     }
 
     const toc = page.getByRole("navigation", { name: en.toc.navAria });
@@ -858,13 +885,32 @@ test.describe("docs information architecture", () => {
     await expect(page.locator("#palette")).toBeInViewport();
   });
 
+  test("AI pattern hub highlights AI Elements as the current page", async ({ page }) => {
+    await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
+
+    const headerNav = page.getByRole("banner").getByRole("navigation", { name: en.header.navAria });
+    await expect(headerNav.getByRole("link", { name: "AI Elements" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(headerNav.getByRole("link", { name: "Components" })).not.toHaveAttribute(
+      "aria-current",
+      /.+/,
+    );
+    const breadcrumb = page.getByRole("navigation", { name: en.breadcrumbs.aria });
+    await expect(breadcrumb.getByRole("link", { name: "AI Elements" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
   test("AI element pages highlight AI Elements in the header, not Components", async ({ page }) => {
     await page.goto("/docs/components/chat/", { waitUntil: "networkidle" });
 
     const headerNav = page.getByRole("banner").getByRole("navigation", { name: en.header.navAria });
     await expect(headerNav.getByRole("link", { name: "AI Elements" })).toHaveAttribute(
       "aria-current",
-      "page",
+      "true",
     );
     await expect(headerNav.getByRole("link", { name: "Components" })).not.toHaveAttribute(
       "aria-current",
@@ -916,7 +962,7 @@ test.describe("docs information architecture", () => {
     const breadcrumb = page.getByRole("navigation", { name: en.breadcrumbs.aria });
     await expect(breadcrumb.getByRole("link", { name: "AI Elements" })).toHaveAttribute(
       "href",
-      "/docs/components/chat/",
+      "/docs/patterns/ai/",
     );
 
     const toc = page.getByRole("navigation", { name: en.toc.navAria });
@@ -942,7 +988,7 @@ test.describe("docs information architecture", () => {
         .getByRole("navigation", { name: en.header.navAria });
       await expect(headerNav.getByRole("link", { name: "AI Elements" })).toHaveAttribute(
         "aria-current",
-        component === "Chat" ? "page" : "true",
+        "true",
       );
       await expect(headerNav.getByRole("link", { name: "Components" })).not.toHaveAttribute(
         "aria-current",
@@ -1043,9 +1089,9 @@ test.describe("Chinese docs structure", () => {
       "aria-current",
       "page",
     );
-    for (const group of zhRoutes.sidebar.map((entry) => entry.label)) {
-      await expect(sidebar.getByText(group, { exact: true })).toBeVisible();
-    }
+    expect(await sidebar.locator("section > p").allInnerTexts()).toEqual(
+      zhRoutes.sidebar.map((entry) => entry.label),
+    );
     await expect(sidebar.getByRole("link", { name: "基础", exact: true })).toHaveAttribute(
       "href",
       "/zh/docs/foundations/",
@@ -1066,6 +1112,16 @@ test.describe("Chinese docs structure", () => {
     const aiElements = sidebar.getByRole("list", { name: "AI 元素" });
     await expect(aiElements.getByRole("link")).toHaveCount(13);
     expect(await aiElements.getByRole("link").allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
+    const aiPatterns = sidebar.getByRole("list", { name: "AI 场景" });
+    await expect(aiPatterns.getByRole("link")).toHaveCount(7);
+    await expect(aiPatterns.getByRole("link", { name: "AI 场景", exact: true })).toHaveAttribute(
+      "href",
+      "/zh/docs/patterns/ai/",
+    );
+    await expect(aiPatterns.getByRole("link", { name: "执行前授权", exact: true })).toHaveAttribute(
+      "href",
+      "/zh/docs/patterns/ai/permission/",
+    );
 
     const resourcesList = sidebar.getByRole("list", { name: "资源" });
     await expect(
