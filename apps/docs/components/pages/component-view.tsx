@@ -12,6 +12,7 @@ import { VocabularyLoader } from "@/components/vocabulary-loader";
 import { PageHeader } from "@/components/page-header";
 import { PropTable } from "@/components/prop-table";
 import { getA11yNote } from "@/lib/a11y";
+import { getPatternsForComponent } from "@/lib/ai-patterns";
 import { chatTermsForComponent } from "@/lib/chat-vocabulary";
 import { getComponentOverlay } from "@/lib/content/components";
 import { getRoutes } from "@/lib/content/routes";
@@ -121,6 +122,7 @@ export async function ComponentView({ locale, slug }: { locale: Locale; slug: st
   const exampleHtml = overlay.example ? await highlight(overlay.example) : null;
   const counterHtml = overlay.counterExample ? await highlight(overlay.counterExample) : null;
   const notes = getA11yNote(locale, entry.name);
+  const patternUses = getPatternsForComponent(locale, entry.name);
   const vocabularyCount = chatTermsForComponent(locale, entry.name).length;
   const install = getComponentInstallation(slug);
   const importCode = `import { ${entry.name} } from "@/components/ui/${slug}";`;
@@ -174,6 +176,31 @@ export async function ComponentView({ locale, slug }: { locale: Locale; slug: st
         </Heading>
         <DemoRenderer component={entry.name} demos={demos} />
       </section>
+
+      {patternUses.length > 0 ? (
+        <section className="flex flex-col gap-4">
+          <Heading level={2} size="lg" id={componentSectionIds.patterns}>
+            {sectionLabels.patterns}
+          </Heading>
+          <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
+            {patternUses.map((use) => (
+              <li key={use.slug} className="min-w-0 border-t border-border-default pt-3">
+                <Link
+                  href={localePath(locale, `/docs/patterns/ai/${use.slug}`)}
+                  className="group flex min-w-0 flex-col gap-1 rounded-sm no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                >
+                  <span className="text-label-md font-semibold text-content-primary group-hover:underline group-hover:underline-offset-4">
+                    {use.title}
+                  </span>
+                  <Text as="p" size="body-sm" tone="secondary">
+                    {use.role}
+                  </Text>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {entry.name === "Questionnaire" ? <QuestionnaireExtras locale={locale} /> : null}
       {entry.name === "MessageRail" ? <MessageRailExtras locale={locale} /> : null}

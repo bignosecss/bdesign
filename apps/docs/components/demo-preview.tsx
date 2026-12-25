@@ -50,11 +50,17 @@ export function DemoPreview({
   code,
   html,
   children,
+  resetLabel,
+  resetAriaLabel,
 }: {
   name: string;
   code: string;
   html: string;
   children: ReactNode;
+  /** Overrides the visible reset action label (for example Replay on pattern stages). */
+  resetLabel?: string;
+  /** Overrides the accessible name of the reset action. */
+  resetAriaLabel?: string;
 }) {
   const ui = getUi(useLocale());
   const [view, setView] = useState<"preview" | "code">("preview");
@@ -131,12 +137,12 @@ export function DemoPreview({
               />
               <button
                 type="button"
-                aria-label={formatMessage(ui.demo.resetAria, { name })}
+                aria-label={resetAriaLabel ?? formatMessage(ui.demo.resetAria, { name })}
                 onClick={() => setReplayKey((key) => key + 1)}
                 className={`inline-flex h-7 items-center gap-1 rounded-sm px-2 text-label-sm text-content-secondary hover:bg-surface-raised hover:text-content-primary ${stateTransition} ${focusRing}`}
               >
                 <ResetIcon />
-                {ui.demo.reset}
+                {resetLabel ?? ui.demo.reset}
               </button>
             </div>
           </div>

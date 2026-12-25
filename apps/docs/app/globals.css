@@ -47,6 +47,15 @@
   animation-play-state: paused !important;
 }
 
+/* Scripted AI pattern stages: reduced motion switches state with no animation or
+   transition, so typewriter, shimmer and row-in become instant state changes. */
+[data-ai-pattern-stage][data-motion="reduce"] *,
+[data-ai-pattern-stage][data-motion="reduce"] *::before,
+[data-ai-pattern-stage][data-motion="reduce"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
 /* Shiki emits --shiki-light / --shiki-dark on every token. Code panels are
    unframed: a surface-raised fill carries the block without a border. */
 .shiki {
