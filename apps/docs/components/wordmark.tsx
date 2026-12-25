@@ -3,18 +3,24 @@ import { cn } from "@/lib/cn";
 import { getUi } from "@/lib/content/ui";
 import { localePath, type Locale } from "@/lib/i18n";
 
-/** Rounded brand mark: the pink fill with near-black ink, per the color contract. */
+/** Geometric b mark: a plum stem and bowl with the brand pink as the counter. */
 export function WordmarkMark({ className }: { className?: string }) {
   return (
-    <span
+    <svg
       aria-hidden="true"
-      className={cn(
-        "inline-flex size-6 shrink-0 items-center justify-center rounded-sm bg-accent-base pb-px text-headline-sm leading-none font-bold text-accent-foreground",
-        className,
-      )}
+      viewBox="0 0 28 24"
+      className={cn("size-6 shrink-0 text-accent-text", className)}
     >
-      b
-    </span>
+      <rect x="3" y="2" width="5" height="20" rx="2.5" fill="currentColor" />
+      <circle
+        cx="15.5"
+        cy="14.5"
+        r="6"
+        className="fill-accent-base"
+        stroke="currentColor"
+        strokeWidth="4"
+      />
+    </svg>
   );
 }
 
