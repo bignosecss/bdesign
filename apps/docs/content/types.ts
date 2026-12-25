@@ -430,6 +430,9 @@ export type FoundationsContent = {
     pass: string;
     fail: string;
   };
+  elevation: {
+    note: string;
+  };
   typography: {
     scaleHeading: string;
     sampleText: string;

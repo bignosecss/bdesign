@@ -697,6 +697,53 @@ test.describe("docs information architecture", () => {
     await expect(section).not.toContainText("breakout");
   });
 
+  test("elevation foundation stages each shadow so it stays legible in dark mode", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/docs/foundations/elevation/", { waitUntil: "networkidle" });
+    await page.waitForFunction(() => document.documentElement.classList.contains("dark"));
+
+    const styles = await page.evaluate(() => {
+      const read = (token: string) => {
+        const item = [...document.querySelectorAll("main li")].find((li) =>
+          li.textContent?.includes(token),
+        );
+        const frame = item?.querySelector<HTMLElement>('[aria-hidden="true"]');
+        const surface = frame?.querySelector<HTMLElement>("span");
+        if (!frame || !surface) return null;
+        const frameStyle = getComputedStyle(frame);
+        const surfaceStyle = getComputedStyle(surface);
+        return {
+          frame: frameStyle.backgroundColor,
+          surface: surfaceStyle.backgroundColor,
+          border: surfaceStyle.borderTopColor,
+          borderWidth: surfaceStyle.borderTopWidth,
+          shadow: surfaceStyle.boxShadow,
+        };
+      };
+      return {
+        page: getComputedStyle(document.body).backgroundColor,
+        sm: read("--elevation-sm-shadow"),
+        overlay: read("--elevation-overlay-shadow"),
+      };
+    });
+
+    // surface.default matches surface.page in dark mode, so a bare swatch has no visible edge.
+    expect(styles.sm?.surface).toBe(styles.page);
+    expect(styles.overlay?.surface).toBe(styles.page);
+
+    // elevation-sm reads through the muted surface step, like a selected tab.
+    expect(styles.sm?.frame).not.toBe(styles.page);
+    expect(styles.sm?.frame).not.toBe(styles.sm?.surface);
+    expect(styles.sm?.shadow).not.toBe("none");
+
+    // elevation-overlay pairs its shadow with border.default.
+    expect(styles.overlay?.borderWidth).toBe("1px");
+    expect(styles.overlay?.border).not.toBe(styles.page);
+    expect(styles.overlay?.shadow).not.toBe("none");
+  });
+
   test("DESIGN.md resource documents layout rules and canonical token naming", async ({ page }) => {
     await page.goto("/docs/resources/design-md/", { waitUntil: "networkidle" });
 

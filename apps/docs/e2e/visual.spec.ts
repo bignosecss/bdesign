@@ -124,6 +124,16 @@ for (const theme of THEMES) {
     );
     await expect(page).toHaveScreenshot(`foundations-color-${theme}.png`, { fullPage: true });
   });
+
+  test(`foundations elevation — ${theme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.goto("/docs/foundations/elevation/", { waitUntil: "networkidle" });
+    await page.waitForFunction(
+      (dark) => document.documentElement.classList.contains("dark") === dark,
+      theme === "dark",
+    );
+    await expect(page).toHaveScreenshot(`foundations-elevation-${theme}.png`, { fullPage: true });
+  });
 }
 
 test("button page — Chinese light", async ({ page }) => {

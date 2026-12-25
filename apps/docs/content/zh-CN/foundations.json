@@ -10,6 +10,9 @@
     "pass": "通过",
     "fail": "失败"
   },
+  "elevation": {
+    "note": "阴影始终是低透明度的中性黑，不会给表面染色。暗色模式下 `surface.default` 与 `surface.page` 相同，层级由表面分档与 `border.default` 呈现。"
+  },
   "typography": {
     "scaleHeading": "Type scale",
     "sampleText": "设计系统让每个决定只写一次",
