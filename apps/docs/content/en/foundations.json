@@ -10,6 +10,9 @@
     "pass": "Pass",
     "fail": "Fail"
   },
+  "elevation": {
+    "note": "Shadows stay neutral black at low alpha, so they never tint a surface. In dark mode `surface.default` matches `surface.page`, so depth reads through the surface step and `border.default`."
+  },
   "typography": {
     "scaleHeading": "Type scale",
     "sampleText": "A design system lets each decision be written once",
