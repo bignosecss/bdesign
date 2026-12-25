@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 /**
- * Serve the static export from the root for Playwright, with no extra dependency.
+ * Serve the static export from the root for Playwright, Markdown endpoints and
+ * the SEO audit, with no extra dependency.
  *
- * Reads files from out/ only; writes nothing. Unknown or missing paths return
+ * Reads files from out/ only; writes nothing. The 301 redirect manifest built
+ * from content/en/routes.json is applied before the filesystem so legacy
+ * /components|foundations|patterns|resources aliases and removed ai-chat pages
+ * get a real permanent redirect in one hop. Unknown or missing paths return
  * out/404.html with status 404 (matching the production nginx vhost) so the
  * not-found page can be exercised locally.
  */
@@ -10,10 +14,12 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildRedirectManifest, redirectMap } from "./lib/redirects.mjs";
 
 const ROOT = fileURLToPath(new URL("../out/", import.meta.url));
 const NOT_FOUND = join(ROOT, "404.html");
 const PORT = 4173;
+const REDIRECTS = redirectMap(buildRedirectManifest());
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -32,6 +38,7 @@ const TYPES = {
   ".md": "text/markdown; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
   ".xml": "application/xml; charset=utf-8",
+  ".conf": "text/plain; charset=utf-8",
 };
 
 createServer(async (request, response) => {
@@ -42,6 +49,16 @@ createServer(async (request, response) => {
   } catch {
     response.writeHead(400, { "content-type": "text/plain" });
     response.end("bad request");
+    return;
+  }
+
+  const redirectTarget = REDIRECTS.get(pathname);
+  if (redirectTarget) {
+    response.writeHead(301, {
+      location: redirectTarget,
+      "content-type": "text/plain; charset=utf-8",
+    });
+    response.end(`Moved Permanently: ${redirectTarget}\n`);
     return;
   }
 

@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * Build-time Markdown endpoints for the docs site.
+ * Build-time bilingual Markdown endpoints and llms manifests for the docs site.
  *
- * Reads the exported HTML under out/, extracts every `[data-reading-column]`
- * page and converts its HTML to Markdown with front matter (title, description,
- * url). Writes `<pathname>.md` beside the page tree (`/docs/` becomes
- * `out/docs.md`, `/docs/components/button/` becomes
- * `out/docs/components/button.md`) and `out/llms.txt` listing every docs page
- * with an absolute .md URL plus the /r registry catalog.
- *
- * Fails when out/docs is missing, no docs routes are found, a reading column
- * converts to empty Markdown, or the canonical site origin cannot be read from
- * lib/site.ts.
+ * Reads the exported HTML under out/ and converts every docs reading column
+ * plus both home pages to Markdown:
+ *   /            -> out/index.md            /zh/         -> out/zh/index.md
+ *   /docs/       -> out/docs.md             /zh/docs/    -> out/zh/docs.md
+ *   /docs/components/button/ -> out/docs/components/button.md
+ *   /zh/docs/components/button/ -> out/zh/docs/components/button.md
+ * Front matter carries title, description, url (canonical HTML), lang, canonical,
+ * alternates (en / zh-CN Markdown URLs) and version. Writes out/llms.txt,
+ * out/zh/llms.txt, out/llms-full.txt and out/zh/llms-full.txt. Postbuild copies
+ * DESIGN.md to out/design.md and verifies every endpoint and listing.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
@@ -23,6 +23,16 @@ function canonicalOrigin() {
   const match = source.match(/siteUrl\s*=\s*"([^"]+)"/);
   if (!match) throw new Error("generate-markdown: lib/site.ts has no siteUrl string");
   return match[1].replace(/\/+$/, "");
+}
+
+function releaseVersion() {
+  const pkg = JSON.parse(
+    readFileSync(new URL("../../../packages/react/package.json", import.meta.url), "utf8"),
+  );
+  if (typeof pkg.version !== "string" || pkg.version.length === 0) {
+    throw new Error("generate-markdown: packages/react/package.json has no version");
+  }
+  return pkg.version;
 }
 
 const SKIP_TAGS = new Set([
@@ -150,8 +160,8 @@ function fence(code, lang) {
   return `${ticks}${lang}\n${code}\n${ticks}`;
 }
 
-function resolveUrl(href) {
-  if (href.startsWith("/")) return `${canonicalOrigin()}${href}`;
+function resolveUrl(href, origin) {
+  if (href.startsWith("/")) return `${origin}${href}`;
   return href;
 }
 
@@ -175,7 +185,7 @@ function needsSeparator(out, piece) {
   return true;
 }
 
-function renderInlineNodes(nodes) {
+function renderInlineNodes(nodes, origin) {
   let out = "";
   for (const node of nodes ?? []) {
     if (node.nodeName === "#text") {
@@ -193,7 +203,7 @@ function renderInlineNodes(nodes) {
       continue;
     }
     if (hasAttr(node, "data-demo-preview")) continue;
-    const piece = renderInline(node);
+    const piece = renderInline(node, origin);
     if (!piece) continue;
     if (needsSeparator(out, piece)) out += " ";
     out += piece;
@@ -201,8 +211,10 @@ function renderInlineNodes(nodes) {
   return out;
 }
 
-function renderInline(node) {
-  if (node.nodeName === "#text") return escapeText((node.value ?? "").replace(/\s+/g, " "));
+function renderInline(node, origin) {
+  if (node.nodeName === "#text") {
+    return escapeText((node.value ?? "").replace(/\s+/g, " "));
+  }
   if (shouldSkip(node)) return "";
   const tag = node.nodeName;
   if (tag === "br") return " ";
@@ -211,29 +223,29 @@ function renderInline(node) {
     return inlineCode(text);
   }
   if (tag === "strong" || tag === "b") {
-    const inner = renderInlineNodes(node.childNodes ?? []).trim();
+    const inner = renderInlineNodes(node.childNodes ?? [], origin).trim();
     return inner ? `**${inner}**` : "";
   }
   if (tag === "em" || tag === "i") {
-    const inner = renderInlineNodes(node.childNodes ?? []).trim();
+    const inner = renderInlineNodes(node.childNodes ?? [], origin).trim();
     return inner ? `*${inner}*` : "";
   }
   if (tag === "a") {
-    const inner = renderInlineNodes(node.childNodes ?? []).trim();
+    const inner = renderInlineNodes(node.childNodes ?? [], origin).trim();
     const href = attr(node, "href");
     if (!inner) return "";
-    return href ? `[${inner}](${resolveUrl(href)})` : inner;
+    return href ? `[${inner}](${resolveUrl(href, origin)})` : inner;
   }
   if (tag === "img") {
     const src = attr(node, "src");
     if (!src) return "";
-    return `![${attr(node, "alt") ?? ""}](${resolveUrl(src)})`;
+    return `![${attr(node, "alt") ?? ""}](${resolveUrl(src, origin)})`;
   }
   if (tag === "kbd") {
     const text = rawText(node).replace(/\s+/g, " ").trim();
     return inlineCode(text);
   }
-  return renderInlineNodes(node.childNodes ?? []);
+  return renderInlineNodes(node.childNodes ?? [], origin);
 }
 
 function renderPre(node) {
@@ -273,7 +285,7 @@ function renderDemo(node) {
   return `### ${name}\n\n${fence(code, normalizeLang(lang ?? "tsx"))}`;
 }
 
-function renderTable(table) {
+function renderTable(table, origin) {
   const rows = [];
   const collect = (node) => {
     for (const child of node.childNodes ?? []) {
@@ -291,7 +303,7 @@ function renderTable(table) {
   if (rows.length === 0) return "";
 
   const cellText = (cell) =>
-    renderInlineNodes(cell.childNodes ?? [])
+    renderInlineNodes(cell.childNodes ?? [], origin)
       .replace(/\s+/g, " ")
       .trim()
       .replace(/\|/g, "\\|");
@@ -317,16 +329,16 @@ function renderTable(table) {
   return lines.join("\n");
 }
 
-function collectDefinitionPairs(node, out) {
+function collectDefinitionPairs(node, out, origin) {
   let term = null;
   const walk = (current) => {
     for (const child of current.childNodes ?? []) {
       if (child.nodeName === "dt") {
-        term = renderInlineNodes(child.childNodes ?? [])
+        term = renderInlineNodes(child.childNodes ?? [], origin)
           .replace(/\s+/g, " ")
           .trim();
       } else if (child.nodeName === "dd") {
-        const description = renderInlineNodes(child.childNodes ?? [])
+        const description = renderInlineNodes(child.childNodes ?? [], origin)
           .replace(/\s+/g, " ")
           .trim();
         out.push(`- **${term ?? ""}**: ${description}`);
@@ -340,8 +352,8 @@ function collectDefinitionPairs(node, out) {
   return out;
 }
 
-function renderListItem(child, marker) {
-  const blocks = renderChildren(child.childNodes ?? []);
+function renderListItem(child, marker, origin) {
+  const blocks = renderChildren(child.childNodes ?? [], origin);
   if (blocks.length === 0) return "";
   const content = blocks.join("\n");
   const indent = " ".repeat(marker.length);
@@ -354,7 +366,7 @@ function renderListItem(child, marker) {
     .join("\n");
 }
 
-function renderList(node, ordered) {
+function renderList(node, ordered, origin) {
   const items = [];
   let index = 0;
   for (const child of node.childNodes ?? []) {
@@ -362,48 +374,48 @@ function renderList(node, ordered) {
     if (shouldSkip(child)) continue;
     index += 1;
     const marker = ordered ? `${index}. ` : "- ";
-    const item = renderListItem(child, marker);
+    const item = renderListItem(child, marker, origin);
     if (item) items.push(item);
   }
   return items.join("\n");
 }
 
-function renderBlock(node) {
+function renderBlock(node, origin) {
   const tag = node.nodeName;
   if (/^h[1-6]$/.test(tag)) {
     const level = Number(tag.slice(1));
-    const text = renderInlineNodes(node.childNodes ?? [])
+    const text = renderInlineNodes(node.childNodes ?? [], origin)
       .replace(/\s+/g, " ")
       .trim();
     return text ? `${"#".repeat(level)} ${text}` : "";
   }
   if (tag === "p") {
-    return renderInlineNodes(node.childNodes ?? []).trim();
+    return renderInlineNodes(node.childNodes ?? [], origin).trim();
   }
   if (tag === "pre") return renderPre(node);
   if (tag === "code" && hasAttr(node, "data-md-lang")) {
     const code = rawText(node).replace(/^\n+/, "").replace(/\n+$/, "");
     return fence(code, normalizeLang(attr(node, "data-md-lang")));
   }
-  if (tag === "table") return renderTable(node);
-  if (tag === "ul" || tag === "ol") return renderList(node, tag === "ol");
-  if (tag === "dl") return collectDefinitionPairs(node, []).join("\n");
+  if (tag === "table") return renderTable(node, origin);
+  if (tag === "ul" || tag === "ol") return renderList(node, tag === "ol", origin);
+  if (tag === "dl") return collectDefinitionPairs(node, [], origin).join("\n");
   if (tag === "a") {
-    const inner = renderInlineNodes(node.childNodes ?? [])
+    const inner = renderInlineNodes(node.childNodes ?? [], origin)
       .replace(/\s+/g, " ")
       .trim();
     const href = attr(node, "href");
     if (!inner) return "";
-    return href ? `[${inner}](${resolveUrl(href)})` : inner;
+    return href ? `[${inner}](${resolveUrl(href, origin)})` : inner;
   }
   if (tag === "hr") return "";
-  const blocks = renderChildren(node.childNodes ?? []);
+  const blocks = renderChildren(node.childNodes ?? [], origin);
   const label = attr(node, "data-md-label");
   if (label) blocks.unshift(`**${label}**`);
   return blocks.join("\n\n");
 }
 
-function renderChildren(nodes) {
+function renderChildren(nodes, origin) {
   const blocks = [];
   let inline = "";
   const flush = () => {
@@ -435,11 +447,11 @@ function renderChildren(nodes) {
     }
     if (isBlock(node)) {
       flush();
-      const rendered = renderBlock(node);
+      const rendered = renderBlock(node, origin);
       if (rendered.trim()) blocks.push(rendered.trim());
       continue;
     }
-    const piece = renderInline(node);
+    const piece = renderInline(node, origin);
     if (!piece) continue;
     if (needsSeparator(inline, piece)) inline += " ";
     inline += piece;
@@ -448,8 +460,8 @@ function renderChildren(nodes) {
   return blocks.filter((block) => block.trim().length > 0);
 }
 
-function demoBodyToMarkdown(readingColumn) {
-  return renderChildren(readingColumn.childNodes ?? [])
+function bodyToMarkdown(root, origin) {
+  return renderChildren(root.childNodes ?? [], origin)
     .join("\n\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
@@ -469,7 +481,9 @@ function extractMetadata(document) {
     (node) => node.nodeName === "meta" && attr(node, "name") === "description",
   );
   const description = (descriptionNode && attr(descriptionNode, "content")) ?? "";
-  return { title, description };
+  const langNode = findFirst(document, (node) => node.nodeName === "html");
+  const lang = langNode ? (attr(langNode, "lang") ?? "") : "";
+  return { title, description, lang };
 }
 
 function walkHtmlFiles(dir, out = []) {
@@ -482,27 +496,56 @@ function walkHtmlFiles(dir, out = []) {
   return out;
 }
 
-/** Docs routes whose exported page contains the reading column. */
-export function discoverDocsRoutes(outDir) {
-  const docsDir = join(outDir, "docs");
+function markdownRelative(localePrefix, logical) {
+  const base = logical === "/" ? "index" : logical.slice(1);
+  return `${localePrefix ? `${localePrefix}/` : ""}${base}.md`;
+}
+
+/** Every indexable route with its exported HTML and Markdown output paths. */
+export function discoverMarkdownRoutes(outDir) {
   const routes = [];
-  for (const htmlPath of walkHtmlFiles(docsDir)) {
+  const push = (locale, logical, htmlPath) => {
+    const isZh = locale === "zh-CN";
+    const prefix = isZh ? "zh" : "";
+    const localized = isZh ? (logical === "/" ? "/zh" : `/zh${logical}`) : logical;
+    routes.push({
+      locale,
+      logical,
+      localized,
+      htmlPath,
+      mdRelative: markdownRelative(prefix, logical),
+    });
+  };
+  for (const htmlPath of walkHtmlFiles(join(outDir, "docs"))) {
     const html = readFileSync(htmlPath, "utf8");
     if (!html.includes("data-reading-column")) continue;
     const relDir = relative(outDir, dirname(htmlPath)).split(sep).join("/");
     if (!relDir) continue;
-    routes.push({ route: `/${relDir}`, htmlPath });
+    push("en", `/${relDir}`, htmlPath);
   }
-  routes.sort((a, b) => {
-    if (a.route === "/docs") return -1;
-    if (b.route === "/docs") return 1;
-    return a.route.localeCompare(b.route, "en");
+  for (const htmlPath of walkHtmlFiles(join(outDir, "zh", "docs"))) {
+    const html = readFileSync(htmlPath, "utf8");
+    if (!html.includes("data-reading-column")) continue;
+    const relDir = relative(outDir, dirname(htmlPath)).split(sep).join("/");
+    const logical = relDir.replace(/^zh/, "") || "/";
+    push("zh-CN", logical, htmlPath);
+  }
+  for (const [locale, htmlPath, logical] of [
+    ["en", join(outDir, "index.html"), "/"],
+    ["zh-CN", join(outDir, "zh", "index.html"), "/"],
+  ]) {
+    if (existsSync(htmlPath)) push(locale, logical, htmlPath);
+  }
+  return routes.sort((a, b) => {
+    if (a.locale !== b.locale) return a.locale === "en" ? -1 : 1;
+    if (a.logical === "/") return -1;
+    if (b.logical === "/") return 1;
+    return a.logical.localeCompare(b.logical, "en");
   });
-  return routes;
 }
 
-function registrySection(outDir, origin) {
-  const lines = [`- [Registry catalog](${origin}/r/registry.json)`];
+function registrySection(outDir, origin, title) {
+  const lines = [`- [${title}](${origin}/r/registry.json)`];
   const registryDir = join(outDir, "r");
   if (!existsSync(registryDir)) return lines;
   let names = new Map();
@@ -523,71 +566,149 @@ function registrySection(outDir, origin) {
   return lines;
 }
 
+function llmsHeading(locale) {
+  return locale === "zh-CN"
+    ? {
+        tagline: "bdesign 文档：DESIGN.md 唯一事实源、语义组件、AI 元素与资源说明。",
+        docs: "文档",
+        registry: "注册表",
+        raw: "原始文件",
+        design: "DESIGN.md",
+        designNote: "DESIGN.md 原始事实源",
+        full: "完整中文文档",
+        fullNote: "全部中文页面拼接",
+        otherFull: "Full English documentation",
+        otherFullNote: "all English pages concatenated",
+        other: "English docs",
+        otherNote: "English index",
+        registryTitle: "注册表目录",
+      }
+    : {
+        tagline:
+          "bdesign documentation: DESIGN.md as the single source of truth, semantic components, AI elements, and resources.",
+        docs: "Docs",
+        registry: "Registry",
+        raw: "Raw sources",
+        design: "DESIGN.md",
+        designNote: "raw DESIGN.md source of truth",
+        full: "Full documentation",
+        fullNote: "all English pages concatenated",
+        otherFull: "完整中文文档",
+        otherFullNote: "all Chinese pages concatenated",
+        other: "中文文档",
+        otherNote: "Simplified Chinese index",
+        registryTitle: "Registry catalog",
+      };
+}
+
 /**
- * Convert the exported docs pages into `<route>.md` files and `out/llms.txt`.
- * Returns the route list and output paths. Throws on missing export or empty output.
+ * Convert every exported page into `<route>.md` files and write both locales'
+ * llms.txt and llms-full.txt. Returns the generated entry metadata.
  */
 export function generateDocsMarkdown(outDir) {
   const origin = canonicalOrigin();
-  const routes = discoverDocsRoutes(outDir);
+  const version = releaseVersion();
+  const routes = discoverMarkdownRoutes(outDir);
   if (routes.length === 0) {
     throw new Error("generate-markdown: no docs routes with data-reading-column under out/docs");
   }
 
   const entries = [];
-  for (const { route, htmlPath } of routes) {
-    const html = readFileSync(htmlPath, "utf8");
+  for (const item of routes) {
+    const html = readFileSync(item.htmlPath, "utf8");
     const document = parse(html);
-    const readingColumn = findFirst(document, (node) => hasAttr(node, "data-reading-column"));
-    if (!readingColumn) throw new Error(`generate-markdown: ${route} has no reading column`);
-    const body = demoBodyToMarkdown(readingColumn);
-    if (!body) throw new Error(`generate-markdown: ${route} converted to empty Markdown`);
+    const isHome = item.logical === "/";
+    const root = isHome
+      ? findFirst(document, (node) => node.nodeName === "main")
+      : findFirst(document, (node) => hasAttr(node, "data-reading-column"));
+    if (!root) throw new Error(`generate-markdown: ${item.localized} has no content root`);
+    const body = bodyToMarkdown(root, origin);
+    if (!body) throw new Error(`generate-markdown: ${item.localized} converted to empty Markdown`);
     const meta = extractMetadata(document);
-    const url = `${origin}${route === "/" ? "" : route}/`;
+    const canonicalUrl = `${origin}${item.localized === "/" ? "/" : `${item.localized}/`}`;
+    const mdPath = join(outDir, item.mdRelative);
+    const mdUrl = `${origin}/${item.mdRelative}`;
+    const enMdUrl = `${origin}/${item.logical === "/" ? "index" : `${item.logical.slice(1)}`}.md`;
+    const zhMdUrl = `${origin}/zh/${item.logical === "/" ? "index" : `${item.logical.slice(1)}`}.md`;
     const markdown = [
       "---",
-      `title: ${yamlString(meta.title || route)}`,
+      `title: ${yamlString(meta.title || item.logical)}`,
       `description: ${yamlString(meta.description)}`,
-      `url: ${yamlString(url)}`,
+      `url: ${yamlString(canonicalUrl)}`,
+      `lang: ${yamlString(item.locale)}`,
+      `canonical: ${yamlString(canonicalUrl)}`,
+      "alternates:",
+      `  en: ${yamlString(enMdUrl)}`,
+      `  "zh-CN": ${yamlString(zhMdUrl)}`,
+      `version: ${yamlString(version)}`,
       "---",
       "",
       body,
       "",
     ].join("\n");
-    const mdPath = join(outDir, `${route.slice(1)}.md`);
     mkdirSync(dirname(mdPath), { recursive: true });
     writeFileSync(mdPath, markdown);
     entries.push({
-      route,
-      title: meta.title || route,
+      ...item,
+      title: meta.title || item.logical,
       description: meta.description.replace(/\s+/g, " ").trim(),
-      mdUrl: `${origin}${route}.md`,
+      canonicalUrl,
       mdPath,
+      mdUrl,
     });
   }
 
-  const llms = [
-    "# bdesign",
-    "",
-    "> bdesign 文档站点：DESIGN.md 唯一事实源、语义组件、AI 元素与资源说明。",
-    "",
-    "## Docs",
-    "",
-    ...entries.map((entry) => {
-      const title = entry.title.replace(/[[\]]/g, "\\$&");
-      return entry.description
-        ? `- [${title}](${entry.mdUrl}): ${entry.description}`
-        : `- [${title}](${entry.mdUrl})`;
-    }),
-    "",
-    "## Registry",
-    "",
-    ...registrySection(outDir, origin),
-    "",
-  ].join("\n");
-  const llmsPath = join(outDir, "llms.txt");
-  writeFileSync(llmsPath, llms);
-  return { entries, llmsPath, origin };
+  const writeLlms = (locale) => {
+    const heading = llmsHeading(locale);
+    const own = entries.filter((entry) => entry.locale === locale);
+    const other = locale === "zh-CN" ? "en" : "zh-CN";
+    const otherPrefix = other === "zh-CN" ? "/zh" : "";
+    const prefix = locale === "zh-CN" ? "/zh" : "";
+    const lines = [
+      "# bdesign",
+      "",
+      `> ${heading.tagline}`,
+      "",
+      `## ${heading.docs}`,
+      "",
+      ...own.map((entry) => {
+        const title = entry.title.replace(/[[\]]/g, "\\$&");
+        return entry.description
+          ? `- [${title}](${entry.mdUrl}): ${entry.description}`
+          : `- [${title}](${entry.mdUrl})`;
+      }),
+      "",
+      `## ${heading.registry}`,
+      "",
+      ...registrySection(outDir, origin, heading.registryTitle),
+      "",
+      `## ${heading.raw}`,
+      "",
+      `- [${heading.rawDesignName ?? "DESIGN.md"}](${origin}/design.md): ${heading.designNote}`,
+      `- [${heading.full}](${origin}${prefix}/llms-full.txt): ${heading.fullNote}`,
+      `- [${heading.otherFull}](${origin}${otherPrefix}/llms-full.txt): ${heading.otherFullNote}`,
+      `- [${heading.other}](${origin}${otherPrefix}/llms.txt): ${heading.otherNote}`,
+      "",
+    ];
+    const target = join(outDir, prefix ? prefix.slice(1) : "", "llms.txt");
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, lines.join("\n"));
+    const full = own
+      .map((entry) => `<!-- source: ${entry.mdUrl} -->\n\n${readFileSync(entry.mdPath, "utf8")}`)
+      .join("\n\n---\n\n");
+    const fullTarget = join(outDir, prefix ? prefix.slice(1) : "", "llms-full.txt");
+    writeFileSync(fullTarget, `${full}\n`);
+    return { llmsPath: target, fullPath: fullTarget };
+  };
+  const en = writeLlms("en");
+  const zh = writeLlms("zh-CN");
+  return {
+    entries,
+    origin,
+    version,
+    llmsPaths: { en: en.llmsPath, "zh-CN": zh.llmsPath },
+    fullPaths: { en: en.fullPath, "zh-CN": zh.fullPath },
+  };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -595,7 +716,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const outDir = join(process.cwd(), "out");
     const result = generateDocsMarkdown(outDir);
     console.log(
-      `docs: wrote ${result.entries.length} Markdown page(s) and out/llms.txt (${result.origin})`,
+      `docs: wrote ${result.entries.length} Markdown page(s), llms.txt and llms-full.txt for both locales (${result.origin})`,
     );
   } catch (error) {
     console.error(error.message);

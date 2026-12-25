@@ -3,12 +3,20 @@
  * Generate the docs registry from component metadata and source types.
  *
  * Outputs:
- *   lib/registry.ts  data only (meta + props), safe to import from server components
- *   lib/demo-map.ts  client module that statically imports every demo file
+ *   lib/registry.ts                  data only (meta + props + zh demos), safe from server components
+ *   lib/demo-map.ts                  client module importing every zh demo file
+ *   lib/pattern-registry.ts          zh pattern demo code
+ *   lib/demo-map.en.ts               client module importing English demo files when present
+ *   lib/pattern-demo-map.ts          client map selecting English or zh pattern demo modules
+ *   content/generated/demo-code-en.ts      English demo code when present, zh fallback
+ *   content/generated/pattern-registry-en.ts  English pattern code when present, zh fallback
  *
- * The demo map is separate because demo components are client references; a server
+ * The demo maps are separate because demo components are client references; a server
  * component cannot receive them as props, but it can render a client component that
- * looks them up by name.
+ * looks them up by name. T2 adds `<Name>.demo.en.tsx` / `<file>.demo.en.tsx` files;
+ * until then the English locale falls back to the zh demo source and
+ * scripts/check-translations.mjs reports the missing files. The existing registry
+ * and zh demo outputs stay byte-stable.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -80,21 +88,36 @@ function demoBlocks(name) {
   return extractDemoBlocks(readFileSync(file, "utf8"));
 }
 
+function englishDemoBlocks(name) {
+  const file = join(COMPONENTS_DIR, name, `${name}.demo.en.tsx`);
+  return existsSync(file) ? extractDemoBlocks(readFileSync(file, "utf8")) : null;
+}
+
 const PATTERN_DEMOS_DIR = join(APP_DIR, "components/pattern-demos");
 
 function patternDemoBlocks(file) {
   return extractDemoBlocks(readFileSync(file, "utf8"));
 }
 
+const patternNames = (existsSync(PATTERN_DEMOS_DIR) ? readdirSync(PATTERN_DEMOS_DIR) : [])
+  .filter((name) => name.endsWith(".demo.tsx"))
+  .sort();
 const patternEntries = Object.fromEntries(
-  (existsSync(PATTERN_DEMOS_DIR) ? readdirSync(PATTERN_DEMOS_DIR) : [])
-    .filter((name) => name.endsWith(".demo.tsx"))
-    .sort()
-    .map((name) => [
-      name.replace(/\.demo\.tsx$/, ""),
-      patternDemoBlocks(join(PATTERN_DEMOS_DIR, name)),
-    ]),
+  patternNames.map((name) => [
+    name.replace(/\.demo\.tsx$/, ""),
+    patternDemoBlocks(join(PATTERN_DEMOS_DIR, name)),
+  ]),
 );
+const patternEntriesEn = Object.fromEntries(
+  patternNames.map((name) => {
+    const key = name.replace(/\.demo\.tsx$/, "");
+    const enFile = join(PATTERN_DEMOS_DIR, `${key}.demo.en.tsx`);
+    return [key, existsSync(enFile) ? patternDemoBlocks(enFile) : patternEntries[key]];
+  }),
+);
+const patternNamesWithEn = patternNames
+  .map((name) => name.replace(/\.demo\.tsx$/, ""))
+  .filter((key) => existsSync(join(PATTERN_DEMOS_DIR, `${key}.demo.en.tsx`)));
 
 function ownProps(name) {
   const file = join(COMPONENTS_DIR, name, `${name}.tsx`);
@@ -143,6 +166,11 @@ const categories = CATEGORY_ORDER.map((category) => ({
   name: category,
   components: entries.filter((entry) => entry.category === category).map((entry) => entry.slug),
 })).filter((category) => category.components.length > 0);
+
+const englishDemos = Object.fromEntries(
+  entries.map((entry) => [entry.name, englishDemoBlocks(entry.name)]),
+);
+const entriesWithEn = entries.filter((entry) => englishDemos[entry.name]);
 
 const registrySource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannotfly/docs registry\` after changing component metadata.
 export type PropRow = {
@@ -194,6 +222,34 @@ ${entries.map((entry) => `  ${entry.name}: ${entry.name}Demos as unknown as Reco
 };
 `;
 
+const demoMapEnSource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannotfly/docs registry\` after adding an English demo.
+"use client";
+
+import type { ComponentType } from "react";
+${entriesWithEn
+  .map(
+    (entry) =>
+      `import * as ${entry.name}DemosEn from "../../../packages/react/src/components/${entry.name}/${entry.name}.demo.en";`,
+  )
+  .join("\n")}
+
+/** English demo modules that exist today; DemoRenderer falls back to demoMap otherwise. */
+export const demoMapEn: Record<string, Record<string, ComponentType>> = {
+${entriesWithEn.map((entry) => `  ${entry.name}: ${entry.name}DemosEn as unknown as Record<string, ComponentType>,`).join("\n")}
+};
+`;
+
+const demoCodeEnSource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannotfly/docs registry\` after adding an English demo.
+// English demo source when <Name>.demo.en.tsx exists; zh demo source fallback until then.
+export type DemoCodeBlock = { name: string; code: string };
+
+export const demoCodeEn: Record<string, DemoCodeBlock[]> = ${JSON.stringify(
+  Object.fromEntries(entries.map((entry) => [entry.name, englishDemos[entry.name] ?? entry.demos])),
+  null,
+  2,
+)};
+`;
+
 const patternRegistrySource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannotfly/docs registry\` after changing pattern demos.
 export type PatternDemoCode = { name: string; code: string };
 
@@ -206,10 +262,69 @@ export function getPatternDemoCode(file: string, name: string): string {
 }
 `;
 
+const patternRegistryEnSource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannotfly/docs registry\` after adding an English pattern demo.
+// English pattern demo code when <file>.demo.en.tsx exists; zh code fallback until then.
+export type PatternDemoCode = { name: string; code: string };
+
+export const patternDemosEn: Record<string, PatternDemoCode[]> = ${JSON.stringify(patternEntriesEn, null, 2)};
+
+export function getPatternDemoCodeEn(file: string, name: string): string {
+  const demo = patternDemosEn[file]?.find((entry) => entry.name === name);
+  if (!demo) throw new Error("missing pattern demo: " + file + "/" + name);
+  return demo.code;
+}
+`;
+
+const patternKey = (name) => name.replace(/\.demo\.tsx$/, "");
+const patternIdent = (key) => key.replace(/[^A-Za-z0-9_$]/g, "");
+const patternDemoMapSource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannotfly/docs registry\` after adding an English pattern demo.
+"use client";
+
+import type { ComponentType } from "react";
+${patternNames
+  .map(
+    (name) =>
+      `import * as ${patternIdent(patternKey(name))}Zh from "../components/pattern-demos/${patternKey(name)}.demo";`,
+  )
+  .join("\n")}
+${patternNamesWithEn
+  .map(
+    (key) =>
+      `import * as ${patternIdent(key)}En from "../components/pattern-demos/${key}.demo.en";`,
+  )
+  .join("\n")}
+
+export const patternDemoMap: Record<string, Record<string, ComponentType>> = {
+${patternNames
+  .map(
+    (name) =>
+      `  "${patternKey(name)}": ${patternIdent(patternKey(name))}Zh as unknown as Record<string, ComponentType>,`,
+  )
+  .join("\n")}
+};
+
+/** English pattern modules when present; zh modules stay as the fallback. */
+export const patternDemoMapEn: Record<string, Record<string, ComponentType>> = {
+${patternNames
+  .map((name) => {
+    const key = patternKey(name);
+    const module = patternNamesWithEn.includes(key)
+      ? `${patternIdent(key)}En`
+      : `${patternIdent(key)}Zh`;
+    return `  "${key}": ${module} as unknown as Record<string, ComponentType>,`;
+  })
+  .join("\n")}
+};
+`;
+
 const outputs = [
   ["lib/registry.ts", registrySource],
   ["lib/demo-map.ts", demoMapSource],
   ["lib/pattern-registry.ts", patternRegistrySource],
+  ["lib/demo-map.en.ts", demoMapEnSource],
+  ["lib/pattern-demo-map.ts", patternDemoMapSource],
+  ["content/generated/demo-code-en.ts", demoCodeEnSource],
+  ["content/generated/pattern-registry-en.ts", patternRegistryEnSource],
 ];
 
 if (process.argv.includes("--check")) {
@@ -224,11 +339,15 @@ if (process.argv.includes("--check")) {
   }
 } else {
   mkdirSync(join(APP_DIR, "lib"), { recursive: true });
+  mkdirSync(join(APP_DIR, "content/generated"), { recursive: true });
   for (const [file, content] of outputs) writeFileSync(join(APP_DIR, file), content, "utf8");
 }
 
 const withProps = entries.filter((entry) => entry.props.length > 0).length;
 console.log(`registry: ${entries.length} components, ${withProps} with extracted props`);
+console.log(
+  `registry: ${entriesWithEn.length} English demo module(s), ${patternNamesWithEn.length} English pattern demo module(s)`,
+);
 for (const entry of entries) {
   console.log(
     `  ${entry.slug.padEnd(14)} ${entry.category.padEnd(12)} ${entry.props.length} props`,

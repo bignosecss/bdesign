@@ -19,3 +19,7 @@ apps/docs/public/r
 docs/architecture/index.html
 docs/architecture/exports/
 apps/docs/.seo-audit/
+apps/docs/lib/demo-map.en.ts
+apps/docs/lib/pattern-demo-map.ts
+apps/docs/content/generated/demo-code-en.ts
+apps/docs/content/generated/pattern-registry-en.ts
