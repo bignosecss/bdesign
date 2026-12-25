@@ -1,19 +1,14 @@
 "use client";
 
-import { Menu } from "@pterosaurscannotfly/bdesign-react";
+import { Button, IconButton, Menu } from "@pterosaurscannotfly/bdesign-react";
 import { useRef } from "react";
 import { cn } from "@/lib/cn";
 import { siteUrl } from "@/lib/site";
 import { useCopyState } from "@/lib/use-copy";
 
-const stateTransition =
-  "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none";
-const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
-
 function CopyIcon() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 shrink-0">
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
       <rect
         x="5.5"
         y="5.5"
@@ -37,7 +32,7 @@ function CopyIcon() {
 
 function CheckIcon() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 shrink-0">
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
       <path
         d="M3.5 8.5l3 3 6-6.5"
         fill="none"
@@ -50,9 +45,19 @@ function CheckIcon() {
   );
 }
 
+function ErrorIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
+      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M8 4.75v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="8" cy="11" r="0.75" fill="currentColor" />
+    </svg>
+  );
+}
+
 function ChevronIcon() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 shrink-0">
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
       <path
         d="m4 6 4 4 4-4"
         fill="none"
@@ -111,40 +116,46 @@ function ExternalIcon() {
   );
 }
 
-const menuItemClasses =
-  "flex min-h-9 w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-body-md whitespace-nowrap text-content-primary no-underline";
-
 /**
- * Split Copy Page control for every docs page: the main button fetches the
- * page's static Markdown endpoint and copies it in place ("复制页面" to "已复制"),
- * and the chevron opens a menu with the Markdown link and ChatGPT / Claude
- * prompts that contain the page's absolute .md URL.
+ * Split Copy Page control for every docs page. The main Button fetches the
+ * page's static Markdown endpoint and copies it in place, changing its visible
+ * label from "复制页面" to "已复制" or "复制失败"; clicking again after a failure
+ * retries. The joined IconButton opens a Menu with the Markdown link and
+ * ChatGPT / Claude prompts that contain the page's absolute .md URL.
  */
 export function CopyPageButton({ mdHref }: { mdHref: string }) {
-  const { state, announcement, report } = useCopyState();
+  const { state, announcement, report } = useCopyState(2000, 4000);
   const cached = useRef<string | undefined>(undefined);
+  const pending = useRef<Promise<string> | undefined>(undefined);
   const copied = state === "copied";
+  const failed = state === "failed";
+  const label = copied ? "已复制" : failed ? "复制失败" : "复制页面";
   const mdUrl = `${siteUrl}${mdHref}`;
   const prompt = `阅读这份 bdesign 文档，并据此回答我的问题：${mdUrl}`;
   const chatGptHref = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
   const claudeHref = `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
-  const ariaLabel =
-    state === "copied"
-      ? "已复制：复制页面为 Markdown"
-      : state === "failed"
-        ? "复制失败：复制页面为 Markdown"
-        : "复制页面为 Markdown";
+
+  async function loadMarkdown() {
+    if (cached.current !== undefined) return cached.current;
+    if (pending.current === undefined) {
+      pending.current = fetch(mdHref)
+        .then(async (response) => {
+          if (!response.ok) throw new Error(`Markdown request failed: ${response.status}`);
+          const markdown = await response.text();
+          cached.current = markdown;
+          return markdown;
+        })
+        .finally(() => {
+          pending.current = undefined;
+        });
+    }
+    return pending.current;
+  }
 
   async function handleCopy() {
     let ok = true;
     try {
-      let markdown = cached.current;
-      if (markdown === undefined) {
-        const response = await fetch(mdHref);
-        if (!response.ok) throw new Error(`Markdown request failed: ${response.status}`);
-        markdown = await response.text();
-        cached.current = markdown;
-      }
+      const markdown = await loadMarkdown();
       await navigator.clipboard.writeText(markdown);
     } catch {
       ok = false;
@@ -154,64 +165,58 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
 
   return (
     <span
-      className="relative inline-flex shrink-0 items-stretch"
+      role="group"
+      aria-label="页面复制操作"
+      className="relative inline-flex shrink-0 items-stretch rounded-full bg-button-secondary-bg"
       data-copy-page
       data-pagefind-ignore
       data-md-ignore
     >
-      <button
-        type="button"
+      <Button
+        variant="tonal"
+        size="md"
         onClick={handleCopy}
-        aria-label={ariaLabel}
-        className={cn(
-          "inline-flex h-9 min-w-28 items-center justify-center gap-1.5 rounded-l-md bg-surface-raised px-3 text-label-md whitespace-nowrap",
-          stateTransition,
-          focusRing,
-          copied
-            ? "text-accent-text"
-            : state === "failed"
-              ? "text-error-base"
-              : "text-content-primary hover:bg-surface-raised-high",
-        )}
+        className={cn("min-w-36", failed && "text-error-base")}
+        aria-description={failed ? "再次点击重试" : undefined}
       >
-        {copied ? <CheckIcon /> : <CopyIcon />}
-        <span>{copied ? "已复制" : "复制页面"}</span>
-      </button>
+        {copied ? <CheckIcon /> : failed ? <ErrorIcon /> : <CopyIcon />}
+        <span>{label}</span>
+      </Button>
+      <span aria-hidden="true" className="w-px shrink-0 self-stretch bg-border-default" />
       <Menu>
-        <Menu.Trigger
-          render={
-            <button
-              type="button"
-              aria-label="更多复制选项"
-              className={cn(
-                "inline-flex h-9 w-8 items-center justify-center rounded-r-md border-l border-border-default bg-surface-raised text-content-secondary hover:bg-surface-raised-high hover:text-content-primary",
-                stateTransition,
-                focusRing,
-              )}
-            />
-          }
-        >
+        <Menu.Trigger render={<IconButton label="更多复制选项" variant="tonal" size="md" />}>
           <ChevronIcon />
         </Menu.Trigger>
-        <Menu.Content className="min-w-52" data-pagefind-ignore data-md-ignore>
+        <Menu.Content data-pagefind-ignore data-md-ignore>
           <Menu.Item
             render={<a href={mdHref} target="_blank" rel="noreferrer" />}
-            className={menuItemClasses}
+            className="no-underline"
           >
             <FileIcon />
-            查看 Markdown
+            <span>
+              查看 Markdown
+              <span className="sr-only">（在新标签页打开）</span>
+            </span>
           </Menu.Item>
           <Menu.Item
             render={<a href={chatGptHref} target="_blank" rel="noreferrer" />}
-            className={menuItemClasses}
+            className="no-underline"
           >
-            <ExternalIcon />在 ChatGPT 中打开
+            <ExternalIcon />
+            <span>
+              在 ChatGPT 中打开
+              <span className="sr-only">（在新标签页打开）</span>
+            </span>
           </Menu.Item>
           <Menu.Item
             render={<a href={claudeHref} target="_blank" rel="noreferrer" />}
-            className={menuItemClasses}
+            className="no-underline"
           >
-            <ExternalIcon />在 Claude 中打开
+            <ExternalIcon />
+            <span>
+              在 Claude 中打开
+              <span className="sr-only">（在新标签页打开）</span>
+            </span>
           </Menu.Item>
         </Menu.Content>
       </Menu>
