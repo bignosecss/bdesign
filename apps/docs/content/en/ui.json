@@ -161,6 +161,28 @@
   "breadcrumbs": {
     "aria": "Breadcrumbs"
   },
+  "catalog": {
+    "patternsHeading": "AI Patterns",
+    "counts": {
+      "scenarios": "{count} scenarios",
+      "components": "{count} components",
+      "elements": "{count} elements"
+    },
+    "densityLabel": "Show building blocks as",
+    "density": {
+      "preview": "Preview",
+      "index": "Index"
+    },
+    "categories": {
+      "Typography": "Typography",
+      "Actions": "Actions",
+      "Forms": "Forms",
+      "Content": "Content",
+      "Navigation": "Navigation",
+      "Overlays": "Overlays",
+      "Feedback": "Feedback"
+    }
+  },
   "docs": {
     "usageCopy": "Copy",
     "usageCopyAria": "Copy usage import statement",

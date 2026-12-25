@@ -273,8 +273,22 @@
       "kind": "component-index",
       "title": "组件",
       "heading": "组件",
-      "description": "{count} 个语义组件，每个都有用法规则、live demo、props 表与无障碍说明。",
-      "navLabel": "组件"
+      "description": "浏览全部 20 个组件、13 个 AI 元素，以及组合它们的 6 个 AI 场景：每个都有用法规则、live demo 与无障碍说明。",
+      "navLabel": "组件",
+      "toc": [
+        {
+          "id": "ai-patterns",
+          "label": "AI 场景"
+        },
+        {
+          "id": "components",
+          "label": "组件"
+        },
+        {
+          "id": "ai-elements",
+          "label": "AI 元素"
+        }
+      ]
     },
     "/docs/patterns/forms": {
       "kind": "pattern",
