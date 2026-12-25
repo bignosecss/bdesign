@@ -1,0 +1,10 @@
+# site origin: https://bdesign.bignose.xyz
+# fetch origin: https://bdesign.bignose.xyz
+# indexable set: 49 URLs, sha256:ea63f6a3cec723ae260989537f47c1ae3e7cd391e2a875c5ae4e25f710b6dc0a
+# robots.txt: 404 (absent; treated as allow)
+# members non-200: 0
+# members fetch-error: 0
+# members redirected: 0
+# members noindex: 0
+# robots disallow violations: 0
+# sitemap extra URLs: 0

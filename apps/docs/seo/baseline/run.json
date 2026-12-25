@@ -1,0 +1,70 @@
+{
+  "runId": "2026-12-25T03:42:09Z",
+  "startedAt": "2026-12-25T03:42:09Z",
+  "finishedAt": "2026-12-25T03:42:30Z",
+  "siteOrigin": "https://bdesign.bignose.xyz",
+  "fetchOrigin": "https://bdesign.bignose.xyz",
+  "indexableSetHash": "sha256:ea63f6a3cec723ae260989537f47c1ae3e7cd391e2a875c5ae4e25f710b6dc0a",
+  "userAgent": "SEO-Audit/1.0",
+  "sampleSeed": "bdesign-seo-audit-v1",
+  "botUAs": {
+    "citation": [
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36; compatible; OAI-SearchBot/1.4; +https://openai.com/searchbot",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+      "Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-SearchBot/1.0; +Claude-SearchBot@anthropic.com)",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +Claude-User@anthropic.com)"
+    ],
+    "training": [
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.4; +https://openai.com/gptbot",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+      "CCBot/2.0 (https://commoncrawl.org/faq/)",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)"
+    ]
+  },
+  "botTokens": {
+    "citation": [
+      "Googlebot",
+      "bingbot",
+      "OAI-SearchBot",
+      "ChatGPT-User",
+      "PerplexityBot",
+      "Claude-SearchBot",
+      "Claude-User"
+    ],
+    "training": ["GPTBot", "Google-Extended", "ClaudeBot", "CCBot", "Applebot-Extended"]
+  },
+  "botManifest": {
+    "path": "apps/docs/seo/bots.json",
+    "reviewedAt": "2026-12-25",
+    "nextReviewAt": "2027-03-25"
+  },
+  "tools": {
+    "node": "v22.23.4",
+    "curl": "8.5.0",
+    "lhci": "0.18.0",
+    "lhciSource": "npx-pinned"
+  },
+  "urlSet": {
+    "path": "apps/docs/seo/urls.current.json",
+    "name": "current",
+    "count": 49
+  },
+  "mode": "baseline",
+  "options": {
+    "skipCwv": false,
+    "continueOnFail": false,
+    "revalidateSeconds": 2592000
+  },
+  "cwvUrls": [
+    "/",
+    "/docs/",
+    "/docs/getting-started/",
+    "/docs/components/button/",
+    "/docs/foundations/color/"
+  ],
+  "verdict": "FAIL"
+}

@@ -1,17 +1,21 @@
 import type { MetadataRoute } from "next";
-import { docPages } from "@/lib/docs-nav";
-import { siteUrl } from "@/lib/site";
+import { getRoutes } from "@/lib/content/routes";
+import { absoluteLocaleUrl, alternatesFor, locales } from "@/lib/i18n";
 
 export const dynamic = "force-static";
 
-const SITE_URL = siteUrl;
-
-/** Static sitemap for the landing page and every docs route, matching trailingSlash. */
+/** Static sitemap for every indexable route in both locales, with alternates. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = ["/", ...docPages.map((page) => `${page.href}/`)];
-  return paths.map((path, index) => ({
-    url: `${SITE_URL}${path}`,
-    changeFrequency: index === 0 ? "weekly" : "monthly",
-    priority: index === 0 ? 1 : index === 1 ? 0.8 : 0.5,
-  }));
+  const logical = Object.keys(getRoutes("en").routes);
+  const lastModified = new Date();
+  return logical.flatMap((path) => {
+    const languages = alternatesFor(path);
+    return locales.map((locale) => ({
+      url: absoluteLocaleUrl(locale, path),
+      lastModified,
+      changeFrequency: path === "/" ? ("weekly" as const) : ("monthly" as const),
+      priority: path === "/" ? 1 : path === "/docs" ? 0.8 : 0.5,
+      alternates: { languages },
+    }));
+  });
 }

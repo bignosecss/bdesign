@@ -1,9 +1,13 @@
 "use client";
 
-import { Heading, Tabs } from "@pterosaurscannotfly/bdesign-react";
+import { Heading } from "@bdesign-react/Heading";
+import { Tabs } from "@bdesign-react/Tabs";
 import { useEffect, useId, useRef, useState } from "react";
+import { getUi } from "@/lib/content/ui";
 import { cn } from "@/lib/cn";
+import { formatMessage } from "@/lib/i18n";
 import { packageManagers, type InstallCodeFile, type PackageManager } from "@/lib/install";
+import { useLocale } from "@/lib/use-locale";
 import { CopyButton } from "./copy-button";
 
 const COLLAPSED_HEIGHT = 160;
@@ -36,6 +40,7 @@ function CommandRow({
   ariaLabel: string;
   marker: "cli" | "deps";
 }) {
+  const ui = getUi(useLocale());
   return (
     <div
       data-command-row={marker}
@@ -48,7 +53,7 @@ function CommandRow({
       >
         {code}
       </code>
-      <CopyButton text={code} label="复制" ariaLabel={ariaLabel} />
+      <CopyButton text={code} label={ui.installation.copy} ariaLabel={ariaLabel} />
     </div>
   );
 }
@@ -65,10 +70,11 @@ function PackageManagerSwitch({
   value: PackageManager;
   onChange: (next: PackageManager) => void;
 }) {
+  const ui = getUi(useLocale());
   return (
     <div
       role="group"
-      aria-label="包管理器"
+      aria-label={ui.installation.packageManagerAria}
       className="inline-flex items-center gap-0.5 rounded-lg bg-surface-raised p-1"
     >
       {packageManagers.map((manager) => {
@@ -98,21 +104,22 @@ function PackageManagerSwitch({
 
 /**
  * Manual source file: the code body keeps a bounded 160px preview while
- * collapsed with a bottom mask fade and a centered "展开全部" button. Overflow
+ * collapsed with a bottom mask fade and a centered "expand all" button. Overflow
  * is measured with ResizeObserver so short files show neither; panels start
  * hidden inside the Manual tab, so measurement waits until the panel is visible.
- * The header toggle owns aria-expanded / aria-controls; the "展开全部" shortcut
+ * The header toggle owns aria-expanded / aria-controls; the expand-all shortcut
  * only expands and carries no aria-expanded so it stays outside disclosure loops.
  */
 function CodeCard({ file, kind }: { file: InstallCodeFile; kind: "file" | "style" }) {
+  const ui = getUi(useLocale());
   const [expanded, setExpanded] = useState(false);
   const [overflowing, setOverflowing] = useState(false);
   const codeRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
   const cardAttrs =
     kind === "file" ? { "data-install-file": file.path } : { "data-install-style": file.path };
-  const copyLabel = kind === "file" ? "复制源码" : "复制样式";
-  const toggleLabel = expanded ? "收起" : "展开";
+  const copyLabel = kind === "file" ? ui.installation.copySource : ui.installation.copyStyle;
+  const toggleLabel = expanded ? ui.installation.collapse : ui.installation.expand;
   const showFade = !expanded && overflowing;
   const codeLang = file.path.endsWith(".css") ? "css" : "tsx";
 
@@ -150,7 +157,10 @@ function CodeCard({ file, kind }: { file: InstallCodeFile; kind: "file" | "style
             type="button"
             aria-expanded={expanded}
             aria-controls={panelId}
-            aria-label={`${toggleLabel}：${file.path}`}
+            aria-label={formatMessage(ui.installation.toggleAria, {
+              action: toggleLabel,
+              path: file.path,
+            })}
             onClick={() => setExpanded((value) => !value)}
             className={cn(
               "inline-flex h-7 items-center rounded-sm px-2 text-label-sm text-content-secondary hover:bg-surface-raised hover:text-content-primary",
@@ -160,7 +170,14 @@ function CodeCard({ file, kind }: { file: InstallCodeFile; kind: "file" | "style
           >
             {toggleLabel}
           </button>
-          <CopyButton text={file.code} label="复制" ariaLabel={`${copyLabel}：${file.path}`} />
+          <CopyButton
+            text={file.code}
+            label={ui.installation.copy}
+            ariaLabel={formatMessage(ui.installation.copyAria, {
+              action: copyLabel,
+              path: file.path,
+            })}
+          />
         </div>
       </div>
       <div className="relative">
@@ -196,7 +213,7 @@ function CodeCard({ file, kind }: { file: InstallCodeFile; kind: "file" | "style
               )}
             >
               <ChevronDownIcon />
-              展开全部
+              {ui.installation.expandAll}
             </button>
           </div>
         ) : null}
@@ -227,6 +244,7 @@ export function ComponentInstallation({
   styles: InstallCodeFile[];
   usesChatStyles: boolean;
 }) {
+  const ui = getUi(useLocale());
   const [manager, setManager] = useState<PackageManager>("pnpm");
   const tabClasses =
     "-mb-px px-0.5 pt-1.5 pb-2.5 text-label-md data-[active]:border-accent-text data-[active]:text-content-primary";
@@ -234,12 +252,12 @@ export function ComponentInstallation({
     <div data-installation-card className="flex flex-col">
       <Tabs defaultValue="cli" variant="underlined" className="flex flex-col">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border-default">
-          <Tabs.List aria-label="安装方式" className="-mb-px gap-5 border-b-0">
+          <Tabs.List aria-label={ui.installation.tabsAria} className="-mb-px gap-5 border-b-0">
             <Tabs.Tab value="cli" className={tabClasses}>
-              CLI
+              {ui.installation.cli}
             </Tabs.Tab>
             <Tabs.Tab value="manual" className={tabClasses}>
-              Manual
+              {ui.installation.manual}
             </Tabs.Tab>
           </Tabs.List>
           <div className="pb-2">
@@ -250,7 +268,7 @@ export function ComponentInstallation({
           <div data-install-panel="cli" data-md-label="CLI">
             <CommandRow
               code={cliCommands[manager]}
-              ariaLabel={`复制 CLI 安装命令：${name}`}
+              ariaLabel={formatMessage(ui.installation.copyCli, { name })}
               marker="cli"
             />
           </div>
@@ -259,17 +277,17 @@ export function ComponentInstallation({
           <div data-install-panel="manual" data-md-label="Manual" className="flex flex-col gap-7">
             <div className="flex flex-col gap-3">
               <Heading level={3} size="sm">
-                1. 安装依赖
+                {ui.installation.stepDependencies}
               </Heading>
               <CommandRow
                 code={dependencyCommands[manager]}
-                ariaLabel={`复制依赖安装命令：${name}`}
+                ariaLabel={formatMessage(ui.installation.copyDependencies, { name })}
                 marker="deps"
               />
             </div>
             <div className="flex flex-col gap-3">
               <Heading level={3} size="sm">
-                2. 复制源码文件
+                {ui.installation.stepFiles}
               </Heading>
               <div className="flex flex-col gap-6">
                 {files.map((file) => (
@@ -279,7 +297,7 @@ export function ComponentInstallation({
             </div>
             <div className="flex flex-col gap-3">
               <Heading level={3} size="sm">
-                3. 样式前置
+                {ui.installation.stepStyles}
               </Heading>
               <div className="flex flex-col gap-6">
                 {styles.map((style) => (

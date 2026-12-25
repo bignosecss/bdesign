@@ -27,10 +27,19 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm docs:build
+      # The full empirical `pnpm seo:gate --validator-ssh <host>` (G1–G7, including
+      # 10 URLs × 5 mobile Lighthouse runs) is the local/pre-deploy launch gate.
+      # Lab CWV thresholds are deliberately not run on shared GitHub runners:
+      # runner CPU variance moved LCP past 2.5s for identical exports that pass
+      # locally, which made this check flaky rather than meaningful. CI still runs
+      # pnpm check (translation/route/registry gates), e2e SEO/redirect/404 specs,
+      # and the SEO harness unit tests; run the full gate before deploy.
 
   visual:
-    # Baselines are rendered on macOS; Linux font stacks do not match.
-    runs-on: macos-latest
+    # Baselines are rendered on Ubuntu 24.04 with the Playwright bundled Chromium
+    # pinned by pnpm-lock.yaml and the font packages installed below. macOS font
+    # metrics do not match; regenerate snapshots inside this Linux environment.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -46,7 +55,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm docs:build
-      - run: pnpm --filter @pterosaurscannotfly/docs exec playwright install chromium
+      - name: Install Chromium and visual baseline fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            fonts-noto-cjk fonts-liberation fonts-dejavu-core fonts-dejavu-mono fonts-urw-base35
+          pnpm --filter @pterosaurscannotfly/docs exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()

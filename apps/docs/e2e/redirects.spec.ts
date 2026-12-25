@@ -1,46 +1,101 @@
 import { expect, test } from "@playwright/test";
+import { routeContent, routeIn } from "./helpers";
 
 /**
- * Legacy URLs are plain static redirect pages written by postbuild, because a
- * static export has no server-side redirects. Each page carries a meta refresh,
- * a canonical link and a visible fallback link.
+ * The static server applies the generated 301 redirect manifest before reading
+ * files: legacy `/components|foundations|patterns|resources/...` paths and the
+ * removed ai-chat pages permanently redirect in one hop to their Chinese
+ * `/zh/docs/...` routes. Unprefixed `/docs/...` paths belong to English and
+ * must serve 200 without redirecting.
  */
-const LEGACY = [
-  ["components", "docs/components"],
-  ["components/button", "docs/components/button"],
-  ["foundations", "docs/foundations"],
-  ["foundations/color", "docs/foundations/color"],
-  ["resources/design-md", "docs/resources/design-md"],
+const LEGACY_REDIRECTS = [
+  ["/components", "/zh/docs/components/"],
+  ["/components/", "/zh/docs/components/"],
+  ["/components/button", "/zh/docs/components/button/"],
+  ["/components/button/", "/zh/docs/components/button/"],
+  ["/foundations/color/", "/zh/docs/foundations/color/"],
+  ["/patterns/forms/", "/zh/docs/patterns/forms/"],
+  ["/resources/design-md/", "/zh/docs/resources/design-md/"],
+  ["/patterns/ai-chat", "/zh/docs/components/chat/"],
+  ["/patterns/ai-chat/", "/zh/docs/components/chat/"],
+  ["/docs/patterns/ai-chat", "/zh/docs/components/chat/"],
+  ["/docs/patterns/ai-chat/", "/zh/docs/components/chat/"],
 ] as const;
 
-test.describe("legacy redirects", () => {
-  for (const [from, to] of LEGACY) {
-    test(`/${from}/ points at /${to}/`, async ({ request }) => {
-      const response = await request.get(`/${from}/`);
-      expect(response.status()).toBe(200);
-      const html = await response.text();
-      expect(html).toContain(`<meta http-equiv="refresh" content="0; url=/${to}/">`);
-      expect(html).toContain(`<link rel="canonical" href="https://bdesign.bignose.xyz/${to}/">`);
-      expect(html).toContain(`<a href="/${to}/">`);
+const ENGLISH_OWNED_ROUTES = [
+  "/docs/",
+  "/docs/components/",
+  "/docs/components/button/",
+  "/docs/components/chat/",
+  "/docs/foundations/color/",
+  "/docs/patterns/forms/",
+  "/docs/resources/design-md/",
+] as const;
+
+test.describe("permanent redirects from legacy paths", () => {
+  for (const [from, to] of LEGACY_REDIRECTS) {
+    test(`${from} returns 301 to ${to}`, async ({ request }) => {
+      const response = await request.get(from, { maxRedirects: 0 });
+      expect(response.status()).toBe(301);
+      expect(response.headers().location).toBe(to);
     });
   }
 
-  for (const from of ["patterns/ai-chat", "docs/patterns/ai-chat"]) {
-    test(`/${from}/ points at the Chat component page`, async ({ request }) => {
-      const response = await request.get(`/${from}/`);
-      expect(response.status()).toBe(200);
-      const html = await response.text();
-      expect(html).toContain('<meta http-equiv="refresh" content="0; url=/docs/components/chat/">');
-      expect(html).toContain(
-        '<link rel="canonical" href="https://bdesign.bignose.xyz/docs/components/chat/">',
-      );
-      expect(html).toContain('<a href="/docs/components/chat/">');
-    });
-  }
+  test("every redirect target is a 200 page (one hop, no chain)", async ({ request }) => {
+    for (const [, target] of LEGACY_REDIRECTS) {
+      const response = await request.get(target, { maxRedirects: 0 });
+      expect(response.status(), target).toBe(200);
+    }
+  });
 
-  test("a browser lands on the migrated docs route", async ({ page }) => {
+  test("a browser lands on the Chinese migrated docs route", async ({ page }) => {
     await page.goto("/components/dialog/");
-    await expect(page).toHaveURL(/\/docs\/components\/dialog\/$/);
+    await expect(page).toHaveURL(/\/zh\/docs\/components\/dialog\/$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
     await expect(page.getByRole("heading", { name: "Dialog", level: 1 })).toBeVisible();
+    await expect(page.getByRole("main")).toContainText(
+      routeContent("zh-CN", "/docs/components/dialog").description,
+    );
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://bdesign.bignose.xyz/zh/docs/components/dialog/",
+    );
+  });
+
+  test("the removed ai-chat URL lands on the Chinese Chat component page", async ({ page }) => {
+    await page.goto("/docs/patterns/ai-chat/");
+    await expect(page).toHaveURL(/\/zh\/docs\/components\/chat\/$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await expect(page.getByRole("heading", { name: "Chat", level: 1 })).toBeVisible();
+    await expect(page.getByRole("main")).toContainText(
+      routeContent("zh-CN", "/docs/components/chat").description,
+    );
+  });
+
+  test.describe("old Chinese /docs/... URLs now serve English", () => {
+    for (const path of ENGLISH_OWNED_ROUTES) {
+      test(`${path} responds 200 without a redirect`, async ({ request }) => {
+        const logical = path.replace(/^\/zh/, "").replace(/\/$/, "") || "/";
+        const response = await request.get(path, { maxRedirects: 0 });
+        expect(response.status()).toBe(200);
+        expect(response.headers().location).toBeUndefined();
+        const html = await response.text();
+        expect(html).toContain('<html lang="en">');
+        expect(html).toContain('rel="canonical" href="https://bdesign.bignose.xyz' + path + '"');
+        expect(html).toContain(`<title>${routeContent("en", logical).title} · bdesign</title>`);
+      });
+    }
+
+    test("a Chinese-language browser landing on /docs/components/button/ gets English", async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({ locale: "zh-CN" });
+      const page = await context.newPage();
+      await page.goto(routeIn("en", "/docs/components/button"));
+      await expect(page).toHaveURL(/\/docs\/components\/button\/$/);
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+      await expect(page.getByRole("heading", { name: "Button", level: 1 })).toBeVisible();
+      await context.close();
+    });
   });
 });

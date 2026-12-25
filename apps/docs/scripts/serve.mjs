@@ -1,19 +1,28 @@
 #!/usr/bin/env node
 /**
- * Serve the static export from the root for Playwright, with no extra dependency.
+ * Serve the static export from the root for Playwright, Markdown endpoints and
+ * the SEO audit, with no extra dependency.
  *
- * Reads files from out/ only; writes nothing. Unknown or missing paths return
+ * Reads files from out/ only; writes nothing. The 301 redirect manifest built
+ * from content/en/routes.json is applied before the filesystem so legacy
+ * /components|foundations|patterns|resources aliases and removed ai-chat pages
+ * get a real permanent redirect in one hop. Unknown or missing paths return
  * out/404.html with status 404 (matching the production nginx vhost) so the
- * not-found page can be exercised locally.
+ * not-found page can be exercised locally. Text assets (HTML, CSS, JS, JSON,
+ * SVG, XML, Markdown, plain text) are gzip-compressed when the client accepts
+ * gzip, with Vary: Accept-Encoding; the tracked nginx snippet mirrors this.
  */
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+import { buildRedirectManifest, redirectMap } from "./lib/redirects.mjs";
 
 const ROOT = fileURLToPath(new URL("../out/", import.meta.url));
 const NOT_FOUND = join(ROOT, "404.html");
-const PORT = 4173;
+const PORT = Number(process.env.PORT) || 4173;
+const REDIRECTS = redirectMap(buildRedirectManifest());
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -32,7 +41,44 @@ const TYPES = {
   ".md": "text/markdown; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
   ".xml": "application/xml; charset=utf-8",
+  ".conf": "text/plain; charset=utf-8",
 };
+
+const COMPRESSIBLE = new Set([
+  ".html",
+  ".css",
+  ".js",
+  ".json",
+  ".svg",
+  ".xml",
+  ".txt",
+  ".md",
+  ".vtt",
+  ".conf",
+]);
+
+const gzipCache = new Map();
+
+function acceptsGzip(request) {
+  const header = request.headers["accept-encoding"];
+  if (typeof header !== "string" || header.length === 0) return false;
+  return header.split(",").some((part) => {
+    const [encoding, ...params] = part.trim().toLowerCase().split(";");
+    if (encoding !== "gzip" && encoding !== "*") return false;
+    const q = params.map((param) => param.trim()).find((param) => param.startsWith("q="));
+    return !q || Number(q.slice(2)) > 0;
+  });
+}
+
+function gzipCached(file, body, mtimeMs) {
+  const key = `${file}\u0000${mtimeMs ?? 0}\u0000${body.length}`;
+  const cached = gzipCache.get(key);
+  if (cached) return cached;
+  const compressed = gzipSync(body, { level: 6 });
+  if (gzipCache.size >= 256) gzipCache.clear();
+  gzipCache.set(key, compressed);
+  return compressed;
+}
 
 createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", "http://127.0.0.1");
@@ -45,6 +91,16 @@ createServer(async (request, response) => {
     return;
   }
 
+  const redirectTarget = REDIRECTS.get(pathname);
+  if (redirectTarget) {
+    response.writeHead(301, {
+      location: redirectTarget,
+      "content-type": "text/plain; charset=utf-8",
+    });
+    response.end(`Moved Permanently: ${redirectTarget}\n`);
+    return;
+  }
+
   let file = resolve(ROOT, `.${normalize(pathname)}`);
   if (file !== resolve(ROOT) && !file.startsWith(resolve(ROOT) + sep)) {
     response.writeHead(404).end("not found");
@@ -52,9 +108,14 @@ createServer(async (request, response) => {
   }
 
   let status = 200;
+  let mtimeMs = null;
   try {
-    const info = await stat(file);
-    if (info.isDirectory()) file = join(file, "index.html");
+    let info = await stat(file);
+    if (info.isDirectory()) {
+      file = join(file, "index.html");
+      info = await stat(file);
+    }
+    mtimeMs = info.mtimeMs;
   } catch {
     status = 404;
     file = NOT_FOUND;
@@ -67,6 +128,7 @@ createServer(async (request, response) => {
     status = 404;
     try {
       body = await readFile(NOT_FOUND);
+      file = NOT_FOUND;
     } catch {
       response.writeHead(404, { "content-type": "text/plain" });
       response.end("not found");
@@ -74,10 +136,21 @@ createServer(async (request, response) => {
     }
   }
 
-  response.writeHead(status, {
-    "content-type": TYPES[extname(file)] ?? "application/octet-stream",
-  });
-  response.end(body);
+  const extension = extname(file);
+  const headers = {
+    "content-type": TYPES[extension] ?? "application/octet-stream",
+  };
+  let payload = body;
+  if (COMPRESSIBLE.has(extension)) {
+    headers.vary = "Accept-Encoding";
+    if (acceptsGzip(request)) {
+      payload = gzipCached(file, body, mtimeMs);
+      headers["content-encoding"] = "gzip";
+    }
+  }
+  headers["content-length"] = String(payload.length);
+  response.writeHead(status, headers);
+  response.end(payload);
 }).listen(PORT, "127.0.0.1", () => {
   console.log(`docs static server: http://127.0.0.1:${PORT}/`);
 });

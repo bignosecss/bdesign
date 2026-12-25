@@ -1,0 +1,34 @@
+{
+  "layoutRule": "The site shell fills the viewport with no maximum width and uses {pageGutter} (spacing.page-gutter) for left and right padding; doc page shells use {pageBlock} (spacing.page-block) for top and bottom padding. All content, including doc prose, code blocks, tables, card grids, and diagrams, aligns to a centered reading column whose maximum width is {contentMaxWidth} (spacing.content-max-width); code and tables wider than the column scroll horizontally inside their container.",
+  "color": {
+    "paletteHeading": "Palette",
+    "lightColumnTitle": "Semantic roles · light",
+    "darkColumnTitle": "Semantic roles · dark",
+    "contrastLightHeading": "Contrast matrix · light",
+    "contrastDarkHeading": "Contrast matrix · dark",
+    "contrastHeadings": ["Foreground", "Background", "Contrast", "Required", "Result"],
+    "pass": "Pass",
+    "fail": "Fail"
+  },
+  "typography": {
+    "scaleHeading": "Type scale",
+    "sampleText": "A design system lets each decision be written once",
+    "stackHeading": "Font stack",
+    "sansSample": "bdesign design system · The quick brown fox"
+  },
+  "spacing": {
+    "scaleHeading": "Scale",
+    "layoutHeading": "Page layout",
+    "layoutDescriptions": {
+      "page-gutter": "Left and right padding of the site shell; the shell fills the viewport with no maximum width.",
+      "page-block": "Top and bottom padding of doc page shells.",
+      "content-max-width": "Maximum width of the centered reading column; all docs content aligns to this column."
+    }
+  },
+  "motion": {
+    "duration": "duration",
+    "delay": "delay",
+    "timingFunction": "timingFunction",
+    "reducedMotion": "Under `prefers-reduced-motion: reduce`, components play no movement or fade; `.md-state` state layers switch colors directly, with no transition inserted."
+  }
+}

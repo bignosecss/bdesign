@@ -1,35 +1,43 @@
 "use client";
 
-import { Progress, Skeleton, Tabs, Text } from "@pterosaurscannotfly/bdesign-react";
+import { Progress } from "@bdesign-react/Progress";
+import { Skeleton } from "@bdesign-react/Skeleton";
+import { Tabs } from "@bdesign-react/Tabs";
+import { Text } from "@bdesign-react/Text";
+import { getShowcase } from "@/lib/content/showcase";
+import { localePath } from "@/lib/i18n";
+import { useLocale } from "@/lib/use-locale";
 import { ShowcaseCard } from "./card-shell";
 
 export function FeedbackCard({ className }: { className?: string }) {
+  const locale = useLocale();
+  const copy = getShowcase(locale).feedback;
   return (
     <ShowcaseCard
       slot="feedback"
-      label="反馈"
-      hint="Tabs · Progress · Skeleton"
-      href="/docs/components/tabs"
-      linkLabel="Tabs 文档 →"
+      label={copy.label}
+      hint={copy.hint}
+      href={localePath(locale, "/docs/components/tabs")}
+      linkLabel={copy.linkLabel}
       className={className}
     >
       <Tabs defaultValue="progress" variant="filled">
-        <Tabs.List aria-label="反馈示例">
-          <Tabs.Tab value="progress">进度</Tabs.Tab>
-          <Tabs.Tab value="loading">加载</Tabs.Tab>
+        <Tabs.List aria-label={copy.tabsAria}>
+          <Tabs.Tab value="progress">{copy.tabs.progress}</Tabs.Tab>
+          <Tabs.Tab value="loading">{copy.tabs.loading}</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="progress" className="flex min-h-80 flex-col gap-5">
-          <Progress value={64} label="索引 25 个来源" />
+          <Progress value={64} label={copy.progressLabel} />
           <div className="flex items-center gap-4">
-            <Progress value={60} label="已校验组件" variant="ring" className="w-24 shrink-0" />
+            <Progress value={60} label={copy.ringLabel} variant="ring" className="w-24 shrink-0" />
             <Text as="p" size="body-sm" tone="secondary">
-              环形进度用于紧凑的单值；没有已知时长的等待交给状态词。
+              {copy.ringNote}
             </Text>
           </div>
         </Tabs.Panel>
         <Tabs.Panel value="loading" className="flex min-h-80 flex-col gap-4">
           <Text as="p" size="body-sm" tone="secondary">
-            正在载入预览…
+            {copy.loadingText}
           </Text>
           <div className="flex flex-col gap-2">
             <Skeleton variant="text" className="w-full" />

@@ -1,0 +1,4 @@
+# expected: 49 indexable URLs (https://bdesign.bignose.xyz)
+# sitemap entries: 49 from 1 file(s)
+# discovered via: fallback
+# missing: 0; extra: 0; duplicates: 0

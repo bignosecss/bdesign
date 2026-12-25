@@ -1,0 +1,14 @@
+{
+  "examplesHeading": "Examples",
+  "forms": {
+    "demos": {
+      "NewProjectForm": "New project",
+      "InvalidEmailForm": "Validation error"
+    }
+  },
+  "feedback": {
+    "demos": {
+      "ProjectStatusList": "Project status"
+    }
+  }
+}

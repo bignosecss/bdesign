@@ -1,28 +1,41 @@
 "use client";
 
-import { Badge, Button, Dialog, IconButton } from "@pterosaurscannotfly/bdesign-react";
+import { Badge } from "@bdesign-react/Badge";
+import { Button } from "@bdesign-react/Button";
+import { Dialog } from "@bdesign-react/Dialog";
+import { IconButton } from "@bdesign-react/IconButton";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { getUi } from "@/lib/content/ui";
 import { cn } from "@/lib/cn";
-import {
-  ariaCurrentFor,
-  githubUrl,
-  licenseUrl,
-  matchesPath,
-  primaryNav,
-  quickStartHref,
-} from "@/lib/nav";
+import { formatMessage, localePath, type Locale } from "@/lib/i18n";
+import type { HeaderNavItem } from "./primary-nav";
 
 /** Compact navigation below the desktop breakpoint, rendered in a bdesign Dialog drawer. */
-export function MobileMenu({ version }: { version: string }) {
+export function MobileMenu({
+  version,
+  locale,
+  items,
+  quickStartHref,
+  githubUrl,
+  licenseUrl,
+}: {
+  version: string;
+  locale: Locale;
+  items: HeaderNavItem[];
+  quickStartHref: string;
+  githubUrl: string;
+  licenseUrl: string;
+}) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
+  const ui = getUi(locale);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <Dialog.Trigger
-        render={<IconButton label="打开菜单" variant="ghost" size="sm" className="lg:hidden" />}
+        render={
+          <IconButton label={ui.mobileMenu.open} variant="ghost" size="sm" className="lg:hidden" />
+        }
       >
         <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4">
           <path
@@ -38,8 +51,10 @@ export function MobileMenu({ version }: { version: string }) {
         className="left-0 top-0 h-dvh w-[min(20rem,85vw)] translate-x-0 translate-y-0 overflow-y-auto rounded-none rounded-r-lg p-5"
       >
         <div className="flex items-start justify-between gap-3">
-          <Dialog.Title>站点导航</Dialog.Title>
-          <Dialog.Close render={<IconButton label="关闭菜单" variant="ghost" size="sm" />}>
+          <Dialog.Title>{ui.mobileMenu.title}</Dialog.Title>
+          <Dialog.Close
+            render={<IconButton label={ui.mobileMenu.close} variant="ghost" size="sm" />}
+          >
             <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
               <path
                 d="M4 4l8 8M12 4l-8 8"
@@ -51,29 +66,26 @@ export function MobileMenu({ version }: { version: string }) {
           </Dialog.Close>
         </div>
 
-        <nav aria-label="移动端导航" className="mt-5">
+        <nav aria-label={ui.mobileMenu.navAria} className="mt-5">
           <ul className="flex flex-col gap-1">
-            {primaryNav.map((item) => {
-              const active = matchesPath(pathname, item);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={ariaCurrentFor(pathname, item)}
-                    onClick={() => setOpen(false)}
-                    className={cn(
-                      "flex h-11 items-center rounded-md px-3 text-label-md no-underline transition-colors",
-                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-                      active
-                        ? "bg-surface-muted text-content-primary"
-                        : "text-content-secondary hover:bg-surface-raised hover:text-content-primary",
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
+            {items.map((item) => (
+              <li key={item.id}>
+                <Link
+                  href={item.href}
+                  aria-current={item.ariaCurrent}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "flex h-11 items-center rounded-md px-3 text-label-md no-underline transition-colors",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+                    item.active
+                      ? "bg-surface-muted text-content-primary"
+                      : "text-content-secondary hover:bg-surface-raised hover:text-content-primary",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
 
@@ -82,7 +94,7 @@ export function MobileMenu({ version }: { version: string }) {
             render={<Link href={quickStartHref} onClick={() => setOpen(false)} />}
             variant="filled"
           >
-            快速开始
+            {ui.mobileMenu.quickStart}
           </Button>
           <div className="flex flex-wrap items-center gap-2">
             <a
@@ -91,7 +103,7 @@ export function MobileMenu({ version }: { version: string }) {
               rel="noreferrer"
               className="text-label-sm text-accent-text underline underline-offset-2"
             >
-              GitHub
+              {ui.mobileMenu.github}
             </a>
             <span aria-hidden="true" className="text-content-tertiary">
               ·
@@ -102,11 +114,12 @@ export function MobileMenu({ version }: { version: string }) {
               rel="noreferrer"
               className="text-label-sm text-accent-text underline underline-offset-2"
             >
-              MIT License
+              {ui.mobileMenu.license}
             </a>
           </div>
           <Link
-            href="/docs/resources/changelog"
+            href={localePath(locale, "/docs/resources/changelog")}
+            aria-label={formatMessage(ui.mobileMenu.versionAria, { version })}
             onClick={() => setOpen(false)}
             className="inline-flex min-h-6 w-fit items-center no-underline"
           >

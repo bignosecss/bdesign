@@ -1,10 +1,15 @@
 "use client";
 
-import { Button, IconButton, Menu } from "@pterosaurscannotfly/bdesign-react";
+import { Button } from "@bdesign-react/Button";
+import { IconButton } from "@bdesign-react/IconButton";
+import { Menu } from "@bdesign-react/Menu";
 import { useRef } from "react";
+import { getUi } from "@/lib/content/ui";
 import { cn } from "@/lib/cn";
+import { formatMessage } from "@/lib/i18n";
 import { siteUrl } from "@/lib/site";
 import { useCopyState } from "@/lib/use-copy";
+import { useLocale } from "@/lib/use-locale";
 
 function CopyIcon() {
   return (
@@ -118,20 +123,23 @@ function ExternalIcon() {
 
 /**
  * Split Copy Page control for every docs page. The main Button fetches the
- * page's static Markdown endpoint and copies it in place, changing its visible
- * label from "复制页面" to "已复制" or "复制失败"; clicking again after a failure
- * retries. The joined IconButton opens a Menu with the Markdown link and
- * ChatGPT / Claude prompts that contain the page's absolute .md URL.
+ * page's locale-specific static Markdown endpoint and copies it in place,
+ * changing its visible label from the localized copy label to the copied or
+ * failed label; clicking again after a failure retries. The joined IconButton
+ * opens a Menu with the Markdown link and ChatGPT / Claude prompts that contain
+ * the page's absolute .md URL.
  */
 export function CopyPageButton({ mdHref }: { mdHref: string }) {
+  const locale = useLocale();
+  const ui = getUi(locale);
   const { state, announcement, report } = useCopyState(2000, 4000);
   const cached = useRef<string | undefined>(undefined);
   const pending = useRef<Promise<string> | undefined>(undefined);
   const copied = state === "copied";
   const failed = state === "failed";
-  const label = copied ? "已复制" : failed ? "复制失败" : "复制页面";
+  const label = copied ? ui.copyPage.copied : failed ? ui.copyPage.copyFailed : ui.copyPage.button;
   const mdUrl = `${siteUrl}${mdHref}`;
-  const prompt = `阅读这份 bdesign 文档，并据此回答我的问题：${mdUrl}`;
+  const prompt = formatMessage(ui.copyPage.prompt, { url: mdUrl });
   const chatGptHref = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
   const claudeHref = `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
 
@@ -166,7 +174,7 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
   return (
     <span
       role="group"
-      aria-label="页面复制操作"
+      aria-label={ui.copyPage.groupAria}
       className="relative inline-flex shrink-0 items-stretch rounded-full bg-button-secondary-bg"
       data-copy-page
       data-pagefind-ignore
@@ -177,14 +185,16 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
         size="md"
         onClick={handleCopy}
         className={cn("min-w-36", failed && "text-error-base")}
-        aria-description={failed ? "再次点击重试" : undefined}
+        aria-description={failed ? ui.copyPage.retryAria : undefined}
       >
         {copied ? <CheckIcon /> : failed ? <ErrorIcon /> : <CopyIcon />}
         <span>{label}</span>
       </Button>
       <span aria-hidden="true" className="w-px shrink-0 self-stretch bg-border-default" />
       <Menu>
-        <Menu.Trigger render={<IconButton label="更多复制选项" variant="tonal" size="md" />}>
+        <Menu.Trigger
+          render={<IconButton label={ui.copyPage.moreAria} variant="tonal" size="md" />}
+        >
           <ChevronIcon />
         </Menu.Trigger>
         <Menu.Content data-pagefind-ignore data-md-ignore>
@@ -194,8 +204,8 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
           >
             <FileIcon />
             <span>
-              查看 Markdown
-              <span className="sr-only">（在新标签页打开）</span>
+              {ui.copyPage.viewMarkdown}
+              <span className="sr-only">{ui.copyPage.newTabSuffix}</span>
             </span>
           </Menu.Item>
           <Menu.Item
@@ -204,8 +214,8 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
           >
             <ExternalIcon />
             <span>
-              在 ChatGPT 中打开
-              <span className="sr-only">（在新标签页打开）</span>
+              {ui.copyPage.openInChatGpt}
+              <span className="sr-only">{ui.copyPage.newTabSuffix}</span>
             </span>
           </Menu.Item>
           <Menu.Item
@@ -214,8 +224,8 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
           >
             <ExternalIcon />
             <span>
-              在 Claude 中打开
-              <span className="sr-only">（在新标签页打开）</span>
+              {ui.copyPage.openInClaude}
+              <span className="sr-only">{ui.copyPage.newTabSuffix}</span>
             </span>
           </Menu.Item>
         </Menu.Content>

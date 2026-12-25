@@ -1,0 +1,41 @@
+{
+  "changelog": {
+    "fallback": "CHANGELOG.md has not been generated yet. Its contents will appear here after Changesets runs."
+  },
+  "designMd": {
+    "overviewHeading": "Token overview",
+    "counts": {
+      "palette": "Palette",
+      "semanticRoles": "Semantic roles (per theme)",
+      "componentTokens": "Component tokens",
+      "typeScale": "Type scale",
+      "spacing": "Spacing",
+      "rounded": "Rounded",
+      "motion": "Motion"
+    },
+    "layoutHeading": "Layout rule",
+    "pipelineHeading": "Generation pipeline",
+    "pipeline": [
+      "build.mjs parses front matter and fenced YAML and merges top-level sections.",
+      "It resolves {colors.*} references, converts each color to OKLCH, and asserts a round-trip.",
+      "It outputs styles.css, tailwind.css, tokens.json, and tokens.d.ts.",
+      "check.mjs regenerates in memory and compares against disk, while also running structure, parity, contrast, and prose coverage checks."
+    ],
+    "sectionsNote": "The repository's DESIGN.md contains the sections Overview, Colors, Typography, Layout, Elevation & Depth, Shapes, Motion & Micro-interaction, Voice & Content Strategy, Components, and Do's and Don'ts; Colors, Typography, Layout, Shapes, Motion & Micro-interaction, and Components define YAML tokens, and the Appendix — Token naming at the end lists the canonical token names.",
+    "spacingNote": "See the [spacing foundation page](/docs/foundations/spacing) for token values and full descriptions."
+  },
+  "registry": {
+    "cliHeading": "Installation",
+    "prereq": "Prerequisites: React 19, Tailwind v4, and an initialized shadcn project (components.json and the `@/*` path alias). For where source files land and how styles are injected, see [Getting started · Install with the shadcn CLI](/docs/getting-started/#cli-install).",
+    "registryLead": "Add @bdesign to registries in components.json. The hand-written JSON is the authoritative configuration, or you can add the same entry with the CLI:",
+    "registriesTitle": "components.json",
+    "registryAddTitle": "bash · Add namespace",
+    "addLead": "Add an entry's source, for example:",
+    "addTitle": "bash · Add component",
+    "catalogLead": "The catalog at [https://bdesign.bignose.xyz/r/registry.json](https://bdesign.bignose.xyz/r/registry.json) is the authoritative list of entries. If your project does not use Tailwind or only needs versioned compiled CSS, use the npm package @pterosaurscannotfly/bdesign-react instead; see [Getting started · Install from npm](/docs/getting-started/#install).",
+    "componentsHeading": "Component commands",
+    "componentsLead": "All {count} component entries; source is written to the aliases in components.json (by default @/components/ui/<slug>.tsx), is yours, and can be modified directly.",
+    "copyCommandAria": "Copy install command: {name}",
+    "copyLabel": "Copy"
+  }
+}

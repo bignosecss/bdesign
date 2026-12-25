@@ -11,9 +11,13 @@
     "build": "next build",
     "postbuild": "node scripts/postbuild.mjs",
     "check": "node scripts/check-docs.mjs",
+    "check:translations": "node scripts/check-translations.mjs",
     "test:registry": "node --test scripts/gen-shadcn-registry.test.mjs lib/programmatic-scroll.test.mjs && node scripts/test-registry.mjs",
     "test:e2e": "playwright test",
-    "serve": "node scripts/serve.mjs"
+    "serve": "node scripts/serve.mjs",
+    "seo:audit": "node scripts/seo/audit.mjs",
+    "seo:gate": "node scripts/seo/gate.mjs",
+    "test:seo": "node --test scripts/seo/fixtures.test.mjs scripts/seo/parsers.test.mjs scripts/seo/schema-cwv.test.mjs scripts/seo/report-utils.test.mjs"
   },
   "dependencies": {
     "@pterosaurscannotfly/bdesign": "workspace:*",

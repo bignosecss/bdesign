@@ -1,0 +1,673 @@
+{
+  "labels": {
+    "docs": "文档",
+    "components": "组件",
+    "aiElements": "AI 元素",
+    "foundations": "基础",
+    "resources": "资源"
+  },
+  "primaryNav": [
+    {
+      "id": "docs",
+      "label": "文档",
+      "href": "/docs/"
+    },
+    {
+      "id": "components",
+      "label": "组件",
+      "href": "/docs/components/"
+    },
+    {
+      "id": "ai-elements",
+      "label": "AI 元素",
+      "href": "/docs/components/chat/"
+    },
+    {
+      "id": "foundations",
+      "label": "基础",
+      "href": "/docs/foundations/"
+    }
+  ],
+  "sidebar": [
+    {
+      "id": "start",
+      "label": "开始",
+      "routes": ["/docs", "/docs/getting-started", "/docs/foundations"]
+    },
+    {
+      "id": "components",
+      "label": "组件",
+      "routes": [
+        "/docs/components/avatar",
+        "/docs/components/badge",
+        "/docs/components/button",
+        "/docs/components/card",
+        "/docs/components/chip",
+        "/docs/components/dialog",
+        "/docs/components/dot",
+        "/docs/components/field",
+        "/docs/components/heading",
+        "/docs/components/hover-card",
+        "/docs/components/icon-button",
+        "/docs/components/input",
+        "/docs/components/menu",
+        "/docs/components/progress",
+        "/docs/components/select",
+        "/docs/components/skeleton",
+        "/docs/components/tabs",
+        "/docs/components/text",
+        "/docs/components/textarea",
+        "/docs/components/toast",
+        "/docs/patterns/forms",
+        "/docs/patterns/feedback"
+      ]
+    },
+    {
+      "id": "ai-elements",
+      "label": "AI 元素",
+      "routes": [
+        "/docs/components/ask-user-question",
+        "/docs/components/chat",
+        "/docs/components/chat-approval",
+        "/docs/components/chat-artifact-panel",
+        "/docs/components/chat-citation",
+        "/docs/components/chat-composer",
+        "/docs/components/chat-message",
+        "/docs/components/chat-message-list",
+        "/docs/components/chat-message-rail",
+        "/docs/components/chat-status",
+        "/docs/components/chat-streaming-text",
+        "/docs/components/chat-tool-call",
+        "/docs/components/chat-tool-timeline"
+      ]
+    },
+    {
+      "id": "resources",
+      "label": "资源",
+      "routes": [
+        "/docs/resources/design-md",
+        "/docs/resources/registry",
+        "/docs/resources/changelog"
+      ]
+    }
+  ],
+  "footer": [
+    {
+      "title": "文档",
+      "routes": [
+        "/docs",
+        "/docs/getting-started",
+        "/docs/foundations",
+        "/docs/components",
+        "/docs/components/chat"
+      ]
+    },
+    {
+      "title": "资源",
+      "routes": [
+        "/docs/resources/design-md",
+        "/docs/resources/registry",
+        "/docs/resources/changelog"
+      ]
+    }
+  ],
+  "pagerOrder": [
+    "/docs",
+    "/docs/getting-started",
+    "/docs/foundations",
+    "/docs/foundations/color",
+    "/docs/foundations/typography",
+    "/docs/foundations/spacing",
+    "/docs/foundations/radius",
+    "/docs/foundations/elevation",
+    "/docs/foundations/motion",
+    "/docs/components",
+    "/docs/components/heading",
+    "/docs/components/text",
+    "/docs/components/button",
+    "/docs/components/icon-button",
+    "/docs/components/field",
+    "/docs/components/input",
+    "/docs/components/select",
+    "/docs/components/textarea",
+    "/docs/components/avatar",
+    "/docs/components/badge",
+    "/docs/components/card",
+    "/docs/components/chip",
+    "/docs/components/dot",
+    "/docs/components/ask-user-question",
+    "/docs/components/chat",
+    "/docs/components/chat-approval",
+    "/docs/components/chat-artifact-panel",
+    "/docs/components/chat-citation",
+    "/docs/components/chat-composer",
+    "/docs/components/chat-message",
+    "/docs/components/chat-message-list",
+    "/docs/components/chat-message-rail",
+    "/docs/components/chat-status",
+    "/docs/components/chat-streaming-text",
+    "/docs/components/chat-tool-call",
+    "/docs/components/chat-tool-timeline",
+    "/docs/components/menu",
+    "/docs/components/tabs",
+    "/docs/components/dialog",
+    "/docs/components/hover-card",
+    "/docs/components/progress",
+    "/docs/components/skeleton",
+    "/docs/components/toast",
+    "/docs/patterns/forms",
+    "/docs/patterns/feedback",
+    "/docs/resources/design-md",
+    "/docs/resources/registry",
+    "/docs/resources/changelog"
+  ],
+  "sectionLabels": {
+    "installation": "安装",
+    "usage": "使用",
+    "examples": "示例",
+    "whenToUse": "什么时候用",
+    "whenNotToUse": "什么时候不用",
+    "variants": "Variants",
+    "sizes": "Sizes",
+    "tones": "Tones",
+    "states": "States",
+    "parts": "Parts",
+    "props": "Props",
+    "tokens": "使用的 token",
+    "accessibility": "无障碍",
+    "vocabulary": "词汇表",
+    "doDont": "Do / Don't",
+    "interaction": "交互约定",
+    "recording": "录屏"
+  },
+  "routes": {
+    "/": {
+      "kind": "home",
+      "title": "bdesign — 一套能自我验证的设计系统",
+      "description": "把颜色、字体、间距、布局、圆角、阴影和动效收进 DESIGN.md 一个事实源；组件只暴露语义角色，一条 pnpm check 验证生成物没有漂移。",
+      "navLabel": "首页"
+    },
+    "/docs": {
+      "kind": "docs",
+      "title": "介绍",
+      "heading": "bdesign 设计系统",
+      "description": "把颜色、字体、间距、布局、圆角、阴影和动效收进 DESIGN.md 一个事实源，把组件收成语义 API，再用一条命令证明它们没有漂移。",
+      "navLabel": "介绍",
+      "toc": [
+        {
+          "id": "principles",
+          "label": "四个原则"
+        },
+        {
+          "id": "live-demo",
+          "label": "正在运行的组件"
+        },
+        {
+          "id": "how-it-works",
+          "label": "运作方式"
+        },
+        {
+          "id": "quality",
+          "label": "质量从哪里来"
+        },
+        {
+          "id": "start",
+          "label": "从哪里开始"
+        }
+      ]
+    },
+    "/docs/getting-started": {
+      "kind": "docs",
+      "title": "快速开始",
+      "heading": "快速开始",
+      "description": "通过 shadcn CLI 获取组件源码，或安装编译后的 npm 包。当前版本 v{version}。",
+      "navLabel": "快速开始",
+      "toc": [
+        {
+          "id": "cli-install",
+          "label": "通过 shadcn CLI 安装"
+        },
+        {
+          "id": "install",
+          "label": "通过 npm 安装"
+        },
+        {
+          "id": "tailwind",
+          "label": "Tailwind（可选）"
+        },
+        {
+          "id": "next-steps",
+          "label": "下一步"
+        }
+      ]
+    },
+    "/docs/foundations": {
+      "kind": "foundation-index",
+      "title": "基础",
+      "heading": "基础",
+      "description": "所有值都来自 DESIGN.md；色板、字号与间距在构建时从 tokens.json 生成。",
+      "navLabel": "基础"
+    },
+    "/docs/components": {
+      "kind": "component-index",
+      "title": "组件",
+      "heading": "组件",
+      "description": "{count} 个语义组件，每个都有用法规则、live demo、props 表与无障碍说明。",
+      "navLabel": "组件"
+    },
+    "/docs/patterns/forms": {
+      "kind": "pattern",
+      "title": "表单",
+      "heading": "表单",
+      "description": "用 Field 组装标签、说明与错误。主操作放 filled，其余动作默认 tonal 或 text。",
+      "navLabel": "表单"
+    },
+    "/docs/patterns/feedback": {
+      "kind": "pattern",
+      "title": "反馈",
+      "heading": "反馈",
+      "description": "Badge 说状态，Dot 说存在；颜色永远不是唯一信息。错误用 error，需要留意但没失败用 warning。",
+      "navLabel": "反馈"
+    },
+    "/docs/resources/design-md": {
+      "kind": "resource",
+      "title": "DESIGN.md 规范",
+      "heading": "DESIGN.md",
+      "description": "唯一事实源：值、用法与理由写在同一处。构建脚本编译出 CSS、Tailwind bridge、JSON 和类型；校验器重新生成一遍并比对磁盘。",
+      "navLabel": "DESIGN.md",
+      "toc": [
+        {
+          "id": "token-overview",
+          "label": "Token 概览"
+        },
+        {
+          "id": "layout",
+          "label": "布局规则"
+        },
+        {
+          "id": "pipeline",
+          "label": "生成管线"
+        }
+      ]
+    },
+    "/docs/resources/registry": {
+      "kind": "resource",
+      "title": "CLI 注册表",
+      "heading": "CLI 注册表",
+      "description": "bdesign 同时提供编译版 npm 包与 shadcn 源码复制注册表；CLI 把组件源码写入项目，token 始终来自 @pterosaurscannotfly/bdesign。",
+      "navLabel": "CLI 注册表",
+      "toc": [
+        {
+          "id": "cli",
+          "label": "安装方式"
+        },
+        {
+          "id": "components",
+          "label": "组件命令"
+        }
+      ]
+    },
+    "/docs/resources/changelog": {
+      "kind": "resource",
+      "title": "更新日志",
+      "heading": "更新日志",
+      "description": "由 Changesets 维护；每个版本对应一个 git tag。",
+      "navLabel": "更新日志"
+    },
+    "/docs/foundations/color": {
+      "kind": "foundation",
+      "slug": "color",
+      "title": "颜色",
+      "heading": "颜色",
+      "description": "品牌色、明暗语义角色与实时计算的对比度矩阵。",
+      "navLabel": "颜色",
+      "hint": "palette、语义角色、对比度",
+      "toc": [
+        {
+          "id": "palette",
+          "label": "Palette"
+        },
+        {
+          "id": "contrast-light",
+          "label": "对比度矩阵 · 浅色"
+        },
+        {
+          "id": "contrast-dark",
+          "label": "对比度矩阵 · 深色"
+        }
+      ]
+    },
+    "/docs/foundations/typography": {
+      "kind": "foundation",
+      "slug": "typography",
+      "title": "字体",
+      "heading": "字体",
+      "description": "系统字体栈与每一档字号、字重、行高。",
+      "navLabel": "字体",
+      "hint": "字体栈与 type scale",
+      "toc": [
+        {
+          "id": "type-scale",
+          "label": "Type scale"
+        },
+        {
+          "id": "font-stack",
+          "label": "字体栈"
+        }
+      ]
+    },
+    "/docs/foundations/spacing": {
+      "kind": "foundation",
+      "slug": "spacing",
+      "title": "间距",
+      "heading": "间距",
+      "description": "4px 网格、全幅外壳与 48rem 阅读列。",
+      "navLabel": "间距",
+      "hint": "4px 网格、全幅外壳与 48rem 阅读列",
+      "toc": [
+        {
+          "id": "scale",
+          "label": "Scale"
+        },
+        {
+          "id": "layout",
+          "label": "页面布局"
+        }
+      ]
+    },
+    "/docs/foundations/radius": {
+      "kind": "foundation",
+      "slug": "radius",
+      "title": "圆角",
+      "heading": "圆角",
+      "description": "按尺寸命名的圆角档位与嵌套规则。",
+      "navLabel": "圆角",
+      "hint": "尺寸与嵌套规则",
+      "toc": []
+    },
+    "/docs/foundations/elevation": {
+      "kind": "foundation",
+      "slug": "elevation",
+      "title": "层级",
+      "heading": "层级",
+      "description": "表面分档与只用于浮层的阴影。",
+      "navLabel": "层级",
+      "hint": "表面分档与阴影",
+      "toc": []
+    },
+    "/docs/foundations/motion": {
+      "kind": "foundation",
+      "slug": "motion",
+      "title": "动效",
+      "heading": "动效",
+      "description": "状态时长、缓动曲线与减少动态规则。",
+      "navLabel": "动效",
+      "hint": "时长、缓动、减少动态",
+      "toc": []
+    },
+    "/docs/components/heading": {
+      "kind": "component",
+      "slug": "heading",
+      "title": "Heading 组件",
+      "heading": "Heading",
+      "description": "区块与页面标题；层级结构与视觉字号分开控制。",
+      "navLabel": "Heading"
+    },
+    "/docs/components/text": {
+      "kind": "component",
+      "slug": "text",
+      "title": "Text 组件",
+      "heading": "Text",
+      "description": "正文与辅助文字的语义包装。",
+      "navLabel": "Text"
+    },
+    "/docs/components/button": {
+      "kind": "component",
+      "slug": "button",
+      "title": "Button 组件",
+      "heading": "Button",
+      "description": "触发一个动作；导航请用链接。",
+      "navLabel": "Button"
+    },
+    "/docs/components/icon-button": {
+      "kind": "component",
+      "slug": "icon-button",
+      "title": "IconButton 组件",
+      "heading": "IconButton",
+      "description": "只有图标的动作按钮，必须提供无障碍名称。",
+      "navLabel": "IconButton"
+    },
+    "/docs/components/field": {
+      "kind": "component",
+      "slug": "field",
+      "title": "Field 组件",
+      "heading": "Field",
+      "description": "把 label、description、error 与一个表单控件关联起来。",
+      "navLabel": "Field"
+    },
+    "/docs/components/input": {
+      "kind": "component",
+      "slug": "input",
+      "title": "Input 组件",
+      "heading": "Input",
+      "description": "单行文本输入。",
+      "navLabel": "Input"
+    },
+    "/docs/components/select": {
+      "kind": "component",
+      "slug": "select",
+      "title": "Select 组件",
+      "heading": "Select",
+      "description": "从固定选项中选择一个值；列表导航、typeahead 与 portal 由底座负责。",
+      "navLabel": "Select"
+    },
+    "/docs/components/textarea": {
+      "kind": "component",
+      "slug": "textarea",
+      "title": "Textarea 组件",
+      "heading": "Textarea",
+      "description": "多行文本输入。",
+      "navLabel": "Textarea"
+    },
+    "/docs/components/avatar": {
+      "kind": "component",
+      "slug": "avatar",
+      "title": "Avatar 组件",
+      "heading": "Avatar",
+      "description": "人物或实体的身份标识，缺图时回退到首字母。",
+      "navLabel": "Avatar"
+    },
+    "/docs/components/badge": {
+      "kind": "component",
+      "slug": "badge",
+      "title": "Badge 组件",
+      "heading": "Badge",
+      "description": "不可交互的短状态标签。",
+      "navLabel": "Badge"
+    },
+    "/docs/components/card": {
+      "kind": "component",
+      "slug": "card",
+      "title": "Card 组件",
+      "heading": "Card",
+      "description": "把相关内容放进一个有边界的表面；结构由 compound 部件表达。",
+      "navLabel": "Card"
+    },
+    "/docs/components/chip": {
+      "kind": "component",
+      "slug": "chip",
+      "title": "Chip 组件",
+      "heading": "Chip",
+      "description": "可选中、可选移除的筛选标记。",
+      "navLabel": "Chip"
+    },
+    "/docs/components/dot": {
+      "kind": "component",
+      "slug": "dot",
+      "title": "Dot 组件",
+      "heading": "Dot",
+      "description": "极小的状态圆点，默认纯装饰。",
+      "navLabel": "Dot"
+    },
+    "/docs/components/ask-user-question": {
+      "kind": "component",
+      "slug": "ask-user-question",
+      "title": "AskUserQuestion 组件",
+      "heading": "AskUserQuestion",
+      "description": "Agent 对话中的提问卡片：逐题呈现单选、多选与自由输入，带进度、跳过、收起和显式提交。",
+      "navLabel": "AskUserQuestion"
+    },
+    "/docs/components/chat": {
+      "kind": "component",
+      "slug": "chat",
+      "title": "Chat 组件",
+      "heading": "Chat",
+      "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列。",
+      "navLabel": "Chat"
+    },
+    "/docs/components/chat-approval": {
+      "kind": "component",
+      "slug": "chat-approval",
+      "title": "ChatApproval 组件",
+      "heading": "ChatApproval",
+      "description": "内联授权卡：保留对话上下文，用 Allow / Deny 两个对等动作询问许可，并把结果以 role=status 播报。",
+      "navLabel": "ChatApproval"
+    },
+    "/docs/components/chat-artifact-panel": {
+      "kind": "component",
+      "slug": "chat-artifact-panel",
+      "title": "ChatArtifactPanel 组件",
+      "heading": "ChatArtifactPanel",
+      "description": "产物侧栏：push 模式挤压对话主列、保留上下文，面板用 translate 从右侧滑入；支持时用元素级 View Transition 重排。",
+      "navLabel": "ChatArtifactPanel"
+    },
+    "/docs/components/chat-citation": {
+      "kind": "component",
+      "slug": "chat-citation",
+      "title": "ChatCitation 组件",
+      "heading": "ChatCitation",
+      "description": "行内全圆角引用胶囊；悬停或聚焦时弹出带 overlay 层级的来源卡。",
+      "navLabel": "ChatCitation"
+    },
+    "/docs/components/chat-composer": {
+      "kind": "component",
+      "slug": "chat-composer",
+      "title": "ChatComposer 组件",
+      "heading": "ChatComposer",
+      "description": "Agent 对话的输入区：受控单行输入、可移除附件 Chip，以及随生成态切换的发送/停止按钮。",
+      "navLabel": "ChatComposer"
+    },
+    "/docs/components/chat-message": {
+      "kind": "component",
+      "slug": "chat-message",
+      "title": "ChatMessage 组件",
+      "heading": "ChatMessage",
+      "description": "一条对话消息：按 from 区分发送者、按 state 表达生成或失败，操作栏固定行高并在隐藏时 inert。",
+      "navLabel": "ChatMessage"
+    },
+    "/docs/components/chat-message-list": {
+      "kind": "component",
+      "slug": "chat-message-list",
+      "title": "ChatMessageList 组件",
+      "heading": "ChatMessageList",
+      "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest。",
+      "navLabel": "ChatMessageList"
+    },
+    "/docs/components/chat-message-rail": {
+      "kind": "component",
+      "slug": "chat-message-rail",
+      "title": "ChatMessageRail 组件",
+      "heading": "ChatMessageRail",
+      "description": "AI 对话的消息迷你地图：每条用户消息一个刻度，悬停或键盘预览后跳转。",
+      "navLabel": "ChatMessageRail"
+    },
+    "/docs/components/chat-status": {
+      "kind": "component",
+      "slug": "chat-status",
+      "title": "ChatStatus 组件",
+      "heading": "ChatStatus",
+      "description": "状态词加上适合等待时长的循环：三点、扫光、计时器或阶段名交叉淡化；状态词必填。",
+      "navLabel": "ChatStatus"
+    },
+    "/docs/components/chat-streaming-text": {
+      "kind": "component",
+      "slug": "chat-streaming-text",
+      "title": "ChatStreamingText 组件",
+      "heading": "ChatStreamingText",
+      "description": "四种流式文本呈现：新块淡入、末尾方块光标、逐字打字机与已提交的 markdown 片段。",
+      "navLabel": "ChatStreamingText"
+    },
+    "/docs/components/chat-tool-call": {
+      "kind": "component",
+      "slug": "chat-tool-call",
+      "title": "ChatToolCall 组件",
+      "heading": "ChatToolCall",
+      "description": "一行工具调用卡片，折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
+      "navLabel": "ChatToolCall"
+    },
+    "/docs/components/chat-tool-timeline": {
+      "kind": "component",
+      "slug": "chat-tool-timeline",
+      "title": "ChatToolTimeline 组件",
+      "heading": "ChatToolTimeline",
+      "description": "带竖轨的有序工具行；新行用 row-in 进入，状态点从旋转弧交叉淡化为对勾。",
+      "navLabel": "ChatToolTimeline"
+    },
+    "/docs/components/menu": {
+      "kind": "component",
+      "slug": "menu",
+      "title": "Menu 组件",
+      "heading": "Menu",
+      "description": "附加在触发控件上的命令菜单；键盘导航与 typeahead 由底座负责。",
+      "navLabel": "Menu"
+    },
+    "/docs/components/tabs": {
+      "kind": "component",
+      "slug": "tabs",
+      "title": "Tabs 组件",
+      "heading": "Tabs",
+      "description": "在同级视图之间切换；roving tabindex 与 aria-controls 由底座负责。",
+      "navLabel": "Tabs"
+    },
+    "/docs/components/dialog": {
+      "kind": "component",
+      "slug": "dialog",
+      "title": "Dialog 组件",
+      "heading": "Dialog",
+      "description": "模态对话框：焦点陷阱、Escape、滚动锁定与 aria-modal 由底座负责。",
+      "navLabel": "Dialog"
+    },
+    "/docs/components/hover-card": {
+      "kind": "component",
+      "slug": "hover-card",
+      "title": "HoverCard 组件",
+      "heading": "HoverCard",
+      "description": "悬停、聚焦或点击触发器时出现的浮动卡片：可承载链接、按钮或选项组，支持键盘进入、Escape 与焦点离开关闭。",
+      "navLabel": "HoverCard"
+    },
+    "/docs/components/progress": {
+      "kind": "component",
+      "slug": "progress",
+      "title": "Progress 组件",
+      "heading": "Progress",
+      "description": "可测量的确定进度环或进度条；value 与 label 必填。",
+      "navLabel": "Progress"
+    },
+    "/docs/components/skeleton": {
+      "kind": "component",
+      "slug": "skeleton",
+      "title": "Skeleton 组件",
+      "heading": "Skeleton",
+      "description": "结构已知时的占位块；扫光来自 skeleton motion token。",
+      "navLabel": "Skeleton"
+    },
+    "/docs/components/toast": {
+      "kind": "component",
+      "slug": "toast",
+      "title": "Toast 组件",
+      "heading": "Toast",
+      "description": "非阻塞的短暂通知；最多同时显示 limit 条（默认 3），超出时关闭最早的一条；live region、暂停与滑动关闭由底座负责。",
+      "navLabel": "Toast"
+    }
+  }
+}

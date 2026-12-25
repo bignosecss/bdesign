@@ -1,47 +1,53 @@
 "use client";
 
-import { Badge, Button, Chip, Text } from "@pterosaurscannotfly/bdesign-react";
+import { Badge } from "@bdesign-react/Badge";
+import { Button } from "@bdesign-react/Button";
+import { Chip } from "@bdesign-react/Chip";
+import { Text } from "@bdesign-react/Text";
 import { useState } from "react";
+import { getShowcase } from "@/lib/content/showcase";
+import { formatMessage, localePath } from "@/lib/i18n";
+import { useLocale } from "@/lib/use-locale";
 import { ShowcaseCard } from "./card-shell";
 
-const FILTERS = ["全部", "进行中", "已归档"] as const;
-
 export function ActionCard({ className }: { className?: string }) {
-  const [filter, setFilter] = useState<string>("全部");
-  const [lastAction, setLastAction] = useState("未触发动作");
+  const locale = useLocale();
+  const copy = getShowcase(locale).action;
+  const [filter, setFilter] = useState<string>(copy.filters[0] ?? "");
+  const [lastAction, setLastAction] = useState(copy.status.idle);
 
   return (
     <ShowcaseCard
       slot="action"
-      label="动作"
-      hint="Button · Badge · Chip"
-      href="/docs/components/button"
-      linkLabel="Button 文档 →"
+      label={copy.label}
+      hint={copy.hint}
+      href={localePath(locale, "/docs/components/button")}
+      linkLabel={copy.linkLabel}
       className={className}
     >
       <div className="flex flex-wrap gap-2">
-        <Badge tone="success">已完成</Badge>
-        <Badge tone="info">进行中</Badge>
-        <Badge tone="warning">待确认</Badge>
+        <Badge tone="success">{copy.badges.success}</Badge>
+        <Badge tone="info">{copy.badges.info}</Badge>
+        <Badge tone="warning">{copy.badges.warning}</Badge>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="tonal" size="sm" onClick={() => setLastAction("已保存草稿")}>
-          保存草稿
+        <Button variant="tonal" size="sm" onClick={() => setLastAction(copy.status.draft)}>
+          {copy.buttons.draft}
         </Button>
-        <Button variant="outlined" size="sm" onClick={() => setLastAction("已准备导出")}>
-          导出
+        <Button variant="outlined" size="sm" onClick={() => setLastAction(copy.status.export)}>
+          {copy.buttons.export}
         </Button>
-        <Button variant="text" size="sm" onClick={() => setLastAction("已取消修改")}>
-          取消
+        <Button variant="text" size="sm" onClick={() => setLastAction(copy.status.cancel)}>
+          {copy.buttons.cancel}
         </Button>
-        <Button variant="ghost" size="sm" onClick={() => setLastAction("更多动作")}>
-          更多
+        <Button variant="ghost" size="sm" onClick={() => setLastAction(copy.status.more)}>
+          {copy.buttons.more}
         </Button>
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {FILTERS.map((item) => (
+        {copy.filters.map((item) => (
           <Chip key={item} selected={filter === item} onClick={() => setFilter(item)}>
             {item}
           </Chip>
@@ -56,7 +62,7 @@ export function ActionCard({ className }: { className?: string }) {
         aria-live="polite"
         className="mt-auto"
       >
-        {lastAction} · 筛选：{filter}
+        {formatMessage(copy.statusLine, { action: lastAction, filter })}
       </Text>
     </ShowcaseCard>
   );

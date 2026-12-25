@@ -1,7 +1,11 @@
 "use client";
 
-import { Heading, Tabs } from "@pterosaurscannotfly/bdesign-react";
+import { Heading } from "@bdesign-react/Heading";
+import { Tabs } from "@bdesign-react/Tabs";
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { getUi } from "@/lib/content/ui";
+import { formatMessage } from "@/lib/i18n";
+import { useLocale } from "@/lib/use-locale";
 import { CopyButton } from "./copy-button";
 
 const stateTransition =
@@ -34,9 +38,9 @@ function ResetIcon() {
 
 /**
  * The only bordered container on a docs page: an H3 demo title above a live
- * preview frame with 预览 / 代码 underlined tabs, copyable highlighted source
- * and a reset button that remounts the demo subtree by changing its key. The
- * code panel takes the measured preview height (at least the preview's
+ * preview frame with Preview / Code underlined tabs, copyable highlighted
+ * source and a reset button that remounts the demo subtree by changing its key.
+ * The code panel takes the measured preview height (at least the preview's
  * min-height) and scrolls internally, so switching views or resetting never
  * changes the frame height. `data-md-code` marks the source panel for the
  * build-time Markdown converter.
@@ -52,6 +56,7 @@ export function DemoPreview({
   html: string;
   children: ReactNode;
 }) {
+  const ui = getUi(useLocale());
   const [view, setView] = useState<"preview" | "code">("preview");
   const [replayKey, setReplayKey] = useState(0);
   const [previewHeight, setPreviewHeight] = useState<number | null>(null);
@@ -87,7 +92,7 @@ export function DemoPreview({
   return (
     <section
       data-demo-preview={name}
-      aria-label={`${name} 示例`}
+      aria-label={formatMessage(ui.demo.sectionAria, { name })}
       className="flex min-w-0 flex-col gap-2.5"
     >
       <Heading level={3} size="sm" className="text-content-primary">
@@ -101,30 +106,37 @@ export function DemoPreview({
           className="flex flex-col"
         >
           <div className="flex items-center justify-between gap-2 border-b border-border-default px-4 pt-1.5">
-            <Tabs.List aria-label={`${name} 展示方式`} className="-mb-px gap-4 border-b-0">
+            <Tabs.List
+              aria-label={formatMessage(ui.demo.tabsAria, { name })}
+              className="-mb-px gap-4 border-b-0"
+            >
               <Tabs.Tab
                 value="preview"
                 className="-mb-px px-0.5 pt-1 pb-2.5 text-label-md data-[active]:border-accent-text data-[active]:text-content-primary"
               >
-                预览
+                {ui.demo.preview}
               </Tabs.Tab>
               <Tabs.Tab
                 value="code"
                 className="-mb-px px-0.5 pt-1 pb-2.5 text-label-md data-[active]:border-accent-text data-[active]:text-content-primary"
               >
-                代码
+                {ui.demo.code}
               </Tabs.Tab>
             </Tabs.List>
             <div className="flex shrink-0 items-center gap-1 pb-1">
-              <CopyButton text={code} label="复制代码" ariaLabel={`复制代码：${name}`} />
+              <CopyButton
+                text={code}
+                label={ui.demo.copyCode}
+                ariaLabel={formatMessage(ui.demo.copyCodeAria, { name })}
+              />
               <button
                 type="button"
-                aria-label={`重置 ${name} 示例`}
+                aria-label={formatMessage(ui.demo.resetAria, { name })}
                 onClick={() => setReplayKey((key) => key + 1)}
                 className={`inline-flex h-7 items-center gap-1 rounded-sm px-2 text-label-sm text-content-secondary hover:bg-surface-raised hover:text-content-primary ${stateTransition} ${focusRing}`}
               >
                 <ResetIcon />
-                重置
+                {ui.demo.reset}
               </button>
             </div>
           </div>

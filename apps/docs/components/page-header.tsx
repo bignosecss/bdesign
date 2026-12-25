@@ -1,7 +1,13 @@
-import { Heading, IconButton, Text } from "@pterosaurscannotfly/bdesign-react";
+import { Heading } from "@bdesign-react/Heading";
+import { IconButton } from "@bdesign-react/IconButton";
+import { Text } from "@bdesign-react/Text";
 import Link from "next/link";
-import { getPager } from "@/lib/docs-nav";
+import { getUi } from "@/lib/content/ui";
+import { getBreadcrumbs, getPager } from "@/lib/docs-nav";
+import { formatMessage, localePath, markdownPathFor, type Locale } from "@/lib/i18n";
+import { buildJsonLdGraph } from "@/lib/seo";
 import { CopyPageButton } from "./copy-page";
+import { JsonLd } from "./json-ld";
 
 function ArrowLeftIcon() {
   return (
@@ -34,63 +40,72 @@ function ArrowRightIcon() {
 }
 
 /**
- * Shared docs page header: H1, description, Copy Page split button and plain
- * previous/next arrow links from the same pager order as the bottom DocsPager.
- * The arrows stay in the actions group rather than a second nav landmark.
+ * Shared docs page header: H1, description, Copy Page split button, plain
+ * previous/next arrow links from the shared pager order and the page's
+ * server-rendered JSON-LD (WebSite + TechArticle + BreadcrumbList).
  */
 export function PageHeader({
-  pathname,
+  locale,
+  path,
   title,
   description,
 }: {
-  pathname: string;
+  locale: Locale;
+  path: string;
   title: string;
   description: string;
 }) {
-  const pager = getPager(pathname);
-  const mdHref = `${pathname.replace(/\/+$/, "")}.md`;
+  const ui = getUi(locale);
+  const localizedPath = localePath(locale, path);
+  const pager = getPager(localizedPath);
+  const crumbs = getBreadcrumbs(localizedPath);
+  const mdHref = markdownPathFor(locale, path);
+  const graph = buildJsonLdGraph(locale, path, crumbs);
 
   return (
-    <header className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-6">
-      <div className="flex min-w-0 flex-col gap-2">
-        <Heading level={1} size="xl" className="text-balance">
-          {title}
-        </Heading>
-        <Text as="p" size="body-lg" tone="secondary" className="max-w-[42rem] text-pretty">
-          {description}
-        </Text>
-      </div>
-      <div
-        className="flex flex-wrap items-center gap-2 md:shrink-0 md:justify-end md:pt-0.5"
-        data-pagefind-ignore
-        data-md-ignore
-      >
-        <CopyPageButton mdHref={mdHref} />
-        {pager.prev ? (
-          <IconButton
-            label={`上一页：${pager.prev.title}`}
-            title={`上一页：${pager.prev.title}`}
-            variant="ghost"
-            size="md"
-            className="text-content-navigation hover:text-content-primary"
-            render={<Link href={pager.prev.href} />}
-          >
-            <ArrowLeftIcon />
-          </IconButton>
-        ) : null}
-        {pager.next ? (
-          <IconButton
-            label={`下一页：${pager.next.title}`}
-            title={`下一页：${pager.next.title}`}
-            variant="ghost"
-            size="md"
-            className="text-content-navigation hover:text-content-primary"
-            render={<Link href={pager.next.href} />}
-          >
-            <ArrowRightIcon />
-          </IconButton>
-        ) : null}
-      </div>
-    </header>
+    <>
+      <JsonLd graph={graph} />
+      <header className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-6">
+        <div className="flex min-w-0 flex-col gap-2">
+          <Heading level={1} size="xl" className="text-balance">
+            {title}
+          </Heading>
+          <Text as="p" size="body-lg" tone="secondary" className="max-w-[42rem] text-pretty">
+            {description}
+          </Text>
+        </div>
+        <div
+          className="flex flex-wrap items-center gap-2 md:shrink-0 md:justify-end md:pt-0.5"
+          data-pagefind-ignore
+          data-md-ignore
+        >
+          <CopyPageButton mdHref={mdHref} />
+          {pager.prev ? (
+            <IconButton
+              label={formatMessage(ui.pager.previousAria, { title: pager.prev.title })}
+              title={formatMessage(ui.pager.previousAria, { title: pager.prev.title })}
+              variant="ghost"
+              size="md"
+              className="text-content-navigation hover:text-content-primary"
+              render={<Link href={pager.prev.href} />}
+            >
+              <ArrowLeftIcon />
+            </IconButton>
+          ) : null}
+          {pager.next ? (
+            <IconButton
+              label={formatMessage(ui.pager.nextAria, { title: pager.next.title })}
+              title={formatMessage(ui.pager.nextAria, { title: pager.next.title })}
+              variant="ghost"
+              size="md"
+              className="text-content-navigation hover:text-content-primary"
+              render={<Link href={pager.next.href} />}
+            >
+              <ArrowRightIcon />
+            </IconButton>
+          ) : null}
+        </div>
+      </header>
+    </>
   );
 }

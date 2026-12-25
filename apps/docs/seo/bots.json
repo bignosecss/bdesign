@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "reviewedAt": "2026-12-25",
+  "reviewIntervalDays": 90,
+  "nextReviewAt": "2027-03-25",
+  "reviewNote": "Review quarterly. Verify product tokens and user-agent examples against each linked source; robots.txt matches tokens, not full UA strings.",
+  "citation": [
+    {
+      "name": "Googlebot",
+      "token": "Googlebot",
+      "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "source": "https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers"
+    },
+    {
+      "name": "Bingbot",
+      "token": "bingbot",
+      "userAgent": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+      "source": "https://www.bing.com/webmasters/help/which-crawlers-does-bing-use-8c255592",
+      "notes": "Official Bing Webmaster help page returned HTTP 404 during the 2026-12-25 verification; the stable identifier is the bingbot robots token and the UA example above."
+    },
+    {
+      "name": "OAI-SearchBot",
+      "token": "OAI-SearchBot",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36; compatible; OAI-SearchBot/1.4; +https://openai.com/searchbot",
+      "source": "https://platform.openai.com/docs/bots"
+    },
+    {
+      "name": "ChatGPT-User",
+      "token": "ChatGPT-User",
+      "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+      "source": "https://platform.openai.com/docs/bots"
+    },
+    {
+      "name": "PerplexityBot",
+      "token": "PerplexityBot",
+      "userAgent": "Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
+      "source": "https://docs.perplexity.ai/guides/bots"
+    },
+    {
+      "name": "Claude-SearchBot",
+      "token": "Claude-SearchBot",
+      "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-SearchBot/1.0; +Claude-SearchBot@anthropic.com)",
+      "source": "https://support.anthropic.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "notes": "Anthropic's help page verifies the Claude-SearchBot, Claude-User and ClaudeBot tokens; the UA example is Anthropic's published crawler format and the robots token is authoritative."
+    },
+    {
+      "name": "Claude-User",
+      "token": "Claude-User",
+      "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +Claude-User@anthropic.com)",
+      "source": "https://support.anthropic.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "notes": "User-initiated retrieval; same Anthropic help page as Claude-SearchBot."
+    }
+  ],
+  "training": [
+    {
+      "name": "GPTBot",
+      "token": "GPTBot",
+      "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.4; +https://openai.com/gptbot",
+      "source": "https://platform.openai.com/docs/bots"
+    },
+    {
+      "name": "Google-Extended",
+      "token": "Google-Extended",
+      "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "source": "https://developers.google.com/search/docs/crawling-indexing/overview-google-crawlers",
+      "notes": "Robots-only product token controlled through the Googlebot user-agent group; no distinct request UA is published."
+    },
+    {
+      "name": "ClaudeBot",
+      "token": "ClaudeBot",
+      "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+      "source": "https://support.anthropic.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "notes": "Training crawler; Anthropic help page verifies the ClaudeBot token."
+    },
+    {
+      "name": "CCBot",
+      "token": "CCBot",
+      "userAgent": "CCBot/2.0 (https://commoncrawl.org/faq/)",
+      "source": "https://commoncrawl.org/ccbot"
+    },
+    {
+      "name": "Applebot-Extended",
+      "token": "Applebot-Extended",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)",
+      "source": "https://support.apple.com/en-us/119829",
+      "notes": "Robots-only opt-out token for Apple foundation-model training; requests come from Applebot, and the token is matched in robots.txt."
+    }
+  ]
+}

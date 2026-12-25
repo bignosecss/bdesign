@@ -1,0 +1,34 @@
+{
+  "layoutRule": "站点外壳全幅铺满视口、不设最大宽度，左右内边距为 {pageGutter}（spacing.page-gutter）；文档页外壳上下内边距为 {pageBlock}（spacing.page-block）。文档正文与代码块、表格、卡片网格和图表等所有内容都对齐居中的阅读列，宽度上限 {contentMaxWidth}（spacing.content-max-width）；超出列宽的代码和表格在容器内横向滚动。",
+  "color": {
+    "paletteHeading": "Palette",
+    "lightColumnTitle": "语义角色 · 浅色",
+    "darkColumnTitle": "语义角色 · 深色",
+    "contrastLightHeading": "对比度矩阵 · 浅色",
+    "contrastDarkHeading": "对比度矩阵 · 深色",
+    "contrastHeadings": ["前景", "背景", "对比度", "要求", "结果"],
+    "pass": "通过",
+    "fail": "失败"
+  },
+  "typography": {
+    "scaleHeading": "Type scale",
+    "sampleText": "设计系统让每个决定只写一次",
+    "stackHeading": "字体栈",
+    "sansSample": "bdesign 设计系统 · The quick brown fox"
+  },
+  "spacing": {
+    "scaleHeading": "Scale",
+    "layoutHeading": "页面布局",
+    "layoutDescriptions": {
+      "page-gutter": "站点外壳的左右内边距；外壳全幅铺满视口，不设最大宽度。",
+      "page-block": "文档页外壳的上下内边距。",
+      "content-max-width": "居中阅读列的最大宽度；所有文档内容都对齐这一列。"
+    }
+  },
+  "motion": {
+    "duration": "duration",
+    "delay": "delay",
+    "timingFunction": "timingFunction",
+    "reducedMotion": "在 `prefers-reduced-motion: reduce` 下，组件不播放位移与渐隐；`.md-state` 的状态层直接切换颜色，不插入过渡。"
+  }
+}

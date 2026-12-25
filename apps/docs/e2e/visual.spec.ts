@@ -75,6 +75,17 @@ test("landing page — mobile light", async ({ page }) => {
   });
 });
 
+test("landing page — Chinese light", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/zh/", { waitUntil: "networkidle" });
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  await settlePage(page);
+  await expect(page).toHaveScreenshot("landing-zh-light.png", {
+    fullPage: true,
+    timeout: 20_000,
+  });
+});
+
 for (const theme of THEMES) {
   test(`button page — ${theme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme });
@@ -94,8 +105,13 @@ for (const theme of THEMES) {
       (dark) => document.documentElement.classList.contains("dark") === dark,
       theme === "dark",
     );
-    await page.getByRole("button", { name: "打开对话框" }).click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("button", { name: "Open dialog" }).click();
+    const dialog = page.getByRole("dialog", { name: "About bdesign" });
+    await expect(dialog).toBeVisible();
+    await page.waitForFunction(() => {
+      const popup = document.querySelector('[role="dialog"]');
+      return popup !== null && !popup.hasAttribute("data-starting-style");
+    });
     await expect(page).toHaveScreenshot(`dialog-open-${theme}.png`);
   });
 
@@ -109,3 +125,11 @@ for (const theme of THEMES) {
     await expect(page).toHaveScreenshot(`foundations-color-${theme}.png`, { fullPage: true });
   });
 }
+
+test("button page — Chinese light", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/zh/docs/components/button/", { waitUntil: "networkidle" });
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot("button-zh-light.png", { fullPage: true });
+});

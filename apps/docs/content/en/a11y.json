@@ -1,0 +1,273 @@
+{
+  "Text": {
+    "keyboard": ["Not focusable; pure reading content."],
+    "semantics": ["Use `as` to choose the element; avoid breaking document structure for styling."]
+  },
+  "Heading": {
+    "keyboard": ["Not focusable."],
+    "semantics": ["`level` selects h1-h6; each page should have only one h1."]
+  },
+  "Button": {
+    "keyboard": [
+      "Enter and Space both trigger it.",
+      "The focus ring is provided by `:focus-visible`."
+    ],
+    "semantics": [
+      "Defaults to `type=\"button\"` so it will not accidentally submit a form.",
+      "When `render` renders a link, link semantics are preserved."
+    ]
+  },
+  "IconButton": {
+    "keyboard": ["Enter and Space both trigger it."],
+    "semantics": [
+      "`label` is required and becomes the `aria-label`; the icon itself is `aria-hidden`."
+    ]
+  },
+  "Field": {
+    "keyboard": ["Controls keep their native keyboard behaviour."],
+    "semantics": [
+      "label is associated with the control through `htmlFor`.",
+      "description and error are associated through `aria-describedby`.",
+      "With an error, the control is marked `aria-invalid` and the error message uses `role=\"alert\"`."
+    ]
+  },
+  "Input": {
+    "keyboard": ["Native input behaviour; Tab enters, Escape does not change the value."],
+    "semantics": [
+      "`aria-invalid` changes the border colour.",
+      "placeholder cannot replace a label."
+    ]
+  },
+  "Textarea": {
+    "keyboard": ["Native input behaviour; vertically resizable."],
+    "semantics": ["Use Field to provide a visible label."]
+  },
+  "Card": {
+    "keyboard": ["The container itself is not focusable."],
+    "semantics": ["The title uses `CardTitle` (h3) to keep the outline hierarchy."]
+  },
+  "Badge": {
+    "keyboard": ["Not interactive."],
+    "semantics": ["Plain text status; do not use colour as the only information."]
+  },
+  "Chip": {
+    "keyboard": ["Enter and Space toggle it; the remove button is separately focusable."],
+    "semantics": [
+      "Selected state is exposed through `aria-pressed`.",
+      "A removable chip is two controls, not one."
+    ]
+  },
+  "Avatar": {
+    "keyboard": ["Not interactive."],
+    "semantics": [
+      "The image uses `alt`; when there is no image, the initials fallback carries `role=\"img\"` and `aria-label`."
+    ]
+  },
+  "Dialog": {
+    "keyboard": [
+      "Escape closes it.",
+      "Tab / Shift+Tab cycle inside the dialog; focus returns to the trigger after closing."
+    ],
+    "semantics": [
+      "role=\"dialog\" and aria-modal are provided by the base component.",
+      "Dialog.Title is required and becomes the dialog's accessible name.",
+      "When content is not visible it does not enter the tab order."
+    ]
+  },
+  "Menu": {
+    "keyboard": [
+      "Enter / Space / ArrowDown open it.",
+      "ArrowUp / ArrowDown move, Home / End jump, and typing characters runs typeahead.",
+      "Escape closes it and returns focus to the trigger."
+    ],
+    "semantics": [
+      "Uses menu / menuitem roles.",
+      "The highlighted item is exposed through data-highlighted, not reliant on hover."
+    ]
+  },
+  "HoverCard": {
+    "keyboard": [
+      "Opens after a delay when the trigger is hovered or focused; stays open when the pointer moves into the card or travels between trigger and card, and closes after closeDelay once outside.",
+      "ArrowDown opens it and moves focus to the first focusable control in the card; ArrowUp focuses the last (focus stays on the trigger when there are no focusable controls).",
+      "Enter / Space or click opens it; activating it again while open does not close it, but sends focus to the first control.",
+      "Native control keyboard behaviour applies inside the card; Escape closes it and returns focus to the trigger when focus is inside; Tab / Shift+Tab closes it when leaving the trigger or card, and returns focus to the trigger when leaving from inside the card."
+    ],
+    "semantics": [
+      "The trigger is a native button by default and exposes aria-expanded plus aria-controls while open (pointing to the popup id).",
+      "The popup is a generic container and does not force a role; interactive semantics come from its content, such as native radio or radiogroup.",
+      "Opening on hover or focus does not steal focus; the popup portals to document.body, so content needs its own accessible name."
+    ]
+  },
+  "Tabs": {
+    "keyboard": [
+      "Left / Right move between tabs.",
+      "Home / End jump to the first or last.",
+      "Tab moves from the current tab into its panel."
+    ],
+    "semantics": [
+      "tablist / tab / tabpanel roles and aria-controls are provided by the base component.",
+      "Only the current tab is in the tab order (roving tabindex)."
+    ]
+  },
+  "Select": {
+    "keyboard": [
+      "Enter / Space / ArrowDown open it.",
+      "Arrow keys move, and typing characters runs typeahead.",
+      "Escape closes it; focus returns to the trigger after selection."
+    ],
+    "semantics": [
+      "The trigger is a combobox, the list is a listbox, and options are option.",
+      "You must provide aria-label or a visible label through Field."
+    ]
+  },
+  "Toast": {
+    "keyboard": [
+      "Focus does not need to move to the notification.",
+      "The close button is focusable, and Escape does not accidentally close other overlays."
+    ],
+    "semantics": [
+      "Uses a live region; low-priority polite announcement.",
+      "Toast.Provider must be placed once at the app root."
+    ]
+  },
+  "Dot": {
+    "keyboard": ["Not focusable."],
+    "semantics": ["aria-hidden by default; when colour carries meaning, `label` is required."]
+  },
+  "Chat": {
+    "keyboard": [
+      "The layout container itself is not focusable; keyboard conventions for message scrolling, actions, and the panel belong to the inner components."
+    ],
+    "semantics": [
+      "Renders as a plain div column layout and adds no extra ARIA roles.",
+      "Inner components such as ChatMessageList (region), ChatMessage (group), and ChatStatus (status) provide semantics."
+    ]
+  },
+  "ChatMessageList": {
+    "keyboard": [
+      "The scroll region is Tab-focusable; once focused, arrow keys and Page Up / Down scroll it.",
+      "With stickToBottom, the Jump to latest button enters the tab order after leaving the bottom and is inert while hidden."
+    ],
+    "semantics": [
+      "The scroll container uses role=region with a required aria-label.",
+      "Jump to latest is a native button and does not rely on hover."
+    ]
+  },
+  "ChatMessage": {
+    "keyboard": [
+      "Message actions appear on hover or keyboard focus; while hidden they are inert and not in the tab order.",
+      "Retry is an inline button triggered by Enter / Space."
+    ],
+    "semantics": [
+      "Each message is a named group whose name defaults to User / Assistant / System message.",
+      "state=streaming marks the bubble with aria-busy; errors use role=alert and keep the existing text."
+    ]
+  },
+  "ChatCitation": {
+    "keyboard": ["Tab focuses the citation pill; the source card opens on hover or focus."],
+    "semantics": [
+      "The accessible name of the pill button comes from label.",
+      "The source card is a role=tooltip preview layer, not a second focusable action."
+    ]
+  },
+  "ChatToolCall": {
+    "keyboard": [
+      "Enter / Space expand or collapse the evidence panel; the focus ring comes from focus-visible."
+    ],
+    "semantics": [
+      "The trigger keeps aria-expanded / aria-controls (provided by Base UI Collapsible).",
+      "The status name is appended to the title via sr-only so screen readers hear Queued / Running / Done / Error."
+    ]
+  },
+  "ChatToolTimeline": {
+    "keyboard": [
+      "The list itself is not focusable; item titles and statuses are read in document order."
+    ],
+    "semantics": [
+      "Uses an ordered list ol; label provides the accessible name.",
+      "heading is announced as a count with aria-live=polite; each row's status is completed via sr-only."
+    ]
+  },
+  "ChatApproval": {
+    "keyboard": ["Allow / Deny are two native buttons, triggered by Enter / Space."],
+    "semantics": [
+      "The card is a group labelled by aria-labelledby, with an h3 title.",
+      "Once a result appears it is announced with role=status and both action buttons are removed."
+    ]
+  },
+  "ChatStatus": {
+    "keyboard": ["Not interactive; the status phrase is read-only."],
+    "semantics": [
+      "Every variant uses role=status; label is required and always visible.",
+      "While looping, aria-live=off; after completion or failure it switches to polite."
+    ]
+  },
+  "ChatStreamingText": {
+    "keyboard": ["Not focusable; pure reading content."],
+    "semantics": [
+      "The caret and typewriter cursor are aria-hidden and do not change the text content.",
+      "typewriter only affects visual reveal; the full text shows immediately under reduced motion."
+    ]
+  },
+  "ChatArtifactPanel": {
+    "keyboard": [
+      "requestOpen(next, { focus: true }) moves focus to the panel or main column after switching.",
+      "Controls inside the panel are focusable only while the panel is open."
+    ],
+    "semantics": [
+      "The panel is a region with aria-label; when closed it is both inert and aria-hidden.",
+      "Focus rings on the main column and panel in push mode come from focus-visible."
+    ]
+  },
+  "ChatComposer": {
+    "keyboard": [
+      "Enter in the input submits the native form; while generating the button switches to stop.",
+      "The attachment remove button and the send/stop button are both separately focusable."
+    ],
+    "semantics": [
+      "label is associated with the input through an sr-only label; the form is marked aria-busy while generating.",
+      "The send/stop IconButton's accessible name switches with state; the icon is aria-hidden."
+    ]
+  },
+  "AskUserQuestion": {
+    "keyboard": [
+      "Native radio / checkbox semantics: Space toggles, and arrow keys move between options in a single-choice group.",
+      "Number keys 1-9 select the corresponding option; keys are not intercepted while focus is in the free-text input.",
+      "Single-choice questions auto-advance 200ms after selection on non-final questions and send focus to the new question heading; the final question always requires an explicit submit.",
+      "The collapse button carries aria-expanded / aria-controls; when collapsed the question body uses hidden to leave the tab order."
+    ],
+    "semantics": [
+      "The whole card is a labelled form; each question uses fieldset + legend, and options are native input + label.",
+      "The option name comes from the visible label, descriptions are associated through aria-describedby, and the Recommended badge is included in the accessible name.",
+      "onSubmit returns one answer per question: selected, trimmed custom, and skipped.",
+      "Pressing Next / Submit without answering shows a hint in role=status and moves focus to the first control."
+    ]
+  },
+  "ChatMessageRail": {
+    "keyboard": [
+      "Tab focuses the whole rail; the focus ring is always visible.",
+      "ArrowUp / ArrowDown move one tick, and Home / End jump to the first or last.",
+      "Enter / Space jump to the currently previewed message; Escape clears the preview."
+    ],
+    "semantics": [
+      "The rail is one native button whose name changes with the previewed message: `Jump to message: {userText}`.",
+      "Ticks are `aria-hidden`; the preview card is also out of the tab order and does not steal focus.",
+      "The rail is hidden under `pointer: coarse`; logical properties make RTL lay out from the start side."
+    ]
+  },
+  "Skeleton": {
+    "keyboard": ["Not focusable."],
+    "semantics": [
+      "Always `aria-hidden`; loading state must be described by text or a live region.",
+      "`variant` only expresses the shape role; width comes from layout classes."
+    ]
+  },
+  "Progress": {
+    "keyboard": ["Not focusable."],
+    "semantics": [
+      "Uses the native `role=progressbar` and exposes `aria-valuenow` / `aria-valuemax`.",
+      "`label` is required and associated through `aria-labelledby`.",
+      "Only determinate progress is supported; use `ChatStatus` for indeterminate work."
+    ]
+  }
+}

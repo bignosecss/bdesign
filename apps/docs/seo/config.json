@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "siteOrigin": "https://bdesign.bignose.xyz",
+  "revalidateSeconds": 2592000,
+  "revalidateSecondsBasis": "Static export deployed on demand; a 30-day deploy interval is assumed, so sitemap freshness limit is 2x = 60 days. Override with --revalidate-seconds.",
+  "jsonLd": {
+    "requiredTypeGroups": {
+      "default": [["WebSite"], ["WebPage", "TechArticle"]],
+      "docs": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]]
+    },
+    "allowedFields": [
+      "@context",
+      "@type",
+      "@id",
+      "@graph",
+      "name",
+      "url",
+      "description",
+      "inLanguage",
+      "headline",
+      "dateModified",
+      "datePublished",
+      "author",
+      "publisher",
+      "image",
+      "logo",
+      "mainEntityOfPage",
+      "isPartOf",
+      "breadcrumb",
+      "itemListElement",
+      "item",
+      "position",
+      "alternateName",
+      "sameAs",
+      "potentialAction",
+      "target",
+      "query-input",
+      "about",
+      "keywords",
+      "version",
+      "license",
+      "copyrightHolder",
+      "inDefinedTermSet",
+      "termCode",
+      "educationalLevel",
+      "audience",
+      "hasPart",
+      "identifier",
+      "isBasedOn",
+      "relatedLink",
+      "workTranslation",
+      "translationOfWork",
+      "spatialCoverage",
+      "temporalCoverage",
+      "encodingFormat",
+      "wordCount",
+      "timeRequired",
+      "creativeWorkStatus",
+      "learningResourceType"
+    ],
+    "requiredFields": {
+      "WebSite": ["name", "url"],
+      "WebPage": ["name", "url", "description", "inLanguage"],
+      "TechArticle": ["headline", "description", "inLanguage"],
+      "BreadcrumbList": ["itemListElement"],
+      "ListItem": ["position", "name", "item"]
+    },
+    "visibleValueFields": ["name", "headline", "description", "alternateName"],
+    "requiredTypeGroupsNote": "Home/marketing routes (/ and /zh/) require WebSite + WebPage/TechArticle; docs routes (/docs/... and /zh/docs/...) also require BreadcrumbList.",
+    "visibleValueFieldsNote": "name, headline, description and alternateName values must appear in visible body text; JSON-LD descriptions must be page-visible copy."
+  },
+  "cwv": {
+    "formFactor": "mobile",
+    "runsPerUrl": 5,
+    "thresholds": {
+      "lcpMs": 2500,
+      "tbtMs": 200,
+      "cls": 0.1
+    }
+  }
+}

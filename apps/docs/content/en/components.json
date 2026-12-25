@@ -1,0 +1,1057 @@
+{
+  "heading": {
+    "description": "Section and page title where outline level and visual size are controlled separately.",
+    "whenToUse": "Page titles and section titles that belong in the document outline.",
+    "whenNotToUse": [
+      {
+        "case": "Emphasising body copy",
+        "useInstead": "Text with an appropriate tone"
+      },
+      {
+        "case": "Short titles inside a card",
+        "useInstead": "CardTitle"
+      },
+      {
+        "case": "Button or label text",
+        "useInstead": "Button or Badge"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "display": "48/56, landing page hero titles.",
+      "xl": "32/40, large section titles.",
+      "lg": "24/32, page titles.",
+      "md": "18/28, default section title.",
+      "sm": "16/24, card or subsection titles."
+    },
+    "example": "<Heading level={2} size=\"md\">Projects</Heading>"
+  },
+  "text": {
+    "description": "Semantic wrapper for body and supporting copy.",
+    "whenToUse": "Body copy, descriptions, labels, and other text that runs in paragraphs or lines.",
+    "whenNotToUse": [
+      {
+        "case": "Page or section titles",
+        "useInstead": "Heading"
+      },
+      {
+        "case": "Short single-status labels",
+        "useInstead": "Badge"
+      },
+      {
+        "case": "Clickable actions",
+        "useInstead": "Button"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "body-lg": "Reading-column body copy, 16/24.",
+      "body-md": "Default body copy, 14/20.",
+      "body-sm": "Dense metadata, 12/16.",
+      "label-md": "Form labels, 14/20 medium weight.",
+      "label-sm": "Small labels, 12/16 semibold.",
+      "caption": "Reserved only for legacy 11px usage."
+    },
+    "tones": {
+      "primary": "Body copy and actionable text.",
+      "secondary": "Supporting copy and metadata.",
+      "tertiary": "Skippable information; do not place on raised surfaces."
+    },
+    "example": "<Text tone=\"secondary\" size=\"body-sm\">Updated 3 minutes ago</Text>"
+  },
+  "button": {
+    "description": "Triggers an action; use a link for navigation.",
+    "whenToUse": "Submitting a form, confirming an action, or triggering a clear state change.",
+    "whenNotToUse": [
+      {
+        "case": "Only navigating to another page",
+        "useInstead": "The router <Link>, or render a link with <Button render={<Link href=\"/settings\" />}>"
+      },
+      {
+        "case": "Icon-only actions in tight spaces",
+        "useInstead": "IconButton"
+      },
+      {
+        "case": "Switching between multiple options",
+        "useInstead": "Chip or Tabs"
+      }
+    ],
+    "variants": {
+      "filled": "The single most important action on a page; at most 1 per screen.",
+      "tonal": "Secondary actions, the default choice.",
+      "text": "Low-emphasis actions such as cancel or reset.",
+      "outlined": "Secondary actions that need a border for separation.",
+      "ghost": "Background-free actions inside toolbars or menus."
+    },
+    "sizes": {
+      "xs": "28px high for inline citations and dense message toolbars; do not use for primary actions.",
+      "sm": "Compact toolbars",
+      "md": "Default",
+      "lg": "Primary action in a page header"
+    },
+    "example": "<Button variant=\"filled\">Save</Button>",
+    "counterExample": "<Button bg=\"#ffcbf1\" paddingX={24}>Save</Button>"
+  },
+  "icon-button": {
+    "description": "Icon-only action button that requires an accessible label.",
+    "whenToUse": "Actions in tight spaces such as toolbars, headers, and card corners.",
+    "whenNotToUse": [
+      {
+        "case": "The action has a text label",
+        "useInstead": "Button"
+      },
+      {
+        "case": "Switching between options",
+        "useInstead": "Chip or Tabs"
+      },
+      {
+        "case": "Only displaying status",
+        "useInstead": "Dot or Badge"
+      }
+    ],
+    "variants": {
+      "ghost": "Default; stays out of the visual way in toolbars.",
+      "filled": "The most important icon action on a page; use sparingly.",
+      "tonal": "Secondary icon actions.",
+      "text": "Low emphasis, such as close.",
+      "outlined": "Needs a border for separation."
+    },
+    "sizes": {
+      "sm": "40px",
+      "md": "48px",
+      "lg": "56px"
+    },
+    "example": "<IconButton label=\"Close\" variant=\"ghost\"><CloseIcon /></IconButton>"
+  },
+  "field": {
+    "description": "Associates a label, description, and error with one form control.",
+    "whenToUse": "Any Input, Textarea, or Select that needs a visible label.",
+    "whenNotToUse": [
+      {
+        "case": "A lone search box that already has an aria-label",
+        "useInstead": "Input with aria-label"
+      },
+      {
+        "case": "A group of radios or checkboxes",
+        "useInstead": "Fieldset structure plus individual radio/checkbox controls"
+      },
+      {
+        "case": "Non-form supporting text",
+        "useInstead": "Text"
+      }
+    ],
+    "variants": {},
+    "example": "<Field label=\"Project name\" description=\"Shown on the board\"><Input /></Field>",
+    "counterExample": "<Input placeholder=\"Email\" />"
+  },
+  "input": {
+    "description": "Single-line text input.",
+    "whenToUse": "Single-line text, number, email, password, and similar input.",
+    "whenNotToUse": [
+      {
+        "case": "Multi-line text",
+        "useInstead": "Textarea"
+      },
+      {
+        "case": "Choosing from a fixed set of options",
+        "useInstead": "Select"
+      },
+      {
+        "case": "Scenarios with no visible label",
+        "useInstead": "Input with aria-label"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "sm": "36px, dense forms.",
+      "md": "40px, default."
+    },
+    "example": "<Field label=\"Name\"><Input placeholder=\"Project name\" /></Field>"
+  },
+  "select": {
+    "description": "Picks one value from a fixed set of options; the base component handles list navigation, typeahead, and portaling.",
+    "whenToUse": "5 or more fixed options, or when form rows need a consistent height.",
+    "whenNotToUse": [
+      {
+        "case": "Only 2-4 options that should all be visible at a glance",
+        "useInstead": "A Chip group or radio group"
+      },
+      {
+        "case": "Selecting multiple values at once",
+        "useInstead": "Checkbox list (Phase C)"
+      },
+      {
+        "case": "Options come from a remote search",
+        "useInstead": "Combobox (Phase C)"
+      }
+    ],
+    "variants": {},
+    "parts": {
+      "Select.Trigger": "Trigger button; shows the placeholder when nothing is selected.",
+      "Select.Content": "Portal + Positioner + Popup.",
+      "Select.Item": "One option; needs an ItemText to provide its text.",
+      "Select.ItemIndicator": "Selected indicator.",
+      "Select.Group": "Option group.",
+      "Select.GroupLabel": "Group heading."
+    },
+    "example": "<Select defaultValue=\"todo\"><Select.Trigger aria-label=\"Status\" /><Select.Content><Select.Item value=\"todo\"><Select.ItemText>To do</Select.ItemText></Select.Item></Select.Content></Select>"
+  },
+  "textarea": {
+    "description": "Multi-line text input.",
+    "whenToUse": "Multi-line input such as descriptions, notes, and comments.",
+    "whenNotToUse": [
+      {
+        "case": "Fits on one line",
+        "useInstead": "Input"
+      },
+      {
+        "case": "Fixed options",
+        "useInstead": "Select"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "sm": "80px min, dense forms.",
+      "md": "96px min, default."
+    },
+    "example": "<Field label=\"Notes\"><Textarea rows={4} /></Field>"
+  },
+  "avatar": {
+    "description": "Identity marker for a person or entity that falls back to initials when no image is available.",
+    "whenToUse": "Identity for users, teams, and project owners.",
+    "whenNotToUse": [
+      {
+        "case": "Showing status",
+        "useInstead": "Dot"
+      },
+      {
+        "case": "Showing a category",
+        "useInstead": "Badge"
+      },
+      {
+        "case": "Needs to click through to a profile page",
+        "useInstead": "IconButton or Button wrapping Avatar"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "sm": "32px, in lists.",
+      "md": "40px, default.",
+      "lg": "48px, detail pages."
+    },
+    "example": "<Avatar alt=\"Avery\" fallback=\"A\" src=\"/me.png\" />",
+    "counterExample": "<Avatar alt=\"\" fallback=\"A\" />"
+  },
+  "badge": {
+    "description": "Non-interactive short status label.",
+    "whenToUse": "One- or two-word statuses: in progress, archived, needs review.",
+    "whenNotToUse": [
+      {
+        "case": "The user can click or filter",
+        "useInstead": "Chip"
+      },
+      {
+        "case": "A tag that needs to be removed",
+        "useInstead": "Chip with onRemove"
+      },
+      {
+        "case": "A one-sentence error message",
+        "useInstead": "Banner or the Field error"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "sm": "20px, default.",
+      "md": "24px, when line height is looser."
+    },
+    "tones": {
+      "neutral": "Default status, no sentiment.",
+      "accent": "Brand-related or currently selected.",
+      "success": "Completed, passed.",
+      "warning": "Needs attention but has not failed.",
+      "info": "Neutral hint.",
+      "error": "Failed or blocked."
+    },
+    "example": "<Badge tone=\"success\">Done</Badge>",
+    "counterExample": "<Badge onClick={() => setFilter(\"doing\")}>In progress</Badge>"
+  },
+  "card": {
+    "description": "Groups related content on a bounded surface whose structure comes from compound parts.",
+    "whenToUse": "A group of content that should read as one unit: projects, settings groups, summaries.",
+    "whenNotToUse": [
+      {
+        "case": "Only a page section that needs no boundary",
+        "useInstead": "Heading + Text + spacing"
+      },
+      {
+        "case": "A floating, dismissible layer over the page",
+        "useInstead": "Dialog"
+      },
+      {
+        "case": "A short status",
+        "useInstead": "Badge"
+      }
+    ],
+    "variants": {},
+    "parts": {
+      "CardHeader": "Container for the title and description.",
+      "CardTitle": "Card title, rendered as h3.",
+      "CardDescription": "One line of supporting copy under the title.",
+      "CardContent": "Main content.",
+      "CardFooter": "Footer action area."
+    },
+    "example": "<Card><CardHeader><CardTitle>Projects</CardTitle></CardHeader><CardContent>…</CardContent></Card>"
+  },
+  "chip": {
+    "description": "Selectable and optionally removable filter token.",
+    "whenToUse": "Filter conditions, selected tags, and short toggleable options.",
+    "whenNotToUse": [
+      {
+        "case": "Displaying status only",
+        "useInstead": "Badge"
+      },
+      {
+        "case": "Switching between pages",
+        "useInstead": "Tabs"
+      },
+      {
+        "case": "Triggering a one-off action",
+        "useInstead": "Button"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "selected": "Uses the accent container colour when selected and exposes state through aria-pressed.",
+      "unselected": "Neutral border when unselected; stays out of the visual way."
+    },
+    "example": "<Chip selected>Done</Chip>",
+    "counterExample": "<Chip>In progress</Chip>",
+    "propDefaults": {
+      "removeLabel": "Remove"
+    }
+  },
+  "dot": {
+    "description": "Tiny status dot that is decorative by default.",
+    "whenToUse": "Places that need a tiny colour dot, such as list rows, timelines, and online status.",
+    "whenNotToUse": [
+      {
+        "case": "Status needs a text description",
+        "useInstead": "Badge"
+      },
+      {
+        "case": "The user needs to act",
+        "useInstead": "Chip or Button"
+      },
+      {
+        "case": "No text or aria-label explains the colour's meaning",
+        "useInstead": "Badge (colour must not be the only information)"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "sm": "6px",
+      "md": "8px"
+    },
+    "tones": {
+      "neutral": "Unknown or neutral.",
+      "accent": "Brand-related.",
+      "success": "Online, healthy.",
+      "warning": "Needs attention.",
+      "info": "Hint.",
+      "error": "Abnormal."
+    },
+    "example": "<Dot tone=\"success\" label=\"Online\" />",
+    "counterExample": "<Dot tone=\"error\" />"
+  },
+  "ask-user-question": {
+    "description": "Inline question card for agent conversations that asks single-choice, multi-choice, and free-text questions one at a time, with progress, skip, collapse, and explicit submit.",
+    "whenToUse": "When the agent needs the user to confirm a direction, preference, or extra information and wants the answers submitted as one batched reply.",
+    "whenNotToUse": [
+      {
+        "case": "Only a one-off allow or deny confirmation",
+        "useInstead": "ChatApproval"
+      },
+      {
+        "case": "Only an independent single-line text input",
+        "useInstead": "Input or Textarea"
+      },
+      {
+        "case": "Only a static list of options with no submitted answer",
+        "useInstead": "Card + Chip"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "idle": "Waiting for an answer. Single-choice questions advance automatically 200ms after selection on every question but the last; the last always keeps an explicit submit.",
+      "selected": "Option selected: accent.container surface, accent.base indicator, and inline text switches to accent.container-foreground.",
+      "multi": "multiSelect questions use native checkboxes with a square indicator; single-choice questions use native radios with a circular indicator.",
+      "custom": "The free-text row matches the option height; in single-choice it replaces the selected option, and in multi-choice it coexists with selected options.",
+      "skipped": "Skip records the current question as skipped; skipping or submitting the last question carries all answers.",
+      "submitting": "submitting disables all controls and marks the form with aria-busy.",
+      "collapsed": "When collapsed, only the header row and truncated question remain; the question body uses hidden to leave the tab order and accessibility tree.",
+      "incomplete": "Pressing Next / Submit without answering shows a hint in role=status and returns focus to the first control.",
+      "reduced-motion": "Option colour transitions and the collapse chevron rotation complete immediately; no layout properties are animated."
+    },
+    "parts": {
+      "header": "Eyebrow label, question progress, collapse button, and close button.",
+      "question": "fieldset + legend; an optional detail description sits under the question stem.",
+      "options": "Native radio / checkbox inputs wrapped in a full-row label; descriptions are associated through aria-describedby.",
+      "custom": "An inline Other input when options exist, or a Textarea with a visible label when there are no options.",
+      "footer": "Skip (text), Back (outlined), Next / Send answer (filled), and status announcement."
+    },
+    "example": "<AskUserQuestion label=\"Agent question\" questions={questions} onSubmit={handleAnswers} />",
+    "counterExample": "<AskUserQuestion questions={questions} /> (label is required; the form has no accessible name)",
+    "extras": {
+      "interaction": {
+        "heading": "Interaction contract",
+        "items": [
+          "Single-choice, multi-choice, and free-text share one card; progress and skips are kept per question.",
+          "Number keys 1-9 select an option; keys are not intercepted while focus is in a text input.",
+          "Single-choice questions advance automatically 200ms after selection on non-final questions; the last keeps an explicit submit.",
+          "Collapsing affects only the question body and keeps the draft; submitting returns the complete answer batch."
+        ]
+      },
+      "recording": {
+        "heading": "Recording: question card",
+        "description": "One question at a time; options use native radios and checkboxes. Single-choice advances automatically after a short pause on non-final questions, and the last requires an explicit submit.",
+        "videoLabel": "AskUserQuestion interaction recording",
+        "videoCaption": "Single-choice auto-advance, multi-choice and custom answers, collapse and expand, and submitting the answer batch; muted, 60 fps, 11.6 seconds."
+      }
+    },
+    "limits": {
+      "questions": "Pass at least one question; changing the ids in the questions array clears the draft.",
+      "optionCount": "The first 9 options of each question support number keys 1–9 and show a shortcut hint.",
+      "filledPerView": 1,
+      "autoAdvance": "Only auto-advance on a single choice when it is not the last question; do not intercept number keys while focus is in a text input.",
+      "recommended": "recommended only shows a Recommended badge; it does not select the option.",
+      "width": "The card fills its container up to 28rem wide.",
+      "height": "Collapse and expand are immediate; no height animation is played."
+    }
+  },
+  "chat": {
+    "description": "Layout root for an agent conversation that stacks the message list, composer, and artifact panel in one column.",
+    "whenToUse": "As the outer container when assembling an agent conversation UI, with independent components such as ChatMessageList and ChatComposer inside.",
+    "whenNotToUse": [
+      {
+        "case": "Only one message bubble or one scroll area",
+        "useInstead": "ChatMessage or ChatMessageList"
+      },
+      {
+        "case": "A full-screen rich-text editor",
+        "useInstead": "Textarea or the app's own editor"
+      },
+      {
+        "case": "Only a one-off notification",
+        "useInstead": "Toast"
+      }
+    ],
+    "variants": {},
+    "states": {},
+    "example": "<Chat className=\"h-96\"><ChatMessageList label=\"Conversation\"><ChatMessage from=\"assistant\">…</ChatMessage></ChatMessageList><ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
+    "counterExample": "<div className=\"flex flex-col gap-2\"><ChatComposer … /></div> (missing min-h-0; the scroll area cannot shrink)",
+    "limits": {
+      "layout": "Provides only the flex min-h-0 flex-col gap-3 layout semantics; messages, scrolling, composer and artifact behavior belong to their own components.",
+      "type": "Inherits font-sans, text-body-md and text-content-primary; renders no extra wrapper."
+    }
+  },
+  "chat-approval": {
+    "description": "Inline approval card that keeps conversation context, asks permission with two equal Allow and Deny actions, and announces the result through role=status.",
+    "whenToUse": "When the agent is about to perform an action with side effects and the user needs to allow or deny it in place within the conversation.",
+    "whenNotToUse": [
+      {
+        "case": "A confirmation that must block the whole interface",
+        "useInstead": "Dialog"
+      },
+      {
+        "case": "Only informing the user of a result without a choice",
+        "useInstead": "Toast or ChatStatus"
+      },
+      {
+        "case": "Only expanding tool-call details",
+        "useInstead": "ChatToolCall"
+      }
+    ],
+    "variants": {
+      "idle": "Waiting for permission: shows two equal-width Allow / Deny actions.",
+      "approved": "Allowed: shows the result in the success colour and announces it through role=status.",
+      "denied": "Denied: shows the result in the error colour and announces it through role=status."
+    },
+    "states": {
+      "row-in": "Fades in and moves up with the row-in token on mount; does not play under reduced motion."
+    },
+    "example": "<ChatApproval title=\"Publish 3 drafts?\" description=\"This makes them public.\" onAllow={allow} onDeny={deny} result={result} />",
+    "counterExample": "onAllow and onDeny share the same callback (the two actions must be distinguishable)",
+    "limits": {
+      "actions": "Both actions are the same width and level; buttons are no longer rendered once a result appears.",
+      "title": "title is required and names the group for assistive technology (aria-labelledby).",
+      "result": "result is driven by application state; the component never changes the result on its own."
+    }
+  },
+  "chat-artifact-panel": {
+    "description": "Artifact side panel that pushes and narrows the conversation column in push mode and slides in from the right with translate, using element-level View Transitions where supported.",
+    "whenToUse": "When an artifact such as a document, code, or image beside the conversation needs to open for viewing while keeping the conversation context.",
+    "whenNotToUse": [
+      {
+        "case": "A modal confirmation that must block the current task",
+        "useInstead": "Dialog"
+      },
+      {
+        "case": "Only showing one expandable line of tool evidence",
+        "useInstead": "ChatToolCall"
+      },
+      {
+        "case": "Content that needs its own routed page",
+        "useInstead": "App routing or a link"
+      }
+    ],
+    "variants": {
+      "push": "Narrows the main column to half width and reflows the conversation text.",
+      "overlay": "Covers the main column and layers with the overlay shadow."
+    },
+    "states": {
+      "open": "The panel is visible at translate-x-0; when closed it uses translate-x-full and stays inert and aria-hidden.",
+      "reflow": "Supported browsers reflow the push with an element-level startViewTransition; unsupported browsers or reduced motion switch instantly.",
+      "reduced-motion": "No View Transition starts, the panel translate transition is removed, and focus still moves when requested."
+    },
+    "example": "<ChatArtifactPanel open={open} onOpenChange={setOpen} label=\"Artifact\" panel={<Artifact />}>…</ChatArtifactPanel>",
+    "counterExample": "CSS transition on width to emulate push (animating layout properties jitters; use a View Transition or switch instantly)",
+    "limits": {
+      "width": "The panel always occupies half the container width; the container provides rounded corners, border and overflow-hidden.",
+      "focus": "requestOpen(next, { focus: true }) moves focus to the panel or main column after switching.",
+      "closedContent": "While closed the panel is both inert and aria-hidden, so focus and pointer input cannot reach its contents."
+    }
+  },
+  "chat-citation": {
+    "description": "Inline full-radius citation pill that opens an overlay-level source card on hover or focus.",
+    "whenToUse": "Annotating sources in answer body copy and letting readers view the source title and domain in place from the pill.",
+    "whenNotToUse": [
+      {
+        "case": "The source needs its own full reading view or long list",
+        "useInstead": "A regular link or a page footnotes area"
+      },
+      {
+        "case": "A complex popover that switches between multiple sources",
+        "useInstead": "HoverCard"
+      },
+      {
+        "case": "Only a label or status word",
+        "useInstead": "Badge"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "open": "The source card opens when the pill is hovered or focused; when controlled, it is driven by open / onOpenChange.",
+      "reduced-motion": "The source card shows or hides immediately, with no translate, scale, or fade."
+    },
+    "example": "<ChatCitation label=\"Source 1: wrenfield.com\" domain=\"wrenfield.com\" title=\"E-bike battery guide\">1</ChatCitation>",
+    "counterExample": "<ChatCitation domain=\"wrenfield.com\" title=\"…\">1</ChatCitation> (label is required)",
+    "limits": {
+      "label": "label is required and becomes the accessible name of the citation pill, for example Source 1: wrenfield.com.",
+      "pill": "Full-radius pill; keep labels to about 12 characters or fewer. The source card is not a second focusable action.",
+      "elevation": "The source card uses the elevation-overlay shadow and adds no extra border level."
+    }
+  },
+  "chat-composer": {
+    "description": "Agent conversation input area with a controlled single-line input, removable attachment chips, and a send/stop button that switches with the generating state.",
+    "whenToUse": "Collecting a controlled input at the bottom of an agent conversation, with removable attachments and a stop action while generating.",
+    "whenNotToUse": [
+      {
+        "case": "Multi-line long text or rich-text editing",
+        "useInstead": "Textarea or the app's own editor"
+      },
+      {
+        "case": "Only a standalone input box with no attachments or send state",
+        "useInstead": "Input"
+      },
+      {
+        "case": "Only a one-off allow or deny confirmation",
+        "useInstead": "ChatApproval"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "idle": "Waiting for input; the send button submits the form, and empty or whitespace-only content does not trigger onSubmit.",
+      "generating": "Generating: the form is marked aria-busy and the send button switches to stop; the button is disabled when onStop is not provided.",
+      "attachments": "With attachments, removable Chips render above the input; each Chip's remove button is separately focusable.",
+      "reduced-motion": "The send and stop icons swap immediately, with no scale or fade."
+    },
+    "example": "<ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />",
+    "counterExample": "<ChatComposer value={value} onValueChange={setValue} onSubmit={send} /> (label is required)",
+    "limits": {
+      "input": "Controlled single-line Input; an empty or whitespace-only string does not submit.",
+      "send": "Send and stop share one IconButton; its label switches between submitLabel and stopLabel.",
+      "attachments": "The remove button accessible name is fixed as Remove <label>.",
+      "form": "Enter submits through a native form submit; Enter inside the input can submit."
+    }
+  },
+  "chat-message": {
+    "description": "One conversation message that distinguishes the sender by from and expresses generating or error with state; its action row keeps a fixed height and becomes inert while hidden.",
+    "whenToUse": "Rendering a single user, assistant, or system message in a transcript, with hover/focus actions and inline error retry.",
+    "whenNotToUse": [
+      {
+        "case": "A whole conversation needs scrolling and stick-to-bottom following",
+        "useInstead": "ChatMessageList"
+      },
+      {
+        "case": "Only a notification or banner",
+        "useInstead": "Toast or Card"
+      },
+      {
+        "case": "Needs an inline approval confirmation",
+        "useInstead": "ChatApproval"
+      }
+    ],
+    "variants": {
+      "user": "User message: right-aligned, on the raised surface.",
+      "assistant": "Assistant message: left-aligned, on the default surface with a border.",
+      "system": "System notice: centred, with no bubble."
+    },
+    "states": {
+      "complete": "Complete state; the bubble has no status marker.",
+      "streaming": "Generating: the bubble is marked aria-busy.",
+      "error": "Failed: keeps the existing text, shows role=alert with an inline Retry, and applies a slight shake.",
+      "actionsOpen": "Controlled expansion of message actions; when omitted, hover / focus controls it, and it is inert while hidden.",
+      "reduced-motion": "The error shake and the action row fade are removed; all other semantics stay the same."
+    },
+    "example": "<ChatMessage from=\"assistant\" actions={<Button size=\"xs\">Copy</Button>}>Battery life is the strongest angle.</ChatMessage>",
+    "counterExample": "<ChatMessage from=\"assistant\" state=\"error\" onRetry={retry}>…</ChatMessage> plus a separate Toast (keep the text and retry inline)",
+    "limits": {
+      "actions": "The action bar stays mounted within its fixed row height; while hidden it is inert and removed from tab order.",
+      "error": "A failure must not clear generated text; Retry must stay inline.",
+      "label": "By default the accessible name follows the sender; label can override it."
+    }
+  },
+  "chat-message-list": {
+    "description": "Focusable scroll region for messages; stickToBottom keeps the newest message in view and offers Jump to latest after the user scrolls away.",
+    "whenToUse": "Holding multiple messages in one conversation when you need a named, keyboard-scrollable region and optional following of new messages.",
+    "whenNotToUse": [
+      {
+        "case": "Only displaying a message statically",
+        "useInstead": "ChatMessage + regular layout, with no scroll region"
+      },
+      {
+        "case": "The page itself scrolls and no inner scroll region is needed",
+        "useInstead": "ChatMessage elements arranged directly"
+      },
+      {
+        "case": "Needs a message index or locator control",
+        "useInstead": "ChatMessageRail"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "stickToBottom": "Scrolls to the bottom automatically when a new message arrives or after a re-render; releases immediately when the user scrolls up with the wheel, swipes up on touch, or scrolls out of the 40px threshold.",
+      "jump": "After leaving the bottom, the Jump to latest button is focusable and clickable; once back inside the threshold it becomes inert again and fades out.",
+      "reduced-motion": "Jump to latest scrolls with instant; the button fade transition is removed."
+    },
+    "example": "<ChatMessageList label=\"Conversation\" stickToBottom className=\"h-64\">…</ChatMessageList>",
+    "counterExample": "<div className=\"overflow-y-auto\">…</div> (no label, not focusable, and no new-message following)",
+    "limits": {
+      "label": "label is required and becomes the accessible name for role=region.",
+      "threshold": "Within 40px of the bottom counts as stuck to the bottom; scrolling up stops auto-follow.",
+      "scrollbar": "Keep the native scrollbar; the scroll area is Tab-focusable with a focus-visible ring."
+    }
+  },
+  "chat-message-rail": {
+    "description": "Message minimap for AI conversations with one tick per user message, previewed by hover or keyboard and visited on activation.",
+    "whenToUse": "Overlaying the start side of the message scroll area when a long conversation needs quick navigation back to past user messages.",
+    "whenNotToUse": [
+      {
+        "case": "Only one or two messages",
+        "useInstead": "Show the messages directly; no locator is needed"
+      },
+      {
+        "case": "Needs a full message index or search",
+        "useInstead": "Provide an index in the app and use ChatMessageList for the messages"
+      },
+      {
+        "case": "Touch devices",
+        "useInstead": "The rail is hidden under pointer: coarse; use in-message jumps or regular scrolling"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "active": "The tick for the activeIndex message is in the viewport and stacks with a dark foreground overlay.",
+      "preview": "When the pointer or keyboard selects the nearest tick, a preview card shows on the right; it clears on click.",
+      "controlled": "When previewIndex is passed, the preview is fully controlled; otherwise the component manages it internally.",
+      "coarse-pointer": "Under pointer: coarse the whole rail is hidden to prevent accidental touch input.",
+      "reduced-motion": "Tick scaling and preview show/hide transitions complete immediately; the preview does not scale or move."
+    },
+    "example": "<ChatMessageRail label=\"Conversation messages\" items={items} activeIndex={activeIndex} onJump={(item, index) => jumpTo(index)} />",
+    "counterExample": "<ChatMessageRail items={items} onJump={() => {}} /> (label is required; the preview action needs an accessible name)",
+    "extras": {
+      "recording": {
+        "heading": "Recording: message minimap",
+        "description": "The pointer slides along the rail to preview each user message, then clicks the 4th tick to jump to that message.",
+        "videoLabel": "Message minimap interaction recording",
+        "videoCaption": "Hover preview, click the 4th tick to jump, and fade out on leave; muted, 60 fps, 6.3 seconds."
+      }
+    },
+    "limits": {
+      "itemCount": "Returns null when there are fewer than two messages.",
+      "railWidth": "Fixed 72px; the hit strip starts at start-8 and is 40px wide; ticks are 24×2px from the strip's left edge.",
+      "previewWidth": "320px; user messages truncate to one line, assistant messages to at most 3 lines and 60px.",
+      "focus": "The whole rail is one native button; the preview card does not steal focus and stays out of tab order.",
+      "motion": "Uses only motion.state-change; only scale / translate / opacity animate."
+    }
+  },
+  "chat-status": {
+    "description": "Required status phrase with a loop that suits the wait: typing dots, shimmer, ticker, or crossfaded phase labels.",
+    "whenToUse": "When the model is thinking or a tool is running and completion cannot be measured, name what is happening with a specific status phrase.",
+    "whenNotToUse": [
+      {
+        "case": "Progress can be genuinely measured",
+        "useInstead": "Progress"
+      },
+      {
+        "case": "Placeholder for content with a known structure",
+        "useInstead": "Skeleton"
+      },
+      {
+        "case": "Needs to show multiple tool calls",
+        "useInstead": "ChatToolTimeline"
+      }
+    ],
+    "variants": {
+      "dots": "Three dots rise in sequence; suits short waits.",
+      "shimmer": "A narrow shimmer sweep crosses the status phrase; suits short states such as Thinking.",
+      "ticker": "The status phrase with an elapsed-time number; tabular-nums keeps the width stable.",
+      "phase": "When the phase label changes, the old word fades out with swap-out and the new word fades in with swap-in."
+    },
+    "states": {
+      "thinking": "Thinking: loops continuously, aria-live=off to avoid repeated announcements.",
+      "working": "Working: loops continuously.",
+      "done": "Done: stops the loop, the dot uses the success colour, aria-live=polite.",
+      "error": "Failed: stops the loop, the dot uses the error colour, aria-live=polite.",
+      "reduced-motion": "All loops stop and animation is removed; the status phrase stays visible."
+    },
+    "example": "<ChatStatus variant=\"shimmer\" label=\"Thinking about your request…\" state=\"thinking\" />",
+    "counterExample": "<ChatStatus variant=\"dots\" label=\"\" /> (label is required)",
+    "limits": {
+      "label": "label is required; loops cannot be used without a status word.",
+      "phase": "The phase variant positions with the previous word's width; keep labels short; under reduced motion it swaps immediately.",
+      "durations": "Custom durations are not accepted; cadence comes only from motion tokens."
+    }
+  },
+  "chat-streaming-text": {
+    "description": "Four streaming text presentations: new-block fade-in, trailing block caret, typewriter, and committed markdown fragments.",
+    "whenToUse": "As an answer streams in, use the variant that matches how text appears to turn tokens into readable text.",
+    "whenNotToUse": [
+      {
+        "case": "Finished static body copy",
+        "useInstead": "Text"
+      },
+      {
+        "case": "Only saying it is thinking, with no text yet",
+        "useInstead": "ChatStatus"
+      },
+      {
+        "case": "Splitting an answer into multiple messages",
+        "useInstead": "ChatMessage + ChatMessageList"
+      }
+    ],
+    "variants": {
+      "fade": "Committed markdown blocks fade in with the stream-in token; text that keeps growing inside a block does not replay the animation.",
+      "caret": "A block caret at the end of streaming text; removed when streaming=false.",
+      "typewriter": "Short sentences reveal character by character at 45ms or the motion.typewriter token; playback can be paused mid-way.",
+      "markdown": "Committed fragments; emphasis fragments flash once with markdown-flash."
+    },
+    "states": {
+      "typewriter-playing": "When playing=false, the character timer pauses and already visible characters stay.",
+      "typewriter-complete": "Fires onComplete once after the full text is shown.",
+      "streaming": "The caret variant shows the caret when streaming=true.",
+      "reduced-motion": "Fades and flashes are removed; the typewriter shows the full text immediately."
+    },
+    "example": "<ChatStreamingText variant=\"fade\" blocks={[\"First block\", \"Second block\"]} />",
+    "counterExample": "<ChatStreamingText variant=\"caret\" text=\"…\" streaming={false} /> while still expecting a caret (the caret is kept only when streaming is true)",
+    "limits": {
+      "typewriter": "Only for short lines or intros; character-by-character output makes long answers wait.",
+      "markdown": "Callers commit emphasis fragments only at semantic boundaries; the component does not parse incrementally.",
+      "durations": "Cadence comes only from motion tokens; custom durations are not accepted."
+    }
+  },
+  "chat-tool-call": {
+    "description": "One-line tool-call card that gives the conclusion collapsed and the evidence expanded; expansion changes layout instantly and animates only opacity and translate.",
+    "whenToUse": "Collapsing a tool call into one expandable line that keeps input / output evidence in the conversation without dumping raw JSON.",
+    "whenNotToUse": [
+      {
+        "case": "Multiple tool calls need to be ordered on a timeline",
+        "useInstead": "ChatToolTimeline"
+      },
+      {
+        "case": "Requires human approval to continue",
+        "useInstead": "ChatApproval"
+      },
+      {
+        "case": "Only a static information card",
+        "useInstead": "Card"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "Waiting to run: shows a neutral dot on the left.",
+      "running": "Running: the spinning arc plays and the status name is supplied through sr-only.",
+      "done": "Done: the spinning arc crossfades into a checkmark.",
+      "error": "Failed: the left dot switches to the error colour.",
+      "collapsed": "Collapsed by default; shows only the title, status, meta, and chevron.",
+      "expanded": "The expanded panel shows children; only opacity / translate transition.",
+      "reduced-motion": "The chevron rotation and panel fade and translation complete immediately."
+    },
+    "example": "<ChatToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>…</ChatToolCall>",
+    "counterExample": "<ChatToolCall title=\"Searched the web\" status=\"running\">…</ChatToolCall> nested in ChatToolTimeline (choose one or the other)",
+    "limits": {
+      "layout": "Expanding changes layout immediately; never transition height / grid-template.",
+      "titleRow": "The title truncates to one line; the full title and status remain available to assistive technology.",
+      "panel": "The panel clips with overflow-hidden and is removed from the DOM when closed."
+    }
+  },
+  "chat-tool-timeline": {
+    "description": "Ordered tool rows on a vertical rail; new rows enter with row-in and state dots crossfade from a spinning arc to a checkmark.",
+    "whenToUse": "When one answer contains multiple tool calls that need progress and results in order, with a count heading.",
+    "whenNotToUse": [
+      {
+        "case": "Only a single tool call with expandable details",
+        "useInstead": "ChatToolCall"
+      },
+      {
+        "case": "Showing a measurable overall completion percentage",
+        "useInstead": "Progress"
+      },
+      {
+        "case": "Showing a single status phrase while waiting",
+        "useInstead": "ChatStatus"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "Waiting to run: shows a neutral dot.",
+      "running": "Running: shows a spinning arc.",
+      "done": "Done: the spinning arc crossfades into a checkmark.",
+      "error": "Failed: the dot switches to the error colour.",
+      "heading": "When heading is passed, it renders as an aria-live=polite count label.",
+      "reduced-motion": "The new-row row-in and state crossfades complete immediately."
+    },
+    "example": "<ChatToolTimeline label=\"Tool activity\" heading=\"Running 2 tools\" items={[{ id: \"search\", title: \"Searching\", status: \"running\" }]} />",
+    "counterExample": "<ChatToolTimeline items={items} label=\"\" /> (label is required)",
+    "limits": {
+      "order": "The list uses ol; every item id must be unique.",
+      "label": "label is required and becomes the list's accessible name.",
+      "rail": "The vertical rail is purely decorative (1px border-strong) and carries no interaction."
+    }
+  },
+  "menu": {
+    "description": "Command menu attached to a trigger control; the base component handles keyboard navigation and typeahead.",
+    "whenToUse": "A set of secondary actions for the current object, such as \"Rename / Copy / Delete\".",
+    "whenNotToUse": [
+      {
+        "case": "Choosing one value among a few mutually exclusive options",
+        "useInstead": "Select"
+      },
+      {
+        "case": "Page-level navigation",
+        "useInstead": "Sidebar links or Tabs"
+      },
+      {
+        "case": "Only one action",
+        "useInstead": "Button"
+      }
+    ],
+    "variants": {},
+    "parts": {
+      "Menu.Trigger": "The control that opens the menu; supports render.",
+      "Menu.Content": "Portal + Positioner + Popup.",
+      "Menu.Item": "One command; data-highlighted marks keyboard highlight.",
+      "Menu.Group": "Action group.",
+      "Menu.GroupLabel": "Group heading.",
+      "Menu.Separator": "Divider between groups."
+    },
+    "example": "<Menu><Menu.Trigger render={<Button />}>More</Menu.Trigger><Menu.Content><Menu.Item>Rename</Menu.Item></Menu.Content></Menu>",
+    "counterExample": "<Menu><Menu.Trigger>Status</Menu.Trigger><Menu.Content><Menu.Item>Done</Menu.Item></Menu.Content></Menu>"
+  },
+  "tabs": {
+    "description": "Switches between sibling views; the base component handles roving tabindex and aria-controls.",
+    "whenToUse": "Sibling views under the same object, such as \"Daily / Weekly reports\".",
+    "whenNotToUse": [
+      {
+        "case": "Navigation between pages",
+        "useInstead": "Router links"
+      },
+      {
+        "case": "Picking a single filter value at a time",
+        "useInstead": "Chip or Select"
+      },
+      {
+        "case": "Showing both groups of content at the same time",
+        "useInstead": "Side-by-side Cards"
+      }
+    ],
+    "variants": {
+      "filled": "Segmented-control look for 2-4 short labels.",
+      "underlined": "Underlined look for content-heavy pages."
+    },
+    "sizes": {},
+    "states": {
+      "active": "data-active is set by the base component; do not hand-write the selected state."
+    },
+    "example": "<Tabs defaultValue=\"daily\" variant=\"filled\"><Tabs.List><Tabs.Tab value=\"daily\">Daily</Tabs.Tab></Tabs.List><Tabs.Panel value=\"daily\">…</Tabs.Panel></Tabs>",
+    "counterExample": "<Tabs.Tab value=\"/settings\">Settings</Tabs.Tab>"
+  },
+  "dialog": {
+    "description": "Modal dialog whose focus trap, Escape handling, scroll lock, and aria-modal come from the base component.",
+    "whenToUse": "When the user must confirm, supply information, or complete an interrupting task.",
+    "whenNotToUse": [
+      {
+        "case": "Only a notice that needs no response",
+        "useInstead": "Toast"
+      },
+      {
+        "case": "A floating layer that does not interrupt context",
+        "useInstead": "Popover (Phase C) or Menu"
+      },
+      {
+        "case": "Navigation between pages",
+        "useInstead": "Router <Link>"
+      }
+    ],
+    "variants": {},
+    "parts": {
+      "Dialog.Trigger": "The control that opens the dialog; supports render.",
+      "Dialog.Content": "A combination of Portal + Backdrop + Popup.",
+      "Dialog.Title": "Required title; becomes the dialog's accessible name.",
+      "Dialog.Description": "Supporting text, associated as aria-describedby.",
+      "Dialog.Close": "Close control; supports render.",
+      "Dialog.Footer": "Footer action area."
+    },
+    "example": "<Dialog><Dialog.Trigger render={<Button />}>Delete</Dialog.Trigger><Dialog.Content><Dialog.Title>Delete this item?</Dialog.Title></Dialog.Content></Dialog>",
+    "counterExample": "<Dialog.Content>This action cannot be undone.</Dialog.Content>"
+  },
+  "hover-card": {
+    "description": "Floating card shown on hover, focus, or click of its trigger; carries links, buttons, or option groups with keyboard entry, Escape, and focus-leave dismissal.",
+    "whenToUse": "When supplementary information needs previewing without leaving the current context and users should be able to interact with links, buttons, or options inside the card.",
+    "whenNotToUse": [
+      {
+        "case": "The user must confirm, supply information, or complete an interrupting task",
+        "useInstead": "Dialog"
+      },
+      {
+        "case": "A set of command actions for the current object",
+        "useInstead": "Menu"
+      },
+      {
+        "case": "Content should stay on the page without hover or click triggers",
+        "useInstead": "Card"
+      },
+      {
+        "case": "Choosing one of several mutually exclusive values in a form",
+        "useInstead": "Select"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "closed": "Default state; the popup is not mounted.",
+      "hover-open": "Opens after the pointer rests on the trigger for delay milliseconds; stays open when moving into the card or travelling between trigger and card, then closes after closeDelay once outside.",
+      "focus-open": "Opens after a delay when the trigger receives keyboard focus without stealing focus; ArrowDown / ArrowUp move focus to the first or last focusable control in the card (focus stays on the trigger when there are none).",
+      "press-open": "Click or tap the trigger to open; activating it again while open does not close it, but moves focus to the first focusable control.",
+      "reduced-motion": "The popup transitions only opacity and scale; under prefers-reduced-motion it appears and disappears immediately."
+    },
+    "parts": {
+      "HoverCard": "Root component managing open / defaultOpen / onOpenChange and focus handoff between trigger and card.",
+      "HoverCard.Trigger": "Trigger that renders a button by default; supports render, delay, and closeDelay; exposes aria-expanded and aria-controls while open.",
+      "HoverCard.Content": "Portal + Positioner + Popup; accepts side, align, sideOffset, alignOffset, collisionPadding, and className."
+    },
+    "example": "<HoverCard><HoverCard.Trigger render={<Button />}>View definition</HoverCard.Trigger><HoverCard.Content><Text size=\"body-sm\">Shown when the trigger is hovered or focused.</Text></HoverCard.Content></HoverCard>",
+    "counterExample": "<HoverCard><HoverCard.Trigger><a>View definition</a></HoverCard.Trigger><HoverCard.Content role=\"tooltip\"><button>Action</button></HoverCard.Content></HoverCard>",
+    "limits": {
+      "interactive": "The layer is interactive, not a tooltip; do not add role=tooltip.",
+      "focus": "Opening on hover or focus does not steal focus; focus enters the card only when it has focusable controls and the user presses ArrowDown / ArrowUp or activates an already-open trigger again. Clicking a non-focusable area of the card focuses the card container; if focus is still inside the card when it closes, it returns to the trigger.",
+      "defaultDelay": "Defaults are delay 600ms and closeDelay 300ms; controls that need faster response can shorten them.",
+      "portal": "The layer portals to document.body; its content needs its own accessible semantics and name.",
+      "noClickToggle": "Activating the trigger again does not close the card; closing is triggered by pointer leave, outside click, Escape or focus leaving."
+    }
+  },
+  "progress": {
+    "description": "Determinate progress ring or bar for measurable work; value and label are required.",
+    "whenToUse": "When a task has a real completion ratio and that ratio updates, such as indexing sources or uploading a file.",
+    "whenNotToUse": [
+      {
+        "case": "Completion cannot be measured",
+        "useInstead": "ChatStatus (status phrase + spin / typing dots)"
+      },
+      {
+        "case": "Only placeholder layout",
+        "useInstead": "Skeleton"
+      },
+      {
+        "case": "Needs steps rather than a percentage",
+        "useInstead": "ChatToolTimeline"
+      }
+    ],
+    "variants": {
+      "bar": "Horizontal bar; suits table rows or page width.",
+      "ring": "Compact ring with the percentage in the centre; suits card corners."
+    },
+    "example": "<Progress value={64} label=\"Indexing 25 sources\" variant=\"ring\" />",
+    "counterExample": "<Progress value={null} label=\"Loading\" /> (use ChatStatus for indeterminate progress)",
+    "limits": {
+      "determinateOnly": true,
+      "label": "required",
+      "value": "0 to max; out-of-range values are clamped.",
+      "valueText": "Uses tabular-nums to prevent digit width jitter."
+    }
+  },
+  "skeleton": {
+    "description": "Placeholder block for known structures whose shimmer comes from the skeleton motion token.",
+    "whenToUse": "When lists, cards, or a fixed layout are loading and their shape is already predictable.",
+    "whenNotToUse": [
+      {
+        "case": "AI answer length and structure are both unknown",
+        "useInstead": "ChatStatus (status phrase + typing dots / shimmer)"
+      },
+      {
+        "case": "Needs to show measurable completion",
+        "useInstead": "Progress"
+      },
+      {
+        "case": "An empty state rather than a loading state",
+        "useInstead": "Text + a Button for a create action"
+      }
+    ],
+    "variants": {
+      "text": "One line of text placeholder, 8px high, fully rounded.",
+      "block": "Block-content placeholder, 64px high.",
+      "circle": "Avatar or icon placeholder, 40×40px."
+    },
+    "example": "<Skeleton variant=\"text\" className=\"w-48\" />",
+    "counterExample": "<div style={{ width: 192, height: 8, background: \"#e1e3e3\" }} />",
+    "limits": {
+      "ariaHidden": "Always decorative; a loading state needs its own text or live region.",
+      "reducedMotion": "Stops the shimmer and shows a static surface.muted block.",
+      "radius": "Use only rounded-* tokens; do not hand-write px radii."
+    }
+  },
+  "toast": {
+    "description": "Non-blocking short notification that shows at most limit toasts (3 by default), closes the oldest on overflow, and leaves live region, pause, and swipe dismissal to the base component.",
+    "whenToUse": "A one-off confirmation after an action, or a problem that does not require an immediate response.",
+    "whenNotToUse": [
+      {
+        "case": "The user must confirm or supply information",
+        "useInstead": "Dialog"
+      },
+      {
+        "case": "Persistent status on the page",
+        "useInstead": "Badge or Banner (Phase C)"
+      },
+      {
+        "case": "Form field errors",
+        "useInstead": "The Field error"
+      }
+    ],
+    "variants": {},
+    "parts": {
+      "Toast.Provider": "Placed once at the app root; contains the viewport and live region.",
+      "Toast.useToast": "Returns add / close / update / promise.",
+      "Toast.Action": "Optional action button."
+    },
+    "example": "<Toast.Provider><App /></Toast.Provider>; const toast = Toast.useToast(); toast.add({ title: \"Saved\" })"
+  }
+}

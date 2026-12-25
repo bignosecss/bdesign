@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Docs gate:
- *   - the generated registry is fresh
+ *   - the generated registry, demo maps and pattern locale files are fresh
  *   - the shadcn registry passes official schema, graph, dependency, and style validation
  *   - no raw colors in docs source or CSS; brand SVGs under app/ may use hexes only when every
  *     hex is a current value in tokens.json, so a palette change without a favicon update fails
@@ -9,25 +9,34 @@
  *     stays in the single reading column
  *   - lib/nav.ts conversationPaths matches every category "Conversation" component slug in
  *     lib/registry.ts in both directions
- *   - every literal internal link in TSX, navigation tables and the READMEs resolves to a route
- *     derived from the app tree (route groups removed) expanded with the component registry and
- *     the foundation slugs in lib/nav.ts
- *   - every page under app/(docs)/docs/resources is listed in lib/nav.ts resources and every
- *     resources entry has a page
- *   - every `pnpm <name>` command in the AGENTS.md Commands table exists in root
- *     package.json scripts
- *   - Pagefind scope markers stay on the docs shell and chrome and out of (marketing)
+ *   - the app route tree (route groups removed) yields 49 English + 49 Chinese routes with
+ *     locale parity; every route has routes.json metadata in both locales; every literal internal
+ *     link, navigation table entry and README site URL resolves to one of the 98 routes, with
+ *     README.md pointing at English default URLs and README.zh-CN.md at /zh/ URLs
+ *   - every page under app/(en)/docs/resources is listed in lib/nav.ts resources, has a /zh
+ *     mirror and every resources entry has a page
+ *   - every `pnpm <name>` command in the AGENTS.md Commands table exists in root package.json
+ *     scripts
+ *   - each locale's getting-started quick start has its chooser and next-steps sections, and
+ *     next-steps links the matching README and the AGENTS.md command table
+ *   - Pagefind scope markers stay on the docs shell and chrome and out of the home route groups
+ *   - the tracked nginx redirect snippet matches the generated 301 manifest and covers every
+ *     legacy alias and removed ai-chat case from seo/redirects.json
  *
- * Reads the repository; writes nothing. Fails when the registry is stale, a raw color appears,
- * `bd-breakout` reappears, a link or README site URL has no route, the route tree cannot be
- * derived (missing dynamic page, unsupported dynamic route, zero component/foundation slugs), a
- * resource page and lib/nav.ts resources disagree, an AGENTS.md Commands command has no
- * root script, or a Pagefind scope marker is missing or misplaced.
+ * Reads the repository; writes nothing. Fails on any stale generated file, raw color, removed
+ * utility, broken link or README site URL, locale parity or route metadata gap, resource page
+ * mismatch, missing root command, misplaced Pagefind marker or stale redirect config.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { basename, dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  buildRedirectManifest,
+  renderNginxConf,
+  validateRedirectFixtureCoverage,
+  validateRedirectManifest,
+} from "./lib/redirects.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const APP_DIR = join(HERE, "..");
@@ -36,7 +45,7 @@ const REPO_DIR = join(APP_DIR, "../..");
 const errors = [];
 const rel = (file) => relative(APP_DIR, file).split(sep).join("/");
 
-/* 1. Registry freshness ---------------------------------------------------- */
+/* 1. Registry / generated locale freshness -------------------------------- */
 const registryCheck = spawnSync("node", [join(HERE, "gen-registry.mjs"), "--check"], {
   cwd: APP_DIR,
   encoding: "utf8",
@@ -198,6 +207,8 @@ function routeTemplate(file) {
 const DYNAMIC_ROUTES = new Map([
   ["/docs/components/[slug]", componentSlugs],
   ["/docs/foundations/[slug]", foundationSlugs],
+  ["/zh/docs/components/[slug]", componentSlugs],
+  ["/zh/docs/foundations/[slug]", foundationSlugs],
 ]);
 const seenTemplates = new Set(pageFiles.map(routeTemplate));
 const routes = new Set();
@@ -224,6 +235,42 @@ for (const template of DYNAMIC_ROUTES.keys()) {
 }
 if (!routes.has("/") || !routes.has("/docs")) {
   errors.push("derived route set is missing / or /docs — the app directory changed unexpectedly");
+}
+if (routes.size !== 98) {
+  errors.push(`derived ${routes.size} routes; expected 98 (49 en + 49 zh)`);
+}
+let enRouteCount = 0;
+let zhRouteCount = 0;
+for (const route of routes) {
+  if (route === "/zh" || route.startsWith("/zh/")) zhRouteCount += 1;
+  else enRouteCount += 1;
+  const mirror =
+    route === "/"
+      ? "/zh"
+      : route.startsWith("/zh")
+        ? route.replace(/^\/zh/, "") || "/"
+        : `/zh${route}`;
+  if (!routes.has(mirror)) errors.push(`locale parity: missing ${mirror} mirror for ${route}`);
+}
+if (enRouteCount !== 49 || zhRouteCount !== 49) {
+  errors.push(`locale parity: ${enRouteCount} en / ${zhRouteCount} zh routes; expected 49 / 49`);
+}
+
+const routesJson = JSON.parse(readFileSync(join(APP_DIR, "content/en/routes.json"), "utf8")).routes;
+const logicalRoutes = Object.keys(routesJson);
+if (logicalRoutes.length !== 49) {
+  errors.push(`content/en/routes.json has ${logicalRoutes.length} routes; expected 49`);
+}
+for (const logical of logicalRoutes) {
+  const mirror = logical === "/" ? "/zh" : `/zh${logical}`;
+  if (!routes.has(logical)) errors.push(`content routes entry ${logical} has no app route`);
+  if (!routes.has(mirror)) errors.push(`content routes entry ${logical} has no /zh mirror route`);
+}
+for (const route of routes) {
+  const logical = route === "/zh" ? "/" : route.startsWith("/zh/") ? route.slice(3) : route;
+  if (!logicalRoutes.includes(logical)) {
+    errors.push(`app route ${route} has no content routes.json metadata`);
+  }
 }
 
 /* 4. Internal links -------------------------------------------------------- */
@@ -254,7 +301,8 @@ const NAV_CONSTS = new Map(
 );
 
 const NAV_FILE = join(APP_DIR, "lib/nav.ts");
-for (const value of NAV_CONSTS.values()) {
+for (const [name, value] of NAV_CONSTS) {
+  if (name === "zhPrefix") continue;
   if (value.startsWith("/")) checkLink(value, NAV_FILE, "constant");
 }
 
@@ -318,13 +366,19 @@ for (const file of files.filter((path) => /\.tsx?$/.test(path))) {
       errors.push(`${rel(file)}: route string "${match[1]}" has no route`);
     }
   }
-  for (const match of source.matchAll(/`(\/docs[^`]*)`/g)) {
-    checkTemplateHref(match[1], file);
+  for (const match of source.matchAll(/"(\/zh\/[^"]*)"/g)) {
+    const normalized = normalizeHref(match[1]);
+    if (!routes.has(normalized)) {
+      errors.push(`${rel(file)}: route string "${match[1]}" has no /zh route`);
+    }
+  }
+  for (const match of source.matchAll(/`([^`]*\/docs[^`]*)`/g)) {
+    if (match[1].includes("${")) checkTemplateHref(match[1], file);
   }
 }
 
 /* 4b. Resources navigation completeness ------------------------------------ */
-const RESOURCES_DIR = join(APP_DIR, "app/(docs)/docs/resources");
+const RESOURCES_DIR = join(APP_DIR, "app/(en)/docs/resources");
 const resourcePageFiles = existsSync(RESOURCES_DIR)
   ? walk(RESOURCES_DIR).filter((file) => basename(file) === "page.tsx")
   : [];
@@ -355,8 +409,11 @@ if (resourcesBlock === undefined) {
     seenResourceHrefs.add(href);
     if (!resourceRoutesByPage.has(href)) {
       errors.push(
-        `lib/nav.ts resources entry "${href}" has no page under app/(docs)/docs/resources/`,
+        `lib/nav.ts resources entry "${href}" has no page under app/(en)/docs/resources/`,
       );
+    }
+    if (!routes.has(`/zh${href}`)) {
+      errors.push(`lib/nav.ts resources entry "${href}" has no /zh mirror page`);
     }
   }
   for (const [route, file] of resourceRoutesByPage) {
@@ -431,19 +488,66 @@ if (!existsSync(agentsFile)) {
   }
 }
 
+/* 4d. Getting-started quick start structure and locale README links ------- */
+for (const [locale, readme] of [
+  ["en", "README.md"],
+  ["zh-CN", "README.zh-CN.md"],
+]) {
+  const file = join(APP_DIR, "content", locale, "getting-started.json");
+  if (!existsSync(file)) {
+    errors.push(`content/${locale}/getting-started.json is missing`);
+    continue;
+  }
+  let data;
+  try {
+    data = JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) {
+    errors.push(`could not parse content/${locale}/getting-started.json (${error.message})`);
+    continue;
+  }
+  for (const key of ["chooser", "cli", "npm", "tailwind", "nextSteps"]) {
+    if (!data?.[key] || typeof data[key] !== "object") {
+      errors.push(
+        `content/${locale}/getting-started.json is missing the ${key} quick-start section`,
+      );
+    }
+  }
+  const repoNote = data?.nextSteps?.repoNote;
+  const expectedReadme = `https://github.com/bignosecss/bdesign/blob/main/${readme}`;
+  const agentsLink = "https://github.com/bignosecss/bdesign/blob/main/AGENTS.md";
+  if (typeof repoNote !== "string" || !repoNote.includes(expectedReadme)) {
+    errors.push(
+      `content/${locale}/getting-started.json nextSteps.repoNote must link ${expectedReadme}`,
+    );
+  }
+  if (typeof repoNote !== "string" || !repoNote.includes(agentsLink)) {
+    errors.push(
+      `content/${locale}/getting-started.json nextSteps.repoNote must link ${agentsLink}`,
+    );
+  }
+}
+
 for (const readme of ["README.md", "README.zh-CN.md"]) {
   const file = join(REPO_DIR, readme);
   if (!existsSync(file)) {
     errors.push(`${readme} is missing`);
     continue;
   }
+  const zhReadme = readme === "README.zh-CN.md";
   const source = readFileSync(file, "utf8");
   for (const match of source.matchAll(/https:\/\/bdesign\.bignose\.xyz(?:\/([^)\s"<>]*))?/g)) {
     const tail = (match[1] ?? "").replace(/[.,;:]$/, "");
-    if (!tail || /\.[a-z0-9]+$/i.test(tail)) continue;
-    const normalized = normalizeHref(`/${tail}`);
+    if (tail && /\.[a-z0-9]+$/i.test(tail)) continue;
+    const normalized = normalizeHref(tail ? `/${tail}` : "/");
     if (!routes.has(normalized)) {
       errors.push(`${readme}: site link "${match[0]}" has no route`);
+      continue;
+    }
+    const isZhRoute = normalized === "/zh" || normalized.startsWith("/zh/");
+    if (zhReadme && !isZhRoute) {
+      errors.push(`${readme}: site link "${match[0]}" must point to a /zh/ route`);
+    } else if (!zhReadme && isZhRoute) {
+      errors.push(`${readme}: site link "${match[0]}" must point to the English default route`);
     }
   }
 }
@@ -466,13 +570,33 @@ for (const chrome of [
     errors.push(`${chrome}: missing data-pagefind-ignore`);
   }
 }
-const marketingDir = join(APP_DIR, "app/(marketing)");
-if (existsSync(marketingDir)) {
-  for (const file of walk(marketingDir).filter((path) => path.endsWith(".tsx"))) {
+for (const homeDir of ["app/(en)/(home)", "app/(zh)/zh/(home)"]) {
+  const dir = join(APP_DIR, homeDir);
+  if (!existsSync(dir)) {
+    errors.push(`${homeDir} is missing — the home route groups changed unexpectedly`);
+    continue;
+  }
+  for (const file of walk(dir).filter((path) => path.endsWith(".tsx"))) {
     if (readFileSync(file, "utf8").includes("data-pagefind-body")) {
-      errors.push(`${rel(file)}: marketing pages must not render data-pagefind-body`);
+      errors.push(`${rel(file)}: home pages must not render data-pagefind-body`);
     }
   }
+}
+
+/* 6. Redirect manifest + tracked nginx snippet ----------------------------- */
+const manifest = buildRedirectManifest();
+const redirectErrors = [
+  ...validateRedirectManifest(manifest),
+  ...validateRedirectFixtureCoverage(manifest),
+];
+for (const error of redirectErrors) errors.push(`redirects: ${error}`);
+const nginxPath = join(APP_DIR, "nginx/redirects.conf");
+if (!existsSync(nginxPath)) {
+  errors.push("nginx/redirects.conf is missing");
+} else if (readFileSync(nginxPath, "utf8") !== renderNginxConf(manifest)) {
+  errors.push(
+    "nginx/redirects.conf is stale — regenerate it from scripts/lib/redirects.mjs renderNginxConf",
+  );
 }
 
 /* Report ------------------------------------------------------------------- */
@@ -485,6 +609,8 @@ if (errors.length > 0) {
 const scanned = files.filter((path) => /\.(?:tsx?|css|svg)$/.test(path)).length + brandSvgs.length;
 console.log(
   `docs check passed: registry fresh, ${scanned} files free of raw colors and the removed ` +
-    `bd-breakout utility (brand SVGs use token values), ${routes.size} routes derived and links ` +
-    `resolve, resources nav complete, AGENTS.md commands exist, Pagefind scope intact`,
+    `bd-breakout utility (brand SVGs use token values), ${routes.size} routes derived ` +
+    `(${enRouteCount} en + ${zhRouteCount} zh) and links resolve, resources nav complete, ` +
+    `AGENTS.md commands and quick-start links exist, Pagefind scope intact, redirects ` +
+    `(${manifest.cases.length} cases) and nginx snippet fresh`,
 );

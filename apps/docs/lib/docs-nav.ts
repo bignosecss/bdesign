@@ -1,12 +1,13 @@
 import { chatTermsForComponent } from "./chat-vocabulary";
-import { docStartPages, foundations, patterns, resources } from "./nav";
+import { getRoute, getRoutes } from "./content/routes";
+import { localePath, normalizeRoute, stripLocale, type Locale } from "./i18n";
 import { registry } from "./registry";
 
 export type TocItem = { id: string; label: string };
 export type Crumb = { label: string; href?: string };
 export type PagerEntry = { href: string; title: string };
 export type SidebarLink = { href: string; title: string };
-export type SidebarGroup = { title: string; items: SidebarLink[] };
+export type SidebarGroup = { id: string; title: string; items: SidebarLink[] };
 export type TocTreeNode = {
   id?: string;
   href?: string;
@@ -34,154 +35,121 @@ export const componentSectionIds = {
   doDont: "do-dont",
 } as const;
 
+/** Logical route path with trailing slashes trimmed; the root stays "/". */
 export function normalizePath(pathname: string): string {
-  const trimmed = pathname.replace(/\/+$/, "");
-  return trimmed === "" ? "/" : trimmed;
+  return normalizeRoute(logicalOnly(pathname));
 }
 
-const FOUNDATION_TOC: Record<string, TocItem[]> = {
-  color: [
-    { id: "palette", label: "Palette" },
-    { id: "contrast-light", label: "对比度矩阵 · 浅色" },
-    { id: "contrast-dark", label: "对比度矩阵 · 深色" },
-  ],
-  typography: [
-    { id: "type-scale", label: "Type scale" },
-    { id: "font-stack", label: "字体栈" },
-  ],
-  spacing: [
-    { id: "scale", label: "Scale" },
-    { id: "layout", label: "页面布局" },
-  ],
-};
+function logicalOnly(pathname: string): string {
+  return stripLocale(pathname).path;
+}
 
-const STATIC_TOC: Record<string, TocItem[]> = {
-  "/docs": [
-    { id: "principles", label: "四个原则" },
-    { id: "live-demo", label: "正在运行的组件" },
-    { id: "how-it-works", label: "运作方式" },
-    { id: "quality", label: "质量从哪里来" },
-    { id: "start", label: "从哪里开始" },
-  ],
-  "/docs/getting-started": [
-    { id: "cli-install", label: "通过 shadcn CLI 安装" },
-    { id: "install", label: "通过 npm 安装" },
-    { id: "tailwind", label: "Tailwind（可选）" },
-    { id: "next-steps", label: "下一步" },
-  ],
-  "/docs/resources/design-md": [
-    { id: "token-overview", label: "Token 概览" },
-    { id: "layout", label: "布局规则" },
-    { id: "pipeline", label: "生成管线" },
-  ],
-  "/docs/resources/registry": [
-    { id: "cli", label: "安装方式" },
-    { id: "components", label: "组件命令" },
-  ],
-};
+function routeLabel(locale: Locale, route: string, fallback?: string): string {
+  return getRoute(locale, route)?.navLabel ?? fallback ?? route;
+}
 
-/** Ordered docs pages used by the previous/next pager. */
-export const docPages: PagerEntry[] = [
-  ...docStartPages.map((page) => ({ href: page.href, title: page.title })),
-  { href: "/docs/foundations", title: "基础概览" },
-  ...foundations.map((page) => ({ href: `/docs/foundations/${page.slug}`, title: page.title })),
-  { href: "/docs/components", title: "全部组件" },
-  ...registry.map((entry) => ({ href: `/docs/components/${entry.slug}`, title: entry.name })),
-  ...patterns.map((pattern) => ({ href: pattern.href, title: pattern.title })),
-  ...resources.map((resource) => ({ href: resource.href, title: resource.title })),
-];
-
-const byTitle = (a: { title: string }, b: { title: string }) =>
-  a.title.localeCompare(b.title, "en");
-
-const componentEntries = registry.filter((entry) => entry.category !== "Conversation");
-const aiEntries = registry.filter((entry) => entry.category === "Conversation");
-
-const entryLinks = (entries: typeof registry): SidebarLink[] =>
-  entries
-    .map((entry) => ({ href: `/docs/components/${entry.slug}`, title: entry.name }))
-    .sort(byTitle);
+/** Ordered docs pages used by the previous/next pager for the locale. */
+export function getDocPages(locale: Locale): PagerEntry[] {
+  const routes = getRoutes(locale);
+  return routes.pagerOrder
+    .filter((route) => routes.routes[route])
+    .map((route) => ({
+      href: localePath(locale, route),
+      title: routes.routes[route]?.navLabel ?? route,
+    }));
+}
 
 /**
- * Flat sidebar sections: 开始, 组件, AI 元素, 资源. Component and AI-element lists are
- * flat (no category subheads); guide pages (表单/反馈) live in 组件, every Conversation
- * component is a real AI 元素 page, and 基础 is one item whose page hierarchy lives in
- * the right-hand TOC.
+ * Flat sidebar sections: Start, Components, AI Elements, Resources. Component and
+ * AI-element lists are flat (no category subheads); guide pages (forms/feedback)
+ * live in Components, every Conversation component is a real AI Elements page,
+ * and Foundations is one item whose page hierarchy lives in the right-hand TOC.
  */
-export const sidebarGroups: SidebarGroup[] = [
-  {
-    title: "开始",
-    items: [
-      ...docStartPages.map((page) => ({ href: page.href, title: page.title })),
-      { href: "/docs/foundations", title: "基础" },
-    ],
-  },
-  {
-    title: "组件",
-    items: [
-      ...entryLinks(componentEntries),
-      ...patterns.map((pattern) => ({ href: pattern.href, title: pattern.title })),
-    ],
-  },
-  {
-    title: "AI 元素",
-    items: entryLinks(aiEntries),
-  },
-  {
-    title: "资源",
-    items: resources.map((resource) => ({ href: resource.href, title: resource.title })),
-  },
-];
-
-/** Exact link match, plus 基础 staying active on every foundation subpage. */
-export function isSidebarLinkActive(href: string, pathname: string): boolean {
-  const path = normalizePath(pathname);
-  if (path === href) return true;
-  return href === "/docs/foundations" && path.startsWith("/docs/foundations/");
+export function getSidebarGroups(locale: Locale): SidebarGroup[] {
+  return getRoutes(locale).sidebar.map((group) => ({
+    id: group.id,
+    title: group.label,
+    items: group.routes.map((route) => ({
+      href: localePath(locale, route),
+      title: routeLabel(locale, route),
+    })),
+  }));
 }
 
-/** Breadcrumb trail for the current docs pathname. */
-export function getBreadcrumbs(pathname: string): Crumb[] {
+/** Exact link match, plus Foundations staying active on every foundation subpage. */
+export function isSidebarLinkActive(href: string, pathname: string): boolean {
   const path = normalizePath(pathname);
-  if (path === "/docs") return [{ label: "文档" }];
+  const target = normalizePath(href);
+  if (path === target) return true;
+  return target === "/docs/foundations" && path.startsWith("/docs/foundations/");
+}
 
-  const root: Crumb = { label: "文档", href: "/docs" };
+/** Breadcrumb trail for the current docs pathname; hrefs are logical routes. */
+export function getBreadcrumbs(pathname: string): Crumb[] {
+  const { locale, path } = stripLocale(pathname);
+  const routes = getRoutes(locale);
+  const labels = routes.labels;
+  if (path === "/docs") return [{ label: labels.docs }];
+
+  const root: Crumb = { label: labels.docs, href: "/docs" };
   const parts = path.split("/").filter(Boolean);
 
   if (parts[1] === "getting-started") {
-    const page = docStartPages.find((item) => item.href === path);
-    return [root, { label: page?.title ?? "快速开始" }];
+    return [root, { label: routeLabel(locale, path) }];
   }
 
   if (parts[1] === "foundations") {
     const slug = parts[2];
-    const page = slug ? foundations.find((item) => item.slug === slug) : undefined;
-    if (!slug) return [root, { label: "基础" }];
-    return [root, { label: "基础", href: "/docs/foundations" }, { label: page?.title ?? slug }];
+    if (!slug)
+      return [root, { label: routeLabel(locale, "/docs/foundations", labels.foundations) }];
+    return [
+      root,
+      {
+        label: routeLabel(locale, "/docs/foundations", labels.foundations),
+        href: "/docs/foundations",
+      },
+      { label: routeLabel(locale, path, slug) },
+    ];
   }
 
   if (parts[1] === "components") {
     const slug = parts[2];
     const entry = slug ? registry.find((item) => item.slug === slug) : undefined;
-    if (!slug) return [root, { label: "组件" }];
+    if (!slug) return [root, { label: routeLabel(locale, "/docs/components", labels.components) }];
     if (entry?.category === "Conversation") {
-      return [root, { label: "AI 元素", href: "/docs/components/chat" }, { label: entry.name }];
+      return [
+        root,
+        { label: labels.aiElements, href: "/docs/components/chat" },
+        { label: entry.name },
+      ];
     }
-    return [root, { label: "组件", href: "/docs/components" }, { label: entry?.name ?? slug }];
+    return [
+      root,
+      {
+        label: routeLabel(locale, "/docs/components", labels.components),
+        href: "/docs/components",
+      },
+      { label: entry?.name ?? slug },
+    ];
   }
 
   if (parts[1] === "patterns") {
-    const page = patterns.find((item) => item.href === path);
     return [
       root,
-      { label: "组件", href: "/docs/components" },
-      { label: page?.title ?? parts[2] ?? "文档" },
+      {
+        label: routeLabel(locale, "/docs/components", labels.components),
+        href: "/docs/components",
+      },
+      { label: routeLabel(locale, path, parts[2]) },
     ];
   }
 
   if (parts[1] === "resources") {
-    const page = resources.find((item) => item.href === path);
-    return [root, { label: "资源" }, { label: page?.title ?? parts[2] ?? "资源" }];
+    return [
+      root,
+      { label: labels.resources },
+      { label: routeLabel(locale, path, parts[2] ?? labels.resources) },
+    ];
   }
 
   return [root];
@@ -189,90 +157,101 @@ export function getBreadcrumbs(pathname: string): Crumb[] {
 
 /** Table of contents for the current docs pathname; empty when the page has no sections. */
 export function getToc(pathname: string): TocItem[] {
-  const path = normalizePath(pathname);
-  if (STATIC_TOC[path]) return STATIC_TOC[path];
-  if (path.startsWith("/docs/foundations/")) {
-    return FOUNDATION_TOC[path.slice("/docs/foundations/".length)] ?? [];
-  }
-  if (path.startsWith("/docs/components/")) {
-    const slug = path.slice("/docs/components/".length);
-    const entry = registry.find((item) => item.slug === slug);
-    if (!entry) return [];
-    const meta = entry.meta as Record<string, Record<string, string> | undefined>;
-    const has = (key: string) => Object.keys(meta[key] ?? {}).length > 0;
-    const ids = componentSectionIds;
-    const items: TocItem[] = [
-      { id: ids.installation, label: "安装" },
-      { id: ids.usage, label: "使用" },
-      { id: ids.examples, label: "示例" },
-    ];
-    if (entry.name === "AskUserQuestion") {
-      items.push({ id: "interaction", label: "交互约定" }, { id: "recording", label: "录屏" });
-    }
-    if (entry.name === "ChatMessageRail") {
-      items.push({ id: "recording", label: "录屏" });
-    }
+  const { locale, path } = stripLocale(pathname);
+  const routes = getRoutes(locale);
+  const route = routes.routes[path];
+  if (route?.toc) return route.toc;
+  if (route?.kind !== "component" || !route.slug) return [];
+
+  const entry = registry.find((item) => item.slug === route.slug);
+  if (!entry) return [];
+  const meta = entry.meta as Record<string, Record<string, string> | undefined>;
+  const has = (key: string) => Object.keys(meta[key] ?? {}).length > 0;
+  const labels = routes.sectionLabels;
+  const ids = componentSectionIds;
+  const items: TocItem[] = [
+    { id: ids.installation, label: labels.installation },
+    { id: ids.usage, label: labels.usage },
+    { id: ids.examples, label: labels.examples },
+  ];
+  if (entry.name === "AskUserQuestion") {
     items.push(
-      { id: ids.whenToUse, label: "什么时候用" },
-      { id: ids.whenNotToUse, label: "什么时候不用" },
+      { id: "interaction", label: labels.interaction },
+      { id: "recording", label: labels.recording },
     );
-    if (has("variants")) items.push({ id: ids.variants, label: "Variants" });
-    if (has("sizes")) items.push({ id: ids.sizes, label: "Sizes" });
-    if (has("tones")) items.push({ id: ids.tones, label: "Tones" });
-    if (has("states")) items.push({ id: ids.states, label: "States" });
-    if (has("parts")) items.push({ id: ids.parts, label: "Parts" });
-    items.push(
-      { id: ids.props, label: "Props" },
-      { id: ids.tokens, label: "使用的 token" },
-      { id: ids.accessibility, label: "无障碍" },
-    );
-    if (chatTermsForComponent(entry.name).length > 0) {
-      items.push({ id: ids.vocabulary, label: "词汇表" });
-    }
-    items.push({ id: ids.doDont, label: "Do / Don't" });
-    return items;
   }
-  return [];
+  if (entry.name === "ChatMessageRail") {
+    items.push({ id: "recording", label: labels.recording });
+  }
+  items.push(
+    { id: ids.whenToUse, label: labels.whenToUse },
+    { id: ids.whenNotToUse, label: labels.whenNotToUse },
+  );
+  if (has("variants")) items.push({ id: ids.variants, label: labels.variants });
+  if (has("sizes")) items.push({ id: ids.sizes, label: labels.sizes });
+  if (has("tones")) items.push({ id: ids.tones, label: labels.tones });
+  if (has("states")) items.push({ id: ids.states, label: labels.states });
+  if (has("parts")) items.push({ id: ids.parts, label: labels.parts });
+  items.push(
+    { id: ids.props, label: labels.props },
+    { id: ids.tokens, label: labels.tokens },
+    { id: ids.accessibility, label: labels.accessibility },
+  );
+  if (chatTermsForComponent(locale, entry.name).length > 0) {
+    items.push({ id: ids.vocabulary, label: labels.vocabulary });
+  }
+  items.push({ id: ids.doDont, label: labels.doDont });
+  return items;
 }
 
 /**
- * Right-hand TOC tree for foundations: 基础 → six pages → the active page's sections.
- * Every other route (including component pages) uses the flat page-section TOC. */
+ * Right-hand TOC tree for foundations: Foundations → six pages → the active page's
+ * sections. Every other route (including component pages) uses the flat page-section TOC.
+ */
 export function getTocTree(pathname: string): TocTreeNode[] | null {
-  const path = normalizePath(pathname);
-  if (path === "/docs/foundations" || path.startsWith("/docs/foundations/")) {
-    const sections = path === "/docs/foundations" ? [] : getToc(path);
-    return [
-      {
-        href: "/docs/foundations",
-        label: "基础",
-        active: path === "/docs/foundations",
-        children: foundations.map((foundation) => {
-          const href = `/docs/foundations/${foundation.slug}`;
-          const active = path === href;
-          return {
-            href,
-            label: foundation.title,
-            active,
-            children:
-              active && sections.length > 0
-                ? sections.map((section) => ({ id: section.id, label: section.label }))
-                : undefined,
-          };
-        }),
-      },
-    ];
-  }
-  return null;
+  const { locale, path } = stripLocale(pathname);
+  if (path !== "/docs/foundations" && !path.startsWith("/docs/foundations/")) return null;
+  const routes = getRoutes(locale);
+  const foundationRoutes = Object.keys(routes.routes).filter(
+    (route) => routes.routes[route]?.kind === "foundation",
+  );
+  const sections = path === "/docs/foundations" ? [] : getToc(pathname);
+  return [
+    {
+      href: localePath(locale, "/docs/foundations"),
+      label: routeLabel(locale, "/docs/foundations", routes.labels.foundations),
+      active: path === "/docs/foundations",
+      children: foundationRoutes.map((route) => {
+        const href = localePath(locale, route);
+        const active = path === route;
+        return {
+          href,
+          label: routeLabel(locale, route),
+          active,
+          children:
+            active && sections.length > 0
+              ? sections.map((section) => ({ id: section.id, label: section.label }))
+              : undefined,
+        };
+      }),
+    },
+  ];
 }
 
 /** Previous and next docs pages for the pager. */
 export function getPager(pathname: string): { prev?: PagerEntry; next?: PagerEntry } {
-  const path = normalizePath(pathname);
-  const index = docPages.findIndex((page) => page.href === path);
+  const { locale, path } = stripLocale(pathname);
+  const pages = getDocPages(locale);
+  const index = pages.findIndex((page) => stripLocale(page.href).path === path);
   if (index === -1) return {};
   return {
-    prev: index > 0 ? docPages[index - 1] : undefined,
-    next: index < docPages.length - 1 ? docPages[index + 1] : undefined,
+    prev: index > 0 ? pages[index - 1] : undefined,
+    next: index < pages.length - 1 ? pages[index + 1] : undefined,
   };
 }
+
+/** Compatibility export for e2e specs: zh-order docs page hrefs without trailing slash. */
+export const docPages: PagerEntry[] = getDocPages("zh-CN").map((page) => ({
+  href: stripLocale(page.href).path,
+  title: page.title,
+}));

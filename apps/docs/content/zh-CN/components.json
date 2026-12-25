@@ -1,0 +1,1057 @@
+{
+  "heading": {
+    "description": "区块与页面标题；层级结构与视觉字号分开控制。",
+    "whenToUse": "页面标题、区块标题，需要进入文档大纲的位置。",
+    "whenNotToUse": [
+      {
+        "case": "正文强调",
+        "useInstead": "Text 配合合适的 tone"
+      },
+      {
+        "case": "卡片内的短标题",
+        "useInstead": "CardTitle"
+      },
+      {
+        "case": "按钮或标签文字",
+        "useInstead": "Button 或 Badge"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "display": "48/56，落地页主标题。",
+      "xl": "32/40，大区块标题。",
+      "lg": "24/32，页面主标题。",
+      "md": "18/28，默认区块标题。",
+      "sm": "16/24，卡片或小节标题。"
+    },
+    "example": "<Heading level={2} size=\"md\">项目</Heading>"
+  },
+  "text": {
+    "description": "正文与辅助文字的语义包装。",
+    "whenToUse": "正文、说明、标签等成段或成行的文字。",
+    "whenNotToUse": [
+      {
+        "case": "页面或区块标题",
+        "useInstead": "Heading"
+      },
+      {
+        "case": "单个状态的短标签",
+        "useInstead": "Badge"
+      },
+      {
+        "case": "可点击的动作",
+        "useInstead": "Button"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "body-lg": "阅读面正文，16/24。",
+      "body-md": "默认正文，14/20。",
+      "body-sm": "密集元数据，12/16。",
+      "label-md": "表单标签，14/20 中等字重。",
+      "label-sm": "小号标签，12/16 半粗。",
+      "caption": "仅保留给旧的 11px 用法。"
+    },
+    "tones": {
+      "primary": "正文与可操作文字。",
+      "secondary": "说明与元数据。",
+      "tertiary": "可跳过的信息；不要放在 raised 表面上。"
+    },
+    "example": "<Text tone=\"secondary\" size=\"body-sm\">最近更新 3 分钟前</Text>"
+  },
+  "button": {
+    "description": "触发一个动作；导航请用链接。",
+    "whenToUse": "提交表单、确认操作，或触发一个明确的状态变化。",
+    "whenNotToUse": [
+      {
+        "case": "只是跳转到另一个页面",
+        "useInstead": "路由的 <Link>，或用 <Button render={<Link href=\"/settings\" />}> 渲染链接"
+      },
+      {
+        "case": "空间很窄的纯图标动作",
+        "useInstead": "IconButton"
+      },
+      {
+        "case": "在多个选项之间切换",
+        "useInstead": "Chip 或 Tabs"
+      }
+    ],
+    "variants": {
+      "filled": "页面上唯一最重要的动作，每屏最多 1 个。",
+      "tonal": "次要动作，默认选择。",
+      "text": "低强调动作，如取消、重置。",
+      "outlined": "需要边框区隔的次要动作。",
+      "ghost": "工具栏或菜单内的无底色动作。"
+    },
+    "sizes": {
+      "xs": "28px 高的行内引用、密集消息工具栏；不要用于主操作。",
+      "sm": "紧凑工具栏",
+      "md": "默认",
+      "lg": "页头主操作"
+    },
+    "example": "<Button variant=\"filled\">保存</Button>",
+    "counterExample": "<Button bg=\"#ffcbf1\" paddingX={24}>保存</Button>"
+  },
+  "icon-button": {
+    "description": "只有图标的动作按钮，必须提供无障碍名称。",
+    "whenToUse": "工具栏、头部、卡片角落等空间很窄的动作。",
+    "whenNotToUse": [
+      {
+        "case": "动作有文字标签",
+        "useInstead": "Button"
+      },
+      {
+        "case": "在选项间切换",
+        "useInstead": "Chip 或 Tabs"
+      },
+      {
+        "case": "只是展示状态",
+        "useInstead": "Dot 或 Badge"
+      }
+    ],
+    "variants": {
+      "ghost": "默认；工具栏内不抢视觉。",
+      "filled": "页面上最重要的图标动作，谨慎使用。",
+      "tonal": "次要图标动作。",
+      "text": "低强调，如关闭。",
+      "outlined": "需要边框区隔。"
+    },
+    "sizes": {
+      "sm": "40px",
+      "md": "48px",
+      "lg": "56px"
+    },
+    "example": "<IconButton label=\"关闭\" variant=\"ghost\"><CloseIcon /></IconButton>"
+  },
+  "field": {
+    "description": "把 label、description、error 与一个表单控件关联起来。",
+    "whenToUse": "任何需要可见标签的 Input、Textarea 或 Select。",
+    "whenNotToUse": [
+      {
+        "case": "只有搜索框且已有 aria-label",
+        "useInstead": "Input 加 aria-label"
+      },
+      {
+        "case": "一组单选或多选",
+        "useInstead": "Fieldset 结构 + 各自的 radio/checkbox"
+      },
+      {
+        "case": "非表单的说明文字",
+        "useInstead": "Text"
+      }
+    ],
+    "variants": {},
+    "example": "<Field label=\"项目名称\" description=\"用于看板展示\"><Input /></Field>",
+    "counterExample": "<Input placeholder=\"邮箱\" />"
+  },
+  "input": {
+    "description": "单行文本输入。",
+    "whenToUse": "一行的文本、数字、邮箱、密码等输入。",
+    "whenNotToUse": [
+      {
+        "case": "多行文本",
+        "useInstead": "Textarea"
+      },
+      {
+        "case": "从固定选项中选择",
+        "useInstead": "Select"
+      },
+      {
+        "case": "没有可见标签的场景",
+        "useInstead": "Input 加 aria-label"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "sm": "36px，密集表单。",
+      "md": "40px，默认。"
+    },
+    "example": "<Field label=\"名称\"><Input placeholder=\"项目名称\" /></Field>"
+  },
+  "select": {
+    "description": "从固定选项中选择一个值；列表导航、typeahead 与 portal 由底座负责。",
+    "whenToUse": "5 个以上固定选项，或需要保持表单行高一致。",
+    "whenNotToUse": [
+      {
+        "case": "只有 2-4 个选项且希望一眼看全",
+        "useInstead": "Chip 组或 radio 组"
+      },
+      {
+        "case": "需要同时选择多个值",
+        "useInstead": "Checkbox 列表（Phase C）"
+      },
+      {
+        "case": "选项来自远程搜索",
+        "useInstead": "Combobox（Phase C）"
+      }
+    ],
+    "variants": {},
+    "parts": {
+      "Select.Trigger": "触发按钮；placeholder 在未选时显示。",
+      "Select.Content": "Portal + Positioner + Popup。",
+      "Select.Item": "一个选项；需要 ItemText 提供文本。",
+      "Select.ItemIndicator": "选中标记。",
+      "Select.Group": "选项分组。",
+      "Select.GroupLabel": "分组标题。"
+    },
+    "example": "<Select defaultValue=\"todo\"><Select.Trigger aria-label=\"状态\" /><Select.Content><Select.Item value=\"todo\"><Select.ItemText>待办</Select.ItemText></Select.Item></Select.Content></Select>"
+  },
+  "textarea": {
+    "description": "多行文本输入。",
+    "whenToUse": "描述、备注、评论等多行输入。",
+    "whenNotToUse": [
+      {
+        "case": "一行即可容纳",
+        "useInstead": "Input"
+      },
+      {
+        "case": "固定选项",
+        "useInstead": "Select"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "sm": "80px 起，密集表单。",
+      "md": "96px 起，默认。"
+    },
+    "example": "<Field label=\"备注\"><Textarea rows={4} /></Field>"
+  },
+  "avatar": {
+    "description": "人物或实体的身份标识，缺图时回退到首字母。",
+    "whenToUse": "用户、团队、项目所有者的身份展示。",
+    "whenNotToUse": [
+      {
+        "case": "展示状态",
+        "useInstead": "Dot"
+      },
+      {
+        "case": "展示分类",
+        "useInstead": "Badge"
+      },
+      {
+        "case": "需要点击进入资料页",
+        "useInstead": "IconButton 或 Button 包住 Avatar"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "sm": "32px，列表内。",
+      "md": "40px，默认。",
+      "lg": "48px，详情页。"
+    },
+    "example": "<Avatar alt=\"安冉\" fallback=\"安\" src=\"/me.png\" />",
+    "counterExample": "<Avatar alt=\"\" fallback=\"安\" />"
+  },
+  "badge": {
+    "description": "不可交互的短状态标签。",
+    "whenToUse": "一两个词的状态：进行中、已归档、需要确认。",
+    "whenNotToUse": [
+      {
+        "case": "用户可以点击或筛选",
+        "useInstead": "Chip"
+      },
+      {
+        "case": "需要移除的标记",
+        "useInstead": "Chip 带 onRemove"
+      },
+      {
+        "case": "一句话的错误提示",
+        "useInstead": "Banner 或 Field 的 error"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "sm": "20px，默认。",
+      "md": "24px，行高更宽松时。"
+    },
+    "tones": {
+      "neutral": "默认状态，无情绪。",
+      "accent": "品牌相关或当前选中。",
+      "success": "已完成、通过。",
+      "warning": "需要留意但没有失败。",
+      "info": "中性提示。",
+      "error": "失败或阻塞。"
+    },
+    "example": "<Badge tone=\"success\">已完成</Badge>",
+    "counterExample": "<Badge onClick={() => setFilter(\"doing\")}>进行中</Badge>"
+  },
+  "card": {
+    "description": "把相关内容放进一个有边界的表面；结构由 compound 部件表达。",
+    "whenToUse": "一组需要被看成整体的内容：项目、设置分组、摘要。",
+    "whenNotToUse": [
+      {
+        "case": "只是页面分区，不需要边界",
+        "useInstead": "Heading + Text + 间距"
+      },
+      {
+        "case": "浮在页面上、可关闭的层",
+        "useInstead": "Dialog"
+      },
+      {
+        "case": "一条短状态",
+        "useInstead": "Badge"
+      }
+    ],
+    "variants": {},
+    "parts": {
+      "CardHeader": "标题与描述的容器。",
+      "CardTitle": "卡片标题，渲染为 h3。",
+      "CardDescription": "标题下的一行说明。",
+      "CardContent": "主体内容。",
+      "CardFooter": "底部动作区。"
+    },
+    "example": "<Card><CardHeader><CardTitle>项目</CardTitle></CardHeader><CardContent>…</CardContent></Card>"
+  },
+  "chip": {
+    "description": "可选中、可选移除的筛选标记。",
+    "whenToUse": "筛选条件、已选标签、可切换的短选项。",
+    "whenNotToUse": [
+      {
+        "case": "纯展示状态",
+        "useInstead": "Badge"
+      },
+      {
+        "case": "在页面之间切换",
+        "useInstead": "Tabs"
+      },
+      {
+        "case": "触发一次性动作",
+        "useInstead": "Button"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "selected": "选中时使用 accent 容器色，并通过 aria-pressed 暴露状态。",
+      "unselected": "未选中时是中性边框，不抢视觉。"
+    },
+    "example": "<Chip selected>已完成</Chip>",
+    "counterExample": "<Chip>进行中</Chip>",
+    "propDefaults": {
+      "removeLabel": "移除"
+    }
+  },
+  "dot": {
+    "description": "极小的状态圆点，默认纯装饰。",
+    "whenToUse": "列表行、时间线、在线状态等需要一个小色点的地方。",
+    "whenNotToUse": [
+      {
+        "case": "需要文字说明状态",
+        "useInstead": "Badge"
+      },
+      {
+        "case": "需要用户操作",
+        "useInstead": "Chip 或 Button"
+      },
+      {
+        "case": "没有文字或 aria-label 解释颜色含义",
+        "useInstead": "Badge（颜色不能是唯一信息）"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "sm": "6px",
+      "md": "8px"
+    },
+    "tones": {
+      "neutral": "未知或中性。",
+      "accent": "品牌相关。",
+      "success": "在线、正常。",
+      "warning": "需要注意。",
+      "info": "提示。",
+      "error": "异常。"
+    },
+    "example": "<Dot tone=\"success\" label=\"在线\" />",
+    "counterExample": "<Dot tone=\"error\" />"
+  },
+  "ask-user-question": {
+    "description": "Agent 对话中的提问卡片：逐题呈现单选、多选与自由输入，带进度、跳过、收起和显式提交。",
+    "whenToUse": "Agent 需要用户确认方向、偏好或补充信息，并希望把答案作为一次批量回复提交时。",
+    "whenNotToUse": [
+      {
+        "case": "只需要一次性的允许或拒绝确认",
+        "useInstead": "ChatApproval"
+      },
+      {
+        "case": "只需要一个独立的单行文本输入",
+        "useInstead": "Input 或 Textarea"
+      },
+      {
+        "case": "只是展示静态选项列表，不需要提交答案",
+        "useInstead": "Card + Chip"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "idle": "等待回答。单选在非最后一题选择后 200ms 自动进入下一题，最后一题保留显式提交。",
+      "selected": "选项选中：accent.container 表面、accent.base 指示器，行内文字切到 accent.container-foreground。",
+      "multi": "multiSelect 题使用原生 checkbox 与方形指示器；单选用原生 radio 与圆形指示器。",
+      "custom": "自由输入行与选项同高；单选时替换已选选项，多选时与已选项并存。",
+      "skipped": "Skip 将当前题记为 skipped；最后一题跳过或提交时带上全部答案。",
+      "submitting": "submitting 禁用所有控件并在表单上标记 aria-busy。",
+      "collapsed": "收起后只保留标题行与截断的题目；题体使用 hidden 离开 Tab 顺序与无障碍树。",
+      "incomplete": "未回答就按 Next / Submit 时在 role=status 提示并把焦点送回第一个控件。",
+      "reduced-motion": "选项颜色过渡与收起箭头旋转立即完成；不改变布局属性。"
+    },
+    "parts": {
+      "header": "眉标、题号进度、收起与关闭按钮。",
+      "question": "fieldset + legend；可选 detail 说明放在题干下方。",
+      "options": "原生 radio / checkbox 输入包裹在整行 label 中；描述通过 aria-describedby 关联。",
+      "custom": "有选项时是行内 Other 输入，无选项时是带可见标签的 Textarea。",
+      "footer": "Skip（text）、Back（outlined）、Next / Send answer（filled）与状态播报。"
+    },
+    "example": "<AskUserQuestion label=\"Agent question\" questions={questions} onSubmit={handleAnswers} />",
+    "counterExample": "<AskUserQuestion questions={questions} />（label 必填；表单没有无障碍名称）",
+    "extras": {
+      "interaction": {
+        "heading": "交互约定",
+        "items": [
+          "单选、多选与自由输入共用同一张卡片，进度与跳过按题保留。",
+          "数字键 1-9 选择选项；焦点在输入框内时不拦截按键。",
+          "单选非末题选择后 200ms 自动前进，最后一题保留显式提交。",
+          "收起只影响题体，草稿不丢；提交返回完整答案批次。"
+        ]
+      },
+      "recording": {
+        "heading": "录屏：提问卡片",
+        "description": "一次只问一题；选项用原生 radio / checkbox。单选非末题短暂停顿后自动前进，最后一题显式提交。",
+        "videoLabel": "AskUserQuestion 交互录屏",
+        "videoCaption": "单选自动前进、多选与自定义答案、收起再展开、提交答案批次；静音，60 fps，11.6 秒。"
+      }
+    },
+    "limits": {
+      "questions": "至少传入一个问题；questions 的 id 序列变化时清空草稿。",
+      "optionCount": "每题前 9 个选项支持数字键 1–9 快捷键并显示提示。",
+      "filledPerView": 1,
+      "autoAdvance": "只在单选且不是最后一题时自动前进；焦点在文本输入框内不拦截数字键。",
+      "recommended": "recommended 只显示 Recommended 徽标，不会自动选中选项。",
+      "width": "卡片占满容器，最大宽度 28rem。",
+      "height": "收起与展开即时完成，不播放高度动画。"
+    }
+  },
+  "chat": {
+    "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列。",
+    "whenToUse": "组装 agent 对话界面时作为外层容器，内部放 ChatMessageList、ChatComposer 等独立组件。",
+    "whenNotToUse": [
+      {
+        "case": "只需要一条消息气泡或一个滚动区",
+        "useInstead": "ChatMessage 或 ChatMessageList"
+      },
+      {
+        "case": "需要全屏的富文本编辑器",
+        "useInstead": "Textarea 或应用自己的编辑器"
+      },
+      {
+        "case": "只需要一次性的通知",
+        "useInstead": "Toast"
+      }
+    ],
+    "variants": {},
+    "states": {},
+    "example": "<Chat className=\"h-96\"><ChatMessageList label=\"Conversation\"><ChatMessage from=\"assistant\">…</ChatMessage></ChatMessageList><ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
+    "counterExample": "<div className=\"flex flex-col gap-2\"><ChatComposer … /></div>（漏掉 min-h-0，滚动区无法收缩）",
+    "limits": {
+      "layout": "仅提供 flex min-h-0 flex-col gap-3 的布局语义；消息、滚动、输入与产物行为由各自组件负责。",
+      "type": "继承 font-sans、text-body-md 与 text-content-primary；不渲染额外容器。"
+    }
+  },
+  "chat-approval": {
+    "description": "内联授权卡：保留对话上下文，用 Allow / Deny 两个对等动作询问许可，并把结果以 role=status 播报。",
+    "whenToUse": "agent 准备执行有副作用的动作，需要用户在对话流里就地允许或拒绝时。",
+    "whenNotToUse": [
+      {
+        "case": "必须阻断整个界面的确认",
+        "useInstead": "Dialog"
+      },
+      {
+        "case": "只是提示用户结果，不需要选择",
+        "useInstead": "Toast 或 ChatStatus"
+      },
+      {
+        "case": "只是工具调用的详情展开",
+        "useInstead": "ChatToolCall"
+      }
+    ],
+    "variants": {
+      "idle": "等待授权：显示等宽的 Allow / Deny 两个动作。",
+      "approved": "已允许：用 success 色显示结果，role=status 播报。",
+      "denied": "已拒绝：用 error 色显示结果，role=status 播报。"
+    },
+    "states": {
+      "row-in": "挂载时用 row-in token 淡入上移；reduced motion 下不播放。"
+    },
+    "example": "<ChatApproval title=\"Publish 3 drafts?\" description=\"This makes them public.\" onAllow={allow} onDeny={deny} result={result} />",
+    "counterExample": "onAllow 和 onDeny 共用同一个回调（两个动作必须可区分）",
+    "limits": {
+      "actions": "两个动作等宽、同级；结果出现后不再渲染按钮。",
+      "title": "title 必填并作为 group 的无障碍名称（aria-labelledby）。",
+      "result": "result 由应用状态驱动；组件不自行改变结果。"
+    }
+  },
+  "chat-artifact-panel": {
+    "description": "产物侧栏：push 模式挤压对话主列、保留上下文，面板用 translate 从右侧滑入；支持时用元素级 View Transition 重排。",
+    "whenToUse": "对话旁边的文档、代码或图片等产物需要打开查看，同时希望保留对话上下文时。",
+    "whenNotToUse": [
+      {
+        "case": "需要阻断当前任务的模态确认",
+        "useInstead": "Dialog"
+      },
+      {
+        "case": "只是展示一行可展开的工具证据",
+        "useInstead": "ChatToolCall"
+      },
+      {
+        "case": "内容需要独立路由页面",
+        "useInstead": "应用路由或链接"
+      }
+    ],
+    "variants": {
+      "push": "挤压主列到一半宽度，对话文字重新换行。",
+      "overlay": "覆盖在主列之上，用 overlay 阴影分层。"
+    },
+    "states": {
+      "open": "面板 translate-x-0 可见，关闭时 translate-x-full 并保持 inert 与 aria-hidden。",
+      "reflow": "支持的浏览器用元素级 startViewTransition 完成 push 重排；不支持或 reduced motion 时即时切换。",
+      "reduced-motion": "不启动 View Transition，面板 translate 过渡移除，焦点仍按请求移动。"
+    },
+    "example": "<ChatArtifactPanel open={open} onOpenChange={setOpen} label=\"Artifact\" panel={<Artifact />}>…</ChatArtifactPanel>",
+    "counterExample": "对 width 做 CSS transition 来模拟 push（布局属性动画会抖动；用 View Transition 或即时切换）",
+    "limits": {
+      "width": "面板固定占容器一半宽度；容器本身负责圆角、边框与 overflow-hidden。",
+      "focus": "requestOpen(next, { focus: true }) 在切换后把焦点送到面板或主列。",
+      "closedContent": "关闭时面板同时 inert 与 aria-hidden，内部焦点与指针都不可达。"
+    }
+  },
+  "chat-citation": {
+    "description": "行内全圆角引用胶囊；悬停或聚焦时弹出带 overlay 层级的来源卡。",
+    "whenToUse": "在回答正文里标注来源，并让读者就地从胶囊查看来源标题与域名。",
+    "whenNotToUse": [
+      {
+        "case": "来源需要独立阅读全文或长列表",
+        "useInstead": "普通链接或页面脚注区域"
+      },
+      {
+        "case": "需要在多个来源之间切换的复杂弹层",
+        "useInstead": "HoverCard"
+      },
+      {
+        "case": "只是标签或状态词",
+        "useInstead": "Badge"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "open": "悬停或聚焦胶囊时来源卡打开；受控时由 open / onOpenChange 驱动。",
+      "reduced-motion": "来源卡直接显示或隐藏，去掉位移、缩放与淡入淡出。"
+    },
+    "example": "<ChatCitation label=\"Source 1: wrenfield.com\" domain=\"wrenfield.com\" title=\"E-bike battery guide\">1</ChatCitation>",
+    "counterExample": "<ChatCitation domain=\"wrenfield.com\" title=\"…\">1</ChatCitation>（label 必填）",
+    "limits": {
+      "label": "label 必填，成为引用胶囊的无障碍名称，例如 Source 1: wrenfield.com。",
+      "pill": "全圆角胶囊，标签尽量不超过 12 字符；来源卡不是第二个可聚焦动作。",
+      "elevation": "来源卡使用 elevation-overlay 阴影，不额外叠加边框层级。"
+    }
+  },
+  "chat-composer": {
+    "description": "Agent 对话的输入区：受控单行输入、可移除附件 Chip，以及随生成态切换的发送/停止按钮。",
+    "whenToUse": "在 agent 对话底部收集一条受控输入，附带可移除附件，并在生成中提供停止动作。",
+    "whenNotToUse": [
+      {
+        "case": "多行长文本或富文本编辑",
+        "useInstead": "Textarea 或应用自己的编辑器"
+      },
+      {
+        "case": "只需要一个独立输入框，没有附件和发送状态",
+        "useInstead": "Input"
+      },
+      {
+        "case": "只需要一次性的允许或拒绝确认",
+        "useInstead": "ChatApproval"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "idle": "等待输入；发送按钮以 submit 提交表单，空内容或纯空白不会触发 onSubmit。",
+      "generating": "生成中：表单标记 aria-busy，发送按钮切换为停止；没有 onStop 时按钮禁用。",
+      "attachments": "有附件时在输入上方渲染可移除 Chip；每个 Chip 的移除按钮单独可聚焦。",
+      "reduced-motion": "发送与停止图标直接替换，去掉缩放与淡入。"
+    },
+    "example": "<ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />",
+    "counterExample": "<ChatComposer value={value} onValueChange={setValue} onSubmit={send} />（label 必填）",
+    "limits": {
+      "input": "受控单行 Input；空字符串或纯空白不会提交。",
+      "send": "发送/停止是同一个 IconButton，label 随状态变为 submitLabel 或 stopLabel。",
+      "attachments": "移除按钮的无障碍名称固定为 Remove <label>。",
+      "form": "回车提交走原生 form submit；Enter 在输入框内可提交。"
+    }
+  },
+  "chat-message": {
+    "description": "一条对话消息：按 from 区分发送者、按 state 表达生成或失败，操作栏固定行高并在隐藏时 inert。",
+    "whenToUse": "在对话记录里渲染单条用户、助手或系统消息，并提供悬停/聚焦操作与错误重试。",
+    "whenNotToUse": [
+      {
+        "case": "整段对话需要滚动与贴底跟随",
+        "useInstead": "ChatMessageList"
+      },
+      {
+        "case": "只需要一个通知或提示条",
+        "useInstead": "Toast 或 Card"
+      },
+      {
+        "case": "需要内联授权确认",
+        "useInstead": "ChatApproval"
+      }
+    ],
+    "variants": {
+      "user": "用户消息：右对齐，raised 表面。",
+      "assistant": "助手消息：左对齐，默认表面与边框。",
+      "system": "系统提示：居中、无气泡。"
+    },
+    "states": {
+      "complete": "完成态，气泡无状态标记。",
+      "streaming": "生成中：气泡标记 aria-busy。",
+      "error": "失败：保留已有文本，显示 role=alert 与行内 Retry，并轻微 shake。",
+      "actionsOpen": "受控展开消息操作；不传时由 hover / focus 控制，隐藏时 inert。",
+      "reduced-motion": "错误 shake 与操作栏淡入移除，其余语义不变。"
+    },
+    "example": "<ChatMessage from=\"assistant\" actions={<Button size=\"xs\">Copy</Button>}>Battery life is the strongest angle.</ChatMessage>",
+    "counterExample": "<ChatMessage from=\"assistant\" state=\"error\" onRetry={retry}>…</ChatMessage> 之外再弹 Toast（保留正文并在行内重试）",
+    "limits": {
+      "actions": "操作栏始终挂载在固定行高内；隐藏时 inert 且不进入 Tab 顺序。",
+      "error": "失败时不得清空已生成文本；Retry 必须在行内。",
+      "label": "默认按发送者给出无障碍名称，可用 label 覆盖。"
+    }
+  },
+  "chat-message-list": {
+    "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest。",
+    "whenToUse": "承载一条对话的多条消息，需要键盘可滚动的命名区域与可选的新消息跟随。",
+    "whenNotToUse": [
+      {
+        "case": "只需要静态展示一段消息",
+        "useInstead": "ChatMessage + 普通布局，不需要滚动区"
+      },
+      {
+        "case": "页面本身滚动而不需要内部滚动区",
+        "useInstead": "直接排列 ChatMessage"
+      },
+      {
+        "case": "需要消息目录或定位控件",
+        "useInstead": "ChatMessageRail"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "stickToBottom": "新消息到达或重渲染后自动滚到底部；用户向上滚轮、触摸上滑或滚出 40px 阈值时立即放手。",
+      "jump": "离开底部后 Jump to latest 按钮可聚焦并可点击操作；回到阈值内时重新 inert 并淡出。",
+      "reduced-motion": "Jump to latest 的滚动使用 instant，按钮淡入淡出过渡移除。"
+    },
+    "example": "<ChatMessageList label=\"Conversation\" stickToBottom className=\"h-64\">…</ChatMessageList>",
+    "counterExample": "<div className=\"overflow-y-auto\">…</div>（没有 label、不可聚焦，也没有新消息跟随）",
+    "limits": {
+      "label": "label 必填，成为 role=region 的无障碍名称。",
+      "threshold": "距底部 40px 内视为贴底；向上滚动后停止自动跟随。",
+      "scrollbar": "保留原生滚动条；滚动区域可 Tab 聚焦并带 focus-visible 焦点环。"
+    }
+  },
+  "chat-message-rail": {
+    "description": "AI 对话的消息迷你地图：每条用户消息一个刻度，悬停或键盘预览后跳转。",
+    "whenToUse": "长对话需要快速定位历史用户消息时，叠加在消息滚动区的起始侧。",
+    "whenNotToUse": [
+      {
+        "case": "只有一两条消息",
+        "useInstead": "直接显示消息，不需要定位控件"
+      },
+      {
+        "case": "需要完整的消息目录或搜索",
+        "useInstead": "在应用侧提供目录，并用 ChatMessageList 承载消息"
+      },
+      {
+        "case": "触摸设备",
+        "useInstead": "rail 在 pointer: coarse 下隐藏，使用消息内跳转或普通滚动"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "active": "activeIndex 对应视口内消息，刻度叠加深色 foreground。",
+      "preview": "指针或键盘选择最近的刻度时，显示右侧预览卡；点击后清除。",
+      "controlled": "传入 previewIndex 时预览完全受控，否则由组件内部管理。",
+      "coarse-pointer": "pointer: coarse 时整个 rail 隐藏，避免触摸误触。",
+      "reduced-motion": "刻度缩放和预览显隐过渡立即完成，预览不缩放、不位移。"
+    },
+    "example": "<ChatMessageRail label=\"Conversation messages\" items={items} activeIndex={activeIndex} onJump={(item, index) => jumpTo(index)} />",
+    "counterExample": "<ChatMessageRail items={items} onJump={() => {}} />（label 必填，预览动作需要无障碍名称）",
+    "extras": {
+      "recording": {
+        "heading": "录屏：消息小地图",
+        "description": "鼠标沿轨道滑过每条用户消息的预览，点击第 4 条刻度跳到对应消息。",
+        "videoLabel": "消息小地图交互录屏",
+        "videoCaption": "悬停预览、点击第 4 条刻度跳转、离开后淡出；静音，60 fps，6.3 秒。"
+      }
+    },
+    "limits": {
+      "itemCount": "少于两条消息时返回 null。",
+      "railWidth": "固定 72px；命中 strip 在 start-8、宽 40px；刻度 24×2px 从 strip 左缘开始。",
+      "previewWidth": "320px；user 单行省略，assistant 最多 3 行、60px。",
+      "focus": "整条 rail 是一个原生 button；预览卡不抢焦点、不进入 tab 顺序。",
+      "motion": "只使用 motion.state-change；只动 scale / translate / opacity。"
+    }
+  },
+  "chat-status": {
+    "description": "状态词加上适合等待时长的循环：三点、扫光、计时器或阶段名交叉淡化；状态词必填。",
+    "whenToUse": "模型正在思考或工具正在执行、完成度不可测量时，用一句具体状态词说明在做什么。",
+    "whenNotToUse": [
+      {
+        "case": "进度可以真实测量",
+        "useInstead": "Progress"
+      },
+      {
+        "case": "结构已知的内容占位",
+        "useInstead": "Skeleton"
+      },
+      {
+        "case": "需要展示多步工具调用",
+        "useInstead": "ChatToolTimeline"
+      }
+    ],
+    "variants": {
+      "dots": "三点依次上浮，适合短等待。",
+      "shimmer": "状态词上有窄幅扫光，适合 Thinking 这类短状态。",
+      "ticker": "带计时数字的状态词，tabular-nums 保持宽度稳定。",
+      "phase": "阶段名切换时旧词用 swap-out 淡出、新词用 swap-in 淡入。"
+    },
+    "states": {
+      "thinking": "思考中：循环播放，aria-live=off 避免反复播报。",
+      "working": "执行中：循环播放。",
+      "done": "完成：停止循环，圆点用 success 色，aria-live=polite。",
+      "error": "失败：停止循环，圆点用 error 色，aria-live=polite。",
+      "reduced-motion": "所有循环停止并移除动画，状态词保持可见。"
+    },
+    "example": "<ChatStatus variant=\"shimmer\" label=\"Thinking about your request…\" state=\"thinking\" />",
+    "counterExample": "<ChatStatus variant=\"dots\" label=\"\" />（label 必填）",
+    "limits": {
+      "label": "label 必填；循环不能脱离状态词单独使用。",
+      "phase": "phase 变体用旧词宽度做定位，标签应保持短句；reduced motion 下直接替换。",
+      "durations": "不能传入任意时长；节奏只来自 motion token。"
+    }
+  },
+  "chat-streaming-text": {
+    "description": "四种流式文本呈现：新块淡入、末尾方块光标、逐字打字机与已提交的 markdown 片段。",
+    "whenToUse": "回答正在流式到达时，用与出现方式匹配的变体把 token 变成可读的文本。",
+    "whenNotToUse": [
+      {
+        "case": "完成后的静态正文",
+        "useInstead": "Text"
+      },
+      {
+        "case": "只需要说明正在思考，还没有文本",
+        "useInstead": "ChatStatus"
+      },
+      {
+        "case": "需要把回答拆成多条消息",
+        "useInstead": "ChatMessage + ChatMessageList"
+      }
+    ],
+    "variants": {
+      "fade": "已提交的 markdown 块按 stream-in token 淡入；块内继续增长的文字不重播动画。",
+      "caret": "流式文本末尾的方块光标，streaming=false 时移除。",
+      "typewriter": "短句按 45ms 或 motion.typewriter token 逐字显示，节奏在播放中可暂停。",
+      "markdown": "已提交片段；emphasis 片段闪一次 markdown-flash。"
+    },
+    "states": {
+      "typewriter-playing": "playing=false 时暂停逐字计时，保留已经显示的字符。",
+      "typewriter-complete": "整段文本显示后触发一次 onComplete。",
+      "streaming": "caret 变体在 streaming=true 时显示光标。",
+      "reduced-motion": "淡入与闪烁移除，打字机直接显示完整文本。"
+    },
+    "example": "<ChatStreamingText variant=\"fade\" blocks={[\"First block\", \"Second block\"]} />",
+    "counterExample": "<ChatStreamingText variant=\"caret\" text=\"…\" streaming={false} /> 时仍期待光标出现（光标只在 streaming 为真时保留）",
+    "limits": {
+      "typewriter": "只适合短句或开场白；长回答逐字显示会让人等待。",
+      "markdown": "调用方只在语义边界提交 emphasis 片段，组件不做增量解析。",
+      "durations": "节奏只来自 motion token，不接受自定义 duration。"
+    }
+  },
+  "chat-tool-call": {
+    "description": "一行工具调用卡片，折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
+    "whenToUse": "把一次工具调用收成可展开的一行，在对话里保留 input / output 证据而不倾倒原始 JSON。",
+    "whenNotToUse": [
+      {
+        "case": "多次工具调用需要按时间轴排列",
+        "useInstead": "ChatToolTimeline"
+      },
+      {
+        "case": "需要人类授权才能继续",
+        "useInstead": "ChatApproval"
+      },
+      {
+        "case": "只是静态信息卡片",
+        "useInstead": "Card"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "等待执行：左侧显示中性圆点。",
+      "running": "执行中：旋转弧播放，状态名经 sr-only 补全。",
+      "done": "完成：旋转弧交叉淡化为对勾。",
+      "error": "失败：左侧圆点切换为 error 色。",
+      "collapsed": "默认折叠，只显示标题、状态、meta 与 chevron。",
+      "expanded": "展开面板显示 children；只有 opacity / translate 过渡。",
+      "reduced-motion": "chevron 旋转与面板淡入位移立即完成。"
+    },
+    "example": "<ChatToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>…</ChatToolCall>",
+    "counterExample": "<ChatToolCall title=\"Searched the web\" status=\"running\">…</ChatToolCall> 嵌套在 ChatToolTimeline 中（两者只选其一）",
+    "limits": {
+      "layout": "展开即时改变布局，不得对 height / grid-template 做过渡。",
+      "titleRow": "标题单行省略；完整标题与状态仍可被辅助技术读取。",
+      "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除。"
+    }
+  },
+  "chat-tool-timeline": {
+    "description": "带竖轨的有序工具行；新行用 row-in 进入，状态点从旋转弧交叉淡化为对勾。",
+    "whenToUse": "一次回答包含多个工具调用，需要按顺序展示进度与结果，并给出计数标题时。",
+    "whenNotToUse": [
+      {
+        "case": "只需要单个可展开详情的工具调用",
+        "useInstead": "ChatToolCall"
+      },
+      {
+        "case": "展示可测量的整体完成百分比",
+        "useInstead": "Progress"
+      },
+      {
+        "case": "展示等待中的单一状态词",
+        "useInstead": "ChatStatus"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "等待执行：显示中性圆点。",
+      "running": "执行中：显示旋转弧。",
+      "done": "完成：旋转弧交叉淡化为对勾。",
+      "error": "失败：圆点切换为 error 色。",
+      "heading": "传入 heading 时作为 aria-live=polite 的计数标签显示。",
+      "reduced-motion": "新行 row-in 与状态交叉淡化立即完成。"
+    },
+    "example": "<ChatToolTimeline label=\"Tool activity\" heading=\"Running 2 tools\" items={[{ id: \"search\", title: \"Searching\", status: \"running\" }]} />",
+    "counterExample": "<ChatToolTimeline items={items} label=\"\" />（label 必填）",
+    "limits": {
+      "order": "列表使用 ol；每条 item 的 id 必须唯一。",
+      "label": "label 必填，成为列表的无障碍名称。",
+      "rail": "竖轨是纯装饰（1px border-strong），不承载交互。"
+    }
+  },
+  "menu": {
+    "description": "附加在触发控件上的命令菜单；键盘导航与 typeahead 由底座负责。",
+    "whenToUse": "一组针对当前对象的次要动作，例如“重命名 / 复制 / 删除”。",
+    "whenNotToUse": [
+      {
+        "case": "在几个互斥选项中选择一个值",
+        "useInstead": "Select"
+      },
+      {
+        "case": "页面级导航",
+        "useInstead": "侧边栏链接或 Tabs"
+      },
+      {
+        "case": "只有一个动作",
+        "useInstead": "Button"
+      }
+    ],
+    "variants": {},
+    "parts": {
+      "Menu.Trigger": "打开菜单的控件，支持 render。",
+      "Menu.Content": "Portal + Positioner + Popup。",
+      "Menu.Item": "一条命令；data-highlighted 表示键盘高亮。",
+      "Menu.Group": "动作分组。",
+      "Menu.GroupLabel": "分组标题。",
+      "Menu.Separator": "分组之间的分隔线。"
+    },
+    "example": "<Menu><Menu.Trigger render={<Button />}>更多</Menu.Trigger><Menu.Content><Menu.Item>重命名</Menu.Item></Menu.Content></Menu>",
+    "counterExample": "<Menu><Menu.Trigger>状态</Menu.Trigger><Menu.Content><Menu.Item>已完成</Menu.Item></Menu.Content></Menu>"
+  },
+  "tabs": {
+    "description": "在同级视图之间切换；roving tabindex 与 aria-controls 由底座负责。",
+    "whenToUse": "同一对象下的并列视图，例如“日常 / 周报”。",
+    "whenNotToUse": [
+      {
+        "case": "页面之间的导航",
+        "useInstead": "路由链接"
+      },
+      {
+        "case": "一次只选一个筛选值",
+        "useInstead": "Chip 或 Select"
+      },
+      {
+        "case": "需要同时展示两组内容",
+        "useInstead": "并排的 Card"
+      }
+    ],
+    "variants": {
+      "filled": "分段控件外观，适合 2-4 个短标签。",
+      "underlined": "下划线外观，适合内容型页面。"
+    },
+    "sizes": {},
+    "states": {
+      "active": "data-active 由底座设置，不要手写选中态。"
+    },
+    "example": "<Tabs defaultValue=\"daily\" variant=\"filled\"><Tabs.List><Tabs.Tab value=\"daily\">日常</Tabs.Tab></Tabs.List><Tabs.Panel value=\"daily\">…</Tabs.Panel></Tabs>",
+    "counterExample": "<Tabs.Tab value=\"/settings\">设置</Tabs.Tab>"
+  },
+  "dialog": {
+    "description": "模态对话框：焦点陷阱、Escape、滚动锁定与 aria-modal 由底座负责。",
+    "whenToUse": "需要用户确认、补充信息或完成一个打断式任务。",
+    "whenNotToUse": [
+      {
+        "case": "只是一条不需要回应的提示",
+        "useInstead": "Toast"
+      },
+      {
+        "case": "一个不打断上下文的浮层",
+        "useInstead": "Popover（Phase C）或 Menu"
+      },
+      {
+        "case": "页面之间的导航",
+        "useInstead": "路由 <Link>"
+      }
+    ],
+    "variants": {},
+    "parts": {
+      "Dialog.Trigger": "打开对话框的控件，支持 render。",
+      "Dialog.Content": "Portal + Backdrop + Popup 的组合。",
+      "Dialog.Title": "必填标题，成为对话框的无障碍名称。",
+      "Dialog.Description": "说明文字，关联为 aria-describedby。",
+      "Dialog.Close": "关闭控件，支持 render。",
+      "Dialog.Footer": "底部动作区。"
+    },
+    "example": "<Dialog><Dialog.Trigger render={<Button />}>删除</Dialog.Trigger><Dialog.Content><Dialog.Title>确认删除？</Dialog.Title></Dialog.Content></Dialog>",
+    "counterExample": "<Dialog.Content>此操作不可撤销。</Dialog.Content>"
+  },
+  "hover-card": {
+    "description": "悬停、聚焦或点击触发器时出现的浮动卡片：可承载链接、按钮或选项组，支持键盘进入、Escape 与焦点离开关闭。",
+    "whenToUse": "需要在不离开当前上下文的情况下预览补充信息，并让用户直接操作卡片里的链接、按钮或选项。",
+    "whenNotToUse": [
+      {
+        "case": "需要用户确认、补充信息或完成一个打断式任务",
+        "useInstead": "Dialog"
+      },
+      {
+        "case": "需要一组针对当前对象的命令动作",
+        "useInstead": "Menu"
+      },
+      {
+        "case": "内容应当一直留在页面里，不需要悬停或点击触发",
+        "useInstead": "Card"
+      },
+      {
+        "case": "在表单里从多个互斥值中选择一个",
+        "useInstead": "Select"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "closed": "默认状态，弹层不挂载。",
+      "hover-open": "指针在触发器上停留 delay 毫秒后打开；移入卡片或途经触发器与卡片之间时保持打开，移出后经 closeDelay 关闭。",
+      "focus-open": "键盘聚焦触发器后延迟打开，不抢焦点；ArrowDown / ArrowUp 把焦点送入卡片首尾可聚焦控件（没有可聚焦控件时焦点留在触发器）。",
+      "press-open": "点击或轻触触发器打开；已打开时再次激活不关闭，而是把焦点移到第一个可聚焦控件。",
+      "reduced-motion": "弹层只过渡 opacity 与 scale；prefers-reduced-motion 下立即显示与消失。"
+    },
+    "parts": {
+      "HoverCard": "根组件，管理 open / defaultOpen / onOpenChange 以及触发器与卡片之间的焦点交接。",
+      "HoverCard.Trigger": "默认渲染 button 的触发器，支持 render、delay、closeDelay；暴露 aria-expanded 与打开时的 aria-controls。",
+      "HoverCard.Content": "Portal + Positioner + Popup；接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。"
+    },
+    "example": "<HoverCard><HoverCard.Trigger render={<Button />}>查看定义</HoverCard.Trigger><HoverCard.Content><Text size=\"body-sm\">悬停或聚焦触发器时显示。</Text></HoverCard.Content></HoverCard>",
+    "counterExample": "<HoverCard><HoverCard.Trigger><a>查看定义</a></HoverCard.Trigger><HoverCard.Content role=\"tooltip\"><button>操作</button></HoverCard.Content></HoverCard>",
+    "limits": {
+      "interactive": "弹层可交互，不是 tooltip；不要给它加 role=tooltip。",
+      "focus": "悬停或聚焦打开时不抢焦点；焦点只在卡片有可聚焦控件且用户按 ArrowDown / ArrowUp 或再次激活已打开的触发器时进入卡片。点击卡片内非聚焦区域时焦点落在卡片容器上；关闭时若焦点仍在卡片内会回到触发器。",
+      "defaultDelay": "默认 delay 600ms、closeDelay 300ms；需要更快响应的控件可缩短。",
+      "portal": "弹层 Portal 到 document.body，内容需要自己的可访问语义与名称。",
+      "noClickToggle": "再次激活触发器不会关闭卡片；关闭由指针移出、点击外部、Escape 或焦点离开触发。"
+    }
+  },
+  "progress": {
+    "description": "可测量的确定进度环或进度条；value 与 label 必填。",
+    "whenToUse": "任务有真实的完成比例，并且这个比例会更新，例如索引来源或上传文件。",
+    "whenNotToUse": [
+      {
+        "case": "完成度不可测量",
+        "useInstead": "ChatStatus（状态词 + spin / typing dots）"
+      },
+      {
+        "case": "只是占位布局",
+        "useInstead": "Skeleton"
+      },
+      {
+        "case": "需要步骤而不是百分比",
+        "useInstead": "ChatToolTimeline"
+      }
+    ],
+    "variants": {
+      "bar": "水平进度条，适合表格行或页面宽度。",
+      "ring": "紧凑的进度环，中间显示百分比，适合卡片角落。"
+    },
+    "example": "<Progress value={64} label=\"Indexing 25 sources\" variant=\"ring\" />",
+    "counterExample": "<Progress value={null} label=\"Loading\" />（不确定进度用 ChatStatus）",
+    "limits": {
+      "determinateOnly": true,
+      "label": "required",
+      "value": "0 到 max；超出会被夹紧。",
+      "valueText": "使用 tabular-nums，避免数字宽度跳动。"
+    }
+  },
+  "skeleton": {
+    "description": "结构已知时的占位块；扫光来自 skeleton motion token。",
+    "whenToUse": "列表、卡片或固定布局正在加载，形状已经可以预测时。",
+    "whenNotToUse": [
+      {
+        "case": "AI 回答的长度和结构都未知",
+        "useInstead": "ChatStatus（状态词 + typing dots / shimmer）"
+      },
+      {
+        "case": "需要展示可测量的完成度",
+        "useInstead": "Progress"
+      },
+      {
+        "case": "空状态而不是加载状态",
+        "useInstead": "Text + 一个创建动作的 Button"
+      }
+    ],
+    "variants": {
+      "text": "一行文字占位，高 8px、全圆角。",
+      "block": "块级内容占位，高 64px。",
+      "circle": "头像或图标占位，40×40px。"
+    },
+    "example": "<Skeleton variant=\"text\" className=\"w-48\" />",
+    "counterExample": "<div style={{ width: 192, height: 8, background: \"#e1e3e3\" }} />",
+    "limits": {
+      "ariaHidden": "始终装饰性；加载状态必须另有文字或 live region。",
+      "reducedMotion": "停止扫光，显示静态 surface.muted 块。",
+      "radius": "只能使用 rounded-* token；不要手写 px 圆角。"
+    }
+  },
+  "toast": {
+    "description": "非阻塞的短暂通知；最多同时显示 limit 条（默认 3），超出时关闭最早的一条；live region、暂停与滑动关闭由底座负责。",
+    "whenToUse": "动作完成后的一次性确认，或不需要用户立即处理的问题。",
+    "whenNotToUse": [
+      {
+        "case": "必须让用户确认或补充信息",
+        "useInstead": "Dialog"
+      },
+      {
+        "case": "页面上常驻的状态",
+        "useInstead": "Badge 或 Banner（Phase C）"
+      },
+      {
+        "case": "表单字段错误",
+        "useInstead": "Field 的 error"
+      }
+    ],
+    "variants": {},
+    "parts": {
+      "Toast.Provider": "放在应用根部；包含 viewport 与 live region。",
+      "Toast.useToast": "返回 add / close / update / promise。",
+      "Toast.Action": "可选的操作按钮。"
+    },
+    "example": "<Toast.Provider><App /></Toast.Provider>；const toast = Toast.useToast(); toast.add({ title: \"已保存\" })"
+  }
+}

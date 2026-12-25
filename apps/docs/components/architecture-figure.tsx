@@ -1,6 +1,5 @@
-const ARCH_MEDIA = "/media/architecture";
-const ARCH_ALT =
-  "bdesign 架构循环：DESIGN.md 经 tokens build.mjs 编译为 styles.css、tailwind.css、tokens.json 与 tokens.d.ts；check.mjs 校验 lint、对比度、parity 与新鲜度；组件在 bdesign-react 中就位；文档站由这些组件构建。";
+import { getUi } from "@/lib/content/ui";
+import type { Locale } from "@/lib/i18n";
 
 /**
  * The 10 s architecture loop: theme-aware (html.dark swaps light/dark exports)
@@ -8,15 +7,17 @@ const ARCH_ALT =
  * animated GIF for its static final-frame PNG). Images are lazy so only the
  * displayed variant downloads once the figure scrolls into view.
  */
-export function ArchitectureFigure() {
+export function ArchitectureFigure({ locale }: { locale: Locale }) {
+  const ui = getUi(locale);
+  const alt = ui.architecture.alt;
   return (
     <figure className="flex min-w-0 flex-col gap-3">
       <div className="relative aspect-[960/620] w-full overflow-hidden rounded-lg bg-surface-raised">
         <img
           data-arch-media="light-motion"
           className="arch-media arch-media-light-motion absolute inset-0 h-full w-full object-contain"
-          src={`${ARCH_MEDIA}/bdesign-architecture-loop-light.gif`}
-          alt={ARCH_ALT}
+          src="/media/architecture/bdesign-architecture-loop-light.gif"
+          alt={alt}
           width={960}
           height={620}
           loading="lazy"
@@ -26,8 +27,8 @@ export function ArchitectureFigure() {
           data-arch-media="dark-motion"
           data-md-ignore
           className="arch-media arch-media-dark-motion absolute inset-0 h-full w-full object-contain"
-          src={`${ARCH_MEDIA}/bdesign-architecture-loop-dark.gif`}
-          alt={ARCH_ALT}
+          src="/media/architecture/bdesign-architecture-loop-dark.gif"
+          alt={alt}
           width={960}
           height={620}
           loading="lazy"
@@ -37,8 +38,8 @@ export function ArchitectureFigure() {
           data-arch-media="light-still"
           data-md-ignore
           className="arch-media arch-media-light-still absolute inset-0 h-full w-full object-contain"
-          src={`${ARCH_MEDIA}/bdesign-architecture-light.png`}
-          alt={ARCH_ALT}
+          src="/media/architecture/bdesign-architecture-light.png"
+          alt={alt}
           width={1440}
           height={929}
           loading="lazy"
@@ -48,8 +49,8 @@ export function ArchitectureFigure() {
           data-arch-media="dark-still"
           data-md-ignore
           className="arch-media arch-media-dark-still absolute inset-0 h-full w-full object-contain"
-          src={`${ARCH_MEDIA}/bdesign-architecture-dark.png`}
-          alt={ARCH_ALT}
+          src="/media/architecture/bdesign-architecture-dark.png"
+          alt={alt}
           width={1440}
           height={929}
           loading="lazy"
@@ -57,9 +58,7 @@ export function ArchitectureFigure() {
         />
       </div>
       <figcaption>
-        <p className="font-sans text-body-sm text-content-secondary">
-          10 秒循环；减少动态时显示静态终帧。
-        </p>
+        <p className="font-sans text-body-sm text-content-secondary">{ui.architecture.caption}</p>
       </figcaption>
     </figure>
   );

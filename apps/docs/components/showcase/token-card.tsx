@@ -1,8 +1,11 @@
 "use client";
 
-import { Text } from "@pterosaurscannotfly/bdesign-react";
+import { Text } from "@bdesign-react/Text";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { getShowcase } from "@/lib/content/showcase";
+import { formatMessage, localePath } from "@/lib/i18n";
+import { useLocale } from "@/lib/use-locale";
 import { ShowcaseCard } from "./card-shell";
 
 export type TokenSwatch = { token: string; label: string };
@@ -35,6 +38,8 @@ export function TokenCard({
   typeScale: TypeSpecimen[];
   className?: string;
 }) {
+  const locale = useLocale();
+  const copy = getShowcase(locale).token;
   const [status, setStatus] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -46,10 +51,10 @@ export function TokenCard({
     let message: string;
     try {
       await navigator.clipboard.writeText(value);
-      message = `已复制 ${token}`;
+      message = formatMessage(copy.copiedStatus, { token });
       setCopied(token);
     } catch {
-      message = "复制失败，请手动复制";
+      message = copy.failedStatus;
       setCopied(null);
     }
     if (message === lastAnnouncement) message += "\u00A0";
@@ -63,15 +68,10 @@ export function TokenCard({
   }
 
   return (
-    <ShowcaseCard
-      slot="token"
-      label="Token 标本"
-      hint="语义色板 · 字阶 · 点击复制 CSS 变量"
-      className={className}
-    >
+    <ShowcaseCard slot="token" label={copy.label} hint={copy.hint} className={className}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <Text as="p" size="body-sm" tone="secondary">
-          点击色块或字阶复制 CSS 变量；主题跟随系统切换。
+          {copy.copyInstruction}
         </Text>
         <p
           role="status"
@@ -90,7 +90,10 @@ export function TokenCard({
               <button
                 type="button"
                 onClick={() => copyToken(swatch.token)}
-                aria-label={`复制 CSS 变量 ${swatch.label}（${swatch.token}）`}
+                aria-label={formatMessage(copy.copyAria, {
+                  label: swatch.label,
+                  token: swatch.token,
+                })}
                 className="flex w-full flex-col gap-1.5 rounded-sm bg-surface-muted p-1.5 text-left transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] hover:bg-surface-raised-high motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               >
                 <span
@@ -109,7 +112,7 @@ export function TokenCard({
                     {swatch.label}
                   </span>
                   {isCopied ? (
-                    <span className="shrink-0 text-caption text-accent-text">已复制</span>
+                    <span className="shrink-0 text-caption text-accent-text">{copy.copied}</span>
                   ) : null}
                 </span>
               </button>
@@ -126,7 +129,10 @@ export function TokenCard({
               <button
                 type="button"
                 onClick={() => copyToken(spec.token)}
-                aria-label={`复制 CSS 变量 ${spec.token}（${spec.sample}）`}
+                aria-label={formatMessage(copy.typeCopyAria, {
+                  token: spec.token,
+                  sample: spec.sample,
+                })}
                 className="flex w-full flex-col gap-1 rounded-sm p-1 text-left transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] hover:bg-surface-muted motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               >
                 <span className={`${spec.className} block truncate text-content-primary`}>
@@ -148,13 +154,13 @@ export function TokenCard({
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
         <Link
-          href="/docs/foundations/color"
+          href={localePath(locale, "/docs/foundations/color")}
           className="inline-flex min-h-6 items-center rounded-sm text-label-sm text-accent-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         >
-          查看全部 token →
+          {copy.viewAll}
         </Link>
         <Text as="p" size="body-sm" tone="secondary">
-          每个值由 DESIGN.md 编译，check.mjs 校验明暗 parity 与对比度。
+          {copy.footerNote}
         </Text>
       </div>
     </ShowcaseCard>

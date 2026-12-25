@@ -1,0 +1,98 @@
+{
+  "hero": {
+    "versionLinkLabel": "DESIGN.md spec",
+    "titleBefore": "A design system that ",
+    "titleAccent": "verifies",
+    "titleAfter": " itself",
+    "primaryAction": "Get started",
+    "secondaryAction": "Browse components"
+  },
+  "facts": {
+    "components": "Semantic components",
+    "demos": "Live demos",
+    "foundations": "Foundation pages",
+    "roles": "Semantic roles (one set per theme)"
+  },
+  "showcase": {
+    "title": "Live components",
+    "lead": "Input, validation, overlays, conversation, and copying all run on this page; light and dark themes and reduced motion follow system settings."
+  },
+  "principles": {
+    "title": "Four principles",
+    "lead": "The system does not rely on convention to stay consistent; drift fails the command.",
+    "linkLabel": "Read the DESIGN.md guide →",
+    "items": [
+      {
+        "title": "Single source of truth",
+        "body": "Values, usage, and rationale all live in DESIGN.md; the stylesheet, Tailwind bridge, JSON, and types are generated from it, and drift fails."
+      },
+      {
+        "title": "Semantic components",
+        "body": "Components expose only variant, size, tone, and state and accept no color or padding; every color goes through a semantic token or a component token."
+      },
+      {
+        "title": "Verifiable",
+        "body": "A single pnpm check verifies structure, light/dark parity, WCAG contrast, prose coverage, generated-artifact freshness, and component contracts."
+      },
+      {
+        "title": "Self-documenting",
+        "body": "The docs site is built with bdesign components and tokens."
+      }
+    ]
+  },
+  "howItWorks": {
+    "title": "From one spec to a site",
+    "lead": "DESIGN.md is the single source of truth. build.mjs compiles it into CSS, the Tailwind bridge, JSON, and types; check.mjs regenerates them and compares against disk; components consume semantic tokens, and the docs site builds itself from those components.",
+    "linkLabel": "Read the DESIGN.md docs →",
+    "steps": [
+      { "name": "DESIGN.md", "body": "Single source of truth: tokens and prose" },
+      {
+        "name": "packages/tokens",
+        "body": "styles.css, tailwind.css, tokens.json, tokens.d.ts"
+      },
+      {
+        "name": "packages/react",
+        "body": "Components built from cva and semantic tokens"
+      },
+      { "name": "apps/docs", "body": "The docs site, built with the same components" }
+    ]
+  },
+  "quickStart": {
+    "title": "Start with two packages",
+    "lead": "styles.css includes tokens and component styles, so consumers do not need Tailwind. Import `@pterosaurscannotfly/bdesign/tailwind.css` when you use token utility classes in your own code.",
+    "linkLabel": "Read getting started",
+    "codeTitle": "SaveForm.tsx",
+    "code": "import \"@pterosaurscannotfly/bdesign-react/styles.css\";\nimport { Button, Field, Input } from \"@pterosaurscannotfly/bdesign-react\";\n\nexport function SaveForm() {\n  return (\n    <form>\n      <Field label=\"Project name\" description=\"Shown on the board\">\n        <Input placeholder=\"e.g. Mobile redesign\" />\n      </Field>\n      <Button variant=\"filled\">Save</Button>\n    </form>\n  );\n}"
+  },
+  "explore": {
+    "title": "AI elements and the full catalog",
+    "aiTitle": "AI element components",
+    "aiLead": "{terms} agent chat motion terms are spread across the Conversation component docs, covering {categories} categories of state; each page includes the term, implementation parameters, and a live demo.",
+    "aiMoments": [
+      {
+        "title": "Think",
+        "gloss": "Thinking",
+        "body": "Status words and phase names explain what the model is doing."
+      },
+      {
+        "title": "Write",
+        "gloss": "Writing",
+        "body": "Renders network chunks as blur-in, a caret, and progressive markdown."
+      },
+      {
+        "title": "Act",
+        "gloss": "Tool calls",
+        "body": "Tool rows, timelines, and approval cards track the agent's actions."
+      },
+      {
+        "title": "Deliver",
+        "gloss": "Delivery",
+        "body": "Completion ends with a crossfade; artifacts open in a drawer."
+      }
+    ],
+    "aiLinkLabel": "Browse AI elements →",
+    "categoriesTitle": "Component categories overview",
+    "categoriesLead": "{categories} categories · {components} components",
+    "categoriesLinkLabel": "Browse all components →"
+  }
+}

@@ -1,12 +1,23 @@
 "use client";
 
-import { Button, Dialog, IconButton } from "@pterosaurscannotfly/bdesign-react";
+import { Button } from "@bdesign-react/Button";
+import { Dialog } from "@bdesign-react/Dialog";
+import { IconButton } from "@bdesign-react/IconButton";
 import { useState } from "react";
-import { DocsSidebarGroups } from "./docs-sidebar-groups";
+import { getUi } from "@/lib/content/ui";
+import { useLocale } from "@/lib/use-locale";
+import { DocsSidebarGroups, type SidebarGroup } from "./docs-sidebar-groups";
 
-/** Below lg the sidebar becomes a "文档目录" Dialog drawer opened from the content header. */
-export function MobileDocsDirectory() {
+/** Below lg the sidebar becomes a docs-directory Dialog drawer opened from the content header. */
+export function MobileDocsDirectory({
+  groups,
+  pathname,
+}: {
+  groups: SidebarGroup[];
+  pathname: string;
+}) {
   const [open, setOpen] = useState(false);
+  const ui = getUi(useLocale());
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -27,27 +38,35 @@ export function MobileDocsDirectory() {
             strokeLinecap="round"
           />
         </svg>
-        文档目录
+        {ui.mobileDocsDirectory.trigger}
       </Dialog.Trigger>
       <Dialog.Content
         data-pagefind-ignore
         className="left-0 top-0 h-dvh w-[min(20rem,85vw)] translate-x-0 translate-y-0 overflow-y-auto rounded-none rounded-r-lg p-5"
       >
         <div className="flex items-start justify-between gap-3">
-          <Dialog.Title>文档目录</Dialog.Title>
-          <Dialog.Close render={<IconButton label="关闭文档目录" variant="ghost" size="sm" />}>
+          <Dialog.Title>{ui.mobileDocsDirectory.title}</Dialog.Title>
+          <Dialog.Close
+            render={<IconButton label={ui.mobileDocsDirectory.close} variant="ghost" size="sm" />}
+          >
             <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
               <path
                 d="M4 4l8 8M12 4l-8 8"
                 stroke="currentColor"
                 strokeWidth="1.5"
                 strokeLinecap="round"
+                strokeLinejoin="round"
               />
             </svg>
           </Dialog.Close>
         </div>
-        <nav aria-label="文档目录" className="mt-5 flex flex-col gap-6">
-          <DocsSidebarGroups touch onNavigate={() => setOpen(false)} />
+        <nav aria-label={ui.mobileDocsDirectory.navAria} className="mt-5 flex flex-col gap-6">
+          <DocsSidebarGroups
+            groups={groups}
+            pathname={pathname}
+            touch
+            onNavigate={() => setOpen(false)}
+          />
         </nav>
       </Dialog.Content>
     </Dialog>

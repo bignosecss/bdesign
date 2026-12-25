@@ -1,26 +1,22 @@
 "use client";
 
-import {
-  Button,
-  Card,
-  ChatApproval,
-  ChatArtifactPanel,
-  ChatCitation,
-  ChatComposer,
-  ChatMessage,
-  ChatMessageList,
-  ChatMessageRail,
-  ChatStatus,
-  ChatStreamingText,
-  ChatToolCall,
-  ChatToolTimeline,
-  Chip,
-  Progress,
-  Skeleton,
-  Text,
-  type ChatArtifactPanelHandle,
-  type ChatMessageRailItem,
-} from "@pterosaurscannotfly/bdesign-react";
+import { Button } from "@bdesign-react/Button";
+import { Card } from "@bdesign-react/Card";
+import { ChatApproval } from "@bdesign-react/ChatApproval";
+import { ChatArtifactPanel, type ChatArtifactPanelHandle } from "@bdesign-react/ChatArtifactPanel";
+import { ChatCitation } from "@bdesign-react/ChatCitation";
+import { ChatComposer } from "@bdesign-react/ChatComposer";
+import { ChatMessage } from "@bdesign-react/ChatMessage";
+import { ChatMessageList } from "@bdesign-react/ChatMessageList";
+import { ChatMessageRail, type ChatMessageRailItem } from "@bdesign-react/ChatMessageRail";
+import { ChatStatus } from "@bdesign-react/ChatStatus";
+import { ChatStreamingText } from "@bdesign-react/ChatStreamingText";
+import { ChatToolCall } from "@bdesign-react/ChatToolCall";
+import { ChatToolTimeline } from "@bdesign-react/ChatToolTimeline";
+import { Chip } from "@bdesign-react/Chip";
+import { Progress } from "@bdesign-react/Progress";
+import { Skeleton } from "@bdesign-react/Skeleton";
+import { Text } from "@bdesign-react/Text";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
 import { cn } from "@/lib/cn";

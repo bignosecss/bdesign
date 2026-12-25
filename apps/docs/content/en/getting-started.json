@@ -1,0 +1,50 @@
+{
+  "chooser": {
+    "lead": "Choose the installation path that fits your project.",
+    "aria": "Installation methods",
+    "cli": {
+      "title": "Source distribution (shadcn CLI)",
+      "description": "The CLI copies editable component source into your project."
+    },
+    "npm": {
+      "title": "npm package",
+      "description": "Compiled components and CSS; Tailwind is not required."
+    }
+  },
+  "cli": {
+    "heading": "Install with the shadcn CLI (source distribution)",
+    "intro": "The shadcn CLI copies the component source for @bdesign/<slug> into your project; the files are yours to read and modify. @bdesign is the registry namespace in components.json, independent of the npm package name.",
+    "prereq": "Requires React 19, Tailwind v4, and an initialized shadcn project (components.json and the @/* path alias in tsconfig/jsconfig).",
+    "registryHeading": "Configure the @bdesign namespace",
+    "registryLead": "Add @bdesign to registries in components.json, or add the same entry with the CLI command.",
+    "registriesTitle": "components.json",
+    "registryAddTitle": "bash · Add namespace",
+    "addHeading": "Add a component",
+    "addLead": "Replace button with any component slug. For the full list, see the [CLI registry](/docs/resources/registry); the catalog URL is `https://bdesign.bignose.xyz/r/registry.json`.",
+    "addTitle": "bash · Add component",
+    "rewriteNote": "The CLI writes source according to the aliases in components.json (by default @/components/ui/<slug>.tsx and @/lib/*) and installs @pterosaurscannotfly/bdesign. It injects `@import \"@pterosaurscannotfly/bdesign/tailwind.css\"`, `@import \"@pterosaurscannotfly/bdesign/styles.css\"`, md-state, and Chat shared styles into the CSS file specified in components.json. Tokens always come from the npm package and are never copied into the project.",
+    "importNote": "Import components from the copied files.",
+    "cliTitle": "SaveButton.tsx · copied source"
+  },
+  "npm": {
+    "heading": "Install from npm",
+    "body": "Apps using bdesign need React and React DOM 19 or later. When your project does not use Tailwind, or needs versioned compiled CSS, install @pterosaurscannotfly/bdesign-react. It depends on @pterosaurscannotfly/bdesign, and both packages share the same version v{version}. styles.css already includes tokens and the utilities components use, so Tailwind is not required.",
+    "installTitle": "bash · Install npm package",
+    "importNote": "Import the compiled styles and components.",
+    "npmTitle": "SaveForm.tsx · compiled package"
+  },
+  "usage": {
+    "usageSourceCode": "import { Button } from \"@/components/ui/button\";\n\nexport function SaveButton() {\n  return <Button variant=\"filled\">Save</Button>;\n}",
+    "usageCode": "import \"@pterosaurscannotfly/bdesign-react/styles.css\";\nimport { Button, Field, Input } from \"@pterosaurscannotfly/bdesign-react\";\n\nexport function SaveForm() {\n  return (\n    <form>\n      <Field label=\"Project name\" description=\"Shown on the board\">\n        <Input placeholder=\"e.g. Mobile redesign\" />\n      </Field>\n      <Button variant=\"filled\">Save</Button>\n    </form>\n  );\n}"
+  },
+  "tailwind": {
+    "heading": "Tailwind (optional)",
+    "body": "To use token utility classes in your own code, import @pterosaurscannotfly/bdesign/tailwind.css after @import \"tailwindcss\". It maps DESIGN.md semantic colors, radius, type scale, shadows, and easing to Tailwind v4. The shadcn CLI injects it automatically, so you can skip this section when installing with the CLI.",
+    "title": "app.css"
+  },
+  "nextSteps": {
+    "heading": "Next steps",
+    "lead": "Render the snippet above in your app; seeing the button means installation succeeded. Next, see the [Component catalog](/docs/components), the [CLI registry](/docs/resources/registry), and [Foundations](/docs/foundations).",
+    "repoNote": "For working in the repository or running verification commands, see the [README](https://github.com/bignosecss/bdesign/blob/main/README.md) and the [AGENTS.md command table](https://github.com/bignosecss/bdesign/blob/main/AGENTS.md)."
+  }
+}

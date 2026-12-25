@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { getUi } from "@/lib/content/ui";
+import { localePath, type Locale } from "@/lib/i18n";
 
 /** Rounded brand mark: the pink fill with near-black ink, per the color contract. */
 export function WordmarkMark({ className }: { className?: string }) {
@@ -16,10 +18,11 @@ export function WordmarkMark({ className }: { className?: string }) {
   );
 }
 
-export function Wordmark({ className }: { className?: string }) {
+export function Wordmark({ locale, className }: { locale: Locale; className?: string }) {
   return (
     <Link
-      href="/"
+      href={localePath(locale, "/")}
+      aria-label={getUi(locale).wordmark.homeAria}
       className={cn(
         "inline-flex items-center gap-2 rounded-md no-underline",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",

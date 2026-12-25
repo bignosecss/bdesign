@@ -20,7 +20,7 @@ export function LiveShowcase({
   typeScale: TypeSpecimen[];
 }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12" data-md-ignore>
       <ActionCard className="lg:col-span-4" />
       <FormCard className="lg:col-span-4" />
       <OverlayCard className="lg:col-span-4" />

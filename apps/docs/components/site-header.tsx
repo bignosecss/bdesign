@@ -1,7 +1,10 @@
 import Link from "next/link";
-import { githubUrl } from "@/lib/nav";
+import { getUi } from "@/lib/content/ui";
+import { getRoute } from "@/lib/content/routes";
+import { formatMessage, localePath, stripLocale, type Locale } from "@/lib/i18n";
+import { ariaCurrentFor, getPrimaryNav, githubUrl, licenseUrl, matchesPath } from "@/lib/nav";
 import { MobileMenu } from "./mobile-menu";
-import { PrimaryNav } from "./primary-nav";
+import { PrimaryNav, type HeaderNavItem } from "./primary-nav";
 import { SearchDialog } from "./search-dialog";
 import { ThemeToggle } from "./theme-toggle";
 import { Wordmark } from "./wordmark";
@@ -12,27 +15,59 @@ const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
 /** Shared site header for the marketing and docs shells. */
-export function SiteHeader({ version }: { version: string }) {
+export function SiteHeader({
+  version,
+  locale,
+  path,
+}: {
+  version: string;
+  locale: Locale;
+  path: string;
+}) {
+  const ui = getUi(locale);
+  const localizedPath = localePath(locale, path);
+  const logical = stripLocale(localizedPath).path;
+  const items: HeaderNavItem[] = getPrimaryNav(locale).map((item) => ({
+    id: item.id,
+    href: localePath(locale, item.href),
+    label: item.label,
+    active: matchesPath(localizedPath, item),
+    ariaCurrent: ariaCurrentFor(localizedPath, item),
+  }));
+  const target: Locale = locale === "en" ? "zh-CN" : "en";
+  const targetName = ui.languageSwitcher[target];
+  const switchLabel = formatMessage(ui.languageSwitcher.switchTo, { language: targetName });
+  const alternateHref = localePath(target, getRoute(target, logical) ? logical : "/");
+
   return (
     <header className="bd-header sticky top-0 z-40" data-pagefind-ignore>
       <div className="bd-header__bar flex h-14 w-full items-center gap-1 px-5">
-        <Wordmark />
+        <Wordmark locale={locale} />
         <Link
-          href="/docs/resources/changelog"
-          aria-label={`版本 v${version} 更新日志`}
+          href={localePath(locale, "/docs/resources/changelog")}
+          aria-label={formatMessage(ui.header.versionAria, { version })}
           className={`ml-1 hidden items-center rounded-md px-1 py-2 font-mono text-caption text-content-tertiary no-underline hover:text-content-secondary sm:inline-flex ${stateTransition} ${focusRing}`}
         >
           v{version}
         </Link>
-        <PrimaryNav />
+        <PrimaryNav ariaLabel={ui.header.navAria} items={items} />
         <div className="ml-auto flex items-center gap-0.5">
           <SearchDialog />
+          <Link
+            href={alternateHref}
+            hrefLang={target === "zh-CN" ? "zh-CN" : "en"}
+            aria-label={switchLabel}
+            title={switchLabel}
+            className={`inline-flex h-9 shrink-0 items-center rounded-full px-2.5 text-label-sm text-content-secondary no-underline transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] hover:bg-surface-raised hover:text-content-primary motion-reduce:transition-none ${focusRing}`}
+          >
+            {targetName}
+          </Link>
           <ThemeToggle />
           <a
             href={githubUrl}
             target="_blank"
             rel="noreferrer"
-            aria-label="GitHub 仓库"
+            aria-label={ui.header.githubAria}
             className={`hidden size-9 shrink-0 items-center justify-center rounded-full text-content-primary hover:bg-surface-raised lg:inline-flex ${stateTransition} ${focusRing}`}
           >
             <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
@@ -42,7 +77,14 @@ export function SiteHeader({ version }: { version: string }) {
               />
             </svg>
           </a>
-          <MobileMenu version={version} />
+          <MobileMenu
+            version={version}
+            locale={locale}
+            items={items}
+            quickStartHref={localePath(locale, "/docs/getting-started")}
+            githubUrl={githubUrl}
+            licenseUrl={licenseUrl}
+          />
         </div>
       </div>
     </header>

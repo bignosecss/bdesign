@@ -1,0 +1,79 @@
+{
+  "principlesHeading": "Four principles",
+  "principles": [
+    {
+      "title": "Single source of truth",
+      "body": "DESIGN.md holds values, usage, and rationale together; CSS, JSON, and types are generated from it, and drift fails."
+    },
+    {
+      "title": "Semantic components",
+      "body": "Components expose only variant, size, tone, and state; there is no style API such as color, padding, or fontSize."
+    },
+    {
+      "title": "Verifiable",
+      "body": "A single pnpm check verifies structure, light/dark parity, WCAG contrast, prose coverage, component contracts, and the registry dependency graph."
+    },
+    {
+      "title": "Self-documenting",
+      "body": "The docs site itself is built with bdesign."
+    }
+  ],
+  "liveDemo": {
+    "heading": "Live components",
+    "lead": "The first page renders the real Field, Toast, and Tabs components directly."
+  },
+  "howItWorks": {
+    "heading": "How it works",
+    "lead": "build.mjs compiles DESIGN.md into CSS, the Tailwind bridge, JSON, and types; check.mjs regenerates everything and compares it against disk; components consume semantic tokens, and the docs site builds itself from those components and exports the @bdesign source registry at /r/*.json. Doc pages use a full-bleed shell and a centered {contentMaxWidth} reading column."
+  },
+  "quality": {
+    "heading": "Where quality comes from",
+    "items": [
+      "build.mjs converts every color to OKLCH and asserts it round-trips exactly to the original hex.",
+      "check.mjs regenerates artifacts in memory and fails when disk is stale.",
+      "Every semantic role states Use / Avoid / Why.",
+      "Every component's meta.json states when not to use it and names the alternative component."
+    ]
+  },
+  "start": {
+    "heading": "Where to start",
+    "lead": "Pick the next page by goal; the left directory lists AI elements and the full catalog.",
+    "items": [
+      {
+        "href": "/docs/getting-started",
+        "title": "Getting started",
+        "body": "Get source through the shadcn CLI, or install the compiled npm package, then import styles and components."
+      },
+      {
+        "href": "/docs/foundations",
+        "title": "Foundations",
+        "body": "Six token foundation pages: color, typography, spacing, radius, elevation, and motion."
+      },
+      {
+        "href": "/docs/components",
+        "title": "Components",
+        "body": "Semantic component usage, props tables, live demos, and accessibility notes."
+      },
+      {
+        "href": "/docs/components/chat",
+        "title": "AI Elements",
+        "body": "13 Conversation components and vocabulary live demos spread across component pages."
+      },
+      {
+        "href": "/docs/resources/design-md",
+        "title": "DESIGN.md",
+        "body": "The source of truth's structure, layout rule, and generation pipeline."
+      },
+      {
+        "href": "/docs/resources/registry",
+        "title": "CLI registry",
+        "body": "Names and install commands for all {count} @bdesign component entries."
+      }
+    ]
+  },
+  "introDemos": {
+    "field": { "label": "Form", "hint": "Field · Input", "linkLabel": "Field docs →" },
+    "toast": { "label": "Overlay", "hint": "Toast", "linkLabel": "Toast docs →" },
+    "tabs": { "label": "Navigation", "hint": "Tabs", "linkLabel": "Tabs docs →" }
+  }
+}

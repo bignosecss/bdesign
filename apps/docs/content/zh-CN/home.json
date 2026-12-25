@@ -1,0 +1,84 @@
+{
+  "hero": {
+    "versionLinkLabel": "DESIGN.md 规范",
+    "titleBefore": "一套能",
+    "titleAccent": "自我验证",
+    "titleAfter": "的设计系统",
+    "primaryAction": "快速开始",
+    "secondaryAction": "浏览组件"
+  },
+  "facts": {
+    "components": "语义组件",
+    "demos": "live demo",
+    "foundations": "基础页面",
+    "roles": "语义角色（明/暗各一套）"
+  },
+  "showcase": {
+    "title": "正在运行的组件",
+    "lead": "输入、校验、弹层、对话与复制都在当前页面里运行；明暗主题与减少动态遵循系统设置。"
+  },
+  "principles": {
+    "title": "四个原则",
+    "lead": "系统不靠约定维持一致；偏离在命令里失败。",
+    "linkLabel": "阅读 DESIGN.md 说明 →",
+    "items": [
+      {
+        "title": "单一事实源",
+        "body": "值、用法与理由都在 DESIGN.md；样式表、Tailwind bridge、JSON 与类型由它生成，漂移即失败。"
+      },
+      {
+        "title": "语义组件",
+        "body": "组件只暴露 variant、size、tone、state，不接受 color 或 padding；每个颜色经过语义 token 或组件 token。"
+      },
+      {
+        "title": "可验证",
+        "body": "一条 pnpm check 校验结构、明暗 parity、WCAG 对比度、prose 覆盖、生成物新鲜度与组件契约。"
+      },
+      {
+        "title": "自我展示",
+        "body": "文档站由 bdesign 的组件和 token 构建。"
+      }
+    ]
+  },
+  "howItWorks": {
+    "title": "从一份规范到一个站点",
+    "lead": "DESIGN.md 是唯一事实源。build.mjs 把它编译成 CSS、Tailwind bridge、JSON 与类型；check.mjs 重新生成并比对磁盘；组件消费语义 token，文档站再用这些组件构建自己。",
+    "linkLabel": "查看 DESIGN.md 文档 →",
+    "steps": [
+      { "name": "DESIGN.md", "body": "唯一事实源：token 与 prose" },
+      { "name": "packages/tokens", "body": "styles.css、tailwind.css、tokens.json、tokens.d.ts" },
+      { "name": "packages/react", "body": "cva 与语义 token 构成的组件" },
+      { "name": "apps/docs", "body": "用同一套组件构建的文档站" }
+    ]
+  },
+  "quickStart": {
+    "title": "从两个包开始",
+    "lead": "styles.css 已包含 token 与组件样式，消费者不需要 Tailwind。在自己的代码里写 token 工具类时，再导入 `@pterosaurscannotfly/bdesign/tailwind.css`。",
+    "linkLabel": "阅读快速开始",
+    "codeTitle": "SaveForm.tsx",
+    "code": "import \"@pterosaurscannotfly/bdesign-react/styles.css\";\nimport { Button, Field, Input } from \"@pterosaurscannotfly/bdesign-react\";\n\nexport function SaveForm() {\n  return (\n    <form>\n      <Field label=\"项目名称\" description=\"用于看板展示\">\n        <Input placeholder=\"例如：移动端改版\" />\n      </Field>\n      <Button variant=\"filled\">保存</Button>\n    </form>\n  );\n}"
+  },
+  "explore": {
+    "title": "AI 元素与完整目录",
+    "aiTitle": "AI 元素组件",
+    "aiLead": "{terms} 个 agent chat 动效术语分布在 Conversation 组件文档中，覆盖 {categories} 类状态；每页收录术语、实现参数与 live demo。",
+    "aiMoments": [
+      { "title": "Think", "gloss": "思考", "body": "用状态词与阶段名说明模型在做什么。" },
+      {
+        "title": "Write",
+        "gloss": "书写",
+        "body": "把网络分块翻译成 blur-in、caret 与渐进 markdown。"
+      },
+      { "title": "Act", "gloss": "调用", "body": "工具行、时间轴与审批卡追踪 agent 的行动。" },
+      {
+        "title": "Deliver",
+        "gloss": "交付",
+        "body": "完成态用 crossfade 收束，产物在 drawer 中打开。"
+      }
+    ],
+    "aiLinkLabel": "浏览 AI 元素组件 →",
+    "categoriesTitle": "组件分类概览",
+    "categoriesLead": "{categories} 类 · {components} 个组件",
+    "categoriesLinkLabel": "浏览全部组件 →"
+  }
+}

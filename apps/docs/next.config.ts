@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
   transpilePackages: ["@pterosaurscannotfly/bdesign-react", "@pterosaurscannotfly/bdesign"],
+  experimental: {
+    globalNotFound: true,
+  },
 };
 
 export default nextConfig;

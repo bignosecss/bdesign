@@ -1,0 +1,201 @@
+{
+  "siteName": "bdesign",
+  "meta": {
+    "title": "bdesign — a design system that verifies itself",
+    "description": "bdesign is a verifiable, self-documenting product UI design system: a single-source-of-truth DESIGN.md, semantic components, enforced checks, and a docs site built from its own components."
+  },
+  "ogImageAlt": "bdesign: a design system that verifies itself. Single source of truth, semantic components, verifiable, self-documenting.",
+  "skipLink": "Skip to main content",
+  "wordmark": {
+    "homeAria": "bdesign home"
+  },
+  "header": {
+    "navAria": "Primary navigation",
+    "githubAria": "GitHub repository",
+    "versionAria": "Version v{version} changelog"
+  },
+  "languageSwitcher": {
+    "aria": "Language",
+    "switchTo": "Switch to {language}",
+    "en": "English",
+    "zh-CN": "Chinese"
+  },
+  "mobileMenu": {
+    "open": "Open menu",
+    "close": "Close menu",
+    "title": "Site navigation",
+    "navAria": "Mobile navigation",
+    "quickStart": "Get started",
+    "github": "GitHub",
+    "license": "MIT License",
+    "versionAria": "Version v{version} changelog"
+  },
+  "mobileDocsDirectory": {
+    "trigger": "Docs directory",
+    "title": "Docs directory",
+    "close": "Close docs directory",
+    "navAria": "Docs directory"
+  },
+  "sidebar": {
+    "asideAria": "Documentation navigation",
+    "navAria": "Documentation"
+  },
+  "footer": {
+    "navAria": "Footer navigation",
+    "tagline": "DESIGN.md is the single source of truth; the docs site is built with bdesign components and tokens.",
+    "project": "Project",
+    "github": "GitHub",
+    "license": "MIT License",
+    "builtWith": "built with bdesign",
+    "licenseShort": "MIT License"
+  },
+  "theme": {
+    "title": "Theme",
+    "triggerAria": "Theme: {mode}",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "search": {
+    "triggerLabel": "Search docs…",
+    "triggerAria": "Search docs",
+    "title": "Search docs",
+    "description": "Search by component name, token name, or usage.",
+    "closeAria": "Close search",
+    "error": "The search index is available after the build. Run pnpm docs:build and try again.",
+    "scriptError": "Pagefind UI did not load.",
+    "translations": {
+      "placeholder": "Search docs…",
+      "clear_search": "Clear",
+      "load_more": "Load more results",
+      "search_label": "Search this site's docs",
+      "filters_label": "Filters",
+      "zero_results": "No results for [SEARCH_TERM]",
+      "many_results": "[COUNT] results for [SEARCH_TERM]",
+      "one_result": "[COUNT] result for [SEARCH_TERM]",
+      "total_zero_results": "No results",
+      "total_one_result": "[COUNT] result",
+      "total_many_results": "[COUNT] results",
+      "alt_search": "No results for [SEARCH_TERM]; showing results for [DIFFERENT_TERM] instead",
+      "search_suggestion": "No results for [SEARCH_TERM]. Try one of these searches:",
+      "searching": "Searching for [SEARCH_TERM]…",
+      "results_label": "Search results",
+      "keyboard_navigate": "navigate",
+      "keyboard_select": "select",
+      "keyboard_clear": "clear",
+      "keyboard_close": "close",
+      "keyboard_search": "search",
+      "error_search": "Search failed",
+      "filter_selected_one": "[COUNT] selected",
+      "filter_selected_many": "[COUNT] selected",
+      "input_hint": "Results appear as you type",
+      "loading": "Loading"
+    }
+  },
+  "copy": {
+    "copy": "Copy",
+    "copyCode": "Copy code",
+    "copied": "Copied",
+    "copyFailed": "Copy failed",
+    "copiedAria": "Copied: {context}",
+    "failedAria": "Copy failed: {context}",
+    "copyCodeAria": "Copy code: {title}",
+    "missingDemo": "Demo {name} is not exported.",
+    "missingDemoRegistered": "Demo {name} is not registered."
+  },
+  "copyPage": {
+    "button": "Copy page",
+    "copied": "Copied",
+    "copyFailed": "Copy failed",
+    "groupAria": "Copy page actions",
+    "moreAria": "More copy options",
+    "viewMarkdown": "View Markdown",
+    "openInChatGpt": "Open in ChatGPT",
+    "openInClaude": "Open in Claude",
+    "newTabSuffix": " (opens in a new tab)",
+    "retryAria": "Click again to retry",
+    "prompt": "Read this bdesign documentation and answer my question from it: {url}"
+  },
+  "installation": {
+    "tabsAria": "Installation method",
+    "cli": "CLI",
+    "manual": "Manual",
+    "packageManagerAria": "Package manager",
+    "stepDependencies": "1. Install dependencies",
+    "stepFiles": "2. Copy source files",
+    "stepStyles": "3. Style prerequisites",
+    "copyCli": "Copy CLI install command: {name}",
+    "copyDependencies": "Copy dependency install command: {name}",
+    "copySource": "Copy source code",
+    "copyStyle": "Copy styles",
+    "expandAll": "Expand all",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "toggleAria": "{action}: {path}",
+    "copyAria": "{action}: {path}",
+    "copy": "Copy"
+  },
+  "demo": {
+    "preview": "Preview",
+    "code": "Code",
+    "reset": "Reset",
+    "copyCode": "Copy code",
+    "sectionAria": "{name} example",
+    "tabsAria": "{name} view",
+    "resetAria": "Reset {name} demo",
+    "copyCodeAria": "Copy code: {name}"
+  },
+  "propTable": {
+    "headings": ["Prop", "Type", "Default", "Notes"],
+    "empty": "No custom props; other DOM attributes pass through to the underlying element."
+  },
+  "pager": {
+    "navAria": "Previous and next pages",
+    "previous": "← Previous",
+    "next": "Next →",
+    "previousAria": "Previous page: {title}",
+    "nextAria": "Next page: {title}"
+  },
+  "toc": {
+    "title": "On this page",
+    "navAria": "On this page navigation"
+  },
+  "breadcrumbs": {
+    "aria": "Breadcrumbs"
+  },
+  "docs": {
+    "usageCopy": "Copy",
+    "usageCopyAria": "Copy usage import statement",
+    "default": "Default",
+    "useInstead": "Use instead {component}",
+    "do": "Do",
+    "dont": "Don't",
+    "exampleTitle": "example",
+    "counterExampleTitle": "incorrect",
+    "a11yKeyboard": "Keyboard",
+    "a11ySemantics": "Semantics",
+    "a11yFallback": "Follows native element semantics; no extra keyboard conventions.",
+    "vocabularySayThis": "Say this",
+    "vocabularyBuildWith": "Build with",
+    "vocabularyRelated": "Related",
+    "vocabularyPause": "Pause all demos",
+    "vocabularyPlay": "Play all demos",
+    "vocabularyReducedMotion": "Reduced motion is on, so demos are paused; press “Play all demos” to view them manually.",
+    "vocabularyTermCount": "{count} term",
+    "vocabularyTermsCount": "{count} terms"
+  },
+  "notFound": {
+    "eyebrow": "404",
+    "title": "Page not found",
+    "description": "The requested page could not be found; return to the docs or the home page to keep browsing.",
+    "heading": "This page does not exist",
+    "body": "The link may have moved, or the address has a typo. Legacy components, foundations, patterns, and resources links redirect to their new locations under /zh/docs/.",
+    "zh": "页面不存在：链接可能已移动，或地址中有拼写错误。",
+    "backDocs": "Back to docs",
+    "home": "Back to home"
+  },
+  "architecture": {
+    "alt": "A bdesign architecture loop: DESIGN.md is compiled by tokens build.mjs into styles.css, tailwind.css, tokens.json, and tokens.d.ts; check.mjs verifies lint, contrast, parity, and freshness; components live in bdesign-react; the docs site is built from those components.",
+    "caption": "10-second loop; reduced motion shows the static final frame."
+  }
+}

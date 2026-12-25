@@ -1,0 +1,14 @@
+{
+  "examplesHeading": "示例",
+  "forms": {
+    "demos": {
+      "NewProjectForm": "新建项目",
+      "InvalidEmailForm": "校验失败"
+    }
+  },
+  "feedback": {
+    "demos": {
+      "ProjectStatusList": "项目状态"
+    }
+  }
+}

@@ -11,7 +11,7 @@ test.describe("AskUserQuestion", () => {
   test("selects a single choice, submits it, and can be dismissed", async ({ page }) => {
     await page.goto(PAGE, { waitUntil: "networkidle" });
 
-    const preview = page.getByRole("region", { name: "SingleChoice 示例" });
+    const preview = page.getByRole("region", { name: "SingleChoice example" });
     const form = preview.getByRole("form", { name: "Battery angle question" });
     await expect(form).toBeVisible();
 
@@ -105,9 +105,11 @@ test.describe("AskUserQuestion", () => {
 
   test("documents the recording on the AskUserQuestion page", async ({ page }) => {
     await page.goto(PAGE, { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { name: "录屏：提问卡片", level: 2 })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Recording: question card", level: 2 }),
+    ).toBeVisible();
 
-    const video = page.getByLabel("AskUserQuestion 交互录屏");
+    const video = page.getByLabel("AskUserQuestion interaction recording");
     await video.scrollIntoViewIfNeeded();
     await expect(video).toBeVisible();
     await expect(video).toHaveAttribute(
@@ -149,5 +151,15 @@ test.describe("AskUserQuestion", () => {
       .toContain("rotate");
     const duration = await chevron.evaluate((node) => getComputedStyle(node).transitionDuration);
     expect(duration).toContain("0.15s");
+  });
+});
+
+test.describe("AskUserQuestion Chinese locale", () => {
+  test("localized section labels and recording metadata render under /zh", async ({ page }) => {
+    await page.goto("/zh/docs/components/ask-user-question/", { waitUntil: "networkidle" });
+    await expect(page.getByRole("region", { name: "SingleChoice 示例" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "录屏：提问卡片", level: 2 })).toBeVisible();
+    await expect(page.getByLabel("AskUserQuestion 交互录屏")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "交互约定", level: 2 })).toBeVisible();
   });
 });

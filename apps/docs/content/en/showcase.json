@@ -1,0 +1,124 @@
+{
+  "action": {
+    "label": "Action",
+    "hint": "Button · Badge · Chip",
+    "linkLabel": "Button docs →",
+    "badges": { "success": "Done", "info": "In progress", "warning": "Pending confirmation" },
+    "buttons": { "draft": "Save draft", "export": "Export", "cancel": "Cancel", "more": "More" },
+    "status": {
+      "draft": "Draft saved",
+      "export": "Export ready",
+      "cancel": "Changes canceled",
+      "more": "More actions",
+      "idle": "No action triggered"
+    },
+    "filters": ["All", "In progress", "Archived"],
+    "statusLine": "{action} · Filter: {filter}"
+  },
+  "form": {
+    "label": "Form",
+    "hint": "Field · Input · Select · Textarea",
+    "linkLabel": "Field docs →",
+    "email": {
+      "label": "Work email",
+      "description": "Used for notifications.",
+      "placeholder": "name@example.com",
+      "required": "Enter an email address",
+      "invalid": "Enter a valid email address"
+    },
+    "priority": {
+      "label": "Priority",
+      "description": "Determines task order in the list.",
+      "placeholder": "Select a priority",
+      "options": ["Urgent", "High", "Medium", "Low", "Later"],
+      "ariaLabel": "Priority"
+    },
+    "notes": { "label": "Notes", "placeholder": "Add details…" }
+  },
+  "overlay": {
+    "label": "Overlay",
+    "hint": "Dialog · Toast · Menu",
+    "linkLabel": "Dialog docs →",
+    "toastButton": "Show toast",
+    "toast": { "title": "Saved", "description": "Project settings updated." },
+    "dialog": {
+      "trigger": "Open dialog",
+      "title": "About bdesign",
+      "description": "Tokens, component contracts, and documentation live in one repository, and one command verifies that nothing has drifted.",
+      "close": "Close"
+    },
+    "menu": {
+      "trigger": "More actions",
+      "rename": "Rename",
+      "copyLink": "Copy link",
+      "remove": "Delete"
+    },
+    "initial": "Nothing selected",
+    "lastSelected": "Last menu selection: {value}"
+  },
+  "conversation": {
+    "label": "Conversation",
+    "hint": "AskUserQuestion · Radio · Free text",
+    "linkLabel": "AskUserQuestion docs →",
+    "question": {
+      "header": "Next step",
+      "question": "Where would you like to start with bdesign?",
+      "detail": "Pick a direction or type your own question.",
+      "options": [
+        {
+          "label": "Getting started",
+          "description": "Two installation paths and usage examples."
+        },
+        { "label": "Component catalog", "description": "Usage, props, and live demos." },
+        { "label": "DESIGN.md", "description": "Tokens, prose, and verification rules." }
+      ],
+      "customPlaceholder": "Type another direction…"
+    },
+    "labels": {
+      "card": "bdesign intro question",
+      "submit": "Send answer",
+      "skip": "Skip",
+      "dismiss": "Dismiss question",
+      "collapse": "Collapse question",
+      "expand": "Expand question",
+      "other": "Other answer",
+      "answer": "Your answer"
+    },
+    "answersSent": "Answers sent",
+    "answersNote": "The component hands this batch of answers to the caller; the app decides the next step.",
+    "unanswered": "Unanswered",
+    "skipped": "Skipped",
+    "otherPrefix": "Other: ",
+    "separator": ", ",
+    "askAgain": "Ask again"
+  },
+  "feedback": {
+    "label": "Feedback",
+    "hint": "Tabs · Progress · Skeleton",
+    "linkLabel": "Tabs docs →",
+    "tabsAria": "Feedback example",
+    "tabs": { "progress": "Progress", "loading": "Loading" },
+    "progressLabel": "Indexing 25 sources",
+    "ringLabel": "Components verified",
+    "ringNote": "Ring progress is for a compact single value; waits with no known duration go to a status phrase.",
+    "loadingText": "Loading preview…"
+  },
+  "token": {
+    "label": "Token specimen",
+    "hint": "Semantic palette · type scale · click to copy CSS variables",
+    "copyInstruction": "Click a swatch or type sample to copy its CSS variable; the theme follows the system setting.",
+    "copyAria": "Copy CSS variable {label} ({token})",
+    "typeCopyAria": "Copy CSS variable {token} ({sample})",
+    "copied": "Copied",
+    "copiedStatus": "Copied {token}",
+    "failedStatus": "Copy failed; copy it manually.",
+    "viewAll": "View all tokens →",
+    "footerNote": "Every value is compiled from DESIGN.md; check.mjs verifies light/dark parity and contrast.",
+    "typeSamples": {
+      "display": "Design",
+      "headline": "Heading",
+      "body": "Body 14/20",
+      "code": "const token"
+    }
+  }
+}

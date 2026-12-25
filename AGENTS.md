@@ -1,33 +1,33 @@
 # bdesign — agent instructions
 
-Single source of truth for coding agents in this repository. `CLAUDE.md` only imports this file;
-edit this file once. Deeper docs, decisions and skills are indexed in
-[docs/README.md](docs/README.md).
+Single source of truth for coding agents. `CLAUDE.md` imports this file; edit it once. Deeper docs,
+decisions and skills live in [docs/README.md](docs/README.md).
 
 ## Repository map
 
 - `DESIGN.md` — normative design spec and the only token source.
-- [docs/prose-standard.md](docs/prose-standard.md) — editorial standard for docs, JSDoc, comments
-  and metadata prose.
+- [docs/prose-standard.md](docs/prose-standard.md) — prose standard for docs, JSDoc, comments and
+  metadata.
 - `packages/tokens` — compiles `DESIGN.md` into `styles.css`, `tailwind.css`, `tokens.json` and
   `tokens.d.ts`.
 - `packages/react` — React components (`@pterosaurscannotfly/bdesign-react`) built on Base UI.
 - `apps/docs` — Next.js static documentation site (root export at
-  https://bdesign.bignose.xyz/). `apps/docs/AGENTS.md`, maintained by Next.js, applies when working
-  inside that app.
+  https://bdesign.bignose.xyz/). `apps/docs/AGENTS.md`, maintained by Next.js, applies inside it.
 
 ## Commands
 
-| Command                  | What it proves                                                                                 |
-| ------------------------ | ---------------------------------------------------------------------------------------------- |
-| `pnpm check`             | tokens, components, docs, registry schema/graph, context hygiene, DESIGN.md lint               |
-| `pnpm test`              | token round-trip, component unit and axe tests, registry CLI smoke                             |
-| `pnpm build`             | publishable package builds plus packed artifact verification                                   |
-| `pnpm docs:build`        | static docs, Pagefind, and postbuild out/r registry byte check                                 |
-| `pnpm test:e2e`          | Playwright visual and motion regression tests (needs a built docs site)                        |
-| `pnpm test:architecture` | architecture drawing, page freshness, exports (tests: `ffprobe`; re-render: Chrome + `ffmpeg`) |
-| `pnpm lint`              | ESLint                                                                                         |
-| `pnpm format:check`      | Prettier                                                                                       |
+| Command                   | What it proves                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| `pnpm check`              | tokens, components, docs, registry, translations, context hygiene, DESIGN lint  |
+| `pnpm check:translations` | locale parity, no TODO_EN, English demos, no CJK on English HTML                |
+| `pnpm test`               | token round-trip, component unit/axe tests, registry CLI smoke, SEO gate tests  |
+| `pnpm build`              | publishable package builds plus packed artifact verification                    |
+| `pnpm docs:build`         | static docs, Pagefind, bilingual parity, postbuild out/r registry check         |
+| `pnpm test:e2e`           | Playwright visual and motion regression tests (needs a built docs site)         |
+| `pnpm test:architecture`  | architecture, page freshness, exports (`ffprobe`; re-render: Chrome + `ffmpeg`) |
+| `pnpm seo:gate`           | local export empirical SEO/GEO gate: G1–G7 incl. lab CWV and schema validation  |
+| `pnpm lint`               | ESLint                                                                          |
+| `pnpm format:check`       | Prettier                                                                        |
 
 A change is not finished until every command above passes. Do not use `test.skip` to get a green
 run.
@@ -52,13 +52,13 @@ run.
 
 ## Tailwind v4 motion rules
 
-- Tailwind v4 compiles `scale-*`, `translate-*`, `rotate-*` to the independent `scale`, `translate`,
-  `rotate` CSS properties, not `transform`. Name the property that changes
+- Tailwind v4 compiles `scale-*`, `translate-*`, `rotate-*` to independent `scale`, `translate`,
+  `rotate` properties, not `transform`. Name the property that changes
   (`transition-[opacity,scale]`, `transition-[opacity,translate]`); `transition-[opacity,transform]`
   animates nothing.
 - Every overlay (`Menu`, `Select`, `Dialog`, `Toast`) and anything using `data-[starting-style]`
   must honour `prefers-reduced-motion: reduce`: add `motion-reduce:transition-none` and neutralise
-  `data-[starting-style]` scale/translate/opacity so it appears and disappears without a fade or
+  `data-[starting-style]` scale/translate/opacity so it appears/disappears without fade or
   transform. `apps/docs/e2e/motion.spec.ts` is the behavioural regression gate; `pnpm check`
   statically checks the transition property and reduced-motion classes.
 
@@ -72,10 +72,10 @@ npx -y modern-web-guidance@latest search "<2-5 word capability>"
 npx -y modern-web-guidance@latest retrieve "<guide-id>"
 ```
 
-Adapt vanilla guidance to React without dropping the modern feature; if a guide writes content to a
-temporary file, read that file in full. Baseline Widely available features need no fallback; for
-anything else follow the guide's fallback (prefer a native alternative or small custom fallback;
-ask before adding dependencies for a polyfill).
+Adapt vanilla guidance to React without dropping the modern feature; read in full any guide that
+writes a temporary file. Baseline Widely available features need no fallback; otherwise follow the
+guide's fallback (prefer native alternatives or a small custom fallback; ask before adding polyfill
+dependencies).
 
 The skill is an installed, git-ignored artifact; setup commands, harness paths and offline
 verification are in [docs/README.md](docs/README.md#skills).
