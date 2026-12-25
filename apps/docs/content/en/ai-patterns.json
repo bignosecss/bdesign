@@ -43,7 +43,7 @@
     "replayAria": "Replay {name} demo",
     "play": "Play",
     "next": "Next step",
-    "reducedMotionNote": "Reduced motion is on. Use Play, Next step and Replay to move through the stage with instant state changes.",
+    "reducedMotionNote": "Reduced motion is on. Use Play and Next step to move through the stage with instant state changes; Replay above the stage restarts it.",
     "stageAria": "{name} scripted scenario"
   },
   "patterns": [

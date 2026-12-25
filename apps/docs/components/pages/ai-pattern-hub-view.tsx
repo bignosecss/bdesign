@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { PageHeader } from "@/components/page-header";
 import { getAiPatternContent, getAiPatternElementIndex } from "@/lib/ai-patterns";
-import { localePath, type Locale } from "@/lib/i18n";
+import { formatMessage, localePath, type Locale } from "@/lib/i18n";
 import { routeMetaFor } from "@/lib/seo";
 
 const linkClass =
@@ -63,34 +63,31 @@ export function AiPatternHubView({ locale }: { locale: Locale }) {
           {patterns.map((pattern) => (
             <li
               key={pattern.slug}
-              className="flex min-w-0 flex-col gap-2 border-t border-border-default pt-3"
+              className="group relative flex min-w-0 flex-col gap-2 border-t border-border-default pt-3"
             >
               <p className="text-label-sm text-content-tertiary">{pattern.category}</p>
-              <Link
-                href={localePath(locale, `/docs/patterns/ai/${pattern.slug}`)}
-                className="group flex min-w-0 flex-col gap-2 rounded-sm no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-              >
-                <Heading
-                  level={3}
-                  size="sm"
-                  className="group-hover:underline group-hover:underline-offset-4"
+              <Heading level={3} size="sm">
+                <Link
+                  href={localePath(locale, `/docs/patterns/ai/${pattern.slug}`)}
+                  aria-label={formatMessage(labels.openPatternAria, { name: pattern.title })}
+                  className="rounded-sm no-underline after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring group-hover:underline group-hover:underline-offset-4"
                 >
                   {pattern.title}
-                </Heading>
-                <Text as="p" size="body-sm" tone="secondary">
-                  {pattern.summary}
-                </Text>
-                <span className="flex flex-wrap gap-1.5">
-                  {pattern.elements.map((element) => (
-                    <Badge key={element.component} tone="neutral">
-                      {element.component}
-                    </Badge>
-                  ))}
-                </span>
-                <span className="text-label-sm text-accent-text">
-                  {labels.openPattern} <span aria-hidden="true">→</span>
-                </span>
-              </Link>
+                </Link>
+              </Heading>
+              <Text as="p" size="body-sm" tone="secondary">
+                {pattern.summary}
+              </Text>
+              <span className="flex flex-wrap gap-1.5">
+                {pattern.elements.map((element) => (
+                  <Badge key={element.component} tone="neutral">
+                    {element.component}
+                  </Badge>
+                ))}
+              </span>
+              <span className="text-label-sm text-accent-text">
+                {labels.openPattern} <span aria-hidden="true">→</span>
+              </span>
             </li>
           ))}
         </ul>

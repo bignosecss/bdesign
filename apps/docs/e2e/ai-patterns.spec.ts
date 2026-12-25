@@ -452,6 +452,11 @@ test.describe("scripted stages", () => {
     const root = target.locator("[data-chat-artifact-root]");
     await expect(root).toHaveAttribute("data-open", "true");
     await expect(target.locator("[data-artifact-panel]")).toContainText("Launch checklist");
+    expect(
+      await page.evaluate(
+        () => document.activeElement?.hasAttribute("data-artifact-panel") ?? false,
+      ),
+    ).toBe(false);
 
     const input = target.getByRole("textbox", { name: "Message" });
     await input.fill("Add a note about the discount");
@@ -599,8 +604,12 @@ test.describe("prefers-reduced-motion", () => {
     }
     await expect(target).toHaveAttribute("data-scenario-phase", "done");
     await expect(target).toContainText("The slowdown started with");
+    await expect(target.getByRole("button", { name: "Replay", exact: true })).toHaveCount(0);
+    await expect(target.getByRole("button", { name: "Next step", exact: true })).toHaveCount(0);
 
-    await target.getByRole("button", { name: "Replay", exact: true }).click();
+    await frame(page, "research-answer")
+      .getByRole("button", { name: "Replay Research and answer demo" })
+      .click();
     await expect(target).toHaveAttribute("data-scenario-step", "0");
     await expect(target).toHaveAttribute("data-scenario-phase", "idle");
     await expect(target.getByRole("button", { name: "Play", exact: true })).toBeVisible();
@@ -615,6 +624,8 @@ test.describe("prefers-reduced-motion", () => {
     await target.getByRole("button", { name: "Next step", exact: true }).click();
     await expect(target).toHaveAttribute("data-scenario-gate", "permission");
     await expect(target).toHaveAttribute("data-scenario-phase", "waiting");
+    await expect(target.getByRole("button", { name: "Next step", exact: true })).toHaveCount(0);
+    await expect(target.getByRole("button", { name: "Replay", exact: true })).toHaveCount(0);
     await target.getByRole("button", { name: "Deny", exact: true }).click();
     await expect(target.locator('[data-result="denied"]').getByRole("status")).toContainText(
       "Denied — nothing happened",

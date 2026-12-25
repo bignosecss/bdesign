@@ -195,18 +195,22 @@ export async function AiPatternView({ locale, slug }: { locale: Locale; slug: st
         </Heading>
         <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
           {related.map((item) => (
-            <li key={item.slug} className="min-w-0 border-t border-border-default pt-3">
-              <Link
-                href={localePath(locale, `/docs/patterns/ai/${item.slug}`)}
-                className={cardLinkClass}
-              >
-                <span className="text-label-md font-semibold text-content-primary group-hover:underline group-hover:underline-offset-4">
+            <li
+              key={item.slug}
+              className="group relative flex min-w-0 flex-col gap-1 border-t border-border-default pt-3"
+            >
+              <span className="text-label-md font-semibold text-content-primary">
+                <Link
+                  href={localePath(locale, `/docs/patterns/ai/${item.slug}`)}
+                  aria-label={formatMessage(labels.openPatternAria, { name: item.title })}
+                  className="rounded-sm no-underline after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring group-hover:underline group-hover:underline-offset-4"
+                >
                   {item.title}
-                </span>
-                <Text as="p" size="body-sm" tone="secondary">
-                  {item.summary}
-                </Text>
-              </Link>
+                </Link>
+              </span>
+              <Text as="p" size="body-sm" tone="secondary">
+                {item.summary}
+              </Text>
             </li>
           ))}
         </ul>

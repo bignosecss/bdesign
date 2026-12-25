@@ -24,15 +24,13 @@ export type ScenarioController = {
   gate: string | null;
   reducedMotion: boolean;
   inView: boolean;
-  /** Increments whenever the scenario restarts; reset branch state on change. */
+  /** Increments whenever reduced-motion Play restarts the stage; reset branch state on change. */
   run: number;
   stageRef: RefObject<HTMLDivElement | null>;
   /** Start the stage from step 0 (reduced-motion Play control). */
   play: () => void;
   /** Apply one transition (reduced-motion Next step control). */
   stepForward: () => void;
-  /** Restart from step 0: auto-play in normal motion, idle in reduced motion. */
-  replay: () => void;
   /** Continue after a manual decision; no-op unless a gate is active. */
   resolveGate: () => void;
 };
@@ -97,7 +95,8 @@ function useStageInView(ref: RefObject<HTMLElement | null>) {
  * offscreen, stops at manual gates and reaches a terminal step without looping.
  * Reduced motion: never auto-starts and runs no timers; Play and Next step
  * apply one transition per user action with instant state changes, while
- * manual gates behave the same.
+ * manual gates behave the same. The DemoPreview frame's Replay remounts the
+ * stage to restart it from step 0.
  */
 export function useScriptedScenario(transitions: ScenarioTransition[]): ScenarioController {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -183,13 +182,6 @@ export function useScriptedScenario(transitions: ScenarioTransition[]): Scenario
     enterStep(step + 1, transitionsRef.current[step], true);
   }, [enterStep, phase, step]);
 
-  const replay = useCallback(() => {
-    setRun((value) => value + 1);
-    setStep(0);
-    setGate(null);
-    setPhase(reducedRef.current ? "idle" : "playing");
-  }, []);
-
   const resolveGate = useCallback(() => {
     if (phase !== "waiting") return;
     setGate(null);
@@ -210,16 +202,16 @@ export function useScriptedScenario(transitions: ScenarioTransition[]): Scenario
     stageRef,
     play,
     stepForward,
-    replay,
     resolveGate,
   };
 }
 
 /**
  * Shared stage shell: a labelled group carrying the scenario's step, phase,
- * gate and motion state for tests and reduced-motion CSS. The Play / Next step
- * / Replay control only appears under reduced motion; the DemoPreview frame
- * owns the always-visible Replay control for normal motion.
+ * gate and motion state for tests and reduced-motion CSS. Under reduced motion
+ * the strip adds Play before the first step and Next step while stepping; at a
+ * manual gate the scenario's own decision controls take over, and the
+ * DemoPreview frame owns the always-visible Replay control.
  */
 export function ScenarioStage({
   slug,
@@ -237,18 +229,9 @@ export function ScenarioStage({
   const locale = useLocale();
   const labels = getAiPatterns(locale).labels;
   const reduced = controller.reducedMotion;
-  const action =
-    controller.phase === "idle"
-      ? controller.play
-      : controller.phase === "stepping"
-        ? controller.stepForward
-        : controller.replay;
-  const actionLabel =
-    controller.phase === "idle"
-      ? labels.play
-      : controller.phase === "stepping"
-        ? labels.next
-        : labels.replay;
+  const showAction = reduced && (controller.phase === "idle" || controller.phase === "stepping");
+  const action = controller.phase === "idle" ? controller.play : controller.stepForward;
+  const actionLabel = controller.phase === "idle" ? labels.play : labels.next;
 
   return (
     <div
@@ -268,9 +251,11 @@ export function ScenarioStage({
       {reduced ? (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-muted px-3 py-2">
           <p className="min-w-0 text-caption text-content-secondary">{labels.reducedMotionNote}</p>
-          <Button type="button" variant="outlined" size="sm" onClick={action}>
-            {actionLabel}
-          </Button>
+          {showAction ? (
+            <Button type="button" variant="outlined" size="sm" onClick={action}>
+              {actionLabel}
+            </Button>
+          ) : null}
         </div>
       ) : null}
       {children}

@@ -43,7 +43,7 @@
     "replayAria": "重播 {name} 示例",
     "play": "播放",
     "next": "下一步",
-    "reducedMotionNote": "已开启减少动态。使用「播放」「下一步」「重播」逐步推进舞台，状态即时切换。",
+    "reducedMotionNote": "已开启减少动态。使用「播放」「下一步」逐步推进舞台，状态即时切换；舞台上方的「重播」可重新开始。",
     "stageAria": "{name} 脚本化场景"
   },
   "patterns": [

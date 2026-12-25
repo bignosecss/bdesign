@@ -355,6 +355,9 @@ if (enRouteCount !== 56 || zhRouteCount !== 56) {
 }
 
 const routesJson = JSON.parse(readFileSync(join(APP_DIR, "content/en/routes.json"), "utf8")).routes;
+const zhRoutesJson = JSON.parse(
+  readFileSync(join(APP_DIR, "content/zh-CN/routes.json"), "utf8"),
+).routes;
 const logicalRoutes = Object.keys(routesJson);
 if (logicalRoutes.length !== 56) {
   errors.push(`content/en/routes.json has ${logicalRoutes.length} routes; expected 56`);
@@ -817,6 +820,12 @@ if (aiPatterns.en && aiPatterns["zh-CN"]) {
     } else if (!readFileSync(demoFile, "utf8").includes(`export const ${pattern.demoName}`)) {
       errors.push(`ai-patterns: ai-${slug}.demo.tsx does not export ${pattern.demoName}`);
     }
+    const enDemoFile = join(APP_DIR, "components/pattern-demos", `ai-${slug}.demo.en.tsx`);
+    if (!existsSync(enDemoFile)) {
+      errors.push(`ai-patterns: missing demo file components/pattern-demos/ai-${slug}.demo.en.tsx`);
+    } else if (!readFileSync(enDemoFile, "utf8").includes(`export const ${pattern.demoName}`)) {
+      errors.push(`ai-patterns: ai-${slug}.demo.en.tsx does not export ${pattern.demoName}`);
+    }
 
     for (const element of pattern.elements ?? []) {
       if (!registryNames.has(element.component)) {
@@ -888,52 +897,57 @@ if (aiPatterns.en && aiPatterns["zh-CN"]) {
     }
   }
 
-  for (const route of [
-    "/docs/patterns/ai",
-    ...manifestSlugs.map((slug) => `/docs/patterns/ai/${slug}`),
-  ]) {
-    const meta = routesJson[route];
-    if (!meta) continue;
-    const expectedKind = route === "/docs/patterns/ai" ? "ai-pattern-index" : "ai-pattern";
-    if (meta.kind !== expectedKind) {
-      errors.push(
-        `content/en/routes.json ${route} kind is "${meta.kind}", expected "${expectedKind}"`,
-      );
-    }
-  }
-
-  const hubMeta = routesJson["/docs/patterns/ai"];
-  if (hubMeta && !hubMeta.toc?.some((item) => item.id === "elements")) {
-    errors.push("content/en/routes.json /docs/patterns/ai is missing its elements TOC entry");
-  }
-  for (const pattern of enPatterns) {
-    const meta = routesJson[`/docs/patterns/ai/${pattern.slug}`];
-    if (!meta) continue;
-    const tocIds = new Set((meta.toc ?? []).map((item) => item.id));
-    for (const required of [
-      "demo",
-      "elements",
-      "states",
-      "when-to-use",
-      "when-not-to-use",
-      "related",
+  const routeTables = [
+    { label: "content/en/routes.json", table: routesJson },
+    { label: "content/zh-CN/routes.json", table: zhRoutesJson },
+  ];
+  for (const { label, table } of routeTables) {
+    for (const route of [
+      "/docs/patterns/ai",
+      ...manifestSlugs.map((slug) => `/docs/patterns/ai/${slug}`),
     ]) {
-      if (!tocIds.has(required)) {
-        errors.push(
-          `content/en/routes.json /docs/patterns/ai/${pattern.slug} TOC is missing "${required}"`,
-        );
+      const meta = table[route];
+      if (!meta) continue;
+      const expectedKind = route === "/docs/patterns/ai" ? "ai-pattern-index" : "ai-pattern";
+      if (meta.kind !== expectedKind) {
+        errors.push(`${label} ${route} kind is "${meta.kind}", expected "${expectedKind}"`);
       }
     }
-    const decisionsToc = tocIds.has("decisions");
-    if (pattern.decisions?.length > 0 && !decisionsToc) {
-      errors.push(
-        `content/en/routes.json /docs/patterns/ai/${pattern.slug} TOC is missing "decisions"`,
-      );
+
+    const hubMeta = table["/docs/patterns/ai"];
+    if (hubMeta) {
+      const hubTocIds = new Set((hubMeta.toc ?? []).map((item) => item.id));
+      for (const required of ["layers", "patterns", "elements"]) {
+        if (!hubTocIds.has(required)) {
+          errors.push(`${label} /docs/patterns/ai TOC is missing "${required}"`);
+        }
+      }
     }
-    if ((!pattern.decisions || pattern.decisions.length === 0) && decisionsToc) {
-      errors.push(
-        `content/en/routes.json /docs/patterns/ai/${pattern.slug} TOC has "decisions" without decisions`,
-      );
+    for (const pattern of enPatterns) {
+      const meta = table[`/docs/patterns/ai/${pattern.slug}`];
+      if (!meta) continue;
+      const tocIds = new Set((meta.toc ?? []).map((item) => item.id));
+      for (const required of [
+        "demo",
+        "elements",
+        "states",
+        "when-to-use",
+        "when-not-to-use",
+        "related",
+      ]) {
+        if (!tocIds.has(required)) {
+          errors.push(`${label} /docs/patterns/ai/${pattern.slug} TOC is missing "${required}"`);
+        }
+      }
+      const decisionsToc = tocIds.has("decisions");
+      if (pattern.decisions?.length > 0 && !decisionsToc) {
+        errors.push(`${label} /docs/patterns/ai/${pattern.slug} TOC is missing "decisions"`);
+      }
+      if ((!pattern.decisions || pattern.decisions.length === 0) && decisionsToc) {
+        errors.push(
+          `${label} /docs/patterns/ai/${pattern.slug} TOC has "decisions" without decisions`,
+        );
+      }
     }
   }
 }

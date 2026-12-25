@@ -31,7 +31,9 @@ export const LongTaskWithArtifact = () => {
   }, [controller.run]);
 
   useEffect(() => {
-    if (finished) setOpen(true);
+    if (!finished) return;
+    if (panelRef.current) panelRef.current.requestOpen(true, { focus: false });
+    else setOpen(true);
   }, [finished]);
 
   const statusLabel = finished
