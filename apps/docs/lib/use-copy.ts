@@ -17,9 +17,10 @@ function currentCopyLabels() {
 /**
  * Shared in-place copy feedback for CopyButton and CopyPage: reports the
  * localized copied/failed message into a status region, restarts the reset
- * timer on repeated clicks, and returns to idle after `timeout` ms.
+ * timer on repeated clicks, and returns to idle after `timeout` ms for a copy
+ * and `failureTimeout` ms for a failure.
  */
-export function useCopyState(timeout = 2000) {
+export function useCopyState(timeout = 2000, failureTimeout = timeout) {
   const [state, setState] = useState<CopyState>("idle");
   const [announcement, setAnnouncement] = useState("");
   const timer = useRef<number | undefined>(undefined);
@@ -34,10 +35,13 @@ export function useCopyState(timeout = 2000) {
     setState(ok ? "copied" : "failed");
     setAnnouncement(message);
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      setState("idle");
-      setAnnouncement("");
-    }, timeout);
+    timer.current = window.setTimeout(
+      () => {
+        setState("idle");
+        setAnnouncement("");
+      },
+      ok ? timeout : failureTimeout,
+    );
   }
 
   return { state, announcement, report };

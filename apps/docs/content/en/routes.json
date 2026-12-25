@@ -224,10 +224,6 @@
       "navLabel": "Getting started",
       "toc": [
         {
-          "id": "requirements",
-          "label": "Requirements"
-        },
-        {
           "id": "cli-install",
           "label": "Install with the shadcn CLI"
         },
@@ -236,20 +232,12 @@
           "label": "Install from npm"
         },
         {
-          "id": "usage",
-          "label": "Styles and components"
-        },
-        {
           "id": "tailwind",
           "label": "Tailwind (optional)"
         },
         {
-          "id": "local-dev",
-          "label": "Local development"
-        },
-        {
-          "id": "verify",
-          "label": "Verification commands"
+          "id": "next-steps",
+          "label": "Next steps"
         }
       ]
     },

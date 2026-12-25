@@ -2,7 +2,7 @@
 
 import { Heading } from "@bdesign-react/Heading";
 import { Tabs } from "@bdesign-react/Tabs";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { getUi } from "@/lib/content/ui";
 import { formatMessage } from "@/lib/i18n";
 import { useLocale } from "@/lib/use-locale";
@@ -62,21 +62,32 @@ export function DemoPreview({
   const [previewHeight, setPreviewHeight] = useState<number | null>(null);
   const previewPanel = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  const measurePreviewHeight = useCallback(() => {
+    const panel = previewPanel.current;
+    // The inactive panel is hidden; keep the last visible height so the frame
+    // does not collapse while the code tab is open.
+    if (!panel || panel.getClientRects().length === 0) return;
+    const next = Math.round(panel.getBoundingClientRect().height);
+    if (next > 0) setPreviewHeight((current) => (current === next ? current : next));
+  }, []);
+
+  // Measure before paint so a fast Preview/Code switch never opens the code panel at its
+  // unmeasured height.
+  useLayoutEffect(() => {
     const panel = previewPanel.current;
     if (!panel) return;
-    const measure = () => {
-      // The inactive panel is hidden; keep the last visible height so the frame
-      // does not collapse while the code tab is open.
-      if (panel.getClientRects().length === 0) return;
-      const next = Math.round(panel.getBoundingClientRect().height);
-      if (next > 0) setPreviewHeight((current) => (current === next ? current : next));
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
+    measurePreviewHeight();
+    const observer = new ResizeObserver(measurePreviewHeight);
     observer.observe(panel);
     return () => observer.disconnect();
-  }, []);
+  }, [measurePreviewHeight]);
+
+  function selectView(next: string | null) {
+    // Measure while the preview is still visible so a switch after a height
+    // change whose observer callback has not run lands on the current height.
+    if (next === "code") measurePreviewHeight();
+    setView(next === "code" ? "code" : "preview");
+  }
 
   return (
     <section
@@ -90,7 +101,7 @@ export function DemoPreview({
       <div className="overflow-hidden rounded-lg border border-border-default bg-surface-default">
         <Tabs
           value={view}
-          onValueChange={(next) => setView(next === "code" ? "code" : "preview")}
+          onValueChange={selectView}
           variant="underlined"
           className="flex flex-col"
         >

@@ -107,13 +107,13 @@
     "button": "Copy page",
     "copied": "Copied",
     "copyFailed": "Copy failed",
-    "buttonAria": "Copy page as Markdown",
-    "copiedAria": "Copied: copy page as Markdown",
-    "failedAria": "Copy failed: copy page as Markdown",
+    "groupAria": "Copy page actions",
     "moreAria": "More copy options",
     "viewMarkdown": "View Markdown",
     "openInChatGpt": "Open in ChatGPT",
     "openInClaude": "Open in Claude",
+    "newTabSuffix": " (opens in a new tab)",
+    "retryAria": "Click again to retry",
     "prompt": "Read this bdesign documentation and answer my question from it: {url}"
   },
   "installation": {

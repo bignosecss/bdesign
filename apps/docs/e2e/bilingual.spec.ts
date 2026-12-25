@@ -114,7 +114,9 @@ test.describe("Chinese Copy Page and Markdown parity", () => {
     await page.goto("/zh/docs/components/button/", { waitUntil: "networkidle" });
 
     const root = page.locator("[data-copy-page]");
-    await root.getByRole("button", { name: ZH.copyPage.buttonAria }).click();
+    await expect(root).toHaveAttribute("role", "group");
+    await expect(root).toHaveAccessibleName(ZH.copyPage.groupAria);
+    await root.getByRole("button", { name: ZH.copyPage.button, exact: true }).click();
     const response = await request.get("/zh/docs/components/button.md");
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toContain("text/markdown");
@@ -123,24 +125,28 @@ test.describe("Chinese Copy Page and Markdown parity", () => {
     expect(markdown).toContain("## 安装");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(markdown);
     await expect(root.getByRole("status")).toHaveText(ZH.copyPage.copied);
-    await expect(root.getByRole("button", { name: fill(ZH.copyPage.copiedAria, {}) })).toHaveCount(
+    await expect(root.getByRole("button", { name: ZH.copyPage.copied, exact: true })).toHaveCount(
       1,
     );
 
-    await root.getByRole("button", { name: ZH.copyPage.moreAria }).click();
+    await root.getByRole("button", { name: ZH.copyPage.moreAria, exact: true }).click();
     const menu = page.getByRole("menu");
     await expect(menu).toBeVisible();
-    await expect(menu.getByRole("menuitem", { name: ZH.copyPage.viewMarkdown })).toHaveAttribute(
-      "href",
-      "/zh/docs/components/button.md",
-    );
-    const chatGpt = menu.getByRole("menuitem", { name: ZH.copyPage.openInChatGpt });
+    const menuItemName = (label: string) => new RegExp(`${label}\\s*${ZH.copyPage.newTabSuffix}`);
+    await expect(
+      menu.getByRole("menuitem", { name: menuItemName(ZH.copyPage.viewMarkdown) }),
+    ).toHaveAttribute("href", "/zh/docs/components/button.md");
+    const chatGpt = menu.getByRole("menuitem", {
+      name: menuItemName(ZH.copyPage.openInChatGpt),
+    });
     const chatGptPrompt = decodeURIComponent(
       (await chatGpt.getAttribute("href"))?.split("?q=")[1] ?? "",
     );
     expect(chatGptPrompt).toContain(`${siteUrl}/zh/docs/components/button.md`);
     expect(chatGptPrompt).toContain("阅读这份 bdesign 文档");
-    const claude = menu.getByRole("menuitem", { name: ZH.copyPage.openInClaude });
+    const claude = menu.getByRole("menuitem", {
+      name: menuItemName(ZH.copyPage.openInClaude),
+    });
     expect(
       decodeURIComponent((await claude.getAttribute("href"))?.split("?q=")[1] ?? ""),
     ).toContain(`${siteUrl}/zh/docs/components/button.md`);

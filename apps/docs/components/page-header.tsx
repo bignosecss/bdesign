@@ -1,4 +1,5 @@
 import { Heading } from "@bdesign-react/Heading";
+import { IconButton } from "@bdesign-react/IconButton";
 import { Text } from "@bdesign-react/Text";
 import Link from "next/link";
 import { getUi } from "@/lib/content/ui";
@@ -7,9 +8,6 @@ import { formatMessage, localePath, markdownPathFor, type Locale } from "@/lib/i
 import { buildJsonLdGraph } from "@/lib/seo";
 import { CopyPageButton } from "./copy-page";
 import { JsonLd } from "./json-ld";
-
-const arrowClasses =
-  "inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-surface-raised text-content-secondary no-underline transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] hover:bg-surface-raised-high hover:text-content-primary motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
 function ArrowLeftIcon() {
   return (
@@ -83,24 +81,28 @@ export function PageHeader({
         >
           <CopyPageButton mdHref={mdHref} />
           {pager.prev ? (
-            <Link
-              href={pager.prev.href}
-              aria-label={formatMessage(ui.pager.previousAria, { title: pager.prev.title })}
+            <IconButton
+              label={formatMessage(ui.pager.previousAria, { title: pager.prev.title })}
               title={formatMessage(ui.pager.previousAria, { title: pager.prev.title })}
-              className={arrowClasses}
+              variant="ghost"
+              size="md"
+              className="text-content-navigation hover:text-content-primary"
+              render={<Link href={pager.prev.href} />}
             >
               <ArrowLeftIcon />
-            </Link>
+            </IconButton>
           ) : null}
           {pager.next ? (
-            <Link
-              href={pager.next.href}
-              aria-label={formatMessage(ui.pager.nextAria, { title: pager.next.title })}
+            <IconButton
+              label={formatMessage(ui.pager.nextAria, { title: pager.next.title })}
               title={formatMessage(ui.pager.nextAria, { title: pager.next.title })}
-              className={arrowClasses}
+              variant="ghost"
+              size="md"
+              className="text-content-navigation hover:text-content-primary"
+              render={<Link href={pager.next.href} />}
             >
               <ArrowRightIcon />
-            </Link>
+            </IconButton>
           ) : null}
         </div>
       </header>

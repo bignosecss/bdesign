@@ -1,94 +1,50 @@
 {
-  "requirements": {
-    "heading": "Requirements",
-    "items": [
-      "Node.js ≥ 22 (the root package.json engines requirement; CI uses Node 22).",
-      "React and React DOM 19 or later (peer dependencies of the component package).",
-      "pnpm 12 (repository scripts are written for the pnpm workspace).",
-      "Visual e2e uses Playwright's bundled Chromium (`pnpm --filter @pterosaurscannotfly/docs exec playwright install chromium`); architecture drawing tests require ffmpeg and ffprobe."
-    ]
+  "chooser": {
+    "lead": "Choose the installation path that fits your project.",
+    "aria": "Installation methods",
+    "cli": {
+      "title": "Source distribution (shadcn CLI)",
+      "description": "The CLI copies editable component source into your project."
+    },
+    "npm": {
+      "title": "npm package",
+      "description": "Compiled components and CSS; Tailwind is not required."
+    }
   },
   "cli": {
     "heading": "Install with the shadcn CLI (source distribution)",
-    "intro": "The shadcn CLI copies the source of an @bdesign/<slug> entry into your project; the files are yours to read and modify. @bdesign is the registry namespace in components.json, independent of the npm package name.",
-    "prereq": "Prerequisites: React 19, Tailwind v4, and an initialized shadcn project (components.json and the @/* path alias in tsconfig/jsconfig).",
+    "intro": "The shadcn CLI copies the component source for @bdesign/<slug> into your project; the files are yours to read and modify. @bdesign is the registry namespace in components.json, independent of the npm package name.",
+    "prereq": "Requires React 19, Tailwind v4, and an initialized shadcn project (components.json and the @/* path alias in tsconfig/jsconfig).",
     "registryHeading": "Configure the @bdesign namespace",
-    "registryLead": "Add @bdesign to registries in components.json. The hand-written JSON is the authoritative configuration, or you can add the same entry with the CLI:",
+    "registryLead": "Add @bdesign to registries in components.json, or add the same entry with the CLI command.",
     "registriesTitle": "components.json",
     "registryAddTitle": "bash · Add namespace",
     "addHeading": "Add a component",
-    "addLead": "Replace button with any component slug. For the full list, see the [CLI registry](/docs/resources/registry) and the catalog: `https://bdesign.bignose.xyz/r/registry.json`.",
+    "addLead": "Replace button with any component slug. For the full list, see the [CLI registry](/docs/resources/registry); the catalog URL is `https://bdesign.bignose.xyz/r/registry.json`.",
     "addTitle": "bash · Add component",
-    "rewriteNote": "The CLI writes source according to the aliases in components.json (by default @/components/ui/<slug>.tsx and @/lib/*), installs @pterosaurscannotfly/bdesign, and injects `@import \"@pterosaurscannotfly/bdesign/tailwind.css\"`, `@import \"@pterosaurscannotfly/bdesign/styles.css\"`, md-state, and Chat shared styles into the specified CSS file. Tokens always come from the npm package; a token CSS snapshot is never copied.",
-    "mixNote": "The two channels can be mixed; tokens always come from @pterosaurscannotfly/bdesign."
+    "rewriteNote": "The CLI writes source according to the aliases in components.json (by default @/components/ui/<slug>.tsx and @/lib/*) and installs @pterosaurscannotfly/bdesign. It injects `@import \"@pterosaurscannotfly/bdesign/tailwind.css\"`, `@import \"@pterosaurscannotfly/bdesign/styles.css\"`, md-state, and Chat shared styles into the CSS file specified in components.json. Tokens always come from the npm package and are never copied into the project.",
+    "importNote": "Import components from the copied files.",
+    "cliTitle": "SaveButton.tsx · copied source"
   },
   "npm": {
     "heading": "Install from npm",
-    "body": "When you do not use Tailwind, or prefer versioned compiled CSS, install @pterosaurscannotfly/bdesign-react (it depends on @pterosaurscannotfly/bdesign, and both packages share the same version v{version}). styles.css already includes tokens and the utilities components use, so you do not need to install Tailwind.",
-    "installTitle": "bash · Install npm package"
+    "body": "Apps using bdesign need React and React DOM 19 or later. When your project does not use Tailwind, or needs versioned compiled CSS, install @pterosaurscannotfly/bdesign-react. It depends on @pterosaurscannotfly/bdesign, and both packages share the same version v{version}. styles.css already includes tokens and the utilities components use, so Tailwind is not required.",
+    "installTitle": "bash · Install npm package",
+    "importNote": "Import the compiled styles and components.",
+    "npmTitle": "SaveForm.tsx · compiled package"
   },
   "usage": {
-    "heading": "Styles and components",
-    "cliNote": "When you install with the shadcn CLI, the CLI has already injected token CSS, md-state, and Chat shared styles; import the copied components from @/components/ui/<slug>.",
-    "cliTitle": "SaveButton.tsx · copied source",
-    "npmNote": "With the compiled npm package, import styles.css, then import components from @pterosaurscannotfly/bdesign-react as needed; Tailwind is not required.",
-    "npmTitle": "SaveForm.tsx · compiled package",
     "usageSourceCode": "import { Button } from \"@/components/ui/button\";\n\nexport function SaveButton() {\n  return <Button variant=\"filled\">Save</Button>;\n}",
     "usageCode": "import \"@pterosaurscannotfly/bdesign-react/styles.css\";\nimport { Button, Field, Input } from \"@pterosaurscannotfly/bdesign-react\";\n\nexport function SaveForm() {\n  return (\n    <form>\n      <Field label=\"Project name\" description=\"Shown on the board\">\n        <Input placeholder=\"e.g. Mobile redesign\" />\n      </Field>\n      <Button variant=\"filled\">Save</Button>\n    </form>\n  );\n}"
   },
   "tailwind": {
     "heading": "Tailwind (optional)",
-    "body": "To use token utility classes in your own code, import @pterosaurscannotfly/bdesign/tailwind.css after @import \"tailwindcss\". It maps DESIGN.md semantic colors, radius, type scale, shadows, and easing to Tailwind v4; the shadcn CLI injects it automatically at install time.",
+    "body": "To use token utility classes in your own code, import @pterosaurscannotfly/bdesign/tailwind.css after @import \"tailwindcss\". It maps DESIGN.md semantic colors, radius, type scale, shadows, and easing to Tailwind v4. The shadcn CLI injects it automatically, so you can skip this section when installing with the CLI.",
     "title": "app.css"
   },
-  "localDev": {
-    "heading": "Local development",
-    "body": "pnpm dev is an alias for docs:dev and starts http://localhost:3000/docs/; pnpm build builds both publishable packages.",
-    "title": "bash · Local development"
-  },
-  "verify": {
-    "heading": "Verification commands",
-    "lead": "Run from the repository root; after a change, every item should pass.",
-    "caption": "Verification commands and what each checks",
-    "commandHeading": "Command",
-    "descriptionHeading": "What it checks",
-    "commands": [
-      {
-        "command": "pnpm check",
-        "description": "tokens, generated files, component contracts, docs and shadcn registry validation, translation parity, context hygiene, and DESIGN.md lint"
-      },
-      {
-        "command": "pnpm test",
-        "description": "token round-trip, component unit and axe tests, a shadcn CLI smoke test against the generated registry, and SEO gate unit tests"
-      },
-      {
-        "command": "pnpm build",
-        "description": "builds both publishable packages and verifies the packed npm artifacts"
-      },
-      {
-        "command": "pnpm docs:build",
-        "description": "static export of the docs site, Pagefind index, legacy path redirects and bilingual HTML translation parity, plus a byte-for-byte check of the out/r registry"
-      },
-      {
-        "command": "pnpm seo:gate",
-        "description": "audits the local static export (indexable URLs, head metadata, redirects, sitemap, JSON-LD, lab CWV and GEO bots); G1–G7 must pass"
-      },
-      {
-        "command": "pnpm test:e2e",
-        "description": "Playwright visual and motion regression tests (needs a built docs site)"
-      },
-      {
-        "command": "pnpm test:architecture",
-        "description": "architecture drawing, page freshness, and exports checks (needs ffprobe; re-rendering needs Chrome and ffmpeg)"
-      },
-      {
-        "command": "pnpm lint",
-        "description": "ESLint"
-      },
-      {
-        "command": "pnpm format:check",
-        "description": "Prettier"
-      }
-    ]
+  "nextSteps": {
+    "heading": "Next steps",
+    "lead": "Render the snippet above in your app; seeing the button means installation succeeded. Next, see the [Component catalog](/docs/components), the [CLI registry](/docs/resources/registry), and [Foundations](/docs/foundations).",
+    "repoNote": "For working in the repository or running verification commands, see the [README](https://github.com/bignosecss/bdesign/blob/main/README.md) and the [AGENTS.md command table](https://github.com/bignosecss/bdesign/blob/main/AGENTS.md)."
   }
 }

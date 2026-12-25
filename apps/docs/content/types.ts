@@ -299,7 +299,12 @@ export type DocsIntroContent = {
 };
 
 export type GettingStartedContent = {
-  requirements: { heading: string; items: string[] };
+  chooser: {
+    lead: string;
+    aria: string;
+    cli: { title: string; description: string };
+    npm: { title: string; description: string };
+  };
   cli: {
     heading: string;
     intro: string;
@@ -312,28 +317,19 @@ export type GettingStartedContent = {
     addLead: string;
     addTitle: string;
     rewriteNote: string;
-    mixNote: string;
-  };
-  npm: { heading: string; body: string; installTitle: string };
-  usage: {
-    heading: string;
-    cliNote: string;
+    importNote: string;
     cliTitle: string;
-    npmNote: string;
-    npmTitle: string;
-    usageSourceCode: string;
-    usageCode: string;
   };
-  tailwind: { heading: string; body: string; title: string };
-  localDev: { heading: string; body: string; title: string };
-  verify: {
+  npm: {
     heading: string;
-    lead: string;
-    caption: string;
-    commandHeading: string;
-    descriptionHeading: string;
-    commands: { command: string; description: string }[];
+    body: string;
+    installTitle: string;
+    importNote: string;
+    npmTitle: string;
   };
+  usage: { usageSourceCode: string; usageCode: string };
+  tailwind: { heading: string; body: string; title: string };
+  nextSteps: { heading: string; lead: string; repoNote: string };
 };
 
 export type FoundationsContent = {

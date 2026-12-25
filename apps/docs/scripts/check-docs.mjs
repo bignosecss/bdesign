@@ -15,8 +15,10 @@
  *     README.md pointing at English default URLs and README.zh-CN.md at /zh/ URLs
  *   - every page under app/(en)/docs/resources is listed in lib/nav.ts resources, has a /zh
  *     mirror and every resources entry has a page
- *   - every `pnpm <name>` command in both getting-started COMMANDS tables exists in root
- *     package.json scripts and both locales list the same commands
+ *   - every `pnpm <name>` command in the AGENTS.md Commands table exists in root package.json
+ *     scripts
+ *   - each locale's getting-started quick start has its chooser and next-steps sections, and
+ *     next-steps links the matching README and the AGENTS.md command table
  *   - Pagefind scope markers stay on the docs shell and chrome and out of the home route groups
  *   - the tracked nginx redirect snippet matches the generated 301 manifest and covers every
  *     legacy alias and removed ai-chat case from seo/redirects.json
@@ -423,7 +425,7 @@ if (resourcesBlock === undefined) {
   }
 }
 
-/* 4c. Getting-started commands exist in root package.json ------------------ */
+/* 4c. AGENTS.md Commands exist in root package.json ------------------------ */
 const rootPackagePath = join(REPO_DIR, "package.json");
 const rootScripts = new Set();
 if (!existsSync(rootPackagePath)) {
@@ -436,42 +438,91 @@ if (!existsSync(rootPackagePath)) {
     errors.push(`could not parse root package.json (${error.message})`);
   }
 }
-function gettingStartedCommands(locale) {
+const agentsFile = join(REPO_DIR, "AGENTS.md");
+if (!existsSync(agentsFile)) {
+  errors.push("AGENTS.md is missing");
+} else {
+  const agentsSource = readFileSync(agentsFile, "utf8");
+  const commandsHeading = agentsSource.match(/^## Commands[ \t]*$/m);
+  if (!commandsHeading) {
+    errors.push("AGENTS.md is missing the ## Commands table");
+  } else {
+    const afterHeading = agentsSource.slice(commandsHeading.index + commandsHeading[0].length);
+    const nextHeading = afterHeading.search(/^## /m);
+    const commandsSection = nextHeading === -1 ? afterHeading : afterHeading.slice(0, nextHeading);
+    const tableLines = commandsSection
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith("|"));
+    if (tableLines.length === 0) {
+      errors.push("AGENTS.md ## Commands section has no Markdown table");
+    } else if (!/^\|[\s:|-]+\|$/.test(tableLines[1] ?? "")) {
+      errors.push("AGENTS.md ## Commands table is missing its header separator row");
+    } else {
+      const commandRows = tableLines.slice(2);
+      if (commandRows.length === 0) {
+        errors.push("AGENTS.md ## Commands table lists no commands");
+      }
+      for (const line of commandRows) {
+        const commandMatch = line.match(/^\|\s*`([^`]+)`\s*\|/);
+        if (!commandMatch) {
+          errors.push(
+            `AGENTS.md Commands row "${line}" must start with a backticked command, e.g. | \`pnpm check\` | ... |`,
+          );
+          continue;
+        }
+        const raw = commandMatch[1];
+        const match = raw.match(/^pnpm ([\w:.-]+)$/);
+        if (!match) {
+          errors.push(`AGENTS.md Commands entry "${raw}" must be a bare "pnpm <script>" command`);
+          continue;
+        }
+        const command = match[1];
+        if (!rootScripts.has(command)) {
+          errors.push(
+            `AGENTS.md Commands lists "pnpm ${command}" but root package.json has no "${command}" script`,
+          );
+        }
+      }
+    }
+  }
+}
+
+/* 4d. Getting-started quick start structure and locale README links ------- */
+for (const [locale, readme] of [
+  ["en", "README.md"],
+  ["zh-CN", "README.zh-CN.md"],
+]) {
   const file = join(APP_DIR, "content", locale, "getting-started.json");
   if (!existsSync(file)) {
     errors.push(`content/${locale}/getting-started.json is missing`);
-    return null;
-  }
-  try {
-    const data = JSON.parse(readFileSync(file, "utf8"));
-    const commands = data?.verify?.commands;
-    if (!Array.isArray(commands) || commands.length === 0) {
-      errors.push(`content/${locale}/getting-started.json lists no verify.commands`);
-      return null;
-    }
-    return commands.map((entry) => entry.command);
-  } catch (error) {
-    errors.push(`could not parse content/${locale}/getting-started.json (${error.message})`);
-    return null;
-  }
-}
-const enCommands = gettingStartedCommands("en");
-const zhCommands = gettingStartedCommands("zh-CN");
-if (enCommands && zhCommands && enCommands.join("\n") !== zhCommands.join("\n")) {
-  errors.push("getting-started verify.commands differ between en and zh-CN");
-}
-for (const raw of enCommands ?? []) {
-  if (typeof raw !== "string") continue;
-  const match = raw.match(/^pnpm ([\w:.-]+)$/);
-  if (!match) {
-    errors.push(
-      `content/en/getting-started.json verify.commands entry "${raw}" must be a bare "pnpm <script>" command`,
-    );
     continue;
   }
-  if (!rootScripts.has(match[1])) {
+  let data;
+  try {
+    data = JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) {
+    errors.push(`could not parse content/${locale}/getting-started.json (${error.message})`);
+    continue;
+  }
+  for (const key of ["chooser", "cli", "npm", "tailwind", "nextSteps"]) {
+    if (!data?.[key] || typeof data[key] !== "object") {
+      errors.push(
+        `content/${locale}/getting-started.json is missing the ${key} quick-start section`,
+      );
+    }
+  }
+  const repoNote = data?.nextSteps?.repoNote;
+  const expectedReadme = `https://github.com/bignosecss/bdesign/blob/main/${readme}`;
+  const agentsLink = "https://github.com/bignosecss/bdesign/blob/main/AGENTS.md";
+  if (typeof repoNote !== "string" || !repoNote.includes(expectedReadme)) {
     errors.push(
-      `content/en/getting-started.json verify.commands lists "pnpm ${match[1]}" but root package.json has no "${match[1]}" script`,
+      `content/${locale}/getting-started.json nextSteps.repoNote must link ${expectedReadme}`,
+    );
+  }
+  if (typeof repoNote !== "string" || !repoNote.includes(agentsLink)) {
+    errors.push(
+      `content/${locale}/getting-started.json nextSteps.repoNote must link ${agentsLink}`,
     );
   }
 }
@@ -560,6 +611,6 @@ console.log(
   `docs check passed: registry fresh, ${scanned} files free of raw colors and the removed ` +
     `bd-breakout utility (brand SVGs use token values), ${routes.size} routes derived ` +
     `(${enRouteCount} en + ${zhRouteCount} zh) and links resolve, resources nav complete, ` +
-    `getting-started commands exist, Pagefind scope intact, redirects (${manifest.cases.length} ` +
-    `cases) and nginx snippet fresh`,
+    `AGENTS.md commands and quick-start links exist, Pagefind scope intact, redirects ` +
+    `(${manifest.cases.length} cases) and nginx snippet fresh`,
 );

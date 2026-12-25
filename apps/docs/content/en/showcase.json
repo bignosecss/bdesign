@@ -67,7 +67,7 @@
       "options": [
         {
           "label": "Getting started",
-          "description": "Install, import, and verification commands."
+          "description": "Two installation paths and usage examples."
         },
         { "label": "Component catalog", "description": "Usage, props, and live demos." },
         { "label": "DESIGN.md", "description": "Tokens, prose, and verification rules." }

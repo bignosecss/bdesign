@@ -180,11 +180,28 @@ test.describe("docs page header and copy page", () => {
     await expect(main.getByText("since 0.1.0", { exact: true })).toHaveCount(0);
 
     const actions = main.locator("[data-copy-page]").locator("xpath=..");
-    await expect(actions.getByRole("button", { name: "Copy page as Markdown" })).toBeVisible();
+    const copyGroup = main.locator("[data-copy-page]");
+    await expect(copyGroup).toHaveAttribute("role", "group");
+    await expect(copyGroup).toHaveAccessibleName("Copy page actions");
+    await expect(actions.getByRole("button", { name: "Copy page", exact: true })).toBeVisible();
     const prev = main.locator('a[aria-label="Previous page: Text"]');
     const next = main.locator('a[aria-label="Next page: IconButton"]');
     await expect(prev).toHaveAttribute("href", "/docs/components/text/");
     await expect(next).toHaveAttribute("href", "/docs/components/icon-button/");
+    for (const control of [
+      copyGroup.getByRole("button", { name: "Copy page", exact: true }),
+      copyGroup.getByRole("button", { name: "More copy options", exact: true }),
+      prev,
+      next,
+    ]) {
+      await expect(control).toHaveClass(/rounded-full/);
+      const box = await control.boundingBox();
+      expect(box).not.toBeNull();
+      if (box) {
+        expect(box.width).toBeGreaterThanOrEqual(48);
+        expect(box.height).toBeGreaterThanOrEqual(48);
+      }
+    }
     expect(await prev.evaluate((node) => Boolean(node.closest("nav")))).toBe(false);
     expect(await next.evaluate((node) => Boolean(node.closest("nav")))).toBe(false);
     await expect(page.getByRole("navigation", { name: "Previous and next pages" })).toHaveCount(1);
@@ -228,7 +245,7 @@ test.describe("docs page header and copy page", () => {
     await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
 
     const root = page.locator("[data-copy-page]");
-    const mainButton = root.getByRole("button", { name: "Copy page as Markdown" });
+    const mainButton = root.getByRole("button", { name: "Copy page", exact: true });
     const before = await mainButton.boundingBox();
     await mainButton.click();
 
@@ -239,7 +256,7 @@ test.describe("docs page header and copy page", () => {
     await expect(root.getByRole("status")).toHaveText("Copied");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(markdown);
 
-    const copied = root.getByRole("button", { name: /Copied: copy page as Markdown/ });
+    const copied = root.getByRole("button", { name: "Copied", exact: true });
     await expect(copied).toHaveCount(1);
     expect(await copied.locator("span").allInnerTexts()).toEqual(["Copied"]);
     const after = await copied.boundingBox();
@@ -252,23 +269,29 @@ test.describe("docs page header and copy page", () => {
       "1px",
     );
 
-    const menuButton = root.getByRole("button", { name: "More copy options" });
+    const menuButton = root.getByRole("button", { name: "More copy options", exact: true });
     await menuButton.click();
     const menu = page.getByRole("menu");
     await expect(menu).toBeVisible();
 
-    const view = menu.getByRole("menuitem", { name: "View Markdown" });
+    const view = menu.getByRole("menuitem", {
+      name: /View Markdown\s*\(opens in a new tab\)/,
+    });
     await expect(view).toHaveAttribute("href", "/docs/components/button.md");
     await expect(view).toHaveAttribute("target", "_blank");
 
-    const chatGpt = menu.getByRole("menuitem", { name: "Open in ChatGPT" });
+    const chatGpt = menu.getByRole("menuitem", {
+      name: /Open in ChatGPT\s*\(opens in a new tab\)/,
+    });
     const chatGptHref = await chatGpt.getAttribute("href");
     expect(chatGptHref?.startsWith("https://chatgpt.com/?q=")).toBe(true);
     expect(decodeURIComponent(chatGptHref?.split("?q=")[1] ?? "")).toContain(
       `${siteUrl}/docs/components/button.md`,
     );
 
-    const claude = menu.getByRole("menuitem", { name: "Open in Claude" });
+    const claude = menu.getByRole("menuitem", {
+      name: /Open in Claude\s*\(opens in a new tab\)/,
+    });
     const claudeHref = await claude.getAttribute("href");
     expect(claudeHref?.startsWith("https://claude.ai/new?q=")).toBe(true);
     expect(decodeURIComponent(claudeHref?.split("?q=")[1] ?? "")).toContain(
@@ -286,19 +309,27 @@ test.describe("docs page header and copy page", () => {
     await expect(menu).toBeHidden();
   });
 
-  test("Copy Page reports failure in its status region when the endpoint is missing", async ({
+  test("Copy Page failure is visible, retryable and recovers on the next click", async ({
     page,
+    context,
   }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.route("**/docs/components/button.md", (route) =>
       route.fulfill({ status: 404, body: "missing" }),
     );
     await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
     const root = page.locator("[data-copy-page]");
-    await root.getByRole("button", { name: "Copy page as Markdown" }).click();
+    await root.getByRole("button", { name: "Copy page", exact: true }).click();
     await expect(root.getByRole("status")).toHaveText("Copy failed");
-    await expect(
-      root.getByRole("button", { name: /Copy failed: copy page as Markdown/ }),
-    ).toBeVisible();
+    const failed = root.getByRole("button", { name: "Copy failed", exact: true });
+    await expect(failed).toBeVisible();
+    await expect(failed).toBeEnabled();
+    await expect(failed).toHaveAttribute("aria-description", "Click again to retry");
+
+    await page.unroute("**/docs/components/button.md");
+    await failed.click();
+    await expect(root.getByRole("status")).toHaveText("Copied");
+    await expect(root.getByRole("button", { name: "Copied", exact: true })).toBeVisible();
   });
 
   test("Copy Page menu honors reduced motion", async ({ page }) => {

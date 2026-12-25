@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@bdesign-react/Button";
+import { IconButton } from "@bdesign-react/IconButton";
 import { Menu } from "@bdesign-react/Menu";
 import { useRef } from "react";
 import { getUi } from "@/lib/content/ui";
@@ -9,14 +11,9 @@ import { siteUrl } from "@/lib/site";
 import { useCopyState } from "@/lib/use-copy";
 import { useLocale } from "@/lib/use-locale";
 
-const stateTransition =
-  "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none";
-const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
-
 function CopyIcon() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 shrink-0">
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
       <rect
         x="5.5"
         y="5.5"
@@ -40,7 +37,7 @@ function CopyIcon() {
 
 function CheckIcon() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 shrink-0">
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
       <path
         d="M3.5 8.5l3 3 6-6.5"
         fill="none"
@@ -53,9 +50,19 @@ function CheckIcon() {
   );
 }
 
+function ErrorIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
+      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M8 4.75v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="8" cy="11" r="0.75" fill="currentColor" />
+    </svg>
+  );
+}
+
 function ChevronIcon() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 shrink-0">
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
       <path
         d="m4 6 4 4 4-4"
         fill="none"
@@ -114,41 +121,49 @@ function ExternalIcon() {
   );
 }
 
-const menuItemClasses =
-  "flex min-h-9 w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-body-md whitespace-nowrap text-content-primary no-underline";
-
 /**
- * Split Copy Page control for every docs page: the main button fetches the
- * page's locale-specific static Markdown endpoint and copies it in place, and
- * the chevron opens a menu with the Markdown link and ChatGPT / Claude prompts
- * that contain the page's absolute .md URL.
+ * Split Copy Page control for every docs page. The main Button fetches the
+ * page's locale-specific static Markdown endpoint and copies it in place,
+ * changing its visible label from the localized copy label to the copied or
+ * failed label; clicking again after a failure retries. The joined IconButton
+ * opens a Menu with the Markdown link and ChatGPT / Claude prompts that contain
+ * the page's absolute .md URL.
  */
 export function CopyPageButton({ mdHref }: { mdHref: string }) {
   const locale = useLocale();
   const ui = getUi(locale);
-  const { state, announcement, report } = useCopyState();
+  const { state, announcement, report } = useCopyState(2000, 4000);
   const cached = useRef<string | undefined>(undefined);
+  const pending = useRef<Promise<string> | undefined>(undefined);
   const copied = state === "copied";
+  const failed = state === "failed";
+  const label = copied ? ui.copyPage.copied : failed ? ui.copyPage.copyFailed : ui.copyPage.button;
   const mdUrl = `${siteUrl}${mdHref}`;
   const prompt = formatMessage(ui.copyPage.prompt, { url: mdUrl });
   const chatGptHref = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
   const claudeHref = `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
-  const ariaLabel = copied
-    ? ui.copyPage.copiedAria
-    : state === "failed"
-      ? ui.copyPage.failedAria
-      : ui.copyPage.buttonAria;
+
+  async function loadMarkdown() {
+    if (cached.current !== undefined) return cached.current;
+    if (pending.current === undefined) {
+      pending.current = fetch(mdHref)
+        .then(async (response) => {
+          if (!response.ok) throw new Error(`Markdown request failed: ${response.status}`);
+          const markdown = await response.text();
+          cached.current = markdown;
+          return markdown;
+        })
+        .finally(() => {
+          pending.current = undefined;
+        });
+    }
+    return pending.current;
+  }
 
   async function handleCopy() {
     let ok = true;
     try {
-      let markdown = cached.current;
-      if (markdown === undefined) {
-        const response = await fetch(mdHref);
-        if (!response.ok) throw new Error(`Markdown request failed: ${response.status}`);
-        markdown = await response.text();
-        cached.current = markdown;
-      }
+      const markdown = await loadMarkdown();
       await navigator.clipboard.writeText(markdown);
     } catch {
       ok = false;
@@ -158,66 +173,60 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
 
   return (
     <span
-      className="relative inline-flex shrink-0 items-stretch"
+      role="group"
+      aria-label={ui.copyPage.groupAria}
+      className="relative inline-flex shrink-0 items-stretch rounded-full bg-button-secondary-bg"
       data-copy-page
       data-pagefind-ignore
       data-md-ignore
     >
-      <button
-        type="button"
+      <Button
+        variant="tonal"
+        size="md"
         onClick={handleCopy}
-        aria-label={ariaLabel}
-        className={cn(
-          "inline-flex h-9 min-w-28 items-center justify-center gap-1.5 rounded-l-md bg-surface-raised px-3 text-label-md whitespace-nowrap",
-          stateTransition,
-          focusRing,
-          copied
-            ? "text-accent-text"
-            : state === "failed"
-              ? "text-error-base"
-              : "text-content-primary hover:bg-surface-raised-high",
-        )}
+        className={cn("min-w-36", failed && "text-error-base")}
+        aria-description={failed ? ui.copyPage.retryAria : undefined}
       >
-        {copied ? <CheckIcon /> : <CopyIcon />}
-        <span>{copied ? ui.copyPage.copied : ui.copyPage.button}</span>
-      </button>
+        {copied ? <CheckIcon /> : failed ? <ErrorIcon /> : <CopyIcon />}
+        <span>{label}</span>
+      </Button>
+      <span aria-hidden="true" className="w-px shrink-0 self-stretch bg-border-default" />
       <Menu>
         <Menu.Trigger
-          render={
-            <button
-              type="button"
-              aria-label={ui.copyPage.moreAria}
-              className={cn(
-                "inline-flex h-9 w-8 items-center justify-center rounded-r-md border-l border-border-default bg-surface-raised text-content-secondary hover:bg-surface-raised-high hover:text-content-primary",
-                stateTransition,
-                focusRing,
-              )}
-            />
-          }
+          render={<IconButton label={ui.copyPage.moreAria} variant="tonal" size="md" />}
         >
           <ChevronIcon />
         </Menu.Trigger>
-        <Menu.Content className="min-w-52" data-pagefind-ignore data-md-ignore>
+        <Menu.Content data-pagefind-ignore data-md-ignore>
           <Menu.Item
             render={<a href={mdHref} target="_blank" rel="noreferrer" />}
-            className={menuItemClasses}
+            className="no-underline"
           >
             <FileIcon />
-            {ui.copyPage.viewMarkdown}
+            <span>
+              {ui.copyPage.viewMarkdown}
+              <span className="sr-only">{ui.copyPage.newTabSuffix}</span>
+            </span>
           </Menu.Item>
           <Menu.Item
             render={<a href={chatGptHref} target="_blank" rel="noreferrer" />}
-            className={menuItemClasses}
+            className="no-underline"
           >
             <ExternalIcon />
-            {ui.copyPage.openInChatGpt}
+            <span>
+              {ui.copyPage.openInChatGpt}
+              <span className="sr-only">{ui.copyPage.newTabSuffix}</span>
+            </span>
           </Menu.Item>
           <Menu.Item
             render={<a href={claudeHref} target="_blank" rel="noreferrer" />}
-            className={menuItemClasses}
+            className="no-underline"
           >
             <ExternalIcon />
-            {ui.copyPage.openInClaude}
+            <span>
+              {ui.copyPage.openInClaude}
+              <span className="sr-only">{ui.copyPage.newTabSuffix}</span>
+            </span>
           </Menu.Item>
         </Menu.Content>
       </Menu>

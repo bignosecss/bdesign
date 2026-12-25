@@ -39,11 +39,14 @@ export function RichText({
         </code>,
       );
     } else {
-      const href = localizeHref(locale, match[3] ?? "/");
+      const rawHref = match[3] ?? "/";
+      const href = localizeHref(locale, rawHref);
+      const external = /^https?:\/\//.test(rawHref);
       nodes.push(
         <a
           key={key++}
           href={href}
+          {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
           className="rounded-sm text-accent-text underline underline-offset-4 hover:decoration-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         >
           {match[2]}

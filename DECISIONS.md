@@ -541,3 +541,26 @@ loop, or a third consumer package needs shared pipelines.
   add versioned registry paths or pinned dependency versions if consumers need reproducible source
   copies or offline installs, or if source copies drift from published tokens across versions; add
   a custom CLI only if the official shadcn CLI stops supporting this distribution shape.
+
+## D38 — Docs page-header actions use bdesign Button and IconButton roles (2026-12-25)
+
+- **Choice:** the docs page-header Copy Page control composes `Button variant="tonal" size="md"`
+  and a `Menu.Trigger` rendered as `IconButton variant="tonal" size="md"` inside a tonal pill,
+  separated by a 1px `border.default` divider. Its visible label is its accessible name
+  (复制页面, 已复制 or 复制失败); failure stays visible for 4 s, keeps the button enabled so the
+  next click retries, and carries `aria-description="再次点击重试"`. Concurrent clicks share one
+  in-flight Markdown request and the response is cached. The previous and next arrows are
+  `IconButton variant="ghost" size="md"` targets rendered as Next links, using
+  `content.navigation` at rest and `content.primary` on hover. Menu items use the default
+  `Menu.Item` styling, and links that open a new tab name that outcome in visually hidden text.
+- **Alternative:** keep hand-written 36px rounded-md buttons, a 32px icon trigger and custom menu
+  item overrides.
+- **Reason:** page-header controls are Button and IconButton roles, and the 48px `md` target meets
+  the Button touch-target limit while aligning every header action. Tonal separates the copy
+  action from ghost navigation arrows, and composing the library components keeps their paint
+  radius, state layers, focus rings and reduced-motion behavior. Visible state labels and
+  accessible new-tab wording carry the outcome without relying on color or icon shape.
+- **Cost:** the joined split pill needs a wrapper tinted with `button-secondary-bg` and a separate
+  divider so each half keeps its full pill radius and focus ring; the copy control is wider than
+  before, and the menu rows keep the default Menu height (28px) rather than a taller docs-only
+  override.

@@ -65,7 +65,7 @@
       "question": "先从哪里开始了解 bdesign？",
       "detail": "选择一个方向，或输入自己的问题。",
       "options": [
-        { "label": "快速开始", "description": "安装、导入与验证命令。" },
+        { "label": "快速开始", "description": "两种安装方式与使用示例。" },
         { "label": "组件目录", "description": "用法、props 与 live demo。" },
         { "label": "DESIGN.md", "description": "token、prose 与校验规则。" }
       ],

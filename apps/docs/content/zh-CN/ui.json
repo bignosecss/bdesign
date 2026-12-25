@@ -107,13 +107,13 @@
     "button": "复制页面",
     "copied": "已复制",
     "copyFailed": "复制失败",
-    "buttonAria": "复制页面为 Markdown",
-    "copiedAria": "已复制：复制页面为 Markdown",
-    "failedAria": "复制失败：复制页面为 Markdown",
+    "groupAria": "页面复制操作",
     "moreAria": "更多复制选项",
     "viewMarkdown": "查看 Markdown",
     "openInChatGpt": "在 ChatGPT 中打开",
     "openInClaude": "在 Claude 中打开",
+    "newTabSuffix": "（在新标签页打开）",
+    "retryAria": "再次点击重试",
     "prompt": "阅读这份 bdesign 文档，并据此回答我的问题：{url}"
   },
   "installation": {
