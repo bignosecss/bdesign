@@ -7,7 +7,15 @@ import type { Locale } from "@/lib/i18n";
  * wrapper scrolls horizontally inside the reading column when the table is
  * wider than the viewport.
  */
-export function PropTable({ props, locale }: { props: PropRow[]; locale: Locale }) {
+export function PropTable({
+  props,
+  locale,
+  defaultOverrides,
+}: {
+  props: PropRow[];
+  locale: Locale;
+  defaultOverrides?: Record<string, string>;
+}) {
   const ui = getUi(locale);
   const headings = ui.propTable.headings;
   return (
@@ -44,7 +52,7 @@ export function PropTable({ props, locale }: { props: PropRow[]; locale: Locale 
                   {prop.type}
                 </td>
                 <td className="border-b border-border-default py-2.5 pr-3 align-top font-mono text-body-sm text-content-secondary">
-                  {prop.defaultValue ?? "-"}
+                  {defaultOverrides?.[prop.name] ?? prop.defaultValue ?? "-"}
                 </td>
                 <td className="border-b border-border-default py-2.5 pr-3 align-top text-body-sm leading-relaxed text-content-secondary">
                   {prop.description || "-"}

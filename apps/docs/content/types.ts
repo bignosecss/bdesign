@@ -95,6 +95,10 @@ export type ComponentOverlay = {
   parts?: Record<string, string>;
   example?: string;
   counterExample?: string;
+  /** Localized display copy for the registry `limits` map; registry/meta stay unchanged. */
+  limits?: Record<string, string | number | boolean>;
+  /** Localized display defaults for props whose source default is locale-specific. */
+  propDefaults?: Record<string, string>;
   extras?: {
     interaction?: { heading: string; items: string[] };
     recording?: {

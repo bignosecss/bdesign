@@ -126,7 +126,7 @@ export async function ComponentView({ locale, slug }: { locale: Locale; slug: st
   const vocabularyCount = chatTermsForComponent(locale, entry.name).length;
   const install = getComponentInstallation(slug);
   const importCode = `import { ${entry.name} } from "@/components/ui/${slug}";`;
-  const limits = entryMeta.limits ? Object.entries(entryMeta.limits) : [];
+  const limits = Object.entries(overlay.limits ?? entryMeta.limits ?? {});
   const tokens = entryMeta.tokens ?? [];
 
   return (
@@ -229,7 +229,7 @@ export async function ComponentView({ locale, slug }: { locale: Locale; slug: st
         <Heading level={2} size="lg" id={componentSectionIds.props}>
           {sectionLabels.props}
         </Heading>
-        <PropTable props={entry.props} locale={locale} />
+        <PropTable props={entry.props} locale={locale} defaultOverrides={overlay.propDefaults} />
       </section>
 
       <section className="flex flex-col gap-3">

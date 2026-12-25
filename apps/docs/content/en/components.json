@@ -325,7 +325,10 @@
       "unselected": "Neutral border when unselected; stays out of the visual way."
     },
     "example": "<Chip selected>Done</Chip>",
-    "counterExample": "<Chip>In progress</Chip>"
+    "counterExample": "<Chip>In progress</Chip>",
+    "propDefaults": {
+      "removeLabel": "Remove"
+    }
   },
   "dot": {
     "description": "Tiny status dot that is decorative by default.",
@@ -414,6 +417,15 @@
         "videoLabel": "AskUserQuestion interaction recording",
         "videoCaption": "Single-choice auto-advance, multi-choice and custom answers, collapse and expand, and submitting the answer batch; muted, 60 fps, 11.6 seconds."
       }
+    },
+    "limits": {
+      "questions": "Pass at least one question; changing the ids in the questions array clears the draft.",
+      "optionCount": "The first 9 options of each question support number keys 1–9 and show a shortcut hint.",
+      "filledPerView": 1,
+      "autoAdvance": "Only auto-advance on a single choice when it is not the last question; do not intercept number keys while focus is in a text input.",
+      "recommended": "recommended only shows a Recommended badge; it does not select the option.",
+      "width": "The card fills its container up to 28rem wide.",
+      "height": "Collapse and expand are immediate; no height animation is played."
     }
   },
   "chat": {
@@ -436,7 +448,11 @@
     "variants": {},
     "states": {},
     "example": "<Chat className=\"h-96\"><ChatMessageList label=\"Conversation\"><ChatMessage from=\"assistant\">…</ChatMessage></ChatMessageList><ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
-    "counterExample": "<div className=\"flex flex-col gap-2\"><ChatComposer … /></div> (missing min-h-0; the scroll area cannot shrink)"
+    "counterExample": "<div className=\"flex flex-col gap-2\"><ChatComposer … /></div> (missing min-h-0; the scroll area cannot shrink)",
+    "limits": {
+      "layout": "Provides only the flex min-h-0 flex-col gap-3 layout semantics; messages, scrolling, composer and artifact behavior belong to their own components.",
+      "type": "Inherits font-sans, text-body-md and text-content-primary; renders no extra wrapper."
+    }
   },
   "chat-approval": {
     "description": "Inline approval card that keeps conversation context, asks permission with two equal Allow and Deny actions, and announces the result through role=status.",
@@ -464,7 +480,12 @@
       "row-in": "Fades in and moves up with the row-in token on mount; does not play under reduced motion."
     },
     "example": "<ChatApproval title=\"Publish 3 drafts?\" description=\"This makes them public.\" onAllow={allow} onDeny={deny} result={result} />",
-    "counterExample": "onAllow and onDeny share the same callback (the two actions must be distinguishable)"
+    "counterExample": "onAllow and onDeny share the same callback (the two actions must be distinguishable)",
+    "limits": {
+      "actions": "Both actions are the same width and level; buttons are no longer rendered once a result appears.",
+      "title": "title is required and names the group for assistive technology (aria-labelledby).",
+      "result": "result is driven by application state; the component never changes the result on its own."
+    }
   },
   "chat-artifact-panel": {
     "description": "Artifact side panel that pushes and narrows the conversation column in push mode and slides in from the right with translate, using element-level View Transitions where supported.",
@@ -493,7 +514,12 @@
       "reduced-motion": "No View Transition starts, the panel translate transition is removed, and focus still moves when requested."
     },
     "example": "<ChatArtifactPanel open={open} onOpenChange={setOpen} label=\"Artifact\" panel={<Artifact />}>…</ChatArtifactPanel>",
-    "counterExample": "CSS transition on width to emulate push (animating layout properties jitters; use a View Transition or switch instantly)"
+    "counterExample": "CSS transition on width to emulate push (animating layout properties jitters; use a View Transition or switch instantly)",
+    "limits": {
+      "width": "The panel always occupies half the container width; the container provides rounded corners, border and overflow-hidden.",
+      "focus": "requestOpen(next, { focus: true }) moves focus to the panel or main column after switching.",
+      "closedContent": "While closed the panel is both inert and aria-hidden, so focus and pointer input cannot reach its contents."
+    }
   },
   "chat-citation": {
     "description": "Inline full-radius citation pill that opens an overlay-level source card on hover or focus.",
@@ -518,7 +544,12 @@
       "reduced-motion": "The source card shows or hides immediately, with no translate, scale, or fade."
     },
     "example": "<ChatCitation label=\"Source 1: wrenfield.com\" domain=\"wrenfield.com\" title=\"E-bike battery guide\">1</ChatCitation>",
-    "counterExample": "<ChatCitation domain=\"wrenfield.com\" title=\"…\">1</ChatCitation> (label is required)"
+    "counterExample": "<ChatCitation domain=\"wrenfield.com\" title=\"…\">1</ChatCitation> (label is required)",
+    "limits": {
+      "label": "label is required and becomes the accessible name of the citation pill, for example Source 1: wrenfield.com.",
+      "pill": "Full-radius pill; keep labels to about 12 characters or fewer. The source card is not a second focusable action.",
+      "elevation": "The source card uses the elevation-overlay shadow and adds no extra border level."
+    }
   },
   "chat-composer": {
     "description": "Agent conversation input area with a controlled single-line input, removable attachment chips, and a send/stop button that switches with the generating state.",
@@ -545,7 +576,13 @@
       "reduced-motion": "The send and stop icons swap immediately, with no scale or fade."
     },
     "example": "<ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />",
-    "counterExample": "<ChatComposer value={value} onValueChange={setValue} onSubmit={send} /> (label is required)"
+    "counterExample": "<ChatComposer value={value} onValueChange={setValue} onSubmit={send} /> (label is required)",
+    "limits": {
+      "input": "Controlled single-line Input; an empty or whitespace-only string does not submit.",
+      "send": "Send and stop share one IconButton; its label switches between submitLabel and stopLabel.",
+      "attachments": "The remove button accessible name is fixed as Remove <label>.",
+      "form": "Enter submits through a native form submit; Enter inside the input can submit."
+    }
   },
   "chat-message": {
     "description": "One conversation message that distinguishes the sender by from and expresses generating or error with state; its action row keeps a fixed height and becomes inert while hidden.",
@@ -577,7 +614,12 @@
       "reduced-motion": "The error shake and the action row fade are removed; all other semantics stay the same."
     },
     "example": "<ChatMessage from=\"assistant\" actions={<Button size=\"xs\">Copy</Button>}>Battery life is the strongest angle.</ChatMessage>",
-    "counterExample": "<ChatMessage from=\"assistant\" state=\"error\" onRetry={retry}>…</ChatMessage> plus a separate Toast (keep the text and retry inline)"
+    "counterExample": "<ChatMessage from=\"assistant\" state=\"error\" onRetry={retry}>…</ChatMessage> plus a separate Toast (keep the text and retry inline)",
+    "limits": {
+      "actions": "The action bar stays mounted within its fixed row height; while hidden it is inert and removed from tab order.",
+      "error": "A failure must not clear generated text; Retry must stay inline.",
+      "label": "By default the accessible name follows the sender; label can override it."
+    }
   },
   "chat-message-list": {
     "description": "Focusable scroll region for messages; stickToBottom keeps the newest message in view and offers Jump to latest after the user scrolls away.",
@@ -603,7 +645,12 @@
       "reduced-motion": "Jump to latest scrolls with instant; the button fade transition is removed."
     },
     "example": "<ChatMessageList label=\"Conversation\" stickToBottom className=\"h-64\">…</ChatMessageList>",
-    "counterExample": "<div className=\"overflow-y-auto\">…</div> (no label, not focusable, and no new-message following)"
+    "counterExample": "<div className=\"overflow-y-auto\">…</div> (no label, not focusable, and no new-message following)",
+    "limits": {
+      "label": "label is required and becomes the accessible name for role=region.",
+      "threshold": "Within 40px of the bottom counts as stuck to the bottom; scrolling up stops auto-follow.",
+      "scrollbar": "Keep the native scrollbar; the scroll area is Tab-focusable with a focus-visible ring."
+    }
   },
   "chat-message-rail": {
     "description": "Message minimap for AI conversations with one tick per user message, previewed by hover or keyboard and visited on activation.",
@@ -639,6 +686,13 @@
         "videoLabel": "Message minimap interaction recording",
         "videoCaption": "Hover preview, click the 4th tick to jump, and fade out on leave; muted, 60 fps, 6.3 seconds."
       }
+    },
+    "limits": {
+      "itemCount": "Returns null when there are fewer than two messages.",
+      "railWidth": "Fixed 72px; the hit strip starts at start-8 and is 40px wide; ticks are 24×2px from the strip's left edge.",
+      "previewWidth": "320px; user messages truncate to one line, assistant messages to at most 3 lines and 60px.",
+      "focus": "The whole rail is one native button; the preview card does not steal focus and stays out of tab order.",
+      "motion": "Uses only motion.state-change; only scale / translate / opacity animate."
     }
   },
   "chat-status": {
@@ -672,7 +726,12 @@
       "reduced-motion": "All loops stop and animation is removed; the status phrase stays visible."
     },
     "example": "<ChatStatus variant=\"shimmer\" label=\"Thinking about your request…\" state=\"thinking\" />",
-    "counterExample": "<ChatStatus variant=\"dots\" label=\"\" /> (label is required)"
+    "counterExample": "<ChatStatus variant=\"dots\" label=\"\" /> (label is required)",
+    "limits": {
+      "label": "label is required; loops cannot be used without a status word.",
+      "phase": "The phase variant positions with the previous word's width; keep labels short; under reduced motion it swaps immediately.",
+      "durations": "Custom durations are not accepted; cadence comes only from motion tokens."
+    }
   },
   "chat-streaming-text": {
     "description": "Four streaming text presentations: new-block fade-in, trailing block caret, typewriter, and committed markdown fragments.",
@@ -704,7 +763,12 @@
       "reduced-motion": "Fades and flashes are removed; the typewriter shows the full text immediately."
     },
     "example": "<ChatStreamingText variant=\"fade\" blocks={[\"First block\", \"Second block\"]} />",
-    "counterExample": "<ChatStreamingText variant=\"caret\" text=\"…\" streaming={false} /> while still expecting a caret (the caret is kept only when streaming is true)"
+    "counterExample": "<ChatStreamingText variant=\"caret\" text=\"…\" streaming={false} /> while still expecting a caret (the caret is kept only when streaming is true)",
+    "limits": {
+      "typewriter": "Only for short lines or intros; character-by-character output makes long answers wait.",
+      "markdown": "Callers commit emphasis fragments only at semantic boundaries; the component does not parse incrementally.",
+      "durations": "Cadence comes only from motion tokens; custom durations are not accepted."
+    }
   },
   "chat-tool-call": {
     "description": "One-line tool-call card that gives the conclusion collapsed and the evidence expanded; expansion changes layout instantly and animates only opacity and translate.",
@@ -734,7 +798,12 @@
       "reduced-motion": "The chevron rotation and panel fade and translation complete immediately."
     },
     "example": "<ChatToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>…</ChatToolCall>",
-    "counterExample": "<ChatToolCall title=\"Searched the web\" status=\"running\">…</ChatToolCall> nested in ChatToolTimeline (choose one or the other)"
+    "counterExample": "<ChatToolCall title=\"Searched the web\" status=\"running\">…</ChatToolCall> nested in ChatToolTimeline (choose one or the other)",
+    "limits": {
+      "layout": "Expanding changes layout immediately; never transition height / grid-template.",
+      "titleRow": "The title truncates to one line; the full title and status remain available to assistive technology.",
+      "panel": "The panel clips with overflow-hidden and is removed from the DOM when closed."
+    }
   },
   "chat-tool-timeline": {
     "description": "Ordered tool rows on a vertical rail; new rows enter with row-in and state dots crossfade from a spinning arc to a checkmark.",
@@ -763,7 +832,12 @@
       "reduced-motion": "The new-row row-in and state crossfades complete immediately."
     },
     "example": "<ChatToolTimeline label=\"Tool activity\" heading=\"Running 2 tools\" items={[{ id: \"search\", title: \"Searching\", status: \"running\" }]} />",
-    "counterExample": "<ChatToolTimeline items={items} label=\"\" /> (label is required)"
+    "counterExample": "<ChatToolTimeline items={items} label=\"\" /> (label is required)",
+    "limits": {
+      "order": "The list uses ol; every item id must be unique.",
+      "label": "label is required and becomes the list's accessible name.",
+      "rail": "The vertical rail is purely decorative (1px border-strong) and carries no interaction."
+    }
   },
   "menu": {
     "description": "Command menu attached to a trigger control; the base component handles keyboard navigation and typeahead.",
@@ -886,7 +960,14 @@
       "HoverCard.Content": "Portal + Positioner + Popup; accepts side, align, sideOffset, alignOffset, collisionPadding, and className."
     },
     "example": "<HoverCard><HoverCard.Trigger render={<Button />}>View definition</HoverCard.Trigger><HoverCard.Content><Text size=\"body-sm\">Shown when the trigger is hovered or focused.</Text></HoverCard.Content></HoverCard>",
-    "counterExample": "<HoverCard><HoverCard.Trigger><a>View definition</a></HoverCard.Trigger><HoverCard.Content role=\"tooltip\"><button>Action</button></HoverCard.Content></HoverCard>"
+    "counterExample": "<HoverCard><HoverCard.Trigger><a>View definition</a></HoverCard.Trigger><HoverCard.Content role=\"tooltip\"><button>Action</button></HoverCard.Content></HoverCard>",
+    "limits": {
+      "interactive": "The layer is interactive, not a tooltip; do not add role=tooltip.",
+      "focus": "Opening on hover or focus does not steal focus; focus enters the card only when it has focusable controls and the user presses ArrowDown / ArrowUp or activates an already-open trigger again. Clicking a non-focusable area of the card focuses the card container; if focus is still inside the card when it closes, it returns to the trigger.",
+      "defaultDelay": "Defaults are delay 600ms and closeDelay 300ms; controls that need faster response can shorten them.",
+      "portal": "The layer portals to document.body; its content needs its own accessible semantics and name.",
+      "noClickToggle": "Activating the trigger again does not close the card; closing is triggered by pointer leave, outside click, Escape or focus leaving."
+    }
   },
   "progress": {
     "description": "Determinate progress ring or bar for measurable work; value and label are required.",
@@ -910,7 +991,13 @@
       "ring": "Compact ring with the percentage in the centre; suits card corners."
     },
     "example": "<Progress value={64} label=\"Indexing 25 sources\" variant=\"ring\" />",
-    "counterExample": "<Progress value={null} label=\"Loading\" /> (use ChatStatus for indeterminate progress)"
+    "counterExample": "<Progress value={null} label=\"Loading\" /> (use ChatStatus for indeterminate progress)",
+    "limits": {
+      "determinateOnly": true,
+      "label": "required",
+      "value": "0 to max; out-of-range values are clamped.",
+      "valueText": "Uses tabular-nums to prevent digit width jitter."
+    }
   },
   "skeleton": {
     "description": "Placeholder block for known structures whose shimmer comes from the skeleton motion token.",
@@ -935,7 +1022,12 @@
       "circle": "Avatar or icon placeholder, 40×40px."
     },
     "example": "<Skeleton variant=\"text\" className=\"w-48\" />",
-    "counterExample": "<div style={{ width: 192, height: 8, background: \"#e1e3e3\" }} />"
+    "counterExample": "<div style={{ width: 192, height: 8, background: \"#e1e3e3\" }} />",
+    "limits": {
+      "ariaHidden": "Always decorative; a loading state needs its own text or live region.",
+      "reducedMotion": "Stops the shimmer and shows a static surface.muted block.",
+      "radius": "Use only rounded-* tokens; do not hand-write px radii."
+    }
   },
   "toast": {
     "description": "Non-blocking short notification that shows at most limit toasts (3 by default), closes the oldest on overflow, and leaves live region, pause, and swipe dismissal to the base component.",
