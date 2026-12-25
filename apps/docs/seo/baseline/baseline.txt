@@ -1,0 +1,54 @@
+SEO baseline record — bdesign docs
+==================================
+
+Date (UTC): 2026-12-25T03:28:29Z
+Command: node apps/docs/scripts/seo/audit.mjs --origin https://bdesign.bignose.xyz --urls apps/docs/seo/urls.current.json --out apps/docs/seo/baseline --baseline
+Site origin: https://bdesign.bignose.xyz
+Fetch origin: https://bdesign.bignose.xyz
+User agent: SEO-Audit/1.0
+URL set: apps/docs/seo/urls.current.json (49 URLs)
+Indexable set hash: sha256:ea63f6a3cec723ae260989537f47c1ae3e7cd391e2a875c5ae4e25f710b6dc0a
+Tools: node v22.23.4; curl 8.5.0; lhci 0.18.0 (npx-pinned)
+Verdict: FAIL
+
+Gate results:
+- G1 Indexable set: pass — 5/5 checks pass
+- G2 Raw head: fail — canonical-count-one: 49 violation(s), 0 unmeasured; canonical-self: 49 violation(s), 0 unmeasured; canonical-target-200: 49 violation(s), 0 unmeasured
+- G3 Status codes: fail — redirect-cases: 98 case(s); 98 failed, 0 unmeasured
+- G4 Sitemap: pass — 6/6 checks pass
+- G5 Structured data: fail — json-ld-blocks-present: 49 violation(s), 0 unmeasured; json-ld-parse: 0 violation(s), 49 unmeasured; json-ld-validator: 0 violation(s), 49 unmeasured; json-ld-required-types: 49 violation(s), 0 unmeasured; json-ld-required-fields: 49 violation(s), 0 unmeasured; json-ld-visible-values: 0 violation(s), 49 unmeasured; json-ld-consumed-fields: 0 violation(s), 49 unmeasured
+- G6 CWV: unmeasured — lab-cwv: not run: earlier technical gate failed (G2:fail, G3:fail, G5:fail)
+- G7 GEO: pass — 4/4 checks pass
+
+Known limitations:
+- Lab CWV (G6): unmeasured — not run: earlier technical gate failed (G2:fail, G3:fail, G5:fail).
+- Field CWV p75 (LCP/INP/CLS): unmeasured — no CrUX API key or RUM collector; report-only, not a launch gate. Next step: query CrUX for representative URLs after the pre-registered 14-day window.
+- GSC indexing/impressions/clicks: unmeasured — no Search Console credentials; lagging only, never a launch gate.
+- Citation-bot fetch (G7) covers the representative CWV URL list for each declared citation UA, not every indexable URL; training bots are listed but intentionally not fetched.
+- Schema validation requires network access to validator.schema.org; validator failures are recorded as unmeasured, never pass.
+- Visible-value checking requires JSON-LD name/headline/description/alternateName strings to appear in raw body text; JSON-LD descriptions must be page-visible copy.
+- Sitemap freshness compares sitemap lastmod/Last-Modified against 2x the configured revalidate interval (2592000s; Static export deployed on demand; a 30-day deploy interval is assumed, so sitemap freshness limit is 2x = 60 days. Override with --revalidate-seconds.).
+- robots.txt: 404 (absent; treated as allow-all per verifier contract).
+- llms.txt and per-route Markdown endpoints are outside G1–G7 except the target-contract link rel=alternate type=text/markdown check in G2.
+- Redirect expectations use trailing-slash source paths matching current exported directories; the removed ai-chat cases cover both slashless and trailing-slash forms.
+- Production sitemap freshness uses the Last-Modified header; local static serving has no Last-Modified header, so gate.mjs passes --static-dir to fall back to the built sitemap file mtime.
+- URL set is single-locale (requireHreflang=false): hreflang alternates, markdown alternate links and sitemap xhtml:link alternates are not required by this set; the target set enables them.
+
+Artifacts:
+- run.json
+- records.jsonl
+- status-matrix.tsv
+- robots.txt
+- robots.evidence.json
+- sitemap.xml
+- sitemap.evidence.json
+- sitemap-diff.txt
+- set-diff.txt
+- unknown-paths.tsv
+- redirects.tsv
+- json-ld/summary.json
+- summary.json
+- summary.txt
+- bots/summary.json
+- bots/
+- baseline.txt

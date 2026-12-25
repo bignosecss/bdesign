@@ -1,0 +1,32 @@
+{
+  "discoveredVia": "fallback",
+  "robotsDirectives": [],
+  "generatedAt": "2026-12-24T14:23:03.000Z",
+  "generatedAtSource": "last-modified-header",
+  "revalidateSeconds": 2592000,
+  "freshness": {
+    "ageSeconds": 47126,
+    "limitSeconds": 5184000,
+    "fresh": true,
+    "reason": null
+  },
+  "entriesCount": 49,
+  "uniqueUrls": 49,
+  "files": [
+    {
+      "url": "https://bdesign.bignose.xyz/sitemap.xml",
+      "fetchUrl": "https://bdesign.bignose.xyz/sitemap.xml",
+      "finalUrl": "https://bdesign.bignose.xyz/sitemap.xml",
+      "status": 200,
+      "contentType": "text/xml",
+      "lastModified": "Thu, 24 Dec 2026 14:23:03 GMT",
+      "bytes": 6740,
+      "sha256": "e137701d27e23beb9077200f77cc6da4676a8f26a0ddcdb8b3b4793bb4217b92",
+      "file": "sitemap.xml",
+      "type": "urlset",
+      "urlCount": 49,
+      "error": null
+    }
+  ],
+  "extraFetches": []
+}

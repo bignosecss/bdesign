@@ -1,0 +1,12 @@
+{
+  "url": "https://bdesign.bignose.xyz/robots.txt",
+  "fetchUrl": "https://bdesign.bignose.xyz/robots.txt",
+  "status": 404,
+  "contentType": "text/html",
+  "bytes": 46732,
+  "sha256": null,
+  "present": false,
+  "sitemapDirectives": [],
+  "treatedAs": "absent-allow",
+  "error": null
+}

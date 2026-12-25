@@ -1,0 +1,1507 @@
+{
+  "runId": "2026-12-25T03:28:29Z",
+  "generatedAt": "2026-12-25T03:28:46Z",
+  "mode": "baseline",
+  "siteOrigin": "https://bdesign.bignose.xyz",
+  "fetchOrigin": "https://bdesign.bignose.xyz",
+  "indexableSetHash": "sha256:ea63f6a3cec723ae260989537f47c1ae3e7cd391e2a875c5ae4e25f710b6dc0a",
+  "urlSet": {
+    "path": "apps/docs/seo/urls.current.json",
+    "name": "current",
+    "count": 49
+  },
+  "verdict": "FAIL",
+  "gates": [
+    {
+      "id": "G1",
+      "name": "Indexable set",
+      "result": "pass",
+      "evidence": ["set-diff.txt", "robots.evidence.json", "sitemap-diff.txt", "records.jsonl"],
+      "checks": [
+        {
+          "name": "url-set-shape",
+          "result": "pass",
+          "detail": "49 valid unique trailing-slash paths"
+        },
+        {
+          "name": "member-200",
+          "result": "pass",
+          "detail": "0 violation(s), 0 unmeasured",
+          "violationCount": 0,
+          "unmeasuredCount": 0,
+          "violations": [],
+          "unmeasured": []
+        },
+        {
+          "name": "member-noindex",
+          "result": "pass",
+          "detail": "0 violation(s), 0 unmeasured",
+          "violationCount": 0,
+          "unmeasuredCount": 0,
+          "violations": [],
+          "unmeasured": []
+        },
+        {
+          "name": "robots-allows-indexable",
+          "result": "pass",
+          "detail": "robots.txt status 404; missing robots.txt is treated as allow-all"
+        },
+        {
+          "name": "sitemap-subset-of-set",
+          "result": "pass",
+          "detail": "0 sitemap URL(s) outside the indexable set",
+          "violationCount": 0,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "id": "G2",
+      "name": "Raw head",
+      "result": "fail",
+      "evidence": ["records.jsonl", "status-matrix.tsv"],
+      "checks": [
+        {
+          "name": "title-present",
+          "result": "pass",
+          "detail": "0 violation(s), 0 unmeasured",
+          "violationCount": 0,
+          "unmeasuredCount": 0,
+          "violations": [],
+          "unmeasured": []
+        },
+        {
+          "name": "title-unique",
+          "result": "pass",
+          "detail": "0 duplicate title value(s), 0 unmeasured",
+          "unmeasuredCount": 0,
+          "unmeasured": []
+        },
+        {
+          "name": "description-present",
+          "result": "pass",
+          "detail": "0 violation(s), 0 unmeasured",
+          "violationCount": 0,
+          "unmeasuredCount": 0,
+          "violations": [],
+          "unmeasured": []
+        },
+        {
+          "name": "description-unique",
+          "result": "pass",
+          "detail": "0 duplicate description value(s), 0 unmeasured",
+          "unmeasuredCount": 0,
+          "unmeasured": []
+        },
+        {
+          "name": "canonical-count-one",
+          "result": "fail",
+          "detail": "49 violation(s), 0 unmeasured",
+          "violationCount": 49,
+          "unmeasuredCount": 0,
+          "violations": [
+            {
+              "url": "https://bdesign.bignose.xyz/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/getting-started/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/color/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/typography/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/spacing/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/radius/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/elevation/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/motion/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/heading/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/text/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/button/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/icon-button/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/field/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/input/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/select/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/textarea/",
+              "reason": "canonicalCount=0"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/avatar/",
+              "reason": "canonicalCount=0"
+            }
+          ],
+          "unmeasured": []
+        },
+        {
+          "name": "canonical-self",
+          "result": "fail",
+          "detail": "49 violation(s), 0 unmeasured",
+          "violationCount": 49,
+          "unmeasuredCount": 0,
+          "violations": [
+            {
+              "url": "https://bdesign.bignose.xyz/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/getting-started/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/getting-started/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/foundations/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/color/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/foundations/color/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/typography/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/foundations/typography/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/spacing/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/foundations/spacing/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/radius/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/foundations/radius/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/elevation/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/foundations/elevation/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/motion/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/foundations/motion/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/components/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/heading/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/components/heading/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/text/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/components/text/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/button/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/components/button/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/icon-button/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/components/icon-button/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/field/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/components/field/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/input/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/components/input/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/select/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/components/select/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/textarea/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/components/textarea/"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/avatar/",
+              "reason": "canonical=null expected https://bdesign.bignose.xyz/docs/components/avatar/"
+            }
+          ],
+          "unmeasured": []
+        },
+        {
+          "name": "canonical-target-200",
+          "result": "fail",
+          "detail": "49 violation(s), 0 unmeasured",
+          "violationCount": 49,
+          "unmeasuredCount": 0,
+          "violations": [
+            {
+              "url": "https://bdesign.bignose.xyz/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/getting-started/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/color/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/typography/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/spacing/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/radius/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/elevation/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/motion/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/heading/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/text/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/button/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/icon-button/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/field/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/input/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/select/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/textarea/",
+              "reason": "no canonical URL"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/avatar/",
+              "reason": "no canonical URL"
+            }
+          ],
+          "unmeasured": []
+        },
+        {
+          "name": "og-title-present",
+          "result": "pass",
+          "detail": "0 violation(s), 0 unmeasured",
+          "violationCount": 0,
+          "unmeasuredCount": 0,
+          "violations": [],
+          "unmeasured": []
+        },
+        {
+          "name": "og-description-present",
+          "result": "pass",
+          "detail": "0 violation(s), 0 unmeasured",
+          "violationCount": 0,
+          "unmeasuredCount": 0,
+          "violations": [],
+          "unmeasured": []
+        },
+        {
+          "name": "og-image-present",
+          "result": "pass",
+          "detail": "0 violation(s), 0 unmeasured",
+          "violationCount": 0,
+          "unmeasuredCount": 0,
+          "violations": [],
+          "unmeasured": []
+        },
+        {
+          "name": "og-image-200",
+          "result": "pass",
+          "detail": "0 violation(s), 0 unmeasured",
+          "violationCount": 0,
+          "unmeasuredCount": 0,
+          "violations": [],
+          "unmeasured": []
+        },
+        {
+          "name": "html-lang",
+          "result": "pass",
+          "detail": "0 violation(s), 0 unmeasured",
+          "violationCount": 0,
+          "unmeasuredCount": 0,
+          "violations": [],
+          "unmeasured": []
+        },
+        {
+          "name": "raw-text-nonempty",
+          "result": "pass",
+          "detail": "0 violation(s), 0 unmeasured",
+          "violationCount": 0,
+          "unmeasuredCount": 0,
+          "violations": [],
+          "unmeasured": []
+        }
+      ]
+    },
+    {
+      "id": "G3",
+      "name": "Status codes",
+      "result": "fail",
+      "evidence": ["status-matrix.tsv", "unknown-paths.tsv", "redirects.tsv"],
+      "checks": [
+        {
+          "name": "unknown-paths-404",
+          "result": "pass",
+          "detail": "0 violation(s), 0 unmeasured across 125 unknown path(s)",
+          "violationCount": 0,
+          "unmeasuredCount": 0,
+          "violations": [],
+          "unmeasured": []
+        },
+        {
+          "name": "unknown-paths-noindex",
+          "result": "pass",
+          "detail": "0 violation(s), 0 unmeasured across 125 unknown path(s)",
+          "violationCount": 0,
+          "unmeasuredCount": 0,
+          "violations": [],
+          "unmeasured": []
+        },
+        {
+          "name": "unknown-paths-no-soft404",
+          "result": "pass",
+          "detail": "0 violation(s), 0 unmeasured across 125 unknown path(s)",
+          "violationCount": 0,
+          "unmeasuredCount": 0,
+          "violations": [],
+          "unmeasured": []
+        },
+        {
+          "name": "redirect-cases",
+          "result": "fail",
+          "detail": "98 case(s); 98 failed, 0 unmeasured",
+          "violationCount": 98,
+          "unmeasuredCount": 0,
+          "violations": [
+            {
+              "source": "/docs/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/, got https://bdesign.bignose.xyz/docs/)"
+              ]
+            },
+            {
+              "source": "/docs/getting-started/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/getting-started/, got https://bdesign.bignose.xyz/docs/getting-started/)"
+              ]
+            },
+            {
+              "source": "/docs/foundations/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/foundations/, got https://bdesign.bignose.xyz/docs/foundations/)"
+              ]
+            },
+            {
+              "source": "/docs/foundations/color/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/foundations/color/, got https://bdesign.bignose.xyz/docs/foundations/color/)"
+              ]
+            },
+            {
+              "source": "/docs/foundations/typography/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/foundations/typography/, got https://bdesign.bignose.xyz/docs/foundations/typography/)"
+              ]
+            },
+            {
+              "source": "/docs/foundations/spacing/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/foundations/spacing/, got https://bdesign.bignose.xyz/docs/foundations/spacing/)"
+              ]
+            },
+            {
+              "source": "/docs/foundations/radius/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/foundations/radius/, got https://bdesign.bignose.xyz/docs/foundations/radius/)"
+              ]
+            },
+            {
+              "source": "/docs/foundations/elevation/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/foundations/elevation/, got https://bdesign.bignose.xyz/docs/foundations/elevation/)"
+              ]
+            },
+            {
+              "source": "/docs/foundations/motion/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/foundations/motion/, got https://bdesign.bignose.xyz/docs/foundations/motion/)"
+              ]
+            },
+            {
+              "source": "/docs/components/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/, got https://bdesign.bignose.xyz/docs/components/)"
+              ]
+            },
+            {
+              "source": "/docs/components/heading/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/heading/, got https://bdesign.bignose.xyz/docs/components/heading/)"
+              ]
+            },
+            {
+              "source": "/docs/components/text/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/text/, got https://bdesign.bignose.xyz/docs/components/text/)"
+              ]
+            },
+            {
+              "source": "/docs/components/button/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/button/, got https://bdesign.bignose.xyz/docs/components/button/)"
+              ]
+            },
+            {
+              "source": "/docs/components/icon-button/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/icon-button/, got https://bdesign.bignose.xyz/docs/components/icon-button/)"
+              ]
+            },
+            {
+              "source": "/docs/components/field/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/field/, got https://bdesign.bignose.xyz/docs/components/field/)"
+              ]
+            },
+            {
+              "source": "/docs/components/input/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/input/, got https://bdesign.bignose.xyz/docs/components/input/)"
+              ]
+            },
+            {
+              "source": "/docs/components/select/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/select/, got https://bdesign.bignose.xyz/docs/components/select/)"
+              ]
+            },
+            {
+              "source": "/docs/components/textarea/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/textarea/, got https://bdesign.bignose.xyz/docs/components/textarea/)"
+              ]
+            },
+            {
+              "source": "/docs/components/avatar/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/avatar/, got https://bdesign.bignose.xyz/docs/components/avatar/)"
+              ]
+            },
+            {
+              "source": "/docs/components/badge/",
+              "problems": [
+                "no-redirect (status 200)",
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/badge/, got https://bdesign.bignose.xyz/docs/components/badge/)"
+              ]
+            }
+          ],
+          "unmeasured": []
+        },
+        {
+          "name": "no-5xx",
+          "result": "pass",
+          "detail": "0 5xx response(s) across 325 observed response(s)",
+          "violationCount": 0,
+          "violations": []
+        },
+        {
+          "name": "sitemap-urls-200",
+          "result": "pass",
+          "detail": "0 non-200 sitemap URL(s), 0 unmeasured",
+          "violationCount": 0,
+          "violations": [],
+          "unmeasured": []
+        },
+        {
+          "name": "noindex-leak-indexable",
+          "result": "pass",
+          "detail": "0 violation(s), 0 unmeasured",
+          "violationCount": 0,
+          "unmeasuredCount": 0,
+          "violations": [],
+          "unmeasured": []
+        }
+      ]
+    },
+    {
+      "id": "G4",
+      "name": "Sitemap",
+      "result": "pass",
+      "evidence": [
+        "sitemap.xml",
+        "sitemap.evidence.json",
+        "sitemap-diff.txt",
+        "robots.evidence.json"
+      ],
+      "checks": [
+        {
+          "name": "sitemap-readable",
+          "result": "pass",
+          "detail": "1 sitemap file(s), 49 URL entry(ies)"
+        },
+        {
+          "name": "sitemap-no-missing",
+          "result": "pass",
+          "detail": "0 indexable URL(s) missing from sitemap",
+          "violationCount": 0,
+          "violations": []
+        },
+        {
+          "name": "sitemap-no-extra",
+          "result": "pass",
+          "detail": "0 extra sitemap URL(s)",
+          "violationCount": 0,
+          "violations": []
+        },
+        {
+          "name": "sitemap-no-duplicates",
+          "result": "pass",
+          "detail": "0 duplicate sitemap URL(s)",
+          "violationCount": 0,
+          "violations": []
+        },
+        {
+          "name": "sitemap-entries-200",
+          "result": "pass",
+          "detail": "0 bad sitemap entry(ies), 0 unmeasured",
+          "violationCount": 0,
+          "unmeasuredCount": 0,
+          "violations": [],
+          "unmeasured": []
+        },
+        {
+          "name": "sitemap-freshness",
+          "result": "pass",
+          "detail": "age 47126s <= limit 5184000s"
+        }
+      ]
+    },
+    {
+      "id": "G5",
+      "name": "Structured data",
+      "result": "fail",
+      "evidence": ["json-ld/summary.json", "records.jsonl"],
+      "checks": [
+        {
+          "name": "json-ld-blocks-present",
+          "result": "fail",
+          "detail": "49 violation(s), 0 unmeasured",
+          "violationCount": 49,
+          "unmeasuredCount": 0,
+          "violations": [
+            {
+              "url": "https://bdesign.bignose.xyz/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/getting-started/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/color/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/typography/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/spacing/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/radius/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/elevation/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/motion/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/heading/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/text/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/button/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/icon-button/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/field/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/input/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/select/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/textarea/",
+              "reason": "no application/ld+json block"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/avatar/",
+              "reason": "no application/ld+json block"
+            }
+          ],
+          "unmeasured": []
+        },
+        {
+          "name": "json-ld-parse",
+          "result": "unmeasured",
+          "detail": "0 violation(s), 49 unmeasured",
+          "violationCount": 0,
+          "unmeasuredCount": 49,
+          "violations": [],
+          "unmeasured": [
+            {
+              "url": "https://bdesign.bignose.xyz/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/getting-started/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/color/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/typography/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/spacing/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/radius/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/elevation/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/motion/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/heading/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/text/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/button/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/icon-button/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/field/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/input/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/select/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/textarea/",
+              "reason": "no JSON-LD blocks to parse"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/avatar/",
+              "reason": "no JSON-LD blocks to parse"
+            }
+          ]
+        },
+        {
+          "name": "json-ld-validator",
+          "result": "unmeasured",
+          "detail": "0 violation(s), 49 unmeasured",
+          "violationCount": 0,
+          "unmeasuredCount": 49,
+          "violations": [],
+          "unmeasured": [
+            {
+              "url": "https://bdesign.bignose.xyz/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/getting-started/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/color/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/typography/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/spacing/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/radius/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/elevation/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/motion/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/heading/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/text/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/button/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/icon-button/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/field/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/input/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/select/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/textarea/",
+              "reason": "no JSON-LD blocks to validate"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/avatar/",
+              "reason": "no JSON-LD blocks to validate"
+            }
+          ]
+        },
+        {
+          "name": "json-ld-required-types",
+          "result": "fail",
+          "detail": "49 violation(s), 0 unmeasured",
+          "violationCount": 49,
+          "unmeasuredCount": 0,
+          "violations": [
+            {
+              "url": "https://bdesign.bignose.xyz/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/getting-started/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/color/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/typography/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/spacing/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/radius/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/elevation/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/motion/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/heading/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/text/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/button/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/icon-button/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/field/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/input/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/select/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/textarea/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/avatar/",
+              "reason": "no JSON-LD blocks"
+            }
+          ],
+          "unmeasured": []
+        },
+        {
+          "name": "json-ld-required-fields",
+          "result": "fail",
+          "detail": "49 violation(s), 0 unmeasured",
+          "violationCount": 49,
+          "unmeasuredCount": 0,
+          "violations": [
+            {
+              "url": "https://bdesign.bignose.xyz/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/getting-started/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/color/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/typography/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/spacing/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/radius/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/elevation/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/motion/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/heading/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/text/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/button/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/icon-button/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/field/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/input/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/select/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/textarea/",
+              "reason": "no JSON-LD blocks"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/avatar/",
+              "reason": "no JSON-LD blocks"
+            }
+          ],
+          "unmeasured": []
+        },
+        {
+          "name": "json-ld-visible-values",
+          "result": "unmeasured",
+          "detail": "0 violation(s), 49 unmeasured",
+          "violationCount": 0,
+          "unmeasuredCount": 49,
+          "violations": [],
+          "unmeasured": [
+            {
+              "url": "https://bdesign.bignose.xyz/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/getting-started/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/color/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/typography/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/spacing/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/radius/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/elevation/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/motion/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/heading/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/text/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/button/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/icon-button/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/field/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/input/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/select/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/textarea/",
+              "reason": "no JSON-LD values to check"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/avatar/",
+              "reason": "no JSON-LD values to check"
+            }
+          ]
+        },
+        {
+          "name": "json-ld-consumed-fields",
+          "result": "unmeasured",
+          "detail": "0 violation(s), 49 unmeasured",
+          "violationCount": 0,
+          "unmeasuredCount": 49,
+          "violations": [],
+          "unmeasured": [
+            {
+              "url": "https://bdesign.bignose.xyz/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/getting-started/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/color/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/typography/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/spacing/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/radius/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/elevation/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/foundations/motion/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/heading/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/text/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/button/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/icon-button/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/field/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/input/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/select/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/textarea/",
+              "reason": "no JSON-LD fields to inspect"
+            },
+            {
+              "url": "https://bdesign.bignose.xyz/docs/components/avatar/",
+              "reason": "no JSON-LD fields to inspect"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "G6",
+      "name": "CWV",
+      "result": "unmeasured",
+      "evidence": ["summary.json"],
+      "checks": [
+        {
+          "name": "lab-cwv",
+          "result": "unmeasured",
+          "detail": "not run: earlier technical gate failed (G2:fail, G3:fail, G5:fail)"
+        }
+      ]
+    },
+    {
+      "id": "G7",
+      "name": "GEO",
+      "result": "pass",
+      "evidence": ["bots/summary.json", "robots.evidence.json", "run.json"],
+      "checks": [
+        {
+          "name": "bot-manifest-shape",
+          "result": "pass",
+          "detail": "7 citation + 5 training bot(s); reviewedAt 2026-12-25"
+        },
+        {
+          "name": "bot-manifest-current",
+          "result": "pass",
+          "detail": "next review 2027-03-25 (interval 90 days)"
+        },
+        {
+          "name": "robots-allows-citation-tokens",
+          "result": "pass",
+          "detail": "robots.txt status 404; missing robots.txt is treated as allow-all"
+        },
+        {
+          "name": "citation-bot-fetch",
+          "result": "pass",
+          "detail": "35 fetch(es) across 7 citation bot(s); 0 failed, 0 unmeasured",
+          "violationCount": 0,
+          "unmeasuredCount": 0,
+          "violations": [],
+          "unmeasured": []
+        }
+      ]
+    }
+  ],
+  "lagging": {
+    "fieldCwv": {
+      "result": "unmeasured",
+      "reportOnly": true,
+      "reason": "no CrUX API key or RUM collector configured; field p75 is report-only and never a launch gate"
+    },
+    "gsc": {
+      "result": "unmeasured",
+      "reportOnly": true,
+      "reason": "no Search Console credentials; lagging metrics are never a launch gate"
+    }
+  },
+  "limitations": [
+    "Lab CWV (G6): unmeasured — not run: earlier technical gate failed (G2:fail, G3:fail, G5:fail).",
+    "Field CWV p75 (LCP/INP/CLS): unmeasured — no CrUX API key or RUM collector; report-only, not a launch gate. Next step: query CrUX for representative URLs after the pre-registered 14-day window.",
+    "GSC indexing/impressions/clicks: unmeasured — no Search Console credentials; lagging only, never a launch gate.",
+    "Citation-bot fetch (G7) covers the representative CWV URL list for each declared citation UA, not every indexable URL; training bots are listed but intentionally not fetched.",
+    "Schema validation requires network access to validator.schema.org; validator failures are recorded as unmeasured, never pass.",
+    "Visible-value checking requires JSON-LD name/headline/description/alternateName strings to appear in raw body text; JSON-LD descriptions must be page-visible copy.",
+    "Sitemap freshness compares sitemap lastmod/Last-Modified against 2x the configured revalidate interval (2592000s; Static export deployed on demand; a 30-day deploy interval is assumed, so sitemap freshness limit is 2x = 60 days. Override with --revalidate-seconds.).",
+    "robots.txt: 404 (absent; treated as allow-all per verifier contract).",
+    "llms.txt and per-route Markdown endpoints are outside G1–G7 except the target-contract link rel=alternate type=text/markdown check in G2.",
+    "Redirect expectations use trailing-slash source paths matching current exported directories; the removed ai-chat cases cover both slashless and trailing-slash forms.",
+    "Production sitemap freshness uses the Last-Modified header; local static serving has no Last-Modified header, so gate.mjs passes --static-dir to fall back to the built sitemap file mtime.",
+    "URL set is single-locale (requireHreflang=false): hreflang alternates, markdown alternate links and sitemap xhtml:link alternates are not required by this set; the target set enables them."
+  ],
+  "artifacts": [
+    "run.json",
+    "records.jsonl",
+    "status-matrix.tsv",
+    "robots.txt",
+    "robots.evidence.json",
+    "sitemap.xml",
+    "sitemap.evidence.json",
+    "sitemap-diff.txt",
+    "set-diff.txt",
+    "unknown-paths.tsv",
+    "redirects.tsv",
+    "json-ld/summary.json",
+    "summary.json",
+    "summary.txt",
+    "bots/summary.json",
+    "bots/",
+    "baseline.txt"
+  ],
+  "cwv": null,
+  "bots": {
+    "manifest": {
+      "path": "apps/docs/seo/bots.json",
+      "reviewedAt": "2026-12-25",
+      "nextReviewAt": "2027-03-25",
+      "reviewIntervalDays": 90
+    },
+    "representativeUrls": [
+      "https://bdesign.bignose.xyz/",
+      "https://bdesign.bignose.xyz/docs/",
+      "https://bdesign.bignose.xyz/docs/getting-started/",
+      "https://bdesign.bignose.xyz/docs/components/button/",
+      "https://bdesign.bignose.xyz/docs/foundations/color/"
+    ],
+    "citation": [
+      {
+        "name": "Googlebot",
+        "token": "Googlebot",
+        "passes": 5,
+        "total": 5,
+        "unmeasured": 0
+      },
+      {
+        "name": "Bingbot",
+        "token": "bingbot",
+        "passes": 5,
+        "total": 5,
+        "unmeasured": 0
+      },
+      {
+        "name": "OAI-SearchBot",
+        "token": "OAI-SearchBot",
+        "passes": 5,
+        "total": 5,
+        "unmeasured": 0
+      },
+      {
+        "name": "ChatGPT-User",
+        "token": "ChatGPT-User",
+        "passes": 5,
+        "total": 5,
+        "unmeasured": 0
+      },
+      {
+        "name": "PerplexityBot",
+        "token": "PerplexityBot",
+        "passes": 5,
+        "total": 5,
+        "unmeasured": 0
+      },
+      {
+        "name": "Claude-SearchBot",
+        "token": "Claude-SearchBot",
+        "passes": 5,
+        "total": 5,
+        "unmeasured": 0
+      },
+      {
+        "name": "Claude-User",
+        "token": "Claude-User",
+        "passes": 5,
+        "total": 5,
+        "unmeasured": 0
+      }
+    ],
+    "training": [
+      {
+        "name": "GPTBot",
+        "token": "GPTBot",
+        "fetched": false
+      },
+      {
+        "name": "Google-Extended",
+        "token": "Google-Extended",
+        "fetched": false
+      },
+      {
+        "name": "ClaudeBot",
+        "token": "ClaudeBot",
+        "fetched": false
+      },
+      {
+        "name": "CCBot",
+        "token": "CCBot",
+        "fetched": false
+      },
+      {
+        "name": "Applebot-Extended",
+        "token": "Applebot-Extended",
+        "fetched": false
+      }
+    ]
+  }
+}
