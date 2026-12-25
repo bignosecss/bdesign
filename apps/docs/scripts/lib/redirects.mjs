@@ -6,10 +6,32 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const APP_DIR = resolve(HERE, "../..");
 
 /**
+ * Component routes renamed after the bilingual launch. Their old unprefixed
+ * `/docs/...` pages now belong to English (previously Chinese), so old English
+ * paths redirect within English and old Chinese mirrors redirect within /zh/.
+ * The legacy `/components/<old>/` aliases keep pointing at Chinese pages.
+ */
+export const RENAMED_COMPONENTS = {
+  "ask-user-question": "questionnaire",
+  "chat-approval": "confirmation",
+  "chat-artifact-panel": "artifact-panel",
+  "chat-citation": "inline-citation",
+  "chat-composer": "prompt-input",
+  "chat-message": "message",
+  "chat-message-list": "message-scroller",
+  "chat-message-rail": "message-rail",
+  "chat-status": "status-indicator",
+  "chat-streaming-text": "streaming-text",
+  "chat-tool-call": "tool-call",
+  "chat-tool-timeline": "tool-timeline",
+};
+
+/**
  * Legacy English aliases served by the old Chinese site:
  * /components|foundations|patterns|resources/... -> /zh/docs/...
- * plus the removed /patterns/ai-chat pages -> /zh/docs/components/chat/.
- * English owns unprefixed /docs/... paths, so those never redirect.
+ * plus the removed /patterns/ai-chat pages -> /zh/docs/components/chat/,
+ * plus single-hop renamed component pages in both locales.
+ * English owns unprefixed /docs/... paths, so indexable pages never redirect.
  */
 export function buildRedirectManifest(appDir = APP_DIR) {
   const routesSource = JSON.parse(readFileSync(join(appDir, "content/en/routes.json"), "utf8"));
@@ -23,6 +45,22 @@ export function buildRedirectManifest(appDir = APP_DIR) {
       const target = `/zh${route}/`;
       for (const source of [legacyBase, `${legacyBase}/`]) {
         cases.push({ source, target, kind: "legacy-section" });
+      }
+    }
+  }
+  for (const [oldSlug, newSlug] of Object.entries(RENAMED_COMPONENTS)) {
+    const legacyBase = `/components/${oldSlug}`;
+    for (const source of [legacyBase, `${legacyBase}/`]) {
+      cases.push({ source, target: `/zh/docs/components/${newSlug}/`, kind: "legacy-section" });
+    }
+    for (const [prefix, targetPrefix] of [
+      ["/docs/components", "/docs/components"],
+      ["/zh/docs/components", "/zh/docs/components"],
+    ]) {
+      const base = `${prefix}/${oldSlug}`;
+      const target = `${targetPrefix}/${newSlug}/`;
+      for (const source of [base, `${base}/`]) {
+        cases.push({ source, target, kind: "renamed-page" });
       }
     }
   }
@@ -61,10 +99,16 @@ export function validateRedirectManifest(manifest, appDir = APP_DIR) {
     seen.add(item.source);
     if (indexable.has(item.source))
       errors.push(`redirect source shadows an indexable URL: ${item.source}`);
-    if (!item.target.startsWith("/zh/"))
+    if (item.kind === "renamed-page") {
+      const sourceIsZh = item.source === "/zh" || item.source.startsWith("/zh/");
+      const targetIsZh = item.target.startsWith("/zh/");
+      if (sourceIsZh !== targetIsZh) {
+        errors.push(`renamed-page redirect must keep its locale: ${item.source} -> ${item.target}`);
+      }
+    } else if (!item.target.startsWith("/zh/")) {
       errors.push(`redirect target must be Chinese: ${item.target}`);
-    const logical = item.target.replace(/^\/zh/, "").replace(/\/$/, "");
-    if (!routes.includes(logical))
+    }
+    if (!indexable.has(item.target))
       errors.push(`redirect target is not an indexable route: ${item.target}`);
     if (manifest.cases.some((other) => other.source === item.target)) {
       errors.push(`redirect chain: ${item.source} -> ${item.target}`);

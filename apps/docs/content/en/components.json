@@ -363,13 +363,13 @@
     "example": "<Dot tone=\"success\" label=\"Online\" />",
     "counterExample": "<Dot tone=\"error\" />"
   },
-  "ask-user-question": {
+  "questionnaire": {
     "description": "Inline question card for agent conversations that asks single-choice, multi-choice, and free-text questions one at a time, with progress, skip, collapse, and explicit submit.",
     "whenToUse": "When the agent needs the user to confirm a direction, preference, or extra information and wants the answers submitted as one batched reply.",
     "whenNotToUse": [
       {
         "case": "Only a one-off allow or deny confirmation",
-        "useInstead": "ChatApproval"
+        "useInstead": "Confirmation"
       },
       {
         "case": "Only an independent single-line text input",
@@ -399,8 +399,8 @@
       "custom": "An inline Other input when options exist, or a Textarea with a visible label when there are no options.",
       "footer": "Skip (text), Back (outlined), Next / Send answer (filled), and status announcement."
     },
-    "example": "<AskUserQuestion label=\"Agent question\" questions={questions} onSubmit={handleAnswers} />",
-    "counterExample": "<AskUserQuestion questions={questions} /> (label is required; the form has no accessible name)",
+    "example": "<Questionnaire label=\"Agent question\" questions={questions} onSubmit={handleAnswers} />",
+    "counterExample": "<Questionnaire questions={questions} /> (label is required; the form has no accessible name)",
     "extras": {
       "interaction": {
         "heading": "Interaction contract",
@@ -414,7 +414,7 @@
       "recording": {
         "heading": "Recording: question card",
         "description": "One question at a time; options use native radios and checkboxes. Single-choice advances automatically after a short pause on non-final questions, and the last requires an explicit submit.",
-        "videoLabel": "AskUserQuestion interaction recording",
+        "videoLabel": "Questionnaire interaction recording",
         "videoCaption": "Single-choice auto-advance, multi-choice and custom answers, collapse and expand, and submitting the answer batch; muted, 60 fps, 11.6 seconds."
       }
     },
@@ -430,11 +430,11 @@
   },
   "chat": {
     "description": "Layout root for an agent conversation that stacks the message list, composer, and artifact panel in one column.",
-    "whenToUse": "As the outer container when assembling an agent conversation UI, with independent components such as ChatMessageList and ChatComposer inside.",
+    "whenToUse": "As the outer container when assembling an agent conversation UI, with independent components such as MessageScroller and PromptInput inside.",
     "whenNotToUse": [
       {
         "case": "Only one message bubble or one scroll area",
-        "useInstead": "ChatMessage or ChatMessageList"
+        "useInstead": "Message or MessageScroller"
       },
       {
         "case": "A full-screen rich-text editor",
@@ -447,14 +447,14 @@
     ],
     "variants": {},
     "states": {},
-    "example": "<Chat className=\"h-96\"><ChatMessageList label=\"Conversation\"><ChatMessage from=\"assistant\">…</ChatMessage></ChatMessageList><ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
-    "counterExample": "<div className=\"flex flex-col gap-2\"><ChatComposer … /></div> (missing min-h-0; the scroll area cannot shrink)",
+    "example": "<Chat className=\"h-96\"><MessageScroller label=\"Conversation\"><Message from=\"assistant\">…</Message></MessageScroller><PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
+    "counterExample": "<div className=\"flex flex-col gap-2\"><PromptInput … /></div> (missing min-h-0; the scroll area cannot shrink)",
     "limits": {
       "layout": "Provides only the flex min-h-0 flex-col gap-3 layout semantics; messages, scrolling, composer and artifact behavior belong to their own components.",
       "type": "Inherits font-sans, text-body-md and text-content-primary; renders no extra wrapper."
     }
   },
-  "chat-approval": {
+  "confirmation": {
     "description": "Inline approval card that keeps conversation context, asks permission with two equal Allow and Deny actions, and announces the result through role=status.",
     "whenToUse": "When the agent is about to perform an action with side effects and the user needs to allow or deny it in place within the conversation.",
     "whenNotToUse": [
@@ -464,11 +464,11 @@
       },
       {
         "case": "Only informing the user of a result without a choice",
-        "useInstead": "Toast or ChatStatus"
+        "useInstead": "Toast or StatusIndicator"
       },
       {
         "case": "Only expanding tool-call details",
-        "useInstead": "ChatToolCall"
+        "useInstead": "ToolCall"
       }
     ],
     "variants": {
@@ -479,7 +479,7 @@
     "states": {
       "row-in": "Fades in and moves up with the row-in token on mount; does not play under reduced motion."
     },
-    "example": "<ChatApproval title=\"Publish 3 drafts?\" description=\"This makes them public.\" onAllow={allow} onDeny={deny} result={result} />",
+    "example": "<Confirmation title=\"Publish 3 drafts?\" description=\"This makes them public.\" onAllow={allow} onDeny={deny} result={result} />",
     "counterExample": "onAllow and onDeny share the same callback (the two actions must be distinguishable)",
     "limits": {
       "actions": "Both actions are the same width and level; buttons are no longer rendered once a result appears.",
@@ -487,7 +487,7 @@
       "result": "result is driven by application state; the component never changes the result on its own."
     }
   },
-  "chat-artifact-panel": {
+  "artifact-panel": {
     "description": "Artifact side panel that pushes and narrows the conversation column in push mode and slides in from the right with translate, using element-level View Transitions where supported.",
     "whenToUse": "When an artifact such as a document, code, or image beside the conversation needs to open for viewing while keeping the conversation context.",
     "whenNotToUse": [
@@ -497,7 +497,7 @@
       },
       {
         "case": "Only showing one expandable line of tool evidence",
-        "useInstead": "ChatToolCall"
+        "useInstead": "ToolCall"
       },
       {
         "case": "Content that needs its own routed page",
@@ -513,7 +513,7 @@
       "reflow": "Supported browsers reflow the push with an element-level startViewTransition; unsupported browsers or reduced motion switch instantly.",
       "reduced-motion": "No View Transition starts, the panel translate transition is removed, and focus still moves when requested."
     },
-    "example": "<ChatArtifactPanel open={open} onOpenChange={setOpen} label=\"Artifact\" panel={<Artifact />}>…</ChatArtifactPanel>",
+    "example": "<ArtifactPanel open={open} onOpenChange={setOpen} label=\"Artifact\" panel={<Artifact />}>…</ArtifactPanel>",
     "counterExample": "CSS transition on width to emulate push (animating layout properties jitters; use a View Transition or switch instantly)",
     "limits": {
       "width": "The panel always occupies half the container width; the container provides rounded corners, border and overflow-hidden.",
@@ -521,7 +521,7 @@
       "closedContent": "While closed the panel is both inert and aria-hidden, so focus and pointer input cannot reach its contents."
     }
   },
-  "chat-citation": {
+  "inline-citation": {
     "description": "Inline full-radius citation pill that opens an overlay-level source card on hover or focus.",
     "whenToUse": "Annotating sources in answer body copy and letting readers view the source title and domain in place from the pill.",
     "whenNotToUse": [
@@ -543,15 +543,15 @@
       "open": "The source card opens when the pill is hovered or focused; when controlled, it is driven by open / onOpenChange.",
       "reduced-motion": "The source card shows or hides immediately, with no translate, scale, or fade."
     },
-    "example": "<ChatCitation label=\"Source 1: wrenfield.com\" domain=\"wrenfield.com\" title=\"E-bike battery guide\">1</ChatCitation>",
-    "counterExample": "<ChatCitation domain=\"wrenfield.com\" title=\"…\">1</ChatCitation> (label is required)",
+    "example": "<InlineCitation label=\"Source 1: wrenfield.com\" domain=\"wrenfield.com\" title=\"E-bike battery guide\">1</InlineCitation>",
+    "counterExample": "<InlineCitation domain=\"wrenfield.com\" title=\"…\">1</InlineCitation> (label is required)",
     "limits": {
       "label": "label is required and becomes the accessible name of the citation pill, for example Source 1: wrenfield.com.",
       "pill": "Full-radius pill; keep labels to about 12 characters or fewer. The source card is not a second focusable action.",
       "elevation": "The source card uses the elevation-overlay shadow and adds no extra border level."
     }
   },
-  "chat-composer": {
+  "prompt-input": {
     "description": "Agent conversation input area with a controlled single-line input, removable attachment chips, and a send/stop button that switches with the generating state.",
     "whenToUse": "Collecting a controlled input at the bottom of an agent conversation, with removable attachments and a stop action while generating.",
     "whenNotToUse": [
@@ -565,7 +565,7 @@
       },
       {
         "case": "Only a one-off allow or deny confirmation",
-        "useInstead": "ChatApproval"
+        "useInstead": "Confirmation"
       }
     ],
     "variants": {},
@@ -575,8 +575,8 @@
       "attachments": "With attachments, removable Chips render above the input; each Chip's remove button is separately focusable.",
       "reduced-motion": "The send and stop icons swap immediately, with no scale or fade."
     },
-    "example": "<ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />",
-    "counterExample": "<ChatComposer value={value} onValueChange={setValue} onSubmit={send} /> (label is required)",
+    "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />",
+    "counterExample": "<PromptInput value={value} onValueChange={setValue} onSubmit={send} /> (label is required)",
     "limits": {
       "input": "Controlled single-line Input; an empty or whitespace-only string does not submit.",
       "send": "Send and stop share one IconButton; its label switches between submitLabel and stopLabel.",
@@ -584,13 +584,13 @@
       "form": "Enter submits through a native form submit; Enter inside the input can submit."
     }
   },
-  "chat-message": {
+  "message": {
     "description": "One conversation message that distinguishes the sender by from and expresses generating or error with state; its action row keeps a fixed height and becomes inert while hidden.",
     "whenToUse": "Rendering a single user, assistant, or system message in a transcript, with hover/focus actions and inline error retry.",
     "whenNotToUse": [
       {
         "case": "A whole conversation needs scrolling and stick-to-bottom following",
-        "useInstead": "ChatMessageList"
+        "useInstead": "MessageScroller"
       },
       {
         "case": "Only a notification or banner",
@@ -598,7 +598,7 @@
       },
       {
         "case": "Needs an inline approval confirmation",
-        "useInstead": "ChatApproval"
+        "useInstead": "Confirmation"
       }
     ],
     "variants": {
@@ -613,29 +613,29 @@
       "actionsOpen": "Controlled expansion of message actions; when omitted, hover / focus controls it, and it is inert while hidden.",
       "reduced-motion": "The error shake and the action row fade are removed; all other semantics stay the same."
     },
-    "example": "<ChatMessage from=\"assistant\" actions={<Button size=\"xs\">Copy</Button>}>Battery life is the strongest angle.</ChatMessage>",
-    "counterExample": "<ChatMessage from=\"assistant\" state=\"error\" onRetry={retry}>…</ChatMessage> plus a separate Toast (keep the text and retry inline)",
+    "example": "<Message from=\"assistant\" actions={<Button size=\"xs\">Copy</Button>}>Battery life is the strongest angle.</Message>",
+    "counterExample": "<Message from=\"assistant\" state=\"error\" onRetry={retry}>…</Message> plus a separate Toast (keep the text and retry inline)",
     "limits": {
       "actions": "The action bar stays mounted within its fixed row height; while hidden it is inert and removed from tab order.",
       "error": "A failure must not clear generated text; Retry must stay inline.",
       "label": "By default the accessible name follows the sender; label can override it."
     }
   },
-  "chat-message-list": {
+  "message-scroller": {
     "description": "Focusable scroll region for messages; stickToBottom keeps the newest message in view and offers Jump to latest after the user scrolls away.",
     "whenToUse": "Holding multiple messages in one conversation when you need a named, keyboard-scrollable region and optional following of new messages.",
     "whenNotToUse": [
       {
         "case": "Only displaying a message statically",
-        "useInstead": "ChatMessage + regular layout, with no scroll region"
+        "useInstead": "Message + regular layout, with no scroll region"
       },
       {
         "case": "The page itself scrolls and no inner scroll region is needed",
-        "useInstead": "ChatMessage elements arranged directly"
+        "useInstead": "Message elements arranged directly"
       },
       {
         "case": "Needs a message index or locator control",
-        "useInstead": "ChatMessageRail"
+        "useInstead": "MessageRail"
       }
     ],
     "variants": {},
@@ -644,7 +644,7 @@
       "jump": "After leaving the bottom, the Jump to latest button is focusable and clickable; once back inside the threshold it becomes inert again and fades out.",
       "reduced-motion": "Jump to latest scrolls with instant; the button fade transition is removed."
     },
-    "example": "<ChatMessageList label=\"Conversation\" stickToBottom className=\"h-64\">…</ChatMessageList>",
+    "example": "<MessageScroller label=\"Conversation\" stickToBottom className=\"h-64\">…</MessageScroller>",
     "counterExample": "<div className=\"overflow-y-auto\">…</div> (no label, not focusable, and no new-message following)",
     "limits": {
       "label": "label is required and becomes the accessible name for role=region.",
@@ -652,7 +652,7 @@
       "scrollbar": "Keep the native scrollbar; the scroll area is Tab-focusable with a focus-visible ring."
     }
   },
-  "chat-message-rail": {
+  "message-rail": {
     "description": "Message minimap for AI conversations with one tick per user message, previewed by hover or keyboard and visited on activation.",
     "whenToUse": "Overlaying the start side of the message scroll area when a long conversation needs quick navigation back to past user messages.",
     "whenNotToUse": [
@@ -662,7 +662,7 @@
       },
       {
         "case": "Needs a full message index or search",
-        "useInstead": "Provide an index in the app and use ChatMessageList for the messages"
+        "useInstead": "Provide an index in the app and use MessageScroller for the messages"
       },
       {
         "case": "Touch devices",
@@ -677,8 +677,8 @@
       "coarse-pointer": "Under pointer: coarse the whole rail is hidden to prevent accidental touch input.",
       "reduced-motion": "Tick scaling and preview show/hide transitions complete immediately; the preview does not scale or move."
     },
-    "example": "<ChatMessageRail label=\"Conversation messages\" items={items} activeIndex={activeIndex} onJump={(item, index) => jumpTo(index)} />",
-    "counterExample": "<ChatMessageRail items={items} onJump={() => {}} /> (label is required; the preview action needs an accessible name)",
+    "example": "<MessageRail label=\"Conversation messages\" items={items} activeIndex={activeIndex} onJump={(item, index) => jumpTo(index)} />",
+    "counterExample": "<MessageRail items={items} onJump={() => {}} /> (label is required; the preview action needs an accessible name)",
     "extras": {
       "recording": {
         "heading": "Recording: message minimap",
@@ -695,7 +695,7 @@
       "motion": "Uses only motion.state-change; only scale / translate / opacity animate."
     }
   },
-  "chat-status": {
+  "status-indicator": {
     "description": "Required status phrase with a loop that suits the wait: typing dots, shimmer, ticker, or crossfaded phase labels.",
     "whenToUse": "When the model is thinking or a tool is running and completion cannot be measured, name what is happening with a specific status phrase.",
     "whenNotToUse": [
@@ -709,7 +709,7 @@
       },
       {
         "case": "Needs to show multiple tool calls",
-        "useInstead": "ChatToolTimeline"
+        "useInstead": "ToolTimeline"
       }
     ],
     "variants": {
@@ -725,15 +725,15 @@
       "error": "Failed: stops the loop, the dot uses the error colour, aria-live=polite.",
       "reduced-motion": "All loops stop and animation is removed; the status phrase stays visible."
     },
-    "example": "<ChatStatus variant=\"shimmer\" label=\"Thinking about your request…\" state=\"thinking\" />",
-    "counterExample": "<ChatStatus variant=\"dots\" label=\"\" /> (label is required)",
+    "example": "<StatusIndicator variant=\"shimmer\" label=\"Thinking about your request…\" state=\"thinking\" />",
+    "counterExample": "<StatusIndicator variant=\"dots\" label=\"\" /> (label is required)",
     "limits": {
       "label": "label is required; loops cannot be used without a status word.",
       "phase": "The phase variant positions with the previous word's width; keep labels short; under reduced motion it swaps immediately.",
       "durations": "Custom durations are not accepted; cadence comes only from motion tokens."
     }
   },
-  "chat-streaming-text": {
+  "streaming-text": {
     "description": "Four streaming text presentations: new-block fade-in, trailing block caret, typewriter, and committed markdown fragments.",
     "whenToUse": "As an answer streams in, use the variant that matches how text appears to turn tokens into readable text.",
     "whenNotToUse": [
@@ -743,11 +743,11 @@
       },
       {
         "case": "Only saying it is thinking, with no text yet",
-        "useInstead": "ChatStatus"
+        "useInstead": "StatusIndicator"
       },
       {
         "case": "Splitting an answer into multiple messages",
-        "useInstead": "ChatMessage + ChatMessageList"
+        "useInstead": "Message + MessageScroller"
       }
     ],
     "variants": {
@@ -762,25 +762,25 @@
       "streaming": "The caret variant shows the caret when streaming=true.",
       "reduced-motion": "Fades and flashes are removed; the typewriter shows the full text immediately."
     },
-    "example": "<ChatStreamingText variant=\"fade\" blocks={[\"First block\", \"Second block\"]} />",
-    "counterExample": "<ChatStreamingText variant=\"caret\" text=\"…\" streaming={false} /> while still expecting a caret (the caret is kept only when streaming is true)",
+    "example": "<StreamingText variant=\"fade\" blocks={[\"First block\", \"Second block\"]} />",
+    "counterExample": "<StreamingText variant=\"caret\" text=\"…\" streaming={false} /> while still expecting a caret (the caret is kept only when streaming is true)",
     "limits": {
       "typewriter": "Only for short lines or intros; character-by-character output makes long answers wait.",
       "markdown": "Callers commit emphasis fragments only at semantic boundaries; the component does not parse incrementally.",
       "durations": "Cadence comes only from motion tokens; custom durations are not accepted."
     }
   },
-  "chat-tool-call": {
+  "tool-call": {
     "description": "One-line tool-call card that gives the conclusion collapsed and the evidence expanded; expansion changes layout instantly and animates only opacity and translate.",
     "whenToUse": "Collapsing a tool call into one expandable line that keeps input / output evidence in the conversation without dumping raw JSON.",
     "whenNotToUse": [
       {
         "case": "Multiple tool calls need to be ordered on a timeline",
-        "useInstead": "ChatToolTimeline"
+        "useInstead": "ToolTimeline"
       },
       {
         "case": "Requires human approval to continue",
-        "useInstead": "ChatApproval"
+        "useInstead": "Confirmation"
       },
       {
         "case": "Only a static information card",
@@ -797,21 +797,21 @@
       "expanded": "The expanded panel shows children; only opacity / translate transition.",
       "reduced-motion": "The chevron rotation and panel fade and translation complete immediately."
     },
-    "example": "<ChatToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>…</ChatToolCall>",
-    "counterExample": "<ChatToolCall title=\"Searched the web\" status=\"running\">…</ChatToolCall> nested in ChatToolTimeline (choose one or the other)",
+    "example": "<ToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>…</ToolCall>",
+    "counterExample": "<ToolCall title=\"Searched the web\" status=\"running\">…</ToolCall> nested in ToolTimeline (choose one or the other)",
     "limits": {
       "layout": "Expanding changes layout immediately; never transition height / grid-template.",
       "titleRow": "The title truncates to one line; the full title and status remain available to assistive technology.",
       "panel": "The panel clips with overflow-hidden and is removed from the DOM when closed."
     }
   },
-  "chat-tool-timeline": {
+  "tool-timeline": {
     "description": "Ordered tool rows on a vertical rail; new rows enter with row-in and state dots crossfade from a spinning arc to a checkmark.",
     "whenToUse": "When one answer contains multiple tool calls that need progress and results in order, with a count heading.",
     "whenNotToUse": [
       {
         "case": "Only a single tool call with expandable details",
-        "useInstead": "ChatToolCall"
+        "useInstead": "ToolCall"
       },
       {
         "case": "Showing a measurable overall completion percentage",
@@ -819,7 +819,7 @@
       },
       {
         "case": "Showing a single status phrase while waiting",
-        "useInstead": "ChatStatus"
+        "useInstead": "StatusIndicator"
       }
     ],
     "variants": {},
@@ -831,8 +831,8 @@
       "heading": "When heading is passed, it renders as an aria-live=polite count label.",
       "reduced-motion": "The new-row row-in and state crossfades complete immediately."
     },
-    "example": "<ChatToolTimeline label=\"Tool activity\" heading=\"Running 2 tools\" items={[{ id: \"search\", title: \"Searching\", status: \"running\" }]} />",
-    "counterExample": "<ChatToolTimeline items={items} label=\"\" /> (label is required)",
+    "example": "<ToolTimeline label=\"Tool activity\" heading=\"Running 2 tools\" items={[{ id: \"search\", title: \"Searching\", status: \"running\" }]} />",
+    "counterExample": "<ToolTimeline items={items} label=\"\" /> (label is required)",
     "limits": {
       "order": "The list uses ol; every item id must be unique.",
       "label": "label is required and becomes the list's accessible name.",
@@ -975,7 +975,7 @@
     "whenNotToUse": [
       {
         "case": "Completion cannot be measured",
-        "useInstead": "ChatStatus (status phrase + spin / typing dots)"
+        "useInstead": "StatusIndicator (status phrase + spin / typing dots)"
       },
       {
         "case": "Only placeholder layout",
@@ -983,7 +983,7 @@
       },
       {
         "case": "Needs steps rather than a percentage",
-        "useInstead": "ChatToolTimeline"
+        "useInstead": "ToolTimeline"
       }
     ],
     "variants": {
@@ -991,7 +991,7 @@
       "ring": "Compact ring with the percentage in the centre; suits card corners."
     },
     "example": "<Progress value={64} label=\"Indexing 25 sources\" variant=\"ring\" />",
-    "counterExample": "<Progress value={null} label=\"Loading\" /> (use ChatStatus for indeterminate progress)",
+    "counterExample": "<Progress value={null} label=\"Loading\" /> (use StatusIndicator for indeterminate progress)",
     "limits": {
       "determinateOnly": true,
       "label": "required",
@@ -1005,7 +1005,7 @@
     "whenNotToUse": [
       {
         "case": "AI answer length and structure are both unknown",
-        "useInstead": "ChatStatus (status phrase + typing dots / shimmer)"
+        "useInstead": "StatusIndicator (status phrase + typing dots / shimmer)"
       },
       {
         "case": "Needs to show measurable completion",

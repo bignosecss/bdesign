@@ -22,7 +22,7 @@ export type ProgressProps = Omit<ComponentProps<"div">, "children"> & {
 
 /**
  * A determinate progress indicator. The value is real or the component should
- * not be used; use `ChatStatus` for work with no known duration.
+ * not be used; use `StatusIndicator` for work with no known duration.
  */
 export function Progress({
   value,

@@ -4,11 +4,11 @@
   "status": "stable",
   "since": "0.3.0",
   "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列。",
-  "whenToUse": "组装 agent 对话界面时作为外层容器，内部放 ChatMessageList、ChatComposer 等独立组件。",
+  "whenToUse": "组装 agent 对话界面时作为外层容器，内部放 MessageScroller、PromptInput 等独立组件。",
   "whenNotToUse": [
     {
       "case": "只需要一条消息气泡或一个滚动区",
-      "useInstead": "ChatMessage 或 ChatMessageList"
+      "useInstead": "Message 或 MessageScroller"
     },
     {
       "case": "需要全屏的富文本编辑器",
@@ -27,7 +27,7 @@
   },
   "aliases": ["conversation layout", "agent chat layout"],
   "replaces": ["手写 flex flex-col 对话容器"],
-  "example": "<Chat className=\"h-96\"><ChatMessageList label=\"Conversation\"><ChatMessage from=\"assistant\">…</ChatMessage></ChatMessageList><ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
-  "counterExample": "<div className=\"flex flex-col gap-2\"><ChatComposer … /></div>（漏掉 min-h-0，滚动区无法收缩）",
+  "example": "<Chat className=\"h-96\"><MessageScroller label=\"Conversation\"><Message from=\"assistant\">…</Message></MessageScroller><PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
+  "counterExample": "<div className=\"flex flex-col gap-2\"><PromptInput … /></div>（漏掉 min-h-0，滚动区无法收缩）",
   "tokens": ["--font-sans", "--text-body-md", "--content-primary"]
 }

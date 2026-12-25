@@ -9,7 +9,8 @@
  *     llms.txt listing, llms-full.txt body and raw source
  *   - emit the 301 redirect manifest (out/_redirects.json) and nginx snippet
  *     (out/nginx-redirects.conf) covering legacy /components|foundations|patterns|
- *     resources aliases and removed ai-chat pages; unprefixed /docs/... never redirects
+ *     resources aliases, removed ai-chat pages and renamed component pages;
+ *     indexable /docs/... pages never redirect
  *   - verify out/r/ contains the exact fresh registry catalog and item JSON files
  */
 import { spawnSync } from "node:child_process";
@@ -275,6 +276,6 @@ console.log(
   `docs: ${markdown.entries.length} Markdown endpoint(s), llms.txt, zh/llms.txt, llms-full.txt, zh/llms-full.txt and design.md verified`,
 );
 console.log(
-  `docs: redirect manifest verified (${manifest.cases.length} cases; ${manifest.counts["legacy-section"]} legacy, ${manifest.counts["removed-page"]} removed)`,
+  `docs: redirect manifest verified (${manifest.cases.length} cases; ${manifest.counts["legacy-section"]} legacy, ${manifest.counts["renamed-page"]} renamed, ${manifest.counts["removed-page"]} removed)`,
 );
 console.log(`docs: out/r verified (${registry.files.size} files match fresh generation)`);

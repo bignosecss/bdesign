@@ -8,7 +8,7 @@
   "whenNotToUse": [
     {
       "case": "AI 回答的长度和结构都未知",
-      "useInstead": "ChatStatus（状态词 + typing dots / shimmer）"
+      "useInstead": "StatusIndicator（状态词 + typing dots / shimmer）"
     },
     {
       "case": "需要展示可测量的完成度",

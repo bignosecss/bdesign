@@ -21,7 +21,7 @@
  *     next-steps links the matching README and the AGENTS.md command table
  *   - Pagefind scope markers stay on the docs shell and chrome and out of the home route groups
  *   - the tracked nginx redirect snippet matches the generated 301 manifest and covers every
- *     legacy alias and removed ai-chat case from seo/redirects.json
+ *     legacy alias, removed ai-chat case and renamed component case from seo/redirects.json
  *
  * Reads the repository; writes nothing. Fails on any stale generated file, raw color, removed
  * utility, broken link or README site URL, locale parity or route metadata gap, resource page

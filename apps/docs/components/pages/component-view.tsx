@@ -3,10 +3,7 @@ import { Text } from "@bdesign-react/Text";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
-import {
-  AskUserQuestionExtras,
-  ChatMessageRailExtras,
-} from "@/components/ai-chat/component-extras";
+import { QuestionnaireExtras, MessageRailExtras } from "@/components/ai-chat/component-extras";
 import { CodeBlock } from "@/components/code-block";
 import { ComponentInstallation } from "@/components/component-installation";
 import { CopyButton } from "@/components/copy-button";
@@ -178,8 +175,8 @@ export async function ComponentView({ locale, slug }: { locale: Locale; slug: st
         <DemoRenderer component={entry.name} demos={demos} />
       </section>
 
-      {entry.name === "AskUserQuestion" ? <AskUserQuestionExtras locale={locale} /> : null}
-      {entry.name === "ChatMessageRail" ? <ChatMessageRailExtras locale={locale} /> : null}
+      {entry.name === "Questionnaire" ? <QuestionnaireExtras locale={locale} /> : null}
+      {entry.name === "MessageRail" ? <MessageRailExtras locale={locale} /> : null}
 
       <section className="grid gap-8 md:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-3">

@@ -363,13 +363,13 @@
     "example": "<Dot tone=\"success\" label=\"在线\" />",
     "counterExample": "<Dot tone=\"error\" />"
   },
-  "ask-user-question": {
+  "questionnaire": {
     "description": "Agent 对话中的提问卡片：逐题呈现单选、多选与自由输入，带进度、跳过、收起和显式提交。",
     "whenToUse": "Agent 需要用户确认方向、偏好或补充信息，并希望把答案作为一次批量回复提交时。",
     "whenNotToUse": [
       {
         "case": "只需要一次性的允许或拒绝确认",
-        "useInstead": "ChatApproval"
+        "useInstead": "Confirmation"
       },
       {
         "case": "只需要一个独立的单行文本输入",
@@ -399,8 +399,8 @@
       "custom": "有选项时是行内 Other 输入，无选项时是带可见标签的 Textarea。",
       "footer": "Skip（text）、Back（outlined）、Next / Send answer（filled）与状态播报。"
     },
-    "example": "<AskUserQuestion label=\"Agent question\" questions={questions} onSubmit={handleAnswers} />",
-    "counterExample": "<AskUserQuestion questions={questions} />（label 必填；表单没有无障碍名称）",
+    "example": "<Questionnaire label=\"Agent question\" questions={questions} onSubmit={handleAnswers} />",
+    "counterExample": "<Questionnaire questions={questions} />（label 必填；表单没有无障碍名称）",
     "extras": {
       "interaction": {
         "heading": "交互约定",
@@ -414,7 +414,7 @@
       "recording": {
         "heading": "录屏：提问卡片",
         "description": "一次只问一题；选项用原生 radio / checkbox。单选非末题短暂停顿后自动前进，最后一题显式提交。",
-        "videoLabel": "AskUserQuestion 交互录屏",
+        "videoLabel": "Questionnaire 交互录屏",
         "videoCaption": "单选自动前进、多选与自定义答案、收起再展开、提交答案批次；静音，60 fps，11.6 秒。"
       }
     },
@@ -430,11 +430,11 @@
   },
   "chat": {
     "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列。",
-    "whenToUse": "组装 agent 对话界面时作为外层容器，内部放 ChatMessageList、ChatComposer 等独立组件。",
+    "whenToUse": "组装 agent 对话界面时作为外层容器，内部放 MessageScroller、PromptInput 等独立组件。",
     "whenNotToUse": [
       {
         "case": "只需要一条消息气泡或一个滚动区",
-        "useInstead": "ChatMessage 或 ChatMessageList"
+        "useInstead": "Message 或 MessageScroller"
       },
       {
         "case": "需要全屏的富文本编辑器",
@@ -447,14 +447,14 @@
     ],
     "variants": {},
     "states": {},
-    "example": "<Chat className=\"h-96\"><ChatMessageList label=\"Conversation\"><ChatMessage from=\"assistant\">…</ChatMessage></ChatMessageList><ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
-    "counterExample": "<div className=\"flex flex-col gap-2\"><ChatComposer … /></div>（漏掉 min-h-0，滚动区无法收缩）",
+    "example": "<Chat className=\"h-96\"><MessageScroller label=\"Conversation\"><Message from=\"assistant\">…</Message></MessageScroller><PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
+    "counterExample": "<div className=\"flex flex-col gap-2\"><PromptInput … /></div>（漏掉 min-h-0，滚动区无法收缩）",
     "limits": {
       "layout": "仅提供 flex min-h-0 flex-col gap-3 的布局语义；消息、滚动、输入与产物行为由各自组件负责。",
       "type": "继承 font-sans、text-body-md 与 text-content-primary；不渲染额外容器。"
     }
   },
-  "chat-approval": {
+  "confirmation": {
     "description": "内联授权卡：保留对话上下文，用 Allow / Deny 两个对等动作询问许可，并把结果以 role=status 播报。",
     "whenToUse": "agent 准备执行有副作用的动作，需要用户在对话流里就地允许或拒绝时。",
     "whenNotToUse": [
@@ -464,11 +464,11 @@
       },
       {
         "case": "只是提示用户结果，不需要选择",
-        "useInstead": "Toast 或 ChatStatus"
+        "useInstead": "Toast 或 StatusIndicator"
       },
       {
         "case": "只是工具调用的详情展开",
-        "useInstead": "ChatToolCall"
+        "useInstead": "ToolCall"
       }
     ],
     "variants": {
@@ -479,7 +479,7 @@
     "states": {
       "row-in": "挂载时用 row-in token 淡入上移；reduced motion 下不播放。"
     },
-    "example": "<ChatApproval title=\"Publish 3 drafts?\" description=\"This makes them public.\" onAllow={allow} onDeny={deny} result={result} />",
+    "example": "<Confirmation title=\"Publish 3 drafts?\" description=\"This makes them public.\" onAllow={allow} onDeny={deny} result={result} />",
     "counterExample": "onAllow 和 onDeny 共用同一个回调（两个动作必须可区分）",
     "limits": {
       "actions": "两个动作等宽、同级；结果出现后不再渲染按钮。",
@@ -487,7 +487,7 @@
       "result": "result 由应用状态驱动；组件不自行改变结果。"
     }
   },
-  "chat-artifact-panel": {
+  "artifact-panel": {
     "description": "产物侧栏：push 模式挤压对话主列、保留上下文，面板用 translate 从右侧滑入；支持时用元素级 View Transition 重排。",
     "whenToUse": "对话旁边的文档、代码或图片等产物需要打开查看，同时希望保留对话上下文时。",
     "whenNotToUse": [
@@ -497,7 +497,7 @@
       },
       {
         "case": "只是展示一行可展开的工具证据",
-        "useInstead": "ChatToolCall"
+        "useInstead": "ToolCall"
       },
       {
         "case": "内容需要独立路由页面",
@@ -513,7 +513,7 @@
       "reflow": "支持的浏览器用元素级 startViewTransition 完成 push 重排；不支持或 reduced motion 时即时切换。",
       "reduced-motion": "不启动 View Transition，面板 translate 过渡移除，焦点仍按请求移动。"
     },
-    "example": "<ChatArtifactPanel open={open} onOpenChange={setOpen} label=\"Artifact\" panel={<Artifact />}>…</ChatArtifactPanel>",
+    "example": "<ArtifactPanel open={open} onOpenChange={setOpen} label=\"Artifact\" panel={<Artifact />}>…</ArtifactPanel>",
     "counterExample": "对 width 做 CSS transition 来模拟 push（布局属性动画会抖动；用 View Transition 或即时切换）",
     "limits": {
       "width": "面板固定占容器一半宽度；容器本身负责圆角、边框与 overflow-hidden。",
@@ -521,7 +521,7 @@
       "closedContent": "关闭时面板同时 inert 与 aria-hidden，内部焦点与指针都不可达。"
     }
   },
-  "chat-citation": {
+  "inline-citation": {
     "description": "行内全圆角引用胶囊；悬停或聚焦时弹出带 overlay 层级的来源卡。",
     "whenToUse": "在回答正文里标注来源，并让读者就地从胶囊查看来源标题与域名。",
     "whenNotToUse": [
@@ -543,15 +543,15 @@
       "open": "悬停或聚焦胶囊时来源卡打开；受控时由 open / onOpenChange 驱动。",
       "reduced-motion": "来源卡直接显示或隐藏，去掉位移、缩放与淡入淡出。"
     },
-    "example": "<ChatCitation label=\"Source 1: wrenfield.com\" domain=\"wrenfield.com\" title=\"E-bike battery guide\">1</ChatCitation>",
-    "counterExample": "<ChatCitation domain=\"wrenfield.com\" title=\"…\">1</ChatCitation>（label 必填）",
+    "example": "<InlineCitation label=\"Source 1: wrenfield.com\" domain=\"wrenfield.com\" title=\"E-bike battery guide\">1</InlineCitation>",
+    "counterExample": "<InlineCitation domain=\"wrenfield.com\" title=\"…\">1</InlineCitation>（label 必填）",
     "limits": {
       "label": "label 必填，成为引用胶囊的无障碍名称，例如 Source 1: wrenfield.com。",
       "pill": "全圆角胶囊，标签尽量不超过 12 字符；来源卡不是第二个可聚焦动作。",
       "elevation": "来源卡使用 elevation-overlay 阴影，不额外叠加边框层级。"
     }
   },
-  "chat-composer": {
+  "prompt-input": {
     "description": "Agent 对话的输入区：受控单行输入、可移除附件 Chip，以及随生成态切换的发送/停止按钮。",
     "whenToUse": "在 agent 对话底部收集一条受控输入，附带可移除附件，并在生成中提供停止动作。",
     "whenNotToUse": [
@@ -565,7 +565,7 @@
       },
       {
         "case": "只需要一次性的允许或拒绝确认",
-        "useInstead": "ChatApproval"
+        "useInstead": "Confirmation"
       }
     ],
     "variants": {},
@@ -575,8 +575,8 @@
       "attachments": "有附件时在输入上方渲染可移除 Chip；每个 Chip 的移除按钮单独可聚焦。",
       "reduced-motion": "发送与停止图标直接替换，去掉缩放与淡入。"
     },
-    "example": "<ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />",
-    "counterExample": "<ChatComposer value={value} onValueChange={setValue} onSubmit={send} />（label 必填）",
+    "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />",
+    "counterExample": "<PromptInput value={value} onValueChange={setValue} onSubmit={send} />（label 必填）",
     "limits": {
       "input": "受控单行 Input；空字符串或纯空白不会提交。",
       "send": "发送/停止是同一个 IconButton，label 随状态变为 submitLabel 或 stopLabel。",
@@ -584,13 +584,13 @@
       "form": "回车提交走原生 form submit；Enter 在输入框内可提交。"
     }
   },
-  "chat-message": {
+  "message": {
     "description": "一条对话消息：按 from 区分发送者、按 state 表达生成或失败，操作栏固定行高并在隐藏时 inert。",
     "whenToUse": "在对话记录里渲染单条用户、助手或系统消息，并提供悬停/聚焦操作与错误重试。",
     "whenNotToUse": [
       {
         "case": "整段对话需要滚动与贴底跟随",
-        "useInstead": "ChatMessageList"
+        "useInstead": "MessageScroller"
       },
       {
         "case": "只需要一个通知或提示条",
@@ -598,7 +598,7 @@
       },
       {
         "case": "需要内联授权确认",
-        "useInstead": "ChatApproval"
+        "useInstead": "Confirmation"
       }
     ],
     "variants": {
@@ -613,29 +613,29 @@
       "actionsOpen": "受控展开消息操作；不传时由 hover / focus 控制，隐藏时 inert。",
       "reduced-motion": "错误 shake 与操作栏淡入移除，其余语义不变。"
     },
-    "example": "<ChatMessage from=\"assistant\" actions={<Button size=\"xs\">Copy</Button>}>Battery life is the strongest angle.</ChatMessage>",
-    "counterExample": "<ChatMessage from=\"assistant\" state=\"error\" onRetry={retry}>…</ChatMessage> 之外再弹 Toast（保留正文并在行内重试）",
+    "example": "<Message from=\"assistant\" actions={<Button size=\"xs\">Copy</Button>}>Battery life is the strongest angle.</Message>",
+    "counterExample": "<Message from=\"assistant\" state=\"error\" onRetry={retry}>…</Message> 之外再弹 Toast（保留正文并在行内重试）",
     "limits": {
       "actions": "操作栏始终挂载在固定行高内；隐藏时 inert 且不进入 Tab 顺序。",
       "error": "失败时不得清空已生成文本；Retry 必须在行内。",
       "label": "默认按发送者给出无障碍名称，可用 label 覆盖。"
     }
   },
-  "chat-message-list": {
+  "message-scroller": {
     "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest。",
     "whenToUse": "承载一条对话的多条消息，需要键盘可滚动的命名区域与可选的新消息跟随。",
     "whenNotToUse": [
       {
         "case": "只需要静态展示一段消息",
-        "useInstead": "ChatMessage + 普通布局，不需要滚动区"
+        "useInstead": "Message + 普通布局，不需要滚动区"
       },
       {
         "case": "页面本身滚动而不需要内部滚动区",
-        "useInstead": "直接排列 ChatMessage"
+        "useInstead": "直接排列 Message"
       },
       {
         "case": "需要消息目录或定位控件",
-        "useInstead": "ChatMessageRail"
+        "useInstead": "MessageRail"
       }
     ],
     "variants": {},
@@ -644,7 +644,7 @@
       "jump": "离开底部后 Jump to latest 按钮可聚焦并可点击操作；回到阈值内时重新 inert 并淡出。",
       "reduced-motion": "Jump to latest 的滚动使用 instant，按钮淡入淡出过渡移除。"
     },
-    "example": "<ChatMessageList label=\"Conversation\" stickToBottom className=\"h-64\">…</ChatMessageList>",
+    "example": "<MessageScroller label=\"Conversation\" stickToBottom className=\"h-64\">…</MessageScroller>",
     "counterExample": "<div className=\"overflow-y-auto\">…</div>（没有 label、不可聚焦，也没有新消息跟随）",
     "limits": {
       "label": "label 必填，成为 role=region 的无障碍名称。",
@@ -652,7 +652,7 @@
       "scrollbar": "保留原生滚动条；滚动区域可 Tab 聚焦并带 focus-visible 焦点环。"
     }
   },
-  "chat-message-rail": {
+  "message-rail": {
     "description": "AI 对话的消息迷你地图：每条用户消息一个刻度，悬停或键盘预览后跳转。",
     "whenToUse": "长对话需要快速定位历史用户消息时，叠加在消息滚动区的起始侧。",
     "whenNotToUse": [
@@ -662,7 +662,7 @@
       },
       {
         "case": "需要完整的消息目录或搜索",
-        "useInstead": "在应用侧提供目录，并用 ChatMessageList 承载消息"
+        "useInstead": "在应用侧提供目录，并用 MessageScroller 承载消息"
       },
       {
         "case": "触摸设备",
@@ -677,8 +677,8 @@
       "coarse-pointer": "pointer: coarse 时整个 rail 隐藏，避免触摸误触。",
       "reduced-motion": "刻度缩放和预览显隐过渡立即完成，预览不缩放、不位移。"
     },
-    "example": "<ChatMessageRail label=\"Conversation messages\" items={items} activeIndex={activeIndex} onJump={(item, index) => jumpTo(index)} />",
-    "counterExample": "<ChatMessageRail items={items} onJump={() => {}} />（label 必填，预览动作需要无障碍名称）",
+    "example": "<MessageRail label=\"Conversation messages\" items={items} activeIndex={activeIndex} onJump={(item, index) => jumpTo(index)} />",
+    "counterExample": "<MessageRail items={items} onJump={() => {}} />（label 必填，预览动作需要无障碍名称）",
     "extras": {
       "recording": {
         "heading": "录屏：消息小地图",
@@ -695,7 +695,7 @@
       "motion": "只使用 motion.state-change；只动 scale / translate / opacity。"
     }
   },
-  "chat-status": {
+  "status-indicator": {
     "description": "状态词加上适合等待时长的循环：三点、扫光、计时器或阶段名交叉淡化；状态词必填。",
     "whenToUse": "模型正在思考或工具正在执行、完成度不可测量时，用一句具体状态词说明在做什么。",
     "whenNotToUse": [
@@ -709,7 +709,7 @@
       },
       {
         "case": "需要展示多步工具调用",
-        "useInstead": "ChatToolTimeline"
+        "useInstead": "ToolTimeline"
       }
     ],
     "variants": {
@@ -725,15 +725,15 @@
       "error": "失败：停止循环，圆点用 error 色，aria-live=polite。",
       "reduced-motion": "所有循环停止并移除动画，状态词保持可见。"
     },
-    "example": "<ChatStatus variant=\"shimmer\" label=\"Thinking about your request…\" state=\"thinking\" />",
-    "counterExample": "<ChatStatus variant=\"dots\" label=\"\" />（label 必填）",
+    "example": "<StatusIndicator variant=\"shimmer\" label=\"Thinking about your request…\" state=\"thinking\" />",
+    "counterExample": "<StatusIndicator variant=\"dots\" label=\"\" />（label 必填）",
     "limits": {
       "label": "label 必填；循环不能脱离状态词单独使用。",
       "phase": "phase 变体用旧词宽度做定位，标签应保持短句；reduced motion 下直接替换。",
       "durations": "不能传入任意时长；节奏只来自 motion token。"
     }
   },
-  "chat-streaming-text": {
+  "streaming-text": {
     "description": "四种流式文本呈现：新块淡入、末尾方块光标、逐字打字机与已提交的 markdown 片段。",
     "whenToUse": "回答正在流式到达时，用与出现方式匹配的变体把 token 变成可读的文本。",
     "whenNotToUse": [
@@ -743,11 +743,11 @@
       },
       {
         "case": "只需要说明正在思考，还没有文本",
-        "useInstead": "ChatStatus"
+        "useInstead": "StatusIndicator"
       },
       {
         "case": "需要把回答拆成多条消息",
-        "useInstead": "ChatMessage + ChatMessageList"
+        "useInstead": "Message + MessageScroller"
       }
     ],
     "variants": {
@@ -762,25 +762,25 @@
       "streaming": "caret 变体在 streaming=true 时显示光标。",
       "reduced-motion": "淡入与闪烁移除，打字机直接显示完整文本。"
     },
-    "example": "<ChatStreamingText variant=\"fade\" blocks={[\"First block\", \"Second block\"]} />",
-    "counterExample": "<ChatStreamingText variant=\"caret\" text=\"…\" streaming={false} /> 时仍期待光标出现（光标只在 streaming 为真时保留）",
+    "example": "<StreamingText variant=\"fade\" blocks={[\"First block\", \"Second block\"]} />",
+    "counterExample": "<StreamingText variant=\"caret\" text=\"…\" streaming={false} /> 时仍期待光标出现（光标只在 streaming 为真时保留）",
     "limits": {
       "typewriter": "只适合短句或开场白；长回答逐字显示会让人等待。",
       "markdown": "调用方只在语义边界提交 emphasis 片段，组件不做增量解析。",
       "durations": "节奏只来自 motion token，不接受自定义 duration。"
     }
   },
-  "chat-tool-call": {
+  "tool-call": {
     "description": "一行工具调用卡片，折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
     "whenToUse": "把一次工具调用收成可展开的一行，在对话里保留 input / output 证据而不倾倒原始 JSON。",
     "whenNotToUse": [
       {
         "case": "多次工具调用需要按时间轴排列",
-        "useInstead": "ChatToolTimeline"
+        "useInstead": "ToolTimeline"
       },
       {
         "case": "需要人类授权才能继续",
-        "useInstead": "ChatApproval"
+        "useInstead": "Confirmation"
       },
       {
         "case": "只是静态信息卡片",
@@ -797,21 +797,21 @@
       "expanded": "展开面板显示 children；只有 opacity / translate 过渡。",
       "reduced-motion": "chevron 旋转与面板淡入位移立即完成。"
     },
-    "example": "<ChatToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>…</ChatToolCall>",
-    "counterExample": "<ChatToolCall title=\"Searched the web\" status=\"running\">…</ChatToolCall> 嵌套在 ChatToolTimeline 中（两者只选其一）",
+    "example": "<ToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>…</ToolCall>",
+    "counterExample": "<ToolCall title=\"Searched the web\" status=\"running\">…</ToolCall> 嵌套在 ToolTimeline 中（两者只选其一）",
     "limits": {
       "layout": "展开即时改变布局，不得对 height / grid-template 做过渡。",
       "titleRow": "标题单行省略；完整标题与状态仍可被辅助技术读取。",
       "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除。"
     }
   },
-  "chat-tool-timeline": {
+  "tool-timeline": {
     "description": "带竖轨的有序工具行；新行用 row-in 进入，状态点从旋转弧交叉淡化为对勾。",
     "whenToUse": "一次回答包含多个工具调用，需要按顺序展示进度与结果，并给出计数标题时。",
     "whenNotToUse": [
       {
         "case": "只需要单个可展开详情的工具调用",
-        "useInstead": "ChatToolCall"
+        "useInstead": "ToolCall"
       },
       {
         "case": "展示可测量的整体完成百分比",
@@ -819,7 +819,7 @@
       },
       {
         "case": "展示等待中的单一状态词",
-        "useInstead": "ChatStatus"
+        "useInstead": "StatusIndicator"
       }
     ],
     "variants": {},
@@ -831,8 +831,8 @@
       "heading": "传入 heading 时作为 aria-live=polite 的计数标签显示。",
       "reduced-motion": "新行 row-in 与状态交叉淡化立即完成。"
     },
-    "example": "<ChatToolTimeline label=\"Tool activity\" heading=\"Running 2 tools\" items={[{ id: \"search\", title: \"Searching\", status: \"running\" }]} />",
-    "counterExample": "<ChatToolTimeline items={items} label=\"\" />（label 必填）",
+    "example": "<ToolTimeline label=\"Tool activity\" heading=\"Running 2 tools\" items={[{ id: \"search\", title: \"Searching\", status: \"running\" }]} />",
+    "counterExample": "<ToolTimeline items={items} label=\"\" />（label 必填）",
     "limits": {
       "order": "列表使用 ol；每条 item 的 id 必须唯一。",
       "label": "label 必填，成为列表的无障碍名称。",
@@ -975,7 +975,7 @@
     "whenNotToUse": [
       {
         "case": "完成度不可测量",
-        "useInstead": "ChatStatus（状态词 + spin / typing dots）"
+        "useInstead": "StatusIndicator（状态词 + spin / typing dots）"
       },
       {
         "case": "只是占位布局",
@@ -983,7 +983,7 @@
       },
       {
         "case": "需要步骤而不是百分比",
-        "useInstead": "ChatToolTimeline"
+        "useInstead": "ToolTimeline"
       }
     ],
     "variants": {
@@ -991,7 +991,7 @@
       "ring": "紧凑的进度环，中间显示百分比，适合卡片角落。"
     },
     "example": "<Progress value={64} label=\"Indexing 25 sources\" variant=\"ring\" />",
-    "counterExample": "<Progress value={null} label=\"Loading\" />（不确定进度用 ChatStatus）",
+    "counterExample": "<Progress value={null} label=\"Loading\" />（不确定进度用 StatusIndicator）",
     "limits": {
       "determinateOnly": true,
       "label": "required",
@@ -1005,7 +1005,7 @@
     "whenNotToUse": [
       {
         "case": "AI 回答的长度和结构都未知",
-        "useInstead": "ChatStatus（状态词 + typing dots / shimmer）"
+        "useInstead": "StatusIndicator（状态词 + typing dots / shimmer）"
       },
       {
         "case": "需要展示可测量的完成度",

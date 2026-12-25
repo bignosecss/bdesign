@@ -58,8 +58,8 @@
   },
   "conversation": {
     "label": "Conversation",
-    "hint": "AskUserQuestion · Radio · Free text",
-    "linkLabel": "AskUserQuestion docs →",
+    "hint": "Questionnaire · Radio · Free text",
+    "linkLabel": "Questionnaire docs →",
     "question": {
       "header": "Next step",
       "question": "Where would you like to start with bdesign?",

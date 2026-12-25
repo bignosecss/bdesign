@@ -66,19 +66,19 @@
       "id": "ai-elements",
       "label": "AI 元素",
       "routes": [
-        "/docs/components/ask-user-question",
+        "/docs/components/artifact-panel",
         "/docs/components/chat",
-        "/docs/components/chat-approval",
-        "/docs/components/chat-artifact-panel",
-        "/docs/components/chat-citation",
-        "/docs/components/chat-composer",
-        "/docs/components/chat-message",
-        "/docs/components/chat-message-list",
-        "/docs/components/chat-message-rail",
-        "/docs/components/chat-status",
-        "/docs/components/chat-streaming-text",
-        "/docs/components/chat-tool-call",
-        "/docs/components/chat-tool-timeline"
+        "/docs/components/confirmation",
+        "/docs/components/inline-citation",
+        "/docs/components/message",
+        "/docs/components/message-rail",
+        "/docs/components/message-scroller",
+        "/docs/components/prompt-input",
+        "/docs/components/questionnaire",
+        "/docs/components/status-indicator",
+        "/docs/components/streaming-text",
+        "/docs/components/tool-call",
+        "/docs/components/tool-timeline"
       ]
     },
     {
@@ -135,19 +135,19 @@
     "/docs/components/card",
     "/docs/components/chip",
     "/docs/components/dot",
-    "/docs/components/ask-user-question",
+    "/docs/components/artifact-panel",
     "/docs/components/chat",
-    "/docs/components/chat-approval",
-    "/docs/components/chat-artifact-panel",
-    "/docs/components/chat-citation",
-    "/docs/components/chat-composer",
-    "/docs/components/chat-message",
-    "/docs/components/chat-message-list",
-    "/docs/components/chat-message-rail",
-    "/docs/components/chat-status",
-    "/docs/components/chat-streaming-text",
-    "/docs/components/chat-tool-call",
-    "/docs/components/chat-tool-timeline",
+    "/docs/components/confirmation",
+    "/docs/components/inline-citation",
+    "/docs/components/message",
+    "/docs/components/message-rail",
+    "/docs/components/message-scroller",
+    "/docs/components/prompt-input",
+    "/docs/components/questionnaire",
+    "/docs/components/status-indicator",
+    "/docs/components/streaming-text",
+    "/docs/components/tool-call",
+    "/docs/components/tool-timeline",
     "/docs/components/menu",
     "/docs/components/tabs",
     "/docs/components/dialog",
@@ -509,13 +509,13 @@
       "description": "极小的状态圆点，默认纯装饰。",
       "navLabel": "Dot"
     },
-    "/docs/components/ask-user-question": {
+    "/docs/components/questionnaire": {
       "kind": "component",
-      "slug": "ask-user-question",
-      "title": "AskUserQuestion 组件",
-      "heading": "AskUserQuestion",
+      "slug": "questionnaire",
+      "title": "Questionnaire 组件",
+      "heading": "Questionnaire",
       "description": "Agent 对话中的提问卡片：逐题呈现单选、多选与自由输入，带进度、跳过、收起和显式提交。",
-      "navLabel": "AskUserQuestion"
+      "navLabel": "Questionnaire"
     },
     "/docs/components/chat": {
       "kind": "component",
@@ -525,93 +525,93 @@
       "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列。",
       "navLabel": "Chat"
     },
-    "/docs/components/chat-approval": {
+    "/docs/components/confirmation": {
       "kind": "component",
-      "slug": "chat-approval",
-      "title": "ChatApproval 组件",
-      "heading": "ChatApproval",
+      "slug": "confirmation",
+      "title": "Confirmation 组件",
+      "heading": "Confirmation",
       "description": "内联授权卡：保留对话上下文，用 Allow / Deny 两个对等动作询问许可，并把结果以 role=status 播报。",
-      "navLabel": "ChatApproval"
+      "navLabel": "Confirmation"
     },
-    "/docs/components/chat-artifact-panel": {
+    "/docs/components/artifact-panel": {
       "kind": "component",
-      "slug": "chat-artifact-panel",
-      "title": "ChatArtifactPanel 组件",
-      "heading": "ChatArtifactPanel",
+      "slug": "artifact-panel",
+      "title": "ArtifactPanel 组件",
+      "heading": "ArtifactPanel",
       "description": "产物侧栏：push 模式挤压对话主列、保留上下文，面板用 translate 从右侧滑入；支持时用元素级 View Transition 重排。",
-      "navLabel": "ChatArtifactPanel"
+      "navLabel": "ArtifactPanel"
     },
-    "/docs/components/chat-citation": {
+    "/docs/components/inline-citation": {
       "kind": "component",
-      "slug": "chat-citation",
-      "title": "ChatCitation 组件",
-      "heading": "ChatCitation",
+      "slug": "inline-citation",
+      "title": "InlineCitation 组件",
+      "heading": "InlineCitation",
       "description": "行内全圆角引用胶囊；悬停或聚焦时弹出带 overlay 层级的来源卡。",
-      "navLabel": "ChatCitation"
+      "navLabel": "InlineCitation"
     },
-    "/docs/components/chat-composer": {
+    "/docs/components/prompt-input": {
       "kind": "component",
-      "slug": "chat-composer",
-      "title": "ChatComposer 组件",
-      "heading": "ChatComposer",
+      "slug": "prompt-input",
+      "title": "PromptInput 组件",
+      "heading": "PromptInput",
       "description": "Agent 对话的输入区：受控单行输入、可移除附件 Chip，以及随生成态切换的发送/停止按钮。",
-      "navLabel": "ChatComposer"
+      "navLabel": "PromptInput"
     },
-    "/docs/components/chat-message": {
+    "/docs/components/message": {
       "kind": "component",
-      "slug": "chat-message",
-      "title": "ChatMessage 组件",
-      "heading": "ChatMessage",
+      "slug": "message",
+      "title": "Message 组件",
+      "heading": "Message",
       "description": "一条对话消息：按 from 区分发送者、按 state 表达生成或失败，操作栏固定行高并在隐藏时 inert。",
-      "navLabel": "ChatMessage"
+      "navLabel": "Message"
     },
-    "/docs/components/chat-message-list": {
+    "/docs/components/message-scroller": {
       "kind": "component",
-      "slug": "chat-message-list",
-      "title": "ChatMessageList 组件",
-      "heading": "ChatMessageList",
+      "slug": "message-scroller",
+      "title": "MessageScroller 组件",
+      "heading": "MessageScroller",
       "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest。",
-      "navLabel": "ChatMessageList"
+      "navLabel": "MessageScroller"
     },
-    "/docs/components/chat-message-rail": {
+    "/docs/components/message-rail": {
       "kind": "component",
-      "slug": "chat-message-rail",
-      "title": "ChatMessageRail 组件",
-      "heading": "ChatMessageRail",
+      "slug": "message-rail",
+      "title": "MessageRail 组件",
+      "heading": "MessageRail",
       "description": "AI 对话的消息迷你地图：每条用户消息一个刻度，悬停或键盘预览后跳转。",
-      "navLabel": "ChatMessageRail"
+      "navLabel": "MessageRail"
     },
-    "/docs/components/chat-status": {
+    "/docs/components/status-indicator": {
       "kind": "component",
-      "slug": "chat-status",
-      "title": "ChatStatus 组件",
-      "heading": "ChatStatus",
+      "slug": "status-indicator",
+      "title": "StatusIndicator 组件",
+      "heading": "StatusIndicator",
       "description": "状态词加上适合等待时长的循环：三点、扫光、计时器或阶段名交叉淡化；状态词必填。",
-      "navLabel": "ChatStatus"
+      "navLabel": "StatusIndicator"
     },
-    "/docs/components/chat-streaming-text": {
+    "/docs/components/streaming-text": {
       "kind": "component",
-      "slug": "chat-streaming-text",
-      "title": "ChatStreamingText 组件",
-      "heading": "ChatStreamingText",
+      "slug": "streaming-text",
+      "title": "StreamingText 组件",
+      "heading": "StreamingText",
       "description": "四种流式文本呈现：新块淡入、末尾方块光标、逐字打字机与已提交的 markdown 片段。",
-      "navLabel": "ChatStreamingText"
+      "navLabel": "StreamingText"
     },
-    "/docs/components/chat-tool-call": {
+    "/docs/components/tool-call": {
       "kind": "component",
-      "slug": "chat-tool-call",
-      "title": "ChatToolCall 组件",
-      "heading": "ChatToolCall",
+      "slug": "tool-call",
+      "title": "ToolCall 组件",
+      "heading": "ToolCall",
       "description": "一行工具调用卡片，折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
-      "navLabel": "ChatToolCall"
+      "navLabel": "ToolCall"
     },
-    "/docs/components/chat-tool-timeline": {
+    "/docs/components/tool-timeline": {
       "kind": "component",
-      "slug": "chat-tool-timeline",
-      "title": "ChatToolTimeline 组件",
-      "heading": "ChatToolTimeline",
+      "slug": "tool-timeline",
+      "title": "ToolTimeline 组件",
+      "heading": "ToolTimeline",
       "description": "带竖轨的有序工具行；新行用 row-in 进入，状态点从旋转弧交叉淡化为对勾。",
-      "navLabel": "ChatToolTimeline"
+      "navLabel": "ToolTimeline"
     },
     "/docs/components/menu": {
       "kind": "component",

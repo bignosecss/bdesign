@@ -174,13 +174,13 @@ export function getToc(pathname: string): TocItem[] {
     { id: ids.usage, label: labels.usage },
     { id: ids.examples, label: labels.examples },
   ];
-  if (entry.name === "AskUserQuestion") {
+  if (entry.name === "Questionnaire") {
     items.push(
       { id: "interaction", label: labels.interaction },
       { id: "recording", label: labels.recording },
     );
   }
-  if (entry.name === "ChatMessageRail") {
+  if (entry.name === "MessageRail") {
     items.push({ id: "recording", label: labels.recording });
   }
   items.push(

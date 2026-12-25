@@ -478,7 +478,7 @@ test.describe("docs information architecture", () => {
   test("chat component Manual installation includes transitive files and chat styles", async ({
     page,
   }) => {
-    await page.goto("/docs/components/chat-message/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/message/", { waitUntil: "networkidle" });
     const installation = page.locator("[data-installation]");
     await installation.getByRole("tab", { name: "Manual", exact: true }).click();
     const manualPanel = installation.locator('[data-install-panel="manual"]');
@@ -494,7 +494,7 @@ test.describe("docs information architecture", () => {
       "components/ui/dot.tsx",
       "lib/chat-shared.tsx",
       "components/ui/text.tsx",
-      "components/ui/chat-message.tsx",
+      "components/ui/message.tsx",
     ]);
     expect(
       await manualPanel
@@ -568,14 +568,14 @@ test.describe("docs information architecture", () => {
       .evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label")));
     expect(labels).toEqual(sorted.map((entry) => `Copy install command: ${entry.name}`));
 
-    const kebab = main.locator('[data-registry-entry="ask-user-question"]');
-    await expect(kebab).toContainText("AskUserQuestion");
-    await expect(kebab).toContainText("ask-user-question");
-    await expect(kebab).toContainText("pnpm dlx shadcn@latest add @bdesign/ask-user-question");
-    await kebab.getByRole("button", { name: "Copy install command: AskUserQuestion" }).click();
+    const kebab = main.locator('[data-registry-entry="questionnaire"]');
+    await expect(kebab).toContainText("Questionnaire");
+    await expect(kebab).toContainText("questionnaire");
+    await expect(kebab).toContainText("pnpm dlx shadcn@latest add @bdesign/questionnaire");
+    await kebab.getByRole("button", { name: "Copy install command: Questionnaire" }).click();
     await expect(kebab.getByRole("status")).toHaveText("Copied");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      "pnpm dlx shadcn@latest add @bdesign/ask-user-question",
+      "pnpm dlx shadcn@latest add @bdesign/questionnaire",
     );
 
     await gettingStarted.click();
@@ -872,8 +872,8 @@ test.describe("docs information architecture", () => {
     );
   });
 
-  test("ChatComposer is documented as its own Conversation component", async ({ page }) => {
-    await page.goto("/docs/components/chat-composer/", { waitUntil: "networkidle" });
+  test("PromptInput is documented as its own Conversation component", async ({ page }) => {
+    await page.goto("/docs/components/prompt-input/", { waitUntil: "networkidle" });
 
     const headerNav = page.getByRole("banner").getByRole("navigation", { name: en.header.navAria });
     await expect(headerNav.getByRole("link", { name: "AI Elements" })).toHaveAttribute(
@@ -882,12 +882,12 @@ test.describe("docs information architecture", () => {
     );
 
     const sidebar = page.getByRole("navigation", { name: en.sidebar.navAria, exact: true });
-    await expect(sidebar.getByRole("link", { name: "ChatComposer", exact: true })).toHaveAttribute(
+    await expect(sidebar.getByRole("link", { name: "PromptInput", exact: true })).toHaveAttribute(
       "aria-current",
       "page",
     );
 
-    await expect(page.getByRole("heading", { level: 1, name: "ChatComposer" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "PromptInput" })).toBeVisible();
     await expect(page.locator("main table")).toContainText("onValueChange");
     await expect(page.locator("main table")).toContainText("attachments");
     await expect(page.getByRole("button", { name: "Send" }).first()).toBeVisible();
@@ -895,7 +895,7 @@ test.describe("docs information architecture", () => {
   });
 
   test("AI Elements lists 13 flat Conversation component pages", async ({ page }) => {
-    await page.goto("/docs/components/chat-streaming-text/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/streaming-text/", { waitUntil: "networkidle" });
 
     const sidebar = page.getByRole("navigation", { name: en.sidebar.navAria, exact: true });
     const aiElements = sidebar.getByRole("list", { name: "AI Elements" });
@@ -910,7 +910,7 @@ test.describe("docs information architecture", () => {
     );
     for (const href of hrefs) expect(href).not.toContain("#");
     await expect(
-      aiElements.getByRole("link", { name: "ChatStreamingText", exact: true }),
+      aiElements.getByRole("link", { name: "StreamingText", exact: true }),
     ).toHaveAttribute("aria-current", "page");
 
     const breadcrumb = page.getByRole("navigation", { name: en.breadcrumbs.aria });
@@ -950,12 +950,7 @@ test.describe("docs information architecture", () => {
       );
     }
 
-    for (const component of [
-      "ChatStreamingText",
-      "Skeleton",
-      "Progress",
-      ...CONVERSATION_COMPONENTS,
-    ]) {
+    for (const component of ["StreamingText", "Skeleton", "Progress", ...CONVERSATION_COMPONENTS]) {
       await page.goto(`/docs/components/${chatComponentSlug(component)}/`, {
         waitUntil: "networkidle",
       });
@@ -974,21 +969,21 @@ test.describe("docs information architecture", () => {
       expect(response.status(), href).toBe(200);
     }
 
-    await page.goto("/docs/components/chat-streaming-text/", { waitUntil: "networkidle" });
+    await page.goto("/docs/components/streaming-text/", { waitUntil: "networkidle" });
     const motionChip = page
       .locator('main a[href="/docs/foundations/motion/"]')
       .filter({ hasText: "--motion-stream-in" });
     await expect(motionChip.first()).toBeVisible();
     const componentChip = page
-      .locator('main a[href="/docs/components/chat-streaming-text/"]')
-      .filter({ hasText: "ChatStreamingText" });
+      .locator('main a[href="/docs/components/streaming-text/"]')
+      .filter({ hasText: "StreamingText" });
     await expect(componentChip.first()).toBeVisible();
     const related = page.locator('article[data-term="streaming-blur-in"] a', {
       hasText: "Streaming caret",
     });
     await expect(related).toHaveAttribute(
       "href",
-      "/docs/components/chat-streaming-text/#streaming-caret",
+      "/docs/components/streaming-text/#streaming-caret",
     );
   });
 
