@@ -1,7 +1,10 @@
 "use client";
 
-import { Progress, Skeleton, Tabs, Text } from "@pterosaurscannotfly/bdesign-react";
-import { getShowcase } from "@/lib/content/pages";
+import { Progress } from "@bdesign-react/Progress";
+import { Skeleton } from "@bdesign-react/Skeleton";
+import { Tabs } from "@bdesign-react/Tabs";
+import { Text } from "@bdesign-react/Text";
+import { getShowcase } from "@/lib/content/showcase";
 import { localePath } from "@/lib/i18n";
 import { useLocale } from "@/lib/use-locale";
 import { ShowcaseCard } from "./card-shell";

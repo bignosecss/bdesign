@@ -1,4 +1,5 @@
-import { Heading, Text } from "@pterosaurscannotfly/bdesign-react";
+import { Heading } from "@bdesign-react/Heading";
+import { Text } from "@bdesign-react/Text";
 import tokens from "@pterosaurscannotfly/bdesign/tokens.json";
 import Link from "next/link";
 import { ArchitectureFigure } from "@/components/architecture-figure";
@@ -51,7 +52,7 @@ export function DocsIntroView({ locale }: { locale: Locale }) {
             {content.liveDemo.lead}
           </Text>
         </div>
-        <DocsIntroDemos />
+        <DocsIntroDemos locale={locale} />
       </section>
 
       <section className="flex flex-col gap-5">

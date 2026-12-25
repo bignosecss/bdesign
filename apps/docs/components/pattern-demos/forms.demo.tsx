@@ -1,16 +1,10 @@
 "use client";
 
-import {
-  Button,
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-  Field,
-  Input,
-  Textarea,
-} from "@pterosaurscannotfly/bdesign-react";
+import { Button } from "@bdesign-react/Button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@bdesign-react/Card";
+import { Field } from "@bdesign-react/Field";
+import { Input } from "@bdesign-react/Input";
+import { Textarea } from "@bdesign-react/Textarea";
 
 export const NewProjectForm = () => (
   <Card className="max-w-xl">

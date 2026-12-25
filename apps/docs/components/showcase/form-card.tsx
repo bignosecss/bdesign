@@ -1,8 +1,11 @@
 "use client";
 
-import { Field, Input, Select, Textarea } from "@pterosaurscannotfly/bdesign-react";
+import { Field } from "@bdesign-react/Field";
+import { Input } from "@bdesign-react/Input";
+import { Select } from "@bdesign-react/Select";
+import { Textarea } from "@bdesign-react/Textarea";
 import { useState } from "react";
-import { getShowcase } from "@/lib/content/pages";
+import { getShowcase } from "@/lib/content/showcase";
 import { localePath } from "@/lib/i18n";
 import { useLocale } from "@/lib/use-locale";
 import { ShowcaseCard } from "./card-shell";

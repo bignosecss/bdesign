@@ -210,32 +210,33 @@ const demoMapSource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannot
 "use client";
 
 import type { ComponentType } from "react";
+
+export type DemoModule = Record<string, ComponentType>;
+
+/** Lazy demo loaders: each component's demo module becomes its own client chunk. */
+export const demoMap: Record<string, () => Promise<DemoModule>> = {
 ${entries
   .map(
     (entry) =>
-      `import * as ${entry.name}Demos from "../../../packages/react/src/components/${entry.name}/${entry.name}.demo";`,
+      `  ${entry.name}: () => import("../../../packages/react/src/components/${entry.name}/${entry.name}.demo"),`,
   )
   .join("\n")}
-
-export const demoMap: Record<string, Record<string, ComponentType>> = {
-${entries.map((entry) => `  ${entry.name}: ${entry.name}Demos as unknown as Record<string, ComponentType>,`).join("\n")}
 };
 `;
 
 const demoMapEnSource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannotfly/docs registry\` after adding an English demo.
 "use client";
 
-import type { ComponentType } from "react";
+import type { DemoModule } from "./demo-map";
+
+/** English lazy demo loaders; LazyDemo falls back to demoMap otherwise. */
+export const demoMapEn: Record<string, () => Promise<DemoModule>> = {
 ${entriesWithEn
   .map(
     (entry) =>
-      `import * as ${entry.name}DemosEn from "../../../packages/react/src/components/${entry.name}/${entry.name}.demo.en";`,
+      `  ${entry.name}: () => import("../../../packages/react/src/components/${entry.name}/${entry.name}.demo.en"),`,
   )
   .join("\n")}
-
-/** English demo modules that exist today; DemoRenderer falls back to demoMap otherwise. */
-export const demoMapEn: Record<string, Record<string, ComponentType>> = {
-${entriesWithEn.map((entry) => `  ${entry.name}: ${entry.name}DemosEn as unknown as Record<string, ComponentType>,`).join("\n")}
 };
 `;
 

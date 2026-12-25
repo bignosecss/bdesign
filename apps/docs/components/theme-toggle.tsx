@@ -1,6 +1,7 @@
 "use client";
 
-import { HoverCard, IconButton } from "@pterosaurscannotfly/bdesign-react";
+import { HoverCard } from "@bdesign-react/HoverCard";
+import { IconButton } from "@bdesign-react/IconButton";
 import { useTheme } from "next-themes";
 import { useEffect, useId, useState, type KeyboardEvent } from "react";
 import { getUi } from "@/lib/content/ui";

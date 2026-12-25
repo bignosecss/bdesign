@@ -2,13 +2,13 @@
 
 import {
   AskUserQuestion,
-  Button,
-  Text,
   type AskUserQuestionAnswer,
   type AskUserQuestionItem,
-} from "@pterosaurscannotfly/bdesign-react";
+} from "@bdesign-react/AskUserQuestion";
+import { Button } from "@bdesign-react/Button";
+import { Text } from "@bdesign-react/Text";
 import { useState } from "react";
-import { getShowcase } from "@/lib/content/pages";
+import { getShowcase } from "@/lib/content/showcase";
 import type { ShowcaseContent } from "@/content/types";
 import { localePath } from "@/lib/i18n";
 import { useLocale } from "@/lib/use-locale";

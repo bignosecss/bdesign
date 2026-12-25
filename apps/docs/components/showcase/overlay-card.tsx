@@ -1,8 +1,12 @@
 "use client";
 
-import { Button, Dialog, Menu, Text, Toast } from "@pterosaurscannotfly/bdesign-react";
+import { Button } from "@bdesign-react/Button";
+import { Dialog } from "@bdesign-react/Dialog";
+import { Menu } from "@bdesign-react/Menu";
+import { Text } from "@bdesign-react/Text";
+import { Toast } from "@bdesign-react/Toast";
 import { useState } from "react";
-import { getShowcase } from "@/lib/content/pages";
+import { getShowcase } from "@/lib/content/showcase";
 import { formatMessage, localePath } from "@/lib/i18n";
 import { useLocale } from "@/lib/use-locale";
 import { ShowcaseCard } from "./card-shell";

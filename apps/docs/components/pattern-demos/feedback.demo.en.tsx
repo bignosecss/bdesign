@@ -1,14 +1,9 @@
 "use client";
 
-import {
-  Badge,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Dot,
-  Text,
-} from "@pterosaurscannotfly/bdesign-react";
+import { Badge } from "@bdesign-react/Badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@bdesign-react/Card";
+import { Dot } from "@bdesign-react/Dot";
+import { Text } from "@bdesign-react/Text";
 
 export const ProjectStatusList = () => {
   const rows = [

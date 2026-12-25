@@ -1,29 +1,34 @@
 "use client";
 
-import { Badge, Button, Dialog, IconButton } from "@pterosaurscannotfly/bdesign-react";
+import { Badge } from "@bdesign-react/Badge";
+import { Button } from "@bdesign-react/Button";
+import { Dialog } from "@bdesign-react/Dialog";
+import { IconButton } from "@bdesign-react/IconButton";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { getUi } from "@/lib/content/ui";
 import { cn } from "@/lib/cn";
-import { formatMessage, localePath } from "@/lib/i18n";
-import {
-  ariaCurrentFor,
-  githubUrl,
-  licenseUrl,
-  matchesPath,
-  quickStartHref,
-  getPrimaryNav,
-} from "@/lib/nav";
-import { useLocale } from "@/lib/use-locale";
+import { formatMessage, localePath, type Locale } from "@/lib/i18n";
+import type { HeaderNavItem } from "./primary-nav";
 
 /** Compact navigation below the desktop breakpoint, rendered in a bdesign Dialog drawer. */
-export function MobileMenu({ version }: { version: string }) {
+export function MobileMenu({
+  version,
+  locale,
+  items,
+  quickStartHref,
+  githubUrl,
+  licenseUrl,
+}: {
+  version: string;
+  locale: Locale;
+  items: HeaderNavItem[];
+  quickStartHref: string;
+  githubUrl: string;
+  licenseUrl: string;
+}) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname() ?? "/";
-  const locale = useLocale();
   const ui = getUi(locale);
-  const primaryNav = getPrimaryNav(locale);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -63,35 +68,30 @@ export function MobileMenu({ version }: { version: string }) {
 
         <nav aria-label={ui.mobileMenu.navAria} className="mt-5">
           <ul className="flex flex-col gap-1">
-            {primaryNav.map((item) => {
-              const active = matchesPath(pathname, item);
-              return (
-                <li key={item.id}>
-                  <Link
-                    href={localePath(locale, item.href)}
-                    aria-current={ariaCurrentFor(pathname, item)}
-                    onClick={() => setOpen(false)}
-                    className={cn(
-                      "flex h-11 items-center rounded-md px-3 text-label-md no-underline transition-colors",
-                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-                      active
-                        ? "bg-surface-muted text-content-primary"
-                        : "text-content-secondary hover:bg-surface-raised hover:text-content-primary",
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
+            {items.map((item) => (
+              <li key={item.id}>
+                <Link
+                  href={item.href}
+                  aria-current={item.ariaCurrent}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "flex h-11 items-center rounded-md px-3 text-label-md no-underline transition-colors",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+                    item.active
+                      ? "bg-surface-muted text-content-primary"
+                      : "text-content-secondary hover:bg-surface-raised hover:text-content-primary",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
 
         <div className="mt-6 flex flex-col gap-3 pt-2">
           <Button
-            render={
-              <Link href={localePath(locale, quickStartHref)} onClick={() => setOpen(false)} />
-            }
+            render={<Link href={quickStartHref} onClick={() => setOpen(false)} />}
             variant="filled"
           >
             {ui.mobileMenu.quickStart}

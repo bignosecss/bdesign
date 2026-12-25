@@ -1,9 +1,9 @@
 "use client";
 
-import { Text } from "@pterosaurscannotfly/bdesign-react";
+import { Text } from "@bdesign-react/Text";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { getShowcase } from "@/lib/content/pages";
+import { getShowcase } from "@/lib/content/showcase";
 import { formatMessage, localePath } from "@/lib/i18n";
 import { useLocale } from "@/lib/use-locale";
 import { ShowcaseCard } from "./card-shell";
