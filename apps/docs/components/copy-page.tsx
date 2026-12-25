@@ -176,7 +176,7 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
         variant="tonal"
         size="md"
         onClick={handleCopy}
-        className={cn("min-w-32", failed && "text-error-base")}
+        className={cn("min-w-36", failed && "text-error-base")}
         aria-description={failed ? "再次点击重试" : undefined}
       >
         {copied ? <CheckIcon /> : failed ? <ErrorIcon /> : <CopyIcon />}
