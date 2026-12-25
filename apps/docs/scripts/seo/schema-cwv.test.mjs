@@ -12,6 +12,9 @@ import {
   findMissingRequiredTypes,
   findUnconsumedFields,
   findVisibilityFailures,
+  groupByJsonLdShape,
+  jsonLdBlocksShape,
+  jsonLdShapeHash,
   parseJsonLdBlocks,
   parseSchemaValidatorResponse,
   requiredTypeGroupsForPath,
@@ -114,6 +117,180 @@ test("required fields, visibility and unconsumed field checks", () => {
   );
 });
 
+test("JSON-LD shape normalization ignores scalar values and list length, keeps types and fields", () => {
+  const base = parseJsonLdBlocks([JSON.stringify(schemaContext), JSON.stringify(pageGraph)]);
+  const localized = parseJsonLdBlocks([
+    JSON.stringify({ ...schemaContext, name: "other", url: "https://example.org/" }),
+    JSON.stringify({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          name: "Other",
+          description: "Different copy",
+          inLanguage: "en",
+          url: "https://example.org/en/docs/",
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Docs", item: "https://example.org/docs/" },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Other",
+              item: "https://example.org/docs/other/",
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: "Leaf",
+              item: "https://example.org/docs/other/leaf/",
+            },
+          ],
+        },
+      ],
+    }),
+  ]);
+  assert.equal(jsonLdShapeHash(base.parsed), jsonLdShapeHash(localized.parsed));
+  assert.deepEqual(jsonLdBlocksShape(base.parsed), jsonLdBlocksShape(localized.parsed));
+
+  const extraField = parseJsonLdBlocks([
+    JSON.stringify({ ...schemaContext, name: "bdesign", url: "https://x/", keywords: "design" }),
+    JSON.stringify(pageGraph),
+  ]);
+  assert.notEqual(jsonLdShapeHash(base.parsed), jsonLdShapeHash(extraField.parsed));
+
+  const changedType = parseJsonLdBlocks([
+    JSON.stringify(schemaContext),
+    JSON.stringify({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          headline: "Button",
+          description: "触发一个动作",
+          inLanguage: "zh-CN",
+          url: "https://bdesign.bignose.xyz/zh/docs/components/button/",
+        },
+        pageGraph["@graph"][1],
+      ],
+    }),
+  ]);
+  assert.notEqual(jsonLdShapeHash(base.parsed), jsonLdShapeHash(changedType.parsed));
+
+  const reorderedBlocks = parseJsonLdBlocks([
+    JSON.stringify(pageGraph),
+    JSON.stringify(schemaContext),
+  ]);
+  assert.equal(jsonLdShapeHash(base.parsed), jsonLdShapeHash(reorderedBlocks.parsed));
+});
+
+test("shape grouping validates one deterministic representative per shape", () => {
+  const homeParsed = parseJsonLdBlocks([
+    JSON.stringify(schemaContext),
+    JSON.stringify(pageGraph),
+  ]).parsed;
+  const articleGraph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        headline: "Button",
+        description: "触发一个动作",
+        inLanguage: "zh-CN",
+        url: "https://bdesign.bignose.xyz/zh/docs/components/button/",
+      },
+      pageGraph["@graph"][1],
+    ],
+  };
+  const articleParsed = parseJsonLdBlocks([
+    JSON.stringify(schemaContext),
+    JSON.stringify(articleGraph),
+  ]).parsed;
+  const homeZh = { path: "/zh/", url: "https://bdesign.bignose.xyz/zh/", parsed: homeParsed };
+  const homeEn = { path: "/", url: "https://bdesign.bignose.xyz/", parsed: homeParsed };
+  const docZh = {
+    path: "/zh/docs/",
+    url: "https://bdesign.bignose.xyz/zh/docs/",
+    parsed: articleParsed,
+  };
+  const docEn = {
+    path: "/docs/",
+    url: "https://bdesign.bignose.xyz/docs/",
+    parsed: articleParsed,
+  };
+  const groups = groupByJsonLdShape([homeZh, docZh, homeEn, docEn]);
+  assert.equal(groups.length, 2);
+  const homeGroup = groups.find((group) => group.members.some((m) => m.path === "/"));
+  const docGroup = groups.find((group) => group.members.some((m) => m.path === "/docs/"));
+  assert.equal(homeGroup.representative.path, "/");
+  assert.deepEqual(
+    homeGroup.members.map((member) => member.path),
+    ["/", "/zh/"],
+  );
+  assert.equal(docGroup.representative.path, "/docs/");
+  assert.deepEqual(
+    docGroup.members.map((member) => member.path),
+    ["/docs/", "/zh/docs/"],
+  );
+  assert.equal(docGroup.members.length, 2);
+});
+
+test("validator supports optional SSH transport and rejects malformed hosts", async () => {
+  let captured = null;
+  const sshPostImpl = async (host, body, timeoutMs, endpoint) => {
+    captured = { host, body, timeoutMs, endpoint };
+    return {
+      ok: true,
+      status: 200,
+      text: async () => ')]}\'\n{"totalNumErrors":0,"totalNumWarnings":3,"errors":[]}',
+    };
+  };
+  const viaSsh = await validateWithSchemaOrg({
+    validationHtml: "<html></html>",
+    sshHost: "seoul-derp",
+    sshPostImpl,
+    retries: 0,
+  });
+  assert.equal(viaSsh.ok, true);
+  assert.equal(viaSsh.transport, "ssh:seoul-derp");
+  assert.equal(viaSsh.totalNumWarnings, 3);
+  assert.equal(captured.host, "seoul-derp");
+  assert.equal(captured.endpoint, "https://validator.schema.org/validate");
+  assert.ok(captured.body.startsWith("html="));
+
+  let retryCalls = 0;
+  const retryingSsh = async () => {
+    retryCalls += 1;
+    if (retryCalls === 1) return { ok: false, status: 302, text: async () => "moved" };
+    return {
+      ok: true,
+      status: 200,
+      text: async () => ')]}\'\n{"totalNumErrors":0,"totalNumWarnings":0,"errors":[]}',
+    };
+  };
+  const recovered = await validateWithSchemaOrg({
+    validationHtml: "<html></html>",
+    sshHost: "seoul-derp",
+    sshPostImpl: retryingSsh,
+    retries: 1,
+    delayMs: 0,
+  });
+  assert.equal(recovered.ok, true);
+  assert.equal(recovered.attempts, 2);
+  assert.equal(recovered.transport, "ssh:seoul-derp");
+
+  const invalidHost = await validateWithSchemaOrg({
+    validationHtml: "<html></html>",
+    sshHost: "bad host;rm -rf /",
+    sshPostImpl,
+  });
+  assert.equal(invalidHost.ok, false);
+  assert.match(invalidHost.error, /invalid SSH validator host/);
+  assert.equal(invalidHost.attempts, 0);
+});
+
 test("validator HTML embedding escapes script closes and client parses prefix/retries", async () => {
   const html = buildJsonLdValidationHtml([
     { value: { "@type": "Thing", name: "</script><script>alert(1)</script>" } },
@@ -178,6 +355,59 @@ test("validator HTML embedding escapes script closes and client parses prefix/re
   });
   assert.equal(failed.ok, false);
   assert.match(failed.error, /offline/);
+  assert.equal(failed.attempts, 1);
+
+  let blockedCalls = 0;
+  const blockedThenOk = async () => {
+    blockedCalls += 1;
+    if (blockedCalls === 1) {
+      return { ok: false, status: 302, text: async () => "<html>moved</html>" };
+    }
+    return {
+      ok: true,
+      status: 200,
+      text: async () => ')]}\'\n{"totalNumErrors":0,"totalNumWarnings":0,"errors":[]}',
+    };
+  };
+  const recovered = await validateWithSchemaOrg({
+    validationHtml: "<html></html>",
+    fetchImpl: blockedThenOk,
+    retries: 2,
+    delayMs: 0,
+  });
+  assert.equal(recovered.ok, true);
+  assert.equal(recovered.attempts, 2);
+  assert.equal(blockedCalls, 2);
+
+  let retryExhaustedCalls = 0;
+  const alwaysBlocked = async () => {
+    retryExhaustedCalls += 1;
+    return { ok: false, status: 302, text: async () => "<html>moved</html>" };
+  };
+  const exhausted = await validateWithSchemaOrg({
+    validationHtml: "<html></html>",
+    fetchImpl: alwaysBlocked,
+    retries: 2,
+    delayMs: 0,
+  });
+  assert.equal(exhausted.ok, false);
+  assert.match(exhausted.error, /HTTP 302/);
+  assert.equal(exhausted.attempts, 3);
+  assert.equal(retryExhaustedCalls, 3);
+
+  let badRequestCalls = 0;
+  const badRequest = await validateWithSchemaOrg({
+    validationHtml: "<html></html>",
+    fetchImpl: async () => {
+      badRequestCalls += 1;
+      return { ok: false, status: 400, text: async () => "bad request" };
+    },
+    retries: 3,
+    delayMs: 0,
+  });
+  assert.equal(badRequest.ok, false);
+  assert.equal(badRequest.attempts, 1);
+  assert.equal(badRequestCalls, 1);
 });
 
 function schemaRecord(overrides = {}) {
@@ -298,6 +528,24 @@ test("G5 structured data gate passes only measured clean pages and fails absent 
     ],
     config: g5Config,
   });
+  const partiallyUnmeasured = buildG5({
+    records: [
+      schemaRecord(),
+      schemaRecord({
+        path: "/zh/docs/",
+        url: "https://bdesign.bignose.xyz/zh/docs/",
+        jsonLdValidation: "unmeasured",
+        jsonLdValidatorErrors: null,
+        jsonLdValidatorError: "validator HTTP 302",
+      }),
+    ],
+    config: g5Config,
+  });
+  assert.equal(
+    partiallyUnmeasured.checks.find((check) => check.name === "json-ld-validator").result,
+    "unmeasured",
+  );
+  assert.equal(partiallyUnmeasured.result, "unmeasured");
   assert.equal(notFound.result, "fail");
   assert.equal(
     notFound.checks.find((check) => check.name === "json-ld-blocks-present").result,
