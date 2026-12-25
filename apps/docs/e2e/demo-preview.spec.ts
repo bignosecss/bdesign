@@ -107,9 +107,11 @@ test.describe("DemoPreview", () => {
     await page.goto("/docs/components/select/", { waitUntil: "networkidle" });
 
     const preview = page.locator('[data-demo-preview="InField"]');
+    const previewPanel = preview.getByRole("tabpanel", { name: "预览" });
     const codePanel = preview.getByRole("tabpanel", { name: "代码" });
     const heightBefore = (await preview.boundingBox())?.height ?? 0;
     await preview.getByRole("tab", { name: "代码" }).click();
+    await expect(previewPanel).toBeHidden();
     await expect(codePanel).toBeVisible();
     const heightAfter = (await preview.boundingBox())?.height ?? 0;
     expect(Math.abs(heightAfter - heightBefore)).toBeLessThanOrEqual(1);
