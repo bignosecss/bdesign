@@ -1,120 +1,123 @@
 {
   "action": {
-    "label": "TODO_EN",
+    "label": "Action",
     "hint": "Button · Badge · Chip",
-    "linkLabel": "TODO_EN",
-    "badges": { "success": "TODO_EN", "info": "TODO_EN", "warning": "TODO_EN" },
-    "buttons": { "draft": "TODO_EN", "export": "TODO_EN", "cancel": "TODO_EN", "more": "TODO_EN" },
+    "linkLabel": "Button docs →",
+    "badges": { "success": "Done", "info": "In progress", "warning": "Pending confirmation" },
+    "buttons": { "draft": "Save draft", "export": "Export", "cancel": "Cancel", "more": "More" },
     "status": {
-      "draft": "TODO_EN",
-      "export": "TODO_EN",
-      "cancel": "TODO_EN",
-      "more": "TODO_EN",
-      "idle": "TODO_EN"
+      "draft": "Draft saved",
+      "export": "Export ready",
+      "cancel": "Changes canceled",
+      "more": "More actions",
+      "idle": "No action triggered"
     },
-    "filters": ["TODO_EN", "TODO_EN", "TODO_EN"],
-    "statusLine": "TODO_EN {action} {filter}"
+    "filters": ["All", "In progress", "Archived"],
+    "statusLine": "{action} · Filter: {filter}"
   },
   "form": {
-    "label": "TODO_EN",
+    "label": "Form",
     "hint": "Field · Input · Select · Textarea",
-    "linkLabel": "TODO_EN",
+    "linkLabel": "Field docs →",
     "email": {
-      "label": "TODO_EN",
-      "description": "TODO_EN",
+      "label": "Work email",
+      "description": "Used for notifications.",
       "placeholder": "name@example.com",
-      "required": "TODO_EN",
-      "invalid": "TODO_EN"
+      "required": "Enter an email address",
+      "invalid": "Enter a valid email address"
     },
     "priority": {
-      "label": "TODO_EN",
-      "description": "TODO_EN",
-      "placeholder": "TODO_EN",
-      "options": ["TODO_EN", "TODO_EN", "TODO_EN", "TODO_EN", "TODO_EN"],
-      "ariaLabel": "TODO_EN"
+      "label": "Priority",
+      "description": "Determines task order in the list.",
+      "placeholder": "Select a priority",
+      "options": ["Urgent", "High", "Medium", "Low", "Later"],
+      "ariaLabel": "Priority"
     },
-    "notes": { "label": "TODO_EN", "placeholder": "TODO_EN" }
+    "notes": { "label": "Notes", "placeholder": "Add details…" }
   },
   "overlay": {
-    "label": "TODO_EN",
+    "label": "Overlay",
     "hint": "Dialog · Toast · Menu",
-    "linkLabel": "TODO_EN",
-    "toastButton": "TODO_EN",
-    "toast": { "title": "TODO_EN", "description": "TODO_EN" },
+    "linkLabel": "Dialog docs →",
+    "toastButton": "Show toast",
+    "toast": { "title": "Saved", "description": "Project settings updated." },
     "dialog": {
-      "trigger": "TODO_EN",
-      "title": "TODO_EN",
-      "description": "TODO_EN",
-      "close": "TODO_EN"
+      "trigger": "Open dialog",
+      "title": "About bdesign",
+      "description": "Tokens, component contracts, and documentation live in one repository, and one command verifies that nothing has drifted.",
+      "close": "Close"
     },
     "menu": {
-      "trigger": "TODO_EN",
-      "rename": "TODO_EN",
-      "copyLink": "TODO_EN",
-      "remove": "TODO_EN"
+      "trigger": "More actions",
+      "rename": "Rename",
+      "copyLink": "Copy link",
+      "remove": "Delete"
     },
-    "initial": "TODO_EN",
-    "lastSelected": "TODO_EN {value}"
+    "initial": "Nothing selected",
+    "lastSelected": "Last menu selection: {value}"
   },
   "conversation": {
-    "label": "TODO_EN",
-    "hint": "TODO_EN",
-    "linkLabel": "TODO_EN",
+    "label": "Conversation",
+    "hint": "AskUserQuestion · Radio · Free text",
+    "linkLabel": "AskUserQuestion docs →",
     "question": {
-      "header": "TODO_EN",
-      "question": "TODO_EN",
-      "detail": "TODO_EN",
+      "header": "Next step",
+      "question": "Where would you like to start with bdesign?",
+      "detail": "Pick a direction or type your own question.",
       "options": [
-        { "label": "TODO_EN", "description": "TODO_EN" },
-        { "label": "TODO_EN", "description": "TODO_EN" },
-        { "label": "TODO_EN", "description": "TODO_EN" }
+        {
+          "label": "Getting started",
+          "description": "Install, import, and verification commands."
+        },
+        { "label": "Component catalog", "description": "Usage, props, and live demos." },
+        { "label": "DESIGN.md", "description": "Tokens, prose, and verification rules." }
       ],
-      "customPlaceholder": "TODO_EN"
+      "customPlaceholder": "Type another direction…"
     },
     "labels": {
-      "card": "TODO_EN",
-      "submit": "TODO_EN",
-      "skip": "TODO_EN",
-      "dismiss": "TODO_EN",
-      "collapse": "TODO_EN",
-      "expand": "TODO_EN",
-      "other": "TODO_EN",
-      "answer": "TODO_EN"
+      "card": "bdesign intro question",
+      "submit": "Send answer",
+      "skip": "Skip",
+      "dismiss": "Dismiss question",
+      "collapse": "Collapse question",
+      "expand": "Expand question",
+      "other": "Other answer",
+      "answer": "Your answer"
     },
-    "answersSent": "TODO_EN",
-    "answersNote": "TODO_EN",
-    "unanswered": "TODO_EN",
-    "skipped": "TODO_EN",
-    "otherPrefix": "TODO_EN",
-    "separator": "TODO_EN",
-    "askAgain": "TODO_EN"
+    "answersSent": "Answers sent",
+    "answersNote": "The component hands this batch of answers to the caller; the app decides the next step.",
+    "unanswered": "Unanswered",
+    "skipped": "Skipped",
+    "otherPrefix": "Other: ",
+    "separator": ", ",
+    "askAgain": "Ask again"
   },
   "feedback": {
-    "label": "TODO_EN",
+    "label": "Feedback",
     "hint": "Tabs · Progress · Skeleton",
-    "linkLabel": "TODO_EN",
-    "tabsAria": "TODO_EN",
-    "tabs": { "progress": "TODO_EN", "loading": "TODO_EN" },
-    "progressLabel": "TODO_EN",
-    "ringLabel": "TODO_EN",
-    "ringNote": "TODO_EN",
-    "loadingText": "TODO_EN"
+    "linkLabel": "Tabs docs →",
+    "tabsAria": "Feedback example",
+    "tabs": { "progress": "Progress", "loading": "Loading" },
+    "progressLabel": "Indexing 25 sources",
+    "ringLabel": "Components verified",
+    "ringNote": "Ring progress is for a compact single value; waits with no known duration go to a status phrase.",
+    "loadingText": "Loading preview…"
   },
   "token": {
-    "label": "TODO_EN",
-    "hint": "TODO_EN",
-    "copyInstruction": "TODO_EN",
-    "copyAria": "TODO_EN {label} {token}",
-    "typeCopyAria": "TODO_EN {token} {sample}",
-    "copied": "TODO_EN",
-    "copiedStatus": "TODO_EN {token}",
-    "failedStatus": "TODO_EN",
-    "viewAll": "TODO_EN",
-    "footerNote": "TODO_EN",
+    "label": "Token specimen",
+    "hint": "Semantic palette · type scale · click to copy CSS variables",
+    "copyInstruction": "Click a swatch or type sample to copy its CSS variable; the theme follows the system setting.",
+    "copyAria": "Copy CSS variable {label} ({token})",
+    "typeCopyAria": "Copy CSS variable {token} ({sample})",
+    "copied": "Copied",
+    "copiedStatus": "Copied {token}",
+    "failedStatus": "Copy failed; copy it manually.",
+    "viewAll": "View all tokens →",
+    "footerNote": "Every value is compiled from DESIGN.md; check.mjs verifies light/dark parity and contrast.",
     "typeSamples": {
-      "display": "TODO_EN",
-      "headline": "TODO_EN",
-      "body": "TODO_EN",
+      "display": "Design",
+      "headline": "Heading",
+      "body": "Body 14/20",
       "code": "const token"
     }
   }
