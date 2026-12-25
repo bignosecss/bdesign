@@ -91,7 +91,6 @@ export function LanguageMenu({ locale, items }: { locale: Locale; items: Languag
         sideOffset={8}
         collisionPadding={8}
         aria-label={ui.languageSwitcher.menuAria}
-        className="min-w-56"
       >
         {items.map((item) => {
           const label = localeLabelByLocale[item.locale];
