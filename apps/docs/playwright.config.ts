@@ -37,6 +37,6 @@ export default defineConfig({
     timeout: 30_000,
   },
   expect: {
-    toHaveScreenshot: { maxDiffPixelRatio: 0.01 },
+    toHaveScreenshot: { maxDiffPixelRatio: 0 },
   },
 });
