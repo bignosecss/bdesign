@@ -27,6 +27,23 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm docs:build
+      - name: Ensure Chrome for Lighthouse
+        run: |
+          if ! command -v google-chrome >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ca-certificates curl gnupg
+            sudo install -m 0755 -d /etc/apt/keyrings
+            curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | sudo gpg --dearmor -o /etc/apt/keyrings/google-chrome.gpg
+            echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/google-chrome.gpg] https://dl.google.com/linux/chrome/deb/ stable main" | sudo tee /etc/apt/sources.list.d/google-chrome.list
+            sudo apt-get update
+            sudo apt-get install -y google-chrome-stable
+          fi
+          google-chrome --version
+      # Schema validation uses the direct validator.schema.org transport here; if the
+      # runner IP is rate-limited G5 reports unmeasured (never pass). Run locally with
+      # `SEO_VALIDATOR_SSH=<host> pnpm seo:gate` to validate via an SSH egress.
+      - name: Run SEO empirical gate (G1–G7, lab CWV)
+        run: pnpm seo:gate --skip-build
 
   visual:
     # Baselines are rendered on Ubuntu 24.04 with the Playwright bundled Chromium

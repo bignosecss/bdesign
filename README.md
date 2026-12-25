@@ -53,14 +53,17 @@
 
 **<https://bdesign.bignose.xyz/>** · [Quick start](https://bdesign.bignose.xyz/docs/getting-started/)
 
-The root URL is a landing page with a live showcase of real components; the documentation lives
-under `/docs/` and is written in Chinese: introduction, quick start, foundations generated from
-`tokens.json`, one page per component with usage rules, `DemoPreview` demos (preview / code tabs,
-copy and reset), TypeScript-derived props tables, tokens used, accessibility notes and a
-correct/incorrect example, patterns, and resources. Search is static (Pagefind), indexes
-documentation content only, and works offline after a search has been run online and its results
-have loaded (the UI and index files are cached). Legacy `/components/*`, `/foundations/*`,
-`/patterns/*` and `/resources/*` URLs redirect statically to `/docs/*`.
+The root URL is the English landing page with a live showcase of real components; the documentation
+lives under `/docs/` in English and under `/zh/docs/` in Simplified Chinese: introduction, quick
+start, foundations generated from `tokens.json`, one page per component with usage rules,
+`DemoPreview` demos (preview / code tabs, copy and reset), TypeScript-derived props tables, tokens
+used, accessibility notes and a correct/incorrect example, patterns, and resources. Search is
+static (Pagefind), indexes documentation content only, and works offline after a search has been
+run online and its results have loaded (the UI and index files are cached). Legacy
+`/components/...`, `/foundations/...`, `/patterns/...` and `/resources/...` URLs redirect
+permanently to their `/zh/docs/...` pages, and removed ai-chat pages redirect to
+`/zh/docs/components/chat/`. Unprefixed `/docs/...` URLs serve the English default without a
+redirect.
 
 The docs site uses a full-bleed shell with no maximum width: a 20px inline gutter
 (`spacing.page-gutter`), 24px docs-shell block padding (`spacing.page-block`), and every section —
@@ -152,7 +155,7 @@ Tailwind is not required. If you want token utilities in your own code, also imp
 
 ```bash
 pnpm install
-pnpm dev            # landing at http://localhost:3000/, docs at /docs/ (alias for docs:dev)
+pnpm dev            # landing at http://localhost:3000/, docs at /docs/ (Chinese at /zh/docs/)
 ```
 
 See [`AGENTS.md`](AGENTS.md) for the full command table and the rules agents follow.

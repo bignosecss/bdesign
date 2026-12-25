@@ -5,7 +5,7 @@
       "Node.js ≥ 22（根 package.json 的 engines 要求，CI 使用 Node 22）。",
       "React 与 React DOM 19 或更高版本（组件包的 peer 依赖）。",
       "pnpm 12（仓库脚本按 pnpm workspace 编写）。",
-      "视觉 e2e 需要系统 Chrome；架构图测试需要 ffmpeg 与 ffprobe。"
+      "视觉 e2e 使用 Playwright 自带的 Chromium（`pnpm --filter @pterosaurscannotfly/docs exec playwright install chromium`）；架构图测试需要 ffmpeg 与 ffprobe。"
     ]
   },
   "cli": {
@@ -55,11 +55,11 @@
     "commands": [
       {
         "command": "pnpm check",
-        "description": "tokens、生成文件、组件契约、文档与 shadcn registry 校验、上下文门禁与 DESIGN.md lint"
+        "description": "tokens、生成文件、组件契约、文档与 shadcn registry 校验、翻译 parity、上下文门禁与 DESIGN.md lint"
       },
       {
         "command": "pnpm test",
-        "description": "token round-trip、组件单元与 axe 测试，以及 shadcn CLI 对生成的 registry 的冒烟测试"
+        "description": "token round-trip、组件单元与 axe 测试、shadcn CLI 对生成的 registry 的冒烟测试，以及 SEO 门禁单元测试"
       },
       {
         "command": "pnpm build",
@@ -67,7 +67,11 @@
       },
       {
         "command": "pnpm docs:build",
-        "description": "静态导出文档站、Pagefind 索引与旧路径重定向，并逐字节校验 out/r registry"
+        "description": "静态导出文档站、Pagefind 索引、旧路径重定向与双语 HTML 翻译 parity，并逐字节校验 out/r registry"
+      },
+      {
+        "command": "pnpm seo:gate",
+        "description": "审计本地静态导出（可索引 URL、head 元数据、重定向、sitemap、JSON-LD、实验室 CWV 与 GEO 机器人）；G1–G7 必须全部通过"
       },
       {
         "command": "pnpm test:e2e",

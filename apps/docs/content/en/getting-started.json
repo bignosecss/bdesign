@@ -5,7 +5,7 @@
       "Node.js ≥ 22 (the root package.json engines requirement; CI uses Node 22).",
       "React and React DOM 19 or later (peer dependencies of the component package).",
       "pnpm 12 (repository scripts are written for the pnpm workspace).",
-      "Visual e2e requires system Chrome; architecture drawing tests require ffmpeg and ffprobe."
+      "Visual e2e uses Playwright's bundled Chromium (`pnpm --filter @pterosaurscannotfly/docs exec playwright install chromium`); architecture drawing tests require ffmpeg and ffprobe."
     ]
   },
   "cli": {
@@ -55,11 +55,11 @@
     "commands": [
       {
         "command": "pnpm check",
-        "description": "tokens, generated files, component contracts, docs and shadcn registry validation, context hygiene, and DESIGN.md lint"
+        "description": "tokens, generated files, component contracts, docs and shadcn registry validation, translation parity, context hygiene, and DESIGN.md lint"
       },
       {
         "command": "pnpm test",
-        "description": "token round-trip, component unit and axe tests, and a shadcn CLI smoke test against the generated registry"
+        "description": "token round-trip, component unit and axe tests, a shadcn CLI smoke test against the generated registry, and SEO gate unit tests"
       },
       {
         "command": "pnpm build",
@@ -67,7 +67,11 @@
       },
       {
         "command": "pnpm docs:build",
-        "description": "static export of the docs site, Pagefind index, and legacy path redirects, plus a byte-for-byte check of the out/r registry"
+        "description": "static export of the docs site, Pagefind index, legacy path redirects and bilingual HTML translation parity, plus a byte-for-byte check of the out/r registry"
+      },
+      {
+        "command": "pnpm seo:gate",
+        "description": "audits the local static export (indexable URLs, head metadata, redirects, sitemap, JSON-LD, lab CWV and GEO bots); G1–G7 must pass"
       },
       {
         "command": "pnpm test:e2e",

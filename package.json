@@ -8,9 +8,10 @@
   },
   "scripts": {
     "build": "pnpm --filter @pterosaurscannotfly/bdesign run build && pnpm --filter @pterosaurscannotfly/bdesign-react run build && node scripts/verify-packages.mjs",
-    "check": "pnpm --filter @pterosaurscannotfly/bdesign run check && pnpm --filter @pterosaurscannotfly/bdesign-react run check && pnpm --filter @pterosaurscannotfly/docs run check && pnpm check:context && pnpm lint:design",
+    "check": "pnpm --filter @pterosaurscannotfly/bdesign run check && pnpm --filter @pterosaurscannotfly/bdesign-react run check && pnpm --filter @pterosaurscannotfly/docs run check && pnpm --filter @pterosaurscannotfly/docs run check:translations && pnpm check:context && pnpm lint:design",
+    "check:translations": "pnpm --filter @pterosaurscannotfly/docs run check:translations",
     "check:context": "node scripts/check-context.mjs",
-    "test": "pnpm --filter @pterosaurscannotfly/bdesign run test && pnpm --filter @pterosaurscannotfly/bdesign-react run test && pnpm --filter @pterosaurscannotfly/docs run test:registry",
+    "test": "pnpm --filter @pterosaurscannotfly/bdesign run test && pnpm --filter @pterosaurscannotfly/bdesign-react run test && pnpm --filter @pterosaurscannotfly/docs run test:registry && pnpm --filter @pterosaurscannotfly/docs run test:seo",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
