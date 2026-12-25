@@ -215,10 +215,11 @@ A component is a directory under `packages/react/src/components/` with five file
 `pnpm docs:build`. If you change a token, edit `DESIGN.md` and run `pnpm build`; never edit
 generated files.
 
-Visual tests use the system Chrome on macOS; baselines are keyed by macOS major version
-(`*-chrome-darwin26.png`, `*-chrome-darwin27.png`) because system font metrics differ between
-majors. After `pnpm docs:build`, update your machine's set with
-`pnpm --filter @pterosaurscannotfly/docs exec playwright test --update-snapshots=all`.
+Visual tests run Playwright's bundled Chromium on Linux; committed baselines use the
+`*-chromium.png` naming and target Ubuntu 24.04 with `fonts-noto-cjk`, `fonts-liberation`,
+`fonts-dejavu-core`, `fonts-dejavu-mono` and `fonts-urw-base35`, matching the CI visual job.
+After `pnpm build && pnpm docs:build`, update them with
+`pnpm --filter @pterosaurscannotfly/docs exec playwright test e2e/visual.spec.ts --update-snapshots`.
 
 ## License
 

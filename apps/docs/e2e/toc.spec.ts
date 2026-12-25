@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { EN } from "./helpers";
 
 declare global {
   interface Window {
@@ -9,7 +10,7 @@ declare global {
   }
 }
 
-const TOC_NAV = 'nav[aria-label="本页目录导航"]';
+const TOC_NAV = `nav[aria-label="${EN.toc.navAria}"]`;
 
 async function startActiveLog(page: Page) {
   await page.evaluate((selector) => {
@@ -62,7 +63,7 @@ test.describe("TOC active state", () => {
     await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
     await startActiveLog(page);
 
-    const toc = page.getByRole("navigation", { name: "本页目录导航" });
+    const toc = page.getByRole("navigation", { name: "On this page navigation" });
     const target = toc.getByRole("link", { name: "Do / Don't" });
     const targetHref = await target.getAttribute("href");
     expect(targetHref).toBe("#do-dont");
@@ -93,7 +94,7 @@ test.describe("TOC active state", () => {
     await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
     await startActiveLog(page);
 
-    const toc = page.getByRole("navigation", { name: "本页目录导航" });
+    const toc = page.getByRole("navigation", { name: "On this page navigation" });
     const [initial] = await readActiveLog(page);
     await toc.getByRole("link", { name: "Props" }).click();
     await expect(page).toHaveURL(/#props$/);
@@ -146,7 +147,7 @@ test.describe("TOC navigation label color", () => {
       expect(navigation).not.toBe(tertiary);
 
       const link = page
-        .getByRole("navigation", { name: "本页目录导航" })
+        .getByRole("navigation", { name: "On this page navigation" })
         .getByRole("link", { name: "Props", exact: true });
       await expect(link).not.toHaveAttribute("aria-current", /.+/);
       await expect(link).toHaveCSS("color", navigation);
@@ -168,23 +169,22 @@ test.describe("TOC navigation label color", () => {
         (dark) => document.documentElement.classList.contains("dark") === dark,
         scheme === "dark",
       );
-      const tree = page.getByRole("navigation", { name: "本页目录导航" });
-      const pageLink = tree.getByRole("link", { name: "颜色", exact: true });
+      const tree = page.getByRole("navigation", { name: "On this page navigation" });
+      const pageLink = tree.getByRole("link", { name: "Color", exact: true });
       await expect(pageLink).toHaveAttribute("aria-current", "page");
       await expect(pageLink).toHaveCSS("color", primary);
-      const foundationPage = tree.getByRole("link", { name: "基础", exact: true });
+      const foundationPage = tree.getByRole("link", { name: "Foundations", exact: true });
       await expect(foundationPage).not.toHaveAttribute("aria-current", /.+/);
       await expect(foundationPage).toHaveCSS("color", navigation);
-      const siblingPage = tree.getByRole("link", { name: "字体", exact: true });
+      const siblingPage = tree.getByRole("link", { name: "Typography", exact: true });
       await expect(siblingPage).toHaveCSS("color", navigation);
       await expect(tree.getByRole("link", { name: "Palette", exact: true })).toHaveCSS(
         "color",
         tertiary,
       );
-      await expect(tree.getByRole("link", { name: "对比度矩阵 · 浅色", exact: true })).toHaveCSS(
-        "color",
-        tertiary,
-      );
+      await expect(
+        tree.getByRole("link", { name: "Contrast matrix · light", exact: true }),
+      ).toHaveCSS("color", tertiary);
     });
   }
 });
@@ -194,7 +194,7 @@ test.describe("TOC dot motion", () => {
 
   async function startDotSampler(page: Page) {
     await page.evaluate((href) => {
-      const selector = `nav[aria-label="本页目录导航"] a[href="${href}"] span.rounded-full`;
+      const selector = `nav[aria-label="On this page navigation"] a[href="${href}"] span.rounded-full`;
       const read = () => document.querySelector(selector);
       window.__dotSamples = [];
       const started = performance.now();

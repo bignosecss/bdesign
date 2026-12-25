@@ -34,7 +34,7 @@ export function RichText({
     if (index > last) nodes.push(source.slice(last, index));
     if (match[1] !== undefined) {
       nodes.push(
-        <code key={key++} className="font-mono text-content-primary">
+        <code key={key++} className="font-mono text-content-primary wrap-anywhere">
           {match[1]}
         </code>,
       );

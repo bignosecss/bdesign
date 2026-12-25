@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { registry } from "../lib/registry";
+import { ZH } from "./helpers";
 
 // The removed spacing.page-max-width shell cap (72rem); the full-bleed shell must exceed it.
 const REMOVED_PAGE_MAX_WIDTH = 72 * 16;
@@ -25,6 +26,19 @@ const OVERFLOW_PATHS = [
   "/docs/resources/registry/",
   "/docs/resources/changelog/",
   "/does-not-exist/",
+];
+
+const ZH_OVERFLOW_PATHS = [
+  "/zh/",
+  "/zh/docs/",
+  "/zh/docs/getting-started/",
+  "/zh/docs/foundations/color/",
+  "/zh/docs/components/button/",
+  "/zh/docs/components/chat/",
+  "/zh/docs/components/chat-streaming-text/",
+  "/zh/docs/patterns/forms/",
+  "/zh/docs/resources/design-md/",
+  "/zh/docs/resources/registry/",
 ];
 
 async function scrollThroughPage(page: Page) {
@@ -56,6 +70,9 @@ const LAYOUT_PATHS = [
   "/docs/patterns/forms/",
   "/docs/patterns/feedback/",
   "/docs/resources/design-md/",
+  "/zh/docs/getting-started/",
+  "/zh/docs/components/button/",
+  "/zh/docs/foundations/spacing/",
 ];
 
 const LAYOUT_WIDTHS = [768, 1024, 1100, 1280, 1440, 1920];
@@ -70,15 +87,31 @@ async function settleLayout(page: Page) {
 }
 
 test.describe("production polish", () => {
-  test("unknown routes render the 404 page with status 404", async ({ page }) => {
-    const response = await page.goto("/does-not-exist/", { waitUntil: "networkidle" });
-    expect(response?.status()).toBe(404);
+  test("unknown routes render the 404 page with status 404 and recovery links", async ({
+    page,
+  }) => {
+    for (const path of ["/does-not-exist/", "/zh/does-not-exist/"]) {
+      const response = await page.goto(path, { waitUntil: "networkidle" });
+      expect(response?.status(), path).toBe(404);
 
-    await expect(page.getByRole("heading", { level: 1, name: "这个页面不存在" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "回到文档" })).toHaveAttribute("href", "/docs/");
-    await expect(page.getByRole("link", { name: "返回首页" })).toHaveAttribute("href", "/");
-    await expect(page.getByRole("banner")).toBeVisible();
-    await expect(page.getByRole("contentinfo")).toBeVisible();
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+      await expect(
+        page.getByRole("heading", { level: 1, name: "This page does not exist" }),
+      ).toBeVisible();
+      await expect(page.getByRole("link", { name: "Back to docs" })).toHaveAttribute(
+        "href",
+        "/docs/",
+      );
+      await expect(page.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/");
+      await expect(page.getByRole("link", { name: ZH.notFound.backDocs })).toHaveAttribute(
+        "href",
+        "/zh/docs/",
+      );
+      await expect(page.getByRole("link", { name: ZH.notFound.home })).toHaveAttribute(
+        "href",
+        "/zh/",
+      );
+    }
   });
 
   test("metadata, icons, OG image and sitemap resolve at the site root", async ({
@@ -89,11 +122,12 @@ test.describe("production polish", () => {
 
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
       "content",
-      "bdesign — 一套能自我验证的设计系统",
+      "bdesign — a design system that verifies itself",
     );
-    const ogImage = await page.locator('meta[property="og:image"]').getAttribute("content");
-    expect(ogImage).toMatch(/^https:\/\/bdesign\.bignose\.xyz\/opengraph-image\.png\?/);
-    expect(ogImage).not.toContain("/bdesign/");
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      "https://bdesign.bignose.xyz/og-image.png",
+    );
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
       "content",
       "summary_large_image",
@@ -109,29 +143,37 @@ test.describe("production polish", () => {
     expect(appleHref).toMatch(/^\/apple-icon\.png\?/);
     expect((await request.get(appleHref ?? "")).status()).toBe(200);
 
-    const ogResponse = await request.get("/opengraph-image.png");
+    const ogResponse = await request.get("/og-image.png");
     expect(ogResponse.status()).toBe(200);
+    expect(ogResponse.headers()["content-type"]).toContain("image/png");
 
     const sitemap = await request.get("/sitemap.xml");
     expect(sitemap.status()).toBe(200);
     const xml = await sitemap.text();
+    expect((xml.match(/<loc>/g) ?? []).length).toBe(98);
     expect(xml).toContain("<loc>https://bdesign.bignose.xyz/</loc>");
+    expect(xml).toContain("<loc>https://bdesign.bignose.xyz/zh/</loc>");
     expect(xml).toContain("<loc>https://bdesign.bignose.xyz/docs/components/button/</loc>");
+    expect(xml).toContain("<loc>https://bdesign.bignose.xyz/zh/docs/components/button/</loc>");
     expect(xml).toContain("<loc>https://bdesign.bignose.xyz/docs/getting-started/</loc>");
+    expect(xml).toContain(
+      'hreflang="x-default" href="https://bdesign.bignose.xyz/docs/getting-started/"',
+    );
     expect(xml).not.toContain("/bdesign/");
 
     await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
     await expect(page).toHaveTitle("Button · bdesign");
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Button");
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
       "content",
-      "Button · bdesign",
+      "https://bdesign.bignose.xyz/docs/components/button/",
     );
   });
 
   test("skip link becomes visible on first Tab and focuses main", async ({ page }) => {
     await page.goto("/docs/", { waitUntil: "networkidle" });
     await page.keyboard.press("Tab");
-    const skip = page.getByRole("link", { name: "跳到主要内容" });
+    const skip = page.getByRole("link", { name: "Skip to main content" });
     await expect(skip).toBeFocused();
     const clip = await skip.evaluate((node) => getComputedStyle(node).clipPath);
     expect(clip).toBe("none");
@@ -140,9 +182,9 @@ test.describe("production polish", () => {
     await expect(page.locator("#content")).toBeFocused();
   });
 
-  test("site shells are full-bleed at 1920px", async ({ page }) => {
+  test("site shells are full-bleed at 1920px in both locales", async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
-    for (const path of ["/", "/docs/components/button/"]) {
+    for (const path of ["/", "/docs/components/button/", "/zh/", "/zh/docs/components/button/"]) {
       await page.goto(path, { waitUntil: "networkidle" });
       const widths = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
@@ -162,6 +204,7 @@ test.describe("production polish", () => {
   test("docs content shares one centered 48rem reading column across viewports", async ({
     page,
   }) => {
+    test.setTimeout(120_000);
     expect(LAYOUT_PATHS.length).toBeGreaterThanOrEqual(16);
     for (const path of LAYOUT_PATHS) {
       await page.goto(path, { waitUntil: "networkidle" });
@@ -246,17 +289,25 @@ test.describe("production polish", () => {
   test("definition term text never overlaps its description on any component page", async ({
     page,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(150_000);
     const pages = registry.filter((entry) =>
       ["variants", "sizes", "tones", "states", "parts"].some(
         (key) => Object.keys((entry.meta[key] as Record<string, string> | undefined) ?? {}).length,
       ),
     );
+    const zhSample = ["button", "field", "dialog", "ask-user-question", "chip", "toast"];
+    const targets = [
+      ...pages.map((entry) => ({ path: `/docs/components/${entry.slug}/`, width: 0 })),
+      ...zhSample
+        .map((slug) => `/zh/docs/components/${slug}/`)
+        .flatMap((path) => [1280, 375].map((width) => ({ path, width }))),
+    ];
     const failures: string[] = [];
     for (const width of [1280, 375]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const entry of pages) {
-        const path = `/docs/components/${entry.slug}/`;
+      for (const target of targets) {
+        if (target.width !== 0 && target.width !== width) continue;
+        const path = target.path;
         await page.goto(path, { waitUntil: "domcontentloaded" });
         const overlaps = await page.evaluate(() => {
           const out: string[] = [];
@@ -287,7 +338,7 @@ test.describe("production polish", () => {
     await settleLayout(page);
 
     const column = page.locator("[data-reading-column]");
-    const toc = page.locator('aside[aria-label="本页目录"]');
+    const toc = page.locator('aside[aria-label="On this page"]');
     await expect(toc).toBeVisible();
     const withToc = await column.boundingBox();
     expect(withToc).not.toBeNull();
@@ -367,6 +418,9 @@ test.describe("production polish", () => {
       "/docs/patterns/feedback/",
       "/docs/resources/design-md/",
       "/docs/resources/changelog/",
+      "/zh/",
+      "/zh/docs/",
+      "/zh/docs/components/button/",
     ]) {
       await page.goto(path, { waitUntil: "networkidle" });
     }
@@ -390,6 +444,18 @@ test.describe("mobile overflow", () => {
       }
     });
 
+    test(`Chinese key pages have no horizontal overflow at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 });
+      for (const path of ZH_OVERFLOW_PATHS) {
+        await page.goto(path, { waitUntil: "networkidle" });
+        await scrollThroughPage(page);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, `${path} @ ${width}px`).toBeLessThanOrEqual(0);
+      }
+    });
+
     test(`component Installation Manual has no horizontal overflow at ${width}px`, async ({
       page,
     }) => {
@@ -398,6 +464,7 @@ test.describe("mobile overflow", () => {
         "/docs/components/button/",
         "/docs/components/chat/",
         "/docs/components/chat-message/",
+        "/zh/docs/components/button/",
       ]) {
         await page.goto(path, { waitUntil: "networkidle" });
         const installation = page.locator("[data-installation]");
@@ -423,7 +490,7 @@ test.describe("wide overflow", () => {
   test.use({ viewport: { width: 1920, height: 1080 } });
 
   test("key pages have no horizontal overflow at 1920px", async ({ page }) => {
-    for (const path of OVERFLOW_PATHS) {
+    for (const path of [...OVERFLOW_PATHS, ...ZH_OVERFLOW_PATHS]) {
       await page.goto(path, { waitUntil: "networkidle" });
       await scrollThroughPage(page);
       const overflow = await page.evaluate(

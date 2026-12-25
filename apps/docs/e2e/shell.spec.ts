@@ -1,62 +1,102 @@
 import { expect, test } from "@playwright/test";
+import { EN, EN_ROUTES, ZH, ZH_ROUTES, fill, routeLabel } from "./helpers";
 
 test.describe("site shell", () => {
   test("desktop header and footer expose the shared navigation", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
 
     const header = page.getByRole("banner");
-    await expect(header.getByRole("link", { name: "bdesign" })).toHaveAttribute("href", "/");
-    await expect(header.getByRole("link", { name: /版本 v.+ 更新日志/ })).toHaveAttribute(
+    await expect(header.getByRole("link", { name: EN.wordmark.homeAria })).toHaveAttribute(
+      "href",
+      "/",
+    );
+    await expect(header.getByRole("link", { name: /^Version v.+ changelog$/ })).toHaveAttribute(
       "href",
       "/docs/resources/changelog/",
     );
 
-    const nav = header.getByRole("navigation", { name: "主导航" });
-    await expect(nav.getByRole("link", { name: "文档" })).toHaveAttribute("href", "/docs/");
-    await expect(nav.getByRole("link", { name: "组件" })).toHaveAttribute(
-      "href",
-      "/docs/components/",
-    );
-    await expect(nav.getByRole("link", { name: "基础" })).toHaveAttribute(
-      "href",
-      "/docs/foundations/",
-    );
-    await expect(nav.getByRole("link", { name: "AI 元素" })).toHaveAttribute(
+    const nav = header.getByRole("navigation", { name: EN.header.navAria });
+    const primaryNav = EN_ROUTES.primaryNav;
+    for (const item of primaryNav) {
+      await expect(nav.getByRole("link", { name: item.label, exact: true })).toHaveAttribute(
+        "href",
+        item.href,
+      );
+    }
+    await expect(header.getByRole("link", { name: "AI Elements", exact: true })).toHaveAttribute(
       "href",
       "/docs/components/chat/",
     );
 
-    await expect(header.getByRole("button", { name: /搜索文档…/ })).toBeVisible();
-    await expect(header.getByRole("link", { name: "GitHub 仓库" })).toHaveAttribute(
+    await expect(header.getByRole("button", { name: EN.search.triggerLabel })).toBeVisible();
+    await expect(header.getByRole("link", { name: EN.header.githubAria })).toHaveAttribute(
       "href",
       "https://github.com/bignosecss/bdesign",
     );
     // The approved prototype simplifies the desktop header: quick start lives in
     // the hero and the mobile menu, not as a second header CTA.
-    await expect(header.getByRole("link", { name: "快速开始", exact: true })).toHaveCount(0);
+    await expect(header.getByRole("link", { name: "Get started", exact: true })).toHaveCount(0);
 
     const footer = page.getByRole("contentinfo");
-    await expect(footer.getByRole("link", { name: "快速开始" })).toHaveAttribute(
-      "href",
-      "/docs/getting-started/",
-    );
-    await expect(footer.getByRole("link", { name: "AI 元素" })).toHaveAttribute(
-      "href",
-      "/docs/components/chat/",
-    );
-    await expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+    await expect(
+      footer.getByRole("link", {
+        name: routeLabel("en", "/docs/getting-started"),
+        exact: true,
+      }),
+    ).toHaveAttribute("href", "/docs/getting-started/");
+    await expect(
+      footer.getByRole("link", { name: routeLabel("en", "/docs/components/chat"), exact: true }),
+    ).toHaveAttribute("href", "/docs/components/chat/");
+    await expect(footer.getByRole("link", { name: EN.footer.github, exact: true })).toHaveAttribute(
       "href",
       "https://github.com/bignosecss/bdesign",
     );
-    await expect(footer.getByText("built with bdesign")).toBeVisible();
+    await expect(footer.getByText(EN.footer.builtWith, { exact: true })).toBeVisible();
+  });
+
+  test("Chinese root header and footer use the localized shell", async ({ page }) => {
+    await page.goto("/zh/", { waitUntil: "networkidle" });
+
+    const header = page.getByRole("banner");
+    await expect(header.getByRole("link", { name: ZH.wordmark.homeAria })).toHaveAttribute(
+      "href",
+      "/zh/",
+    );
+
+    const nav = header.getByRole("navigation", { name: ZH.header.navAria });
+    for (const item of ZH_ROUTES.primaryNav) {
+      await expect(nav.getByRole("link", { name: item.label, exact: true })).toHaveAttribute(
+        "href",
+        `/zh${item.href === "/" ? "/" : item.href}`,
+      );
+    }
+    await expect(header.getByRole("button", { name: ZH.search.triggerLabel })).toBeVisible();
+    await expect(header.getByRole("link", { name: ZH.header.githubAria })).toHaveAttribute(
+      "href",
+      "https://github.com/bignosecss/bdesign",
+    );
+    await expect(header.getByRole("link", { name: "快速开始", exact: true })).toHaveCount(0);
+
+    const footer = page.getByRole("contentinfo");
+    await expect(
+      footer.getByRole("link", {
+        name: routeLabel("zh-CN", "/docs/getting-started"),
+        exact: true,
+      }),
+    ).toHaveAttribute("href", "/zh/docs/getting-started/");
+    await expect(
+      footer.getByRole("link", { name: routeLabel("zh-CN", "/docs/components/chat"), exact: true }),
+    ).toHaveAttribute("href", "/zh/docs/components/chat/");
+    await expect(footer.getByText(ZH.footer.builtWith, { exact: true })).toBeVisible();
   });
 
   test("search capsule and Cmd+K open the Pagefind dialog", async ({ page }) => {
     await page.goto("/docs/", { waitUntil: "networkidle" });
 
-    await page.getByRole("button", { name: /搜索文档…/ }).click();
-    const dialog = page.getByRole("dialog", { name: "搜索文档" });
+    await page.getByRole("button", { name: EN.search.triggerLabel }).click();
+    const dialog = page.getByRole("dialog", { name: EN.search.title });
     await expect(dialog).toBeVisible();
+    await expect(dialog.getByText(EN.search.description)).toBeVisible();
     const input = dialog.locator(".pagefind-ui__search-input");
     await expect(input).toBeVisible({ timeout: 10_000 });
     await expect(input).toBeFocused();
@@ -67,7 +107,22 @@ test.describe("site shell", () => {
     await expect(dialog).toBeVisible();
     await expect(input).toBeVisible({ timeout: 10_000 });
     await expect(input).toBeFocused();
-    await dialog.getByRole("button", { name: "关闭搜索" }).click();
+    await dialog.getByRole("button", { name: EN.search.closeAria }).click();
+    await expect(dialog).toBeHidden();
+  });
+
+  test("Chinese search dialog is localized and opens from the Chinese shell", async ({ page }) => {
+    await page.goto("/zh/docs/", { waitUntil: "networkidle" });
+
+    await page.getByRole("button", { name: ZH.search.triggerLabel }).click();
+    const dialog = page.getByRole("dialog", { name: ZH.search.title });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText(ZH.search.description)).toBeVisible();
+    const input = dialog.locator(".pagefind-ui__search-input");
+    await expect(input).toBeVisible({ timeout: 10_000 });
+    await expect(input).toHaveAttribute("placeholder", ZH.search.translations.placeholder);
+    await expect(input).toBeFocused();
+    await dialog.getByRole("button", { name: ZH.search.closeAria }).click();
     await expect(dialog).toBeHidden();
   });
 
@@ -82,13 +137,13 @@ test.describe("site shell", () => {
       return route.continue();
     });
 
-    await page.getByRole("button", { name: /搜索文档…/ }).click();
-    const dialog = page.getByRole("dialog", { name: "搜索文档" });
+    await page.getByRole("button", { name: EN.search.triggerLabel }).click();
+    const dialog = page.getByRole("dialog", { name: EN.search.title });
     await expect(dialog.getByRole("alert")).toContainText("pnpm docs:build", { timeout: 10_000 });
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
 
-    await page.getByRole("button", { name: /搜索文档…/ }).click();
+    await page.getByRole("button", { name: EN.search.triggerLabel }).click();
     await expect(dialog.locator(".pagefind-ui__search-input")).toBeVisible({ timeout: 10_000 });
   });
 
@@ -103,15 +158,24 @@ test.describe("site shell", () => {
       return route.continue();
     });
 
-    await page.getByRole("button", { name: /搜索文档…/ }).click();
-    const dialog = page.getByRole("dialog", { name: "搜索文档" });
+    await page.getByRole("button", { name: EN.search.triggerLabel }).click();
+    const dialog = page.getByRole("dialog", { name: EN.search.title });
     await expect(dialog.getByRole("alert")).toContainText("pnpm docs:build", { timeout: 10_000 });
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
 
-    await page.getByRole("button", { name: /搜索文档…/ }).click();
+    await page.getByRole("button", { name: EN.search.triggerLabel }).click();
     await expect(dialog.getByRole("alert")).toBeHidden();
     await expect(dialog.locator(".pagefind-ui__search-input")).toBeVisible({ timeout: 10_000 });
+  });
+
+  test("error alert uses the localized search copy on the Chinese shell", async ({ page }) => {
+    await page.goto("/zh/docs/", { waitUntil: "networkidle" });
+    await page.route("**/pagefind/pagefind-ui.js", (route) => route.abort());
+
+    await page.getByRole("button", { name: ZH.search.triggerLabel }).click();
+    const dialog = page.getByRole("dialog", { name: ZH.search.title });
+    await expect(dialog.getByRole("alert")).toHaveText(ZH.search.error, { timeout: 10_000 });
   });
 });
 
@@ -121,13 +185,13 @@ test.describe("mobile shell", () => {
   test("navigation dialog opens, closes with Escape and navigates", async ({ page }) => {
     await page.goto("/docs/", { waitUntil: "networkidle" });
 
-    await expect(page.getByRole("navigation", { name: "主导航" })).toBeHidden();
-    const trigger = page.getByRole("button", { name: "打开菜单" });
+    await expect(page.getByRole("navigation", { name: EN.header.navAria })).toBeHidden();
+    const trigger = page.getByRole("button", { name: EN.mobileMenu.open });
     await trigger.click();
 
-    const dialog = page.getByRole("dialog", { name: "站点导航" });
+    const dialog = page.getByRole("dialog", { name: EN.mobileMenu.title });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("link", { name: "组件" })).toHaveAttribute(
+    await expect(dialog.getByRole("link", { name: "Components", exact: true })).toHaveAttribute(
       "href",
       "/docs/components/",
     );
@@ -136,19 +200,53 @@ test.describe("mobile shell", () => {
     await expect(dialog).toBeHidden();
 
     await trigger.click();
-    await page.getByRole("button", { name: "关闭菜单" }).click();
+    await page.getByRole("button", { name: EN.mobileMenu.close }).click();
     await expect(dialog).toBeHidden();
 
     await trigger.click();
-    await dialog.getByRole("link", { name: "快速开始" }).click();
+    await dialog.getByRole("link", { name: EN.mobileMenu.quickStart, exact: true }).click();
     await expect(page).toHaveURL(/\/docs\/getting-started\/$/);
   });
 
-  test("header fits 375px without horizontal overflow", async ({ page }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  test("Chinese mobile menu is localized and routes under /zh", async ({ page }) => {
+    await page.goto("/zh/docs/", { waitUntil: "networkidle" });
+
+    const trigger = page.getByRole("button", { name: ZH.mobileMenu.open });
+    await trigger.click();
+    const dialog = page.getByRole("dialog", { name: ZH.mobileMenu.title });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("link", { name: "组件", exact: true })).toHaveAttribute(
+      "href",
+      "/zh/docs/components/",
     );
-    expect(overflow).toBeLessThanOrEqual(0);
+    await dialog.getByRole("link", { name: ZH.mobileMenu.quickStart, exact: true }).click();
+    await expect(page).toHaveURL(/\/zh\/docs\/getting-started\/$/);
+  });
+
+  test("header fits 375px without horizontal overflow", async ({ page }) => {
+    for (const path of ["/", "/zh/"]) {
+      await page.goto(path, { waitUntil: "networkidle" });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, path).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test.describe("language switcher shell contract", () => {
+  test("switcher names and targets are localized in both directions", async ({ page }) => {
+    const enName = fill(EN.languageSwitcher.switchTo, { language: EN.languageSwitcher["zh-CN"] });
+    const zhName = fill(ZH.languageSwitcher.switchTo, { language: ZH.languageSwitcher.en });
+
+    await page.goto("/", { waitUntil: "networkidle" });
+    const toZh = page.getByRole("banner").getByRole("link", { name: enName });
+    await expect(toZh).toHaveAttribute("href", "/zh/");
+    await expect(toZh).toHaveAttribute("hreflang", "zh-CN");
+
+    await page.goto("/zh/", { waitUntil: "networkidle" });
+    const toEn = page.getByRole("banner").getByRole("link", { name: zhName });
+    await expect(toEn).toHaveAttribute("href", "/");
+    await expect(toEn).toHaveAttribute("hreflang", "en");
   });
 });

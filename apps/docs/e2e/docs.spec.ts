@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { chatComponentSlug } from "../lib/chat-vocabulary";
 import { registry } from "../lib/registry";
+import { chatComponentSlug, routeContent, routeIn, routesFor, uiFor } from "./helpers";
+
+const en = uiFor("en");
+const zh = uiFor("zh-CN");
+const enRoutes = routesFor("en");
+const zhRoutes = routesFor("zh-CN");
+
+const TOAST_ROOT = 'div[role="dialog"][aria-labelledby].shadow-overlay';
 
 const CONVERSATION_COMPONENTS = registry
   .filter((entry) => entry.category === "Conversation")
@@ -17,24 +24,27 @@ test.describe("docs information architecture", () => {
     await expect(page.locator("main [data-pagefind-body]")).toHaveCount(1);
     await expect(page.getByRole("contentinfo")).toHaveAttribute("data-pagefind-ignore", "true");
 
-    const breadcrumb = page.getByRole("navigation", { name: "面包屑" });
-    await expect(breadcrumb.getByRole("link", { name: "文档" })).toHaveAttribute("href", "/docs/");
-    await expect(breadcrumb.getByRole("link", { name: "快速开始" })).toHaveAttribute(
+    const breadcrumb = page.getByRole("navigation", { name: en.breadcrumbs.aria });
+    await expect(breadcrumb.getByRole("link", { name: "Documentation" })).toHaveAttribute(
+      "href",
+      "/docs/",
+    );
+    await expect(breadcrumb.getByRole("link", { name: "Getting started" })).toHaveAttribute(
       "aria-current",
       "page",
     );
 
-    const sidebar = page.getByRole("navigation", { name: "文档", exact: true });
+    const sidebar = page.getByRole("navigation", { name: en.sidebar.navAria, exact: true });
     await expect(sidebar).toBeVisible();
-    await expect(sidebar.getByRole("link", { name: "快速开始" })).toHaveAttribute(
+    await expect(sidebar.getByRole("link", { name: "Getting started" })).toHaveAttribute(
       "aria-current",
       "page",
     );
-    for (const group of ["开始", "组件", "AI 元素", "资源"]) {
+    for (const group of enRoutes.sidebar.map((entry) => entry.label)) {
       await expect(sidebar.getByText(group, { exact: true })).toBeVisible();
     }
-    await expect(sidebar.getByText("模式", { exact: true })).toHaveCount(0);
-    await expect(sidebar.getByRole("link", { name: "基础", exact: true })).toHaveAttribute(
+    await expect(sidebar.getByText("Patterns", { exact: true })).toHaveCount(0);
+    await expect(sidebar.getByRole("link", { name: "Foundations", exact: true })).toHaveAttribute(
       "href",
       "/docs/foundations/",
     );
@@ -42,16 +52,16 @@ test.describe("docs information architecture", () => {
       "href",
       "/docs/components/button/",
     );
-    const components = sidebar.getByRole("list", { name: "组件" });
-    await expect(components.getByRole("link", { name: "表单", exact: true })).toHaveAttribute(
+    const components = sidebar.getByRole("list", { name: "Components" });
+    await expect(components.getByRole("link", { name: "Forms", exact: true })).toHaveAttribute(
       "href",
       "/docs/patterns/forms/",
     );
-    await expect(components.getByRole("link", { name: "反馈", exact: true })).toHaveAttribute(
+    await expect(components.getByRole("link", { name: "Feedback", exact: true })).toHaveAttribute(
       "href",
       "/docs/patterns/feedback/",
     );
-    const aiElements = sidebar.getByRole("list", { name: "AI 元素" });
+    const aiElements = sidebar.getByRole("list", { name: "AI Elements" });
     await expect(aiElements.getByRole("link")).toHaveCount(13);
     expect(await aiElements.getByRole("link").allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
     for (const name of CONVERSATION_COMPONENTS) {
@@ -61,31 +71,30 @@ test.describe("docs information architecture", () => {
       expect(href).not.toContain("#");
       await expect(components.getByRole("link", { name, exact: true })).toHaveCount(0);
     }
-    await expect(aiElements.getByRole("link", { name: "AI 对话界面" })).toHaveCount(0);
 
-    const toc = page.getByRole("navigation", { name: "本页目录导航" });
+    const toc = page.getByRole("navigation", { name: en.toc.navAria });
     await expect(toc).toBeVisible();
-    await expect(toc.getByRole("link", { name: "环境要求" })).toHaveAttribute(
+    await expect(toc.getByRole("link", { name: "Requirements" })).toHaveAttribute(
       "href",
       "#requirements",
     );
-    await expect(toc.getByRole("link", { name: "通过 npm 安装" })).toHaveAttribute(
-      "href",
-      "#install",
-    );
-    await expect(toc.getByRole("link", { name: "通过 shadcn CLI 安装" })).toHaveAttribute(
+    await expect(toc.getByRole("link", { name: "Install with the shadcn CLI" })).toHaveAttribute(
       "href",
       "#cli-install",
     );
-    await expect(toc.getByRole("link", { name: "验证命令" })).toBeVisible();
+    await expect(toc.getByRole("link", { name: "Install from npm" })).toHaveAttribute(
+      "href",
+      "#install",
+    );
+    await expect(toc.getByRole("link", { name: "Verification commands" })).toBeVisible();
     expect(await toc.getByRole("link").allTextContents()).toEqual([
-      "环境要求",
-      "通过 shadcn CLI 安装",
-      "通过 npm 安装",
-      "样式与组件",
-      "Tailwind（可选）",
-      "本地开发",
-      "验证命令",
+      "Requirements",
+      "Install with the shadcn CLI",
+      "Install from npm",
+      "Styles and components",
+      "Tailwind (optional)",
+      "Local development",
+      "Verification commands",
     ]);
     expect(
       await toc
@@ -101,31 +110,34 @@ test.describe("docs information architecture", () => {
       "#verify",
     ]);
 
-    const resourcesList = sidebar.getByRole("list", { name: "资源" });
+    const resourcesList = sidebar.getByRole("list", { name: "Resources" });
     await expect(
-      resourcesList.getByRole("link", { name: "CLI 注册表", exact: true }),
+      resourcesList.getByRole("link", { name: "CLI registry", exact: true }),
     ).toHaveAttribute("href", "/docs/resources/registry/");
     await expect(
       resourcesList.getByRole("link", { name: "DESIGN.md", exact: true }),
     ).toHaveAttribute("href", "/docs/resources/design-md/");
 
-    const pager = page.getByRole("navigation", { name: "上一页和下一页" });
-    await expect(pager.getByRole("link", { name: /上一页/ })).toHaveAttribute("href", "/docs/");
-    await expect(pager.getByRole("link", { name: /下一页/ })).toHaveAttribute(
+    const pager = page.getByRole("navigation", { name: en.pager.navAria });
+    await expect(pager.getByRole("link", { name: /Previous/ })).toHaveAttribute("href", "/docs/");
+    await expect(pager.getByRole("link", { name: /Next/ })).toHaveAttribute(
       "href",
       "/docs/foundations/",
     );
 
-    await expect(page.getByRole("heading", { level: 1, name: "快速开始" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Getting started" })).toBeVisible();
     await expect(page.getByText(/v\d+\.\d+\.\d+/).first()).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "通过 npm 安装" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Install from npm" })).toBeVisible();
     const npmSection = page.locator("section").filter({ has: page.locator("#install") });
     await expect(npmSection).toContainText("pnpm add @pterosaurscannotfly/bdesign-react");
     await expect(npmSection).toContainText("@pterosaurscannotfly/bdesign");
 
     const cliSection = page.locator("section").filter({ has: page.locator("#cli-install") });
     await expect(
-      page.getByRole("heading", { level: 2, name: "通过 shadcn CLI 安装（源码分发）" }),
+      page.getByRole("heading", {
+        level: 2,
+        name: "Install with the shadcn CLI (source distribution)",
+      }),
     ).toBeVisible();
     await expect(cliSection).toContainText("React 19");
     await expect(cliSection).toContainText("Tailwind v4");
@@ -139,35 +151,33 @@ test.describe("docs information architecture", () => {
     await expect(cliSection).toContainText("https://bdesign.bignose.xyz/r/registry.json");
     await expect(cliSection).toContainText("@pterosaurscannotfly/bdesign/styles.css");
     await expect(cliSection).toContainText("@/components/ui/");
-    await expect(cliSection.getByRole("link", { name: "CLI 注册表" })).toHaveAttribute(
+    await expect(cliSection.getByRole("link", { name: "CLI registry" })).toHaveAttribute(
       "href",
       "/docs/resources/registry/",
     );
-    await expect(cliSection).not.toContainText("每个组件页");
     await expect(page.locator("main")).toContainText("Node.js ≥ 22");
     await expect(page.locator("main")).toContainText("pnpm 12");
-    await expect(page.locator("main")).not.toContainText("暂未发布");
     await expect(page.locator("main")).not.toContainText("tarball");
 
     const copyLabels = await page
-      .locator("main button[aria-label^='复制代码：']")
+      .locator("main button[aria-label^='Copy code: ']")
       .evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label")));
     expect(copyLabels).toEqual(
       expect.arrayContaining([
-        "复制代码：bash · 安装 npm 包",
-        "复制代码：components.json",
-        "复制代码：bash · 添加命名空间",
-        "复制代码：bash · 添加组件",
-        "复制代码：bash · 本地开发",
+        "Copy code: bash · Install npm package",
+        "Copy code: components.json",
+        "Copy code: bash · Add namespace",
+        "Copy code: bash · Add component",
+        "Copy code: bash · Local development",
       ]),
     );
     expect(new Set(copyLabels).size).toBe(copyLabels.length);
 
-    await toc.getByRole("link", { name: "通过 shadcn CLI 安装" }).click();
+    await toc.getByRole("link", { name: "Install with the shadcn CLI" }).click();
     await expect(page).toHaveURL(/#cli-install$/);
     await expect(page.locator("#cli-install")).toBeInViewport();
 
-    await toc.getByRole("link", { name: "验证命令" }).click();
+    await toc.getByRole("link", { name: "Verification commands" }).click();
     await expect(page).toHaveURL(/#verify$/);
     await expect(page.locator("#verify")).toBeInViewport();
   });
@@ -175,19 +185,22 @@ test.describe("docs information architecture", () => {
   test("component page shows breadcrumb, TOC anchors and previous/next pager", async ({ page }) => {
     await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
 
-    const headerNav = page.getByRole("banner").getByRole("navigation", { name: "主导航" });
-    await expect(headerNav.getByRole("link", { name: "组件" })).toHaveAttribute(
+    const headerNav = page.getByRole("banner").getByRole("navigation", { name: en.header.navAria });
+    await expect(headerNav.getByRole("link", { name: "Components" })).toHaveAttribute(
       "aria-current",
       "true",
     );
-    await expect(headerNav.getByRole("link", { name: "文档" })).not.toHaveAttribute(
+    await expect(headerNav.getByRole("link", { name: "Documentation" })).not.toHaveAttribute(
       "aria-current",
       /.+/,
     );
 
-    const breadcrumb = page.getByRole("navigation", { name: "面包屑" });
-    await expect(breadcrumb.getByRole("link", { name: "文档" })).toHaveAttribute("href", "/docs/");
-    await expect(breadcrumb.getByRole("link", { name: "组件" })).toHaveAttribute(
+    const breadcrumb = page.getByRole("navigation", { name: en.breadcrumbs.aria });
+    await expect(breadcrumb.getByRole("link", { name: "Documentation" })).toHaveAttribute(
+      "href",
+      "/docs/",
+    );
+    await expect(breadcrumb.getByRole("link", { name: "Components" })).toHaveAttribute(
       "href",
       "/docs/components/",
     );
@@ -196,8 +209,8 @@ test.describe("docs information architecture", () => {
       "page",
     );
 
-    await expect(page.getByRole("complementary", { name: "文档导航" })).toBeVisible();
-    await expect(page.getByRole("complementary", { name: "本页目录" })).toBeVisible();
+    await expect(page.getByRole("complementary", { name: en.sidebar.asideAria })).toBeVisible();
+    await expect(page.getByRole("complementary", { name: en.toc.title })).toBeVisible();
 
     const landmarkNames = await page.evaluate(() =>
       [...document.querySelectorAll("aside[aria-label], nav[aria-label]")]
@@ -206,40 +219,29 @@ test.describe("docs information architecture", () => {
     );
     expect(new Set(landmarkNames).size).toBe(landmarkNames.length);
 
-    const toc = page.getByRole("navigation", { name: "本页目录导航" });
-    for (const label of [
-      "安装",
-      "使用",
-      "示例",
-      "什么时候用",
-      "什么时候不用",
+    const toc = page.getByRole("navigation", { name: en.toc.navAria });
+    const buttonTocLabels = [
+      "Installation",
+      "Usage",
+      "Examples",
+      "When to use",
+      "When not to use",
       "Variants",
       "Sizes",
       "Props",
-      "使用的 token",
-      "无障碍",
+      "Tokens used",
+      "Accessibility",
       "Do / Don't",
-    ]) {
+    ];
+    for (const label of buttonTocLabels) {
       await expect(toc.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
-    expect(await toc.getByRole("link").allTextContents()).toEqual([
-      "安装",
-      "使用",
-      "示例",
-      "什么时候用",
-      "什么时候不用",
-      "Variants",
-      "Sizes",
-      "Props",
-      "使用的 token",
-      "无障碍",
-      "Do / Don't",
-    ]);
-    await expect(toc.getByRole("link", { name: "安装", exact: true })).toHaveAttribute(
+    expect(await toc.getByRole("link").allTextContents()).toEqual(buttonTocLabels);
+    await expect(toc.getByRole("link", { name: "Installation", exact: true })).toHaveAttribute(
       "href",
       "#installation",
     );
-    await expect(toc.getByRole("link", { name: "使用", exact: true })).toHaveAttribute(
+    await expect(toc.getByRole("link", { name: "Usage", exact: true })).toHaveAttribute(
       "href",
       "#usage",
     );
@@ -249,17 +251,17 @@ test.describe("docs information architecture", () => {
     await expect(page.locator("#installation")).toBeVisible();
     await expect(page.locator("#install")).toHaveCount(0);
 
-    const pager = page.getByRole("navigation", { name: "上一页和下一页" });
-    await expect(pager.getByRole("link", { name: /上一页/ })).toHaveAttribute(
+    const pager = page.getByRole("navigation", { name: en.pager.navAria });
+    await expect(pager.getByRole("link", { name: /Previous/ })).toHaveAttribute(
       "href",
       "/docs/components/text/",
     );
-    await expect(pager.getByRole("link", { name: /下一页/ })).toHaveAttribute(
+    await expect(pager.getByRole("link", { name: /Next/ })).toHaveAttribute(
       "href",
       "/docs/components/icon-button/",
     );
 
-    await toc.getByRole("link", { name: "使用的 token" }).click();
+    await toc.getByRole("link", { name: "Tokens used" }).click();
     await expect(page).toHaveURL(/#tokens$/);
     await expect(page.locator("#tokens")).toBeInViewport();
   });
@@ -272,7 +274,9 @@ test.describe("docs information architecture", () => {
     await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
 
     const installation = page.locator("[data-installation]");
-    await expect(installation.getByRole("heading", { level: 2, name: "安装" })).toBeVisible();
+    await expect(
+      installation.getByRole("heading", { level: 2, name: "Installation" }),
+    ).toBeVisible();
     const cliTab = installation.getByRole("tab", { name: "CLI", exact: true });
     const manualTab = installation.getByRole("tab", { name: "Manual", exact: true });
     await expect(cliTab).toHaveAttribute("aria-selected", "true");
@@ -286,7 +290,7 @@ test.describe("docs information architecture", () => {
       "pnpm dlx shadcn@latest add @bdesign/button",
     );
 
-    const managers = installation.getByRole("group", { name: "包管理器" });
+    const managers = installation.getByRole("group", { name: "Package manager" });
     await expect(managers.getByRole("button", { name: "pnpm", exact: true })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -306,8 +310,8 @@ test.describe("docs information architecture", () => {
     }
 
     const cliRow = installation.locator('[data-command-row="cli"]');
-    await cliRow.getByRole("button", { name: "复制 CLI 安装命令：Button" }).click();
-    await expect(cliRow.getByRole("status")).toHaveText("已复制");
+    await cliRow.getByRole("button", { name: "Copy CLI install command: Button" }).click();
+    await expect(cliRow.getByRole("status")).toHaveText("Copied");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       "pnpm dlx shadcn@latest add @bdesign/button",
     );
@@ -323,8 +327,8 @@ test.describe("docs information architecture", () => {
     expect(depsCommand).toBe(
       "pnpm add @base-ui/react @pterosaurscannotfly/bdesign class-variance-authority clsx tailwind-merge",
     );
-    await depsRow.getByRole("button", { name: "复制依赖安装命令：Button" }).click();
-    await expect(depsRow.getByRole("status")).toHaveText("已复制");
+    await depsRow.getByRole("button", { name: "Copy dependency install command: Button" }).click();
+    await expect(depsRow.getByRole("status")).toHaveText("Copied");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(depsCommand);
 
     const dependencyList =
@@ -353,7 +357,7 @@ test.describe("docs information architecture", () => {
 
     const rootCard = manualPanel.locator('[data-install-file="components/ui/button.tsx"]');
     const toggle = rootCard.getByRole("button", {
-      name: "展开：components/ui/button.tsx",
+      name: "Expand: components/ui/button.tsx",
     });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     const code = rootCard.locator("[data-install-code]");
@@ -362,14 +366,16 @@ test.describe("docs information architecture", () => {
     expect(collapsedHeight).toBeLessThanOrEqual(160);
     await toggle.click();
     const collapseToggle = rootCard.getByRole("button", {
-      name: "收起：components/ui/button.tsx",
+      name: "Collapse: components/ui/button.tsx",
     });
     await expect(collapseToggle).toHaveAttribute("aria-expanded", "true");
     const expandedHeight = (await code.boundingBox())?.height ?? 0;
     expect(expandedHeight).toBeGreaterThan(collapsedHeight);
     await expect(code).toContainText("export function Button");
-    await rootCard.getByRole("button", { name: "复制源码：components/ui/button.tsx" }).click();
-    await expect(rootCard.getByRole("status")).toHaveText("已复制");
+    await rootCard
+      .getByRole("button", { name: "Copy source code: components/ui/button.tsx" })
+      .click();
+    await expect(rootCard.getByRole("status")).toHaveText("Copied");
     const copiedSource = await page.evaluate(() => navigator.clipboard.readText());
     expect(copiedSource).toContain('"use client";');
     expect(copiedSource).toContain('from "@/lib/cn"');
@@ -381,8 +387,8 @@ test.describe("docs information architecture", () => {
     await expect(appCss).toContainText('@import "@pterosaurscannotfly/bdesign/styles.css";');
     await expect(appCss).toContainText(".md-state");
     await expect(manualPanel.locator('[data-install-style="chat.css"]')).toHaveCount(0);
-    await appCss.getByRole("button", { name: "复制样式：app.css" }).click();
-    await expect(appCss.getByRole("status")).toHaveText("已复制");
+    await appCss.getByRole("button", { name: "Copy styles: app.css" }).click();
+    await expect(appCss.getByRole("status")).toHaveText("Copied");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(".md-state");
 
     // The approved redesign removed the component-page npm alternative; the
@@ -390,11 +396,11 @@ test.describe("docs information architecture", () => {
     await expect(installation.locator("[data-npm-alternative]")).toHaveCount(0);
 
     const usageSection = page.locator("section").filter({ has: page.locator("#usage") });
-    await expect(usageSection.getByRole("heading", { level: 2, name: "使用" })).toBeVisible();
+    await expect(usageSection.getByRole("heading", { level: 2, name: "Usage" })).toBeVisible();
     const usageSnippet = usageSection.locator("[data-usage-snippet]");
     await expect(usageSnippet).toContainText('import { Button } from "@/components/ui/button";');
-    await usageSnippet.getByRole("button", { name: "复制 usage import 语句" }).click();
-    await expect(usageSnippet.getByRole("status")).toHaveText("已复制");
+    await usageSnippet.getByRole("button", { name: "Copy usage import statement" }).click();
+    await expect(usageSnippet.getByRole("status")).toHaveText("Copied");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       'import { Button } from "@/components/ui/button";',
     );
@@ -442,7 +448,7 @@ test.describe("docs information architecture", () => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/docs/resources/registry/", { waitUntil: "networkidle" });
 
-    await expect(page.getByRole("heading", { level: 1, name: "CLI 注册表" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "CLI registry" })).toBeVisible();
     const main = page.getByRole("main");
     await expect(main).toContainText("React 19");
     await expect(main).toContainText("Tailwind v4");
@@ -452,27 +458,29 @@ test.describe("docs information architecture", () => {
     );
     await expect(main).toContainText("pnpm dlx shadcn@latest add @bdesign/button");
 
-    const gettingStarted = main.getByRole("link", { name: "快速开始 · 通过 shadcn CLI 安装" });
+    const gettingStarted = main.getByRole("link", {
+      name: "Getting started · Install with the shadcn CLI",
+    });
     await expect(gettingStarted).toHaveAttribute("href", "/docs/getting-started/#cli-install");
-    const npmInstall = main.getByRole("link", { name: "快速开始 · 通过 npm 安装" });
+    const npmInstall = main.getByRole("link", { name: "Getting started · Install from npm" });
     await expect(npmInstall).toHaveAttribute("href", "/docs/getting-started/#install");
     const catalog = main.getByRole("link", { name: "https://bdesign.bignose.xyz/r/registry.json" });
     await expect(catalog).toHaveAttribute("href", "https://bdesign.bignose.xyz/r/registry.json");
 
-    const sidebar = page.getByRole("navigation", { name: "文档", exact: true });
-    await expect(sidebar.getByRole("link", { name: "CLI 注册表", exact: true })).toHaveAttribute(
+    const sidebar = page.getByRole("navigation", { name: en.sidebar.navAria, exact: true });
+    await expect(sidebar.getByRole("link", { name: "CLI registry", exact: true })).toHaveAttribute(
       "aria-current",
       "page",
     );
 
-    const breadcrumb = page.getByRole("navigation", { name: "面包屑" });
-    await expect(breadcrumb.getByRole("link", { name: "CLI 注册表" })).toHaveAttribute(
+    const breadcrumb = page.getByRole("navigation", { name: en.breadcrumbs.aria });
+    await expect(breadcrumb.getByRole("link", { name: "CLI registry" })).toHaveAttribute(
       "aria-current",
       "page",
     );
-    const toc = page.getByRole("navigation", { name: "本页目录导航" });
-    await expect(toc.getByRole("link", { name: "安装方式" })).toHaveAttribute("href", "#cli");
-    await expect(toc.getByRole("link", { name: "组件命令" })).toHaveAttribute(
+    const toc = page.getByRole("navigation", { name: en.toc.navAria });
+    await expect(toc.getByRole("link", { name: "Installation" })).toHaveAttribute("href", "#cli");
+    await expect(toc.getByRole("link", { name: "Component commands" })).toHaveAttribute(
       "href",
       "#components",
     );
@@ -487,16 +495,16 @@ test.describe("docs information architecture", () => {
       sorted.map((entry) => `pnpm dlx shadcn@latest add @bdesign/${entry.slug}`),
     );
     const labels = await main
-      .locator("button[aria-label^='复制安装命令：']")
+      .locator("button[aria-label^='Copy install command: ']")
       .evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label")));
-    expect(labels).toEqual(sorted.map((entry) => `复制安装命令：${entry.name}`));
+    expect(labels).toEqual(sorted.map((entry) => `Copy install command: ${entry.name}`));
 
     const kebab = main.locator('[data-registry-entry="ask-user-question"]');
     await expect(kebab).toContainText("AskUserQuestion");
     await expect(kebab).toContainText("ask-user-question");
     await expect(kebab).toContainText("pnpm dlx shadcn@latest add @bdesign/ask-user-question");
-    await kebab.getByRole("button", { name: "复制安装命令：AskUserQuestion" }).click();
-    await expect(kebab.getByRole("status")).toHaveText("已复制");
+    await kebab.getByRole("button", { name: "Copy install command: AskUserQuestion" }).click();
+    await expect(kebab.getByRole("status")).toHaveText("Copied");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       "pnpm dlx shadcn@latest add @bdesign/ask-user-question",
     );
@@ -508,8 +516,8 @@ test.describe("docs information architecture", () => {
 
   test("TOC anchors push history entries so Back returns through anchors", async ({ page }) => {
     await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
-    const toc = page.getByRole("navigation", { name: "本页目录导航" });
-    await toc.getByRole("link", { name: "使用的 token" }).click();
+    const toc = page.getByRole("navigation", { name: en.toc.navAria });
+    await toc.getByRole("link", { name: "Tokens used" }).click();
     await expect(page).toHaveURL(/#tokens$/);
     await toc.getByRole("link", { name: "Props" }).click();
     await expect(page).toHaveURL(/#props$/);
@@ -522,18 +530,28 @@ test.describe("docs information architecture", () => {
   test("docs introduction keeps live demos and start links", async ({ page }) => {
     await page.goto("/docs/", { waitUntil: "networkidle" });
 
-    await expect(page.getByRole("heading", { level: 1, name: "bdesign 设计系统" })).toBeVisible();
-    const toc = page.getByRole("navigation", { name: "本页目录导航" });
-    for (const label of ["四个原则", "正在运行的组件", "运作方式", "质量从哪里来", "从哪里开始"]) {
+    await expect(
+      page.getByRole("heading", { level: 1, name: "bdesign design system" }),
+    ).toBeVisible();
+    const toc = page.getByRole("navigation", { name: en.toc.navAria });
+    for (const label of [
+      "Four principles",
+      "Live components",
+      "How it works",
+      "Where quality comes from",
+      "Where to start",
+    ]) {
       await expect(toc.getByRole("link", { name: label })).toBeVisible();
     }
 
     const main = page.getByRole("main");
-    await expect(main).toContainText("颜色、字体、间距、布局、圆角、阴影和动效");
-    await expect(main).toContainText("全幅外壳");
-    await expect(main).toContainText("阅读列");
+    await expect(main).toContainText(
+      "Bring color, type, spacing, layout, radius, shadow, and motion into one DESIGN.md source of truth",
+    );
+    await expect(main).toContainText("full-bleed shell");
+    await expect(main).toContainText("reading column");
     await expect(main).toContainText("48rem");
-    await expect(main).not.toContainText("宽内容突破");
+    await expect(main).not.toContainText("breakout");
     for (const href of [
       "/docs/getting-started/",
       "/docs/foundations/",
@@ -544,13 +562,15 @@ test.describe("docs information architecture", () => {
       await expect(main.locator(`a[href="${href}"]`).first()).toBeVisible();
     }
 
-    await page.getByLabel("项目名称").fill("移动端改版");
-    await expect(page.getByLabel("项目名称")).toHaveValue("移动端改版");
-    await page.getByRole("button", { name: "显示通知" }).click();
-    await expect(page.getByText("已保存", { exact: true })).toBeVisible();
-    await page.locator('button[aria-label="关闭通知"]').click();
-    await page.getByRole("tab", { name: "周报月报" }).click();
-    await expect(page.getByText("本周完成 12 项，较上周多 3 项。")).toBeVisible();
+    await page.getByLabel("Project name").fill("Mobile redesign");
+    await expect(page.getByLabel("Project name")).toHaveValue("Mobile redesign");
+    await page.getByRole("button", { name: "Show notification" }).click();
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+    await page.locator(TOAST_ROOT).filter({ hasText: "Saved" }).locator("button").first().click();
+    await page.getByRole("tab", { name: "Weekly reports" }).click();
+    await expect(
+      page.getByText("12 items completed this week, 3 more than last week."),
+    ).toBeVisible();
   });
 
   test("spacing foundation documents layout tokens and the single reading column", async ({
@@ -558,97 +578,98 @@ test.describe("docs information architecture", () => {
   }) => {
     await page.goto("/docs/foundations/spacing/", { waitUntil: "networkidle" });
 
-    await expect(page.getByRole("heading", { level: 2, name: "页面布局" })).toBeVisible();
-    const toc = page.getByRole("navigation", { name: "本页目录导航" });
-    await expect(toc.getByRole("link", { name: "页面布局" })).toHaveAttribute("href", "#layout");
+    await expect(page.getByRole("heading", { level: 2, name: "Page layout" })).toBeVisible();
+    const toc = page.getByRole("navigation", { name: en.toc.navAria });
+    await expect(toc.getByRole("link", { name: "Page layout" })).toHaveAttribute("href", "#layout");
 
     const section = page.locator("section").filter({ has: page.locator("#layout") });
     await expect(section).toHaveCount(1);
     for (const text of [
-      "不设最大宽度",
+      "no maximum width",
       "spacing.page-gutter",
       "20px",
       "spacing.page-block",
       "24px",
       "spacing.content-max-width",
       "48rem",
-      "阅读列",
-      "横向滚动",
-      "所有文档内容都对齐这一列",
+      "reading column",
+      "scroll horizontally",
+      "aligns to this column",
     ]) {
       await expect(section, text).toContainText(text);
     }
-    await expect(section).not.toContainText("突破");
+    await expect(section).not.toContainText("breakout");
   });
 
   test("DESIGN.md resource documents layout rules and canonical token naming", async ({ page }) => {
     await page.goto("/docs/resources/design-md/", { waitUntil: "networkidle" });
 
-    await expect(page.getByRole("heading", { level: 2, name: "布局规则" })).toBeVisible();
-    const toc = page.getByRole("navigation", { name: "本页目录导航" });
+    await expect(page.getByRole("heading", { level: 2, name: "Layout rule" })).toBeVisible();
+    const toc = page.getByRole("navigation", { name: en.toc.navAria });
     const tocLabels = await toc.getByRole("link").allTextContents();
-    expect(tocLabels).toEqual(["Token 概览", "布局规则", "生成管线"]);
-    await expect(toc.getByRole("link", { name: "布局规则" })).toHaveAttribute("href", "#layout");
+    expect(tocLabels).toEqual(["Token overview", "Layout rule", "Generation pipeline"]);
+    await expect(toc.getByRole("link", { name: "Layout rule" })).toHaveAttribute("href", "#layout");
 
     const section = page.locator("section").filter({ has: page.locator("#layout") });
     await expect(section).toHaveCount(1);
     for (const text of [
-      "不设最大宽度",
+      "no maximum width",
       "spacing.page-gutter",
       "20px",
       "spacing.page-block",
       "24px",
       "spacing.content-max-width",
       "48rem",
-      "阅读列",
-      "横向滚动",
+      "reading column",
+      "scroll horizontally",
     ]) {
       await expect(section, text).toContainText(text);
     }
-    await expect(section).not.toContainText("突破");
-    await expect(section.getByRole("link", { name: "间距基础页" })).toHaveAttribute(
+    await expect(section).not.toContainText("breakout");
+    await expect(section.getByRole("link", { name: "spacing foundation page" })).toHaveAttribute(
       "href",
       "/docs/foundations/spacing/",
     );
 
     const main = page.getByRole("main");
     await expect(main).toContainText("Appendix — Token naming");
-    await expect(main).toContainText(
-      "Colors、Typography、Layout、Shapes、Motion & Micro-interaction 与 Components 给出 YAML token",
-    );
-    await expect(main).not.toContainText("每节同时给出");
-    await expect(main).not.toContainText("迁移表");
+    await expect(main).toContainText("define YAML tokens");
+    await expect(main).not.toContainText("migration table");
+    await expect(main).not.toContainText("every section also gives");
   });
 
-  test("search indexes docs content only and result links resolve", async ({ page }) => {
+  test("English search indexes docs content only and result links resolve", async ({ page }) => {
     await page.goto("/docs/", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /搜索文档…/ }).click();
-    const dialog = page.getByRole("dialog", { name: "搜索文档" });
+    await page.getByRole("button", { name: en.search.triggerLabel }).click();
+    const dialog = page.getByRole("dialog", { name: en.search.title });
     const input = dialog.locator(".pagefind-ui__search-input");
     await expect(input).toBeVisible({ timeout: 10_000 });
     await expect(input).toBeFocused();
-    await expect(input).toHaveAttribute("placeholder", "搜索文档…");
+    await expect(input).toHaveAttribute("placeholder", en.search.translations.placeholder);
     const links = dialog.locator(".pagefind-ui__result-link");
 
     // The landing page has no pagefind body. The query matches docs pages, but the
-    // landing URL must never appear in results.
-    await input.fill("AI 元素与完整目录");
+    // landing URL and the Chinese index must never appear in English results.
+    await input.fill("AI elements and the full catalog");
     await expect
       .poll(async () => dialog.locator(".pagefind-ui__message").textContent(), { timeout: 10_000 })
-      .toMatch(/找到\s*[1-9]\d*/);
+      .toMatch(/[1-9]\d* results? for/);
     await expect.poll(async () => links.count(), { timeout: 10_000 }).toBeGreaterThan(0);
-    const landingLinks = await links.evaluateAll((items) =>
-      items
-        .map((item) => item.getAttribute("href") ?? "")
-        .filter((href) => href === "/" || href.startsWith("/?")),
+    const linksForQuery = await links.evaluateAll((items) =>
+      items.map((item) => item.getAttribute("href") ?? ""),
     );
-    expect(landingLinks).toEqual([]);
+    expect(linksForQuery).toContain("/docs/");
+    for (const href of linksForQuery) {
+      expect(href === "/" || href.startsWith("/?") || href.startsWith("/zh/"), href).toBe(false);
+    }
 
     await input.fill("qxzjvkwp");
     await expect.poll(async () => links.count(), { timeout: 10_000 }).toBe(0);
-    await expect(dialog.getByText("没有找到 qxzjvkwp 的结果")).toBeVisible();
+    await expect(
+      dialog.getByText(en.search.translations.zero_results.replace("[SEARCH_TERM]", "qxzjvkwp")),
+    ).toBeVisible();
 
-    await input.fill("导航请用链接");
+    await input.fill("use a link for navigation");
     const buttonResult = dialog.locator(
       'a.pagefind-ui__result-link[href="/docs/components/button/"]',
     );
@@ -661,15 +682,69 @@ test.describe("docs information architecture", () => {
     await expect(page).toHaveURL(/\/docs\/components\/button\/$/);
   });
 
-  test("search works from the marketing shell", async ({ page }) => {
+  test("English search works from the marketing shell", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /搜索文档…/ }).click();
-    const dialog = page.getByRole("dialog", { name: "搜索文档" });
+    await page.getByRole("button", { name: en.search.triggerLabel }).click();
+    const dialog = page.getByRole("dialog", { name: en.search.title });
+    const input = dialog.locator(".pagefind-ui__search-input");
+    await expect(input).toBeVisible({ timeout: 10_000 });
+    await input.fill("use a link for navigation");
+    await expect(
+      dialog.locator('a.pagefind-ui__result-link[href="/docs/components/button/"]'),
+    ).toBeVisible({ timeout: 10_000 });
+  });
+
+  test("Chinese search uses the Chinese index and localized UI", async ({ page }) => {
+    await page.goto("/zh/docs/", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: zh.search.triggerLabel }).click();
+    const dialog = page.getByRole("dialog", { name: zh.search.title });
+    const input = dialog.locator(".pagefind-ui__search-input");
+    await expect(input).toBeVisible({ timeout: 10_000 });
+    await expect(input).toBeFocused();
+    await expect(input).toHaveAttribute("placeholder", zh.search.translations.placeholder);
+    const links = dialog.locator(".pagefind-ui__result-link");
+
+    await input.fill("AI 元素与完整目录");
+    await expect
+      .poll(async () => dialog.locator(".pagefind-ui__message").textContent(), { timeout: 10_000 })
+      .toMatch(/找到\s*[1-9]\d*\s*条/);
+    await expect.poll(async () => links.count(), { timeout: 10_000 }).toBeGreaterThan(0);
+    const zhLinks = await links.evaluateAll((items) =>
+      items.map((item) => item.getAttribute("href") ?? ""),
+    );
+    expect(zhLinks).toContain("/zh/docs/");
+    for (const href of zhLinks) {
+      expect(href.startsWith("/zh/"), href).toBe(true);
+      expect(href === "/zh/" || href.startsWith("/zh/?"), href).toBe(false);
+    }
+
+    await input.fill("导航请用链接");
+    const buttonResult = dialog.locator(
+      'a.pagefind-ui__result-link[href="/zh/docs/components/button/"]',
+    );
+    await expect(buttonResult).toBeVisible({ timeout: 10_000 });
+
+    await input.fill("qxzjvkwp");
+    await expect.poll(async () => links.count(), { timeout: 10_000 }).toBe(0);
+    await expect(
+      dialog.getByText(zh.search.translations.zero_results.replace("[SEARCH_TERM]", "qxzjvkwp")),
+    ).toBeVisible();
+
+    await input.fill("导航请用链接");
+    await expect(buttonResult).toBeVisible({ timeout: 10_000 });
+    await buttonResult.click();
+    await expect(page).toHaveURL(/\/zh\/docs\/components\/button\/$/);
+  });
+
+  test("Chinese search works from the Chinese marketing shell", async ({ page }) => {
+    await page.goto("/zh/", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: zh.search.triggerLabel }).click();
+    const dialog = page.getByRole("dialog", { name: zh.search.title });
     const input = dialog.locator(".pagefind-ui__search-input");
     await expect(input).toBeVisible({ timeout: 10_000 });
     await input.fill("导航请用链接");
     await expect(
-      dialog.locator('a.pagefind-ui__result-link[href="/docs/components/button/"]'),
+      dialog.locator('a.pagefind-ui__result-link[href="/zh/docs/components/button/"]'),
     ).toBeVisible({ timeout: 10_000 });
   });
 
@@ -683,28 +758,28 @@ test.describe("docs information architecture", () => {
   test("foundations use one sidebar item and a hierarchical TOC", async ({ page }) => {
     await page.goto("/docs/foundations/color/", { waitUntil: "networkidle" });
 
-    const headerNav = page.getByRole("banner").getByRole("navigation", { name: "主导航" });
-    await expect(headerNav.getByRole("link", { name: "基础" })).toHaveAttribute(
+    const headerNav = page.getByRole("banner").getByRole("navigation", { name: en.header.navAria });
+    await expect(headerNav.getByRole("link", { name: "Foundations" })).toHaveAttribute(
       "aria-current",
       "true",
     );
 
-    const sidebar = page.getByRole("navigation", { name: "文档", exact: true });
-    await expect(sidebar.getByRole("link", { name: "基础", exact: true })).toHaveAttribute(
+    const sidebar = page.getByRole("navigation", { name: en.sidebar.navAria, exact: true });
+    await expect(sidebar.getByRole("link", { name: "Foundations", exact: true })).toHaveAttribute(
       "aria-current",
       "true",
     );
-    await expect(sidebar.getByRole("link", { name: "颜色", exact: true })).toHaveCount(0);
+    await expect(sidebar.getByRole("link", { name: "Color", exact: true })).toHaveCount(0);
 
-    const toc = page.getByRole("navigation", { name: "本页目录导航" });
-    await expect(toc.getByRole("link", { name: "基础", exact: true })).toHaveAttribute(
+    const toc = page.getByRole("navigation", { name: en.toc.navAria });
+    await expect(toc.getByRole("link", { name: "Foundations", exact: true })).toHaveAttribute(
       "href",
       "/docs/foundations/",
     );
-    for (const label of ["颜色", "字体", "间距", "圆角", "层级", "动效"]) {
+    for (const label of ["Color", "Typography", "Spacing", "Radius", "Elevation", "Motion"]) {
       await expect(toc.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
-    await expect(toc.getByRole("link", { name: "颜色", exact: true })).toHaveAttribute(
+    await expect(toc.getByRole("link", { name: "Color", exact: true })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -714,15 +789,15 @@ test.describe("docs information architecture", () => {
     await expect(page.locator("#palette")).toBeInViewport();
   });
 
-  test("AI element pages highlight AI 元素 in the header, not 组件", async ({ page }) => {
+  test("AI element pages highlight AI Elements in the header, not Components", async ({ page }) => {
     await page.goto("/docs/components/chat/", { waitUntil: "networkidle" });
 
-    const headerNav = page.getByRole("banner").getByRole("navigation", { name: "主导航" });
-    await expect(headerNav.getByRole("link", { name: "AI 元素" })).toHaveAttribute(
+    const headerNav = page.getByRole("banner").getByRole("navigation", { name: en.header.navAria });
+    await expect(headerNav.getByRole("link", { name: "AI Elements" })).toHaveAttribute(
       "aria-current",
       "page",
     );
-    await expect(headerNav.getByRole("link", { name: "组件" })).not.toHaveAttribute(
+    await expect(headerNav.getByRole("link", { name: "Components" })).not.toHaveAttribute(
       "aria-current",
       /.+/,
     );
@@ -731,13 +806,13 @@ test.describe("docs information architecture", () => {
   test("ChatComposer is documented as its own Conversation component", async ({ page }) => {
     await page.goto("/docs/components/chat-composer/", { waitUntil: "networkidle" });
 
-    const headerNav = page.getByRole("banner").getByRole("navigation", { name: "主导航" });
-    await expect(headerNav.getByRole("link", { name: "AI 元素" })).toHaveAttribute(
+    const headerNav = page.getByRole("banner").getByRole("navigation", { name: en.header.navAria });
+    await expect(headerNav.getByRole("link", { name: "AI Elements" })).toHaveAttribute(
       "aria-current",
       "true",
     );
 
-    const sidebar = page.getByRole("navigation", { name: "文档", exact: true });
+    const sidebar = page.getByRole("navigation", { name: en.sidebar.navAria, exact: true });
     await expect(sidebar.getByRole("link", { name: "ChatComposer", exact: true })).toHaveAttribute(
       "aria-current",
       "page",
@@ -750,11 +825,11 @@ test.describe("docs information architecture", () => {
     await expect(page.getByRole("button", { name: "Stop generating" }).first()).toBeVisible();
   });
 
-  test("AI 元素 lists 13 flat Conversation component pages", async ({ page }) => {
+  test("AI Elements lists 13 flat Conversation component pages", async ({ page }) => {
     await page.goto("/docs/components/chat-streaming-text/", { waitUntil: "networkidle" });
 
-    const sidebar = page.getByRole("navigation", { name: "文档", exact: true });
-    const aiElements = sidebar.getByRole("list", { name: "AI 元素" });
+    const sidebar = page.getByRole("navigation", { name: en.sidebar.navAria, exact: true });
+    const aiElements = sidebar.getByRole("list", { name: "AI Elements" });
     const links = aiElements.getByRole("link");
     await expect(links).toHaveCount(13);
     expect(await links.allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
@@ -765,25 +840,24 @@ test.describe("docs information architecture", () => {
       CONVERSATION_COMPONENTS.map((name) => `/docs/components/${chatComponentSlug(name)}/`),
     );
     for (const href of hrefs) expect(href).not.toContain("#");
-    await expect(aiElements.getByRole("link", { name: "AI 对话界面" })).toHaveCount(0);
     await expect(
       aiElements.getByRole("link", { name: "ChatStreamingText", exact: true }),
     ).toHaveAttribute("aria-current", "page");
 
-    const breadcrumb = page.getByRole("navigation", { name: "面包屑" });
-    await expect(breadcrumb.getByRole("link", { name: "AI 元素" })).toHaveAttribute(
+    const breadcrumb = page.getByRole("navigation", { name: en.breadcrumbs.aria });
+    await expect(breadcrumb.getByRole("link", { name: "AI Elements" })).toHaveAttribute(
       "href",
       "/docs/components/chat/",
     );
 
-    const toc = page.getByRole("navigation", { name: "本页目录导航" });
-    await expect(toc.getByRole("link", { name: "词汇表", exact: true })).toHaveAttribute(
+    const toc = page.getByRole("navigation", { name: en.toc.navAria });
+    await expect(toc.getByRole("link", { name: "Vocabulary", exact: true })).toHaveAttribute(
       "href",
       "#vocabulary",
     );
   });
 
-  test("conversation component pages highlight AI 元素 and their main links resolve", async ({
+  test("conversation component pages highlight AI Elements and their main links resolve", async ({
     page,
     request,
   }) => {
@@ -794,12 +868,14 @@ test.describe("docs information architecture", () => {
         waitUntil: "networkidle",
       });
       await expect(page.getByRole("heading", { level: 1, name: component })).toBeVisible();
-      const headerNav = page.getByRole("banner").getByRole("navigation", { name: "主导航" });
-      await expect(headerNav.getByRole("link", { name: "AI 元素" })).toHaveAttribute(
+      const headerNav = page
+        .getByRole("banner")
+        .getByRole("navigation", { name: en.header.navAria });
+      await expect(headerNav.getByRole("link", { name: "AI Elements" })).toHaveAttribute(
         "aria-current",
         component === "Chat" ? "page" : "true",
       );
-      await expect(headerNav.getByRole("link", { name: "组件" })).not.toHaveAttribute(
+      await expect(headerNav.getByRole("link", { name: "Components" })).not.toHaveAttribute(
         "aria-current",
         /.+/,
       );
@@ -851,10 +927,10 @@ test.describe("docs information architecture", () => {
     await page.goto("/docs/patterns/feedback/", { waitUntil: "networkidle" });
 
     const list = page.locator("main ul").first();
-    await expect(list).toContainText("移动端改版");
-    await expect(list.getByRole("img", { name: "进行中" })).toHaveCount(0);
+    await expect(list).toContainText("Mobile redesign");
+    await expect(list.getByRole("img", { name: "In progress" })).toHaveCount(0);
     await expect(list.locator('[aria-hidden="true"]').first()).toBeVisible();
-    await expect(list.getByText("进行中", { exact: true })).toHaveCount(1);
+    await expect(list.getByText("In progress", { exact: true })).toHaveCount(1);
   });
 
   test("Dot inline demo leaves the decorative dot unlabelled", async ({ page }) => {
@@ -862,11 +938,211 @@ test.describe("docs information architecture", () => {
 
     const previews = page.locator('main [data-demo-preview] [role="tabpanel"]:not([hidden])');
     await expect(previews).toHaveCount(3);
-    const inline = previews.filter({ hasText: "等待确认" });
-    await expect(inline.getByRole("img", { name: "等待确认" })).toHaveCount(0);
+    const inline = previews.filter({ hasText: "Waiting for review" });
+    await expect(inline.getByRole("img", { name: "Waiting for review" })).toHaveCount(0);
     await expect(inline.locator('[aria-hidden="true"]')).toHaveCount(1);
-    await expect(inline.getByText("等待确认", { exact: true })).toHaveCount(1);
-    await expect(previews.getByRole("img", { name: "在线" })).toBeVisible();
+    await expect(inline.getByText("Waiting for review", { exact: true })).toHaveCount(1);
+    await expect(previews.getByRole("img", { name: "Online" })).toBeVisible();
+  });
+});
+
+test.describe("Chinese docs structure", () => {
+  test("Chinese getting started mirrors the English docs shell", async ({ page }) => {
+    await page.goto(routeIn("zh-CN", "/docs/getting-started"), { waitUntil: "networkidle" });
+
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await expect(page.getByRole("banner")).toHaveAttribute("data-pagefind-ignore", "true");
+    await expect(page.locator("main [data-pagefind-body]")).toHaveCount(1);
+    await expect(page.getByRole("contentinfo")).toHaveAttribute("data-pagefind-ignore", "true");
+
+    const headerNav = page.getByRole("banner").getByRole("navigation", { name: zh.header.navAria });
+    for (const item of zhRoutes.primaryNav) {
+      await expect(headerNav.getByRole("link", { name: item.label, exact: true })).toHaveAttribute(
+        "href",
+        `/zh${item.href}`,
+      );
+    }
+
+    const breadcrumb = page.getByRole("navigation", { name: zh.breadcrumbs.aria });
+    await expect(breadcrumb.getByRole("link", { name: "文档" })).toHaveAttribute(
+      "href",
+      "/zh/docs/",
+    );
+    await expect(breadcrumb.getByRole("link", { name: "快速开始" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    const sidebar = page.getByRole("navigation", { name: zh.sidebar.navAria, exact: true });
+    await expect(sidebar).toBeVisible();
+    await expect(sidebar.getByRole("link", { name: "快速开始" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    for (const group of zhRoutes.sidebar.map((entry) => entry.label)) {
+      await expect(sidebar.getByText(group, { exact: true })).toBeVisible();
+    }
+    await expect(sidebar.getByRole("link", { name: "基础", exact: true })).toHaveAttribute(
+      "href",
+      "/zh/docs/foundations/",
+    );
+    await expect(sidebar.getByRole("link", { name: "Button", exact: true })).toHaveAttribute(
+      "href",
+      "/zh/docs/components/button/",
+    );
+    const components = sidebar.getByRole("list", { name: "组件" });
+    await expect(components.getByRole("link", { name: "表单", exact: true })).toHaveAttribute(
+      "href",
+      "/zh/docs/patterns/forms/",
+    );
+    await expect(components.getByRole("link", { name: "反馈", exact: true })).toHaveAttribute(
+      "href",
+      "/zh/docs/patterns/feedback/",
+    );
+    const aiElements = sidebar.getByRole("list", { name: "AI 元素" });
+    await expect(aiElements.getByRole("link")).toHaveCount(13);
+    expect(await aiElements.getByRole("link").allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
+
+    const resourcesList = sidebar.getByRole("list", { name: "资源" });
+    await expect(
+      resourcesList.getByRole("link", { name: "CLI 注册表", exact: true }),
+    ).toHaveAttribute("href", "/zh/docs/resources/registry/");
+    await expect(
+      resourcesList.getByRole("link", { name: "DESIGN.md", exact: true }),
+    ).toHaveAttribute("href", "/zh/docs/resources/design-md/");
+
+    const toc = page.getByRole("navigation", { name: zh.toc.navAria });
+    const tocLabels = routeContent("zh-CN", "/docs/getting-started").toc?.map((item) => item.label);
+    expect(await toc.getByRole("link").allTextContents()).toEqual(tocLabels);
+    expect(
+      await toc
+        .getByRole("link")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    ).toEqual([
+      "#requirements",
+      "#cli-install",
+      "#install",
+      "#usage",
+      "#tailwind",
+      "#local-dev",
+      "#verify",
+    ]);
+    await expect(toc.getByRole("link", { name: "通过 shadcn CLI 安装" })).toHaveAttribute(
+      "href",
+      "#cli-install",
+    );
+
+    const pager = page.getByRole("navigation", { name: zh.pager.navAria });
+    await expect(pager.getByRole("link", { name: /上一页/ })).toHaveAttribute("href", "/zh/docs/");
+    await expect(pager.getByRole("link", { name: /下一页/ })).toHaveAttribute(
+      "href",
+      "/zh/docs/foundations/",
+    );
+
+    await expect(page.getByRole("heading", { level: 1, name: "快速开始" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "通过 npm 安装" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "通过 shadcn CLI 安装（源码分发）" }),
+    ).toBeVisible();
+    const main = page.getByRole("main");
+    await expect(main).toContainText("Node.js ≥ 22");
+    await expect(main).toContainText("pnpm 12");
+    const copyLabels = await page
+      .locator("main button[aria-label^='复制代码：']")
+      .evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label")));
+    expect(copyLabels).toEqual(
+      expect.arrayContaining([
+        "复制代码：bash · 安装 npm 包",
+        "复制代码：components.json",
+        "复制代码：bash · 添加命名空间",
+        "复制代码：bash · 添加组件",
+        "复制代码：bash · 本地开发",
+      ]),
+    );
+
+    await toc.getByRole("link", { name: "通过 shadcn CLI 安装" }).click();
+    await expect(page).toHaveURL(/#cli-install$/);
+    await expect(page.locator("#cli-install")).toBeInViewport();
+  });
+
+  test("Chinese component page mirrors the English docs shell", async ({ page }) => {
+    await page.goto(routeIn("zh-CN", "/docs/components/button"), { waitUntil: "networkidle" });
+
+    const headerNav = page.getByRole("banner").getByRole("navigation", { name: zh.header.navAria });
+    await expect(headerNav.getByRole("link", { name: "组件" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await expect(page.getByRole("main")).toContainText(
+      routeContent("zh-CN", "/docs/components/button").description,
+    );
+
+    const breadcrumb = page.getByRole("navigation", { name: zh.breadcrumbs.aria });
+    await expect(breadcrumb.getByRole("link", { name: "文档" })).toHaveAttribute(
+      "href",
+      "/zh/docs/",
+    );
+    await expect(breadcrumb.getByRole("link", { name: "组件" })).toHaveAttribute(
+      "href",
+      "/zh/docs/components/",
+    );
+    await expect(breadcrumb.getByRole("link", { name: "Button" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    await expect(page.getByRole("complementary", { name: zh.sidebar.asideAria })).toBeVisible();
+    await expect(page.getByRole("complementary", { name: zh.toc.title })).toBeVisible();
+
+    const toc = page.getByRole("navigation", { name: zh.toc.navAria });
+    expect(await toc.getByRole("link").allTextContents()).toEqual([
+      "安装",
+      "使用",
+      "示例",
+      "什么时候用",
+      "什么时候不用",
+      "Variants",
+      "Sizes",
+      "Props",
+      "使用的 token",
+      "无障碍",
+      "Do / Don't",
+    ]);
+    await expect(toc.getByRole("link", { name: "安装", exact: true })).toHaveAttribute(
+      "href",
+      "#installation",
+    );
+    await expect(toc.getByRole("link", { name: "使用的 token" })).toHaveAttribute(
+      "href",
+      "#tokens",
+    );
+    await toc.getByRole("link", { name: "使用的 token" }).click();
+    await expect(page).toHaveURL(/#tokens$/);
+    await expect(page.locator("#tokens")).toBeInViewport();
+
+    const pager = page.getByRole("navigation", { name: zh.pager.navAria });
+    await expect(pager.getByRole("link", { name: /上一页/ })).toHaveAttribute(
+      "href",
+      "/zh/docs/components/text/",
+    );
+    await expect(pager.getByRole("link", { name: /下一页/ })).toHaveAttribute(
+      "href",
+      "/zh/docs/components/icon-button/",
+    );
+
+    await expect(page.getByRole("heading", { level: 1, name: "Button" })).toBeVisible();
+    await expect(
+      page.locator("[data-copy-page]").getByRole("button", { name: zh.copyPage.buttonAria }),
+    ).toBeVisible();
+    const installation = page.locator("[data-installation]");
+    await expect(installation.getByRole("heading", { level: 2, name: "安装" })).toBeVisible();
+    await expect(
+      installation.getByRole("tablist", { name: zh.installation.tabsAria }),
+    ).toBeVisible();
+    await expect(installation.getByRole("tab", { name: "Manual", exact: true })).toBeVisible();
+    await expect(
+      page.locator("[data-usage-snippet]").getByRole("button", { name: zh.docs.usageCopyAria }),
+    ).toBeVisible();
   });
 });
 
@@ -876,12 +1152,14 @@ test.describe("mobile docs directory", () => {
   test("opens as a dialog, closes with Escape and navigates", async ({ page }) => {
     await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
 
-    await expect(page.getByRole("navigation", { name: "文档", exact: true })).toBeHidden();
-    const trigger = page.getByRole("button", { name: "文档目录" });
+    await expect(
+      page.getByRole("navigation", { name: en.sidebar.navAria, exact: true }),
+    ).toBeHidden();
+    const trigger = page.getByRole("button", { name: en.mobileDocsDirectory.trigger });
     await expect(trigger).toBeVisible();
     await trigger.click();
 
-    const dialog = page.getByRole("dialog", { name: "文档目录" });
+    const dialog = page.getByRole("dialog", { name: en.mobileDocsDirectory.title });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("link", { name: "Button", exact: true })).toHaveAttribute(
       "aria-current",
@@ -892,7 +1170,7 @@ test.describe("mobile docs directory", () => {
     await expect(dialog).toBeHidden();
 
     await trigger.click();
-    await dialog.getByRole("link", { name: "快速开始", exact: true }).click();
+    await dialog.getByRole("link", { name: "Getting started", exact: true }).click();
     await expect(page).toHaveURL(/\/docs\/getting-started\/$/);
     await expect(dialog).toBeHidden();
 

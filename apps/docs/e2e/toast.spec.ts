@@ -7,9 +7,8 @@ declare global {
 }
 
 const TOAST_PATH = "/docs/components/toast/";
-const CLOSE_BUTTON = 'button[aria-label="关闭通知"]';
 const TOAST_ROOT = 'div[role="dialog"][aria-labelledby].shadow-overlay';
-const STACK_TITLES = ["通知 3", "通知 4", "通知 5"];
+const STACK_TITLES = ["Notification 3", "Notification 4", "Notification 5"];
 
 /**
  * Count mutations where a `data-limited` toast is laid out; `data-[limited]:hidden` must keep
@@ -40,18 +39,18 @@ async function expectNoLimitedToastVisible(page: Page) {
   expect(await page.evaluate(() => window.__limitedVisible)).toBe(0);
 }
 
-async function openToastStack(page: Page) {
+async function openToastStack(page: Page, trigger = "Show 5 in a row", titles = STACK_TITLES) {
   await page.goto(TOAST_PATH, { waitUntil: "networkidle" });
   await watchLimitedToasts(page);
-  await page.getByRole("button", { name: "连续显示 5 条", exact: true }).click();
+  await page.getByRole("button", { name: trigger, exact: true }).click();
   // Hover the viewport immediately so Base UI pauses the 5 s auto-dismiss timers.
   await page.locator(`${TOAST_ROOT}:visible`).first().hover();
-  for (const title of STACK_TITLES) {
+  for (const title of titles) {
     await expect(page.getByText(title, { exact: true })).toBeVisible();
   }
-  await expect(page.getByText("通知 1", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("通知 2", { exact: true })).toHaveCount(0);
-  await expect(page.locator(`${CLOSE_BUTTON}:visible`)).toHaveCount(3);
+  await expect(page.getByText("Notification 1", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Notification 2", { exact: true })).toHaveCount(0);
+  await expect(page.locator(`${TOAST_ROOT}:visible button`)).toHaveCount(3);
   await expect(page.locator(`${TOAST_ROOT}:visible`)).toHaveCount(3);
   await expectNoLimitedToastVisible(page);
 }
@@ -65,7 +64,7 @@ test.describe("Toast limit", () => {
     const remaining = [...STACK_TITLES];
     for (const title of STACK_TITLES) {
       const toast = page.locator(`${TOAST_ROOT}:visible`).filter({ hasText: title });
-      const close = toast.locator(CLOSE_BUTTON);
+      const close = toast.getByRole("button").first();
 
       // Hover the toast body, not the close button: the viewport stays hovered (timers paused)
       // while the close button keeps its resting background.
@@ -79,7 +78,7 @@ test.describe("Toast limit", () => {
       await close.click();
       await expect(toast).toHaveCount(0);
       remaining.splice(remaining.indexOf(title), 1);
-      await expect(page.locator(`${CLOSE_BUTTON}:visible`)).toHaveCount(remaining.length);
+      await expect(page.locator(`${TOAST_ROOT}:visible button`)).toHaveCount(remaining.length);
       for (const other of remaining) {
         await expect(page.getByText(other, { exact: true })).toBeVisible();
       }
@@ -89,20 +88,33 @@ test.describe("Toast limit", () => {
   test("replaces an older error toast like any other toast", async ({ page }) => {
     await page.goto(TOAST_PATH, { waitUntil: "networkidle" });
     await watchLimitedToasts(page);
-    await page.getByRole("button", { name: "显示错误通知", exact: true }).click();
-    await expect(page.getByText("同步失败", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Show error notification", exact: true }).click();
+    await expect(page.getByText("Sync failed", { exact: true })).toBeVisible();
     // Keep the viewport hovered so the error toast's 5 s timer stays paused while adding.
-    await page.locator(`${TOAST_ROOT}:visible`).filter({ hasText: "同步失败" }).hover();
+    await page.locator(`${TOAST_ROOT}:visible`).filter({ hasText: "Sync failed" }).hover();
 
-    await page.getByRole("button", { name: "连续显示 5 条", exact: true }).click();
+    await page.getByRole("button", { name: "Show 5 in a row", exact: true }).click();
     await page.locator(`${TOAST_ROOT}:visible`).first().hover();
-    await expect(page.getByText("同步失败", { exact: true })).toHaveCount(0);
-    await expect(page.getByText("通知 1", { exact: true })).toHaveCount(0);
-    await expect(page.getByText("通知 2", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Sync failed", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Notification 1", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Notification 2", { exact: true })).toHaveCount(0);
     for (const title of STACK_TITLES) {
       await expect(page.getByText(title, { exact: true })).toBeVisible();
     }
-    await expect(page.locator(`${CLOSE_BUTTON}:visible`)).toHaveCount(3);
+    await expect(page.locator(`${TOAST_ROOT}:visible button`)).toHaveCount(3);
     await expectNoLimitedToastVisible(page);
+  });
+});
+
+test.describe("Toast Chinese demo", () => {
+  test("Chinese demo labels and titles render under /zh", async ({ page }) => {
+    await page.goto("/zh/docs/components/toast/", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "连续显示 5 条", exact: true }).click();
+    await page.locator(`${TOAST_ROOT}:visible`).first().hover();
+    for (const title of ["通知 3", "通知 4", "通知 5"]) {
+      await expect(page.getByText(title, { exact: true })).toBeVisible();
+    }
+    await expect(page.getByText("通知 1", { exact: true })).toHaveCount(0);
+    await expect(page.locator(`${TOAST_ROOT}:visible`)).toHaveCount(3);
   });
 });

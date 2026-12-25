@@ -50,7 +50,7 @@ type Scenario = {
 const SCENARIOS: Record<ScenarioName, Scenario> = {
   Menu: {
     path: "/docs/components/menu/",
-    trigger: 'button:has-text("更多操作")',
+    trigger: 'button:has-text("More actions")',
     popup: '[role="menu"]',
     transformProperty: "scale",
     range: [0.951, 0.999],
@@ -58,25 +58,25 @@ const SCENARIOS: Record<ScenarioName, Scenario> = {
   },
   Dialog: {
     path: "/docs/components/dialog/",
-    trigger: 'button:has-text("打开对话框")',
+    trigger: 'button:has-text("Open dialog")',
     popup: '[role="dialog"]',
     transformProperty: "scale",
     range: [0.951, 0.999],
     close: async (page, popupSelector) =>
-      page.locator(popupSelector).first().getByRole("button", { name: "关闭" }).click(),
+      page.locator(popupSelector).first().getByRole("button", { name: "Close" }).click(),
   },
   Toast: {
     path: "/docs/components/toast/",
-    trigger: 'button:has-text("显示通知")',
+    trigger: 'button:has-text("Show notification")',
     popup: 'div[role="dialog"][aria-labelledby].shadow-overlay',
     transformProperty: "translate",
     range: [0.5, 7.5],
     close: async (page, popupSelector) =>
-      page.locator(popupSelector).first().locator('button[aria-label="关闭通知"]').click(),
+      page.locator(popupSelector).first().locator("button").first().click(),
   },
   Select: {
     path: "/docs/components/select/",
-    trigger: '[aria-label="状态"]',
+    trigger: '[aria-label="Status"]',
     popup: '[role="listbox"]',
     transformProperty: "scale",
     range: [0.951, 0.999],
@@ -84,7 +84,7 @@ const SCENARIOS: Record<ScenarioName, Scenario> = {
   },
   HoverCard: {
     path: "/docs/components/hover-card/",
-    trigger: 'button:has-text("查看定义")',
+    trigger: 'button:has-text("View definition")',
     popup: "[data-hover-card]",
     transformProperty: "scale",
     range: [0.951, 0.999],
@@ -363,7 +363,7 @@ test.describe("Skeleton loop", () => {
   async function openLoadingSkeleton(page: Page) {
     await page.goto("/", { waitUntil: "networkidle" });
     const feedback = page.locator('[data-showcase="feedback"]');
-    await feedback.getByRole("tab", { name: "加载" }).click();
+    await feedback.getByRole("tab", { name: "Loading" }).click();
     const skeleton = feedback
       .locator('[role="tabpanel"]:not([hidden]) .bds-chat-skeleton-surface')
       .first();
