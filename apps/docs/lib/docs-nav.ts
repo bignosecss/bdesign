@@ -64,13 +64,10 @@ const STATIC_TOC: Record<string, TocItem[]> = {
     { id: "start", label: "从哪里开始" },
   ],
   "/docs/getting-started": [
-    { id: "requirements", label: "环境要求" },
     { id: "cli-install", label: "通过 shadcn CLI 安装" },
     { id: "install", label: "通过 npm 安装" },
-    { id: "usage", label: "样式与组件" },
     { id: "tailwind", label: "Tailwind（可选）" },
-    { id: "local-dev", label: "本地开发" },
-    { id: "verify", label: "验证命令" },
+    { id: "next-steps", label: "下一步" },
   ],
   "/docs/resources/design-md": [
     { id: "token-overview", label: "Token 概览" },

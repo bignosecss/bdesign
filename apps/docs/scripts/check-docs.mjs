@@ -14,14 +14,14 @@
  *     the foundation slugs in lib/nav.ts
  *   - every page under app/(docs)/docs/resources is listed in lib/nav.ts resources and every
  *     resources entry has a page
- *   - every `pnpm <name>` command in the getting-started COMMANDS table exists in root
+ *   - every `pnpm <name>` command in the AGENTS.md Commands table exists in root
  *     package.json scripts
  *   - Pagefind scope markers stay on the docs shell and chrome and out of (marketing)
  *
  * Reads the repository; writes nothing. Fails when the registry is stale, a raw color appears,
  * `bd-breakout` reappears, a link or README site URL has no route, the route tree cannot be
  * derived (missing dynamic page, unsupported dynamic route, zero component/foundation slugs), a
- * resource page and lib/nav.ts resources disagree, a getting-started COMMANDS command has no
+ * resource page and lib/nav.ts resources disagree, an AGENTS.md Commands command has no
  * root script, or a Pagefind scope marker is missing or misplaced.
  */
 import { spawnSync } from "node:child_process";
@@ -368,7 +368,7 @@ if (resourcesBlock === undefined) {
   }
 }
 
-/* 4c. Getting-started commands exist in root package.json ------------------ */
+/* 4c. AGENTS.md Commands exist in root package.json ------------------------ */
 const rootPackagePath = join(REPO_DIR, "package.json");
 const rootScripts = new Set();
 if (!existsSync(rootPackagePath)) {
@@ -381,34 +381,51 @@ if (!existsSync(rootPackagePath)) {
     errors.push(`could not parse root package.json (${error.message})`);
   }
 }
-const gettingStartedFile = join(APP_DIR, "app/(docs)/docs/getting-started/page.tsx");
-if (!existsSync(gettingStartedFile)) {
-  errors.push("app/(docs)/docs/getting-started/page.tsx is missing");
+const agentsFile = join(REPO_DIR, "AGENTS.md");
+if (!existsSync(agentsFile)) {
+  errors.push("AGENTS.md is missing");
 } else {
-  const gettingStartedSource = readFileSync(gettingStartedFile, "utf8");
-  const commandsBlock = gettingStartedSource.match(
-    /const COMMANDS = \[([\s\S]*?)\] as const;/,
-  )?.[1];
-  if (commandsBlock === undefined) {
-    errors.push("could not parse COMMANDS from app/(docs)/docs/getting-started/page.tsx");
+  const agentsSource = readFileSync(agentsFile, "utf8");
+  const commandsHeading = agentsSource.match(/^## Commands[ \t]*$/m);
+  if (!commandsHeading) {
+    errors.push("AGENTS.md is missing the ## Commands table");
   } else {
-    const commandRows = [...commandsBlock.matchAll(/\[\s*"([^"]+)"/g)].map((match) => match[1]);
-    if (commandRows.length === 0) {
-      errors.push("app/(docs)/docs/getting-started/page.tsx COMMANDS lists no commands");
-    }
-    for (const raw of commandRows) {
-      const match = raw.match(/^pnpm ([\w:.-]+)$/);
-      if (!match) {
-        errors.push(
-          `app/(docs)/docs/getting-started/page.tsx COMMANDS entry "${raw}" must be a bare "pnpm <script>" command`,
-        );
-        continue;
+    const afterHeading = agentsSource.slice(commandsHeading.index + commandsHeading[0].length);
+    const nextHeading = afterHeading.search(/^## /m);
+    const commandsSection = nextHeading === -1 ? afterHeading : afterHeading.slice(0, nextHeading);
+    const tableLines = commandsSection
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith("|"));
+    if (tableLines.length === 0) {
+      errors.push("AGENTS.md ## Commands section has no Markdown table");
+    } else if (!/^\|[\s:|-]+\|$/.test(tableLines[1] ?? "")) {
+      errors.push("AGENTS.md ## Commands table is missing its header separator row");
+    } else {
+      const commandRows = tableLines.slice(2);
+      if (commandRows.length === 0) {
+        errors.push("AGENTS.md ## Commands table lists no commands");
       }
-      const command = match[1];
-      if (!rootScripts.has(command)) {
-        errors.push(
-          `app/(docs)/docs/getting-started/page.tsx COMMANDS lists "pnpm ${command}" but root package.json has no "${command}" script`,
-        );
+      for (const line of commandRows) {
+        const commandMatch = line.match(/^\|\s*`([^`]+)`\s*\|/);
+        if (!commandMatch) {
+          errors.push(
+            `AGENTS.md Commands row "${line}" must start with a backticked command, e.g. | \`pnpm check\` | ... |`,
+          );
+          continue;
+        }
+        const raw = commandMatch[1];
+        const match = raw.match(/^pnpm ([\w:.-]+)$/);
+        if (!match) {
+          errors.push(`AGENTS.md Commands entry "${raw}" must be a bare "pnpm <script>" command`);
+          continue;
+        }
+        const command = match[1];
+        if (!rootScripts.has(command)) {
+          errors.push(
+            `AGENTS.md Commands lists "pnpm ${command}" but root package.json has no "${command}" script`,
+          );
+        }
       }
     }
   }
@@ -469,5 +486,5 @@ const scanned = files.filter((path) => /\.(?:tsx?|css|svg)$/.test(path)).length 
 console.log(
   `docs check passed: registry fresh, ${scanned} files free of raw colors and the removed ` +
     `bd-breakout utility (brand SVGs use token values), ${routes.size} routes derived and links ` +
-    `resolve, resources nav complete, getting-started commands exist, Pagefind scope intact`,
+    `resolve, resources nav complete, AGENTS.md commands exist, Pagefind scope intact`,
 );

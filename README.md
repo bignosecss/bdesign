@@ -84,16 +84,15 @@ token CSS.
 
 ## Quick start
 
-Node >= 22 and pnpm 12 are required to work on the repository. Consumer apps need React and React
-DOM 19 or later; the shadcn CLI channel also needs Tailwind v4 and an initialized shadcn project.
-Source copy through the shadcn CLI is the primary channel; the compiled npm package is the
-alternative when Tailwind is not in use or versioned compiled CSS is preferred.
+Apps using bdesign need React and React DOM 19 or later. The shadcn CLI channel also needs Tailwind v4
+and an initialized shadcn project (`components.json` with the `@/*` path alias). Source copy
+through the shadcn CLI is the primary channel; the compiled npm package is the alternative when the
+project does not use Tailwind or when you prefer versioned compiled CSS.
 
 ### Install source with the shadcn CLI
 
-Projects with React 19, Tailwind v4 and an initialized shadcn project (`components.json` with the
-`@/*` path alias) copy component source into their own tree. Point the `@bdesign` namespace at the
-registry by editing `components.json` (authoritative), or add the same entry with the CLI:
+Point the `@bdesign` namespace at the registry in `components.json`, or add the same entry with the
+CLI:
 
 ```json
 {
@@ -114,12 +113,12 @@ pnpm dlx shadcn@latest add @bdesign/button
 ```
 
 The CLI writes source into your `components.json` aliases (defaults `@/components/ui/<slug>.tsx`
-and `@/lib/*.ts(x)`); you own and can edit it. It installs `@pterosaurscannotfly/bdesign` from npm and
-injects the token CSS imports, `md-state` and shared Chat styles into the CSS file configured in
-`components.json`; token CSS is never copied. The catalog is
+and `@/lib/*.ts(x)`), which you own and can edit. It installs `@pterosaurscannotfly/bdesign` from
+npm and injects the token CSS imports, `md-state` and shared Chat styles into the CSS file
+configured in `components.json`; token CSS is never copied. The catalog is
 <https://bdesign.bignose.xyz/r/registry.json>, and the
-[CLI registry](https://bdesign.bignose.xyz/docs/resources/registry/) lists every component's
-install command.
+[CLI registry](https://bdesign.bignose.xyz/docs/resources/registry/) lists every component's name
+and install command.
 
 ### Use the compiled npm package (alternative)
 
@@ -127,7 +126,10 @@ install command.
 pnpm add @pterosaurscannotfly/bdesign-react
 ```
 
-`@pterosaurscannotfly/bdesign` (tokens) installs as its dependency.
+`@pterosaurscannotfly/bdesign` (tokens) installs as its dependency. The compiled `styles.css`
+includes the tokens and component utilities, so Tailwind is not required. If you want token
+utilities in your own code, import `@pterosaurscannotfly/bdesign/tailwind.css` after
+`@import "tailwindcss"`.
 
 ```tsx
 import "@pterosaurscannotfly/bdesign-react/styles.css";
@@ -145,10 +147,9 @@ export function SaveForm() {
 }
 ```
 
-Tailwind is not required. If you want token utilities in your own code, also import
-`@pterosaurscannotfly/bdesign/tailwind.css` after `@import "tailwindcss"`.
-
 ### Work on the system
+
+Working on the repository requires Node >= 22 and pnpm 12.
 
 ```bash
 pnpm install

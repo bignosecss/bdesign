@@ -73,15 +73,13 @@ registry 安装 `@pterosaurscannotfly/bdesign`，不复制 token CSS。
 
 ## 快速开始
 
-在本仓库开发需要 Node >= 22 与 pnpm 12。消费应用需要 React 与 React DOM 19 或更高版本；shadcn CLI
-渠道还需要 Tailwind v4 与已初始化的 shadcn 项目。通过 shadcn CLI 复制源码是主要渠道；不使用 Tailwind
-或更偏好版本化编译 CSS 时，编译后的 npm 包是备选。
+使用 bdesign 的应用需要 React 与 React DOM 19 或更高版本。shadcn CLI 渠道还需要 Tailwind v4 与已初始化的
+shadcn 项目（`components.json` 带 `@/*` 路径别名）。通过 shadcn CLI 复制源码是主要渠道；项目不使用
+Tailwind 或需要版本化的编译 CSS 时，编译后的 npm 包是备选。
 
 ### 通过 shadcn CLI 安装源码
 
-React 19、Tailwind v4 且已初始化 shadcn 的项目（`components.json` 带 `@/*` 路径别名）可以把组件源码复制进
-自己的代码库。在 `components.json` 中把 `@bdesign` 命名空间指向 registry（权威配置），也可以用 CLI
-命令添加同一项：
+在 `components.json` 中把 `@bdesign` 命名空间指向 registry，也可以用 CLI 命令添加同一项：
 
 ```json
 {
@@ -102,9 +100,9 @@ pnpm dlx shadcn@latest add @bdesign/button
 ```
 
 CLI 把源码写入你 `components.json` 的 aliases（默认 `@/components/ui/<slug>.tsx` 与
-`@/lib/*.ts(x)`），源码归你所有、可以直接修改。CLI 会从 npm 安装 `@pterosaurscannotfly/bdesign`，并把 token
-CSS 导入、`md-state` 与 Chat 共享样式注入 `components.json` 指定的 CSS 文件；token CSS 不会被复制。完整目录见
-<https://bdesign.bignose.xyz/r/registry.json>，全部组件的条目名称与安装命令见
+`@/lib/*.ts(x)`），源码归你所有、可以直接修改。CLI 会从 npm 安装 `@pterosaurscannotfly/bdesign`，并把
+token CSS 导入、`md-state` 与 Chat 共享样式注入 `components.json` 指定的 CSS 文件；token CSS 不会被复制。
+完整目录见 <https://bdesign.bignose.xyz/r/registry.json>，全部组件的条目名称与安装命令见
 [CLI 注册表](https://bdesign.bignose.xyz/docs/resources/registry/)。
 
 ### 使用编译后的 npm 包（备选）
@@ -113,7 +111,9 @@ CSS 导入、`md-state` 与 Chat 共享样式注入 `components.json` 指定的 
 pnpm add @pterosaurscannotfly/bdesign-react
 ```
 
-`@pterosaurscannotfly/bdesign`（token 包）会作为它的依赖一起安装。
+`@pterosaurscannotfly/bdesign`（token 包）会作为它的依赖一起安装。编译后的 `styles.css` 已包含 token
+与组件用到的工具类，因此不需要 Tailwind。如果想在自己的代码里使用 token 工具类，在
+`@import "tailwindcss"` 之后导入 `@pterosaurscannotfly/bdesign/tailwind.css`。
 
 ```tsx
 import "@pterosaurscannotfly/bdesign-react/styles.css";
@@ -131,10 +131,9 @@ export function SaveForm() {
 }
 ```
 
-不需要安装 Tailwind。如果你想在自己的代码里使用 token 工具类，在 `@import "tailwindcss"` 之后再加
-`@import "@pterosaurscannotfly/bdesign/tailwind.css"`。
-
 ### 开发这套系统
+
+开发本仓库需要 Node >= 22 与 pnpm 12。
 
 ```bash
 pnpm install

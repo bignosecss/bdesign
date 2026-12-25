@@ -1,7 +1,7 @@
 "use client";
 
 import { Heading, Tabs } from "@pterosaurscannotfly/bdesign-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CopyButton } from "./copy-button";
 
 const stateTransition =
@@ -57,7 +57,9 @@ export function DemoPreview({
   const [previewHeight, setPreviewHeight] = useState<number | null>(null);
   const previewPanel = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  // Measure before paint so a fast Preview/Code switch never opens the code panel at its
+  // unmeasured height.
+  useLayoutEffect(() => {
     const panel = previewPanel.current;
     if (!panel) return;
     const measure = () => {
