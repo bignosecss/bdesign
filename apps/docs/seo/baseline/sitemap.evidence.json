@@ -5,7 +5,7 @@
   "generatedAtSource": "last-modified-header",
   "revalidateSeconds": 2592000,
   "freshness": {
-    "ageSeconds": 47126,
+    "ageSeconds": 47946,
     "limitSeconds": 5184000,
     "fresh": true,
     "reason": null

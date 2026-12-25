@@ -1,7 +1,7 @@
 {
-  "runId": "2026-12-25T03:28:29Z",
-  "startedAt": "2026-12-25T03:28:29Z",
-  "finishedAt": "2026-12-25T03:28:46Z",
+  "runId": "2026-12-25T03:42:09Z",
+  "startedAt": "2026-12-25T03:42:09Z",
+  "finishedAt": "2026-12-25T03:42:30Z",
   "siteOrigin": "https://bdesign.bignose.xyz",
   "fetchOrigin": "https://bdesign.bignose.xyz",
   "indexableSetHash": "sha256:ea63f6a3cec723ae260989537f47c1ae3e7cd391e2a875c5ae4e25f710b6dc0a",
@@ -35,7 +35,13 @@
       "Claude-SearchBot",
       "Claude-User"
     ],
-    "training": ["GPTBot", "Google-Extended", "ClaudeBot", "CCBot", "Applebot-Extended"]
+    "training": [
+      "GPTBot",
+      "Google-Extended",
+      "ClaudeBot",
+      "CCBot",
+      "Applebot-Extended"
+    ]
   },
   "botManifest": {
     "path": "apps/docs/seo/bots.json",

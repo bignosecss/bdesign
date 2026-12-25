@@ -1,6 +1,6 @@
 {
-  "runId": "2026-12-25T03:28:29Z",
-  "generatedAt": "2026-12-25T03:28:46Z",
+  "runId": "2026-12-25T03:42:09Z",
+  "generatedAt": "2026-12-25T03:42:30Z",
   "mode": "baseline",
   "siteOrigin": "https://bdesign.bignose.xyz",
   "fetchOrigin": "https://bdesign.bignose.xyz",
@@ -16,7 +16,12 @@
       "id": "G1",
       "name": "Indexable set",
       "result": "pass",
-      "evidence": ["set-diff.txt", "robots.evidence.json", "sitemap-diff.txt", "records.jsonl"],
+      "evidence": [
+        "set-diff.txt",
+        "robots.evidence.json",
+        "sitemap-diff.txt",
+        "records.jsonl"
+      ],
       "checks": [
         {
           "name": "url-set-shape",
@@ -59,7 +64,10 @@
       "id": "G2",
       "name": "Raw head",
       "result": "fail",
-      "evidence": ["records.jsonl", "status-matrix.tsv"],
+      "evidence": [
+        "records.jsonl",
+        "status-matrix.tsv"
+      ],
       "checks": [
         {
           "name": "title-present",
@@ -423,7 +431,11 @@
       "id": "G3",
       "name": "Status codes",
       "result": "fail",
-      "evidence": ["status-matrix.tsv", "unknown-paths.tsv", "redirects.tsv"],
+      "evidence": [
+        "status-matrix.tsv",
+        "unknown-paths.tsv",
+        "redirects.tsv"
+      ],
       "checks": [
         {
           "name": "unknown-paths-404",
@@ -455,148 +467,148 @@
         {
           "name": "redirect-cases",
           "result": "fail",
-          "detail": "98 case(s); 98 failed, 0 unmeasured",
-          "violationCount": 98,
+          "detail": "50 case(s); 50 failed, 0 unmeasured",
+          "violationCount": 50,
           "unmeasuredCount": 0,
           "violations": [
             {
-              "source": "/docs/",
+              "source": "/components/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/, got https://bdesign.bignose.xyz/docs/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/, got https://bdesign.bignose.xyz/components/)"
               ]
             },
             {
-              "source": "/docs/getting-started/",
+              "source": "/components/heading/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/getting-started/, got https://bdesign.bignose.xyz/docs/getting-started/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/heading/, got https://bdesign.bignose.xyz/components/heading/)"
               ]
             },
             {
-              "source": "/docs/foundations/",
+              "source": "/components/text/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/foundations/, got https://bdesign.bignose.xyz/docs/foundations/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/text/, got https://bdesign.bignose.xyz/components/text/)"
               ]
             },
             {
-              "source": "/docs/foundations/color/",
+              "source": "/components/button/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/foundations/color/, got https://bdesign.bignose.xyz/docs/foundations/color/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/button/, got https://bdesign.bignose.xyz/components/button/)"
               ]
             },
             {
-              "source": "/docs/foundations/typography/",
+              "source": "/components/icon-button/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/foundations/typography/, got https://bdesign.bignose.xyz/docs/foundations/typography/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/icon-button/, got https://bdesign.bignose.xyz/components/icon-button/)"
               ]
             },
             {
-              "source": "/docs/foundations/spacing/",
+              "source": "/components/field/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/foundations/spacing/, got https://bdesign.bignose.xyz/docs/foundations/spacing/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/field/, got https://bdesign.bignose.xyz/components/field/)"
               ]
             },
             {
-              "source": "/docs/foundations/radius/",
+              "source": "/components/input/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/foundations/radius/, got https://bdesign.bignose.xyz/docs/foundations/radius/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/input/, got https://bdesign.bignose.xyz/components/input/)"
               ]
             },
             {
-              "source": "/docs/foundations/elevation/",
+              "source": "/components/select/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/foundations/elevation/, got https://bdesign.bignose.xyz/docs/foundations/elevation/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/select/, got https://bdesign.bignose.xyz/components/select/)"
               ]
             },
             {
-              "source": "/docs/foundations/motion/",
+              "source": "/components/textarea/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/foundations/motion/, got https://bdesign.bignose.xyz/docs/foundations/motion/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/textarea/, got https://bdesign.bignose.xyz/components/textarea/)"
               ]
             },
             {
-              "source": "/docs/components/",
+              "source": "/components/avatar/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/, got https://bdesign.bignose.xyz/docs/components/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/avatar/, got https://bdesign.bignose.xyz/components/avatar/)"
               ]
             },
             {
-              "source": "/docs/components/heading/",
+              "source": "/components/badge/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/heading/, got https://bdesign.bignose.xyz/docs/components/heading/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/badge/, got https://bdesign.bignose.xyz/components/badge/)"
               ]
             },
             {
-              "source": "/docs/components/text/",
+              "source": "/components/card/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/text/, got https://bdesign.bignose.xyz/docs/components/text/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/card/, got https://bdesign.bignose.xyz/components/card/)"
               ]
             },
             {
-              "source": "/docs/components/button/",
+              "source": "/components/chip/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/button/, got https://bdesign.bignose.xyz/docs/components/button/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/chip/, got https://bdesign.bignose.xyz/components/chip/)"
               ]
             },
             {
-              "source": "/docs/components/icon-button/",
+              "source": "/components/dot/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/icon-button/, got https://bdesign.bignose.xyz/docs/components/icon-button/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/dot/, got https://bdesign.bignose.xyz/components/dot/)"
               ]
             },
             {
-              "source": "/docs/components/field/",
+              "source": "/components/ask-user-question/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/field/, got https://bdesign.bignose.xyz/docs/components/field/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/ask-user-question/, got https://bdesign.bignose.xyz/components/ask-user-question/)"
               ]
             },
             {
-              "source": "/docs/components/input/",
+              "source": "/components/chat/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/input/, got https://bdesign.bignose.xyz/docs/components/input/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/chat/, got https://bdesign.bignose.xyz/components/chat/)"
               ]
             },
             {
-              "source": "/docs/components/select/",
+              "source": "/components/chat-approval/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/select/, got https://bdesign.bignose.xyz/docs/components/select/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/chat-approval/, got https://bdesign.bignose.xyz/components/chat-approval/)"
               ]
             },
             {
-              "source": "/docs/components/textarea/",
+              "source": "/components/chat-artifact-panel/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/textarea/, got https://bdesign.bignose.xyz/docs/components/textarea/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/chat-artifact-panel/, got https://bdesign.bignose.xyz/components/chat-artifact-panel/)"
               ]
             },
             {
-              "source": "/docs/components/avatar/",
+              "source": "/components/chat-citation/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/avatar/, got https://bdesign.bignose.xyz/docs/components/avatar/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/chat-citation/, got https://bdesign.bignose.xyz/components/chat-citation/)"
               ]
             },
             {
-              "source": "/docs/components/badge/",
+              "source": "/components/chat-composer/",
               "problems": [
                 "no-redirect (status 200)",
-                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/badge/, got https://bdesign.bignose.xyz/docs/components/badge/)"
+                "final-url-mismatch (expected https://bdesign.bignose.xyz/zh/docs/components/chat-composer/, got https://bdesign.bignose.xyz/components/chat-composer/)"
               ]
             }
           ],
@@ -605,7 +617,7 @@
         {
           "name": "no-5xx",
           "result": "pass",
-          "detail": "0 5xx response(s) across 325 observed response(s)",
+          "detail": "0 5xx response(s) across 277 observed response(s)",
           "violationCount": 0,
           "violations": []
         },
@@ -677,7 +689,7 @@
         {
           "name": "sitemap-freshness",
           "result": "pass",
-          "detail": "age 47126s <= limit 5184000s"
+          "detail": "age 47946s <= limit 5184000s"
         }
       ]
     },
@@ -685,7 +697,10 @@
       "id": "G5",
       "name": "Structured data",
       "result": "fail",
-      "evidence": ["json-ld/summary.json", "records.jsonl"],
+      "evidence": [
+        "json-ld/summary.json",
+        "records.jsonl"
+      ],
       "checks": [
         {
           "name": "json-ld-blocks-present",
@@ -1323,7 +1338,9 @@
       "id": "G6",
       "name": "CWV",
       "result": "unmeasured",
-      "evidence": ["summary.json"],
+      "evidence": [
+        "summary.json"
+      ],
       "checks": [
         {
           "name": "lab-cwv",
@@ -1336,7 +1353,11 @@
       "id": "G7",
       "name": "GEO",
       "result": "pass",
-      "evidence": ["bots/summary.json", "robots.evidence.json", "run.json"],
+      "evidence": [
+        "bots/summary.json",
+        "robots.evidence.json",
+        "run.json"
+      ],
       "checks": [
         {
           "name": "bot-manifest-shape",

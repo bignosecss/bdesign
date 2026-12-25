@@ -1,7 +1,7 @@
 SEO baseline record — bdesign docs
 ==================================
 
-Date (UTC): 2026-12-25T03:28:29Z
+Date (UTC): 2026-12-25T03:42:09Z
 Command: node apps/docs/scripts/seo/audit.mjs --origin https://bdesign.bignose.xyz --urls apps/docs/seo/urls.current.json --out apps/docs/seo/baseline --baseline
 Site origin: https://bdesign.bignose.xyz
 Fetch origin: https://bdesign.bignose.xyz
@@ -14,7 +14,7 @@ Verdict: FAIL
 Gate results:
 - G1 Indexable set: pass — 5/5 checks pass
 - G2 Raw head: fail — canonical-count-one: 49 violation(s), 0 unmeasured; canonical-self: 49 violation(s), 0 unmeasured; canonical-target-200: 49 violation(s), 0 unmeasured
-- G3 Status codes: fail — redirect-cases: 98 case(s); 98 failed, 0 unmeasured
+- G3 Status codes: fail — redirect-cases: 50 case(s); 50 failed, 0 unmeasured
 - G4 Sitemap: pass — 6/6 checks pass
 - G5 Structured data: fail — json-ld-blocks-present: 49 violation(s), 0 unmeasured; json-ld-parse: 0 violation(s), 49 unmeasured; json-ld-validator: 0 violation(s), 49 unmeasured; json-ld-required-types: 49 violation(s), 0 unmeasured; json-ld-required-fields: 49 violation(s), 0 unmeasured; json-ld-visible-values: 0 violation(s), 49 unmeasured; json-ld-consumed-fields: 0 violation(s), 49 unmeasured
 - G6 CWV: unmeasured — lab-cwv: not run: earlier technical gate failed (G2:fail, G3:fail, G5:fail)

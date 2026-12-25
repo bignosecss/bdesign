@@ -159,22 +159,20 @@ test("unknown-paths.txt has >=100 unique, versioned, non-colliding paths", () =>
   assert.ok(unknownPaths.some((path) => /%[0-9A-F]{2}/.test(path)));
 });
 
-test("redirects.json covers 48 old docs, 46 legacy aliases and 4 ai-chat cases", () => {
+test("redirects.json covers 46 legacy aliases and 4 ai-chat cases; /docs/... is English", () => {
   assert.equal(validateRedirectFixture(redirects, target.urls).valid, true);
-  assert.equal(redirects.cases.length, 98);
+  assert.equal(redirects.cases.length, 50);
   assert.deepEqual(redirects.counts, {
-    "old-chinese-doc": 48,
     "legacy-section": 46,
     "removed-page": 4,
   });
-  const docsPaths = current.urls.filter((path) => path.startsWith("/docs/"));
-  assert.equal(docsPaths.length, 48);
+  const targetSet = new Set(target.urls);
   const bySource = new Map(redirects.cases.map((item) => [item.source, item]));
-  for (const source of docsPaths) {
-    const item = bySource.get(source);
-    assert.ok(item, `missing old Chinese redirect for ${source}`);
-    assert.equal(item.target, mirrorPath(source, "/zh"));
-    assert.equal(item.kind, "old-chinese-doc");
+  for (const source of target.urls) {
+    assert.ok(
+      !bySource.has(source),
+      `indexable English/Chinese target ${source} must not be redirected`,
+    );
   }
   const legacy = redirects.cases.filter((item) => item.kind === "legacy-section");
   for (const item of legacy) {
@@ -196,8 +194,7 @@ test("redirects.json covers 48 old docs, 46 legacy aliases and 4 ai-chat cases",
   ]) {
     assert.equal(bySource.get(source)?.target, "/zh/docs/components/chat/");
   }
-  assert.equal(new Set(redirects.cases.map((item) => item.source)).size, 98);
-  const targetSet = new Set(target.urls);
+  assert.equal(new Set(redirects.cases.map((item) => item.source)).size, 50);
   for (const item of redirects.cases) assert.ok(targetSet.has(item.target), item.target);
 });
 
