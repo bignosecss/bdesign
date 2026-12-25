@@ -1,13 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
-import { getSidebarGroups, isSidebarLinkActive, type SidebarLink } from "@/lib/docs-nav";
-import { useLocale } from "@/lib/use-locale";
+
+export type SidebarLink = { href: string; title: string };
+export type SidebarGroup = { id: string; title: string; items: SidebarLink[] };
 
 const stateTransition =
   "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)]";
+
+function routeKey(pathname: string): string {
+  const stripped = pathname.replace(/^\/zh(?=\/|$)/, "");
+  const trimmed = stripped.replace(/\/+$/, "");
+  return trimmed === "" ? "/" : trimmed;
+}
+
+function isSidebarLinkActive(href: string, pathname: string): boolean {
+  const path = routeKey(pathname);
+  const target = routeKey(href);
+  if (path === target) return true;
+  return target === "/docs/foundations" && path.startsWith("/docs/foundations/");
+}
 
 function NavLink({
   link,
@@ -57,21 +70,22 @@ function NavLink({
  * Flat docs navigation shared by the desktop sidebar and mobile directory dialog.
  * Each row owns its background: the current page uses a neutral raised surface,
  * and hovered rows fade their own surface fill in place (no moving indicator).
+ * Groups come from the server so route metadata stays out of the client bundle.
  */
 export function DocsSidebarGroups({
+  groups,
+  pathname,
   onNavigate,
   touch,
 }: {
+  groups: SidebarGroup[];
+  pathname: string;
   onNavigate?: () => void;
   touch?: boolean;
 }) {
-  const locale = useLocale();
-  const pathname = usePathname() ?? "/";
-  const sidebarGroups = getSidebarGroups(locale);
-
   return (
     <div className="flex flex-col gap-5">
-      {sidebarGroups.map((group) => (
+      {groups.map((group) => (
         <section key={group.id}>
           <p className="px-3 pb-1.5 text-label-sm text-content-tertiary">{group.title}</p>
           <ul aria-label={group.title} className="flex flex-col gap-0.5">

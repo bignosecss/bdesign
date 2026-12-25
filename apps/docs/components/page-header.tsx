@@ -1,4 +1,5 @@
-import { Heading, Text } from "@pterosaurscannotfly/bdesign-react";
+import { Heading } from "@bdesign-react/Heading";
+import { Text } from "@bdesign-react/Text";
 import Link from "next/link";
 import { getUi } from "@/lib/content/ui";
 import { getBreadcrumbs, getPager } from "@/lib/docs-nav";

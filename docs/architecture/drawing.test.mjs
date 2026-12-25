@@ -25,8 +25,12 @@ import {
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..");
 const EXPORTS = join(HERE, "exports");
-const FFMPEG = process.env.FFMPEG_PATH || "/opt/homebrew/bin/ffmpeg";
-const FFPROBE = process.env.FFPROBE_PATH || "/opt/homebrew/bin/ffprobe";
+const FFMPEG =
+  process.env.FFMPEG_PATH ||
+  (existsSync("/opt/homebrew/bin/ffmpeg") ? "/opt/homebrew/bin/ffmpeg" : "ffmpeg");
+const FFPROBE =
+  process.env.FFPROBE_PATH ||
+  (existsSync("/opt/homebrew/bin/ffprobe") ? "/opt/homebrew/bin/ffprobe" : "ffprobe");
 const DESIGN = readFileSync(join(REPO, "DESIGN.md"), "utf8");
 // Only the fenced YAML token blocks count as the source of truth (prose may quote hexes too).
 const YAML = (DESIGN.match(/```yaml[\s\S]*?```/g) || []).join("\n");

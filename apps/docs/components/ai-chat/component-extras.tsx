@@ -1,4 +1,5 @@
-import { Heading, Text } from "@pterosaurscannotfly/bdesign-react";
+import { Heading } from "@bdesign-react/Heading";
+import { Text } from "@bdesign-react/Text";
 import { VideoFigure } from "@/components/video-figure";
 import { getComponentOverlay } from "@/lib/content/components";
 import type { Locale } from "@/lib/i18n";

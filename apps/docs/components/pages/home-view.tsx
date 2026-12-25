@@ -1,4 +1,6 @@
-import { Button, Heading, Text } from "@pterosaurscannotfly/bdesign-react";
+import { Button } from "@bdesign-react/Button";
+import { Heading } from "@bdesign-react/Heading";
+import { Text } from "@bdesign-react/Text";
 import tokens from "@pterosaurscannotfly/bdesign/tokens.json";
 import Link from "next/link";
 import type { ReactNode } from "react";

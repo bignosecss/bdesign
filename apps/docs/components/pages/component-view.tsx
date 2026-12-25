@@ -1,4 +1,5 @@
-import { Heading, Text } from "@pterosaurscannotfly/bdesign-react";
+import { Heading } from "@bdesign-react/Heading";
+import { Text } from "@bdesign-react/Text";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
@@ -6,11 +7,11 @@ import {
   AskUserQuestionExtras,
   ChatMessageRailExtras,
 } from "@/components/ai-chat/component-extras";
-import { VocabularySection } from "@/components/ai-chat/vocabulary-grid";
 import { CodeBlock } from "@/components/code-block";
 import { ComponentInstallation } from "@/components/component-installation";
 import { CopyButton } from "@/components/copy-button";
 import { DemoRenderer } from "@/components/demo-renderer";
+import { VocabularyLoader } from "@/components/vocabulary-loader";
 import { PageHeader } from "@/components/page-header";
 import { PropTable } from "@/components/prop-table";
 import { getA11yNote } from "@/lib/a11y";
@@ -271,7 +272,7 @@ export async function ComponentView({ locale, slug }: { locale: Locale; slug: st
           <Heading level={2} size="lg" id={componentSectionIds.vocabulary}>
             {sectionLabels.vocabulary}
           </Heading>
-          <VocabularySection component={entry.name} />
+          <VocabularyLoader component={entry.name} />
         </section>
       ) : null}
 

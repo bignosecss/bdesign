@@ -1,8 +1,11 @@
 "use client";
 
-import { Badge, Button, Chip, Text } from "@pterosaurscannotfly/bdesign-react";
+import { Badge } from "@bdesign-react/Badge";
+import { Button } from "@bdesign-react/Button";
+import { Chip } from "@bdesign-react/Chip";
+import { Text } from "@bdesign-react/Text";
 import { useState } from "react";
-import { getShowcase } from "@/lib/content/pages";
+import { getShowcase } from "@/lib/content/showcase";
 import { formatMessage, localePath } from "@/lib/i18n";
 import { useLocale } from "@/lib/use-locale";
 import { ShowcaseCard } from "./card-shell";

@@ -38,6 +38,7 @@ import {
   findMissingRequiredTypes,
   findUnconsumedFields,
   findVisibilityFailures,
+  groupByJsonLdShape,
   parseJsonLdBlocks,
   requiredTypeGroupsForPath,
   validateWithSchemaOrg,
@@ -93,6 +94,7 @@ Options:
   --revalidate-seconds <n>  Override declared sitemap revalidation interval
   --run-id <iso>            Set run id (YYYY-MM-DDTHH:MM:SSZ; gate uses this)
   --static-dir <dir>        Local export dir for sitemap file-mtime freshness fallback
+  --validator-ssh <host>    Validate JSON-LD through this SSH host's egress (default env SEO_VALIDATOR_SSH)
   --baseline                Baseline/report-only mode: exit 0 after writing artifacts
   --report-only             Same exit behavior as --baseline
   --skip-cwv                Development only: skip LHCI lab CWV (leaves G6 unmeasured)
@@ -113,6 +115,7 @@ const VALUE_OPTIONS = new Set([
   "--revalidate-seconds",
   "--run-id",
   "--static-dir",
+  "--validator-ssh",
 ]);
 const BOOLEAN_FLAGS = new Set([
   "--baseline",
@@ -228,6 +231,12 @@ async function runAudit(cli, rawArgs, scratch) {
     "site origin",
   );
   const originCtx = { siteOrigin, fetchOrigin };
+  const validatorSshRaw = options["--validator-ssh"] ?? process.env.SEO_VALIDATOR_SSH ?? null;
+  if (validatorSshRaw !== null && !/^[A-Za-z0-9._@-]+$/.test(validatorSshRaw)) {
+    throw new Error("--validator-ssh must be a valid SSH host name");
+  }
+  const validatorSsh = validatorSshRaw || null;
+  const validatorTransport = validatorSsh ? `ssh:${validatorSsh}` : "direct";
   const outDir = options["--out"]
     ? resolve(process.cwd(), options["--out"])
     : join(REPO_ROOT, "apps/docs/.seo-audit", runId);
@@ -268,6 +277,11 @@ async function runAudit(cli, rawArgs, scratch) {
     curl: curlVersion,
     lhci: lhciInfo.version,
     lhciSource: lhciInfo.source,
+    schemaValidator: {
+      endpoint: "https://validator.schema.org/validate",
+      transport: validatorTransport,
+      sshHost: validatorSsh,
+    },
   };
   const revalidateRaw = options["--revalidate-seconds"] ?? config.revalidateSeconds ?? null;
   const revalidateSeconds = revalidateRaw === null ? null : Number(revalidateRaw);
@@ -550,6 +564,8 @@ async function runAudit(cli, rawArgs, scratch) {
       jsonLdValidation: null,
       jsonLdValidatorErrors: null,
       jsonLdValidatorError: null,
+      jsonLdShapeHash: null,
+      jsonLdShapeRepresentative: null,
       jsonLdMissingTypes: null,
       jsonLdMissingFields: null,
       jsonLdVisibilityFailures: null,
@@ -682,21 +698,90 @@ async function runAudit(cli, rawArgs, scratch) {
   }
 
   /* JSON-LD validator ------------------------------------------------------- */
+  // Local parse/required/visibility/consumed checks run on every page above;
+  // validator.schema.org is called once per distinct normalized schema shape
+  // (types + field structure, ignoring scalar values) with backoff retries, and
+  // each shape result is mapped to every member page.
   const validatorTargets = works.filter(
     (work) =>
       work.record.status === 200 && work.parsedJsonLd && work.parsedJsonLd.parsed.length > 0,
   );
-  const validationResults = new Map();
-  await mapLimit(validatorTargets, 4, async (work) => {
-    const slug = slugs.get(work.record.path);
-    const validationHtml = buildJsonLdValidationHtml(work.parsedJsonLd.parsed);
-    const result = await validateWithSchemaOrg({ validationHtml });
-    validationResults.set(work.record.path, result);
+  const shapeGroups = groupByJsonLdShape(
+    validatorTargets.map((work) => ({
+      path: work.record.path,
+      url: work.record.url,
+      parsed: work.parsedJsonLd.parsed,
+    })),
+  );
+  const shapeFile = (shapeHash) =>
+    `json-ld/shapes/${String(shapeHash)
+      .replace(/^sha256:/, "")
+      .slice(0, 16)}.json`;
+  const shapeResults = new Map();
+  const shapeArtifacts = [];
+  await mapLimit(shapeGroups, 1, async (group) => {
+    const validationHtml = buildJsonLdValidationHtml(group.representative.parsed);
+    const result = await validateWithSchemaOrg({ validationHtml, sshHost: validatorSsh });
+    shapeResults.set(group.shapeHash, result);
+    const memberUrls = group.members.map((member) => member.url);
     const rawFile = result.ok
-      ? result.response
-      : { ok: false, error: result.error, endpoint: result.endpoint };
-    await writeOut(`json-ld/pages/${slug}.json`, `${JSON.stringify(rawFile, null, 2)}\n`);
+      ? {
+          ...result.response,
+          ok: true,
+          shapeHash: group.shapeHash,
+          shape: group.shape,
+          representativeUrl: group.representative.url,
+          representativePath: group.representative.path,
+          memberCount: memberUrls.length,
+          members: memberUrls,
+          httpStatus: result.httpStatus,
+          attempts: result.attempts,
+          transport: result.transport ?? validatorTransport,
+          totalNumErrors: result.totalNumErrors,
+          totalNumWarnings: result.totalNumWarnings,
+          errors: result.errors,
+        }
+      : {
+          ok: false,
+          shapeHash: group.shapeHash,
+          shape: group.shape,
+          representativeUrl: group.representative.url,
+          representativePath: group.representative.path,
+          memberCount: memberUrls.length,
+          members: memberUrls,
+          error: result.error,
+          endpoint: result.endpoint,
+          attempts: result.attempts ?? null,
+          transport: result.transport ?? validatorTransport,
+        };
+    const fileName = shapeFile(group.shapeHash);
+    await writeOut(fileName, `${JSON.stringify(rawFile, null, 2)}\n`);
+    shapeArtifacts.push({
+      shapeHash: group.shapeHash,
+      shape: group.shape,
+      representativeUrl: group.representative.url,
+      representativePath: group.representative.path,
+      memberCount: memberUrls.length,
+      members: memberUrls,
+      validation: result.ok ? "validated" : "unmeasured",
+      validatorErrors: result.ok ? result.totalNumErrors : null,
+      warnings: result.ok ? result.totalNumWarnings : null,
+      validatorError: result.ok ? null : result.error,
+      httpStatus: result.ok ? result.httpStatus : null,
+      attempts: result.attempts ?? null,
+      transport: result.transport ?? validatorTransport,
+      rawResponse: fileName,
+    });
   });
+  const shapeInfoByPath = new Map();
+  for (const group of shapeGroups) {
+    for (const member of group.members) {
+      shapeInfoByPath.set(member.path, {
+        group,
+        result: shapeResults.get(group.shapeHash),
+      });
+    }
+  }
   for (const work of works) {
     const record = work.record;
     if (record.status !== 200 || !work.parsedJsonLd) continue;
@@ -713,7 +798,10 @@ async function runAudit(cli, rawArgs, scratch) {
       record.jsonLdWarnings = null;
       continue;
     }
-    const result = validationResults.get(record.path);
+    const shapeInfo = shapeInfoByPath.get(record.path);
+    const result = shapeInfo?.result;
+    record.jsonLdShapeHash = shapeInfo?.group.shapeHash ?? null;
+    record.jsonLdShapeRepresentative = shapeInfo?.group.representative.url ?? null;
     if (result?.ok) {
       record.jsonLdValidation = "validated";
       record.jsonLdValidatorErrors = result.totalNumErrors;
@@ -728,7 +816,13 @@ async function runAudit(cli, rawArgs, scratch) {
   }
   const jsonLdSummary = {
     validator: "https://validator.schema.org/validate",
-    validatorCalls: validationResults.size,
+    validatorTransport,
+    validatorCalls: shapeGroups.length,
+    validatorHttpAttempts: shapeArtifacts.reduce(
+      (sum, shape) => sum + (Number.isInteger(shape.attempts) ? shape.attempts : 0),
+      0,
+    ),
+    shapes: shapeArtifacts,
     pages: works
       .filter((work) => work.record.status === 200)
       .map((work) => {
@@ -743,14 +837,13 @@ async function runAudit(cli, rawArgs, scratch) {
           validatorErrors: record.jsonLdValidatorErrors,
           warnings: record.jsonLdWarnings,
           validatorError: record.jsonLdValidatorError,
+          shapeHash: record.jsonLdShapeHash,
+          shapeRepresentative: record.jsonLdShapeRepresentative,
           missingTypes: record.jsonLdMissingTypes,
           missingFields: record.jsonLdMissingFields,
           visibilityFailures: record.jsonLdVisibilityFailures,
           unconsumedFields: record.jsonLdUnconsumedFields,
-          rawResponse:
-            record.jsonLdValidation === "validated" || record.jsonLdValidation === "unmeasured"
-              ? `json-ld/pages/${slugs.get(record.path)}.json`
-              : null,
+          rawResponse: record.jsonLdShapeHash ? shapeFile(record.jsonLdShapeHash) : null,
         };
       }),
   };
@@ -1194,7 +1287,7 @@ async function runAudit(cli, rawArgs, scratch) {
     "summary.txt",
   ];
   if (sitemapEvidence.files.length > 1) artifacts.push("sitemaps/");
-  if (validationResults.size > 0) artifacts.push("json-ld/pages/");
+  if (shapeGroups.length > 0) artifacts.push("json-ld/shapes/");
   if (botSummary) artifacts.push("bots/summary.json", "bots/");
   if (cwvInfo) artifacts.push("lhci/lighthouserc.json", "lhci/collect.log");
   if (cwvInfo && !cwvInfo.error) artifacts.push("lhci/summary.json", "lhci/lhr/");
@@ -1218,7 +1311,7 @@ async function runAudit(cli, rawArgs, scratch) {
     "Field CWV p75 (LCP/INP/CLS): unmeasured — no CrUX API key or RUM collector; report-only, not a launch gate. Next step: query CrUX for representative URLs after the pre-registered 14-day window.",
     "GSC indexing/impressions/clicks: unmeasured — no Search Console credentials; lagging only, never a launch gate.",
     "Citation-bot fetch (G7) covers the representative CWV URL list for each declared citation UA, not every indexable URL; training bots are listed but intentionally not fetched.",
-    "Schema validation requires network access to validator.schema.org; validator failures are recorded as unmeasured, never pass.",
+    `Schema validation calls validator.schema.org once per distinct normalized JSON-LD shape (types + field structure, scalar values ignored) on one representative URL with backoff retries (transport: ${validatorTransport}), and maps the result to every shape member; local parse, required-type, required-field, visibility and consumed-field checks still run on every page. Validator failures are recorded as unmeasured, never pass.`,
     "Visible-value checking requires JSON-LD name/headline/description/alternateName strings to appear in raw body text; JSON-LD descriptions must be page-visible copy.",
     `Sitemap freshness compares sitemap lastmod/Last-Modified against 2x the configured revalidate interval (${revalidateSeconds ?? "unset"}s; ${config.revalidateSecondsBasis ?? "config.json"}).`,
     `robots.txt: ${
@@ -1293,6 +1386,7 @@ async function runAudit(cli, rawArgs, scratch) {
     lagging,
     limitations,
     artifacts,
+    schemaValidator: tools.schemaValidator,
     cwv: cwvInfo,
     bots: botSummary
       ? {
@@ -1338,6 +1432,7 @@ async function runAudit(cli, rawArgs, scratch) {
     mode: baseline ? "baseline" : reportOnly ? "report-only" : "gate",
     options: { skipCwv, continueOnFail: explicitContinue, revalidateSeconds },
     cwvUrls: cwvPaths,
+    schemaValidator: tools.schemaValidator,
     verdict,
   };
   await writeOut("run.json", `${JSON.stringify(runJson, null, 2)}\n`);

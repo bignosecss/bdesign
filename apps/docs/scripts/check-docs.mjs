@@ -11,7 +11,8 @@
  *     lib/registry.ts in both directions
  *   - the app route tree (route groups removed) yields 49 English + 49 Chinese routes with
  *     locale parity; every route has routes.json metadata in both locales; every literal internal
- *     link, navigation table entry and README site URL resolves to one of the 98 routes
+ *     link, navigation table entry and README site URL resolves to one of the 98 routes, with
+ *     README.md pointing at English default URLs and README.zh-CN.md at /zh/ URLs
  *   - every page under app/(en)/docs/resources is listed in lib/nav.ts resources, has a /zh
  *     mirror and every resources entry has a page
  *   - every `pnpm <name>` command in both getting-started COMMANDS tables exists in root
@@ -481,13 +482,21 @@ for (const readme of ["README.md", "README.zh-CN.md"]) {
     errors.push(`${readme} is missing`);
     continue;
   }
+  const zhReadme = readme === "README.zh-CN.md";
   const source = readFileSync(file, "utf8");
   for (const match of source.matchAll(/https:\/\/bdesign\.bignose\.xyz(?:\/([^)\s"<>]*))?/g)) {
     const tail = (match[1] ?? "").replace(/[.,;:]$/, "");
-    if (!tail || /\.[a-z0-9]+$/i.test(tail)) continue;
-    const normalized = normalizeHref(`/${tail}`);
+    if (tail && /\.[a-z0-9]+$/i.test(tail)) continue;
+    const normalized = normalizeHref(tail ? `/${tail}` : "/");
     if (!routes.has(normalized)) {
       errors.push(`${readme}: site link "${match[0]}" has no route`);
+      continue;
+    }
+    const isZhRoute = normalized === "/zh" || normalized.startsWith("/zh/");
+    if (zhReadme && !isZhRoute) {
+      errors.push(`${readme}: site link "${match[0]}" must point to a /zh/ route`);
+    } else if (!zhReadme && isZhRoute) {
+      errors.push(`${readme}: site link "${match[0]}" must point to the English default route`);
     }
   }
 }

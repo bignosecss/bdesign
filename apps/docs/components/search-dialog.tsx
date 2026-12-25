@@ -1,6 +1,7 @@
 "use client";
 
-import { Dialog, IconButton } from "@pterosaurscannotfly/bdesign-react";
+import { Dialog } from "@bdesign-react/Dialog";
+import { IconButton } from "@bdesign-react/IconButton";
 import { useEffect, useRef, useState } from "react";
 import { getUi } from "@/lib/content/ui";
 import { formatMessage } from "@/lib/i18n";

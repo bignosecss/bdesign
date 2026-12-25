@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "@pterosaurscannotfly/bdesign-react";
+import { Menu } from "@bdesign-react/Menu";
 import { useRef } from "react";
 import { getUi } from "@/lib/content/ui";
 import { cn } from "@/lib/cn";

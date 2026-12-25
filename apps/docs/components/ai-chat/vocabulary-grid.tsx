@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@pterosaurscannotfly/bdesign-react";
+import { Button } from "@bdesign-react/Button";
 import Link from "next/link";
 import { useRef, type ComponentType } from "react";
 import { getUi } from "@/lib/content/ui";

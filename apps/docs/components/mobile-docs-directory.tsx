@@ -1,13 +1,21 @@
 "use client";
 
-import { Button, Dialog, IconButton } from "@pterosaurscannotfly/bdesign-react";
+import { Button } from "@bdesign-react/Button";
+import { Dialog } from "@bdesign-react/Dialog";
+import { IconButton } from "@bdesign-react/IconButton";
 import { useState } from "react";
 import { getUi } from "@/lib/content/ui";
 import { useLocale } from "@/lib/use-locale";
-import { DocsSidebarGroups } from "./docs-sidebar-groups";
+import { DocsSidebarGroups, type SidebarGroup } from "./docs-sidebar-groups";
 
 /** Below lg the sidebar becomes a docs-directory Dialog drawer opened from the content header. */
-export function MobileDocsDirectory() {
+export function MobileDocsDirectory({
+  groups,
+  pathname,
+}: {
+  groups: SidebarGroup[];
+  pathname: string;
+}) {
   const [open, setOpen] = useState(false);
   const ui = getUi(useLocale());
 
@@ -47,12 +55,18 @@ export function MobileDocsDirectory() {
                 stroke="currentColor"
                 strokeWidth="1.5"
                 strokeLinecap="round"
+                strokeLinejoin="round"
               />
             </svg>
           </Dialog.Close>
         </div>
         <nav aria-label={ui.mobileDocsDirectory.navAria} className="mt-5 flex flex-col gap-6">
-          <DocsSidebarGroups touch onNavigate={() => setOpen(false)} />
+          <DocsSidebarGroups
+            groups={groups}
+            pathname={pathname}
+            touch
+            onNavigate={() => setOpen(false)}
+          />
         </nav>
       </Dialog.Content>
     </Dialog>

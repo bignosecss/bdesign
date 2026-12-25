@@ -1,6 +1,7 @@
 "use client";
 
-import { Heading, Tabs } from "@pterosaurscannotfly/bdesign-react";
+import { Heading } from "@bdesign-react/Heading";
+import { Tabs } from "@bdesign-react/Tabs";
 import { useEffect, useId, useRef, useState } from "react";
 import { getUi } from "@/lib/content/ui";
 import { cn } from "@/lib/cn";

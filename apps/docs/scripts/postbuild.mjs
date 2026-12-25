@@ -2,6 +2,8 @@
 /**
  * Post-build steps for the static export:
  *   - index out/ with Pagefind and verify en + zh-cn indexes were produced
+ *   - run the translation gate against the built HTML (English visible text free of CJK,
+ *     Chinese pages present and localized)
  *   - generate `<route>.md` for all 49 routes in both locales plus mds/llms manifests
  *   - copy DESIGN.md to out/design.md and verify every endpoint, front matter field,
  *     llms.txt listing, llms-full.txt body and raw source
@@ -65,6 +67,17 @@ if (pagefindProblems.length > 0) {
   console.error(`docs: Pagefind verification failed (${pagefindProblems.length} problem(s)):`);
   for (const problem of pagefindProblems) console.error(`  - ${problem}`);
   process.exit(1);
+}
+
+/* Built HTML translation parity -------------------------------------------- */
+const translationCheck = spawnSync(
+  process.execPath,
+  ["scripts/check-translations.mjs", "--out", OUT],
+  { stdio: "inherit" },
+);
+if (translationCheck.status !== 0) {
+  console.error("docs: built HTML translation parity check failed");
+  process.exit(translationCheck.status ?? 1);
 }
 
 /* Markdown endpoints + llms manifests ------------------------------------- */

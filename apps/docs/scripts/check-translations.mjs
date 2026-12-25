@@ -15,8 +15,9 @@
  *   - every English HTML route's visible text must contain no CJK
  *   - every Chinese route must exist with CJK visible text (full locale parity)
  *
- * Writes nothing. Exits non-zero on any gap; prints per-file placeholder counts
- * so T1/T2 can track remaining work. U4 wires --out into postbuild/CI.
+ * Writes nothing. Exits non-zero on any gap; prints per-file placeholder counts.
+ * `pnpm check` runs the structure gate and `pnpm docs:build` postbuild runs
+ * `--out out`, so built English pages cannot leak CJK and Chinese pages stay complete.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";

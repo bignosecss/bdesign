@@ -1,8 +1,16 @@
 import { getUi } from "@/lib/content/ui";
 import type { Locale } from "@/lib/i18n";
-import { DocsSidebarGroups } from "./docs-sidebar-groups";
+import { DocsSidebarGroups, type SidebarGroup } from "./docs-sidebar-groups";
 
-export function DocsSidebar({ locale }: { locale: Locale }) {
+export function DocsSidebar({
+  locale,
+  groups,
+  pathname,
+}: {
+  locale: Locale;
+  groups: SidebarGroup[];
+  pathname: string;
+}) {
   const ui = getUi(locale);
   return (
     <aside
@@ -14,7 +22,7 @@ export function DocsSidebar({ locale }: { locale: Locale }) {
         aria-label={ui.sidebar.navAria}
         className="bd-scroll sticky top-20 -mx-1 flex max-h-[calc(100dvh-6rem)] flex-col overflow-y-auto px-1 pb-8"
       >
-        <DocsSidebarGroups />
+        <DocsSidebarGroups groups={groups} pathname={pathname} />
       </nav>
     </aside>
   );

@@ -5,7 +5,7 @@ import { releaseVersion } from "@/lib/release";
 export default function HomeLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <SiteHeader version={releaseVersion} locale="en" />
+      <SiteHeader version={releaseVersion} locale="en" path="/" />
       <main id="content" tabIndex={-1} className="w-full px-5">
         {children}
       </main>

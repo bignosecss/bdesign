@@ -1,4 +1,5 @@
-import { Heading, Text } from "@pterosaurscannotfly/bdesign-react";
+import { Heading } from "@bdesign-react/Heading";
+import { Text } from "@bdesign-react/Text";
 import tokens from "@pterosaurscannotfly/bdesign/tokens.json";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

@@ -1,4 +1,4 @@
-import { Heading } from "@pterosaurscannotfly/bdesign-react";
+import { Heading } from "@bdesign-react/Heading";
 import { DemoPreview } from "@/components/demo-preview";
 import { PageHeader } from "@/components/page-header";
 import { getPatterns } from "@/lib/content/pages";

@@ -1,4 +1,5 @@
-import { Heading, Text } from "@pterosaurscannotfly/bdesign-react";
+import { Heading } from "@bdesign-react/Heading";
+import { Text } from "@bdesign-react/Text";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { getComponentOverlay } from "@/lib/content/components";

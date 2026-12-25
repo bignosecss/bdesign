@@ -1,10 +1,5 @@
-import { DocsShell } from "@/components/docs-shell";
-import { releaseVersion } from "@/lib/release";
+import type { ReactNode } from "react";
 
-export default function DocsLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <DocsShell version={releaseVersion} locale="en">
-      {children}
-    </DocsShell>
-  );
+export default function DocsLayout({ children }: { children: ReactNode }) {
+  return children;
 }

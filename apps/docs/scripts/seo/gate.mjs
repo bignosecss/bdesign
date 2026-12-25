@@ -27,6 +27,7 @@ Options:
   --out <dir>     Artifact directory (default apps/docs/.seo-audit/<runId>)
   --urls <file>   Indexable URL set (default apps/docs/seo/urls.target.json)
   --port <n>      Static server port (default 4173)
+  --validator-ssh <host>  Validate JSON-LD through this SSH host's egress (or env SEO_VALIDATOR_SSH)
   --help          Show this help
 `;
 
@@ -38,11 +39,21 @@ function parseCli(argv) {
       options.help = true;
     } else if (arg === "--skip-build") {
       options.skipBuild = true;
-    } else if (arg === "--out" || arg === "--urls" || arg === "--port") {
+    } else if (
+      arg === "--out" ||
+      arg === "--urls" ||
+      arg === "--port" ||
+      arg === "--validator-ssh"
+    ) {
       const value = argv[++index];
       if (!value) throw new Error(`missing value for ${arg}`);
       options[arg.slice(2).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())] = value;
-    } else if (arg.startsWith("--out=") || arg.startsWith("--urls=") || arg.startsWith("--port=")) {
+    } else if (
+      arg.startsWith("--out=") ||
+      arg.startsWith("--urls=") ||
+      arg.startsWith("--port=") ||
+      arg.startsWith("--validator-ssh=")
+    ) {
       const [key, ...rest] = arg.slice(2).split("=");
       const name = key.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
       options[name] = rest.join("=");
@@ -169,7 +180,7 @@ async function main() {
   try {
     server = await startServer(port);
     console.log(`seo gate: serving ${display(DOCS_OUT)} at ${server.origin}`);
-    const audit = await runAuditProcess([
+    const auditArgs = [
       "--origin",
       server.origin,
       "--urls",
@@ -180,7 +191,9 @@ async function main() {
       runId,
       "--static-dir",
       DOCS_OUT,
-    ]);
+    ];
+    if (options.validatorSsh) auditArgs.push("--validator-ssh", options.validatorSsh);
+    const audit = await runAuditProcess(auditArgs);
     if (audit.error) console.error(`seo gate: audit failed to start: ${audit.error.message}`);
     console.log(`seo gate: artifacts at ${display(outDir)}`);
     return audit.status;
