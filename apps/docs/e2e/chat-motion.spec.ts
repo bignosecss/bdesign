@@ -33,7 +33,7 @@ const CHAT_MESSAGE_RAIL_PAGE = "/docs/components/chat-message-rail/";
 
 /** Freeze the vocabulary demos so only the component demo under test animates. */
 async function pauseVocabulary(page: Page) {
-  const pause = page.getByRole("button", { name: "暂停所有演示" });
+  const pause = page.getByRole("button", { name: "Pause all demos" });
   if ((await pause.count()) > 0) await pause.click();
   await expect(page.getByTestId("chat-vocabulary")).toHaveAttribute("data-playing", "false");
 }
@@ -351,7 +351,7 @@ test.describe("ChatMessageRail", () => {
   test("documents the minimap recording on the component page", async ({ page }) => {
     await page.goto(CHAT_MESSAGE_RAIL_PAGE, { waitUntil: "networkidle" });
 
-    const video = page.getByLabel("消息小地图交互录屏");
+    const video = page.getByLabel("Message minimap interaction recording");
     await video.scrollIntoViewIfNeeded();
     await expect(video).toBeVisible();
     await expect(video).toHaveAttribute("poster", "/media/chat-message-rail/minimap-poster.png");

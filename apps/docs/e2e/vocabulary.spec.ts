@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
 import {
+  EN,
+  ZH,
   chatComponentSlug,
   chatTerms,
   chatTermsForComponent,
   chatVocabularyComponents,
-} from "../lib/chat-vocabulary";
+} from "./helpers";
 
 /**
  * The AI chat vocabulary now lives on the component docs pages that own each
@@ -26,7 +28,7 @@ test.describe("AI chat vocabulary on component pages", () => {
 
     for (const { slug, terms } of VOCABULARY_PAGES) {
       await page.goto(`/docs/components/${slug}/`, { waitUntil: "networkidle" });
-      await expect(page.getByRole("heading", { name: "词汇表", level: 2 })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Vocabulary", level: 2 })).toBeVisible();
       await expect(page.locator("article[data-term]")).toHaveCount(terms.length);
 
       for (const term of terms) {
@@ -35,6 +37,7 @@ test.describe("AI chat vocabulary on component pages", () => {
         await expect(card.locator(`#${term.id}-title`)).toHaveText(term.term);
         await expect(card).toContainText(term.sayThis);
         await expect(card).toContainText(term.impl);
+        await expect(card).toContainText("Say this");
         await expect(card).toContainText("Build with");
         await expect(card).toContainText("Related");
       }
@@ -52,12 +55,12 @@ test.describe("AI chat vocabulary on component pages", () => {
     const replays = page.locator('article[data-term] button[aria-label^="Replay "]');
     await expect(replays).toHaveCount(4);
 
-    await page.getByRole("button", { name: "暂停所有演示" }).click();
+    await page.getByRole("button", { name: "Pause all demos" }).click();
     await expect(gallery).toHaveAttribute("data-playing", "false");
-    await expect(page.getByRole("button", { name: "播放所有演示" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Play all demos" })).toBeVisible();
     await expect(replays.first()).toBeDisabled();
 
-    await page.getByRole("button", { name: "播放所有演示" }).click();
+    await page.getByRole("button", { name: "Play all demos" }).click();
     await expect(gallery).toHaveAttribute("data-playing", "true");
   });
 
@@ -69,8 +72,8 @@ test.describe("AI chat vocabulary on component pages", () => {
 
     const gallery = page.getByTestId("chat-vocabulary");
     await expect(gallery).toHaveAttribute("data-playing", "false");
-    await expect(page.getByText("检测到系统开启了“减少动态”")).toBeVisible();
-    await expect(page.getByRole("button", { name: "播放所有演示" })).toBeVisible();
+    await expect(page.getByText(EN.docs.vocabularyReducedMotion)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Play all demos" })).toBeVisible();
 
     const running = await page.evaluate(() => {
       return [...document.querySelectorAll("[data-demo] *")].filter((node) => {
@@ -170,5 +173,25 @@ test.describe("AI chat vocabulary on component pages", () => {
     });
     expect(forced.textFill).toBe(forced.color);
     expect(forced.textFill).not.toBe("rgba(0, 0, 0, 0)");
+  });
+});
+
+test.describe("Chinese vocabulary parity", () => {
+  test("Chinese vocabulary descriptions, headings and controls are localized under /zh", async ({
+    page,
+  }) => {
+    await page.goto("/zh/docs/components/chat-streaming-text/", { waitUntil: "networkidle" });
+
+    await expect(page.getByRole("heading", { name: "词汇表", level: 2 })).toBeVisible();
+    const cards = page.locator("article[data-term]");
+    await expect(cards).toHaveCount(4);
+    await expect(cards.first()).toContainText("新插入的文本块先透明");
+    await expect(page.getByRole("button", { name: ZH.docs.vocabularyPause })).toBeVisible();
+    await expect(page.getByTestId("chat-vocabulary")).toHaveAttribute("data-playing", "true");
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(page.getByText(ZH.docs.vocabularyReducedMotion)).toBeVisible();
+    await expect(page.getByRole("button", { name: ZH.docs.vocabularyPlay })).toBeVisible();
   });
 });

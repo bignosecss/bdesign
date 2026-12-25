@@ -8,16 +8,22 @@ import { localePath } from "@/lib/i18n";
 import { useLocale } from "@/lib/use-locale";
 import { ShowcaseCard } from "./showcase/card-shell";
 
+function firstDemo(demos: Record<string, ComponentType> | undefined): ComponentType | undefined {
+  if (!demos) return undefined;
+  return (demos.Basic ?? Object.values(demos)[0]) as ComponentType | undefined;
+}
+
 function demoFor(locale: "en" | "zh-CN", component: string): ComponentType | undefined {
-  const zh = demoMap[component]?.Basic as ComponentType | undefined;
-  const en = demoMapEn[component]?.Basic as ComponentType | undefined;
+  const zh = firstDemo(demoMap[component] as Record<string, ComponentType> | undefined);
+  const en = firstDemo(demoMapEn[component] as Record<string, ComponentType> | undefined);
   return locale === "en" ? (en ?? zh) : zh;
 }
 
 /**
  * Three live components on the docs introduction page. Uses the generated demo
  * maps so the English locale selects T2's *.demo.en.tsx modules when present
- * and falls back to the Chinese demo modules until then.
+ * and falls back to the Chinese demo modules until then. Components without a
+ * `Basic` export (Tabs exports `Filled`/`Underlined`) use their first demo.
  */
 export function DocsIntroDemos() {
   const locale = useLocale();

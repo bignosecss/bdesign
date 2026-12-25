@@ -1,19 +1,13 @@
-import { execFileSync } from "node:child_process";
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Visual baselines render with system fonts, and macOS major versions ship
- * slightly different font metrics: a line sitting at a wrap boundary can break
- * one character earlier or later. Key the baselines by macOS major so the
- * macOS CI runner and developer machines each compare against their own
- * rendering instead of drifting when either side updates.
+ * Visual baselines are rendered on Linux (Ubuntu 24.04) with the Playwright
+ * bundled Chromium pinned by the lockfile, and the CI visual job runs on
+ * ubuntu-24.04 with the same browser and the explicit font packages installed
+ * there. Snapshot filenames carry no OS tag because every committed baseline
+ * targets that one runner; regenerate them with `pnpm test:e2e --update-snapshots`
+ * inside the pinned Linux environment.
  */
-function platformTag(): string {
-  if (process.platform !== "darwin") return process.platform;
-  const version = execFileSync("sw_vers", ["-productVersion"], { encoding: "utf8" }).trim();
-  return `darwin${version.split(".")[0]}`;
-}
-
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -23,13 +17,13 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
-  snapshotPathTemplate: `{testDir}/{testFilePath}-snapshots/{arg}-{projectName}-${platformTag()}{ext}`,
+  snapshotPathTemplate: "{testDir}/{testFilePath}-snapshots/{arg}-{projectName}{ext}",
   use: {
     baseURL: "http://127.0.0.1:4173",
     colorScheme: "light",
     viewport: { width: 1280, height: 900 },
   },
-  projects: [{ name: "chrome", use: { ...devices["Desktop Chrome"], channel: "chrome" } }],
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command: "node scripts/serve.mjs",
     url: "http://127.0.0.1:4173/",
