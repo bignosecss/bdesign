@@ -176,11 +176,28 @@ test.describe("docs page header and copy page", () => {
     await expect(main.getByText("since 0.1.0", { exact: true })).toHaveCount(0);
 
     const actions = main.locator("[data-copy-page]").locator("xpath=..");
-    await expect(actions.getByRole("button", { name: "复制页面为 Markdown" })).toBeVisible();
+    const copyGroup = main.locator("[data-copy-page]");
+    await expect(copyGroup).toHaveAttribute("role", "group");
+    await expect(copyGroup).toHaveAccessibleName("页面复制操作");
+    await expect(actions.getByRole("button", { name: "复制页面", exact: true })).toBeVisible();
     const prev = main.locator('a[aria-label="上一页：Text"]');
     const next = main.locator('a[aria-label="下一页：IconButton"]');
     await expect(prev).toHaveAttribute("href", "/docs/components/text/");
     await expect(next).toHaveAttribute("href", "/docs/components/icon-button/");
+    for (const control of [
+      copyGroup.getByRole("button", { name: "复制页面", exact: true }),
+      copyGroup.getByRole("button", { name: "更多复制选项", exact: true }),
+      prev,
+      next,
+    ]) {
+      await expect(control).toHaveClass(/rounded-full/);
+      const box = await control.boundingBox();
+      expect(box).not.toBeNull();
+      if (box) {
+        expect(box.width).toBeGreaterThanOrEqual(48);
+        expect(box.height).toBeGreaterThanOrEqual(48);
+      }
+    }
     expect(await prev.evaluate((node) => Boolean(node.closest("nav")))).toBe(false);
     expect(await next.evaluate((node) => Boolean(node.closest("nav")))).toBe(false);
     await expect(page.getByRole("navigation", { name: "上一页和下一页" })).toHaveCount(1);
@@ -224,7 +241,7 @@ test.describe("docs page header and copy page", () => {
     await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
 
     const root = page.locator("[data-copy-page]");
-    const mainButton = root.getByRole("button", { name: "复制页面为 Markdown" });
+    const mainButton = root.getByRole("button", { name: "复制页面", exact: true });
     const before = await mainButton.boundingBox();
     await mainButton.click();
 
@@ -235,7 +252,7 @@ test.describe("docs page header and copy page", () => {
     await expect(root.getByRole("status")).toHaveText("已复制");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(markdown);
 
-    const copied = root.getByRole("button", { name: /已复制：复制页面为 Markdown/ });
+    const copied = root.getByRole("button", { name: "已复制", exact: true });
     await expect(copied).toHaveCount(1);
     expect(await copied.locator("span").allInnerTexts()).toEqual(["已复制"]);
     const after = await copied.boundingBox();
@@ -248,23 +265,29 @@ test.describe("docs page header and copy page", () => {
       "1px",
     );
 
-    const menuButton = root.getByRole("button", { name: "更多复制选项" });
+    const menuButton = root.getByRole("button", { name: "更多复制选项", exact: true });
     await menuButton.click();
     const menu = page.getByRole("menu");
     await expect(menu).toBeVisible();
 
-    const view = menu.getByRole("menuitem", { name: "查看 Markdown" });
+    const view = menu.getByRole("menuitem", {
+      name: /查看 Markdown\s*（在新标签页打开）/,
+    });
     await expect(view).toHaveAttribute("href", "/docs/components/button.md");
     await expect(view).toHaveAttribute("target", "_blank");
 
-    const chatGpt = menu.getByRole("menuitem", { name: "在 ChatGPT 中打开" });
+    const chatGpt = menu.getByRole("menuitem", {
+      name: /在 ChatGPT 中打开\s*（在新标签页打开）/,
+    });
     const chatGptHref = await chatGpt.getAttribute("href");
     expect(chatGptHref?.startsWith("https://chatgpt.com/?q=")).toBe(true);
     expect(decodeURIComponent(chatGptHref?.split("?q=")[1] ?? "")).toContain(
       `${siteUrl}/docs/components/button.md`,
     );
 
-    const claude = menu.getByRole("menuitem", { name: "在 Claude 中打开" });
+    const claude = menu.getByRole("menuitem", {
+      name: /在 Claude 中打开\s*（在新标签页打开）/,
+    });
     const claudeHref = await claude.getAttribute("href");
     expect(claudeHref?.startsWith("https://claude.ai/new?q=")).toBe(true);
     expect(decodeURIComponent(claudeHref?.split("?q=")[1] ?? "")).toContain(
@@ -282,17 +305,27 @@ test.describe("docs page header and copy page", () => {
     await expect(menu).toBeHidden();
   });
 
-  test("Copy Page reports failure in its status region when the endpoint is missing", async ({
+  test("Copy Page failure is visible, retryable and recovers on the next click", async ({
     page,
+    context,
   }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.route("**/docs/components/button.md", (route) =>
       route.fulfill({ status: 404, body: "missing" }),
     );
     await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
     const root = page.locator("[data-copy-page]");
-    await root.getByRole("button", { name: "复制页面为 Markdown" }).click();
+    await root.getByRole("button", { name: "复制页面", exact: true }).click();
     await expect(root.getByRole("status")).toHaveText("复制失败");
-    await expect(root.getByRole("button", { name: /复制失败：复制页面为 Markdown/ })).toBeVisible();
+    const failed = root.getByRole("button", { name: "复制失败", exact: true });
+    await expect(failed).toBeVisible();
+    await expect(failed).toBeEnabled();
+    await expect(failed).toHaveAttribute("aria-description", "再次点击重试");
+
+    await page.unroute("**/docs/components/button.md");
+    await failed.click();
+    await expect(root.getByRole("status")).toHaveText("已复制");
+    await expect(root.getByRole("button", { name: "已复制", exact: true })).toBeVisible();
   });
 
   test("Copy Page menu honors reduced motion", async ({ page }) => {

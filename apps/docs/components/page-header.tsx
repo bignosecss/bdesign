@@ -1,10 +1,7 @@
-import { Heading, Text } from "@pterosaurscannotfly/bdesign-react";
+import { Heading, IconButton, Text } from "@pterosaurscannotfly/bdesign-react";
 import Link from "next/link";
 import { getPager } from "@/lib/docs-nav";
 import { CopyPageButton } from "./copy-page";
-
-const arrowClasses =
-  "inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-surface-raised text-content-secondary no-underline transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] hover:bg-surface-raised-high hover:text-content-primary motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
 function ArrowLeftIcon() {
   return (
@@ -70,24 +67,28 @@ export function PageHeader({
       >
         <CopyPageButton mdHref={mdHref} />
         {pager.prev ? (
-          <Link
-            href={pager.prev.href}
-            aria-label={`上一页：${pager.prev.title}`}
+          <IconButton
+            label={`上一页：${pager.prev.title}`}
             title={`上一页：${pager.prev.title}`}
-            className={arrowClasses}
+            variant="ghost"
+            size="md"
+            className="text-content-navigation hover:text-content-primary"
+            render={<Link href={pager.prev.href} />}
           >
             <ArrowLeftIcon />
-          </Link>
+          </IconButton>
         ) : null}
         {pager.next ? (
-          <Link
-            href={pager.next.href}
-            aria-label={`下一页：${pager.next.title}`}
+          <IconButton
+            label={`下一页：${pager.next.title}`}
             title={`下一页：${pager.next.title}`}
-            className={arrowClasses}
+            variant="ghost"
+            size="md"
+            className="text-content-navigation hover:text-content-primary"
+            render={<Link href={pager.next.href} />}
           >
             <ArrowRightIcon />
-          </Link>
+          </IconButton>
         ) : null}
       </div>
     </header>
