@@ -273,8 +273,22 @@
       "kind": "component-index",
       "title": "Components",
       "heading": "Components",
-      "description": "{count} semantic components, each with usage rules, live demos, a props table, and accessibility notes.",
-      "navLabel": "Components"
+      "description": "Browse all 20 components and 13 AI Elements, plus the 6 AI Patterns that compose them — each with usage rules, live demos, and accessibility notes.",
+      "navLabel": "Components",
+      "toc": [
+        {
+          "id": "ai-patterns",
+          "label": "AI Patterns"
+        },
+        {
+          "id": "components",
+          "label": "Components"
+        },
+        {
+          "id": "ai-elements",
+          "label": "AI Elements"
+        }
+      ]
     },
     "/docs/patterns/forms": {
       "kind": "pattern",

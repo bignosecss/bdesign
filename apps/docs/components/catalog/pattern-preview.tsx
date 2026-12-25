@@ -1,0 +1,137 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import type { ComponentType } from "react";
+import type { Locale } from "@/lib/i18n";
+import { PreviewSkeleton, useNearViewport } from "./preview-slot";
+
+type PatternSlug =
+  | "research-answer"
+  | "permission"
+  | "clarify"
+  | "long-task"
+  | "failure-retry"
+  | "long-conversation";
+type PatternDemo = ComponentType<Record<string, never>>;
+
+function PatternLoading() {
+  return <PreviewSkeleton />;
+}
+
+/**
+ * One lazy chunk per AI Pattern demo and locale. Only the rendered locale's
+ * six modules are fetched; the shared patternDemoMap is not imported because
+ * it statically pulls every pattern, forms and feedback demo module.
+ */
+const PATTERN_DEMOS: Record<Locale, Record<PatternSlug, PatternDemo>> = {
+  en: {
+    "research-answer": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-research-answer.demo.en").then((module) => ({
+          default: module.ResearchAnswer,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    permission: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-permission.demo.en").then((module) => ({
+          default: module.PermissionBeforeAction,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    clarify: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-clarify.demo.en").then((module) => ({
+          default: module.ClarifyBeforeActing,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    "long-task": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-long-task.demo.en").then((module) => ({
+          default: module.LongTaskWithArtifact,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    "failure-retry": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-failure-retry.demo.en").then((module) => ({
+          default: module.FailureAndRetry,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    "long-conversation": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-long-conversation.demo.en").then((module) => ({
+          default: module.LongConversation,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+  },
+  "zh-CN": {
+    "research-answer": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-research-answer.demo").then((module) => ({
+          default: module.ResearchAnswer,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    permission: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-permission.demo").then((module) => ({
+          default: module.PermissionBeforeAction,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    clarify: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-clarify.demo").then((module) => ({
+          default: module.ClarifyBeforeActing,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    "long-task": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-long-task.demo").then((module) => ({
+          default: module.LongTaskWithArtifact,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    "failure-retry": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-failure-retry.demo").then((module) => ({
+          default: module.FailureAndRetry,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    "long-conversation": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-long-conversation.demo").then((module) => ({
+          default: module.LongConversation,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+  },
+};
+
+/**
+ * Lazy real preview for a pattern card: mounts the localized scripted scenario
+ * only once the card approaches the viewport. The scenario's own in-view
+ * observer pauses its timeline offscreen, and unmounting the card clears its
+ * timers. Under reduced motion the scenario stays idle; the inert stage hides
+ * its Play/Next-step control row because the preview cannot be operated.
+ */
+export function PatternPreviewSlot({ slug, locale }: { slug: string; locale: Locale }) {
+  const { ref, visible } = useNearViewport<HTMLDivElement>();
+  const Demo = visible ? (PATTERN_DEMOS[locale][slug as PatternSlug] ?? null) : null;
+
+  return (
+    <div
+      ref={ref}
+      data-catalog-slot={`pattern:${slug}`}
+      className="flex h-full w-full items-start justify-center [&_[data-ai-pattern-stage][data-motion='reduce']>div:first-child]:hidden"
+    >
+      {Demo ? <Demo /> : <PreviewSkeleton />}
+    </div>
+  );
+}

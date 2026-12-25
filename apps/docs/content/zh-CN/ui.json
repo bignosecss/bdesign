@@ -161,6 +161,28 @@
   "breadcrumbs": {
     "aria": "面包屑"
   },
+  "catalog": {
+    "patternsHeading": "AI 场景",
+    "counts": {
+      "scenarios": "{count} 个场景",
+      "components": "{count} 个组件",
+      "elements": "{count} 个元素"
+    },
+    "densityLabel": "组件展示为",
+    "density": {
+      "preview": "预览",
+      "index": "索引"
+    },
+    "categories": {
+      "Typography": "字体",
+      "Actions": "动作",
+      "Forms": "表单",
+      "Content": "内容",
+      "Navigation": "导航",
+      "Overlays": "浮层",
+      "Feedback": "反馈"
+    }
+  },
   "docs": {
     "usageCopy": "复制",
     "usageCopyAria": "复制 usage import 语句",
