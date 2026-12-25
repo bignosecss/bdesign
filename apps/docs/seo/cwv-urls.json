@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "reviewedAt": "2026-12-25",
+  "description": "Representative lab CWV URLs: one per template pair (home, docs intro, getting-started, a component page, a foundation page). Current baseline uses the current 5 equivalents; target uses en/zh pairs (10 URLs, at least 8).",
+  "sets": {
+    "current": [
+      "/",
+      "/docs/",
+      "/docs/getting-started/",
+      "/docs/components/button/",
+      "/docs/foundations/color/"
+    ],
+    "target": [
+      "/",
+      "/zh/",
+      "/docs/",
+      "/zh/docs/",
+      "/docs/getting-started/",
+      "/zh/docs/getting-started/",
+      "/docs/components/button/",
+      "/zh/docs/components/button/",
+      "/docs/foundations/color/",
+      "/zh/docs/foundations/color/"
+    ]
+  }
+}

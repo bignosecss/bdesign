@@ -2,7 +2,7 @@
   "name": "bdesign",
   "version": "0.1.0",
   "private": true,
-  "description": "bdesign \u2014 an independent, verifiable, self-documenting design system.",
+  "description": "bdesign — an independent, verifiable, self-documenting design system.",
   "engines": {
     "node": ">=22"
   },
@@ -22,7 +22,9 @@
     "lint:design": "node scripts/lint-design.mjs",
     "agents:setup": "node scripts/setup-agent-guidance.mjs",
     "agents:check": "node scripts/setup-agent-guidance.mjs --check",
-    "dev": "pnpm --filter @pterosaurscannotfly/docs run dev"
+    "dev": "pnpm --filter @pterosaurscannotfly/docs run dev",
+    "seo:gate": "pnpm --filter @pterosaurscannotfly/docs run seo:gate",
+    "seo:audit": "node apps/docs/scripts/seo/audit.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.0",

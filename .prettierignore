@@ -18,3 +18,4 @@ apps/docs/public/r
 # Generated / binary architecture exports and the bundled page
 docs/architecture/index.html
 docs/architecture/exports/
+apps/docs/.seo-audit/
