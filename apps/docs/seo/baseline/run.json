@@ -35,13 +35,7 @@
       "Claude-SearchBot",
       "Claude-User"
     ],
-    "training": [
-      "GPTBot",
-      "Google-Extended",
-      "ClaudeBot",
-      "CCBot",
-      "Applebot-Extended"
-    ]
+    "training": ["GPTBot", "Google-Extended", "ClaudeBot", "CCBot", "Applebot-Extended"]
   },
   "botManifest": {
     "path": "apps/docs/seo/bots.json",

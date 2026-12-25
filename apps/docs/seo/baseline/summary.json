@@ -16,12 +16,7 @@
       "id": "G1",
       "name": "Indexable set",
       "result": "pass",
-      "evidence": [
-        "set-diff.txt",
-        "robots.evidence.json",
-        "sitemap-diff.txt",
-        "records.jsonl"
-      ],
+      "evidence": ["set-diff.txt", "robots.evidence.json", "sitemap-diff.txt", "records.jsonl"],
       "checks": [
         {
           "name": "url-set-shape",
@@ -64,10 +59,7 @@
       "id": "G2",
       "name": "Raw head",
       "result": "fail",
-      "evidence": [
-        "records.jsonl",
-        "status-matrix.tsv"
-      ],
+      "evidence": ["records.jsonl", "status-matrix.tsv"],
       "checks": [
         {
           "name": "title-present",
@@ -431,11 +423,7 @@
       "id": "G3",
       "name": "Status codes",
       "result": "fail",
-      "evidence": [
-        "status-matrix.tsv",
-        "unknown-paths.tsv",
-        "redirects.tsv"
-      ],
+      "evidence": ["status-matrix.tsv", "unknown-paths.tsv", "redirects.tsv"],
       "checks": [
         {
           "name": "unknown-paths-404",
@@ -697,10 +685,7 @@
       "id": "G5",
       "name": "Structured data",
       "result": "fail",
-      "evidence": [
-        "json-ld/summary.json",
-        "records.jsonl"
-      ],
+      "evidence": ["json-ld/summary.json", "records.jsonl"],
       "checks": [
         {
           "name": "json-ld-blocks-present",
@@ -1338,9 +1323,7 @@
       "id": "G6",
       "name": "CWV",
       "result": "unmeasured",
-      "evidence": [
-        "summary.json"
-      ],
+      "evidence": ["summary.json"],
       "checks": [
         {
           "name": "lab-cwv",
@@ -1353,11 +1336,7 @@
       "id": "G7",
       "name": "GEO",
       "result": "pass",
-      "evidence": [
-        "bots/summary.json",
-        "robots.evidence.json",
-        "run.json"
-      ],
+      "evidence": ["bots/summary.json", "robots.evidence.json", "run.json"],
       "checks": [
         {
           "name": "bot-manifest-shape",

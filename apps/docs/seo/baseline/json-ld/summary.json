@@ -12,15 +12,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -36,18 +28,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -63,18 +44,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -90,18 +60,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -117,18 +76,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -144,18 +92,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -171,18 +108,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -198,18 +124,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -225,18 +140,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -252,18 +156,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -279,18 +172,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -306,18 +188,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -333,18 +204,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -360,18 +220,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -387,18 +236,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -414,18 +252,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -441,18 +268,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -468,18 +284,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -495,18 +300,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -522,18 +316,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -549,18 +332,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -576,18 +348,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -603,18 +364,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -630,18 +380,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -657,18 +396,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -684,18 +412,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -711,18 +428,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -738,18 +444,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -765,18 +460,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -792,18 +476,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -819,18 +492,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -846,18 +508,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -873,18 +524,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -900,18 +540,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -927,18 +556,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -954,18 +572,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -981,18 +588,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -1008,18 +604,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -1035,18 +620,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -1062,18 +636,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -1089,18 +652,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -1116,18 +668,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -1143,18 +684,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -1170,18 +700,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -1197,18 +716,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -1224,18 +732,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -1251,18 +748,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -1278,18 +764,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
@@ -1305,18 +780,7 @@
       "validatorErrors": null,
       "warnings": null,
       "validatorError": null,
-      "missingTypes": [
-        [
-          "WebSite"
-        ],
-        [
-          "WebPage",
-          "TechArticle"
-        ],
-        [
-          "BreadcrumbList"
-        ]
-      ],
+      "missingTypes": [["WebSite"], ["WebPage", "TechArticle"], ["BreadcrumbList"]],
       "missingFields": [],
       "visibilityFailures": [],
       "unconsumedFields": [],
