@@ -404,27 +404,47 @@ export function FoundationView({ locale, slug }: { locale: Locale; slug: string 
       );
       break;
     case "elevation": {
+      // Stage each shadow the way components use it, so the specimen keeps a visible edge in dark
+      // mode, where surface.default matches surface.page: a selected tab lifts off a muted track,
+      // and an overlay pairs the shadow with border.default.
       const shadows = [
-        { name: "elevation-sm", token: componentTokens["elevation-sm.shadow"] },
-        { name: "elevation-overlay", token: componentTokens["elevation-overlay.shadow"] },
+        {
+          name: "elevation-sm",
+          token: componentTokens["elevation-sm.shadow"],
+          frame: "bg-surface-muted",
+          surface: "rounded-full bg-surface-default px-3 py-1 text-label-md text-content-primary",
+        },
+        {
+          name: "elevation-overlay",
+          token: componentTokens["elevation-overlay.shadow"],
+          frame: "bg-surface-page",
+          surface:
+            "flex h-16 w-4/5 items-center justify-center rounded-lg border border-border-default bg-surface-default text-label-sm text-content-secondary",
+        },
       ];
       body = (
-        <ul className="grid gap-8 sm:grid-cols-2">
-          {shadows.map(({ name, token }) => (
-            <li key={name} className="flex flex-col gap-2">
-              <span
-                aria-hidden="true"
-                className="flex h-24 items-center justify-center rounded-lg bg-surface-default"
-                style={{ boxShadow: token?.value }}
-              >
-                <span className="text-label-sm text-content-secondary">{name}</span>
-              </span>
-              <span className="font-mono text-label-sm text-content-secondary">
-                {token?.cssVar}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="grid gap-8 sm:grid-cols-2">
+            {shadows.map(({ name, token, frame, surface }) => (
+              <li key={name} className="flex flex-col gap-2">
+                <span
+                  aria-hidden="true"
+                  className={`flex h-24 items-center justify-center rounded-lg ${frame}`}
+                >
+                  <span className={surface} style={{ boxShadow: token?.value }}>
+                    {name}
+                  </span>
+                </span>
+                <span className="font-mono text-label-sm text-content-secondary">
+                  {token?.cssVar}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <Text as="p" size="body-sm" tone="secondary" className="max-w-[42rem]">
+            <RichText text={content.elevation.note} locale={locale} />
+          </Text>
+        </>
       );
       break;
     }
