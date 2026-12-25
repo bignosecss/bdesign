@@ -38,6 +38,63 @@ describe("Menu", () => {
     expect(await screen.findByRole("menu")).toBeInTheDocument();
   });
 
+  it("forwards positioner props to the menu content", async () => {
+    render(
+      <Menu>
+        <Menu.Trigger render={<Button />}>更多</Menu.Trigger>
+        <Menu.Content
+          side="bottom"
+          align="end"
+          sideOffset={8}
+          alignOffset={-4}
+          collisionPadding={8}
+          aria-label="语言"
+        >
+          <Menu.Item>简体中文</Menu.Item>
+        </Menu.Content>
+      </Menu>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "更多" }));
+    const menu = await screen.findByRole("menu");
+    expect(menu).toHaveAttribute("data-side", "bottom");
+    expect(menu).toHaveAttribute("data-align", "end");
+  });
+
+  it("renders link items as anchors", async () => {
+    render(
+      <Menu>
+        <Menu.Trigger render={<Button />}>语言</Menu.Trigger>
+        <Menu.Content aria-label="选择语言">
+          <Menu.Item
+            render={
+              <a
+                href="/zh/"
+                hrefLang="zh-CN"
+                lang="zh-CN"
+                dir="ltr"
+                rel="alternate"
+                aria-current="page"
+              />
+            }
+          >
+            简体中文
+          </Menu.Item>
+        </Menu.Content>
+      </Menu>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "语言" }));
+    const item = await screen.findByRole("menuitem", { name: "简体中文" });
+    expect(item.tagName).toBe("A");
+    expect(item).toHaveAttribute("href", "/zh/");
+    expect(item).toHaveAttribute("hreflang", "zh-CN");
+    expect(item).toHaveAttribute("lang", "zh-CN");
+    expect(item).toHaveAttribute("dir", "ltr");
+    expect(item).toHaveAttribute("rel", "alternate");
+    expect(item).toHaveAttribute("aria-current", "page");
+  });
+
   it("has no serious accessibility violations when open", async () => {
     render(
       <Menu>
