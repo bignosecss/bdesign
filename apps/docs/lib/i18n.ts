@@ -8,6 +8,35 @@ export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
 export const zhPrefix = "/zh";
 
+/** Native language name shown in the language menu, independent of UI copy. */
+export const localeLabelByLocale: Record<Locale, string> = {
+  en: "English",
+  "zh-CN": "简体中文",
+};
+
+/** Text direction for each locale. */
+export const localeDirByLocale: Record<Locale, "ltr" | "rtl"> = {
+  en: "ltr",
+  "zh-CN": "ltr",
+};
+
+/** URL prefix for each locale; the default locale is unprefixed. */
+export const localePrefixByLocale: Record<Locale, string> = {
+  en: "",
+  "zh-CN": zhPrefix,
+};
+
+const prefixedLocales = locales
+  .map((locale) => ({ locale, prefix: localePrefixByLocale[locale] }))
+  .filter((entry) => entry.prefix !== "")
+  .sort((a, b) => b.prefix.length - a.prefix.length);
+
+function matchLocalePrefix(pathname: string): { locale: Locale; prefix: string } | undefined {
+  return prefixedLocales.find(
+    ({ prefix }) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
 export const htmlLangByLocale: Record<Locale, string> = {
   en: "en",
   "zh-CN": "zh-CN",
@@ -32,9 +61,9 @@ export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (locales as readonly string[]).includes(value);
 }
 
-/** Locale of a full pathname; anything outside /zh belongs to English. */
+/** Locale of a full pathname; unprefixed paths belong to the default locale. */
 export function localeFromPathname(pathname: string): Locale {
-  return pathname === zhPrefix || pathname.startsWith(`${zhPrefix}/`) ? "zh-CN" : "en";
+  return matchLocalePrefix(pathname)?.locale ?? defaultLocale;
 }
 
 /** Trim trailing slashes for route lookup; the root stays "/". */
@@ -45,11 +74,12 @@ export function normalizeRoute(path: string): string {
 
 /**
  * Split a pathname into its locale and logical (English) route. The logical
- * route is the first segment of the route tree: `/zh/docs/...` -> `/docs/...`.
+ * route is the locale-independent rest of the path: `/zh/docs/...` -> `/docs/...`.
  */
 export function stripLocale(pathname: string): { locale: Locale; path: string } {
-  const locale = localeFromPathname(pathname);
-  const sliced = locale === "zh-CN" ? pathname.slice(zhPrefix.length) : pathname;
+  const matched = matchLocalePrefix(pathname);
+  const locale = matched?.locale ?? defaultLocale;
+  const sliced = matched ? pathname.slice(matched.prefix.length) : pathname;
   return { locale, path: normalizeRoute(sliced || "/") };
 }
 
@@ -60,9 +90,10 @@ export function logicalPath(pathname: string): string {
 
 /** Full locale-aware href for a logical route; trailing slash everywhere except root. */
 export function localePath(locale: Locale, path: string): string {
-  const logical = normalizeRoute(path.startsWith(zhPrefix) ? stripLocale(path).path : path);
-  const localized =
-    locale === "zh-CN" ? (logical === "/" ? `${zhPrefix}/` : `${zhPrefix}${logical}`) : logical;
+  const matched = matchLocalePrefix(path);
+  const logical = normalizeRoute(matched ? path.slice(matched.prefix.length) : path);
+  const prefix = localePrefixByLocale[locale];
+  const localized = prefix ? (logical === "/" ? `${prefix}/` : `${prefix}${logical}`) : logical;
   if (localized === "/") return "/";
   return localized.endsWith("/") ? localized : `${localized}/`;
 }
@@ -97,7 +128,8 @@ export function formatMessage(template: string, values: Record<string, string | 
 /** Site-relative markdown endpoint path for a logical route and locale. */
 export function markdownPathFor(locale: Locale, path: string): string {
   const logical = normalizeRoute(path);
-  if (logical === "/") return locale === "zh-CN" ? `${zhPrefix}/index.md` : "/index.md";
+  const prefix = localePrefixByLocale[locale];
+  if (logical === "/") return `${prefix}/index.md`;
   const base = localePath(locale, logical);
   return `${base.replace(/\/$/, "")}.md`;
 }

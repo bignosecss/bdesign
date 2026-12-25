@@ -1,9 +1,10 @@
+import type { Locator, Page } from "@playwright/test";
 import enUi from "../content/en/ui.json" with { type: "json" };
 import zhUi from "../content/zh-CN/ui.json" with { type: "json" };
 import enRoutes from "../content/en/routes.json" with { type: "json" };
 import zhRoutes from "../content/zh-CN/routes.json" with { type: "json" };
 import zhVocabulary from "../content/zh-CN/vocabulary.json" with { type: "json" };
-import { formatMessage, localePath, type Locale } from "../lib/i18n";
+import { formatMessage, localeLabelByLocale, localePath, type Locale } from "../lib/i18n";
 
 export type { Locale };
 
@@ -66,6 +67,33 @@ export function routeIn(locale: Locale, logical: string): string {
 /** Fill a `{name}` template from content JSON. */
 export function fill(template: string, values: Record<string, string | number>): string {
   return formatMessage(template, values);
+}
+
+/** Accessible name of the header language trigger in a given UI locale. */
+export function languageTriggerName(ui: typeof enUi, current: Locale): string {
+  return fill(ui.languageSwitcher.triggerAria, { language: localeLabelByLocale[current] });
+}
+
+/** The header language trigger for the current UI locale and language. */
+export function languageTrigger(page: Page, ui: typeof enUi, current: Locale): Locator {
+  return page.getByRole("banner").getByRole("button", { name: languageTriggerName(ui, current) });
+}
+
+/** A language menu item located by its native locale name. */
+export function languageItem(menu: Locator, locale: Locale): Locator {
+  return menu.getByRole("menuitem", { name: localeLabelByLocale[locale], exact: true });
+}
+
+/** Open the header language menu and return its menu locator. */
+export async function openLanguageMenu(
+  page: Page,
+  ui: typeof enUi,
+  current: Locale,
+): Promise<Locator> {
+  await languageTrigger(page, ui, current).click();
+  const menu = page.getByRole("menu", { name: ui.languageSwitcher.menuAria });
+  await menu.waitFor({ state: "visible" });
+  return menu;
 }
 
 export const EN = uiFor("en");

@@ -4,7 +4,7 @@
   "status": "stable",
   "since": "0.1.0",
   "description": "附加在触发控件上的命令菜单；键盘导航与 typeahead 由底座负责。",
-  "whenToUse": "一组针对当前对象的次要动作，例如“重命名 / 复制 / 删除”。",
+  "whenToUse": "一组针对当前对象的次要动作，例如“重命名 / 复制 / 删除”；也用于紧凑的链接菜单，例如页头的语言切换。",
   "whenNotToUse": [
     {
       "case": "在几个互斥选项中选择一个值",
@@ -22,7 +22,7 @@
   "variants": {},
   "parts": {
     "Menu.Trigger": "打开菜单的控件，支持 render。",
-    "Menu.Content": "Portal + Positioner + Popup。",
+    "Menu.Content": "Portal + Positioner + Popup；接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。",
     "Menu.Item": "一条命令；data-highlighted 表示键盘高亮。",
     "Menu.Group": "动作分组。",
     "Menu.GroupLabel": "分组标题。",

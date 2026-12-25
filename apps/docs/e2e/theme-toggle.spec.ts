@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { EN, fill } from "./helpers";
+import { EN, languageTrigger } from "./helpers";
 
 const PAGE = "/docs/";
 
@@ -23,15 +23,11 @@ async function chooseOption(page: Page, label: string): Promise<void> {
   await themeGroup(page).getByText(label, { exact: true }).click();
 }
 
-/** The search trigger, language switcher and theme trigger share a tab order in the header. */
+/** The search trigger, language menu and theme trigger share a tab order in the header. */
 async function focusThemeTriggerWithKeyboard(page: Page) {
   await page.getByRole("banner").getByRole("button", { name: EN.search.triggerLabel }).focus();
   await page.keyboard.press("Tab");
-  await expect(
-    page.getByRole("banner").getByRole("link", {
-      name: fill(EN.languageSwitcher.switchTo, { language: EN.languageSwitcher["zh-CN"] }),
-    }),
-  ).toBeFocused();
+  await expect(languageTrigger(page, EN, "en")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(themeTrigger(page)).toBeFocused();
 }

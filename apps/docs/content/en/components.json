@@ -841,7 +841,7 @@
   },
   "menu": {
     "description": "Command menu attached to a trigger control; the base component handles keyboard navigation and typeahead.",
-    "whenToUse": "A set of secondary actions for the current object, such as \"Rename / Copy / Delete\".",
+    "whenToUse": "A set of secondary actions for the current object, such as \"Rename / Copy / Delete\"; also a compact menu of links, such as a header language switcher.",
     "whenNotToUse": [
       {
         "case": "Choosing one value among a few mutually exclusive options",
@@ -859,7 +859,7 @@
     "variants": {},
     "parts": {
       "Menu.Trigger": "The control that opens the menu; supports render.",
-      "Menu.Content": "Portal + Positioner + Popup.",
+      "Menu.Content": "Portal + Positioner + Popup; accepts side, align, sideOffset, alignOffset, collisionPadding, and className.",
       "Menu.Item": "One command; data-highlighted marks keyboard highlight.",
       "Menu.Group": "Action group.",
       "Menu.GroupLabel": "Group heading.",
