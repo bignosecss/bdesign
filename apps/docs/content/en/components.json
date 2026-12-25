@@ -1,960 +1,965 @@
 {
   "heading": {
     "description": "Section and page title where outline level and visual size are controlled separately.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "Page titles and section titles that belong in the document outline.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Emphasising body copy",
+        "useInstead": "Text with an appropriate tone"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Short titles inside a card",
+        "useInstead": "CardTitle"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Button or label text",
+        "useInstead": "Button or Badge"
       }
     ],
     "variants": {},
     "sizes": {
-      "display": "TODO_EN",
-      "xl": "TODO_EN",
-      "lg": "TODO_EN",
-      "md": "TODO_EN",
-      "sm": "TODO_EN"
+      "display": "48/56, landing page hero titles.",
+      "xl": "32/40, large section titles.",
+      "lg": "24/32, page titles.",
+      "md": "18/28, default section title.",
+      "sm": "16/24, card or subsection titles."
     },
-    "example": "TODO_EN"
+    "example": "<Heading level={2} size=\"md\">Projects</Heading>"
   },
   "text": {
     "description": "Semantic wrapper for body and supporting copy.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "Body copy, descriptions, labels, and other text that runs in paragraphs or lines.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Page or section titles",
+        "useInstead": "Heading"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Short single-status labels",
+        "useInstead": "Badge"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Clickable actions",
+        "useInstead": "Button"
       }
     ],
     "variants": {},
     "sizes": {
-      "body-lg": "TODO_EN",
-      "body-md": "TODO_EN",
-      "body-sm": "TODO_EN",
-      "label-md": "TODO_EN",
-      "label-sm": "TODO_EN",
-      "caption": "TODO_EN"
+      "body-lg": "Reading-column body copy, 16/24.",
+      "body-md": "Default body copy, 14/20.",
+      "body-sm": "Dense metadata, 12/16.",
+      "label-md": "Form labels, 14/20 medium weight.",
+      "label-sm": "Small labels, 12/16 semibold.",
+      "caption": "Reserved only for legacy 11px usage."
     },
     "tones": {
-      "primary": "TODO_EN",
-      "secondary": "TODO_EN",
-      "tertiary": "TODO_EN"
+      "primary": "Body copy and actionable text.",
+      "secondary": "Supporting copy and metadata.",
+      "tertiary": "Skippable information; do not place on raised surfaces."
     },
-    "example": "TODO_EN"
+    "example": "<Text tone=\"secondary\" size=\"body-sm\">Updated 3 minutes ago</Text>"
   },
   "button": {
     "description": "Triggers an action; use a link for navigation.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "Submitting a form, confirming an action, or triggering a clear state change.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only navigating to another page",
+        "useInstead": "The router <Link>, or render a link with <Button render={<Link href=\"/settings\" />}>"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Icon-only actions in tight spaces",
+        "useInstead": "IconButton"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Switching between multiple options",
+        "useInstead": "Chip or Tabs"
       }
     ],
     "variants": {
-      "filled": "TODO_EN",
-      "tonal": "TODO_EN",
-      "text": "TODO_EN",
-      "outlined": "TODO_EN",
-      "ghost": "TODO_EN"
+      "filled": "The single most important action on a page; at most 1 per screen.",
+      "tonal": "Secondary actions, the default choice.",
+      "text": "Low-emphasis actions such as cancel or reset.",
+      "outlined": "Secondary actions that need a border for separation.",
+      "ghost": "Background-free actions inside toolbars or menus."
     },
     "sizes": {
-      "xs": "TODO_EN",
-      "sm": "TODO_EN",
-      "md": "TODO_EN",
-      "lg": "TODO_EN"
+      "xs": "28px high for inline citations and dense message toolbars; do not use for primary actions.",
+      "sm": "Compact toolbars",
+      "md": "Default",
+      "lg": "Primary action in a page header"
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<Button variant=\"filled\">Save</Button>",
+    "counterExample": "<Button bg=\"#ffcbf1\" paddingX={24}>Save</Button>"
   },
   "icon-button": {
     "description": "Icon-only action button that requires an accessible label.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "Actions in tight spaces such as toolbars, headers, and card corners.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "The action has a text label",
+        "useInstead": "Button"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Switching between options",
+        "useInstead": "Chip or Tabs"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only displaying status",
+        "useInstead": "Dot or Badge"
       }
     ],
     "variants": {
-      "ghost": "TODO_EN",
-      "filled": "TODO_EN",
-      "tonal": "TODO_EN",
-      "text": "TODO_EN",
-      "outlined": "TODO_EN"
+      "ghost": "Default; stays out of the visual way in toolbars.",
+      "filled": "The most important icon action on a page; use sparingly.",
+      "tonal": "Secondary icon actions.",
+      "text": "Low emphasis, such as close.",
+      "outlined": "Needs a border for separation."
     },
     "sizes": {
-      "sm": "TODO_EN",
-      "md": "TODO_EN",
-      "lg": "TODO_EN"
+      "sm": "40px",
+      "md": "48px",
+      "lg": "56px"
     },
-    "example": "TODO_EN"
+    "example": "<IconButton label=\"Close\" variant=\"ghost\"><CloseIcon /></IconButton>"
   },
   "field": {
     "description": "Associates a label, description, and error with one form control.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "Any Input, Textarea, or Select that needs a visible label.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "A lone search box that already has an aria-label",
+        "useInstead": "Input with aria-label"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "A group of radios or checkboxes",
+        "useInstead": "Fieldset structure plus individual radio/checkbox controls"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Non-form supporting text",
+        "useInstead": "Text"
       }
     ],
     "variants": {},
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<Field label=\"Project name\" description=\"Shown on the board\"><Input /></Field>",
+    "counterExample": "<Input placeholder=\"Email\" />"
   },
   "input": {
     "description": "Single-line text input.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "Single-line text, number, email, password, and similar input.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Multi-line text",
+        "useInstead": "Textarea"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Choosing from a fixed set of options",
+        "useInstead": "Select"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Scenarios with no visible label",
+        "useInstead": "Input with aria-label"
       }
     ],
     "variants": {},
     "sizes": {
-      "sm": "TODO_EN",
-      "md": "TODO_EN"
+      "sm": "36px, dense forms.",
+      "md": "40px, default."
     },
-    "example": "TODO_EN"
+    "example": "<Field label=\"Name\"><Input placeholder=\"Project name\" /></Field>"
   },
   "select": {
     "description": "Picks one value from a fixed set of options; the base component handles list navigation, typeahead, and portaling.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "5 or more fixed options, or when form rows need a consistent height.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only 2-4 options that should all be visible at a glance",
+        "useInstead": "A Chip group or radio group"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Selecting multiple values at once",
+        "useInstead": "Checkbox list (Phase C)"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Options come from a remote search",
+        "useInstead": "Combobox (Phase C)"
       }
     ],
     "variants": {},
     "parts": {
-      "Select.Trigger": "TODO_EN",
-      "Select.Content": "TODO_EN",
-      "Select.Item": "TODO_EN",
-      "Select.ItemIndicator": "TODO_EN",
-      "Select.Group": "TODO_EN",
-      "Select.GroupLabel": "TODO_EN"
+      "Select.Trigger": "Trigger button; shows the placeholder when nothing is selected.",
+      "Select.Content": "Portal + Positioner + Popup.",
+      "Select.Item": "One option; needs an ItemText to provide its text.",
+      "Select.ItemIndicator": "Selected indicator.",
+      "Select.Group": "Option group.",
+      "Select.GroupLabel": "Group heading."
     },
-    "example": "TODO_EN"
+    "example": "<Select defaultValue=\"todo\"><Select.Trigger aria-label=\"Status\" /><Select.Content><Select.Item value=\"todo\"><Select.ItemText>To do</Select.ItemText></Select.Item></Select.Content></Select>"
   },
   "textarea": {
     "description": "Multi-line text input.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "Multi-line input such as descriptions, notes, and comments.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Fits on one line",
+        "useInstead": "Input"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Fixed options",
+        "useInstead": "Select"
       }
     ],
     "variants": {},
     "sizes": {
-      "sm": "TODO_EN",
-      "md": "TODO_EN"
+      "sm": "80px min, dense forms.",
+      "md": "96px min, default."
     },
-    "example": "TODO_EN"
+    "example": "<Field label=\"Notes\"><Textarea rows={4} /></Field>"
   },
   "avatar": {
     "description": "Identity marker for a person or entity that falls back to initials when no image is available.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "Identity for users, teams, and project owners.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Showing status",
+        "useInstead": "Dot"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Showing a category",
+        "useInstead": "Badge"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Needs to click through to a profile page",
+        "useInstead": "IconButton or Button wrapping Avatar"
       }
     ],
     "variants": {},
     "sizes": {
-      "sm": "TODO_EN",
-      "md": "TODO_EN",
-      "lg": "TODO_EN"
+      "sm": "32px, in lists.",
+      "md": "40px, default.",
+      "lg": "48px, detail pages."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<Avatar alt=\"Avery\" fallback=\"A\" src=\"/me.png\" />",
+    "counterExample": "<Avatar alt=\"\" fallback=\"A\" />"
   },
   "badge": {
     "description": "Non-interactive short status label.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "One- or two-word statuses: in progress, archived, needs review.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "The user can click or filter",
+        "useInstead": "Chip"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "A tag that needs to be removed",
+        "useInstead": "Chip with onRemove"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "A one-sentence error message",
+        "useInstead": "Banner or the Field error"
       }
     ],
     "variants": {},
     "sizes": {
-      "sm": "TODO_EN",
-      "md": "TODO_EN"
+      "sm": "20px, default.",
+      "md": "24px, when line height is looser."
     },
     "tones": {
-      "neutral": "TODO_EN",
-      "accent": "TODO_EN",
-      "success": "TODO_EN",
-      "warning": "TODO_EN",
-      "info": "TODO_EN",
-      "error": "TODO_EN"
+      "neutral": "Default status, no sentiment.",
+      "accent": "Brand-related or currently selected.",
+      "success": "Completed, passed.",
+      "warning": "Needs attention but has not failed.",
+      "info": "Neutral hint.",
+      "error": "Failed or blocked."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<Badge tone=\"success\">Done</Badge>",
+    "counterExample": "<Badge onClick={() => setFilter(\"doing\")}>In progress</Badge>"
   },
   "card": {
     "description": "Groups related content on a bounded surface whose structure comes from compound parts.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "A group of content that should read as one unit: projects, settings groups, summaries.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only a page section that needs no boundary",
+        "useInstead": "Heading + Text + spacing"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "A floating, dismissible layer over the page",
+        "useInstead": "Dialog"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "A short status",
+        "useInstead": "Badge"
       }
     ],
     "variants": {},
     "parts": {
-      "CardHeader": "TODO_EN",
-      "CardTitle": "TODO_EN",
-      "CardDescription": "TODO_EN",
-      "CardContent": "TODO_EN",
-      "CardFooter": "TODO_EN"
+      "CardHeader": "Container for the title and description.",
+      "CardTitle": "Card title, rendered as h3.",
+      "CardDescription": "One line of supporting copy under the title.",
+      "CardContent": "Main content.",
+      "CardFooter": "Footer action area."
     },
-    "example": "TODO_EN"
+    "example": "<Card><CardHeader><CardTitle>Projects</CardTitle></CardHeader><CardContent>…</CardContent></Card>"
   },
   "chip": {
     "description": "Selectable and optionally removable filter token.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "Filter conditions, selected tags, and short toggleable options.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Displaying status only",
+        "useInstead": "Badge"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Switching between pages",
+        "useInstead": "Tabs"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Triggering a one-off action",
+        "useInstead": "Button"
       }
     ],
     "variants": {},
     "states": {
-      "selected": "TODO_EN",
-      "unselected": "TODO_EN"
+      "selected": "Uses the accent container colour when selected and exposes state through aria-pressed.",
+      "unselected": "Neutral border when unselected; stays out of the visual way."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<Chip selected>Done</Chip>",
+    "counterExample": "<Chip>In progress</Chip>"
   },
   "dot": {
     "description": "Tiny status dot that is decorative by default.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "Places that need a tiny colour dot, such as list rows, timelines, and online status.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Status needs a text description",
+        "useInstead": "Badge"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "The user needs to act",
+        "useInstead": "Chip or Button"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "No text or aria-label explains the colour's meaning",
+        "useInstead": "Badge (colour must not be the only information)"
       }
     ],
     "variants": {},
     "sizes": {
-      "sm": "TODO_EN",
-      "md": "TODO_EN"
+      "sm": "6px",
+      "md": "8px"
     },
     "tones": {
-      "neutral": "TODO_EN",
-      "accent": "TODO_EN",
-      "success": "TODO_EN",
-      "warning": "TODO_EN",
-      "info": "TODO_EN",
-      "error": "TODO_EN"
+      "neutral": "Unknown or neutral.",
+      "accent": "Brand-related.",
+      "success": "Online, healthy.",
+      "warning": "Needs attention.",
+      "info": "Hint.",
+      "error": "Abnormal."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<Dot tone=\"success\" label=\"Online\" />",
+    "counterExample": "<Dot tone=\"error\" />"
   },
   "ask-user-question": {
     "description": "Inline question card for agent conversations that asks single-choice, multi-choice, and free-text questions one at a time, with progress, skip, collapse, and explicit submit.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "When the agent needs the user to confirm a direction, preference, or extra information and wants the answers submitted as one batched reply.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only a one-off allow or deny confirmation",
+        "useInstead": "ChatApproval"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only an independent single-line text input",
+        "useInstead": "Input or Textarea"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only a static list of options with no submitted answer",
+        "useInstead": "Card + Chip"
       }
     ],
     "variants": {},
     "states": {
-      "idle": "TODO_EN",
-      "selected": "TODO_EN",
-      "multi": "TODO_EN",
-      "custom": "TODO_EN",
-      "skipped": "TODO_EN",
-      "submitting": "TODO_EN",
-      "collapsed": "TODO_EN",
-      "incomplete": "TODO_EN",
-      "reduced-motion": "TODO_EN"
+      "idle": "Waiting for an answer. Single-choice questions advance automatically 200ms after selection on every question but the last; the last always keeps an explicit submit.",
+      "selected": "Option selected: accent.container surface, accent.base indicator, and inline text switches to accent.container-foreground.",
+      "multi": "multiSelect questions use native checkboxes with a square indicator; single-choice questions use native radios with a circular indicator.",
+      "custom": "The free-text row matches the option height; in single-choice it replaces the selected option, and in multi-choice it coexists with selected options.",
+      "skipped": "Skip records the current question as skipped; skipping or submitting the last question carries all answers.",
+      "submitting": "submitting disables all controls and marks the form with aria-busy.",
+      "collapsed": "When collapsed, only the header row and truncated question remain; the question body uses hidden to leave the tab order and accessibility tree.",
+      "incomplete": "Pressing Next / Submit without answering shows a hint in role=status and returns focus to the first control.",
+      "reduced-motion": "Option colour transitions and the collapse chevron rotation complete immediately; no layout properties are animated."
     },
     "parts": {
-      "header": "TODO_EN",
-      "question": "TODO_EN",
-      "options": "TODO_EN",
-      "custom": "TODO_EN",
-      "footer": "TODO_EN"
+      "header": "Eyebrow label, question progress, collapse button, and close button.",
+      "question": "fieldset + legend; an optional detail description sits under the question stem.",
+      "options": "Native radio / checkbox inputs wrapped in a full-row label; descriptions are associated through aria-describedby.",
+      "custom": "An inline Other input when options exist, or a Textarea with a visible label when there are no options.",
+      "footer": "Skip (text), Back (outlined), Next / Send answer (filled), and status announcement."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN",
+    "example": "<AskUserQuestion label=\"Agent question\" questions={questions} onSubmit={handleAnswers} />",
+    "counterExample": "<AskUserQuestion questions={questions} /> (label is required; the form has no accessible name)",
     "extras": {
       "interaction": {
-        "heading": "TODO_EN",
-        "items": ["TODO_EN", "TODO_EN", "TODO_EN", "TODO_EN"]
+        "heading": "Interaction contract",
+        "items": [
+          "Single-choice, multi-choice, and free-text share one card; progress and skips are kept per question.",
+          "Number keys 1-9 select an option; keys are not intercepted while focus is in a text input.",
+          "Single-choice questions advance automatically 200ms after selection on non-final questions; the last keeps an explicit submit.",
+          "Collapsing affects only the question body and keeps the draft; submitting returns the complete answer batch."
+        ]
       },
       "recording": {
-        "heading": "TODO_EN",
-        "description": "TODO_EN",
-        "videoLabel": "TODO_EN",
-        "videoCaption": "TODO_EN"
+        "heading": "Recording: question card",
+        "description": "One question at a time; options use native radios and checkboxes. Single-choice advances automatically after a short pause on non-final questions, and the last requires an explicit submit.",
+        "videoLabel": "AskUserQuestion interaction recording",
+        "videoCaption": "Single-choice auto-advance, multi-choice and custom answers, collapse and expand, and submitting the answer batch; muted, 60 fps, 11.6 seconds."
       }
     }
   },
   "chat": {
     "description": "Layout root for an agent conversation that stacks the message list, composer, and artifact panel in one column.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "As the outer container when assembling an agent conversation UI, with independent components such as ChatMessageList and ChatComposer inside.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only one message bubble or one scroll area",
+        "useInstead": "ChatMessage or ChatMessageList"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "A full-screen rich-text editor",
+        "useInstead": "Textarea or the app's own editor"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only a one-off notification",
+        "useInstead": "Toast"
       }
     ],
     "variants": {},
     "states": {},
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<Chat className=\"h-96\"><ChatMessageList label=\"Conversation\"><ChatMessage from=\"assistant\">…</ChatMessage></ChatMessageList><ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
+    "counterExample": "<div className=\"flex flex-col gap-2\"><ChatComposer … /></div> (missing min-h-0; the scroll area cannot shrink)"
   },
   "chat-approval": {
     "description": "Inline approval card that keeps conversation context, asks permission with two equal Allow and Deny actions, and announces the result through role=status.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "When the agent is about to perform an action with side effects and the user needs to allow or deny it in place within the conversation.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "A confirmation that must block the whole interface",
+        "useInstead": "Dialog"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only informing the user of a result without a choice",
+        "useInstead": "Toast or ChatStatus"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only expanding tool-call details",
+        "useInstead": "ChatToolCall"
       }
     ],
     "variants": {
-      "idle": "TODO_EN",
-      "approved": "TODO_EN",
-      "denied": "TODO_EN"
+      "idle": "Waiting for permission: shows two equal-width Allow / Deny actions.",
+      "approved": "Allowed: shows the result in the success colour and announces it through role=status.",
+      "denied": "Denied: shows the result in the error colour and announces it through role=status."
     },
     "states": {
-      "row-in": "TODO_EN"
+      "row-in": "Fades in and moves up with the row-in token on mount; does not play under reduced motion."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<ChatApproval title=\"Publish 3 drafts?\" description=\"This makes them public.\" onAllow={allow} onDeny={deny} result={result} />",
+    "counterExample": "onAllow and onDeny share the same callback (the two actions must be distinguishable)"
   },
   "chat-artifact-panel": {
     "description": "Artifact side panel that pushes and narrows the conversation column in push mode and slides in from the right with translate, using element-level View Transitions where supported.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "When an artifact such as a document, code, or image beside the conversation needs to open for viewing while keeping the conversation context.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "A modal confirmation that must block the current task",
+        "useInstead": "Dialog"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only showing one expandable line of tool evidence",
+        "useInstead": "ChatToolCall"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Content that needs its own routed page",
+        "useInstead": "App routing or a link"
       }
     ],
     "variants": {
-      "push": "TODO_EN",
-      "overlay": "TODO_EN"
+      "push": "Narrows the main column to half width and reflows the conversation text.",
+      "overlay": "Covers the main column and layers with the overlay shadow."
     },
     "states": {
-      "open": "TODO_EN",
-      "reflow": "TODO_EN",
-      "reduced-motion": "TODO_EN"
+      "open": "The panel is visible at translate-x-0; when closed it uses translate-x-full and stays inert and aria-hidden.",
+      "reflow": "Supported browsers reflow the push with an element-level startViewTransition; unsupported browsers or reduced motion switch instantly.",
+      "reduced-motion": "No View Transition starts, the panel translate transition is removed, and focus still moves when requested."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<ChatArtifactPanel open={open} onOpenChange={setOpen} label=\"Artifact\" panel={<Artifact />}>…</ChatArtifactPanel>",
+    "counterExample": "CSS transition on width to emulate push (animating layout properties jitters; use a View Transition or switch instantly)"
   },
   "chat-citation": {
     "description": "Inline full-radius citation pill that opens an overlay-level source card on hover or focus.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "Annotating sources in answer body copy and letting readers view the source title and domain in place from the pill.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "The source needs its own full reading view or long list",
+        "useInstead": "A regular link or a page footnotes area"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "A complex popover that switches between multiple sources",
+        "useInstead": "HoverCard"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only a label or status word",
+        "useInstead": "Badge"
       }
     ],
     "variants": {},
     "states": {
-      "open": "TODO_EN",
-      "reduced-motion": "TODO_EN"
+      "open": "The source card opens when the pill is hovered or focused; when controlled, it is driven by open / onOpenChange.",
+      "reduced-motion": "The source card shows or hides immediately, with no translate, scale, or fade."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<ChatCitation label=\"Source 1: wrenfield.com\" domain=\"wrenfield.com\" title=\"E-bike battery guide\">1</ChatCitation>",
+    "counterExample": "<ChatCitation domain=\"wrenfield.com\" title=\"…\">1</ChatCitation> (label is required)"
   },
   "chat-composer": {
     "description": "Agent conversation input area with a controlled single-line input, removable attachment chips, and a send/stop button that switches with the generating state.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "Collecting a controlled input at the bottom of an agent conversation, with removable attachments and a stop action while generating.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Multi-line long text or rich-text editing",
+        "useInstead": "Textarea or the app's own editor"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only a standalone input box with no attachments or send state",
+        "useInstead": "Input"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only a one-off allow or deny confirmation",
+        "useInstead": "ChatApproval"
       }
     ],
     "variants": {},
     "states": {
-      "idle": "TODO_EN",
-      "generating": "TODO_EN",
-      "attachments": "TODO_EN",
-      "reduced-motion": "TODO_EN"
+      "idle": "Waiting for input; the send button submits the form, and empty or whitespace-only content does not trigger onSubmit.",
+      "generating": "Generating: the form is marked aria-busy and the send button switches to stop; the button is disabled when onStop is not provided.",
+      "attachments": "With attachments, removable Chips render above the input; each Chip's remove button is separately focusable.",
+      "reduced-motion": "The send and stop icons swap immediately, with no scale or fade."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<ChatComposer label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />",
+    "counterExample": "<ChatComposer value={value} onValueChange={setValue} onSubmit={send} /> (label is required)"
   },
   "chat-message": {
     "description": "One conversation message that distinguishes the sender by from and expresses generating or error with state; its action row keeps a fixed height and becomes inert while hidden.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "Rendering a single user, assistant, or system message in a transcript, with hover/focus actions and inline error retry.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "A whole conversation needs scrolling and stick-to-bottom following",
+        "useInstead": "ChatMessageList"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only a notification or banner",
+        "useInstead": "Toast or Card"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Needs an inline approval confirmation",
+        "useInstead": "ChatApproval"
       }
     ],
     "variants": {
-      "user": "TODO_EN",
-      "assistant": "TODO_EN",
-      "system": "TODO_EN"
+      "user": "User message: right-aligned, on the raised surface.",
+      "assistant": "Assistant message: left-aligned, on the default surface with a border.",
+      "system": "System notice: centred, with no bubble."
     },
     "states": {
-      "complete": "TODO_EN",
-      "streaming": "TODO_EN",
-      "error": "TODO_EN",
-      "actionsOpen": "TODO_EN",
-      "reduced-motion": "TODO_EN"
+      "complete": "Complete state; the bubble has no status marker.",
+      "streaming": "Generating: the bubble is marked aria-busy.",
+      "error": "Failed: keeps the existing text, shows role=alert with an inline Retry, and applies a slight shake.",
+      "actionsOpen": "Controlled expansion of message actions; when omitted, hover / focus controls it, and it is inert while hidden.",
+      "reduced-motion": "The error shake and the action row fade are removed; all other semantics stay the same."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<ChatMessage from=\"assistant\" actions={<Button size=\"xs\">Copy</Button>}>Battery life is the strongest angle.</ChatMessage>",
+    "counterExample": "<ChatMessage from=\"assistant\" state=\"error\" onRetry={retry}>…</ChatMessage> plus a separate Toast (keep the text and retry inline)"
   },
   "chat-message-list": {
     "description": "Focusable scroll region for messages; stickToBottom keeps the newest message in view and offers Jump to latest after the user scrolls away.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "Holding multiple messages in one conversation when you need a named, keyboard-scrollable region and optional following of new messages.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only displaying a message statically",
+        "useInstead": "ChatMessage + regular layout, with no scroll region"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "The page itself scrolls and no inner scroll region is needed",
+        "useInstead": "ChatMessage elements arranged directly"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Needs a message index or locator control",
+        "useInstead": "ChatMessageRail"
       }
     ],
     "variants": {},
     "states": {
-      "stickToBottom": "TODO_EN",
-      "jump": "TODO_EN",
-      "reduced-motion": "TODO_EN"
+      "stickToBottom": "Scrolls to the bottom automatically when a new message arrives or after a re-render; releases immediately when the user scrolls up with the wheel, swipes up on touch, or scrolls out of the 40px threshold.",
+      "jump": "After leaving the bottom, the Jump to latest button is focusable and clickable; once back inside the threshold it becomes inert again and fades out.",
+      "reduced-motion": "Jump to latest scrolls with instant; the button fade transition is removed."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<ChatMessageList label=\"Conversation\" stickToBottom className=\"h-64\">…</ChatMessageList>",
+    "counterExample": "<div className=\"overflow-y-auto\">…</div> (no label, not focusable, and no new-message following)"
   },
   "chat-message-rail": {
     "description": "Message minimap for AI conversations with one tick per user message, previewed by hover or keyboard and visited on activation.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "Overlaying the start side of the message scroll area when a long conversation needs quick navigation back to past user messages.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only one or two messages",
+        "useInstead": "Show the messages directly; no locator is needed"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Needs a full message index or search",
+        "useInstead": "Provide an index in the app and use ChatMessageList for the messages"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Touch devices",
+        "useInstead": "The rail is hidden under pointer: coarse; use in-message jumps or regular scrolling"
       }
     ],
     "variants": {},
     "states": {
-      "active": "TODO_EN",
-      "preview": "TODO_EN",
-      "controlled": "TODO_EN",
-      "coarse-pointer": "TODO_EN",
-      "reduced-motion": "TODO_EN"
+      "active": "The tick for the activeIndex message is in the viewport and stacks with a dark foreground overlay.",
+      "preview": "When the pointer or keyboard selects the nearest tick, a preview card shows on the right; it clears on click.",
+      "controlled": "When previewIndex is passed, the preview is fully controlled; otherwise the component manages it internally.",
+      "coarse-pointer": "Under pointer: coarse the whole rail is hidden to prevent accidental touch input.",
+      "reduced-motion": "Tick scaling and preview show/hide transitions complete immediately; the preview does not scale or move."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN",
+    "example": "<ChatMessageRail label=\"Conversation messages\" items={items} activeIndex={activeIndex} onJump={(item, index) => jumpTo(index)} />",
+    "counterExample": "<ChatMessageRail items={items} onJump={() => {}} /> (label is required; the preview action needs an accessible name)",
     "extras": {
       "recording": {
-        "heading": "TODO_EN",
-        "description": "TODO_EN",
-        "videoLabel": "TODO_EN",
-        "videoCaption": "TODO_EN"
+        "heading": "Recording: message minimap",
+        "description": "The pointer slides along the rail to preview each user message, then clicks the 4th tick to jump to that message.",
+        "videoLabel": "Message minimap interaction recording",
+        "videoCaption": "Hover preview, click the 4th tick to jump, and fade out on leave; muted, 60 fps, 6.3 seconds."
       }
     }
   },
   "chat-status": {
     "description": "Required status phrase with a loop that suits the wait: typing dots, shimmer, ticker, or crossfaded phase labels.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "When the model is thinking or a tool is running and completion cannot be measured, name what is happening with a specific status phrase.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Progress can be genuinely measured",
+        "useInstead": "Progress"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Placeholder for content with a known structure",
+        "useInstead": "Skeleton"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Needs to show multiple tool calls",
+        "useInstead": "ChatToolTimeline"
       }
     ],
     "variants": {
-      "dots": "TODO_EN",
-      "shimmer": "TODO_EN",
-      "ticker": "TODO_EN",
-      "phase": "TODO_EN"
+      "dots": "Three dots rise in sequence; suits short waits.",
+      "shimmer": "A narrow shimmer sweep crosses the status phrase; suits short states such as Thinking.",
+      "ticker": "The status phrase with an elapsed-time number; tabular-nums keeps the width stable.",
+      "phase": "When the phase label changes, the old word fades out with swap-out and the new word fades in with swap-in."
     },
     "states": {
-      "thinking": "TODO_EN",
-      "working": "TODO_EN",
-      "done": "TODO_EN",
-      "error": "TODO_EN",
-      "reduced-motion": "TODO_EN"
+      "thinking": "Thinking: loops continuously, aria-live=off to avoid repeated announcements.",
+      "working": "Working: loops continuously.",
+      "done": "Done: stops the loop, the dot uses the success colour, aria-live=polite.",
+      "error": "Failed: stops the loop, the dot uses the error colour, aria-live=polite.",
+      "reduced-motion": "All loops stop and animation is removed; the status phrase stays visible."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<ChatStatus variant=\"shimmer\" label=\"Thinking about your request…\" state=\"thinking\" />",
+    "counterExample": "<ChatStatus variant=\"dots\" label=\"\" /> (label is required)"
   },
   "chat-streaming-text": {
     "description": "Four streaming text presentations: new-block fade-in, trailing block caret, typewriter, and committed markdown fragments.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "As an answer streams in, use the variant that matches how text appears to turn tokens into readable text.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Finished static body copy",
+        "useInstead": "Text"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only saying it is thinking, with no text yet",
+        "useInstead": "ChatStatus"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Splitting an answer into multiple messages",
+        "useInstead": "ChatMessage + ChatMessageList"
       }
     ],
     "variants": {
-      "fade": "TODO_EN",
-      "caret": "TODO_EN",
-      "typewriter": "TODO_EN",
-      "markdown": "TODO_EN"
+      "fade": "Committed markdown blocks fade in with the stream-in token; text that keeps growing inside a block does not replay the animation.",
+      "caret": "A block caret at the end of streaming text; removed when streaming=false.",
+      "typewriter": "Short sentences reveal character by character at 45ms or the motion.typewriter token; playback can be paused mid-way.",
+      "markdown": "Committed fragments; emphasis fragments flash once with markdown-flash."
     },
     "states": {
-      "typewriter-playing": "TODO_EN",
-      "typewriter-complete": "TODO_EN",
-      "streaming": "TODO_EN",
-      "reduced-motion": "TODO_EN"
+      "typewriter-playing": "When playing=false, the character timer pauses and already visible characters stay.",
+      "typewriter-complete": "Fires onComplete once after the full text is shown.",
+      "streaming": "The caret variant shows the caret when streaming=true.",
+      "reduced-motion": "Fades and flashes are removed; the typewriter shows the full text immediately."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<ChatStreamingText variant=\"fade\" blocks={[\"First block\", \"Second block\"]} />",
+    "counterExample": "<ChatStreamingText variant=\"caret\" text=\"…\" streaming={false} /> while still expecting a caret (the caret is kept only when streaming is true)"
   },
   "chat-tool-call": {
     "description": "One-line tool-call card that gives the conclusion collapsed and the evidence expanded; expansion changes layout instantly and animates only opacity and translate.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "Collapsing a tool call into one expandable line that keeps input / output evidence in the conversation without dumping raw JSON.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Multiple tool calls need to be ordered on a timeline",
+        "useInstead": "ChatToolTimeline"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Requires human approval to continue",
+        "useInstead": "ChatApproval"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only a static information card",
+        "useInstead": "Card"
       }
     ],
     "variants": {},
     "states": {
-      "queued": "TODO_EN",
-      "running": "TODO_EN",
-      "done": "TODO_EN",
-      "error": "TODO_EN",
-      "collapsed": "TODO_EN",
-      "expanded": "TODO_EN",
-      "reduced-motion": "TODO_EN"
+      "queued": "Waiting to run: shows a neutral dot on the left.",
+      "running": "Running: the spinning arc plays and the status name is supplied through sr-only.",
+      "done": "Done: the spinning arc crossfades into a checkmark.",
+      "error": "Failed: the left dot switches to the error colour.",
+      "collapsed": "Collapsed by default; shows only the title, status, meta, and chevron.",
+      "expanded": "The expanded panel shows children; only opacity / translate transition.",
+      "reduced-motion": "The chevron rotation and panel fade and translation complete immediately."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<ChatToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>…</ChatToolCall>",
+    "counterExample": "<ChatToolCall title=\"Searched the web\" status=\"running\">…</ChatToolCall> nested in ChatToolTimeline (choose one or the other)"
   },
   "chat-tool-timeline": {
     "description": "Ordered tool rows on a vertical rail; new rows enter with row-in and state dots crossfade from a spinning arc to a checkmark.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "When one answer contains multiple tool calls that need progress and results in order, with a count heading.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only a single tool call with expandable details",
+        "useInstead": "ChatToolCall"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Showing a measurable overall completion percentage",
+        "useInstead": "Progress"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Showing a single status phrase while waiting",
+        "useInstead": "ChatStatus"
       }
     ],
     "variants": {},
     "states": {
-      "queued": "TODO_EN",
-      "running": "TODO_EN",
-      "done": "TODO_EN",
-      "error": "TODO_EN",
-      "heading": "TODO_EN",
-      "reduced-motion": "TODO_EN"
+      "queued": "Waiting to run: shows a neutral dot.",
+      "running": "Running: shows a spinning arc.",
+      "done": "Done: the spinning arc crossfades into a checkmark.",
+      "error": "Failed: the dot switches to the error colour.",
+      "heading": "When heading is passed, it renders as an aria-live=polite count label.",
+      "reduced-motion": "The new-row row-in and state crossfades complete immediately."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<ChatToolTimeline label=\"Tool activity\" heading=\"Running 2 tools\" items={[{ id: \"search\", title: \"Searching\", status: \"running\" }]} />",
+    "counterExample": "<ChatToolTimeline items={items} label=\"\" /> (label is required)"
   },
   "menu": {
     "description": "Command menu attached to a trigger control; the base component handles keyboard navigation and typeahead.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "A set of secondary actions for the current object, such as \"Rename / Copy / Delete\".",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Choosing one value among a few mutually exclusive options",
+        "useInstead": "Select"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Page-level navigation",
+        "useInstead": "Sidebar links or Tabs"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only one action",
+        "useInstead": "Button"
       }
     ],
     "variants": {},
     "parts": {
-      "Menu.Trigger": "TODO_EN",
-      "Menu.Content": "TODO_EN",
-      "Menu.Item": "TODO_EN",
-      "Menu.Group": "TODO_EN",
-      "Menu.GroupLabel": "TODO_EN",
-      "Menu.Separator": "TODO_EN"
+      "Menu.Trigger": "The control that opens the menu; supports render.",
+      "Menu.Content": "Portal + Positioner + Popup.",
+      "Menu.Item": "One command; data-highlighted marks keyboard highlight.",
+      "Menu.Group": "Action group.",
+      "Menu.GroupLabel": "Group heading.",
+      "Menu.Separator": "Divider between groups."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<Menu><Menu.Trigger render={<Button />}>More</Menu.Trigger><Menu.Content><Menu.Item>Rename</Menu.Item></Menu.Content></Menu>",
+    "counterExample": "<Menu><Menu.Trigger>Status</Menu.Trigger><Menu.Content><Menu.Item>Done</Menu.Item></Menu.Content></Menu>"
   },
   "tabs": {
     "description": "Switches between sibling views; the base component handles roving tabindex and aria-controls.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "Sibling views under the same object, such as \"Daily / Weekly reports\".",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Navigation between pages",
+        "useInstead": "Router links"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Picking a single filter value at a time",
+        "useInstead": "Chip or Select"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Showing both groups of content at the same time",
+        "useInstead": "Side-by-side Cards"
       }
     ],
     "variants": {
-      "filled": "TODO_EN",
-      "underlined": "TODO_EN"
+      "filled": "Segmented-control look for 2-4 short labels.",
+      "underlined": "Underlined look for content-heavy pages."
     },
     "sizes": {},
     "states": {
-      "active": "TODO_EN"
+      "active": "data-active is set by the base component; do not hand-write the selected state."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<Tabs defaultValue=\"daily\" variant=\"filled\"><Tabs.List><Tabs.Tab value=\"daily\">Daily</Tabs.Tab></Tabs.List><Tabs.Panel value=\"daily\">…</Tabs.Panel></Tabs>",
+    "counterExample": "<Tabs.Tab value=\"/settings\">Settings</Tabs.Tab>"
   },
   "dialog": {
     "description": "Modal dialog whose focus trap, Escape handling, scroll lock, and aria-modal come from the base component.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "When the user must confirm, supply information, or complete an interrupting task.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only a notice that needs no response",
+        "useInstead": "Toast"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "A floating layer that does not interrupt context",
+        "useInstead": "Popover (Phase C) or Menu"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Navigation between pages",
+        "useInstead": "Router <Link>"
       }
     ],
     "variants": {},
     "parts": {
-      "Dialog.Trigger": "TODO_EN",
-      "Dialog.Content": "TODO_EN",
-      "Dialog.Title": "TODO_EN",
-      "Dialog.Description": "TODO_EN",
-      "Dialog.Close": "TODO_EN",
-      "Dialog.Footer": "TODO_EN"
+      "Dialog.Trigger": "The control that opens the dialog; supports render.",
+      "Dialog.Content": "A combination of Portal + Backdrop + Popup.",
+      "Dialog.Title": "Required title; becomes the dialog's accessible name.",
+      "Dialog.Description": "Supporting text, associated as aria-describedby.",
+      "Dialog.Close": "Close control; supports render.",
+      "Dialog.Footer": "Footer action area."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<Dialog><Dialog.Trigger render={<Button />}>Delete</Dialog.Trigger><Dialog.Content><Dialog.Title>Delete this item?</Dialog.Title></Dialog.Content></Dialog>",
+    "counterExample": "<Dialog.Content>This action cannot be undone.</Dialog.Content>"
   },
   "hover-card": {
     "description": "Floating card shown on hover, focus, or click of its trigger; carries links, buttons, or option groups with keyboard entry, Escape, and focus-leave dismissal.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "When supplementary information needs previewing without leaving the current context and users should be able to interact with links, buttons, or options inside the card.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "The user must confirm, supply information, or complete an interrupting task",
+        "useInstead": "Dialog"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "A set of command actions for the current object",
+        "useInstead": "Menu"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Content should stay on the page without hover or click triggers",
+        "useInstead": "Card"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Choosing one of several mutually exclusive values in a form",
+        "useInstead": "Select"
       }
     ],
     "variants": {},
     "states": {
-      "closed": "TODO_EN",
-      "hover-open": "TODO_EN",
-      "focus-open": "TODO_EN",
-      "press-open": "TODO_EN",
-      "reduced-motion": "TODO_EN"
+      "closed": "Default state; the popup is not mounted.",
+      "hover-open": "Opens after the pointer rests on the trigger for delay milliseconds; stays open when moving into the card or travelling between trigger and card, then closes after closeDelay once outside.",
+      "focus-open": "Opens after a delay when the trigger receives keyboard focus without stealing focus; ArrowDown / ArrowUp move focus to the first or last focusable control in the card (focus stays on the trigger when there are none).",
+      "press-open": "Click or tap the trigger to open; activating it again while open does not close it, but moves focus to the first focusable control.",
+      "reduced-motion": "The popup transitions only opacity and scale; under prefers-reduced-motion it appears and disappears immediately."
     },
     "parts": {
-      "HoverCard": "TODO_EN",
-      "HoverCard.Trigger": "TODO_EN",
-      "HoverCard.Content": "TODO_EN"
+      "HoverCard": "Root component managing open / defaultOpen / onOpenChange and focus handoff between trigger and card.",
+      "HoverCard.Trigger": "Trigger that renders a button by default; supports render, delay, and closeDelay; exposes aria-expanded and aria-controls while open.",
+      "HoverCard.Content": "Portal + Positioner + Popup; accepts side, align, sideOffset, alignOffset, collisionPadding, and className."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<HoverCard><HoverCard.Trigger render={<Button />}>View definition</HoverCard.Trigger><HoverCard.Content><Text size=\"body-sm\">Shown when the trigger is hovered or focused.</Text></HoverCard.Content></HoverCard>",
+    "counterExample": "<HoverCard><HoverCard.Trigger><a>View definition</a></HoverCard.Trigger><HoverCard.Content role=\"tooltip\"><button>Action</button></HoverCard.Content></HoverCard>"
   },
   "progress": {
     "description": "Determinate progress ring or bar for measurable work; value and label are required.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "When a task has a real completion ratio and that ratio updates, such as indexing sources or uploading a file.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Completion cannot be measured",
+        "useInstead": "ChatStatus (status phrase + spin / typing dots)"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Only placeholder layout",
+        "useInstead": "Skeleton"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Needs steps rather than a percentage",
+        "useInstead": "ChatToolTimeline"
       }
     ],
     "variants": {
-      "bar": "TODO_EN",
-      "ring": "TODO_EN"
+      "bar": "Horizontal bar; suits table rows or page width.",
+      "ring": "Compact ring with the percentage in the centre; suits card corners."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<Progress value={64} label=\"Indexing 25 sources\" variant=\"ring\" />",
+    "counterExample": "<Progress value={null} label=\"Loading\" /> (use ChatStatus for indeterminate progress)"
   },
   "skeleton": {
     "description": "Placeholder block for known structures whose shimmer comes from the skeleton motion token.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "When lists, cards, or a fixed layout are loading and their shape is already predictable.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "AI answer length and structure are both unknown",
+        "useInstead": "ChatStatus (status phrase + typing dots / shimmer)"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Needs to show measurable completion",
+        "useInstead": "Progress"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "An empty state rather than a loading state",
+        "useInstead": "Text + a Button for a create action"
       }
     ],
     "variants": {
-      "text": "TODO_EN",
-      "block": "TODO_EN",
-      "circle": "TODO_EN"
+      "text": "One line of text placeholder, 8px high, fully rounded.",
+      "block": "Block-content placeholder, 64px high.",
+      "circle": "Avatar or icon placeholder, 40×40px."
     },
-    "example": "TODO_EN",
-    "counterExample": "TODO_EN"
+    "example": "<Skeleton variant=\"text\" className=\"w-48\" />",
+    "counterExample": "<div style={{ width: 192, height: 8, background: \"#e1e3e3\" }} />"
   },
   "toast": {
     "description": "Non-blocking short notification that shows at most limit toasts (3 by default), closes the oldest on overflow, and leaves live region, pause, and swipe dismissal to the base component.",
-    "whenToUse": "TODO_EN",
+    "whenToUse": "A one-off confirmation after an action, or a problem that does not require an immediate response.",
     "whenNotToUse": [
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "The user must confirm or supply information",
+        "useInstead": "Dialog"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Persistent status on the page",
+        "useInstead": "Badge or Banner (Phase C)"
       },
       {
-        "case": "TODO_EN",
-        "useInstead": "TODO_EN"
+        "case": "Form field errors",
+        "useInstead": "The Field error"
       }
     ],
     "variants": {},
     "parts": {
-      "Toast.Provider": "TODO_EN",
-      "Toast.useToast": "TODO_EN",
-      "Toast.Action": "TODO_EN"
+      "Toast.Provider": "Placed once at the app root; contains the viewport and live region.",
+      "Toast.useToast": "Returns add / close / update / promise.",
+      "Toast.Action": "Optional action button."
     },
-    "example": "TODO_EN"
+    "example": "<Toast.Provider><App /></Toast.Provider>; const toast = Toast.useToast(); toast.add({ title: \"Saved\" })"
   }
 }
