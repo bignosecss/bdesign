@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { getUi } from "@/lib/content/ui";
 import { getRoute } from "@/lib/content/routes";
-import { formatMessage, localePath, stripLocale, type Locale } from "@/lib/i18n";
+import { formatMessage, localePath, locales, stripLocale, type Locale } from "@/lib/i18n";
 import { ariaCurrentFor, getPrimaryNav, githubUrl, licenseUrl, matchesPath } from "@/lib/nav";
+import { LanguageMenu, type LanguageMenuItem } from "./language-menu";
 import { MobileMenu } from "./mobile-menu";
 import { PrimaryNav, type HeaderNavItem } from "./primary-nav";
 import { SearchDialog } from "./search-dialog";
@@ -34,10 +35,11 @@ export function SiteHeader({
     active: matchesPath(localizedPath, item),
     ariaCurrent: ariaCurrentFor(localizedPath, item),
   }));
-  const target: Locale = locale === "en" ? "zh-CN" : "en";
-  const targetName = ui.languageSwitcher[target];
-  const switchLabel = formatMessage(ui.languageSwitcher.switchTo, { language: targetName });
-  const alternateHref = localePath(target, getRoute(target, logical) ? logical : "/");
+  const languageItems: LanguageMenuItem[] = locales.map((target) => ({
+    locale: target,
+    href: localePath(target, getRoute(target, logical) ? logical : "/"),
+    current: target === locale,
+  }));
 
   return (
     <header className="bd-header sticky top-0 z-40" data-pagefind-ignore>
@@ -53,15 +55,7 @@ export function SiteHeader({
         <PrimaryNav ariaLabel={ui.header.navAria} items={items} />
         <div className="ml-auto flex items-center gap-0.5">
           <SearchDialog />
-          <Link
-            href={alternateHref}
-            hrefLang={target === "zh-CN" ? "zh-CN" : "en"}
-            aria-label={switchLabel}
-            title={switchLabel}
-            className={`inline-flex h-9 shrink-0 items-center rounded-full px-2.5 text-label-sm text-content-secondary no-underline transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] hover:bg-surface-raised hover:text-content-primary motion-reduce:transition-none ${focusRing}`}
-          >
-            {targetName}
-          </Link>
+          <LanguageMenu locale={locale} items={languageItems} />
           <ThemeToggle />
           <a
             href={githubUrl}

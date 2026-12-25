@@ -8,14 +8,44 @@ const Root = Primitive.Root;
 
 export type MenuTriggerProps = ComponentProps<typeof Primitive.Trigger>;
 
+export type MenuContentProps = ComponentProps<typeof Primitive.Popup> & {
+  /** Which side of the trigger the menu opens on. */
+  side?: ComponentProps<typeof Primitive.Positioner>["side"];
+  /** How the menu aligns along that side. */
+  align?: ComponentProps<typeof Primitive.Positioner>["align"];
+  /** Distance between the trigger and the menu; defaults to 6px. */
+  sideOffset?: ComponentProps<typeof Primitive.Positioner>["sideOffset"];
+  /** Offset along the alignment axis. */
+  alignOffset?: ComponentProps<typeof Primitive.Positioner>["alignOffset"];
+  /** Viewport padding kept clear while the menu stays in view. */
+  collisionPadding?: ComponentProps<typeof Primitive.Positioner>["collisionPadding"];
+};
+
 function Trigger({ ref, ...props }: MenuTriggerProps) {
   return <Primitive.Trigger ref={ref} {...props} />;
 }
 
-function Content({ className, children, ref, ...props }: ComponentProps<typeof Primitive.Popup>) {
+function Content({
+  className,
+  children,
+  ref,
+  side,
+  align,
+  sideOffset = 6,
+  alignOffset,
+  collisionPadding,
+  ...props
+}: MenuContentProps) {
   return (
     <Primitive.Portal>
-      <Primitive.Positioner sideOffset={6} className="z-50">
+      <Primitive.Positioner
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+        alignOffset={alignOffset}
+        collisionPadding={collisionPadding}
+        className="z-50"
+      >
         <Primitive.Popup
           ref={ref}
           className={cn(

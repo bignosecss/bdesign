@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { absoluteLocaleUrl } from "../lib/i18n";
 import { siteUrl } from "../lib/site";
-import { EN, ZH, fill, routeIn } from "./helpers";
+import { EN, ZH, languageItem, openLanguageMenu, routeIn } from "./helpers";
 
 const BASE_URL = "http://127.0.0.1:4173";
 
@@ -31,10 +31,6 @@ for (const logical of PARITY_ROUTES) {
   test(`${logical} switches between English root and Chinese mirror`, async ({ page }) => {
     const enPath = routeIn("en", logical);
     const zhPath = routeIn("zh-CN", logical);
-    const enSwitcherName = fill(EN.languageSwitcher.switchTo, {
-      language: EN.languageSwitcher["zh-CN"],
-    });
-    const zhSwitcherName = fill(ZH.languageSwitcher.switchTo, { language: ZH.languageSwitcher.en });
 
     await page.goto(enPath, { waitUntil: "networkidle" });
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -45,13 +41,14 @@ for (const logical of PARITY_ROUTES) {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await page.locator("body").innerText()).not.toMatch(/[\u4e00-\u9fff]/);
 
-    const header = page.getByRole("banner");
-    const toZh = header.getByRole("link", { name: enSwitcherName });
+    const enMenu = await openLanguageMenu(page, EN, "en");
+    const toZh = languageItem(enMenu, "zh-CN");
     await expect(toZh).toHaveAttribute("href", zhPath);
     await expect(toZh).toHaveAttribute("hreflang", "zh-CN");
     await toZh.click();
 
     await expect(page).toHaveURL(`${BASE_URL}${zhPath}`);
+    await page.waitForLoadState("networkidle");
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
@@ -60,7 +57,8 @@ for (const logical of PARITY_ROUTES) {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await page.locator("body").innerText()).toMatch(/[\u4e00-\u9fff]/);
 
-    const toEn = page.getByRole("banner").getByRole("link", { name: zhSwitcherName });
+    const zhMenu = await openLanguageMenu(page, ZH, "zh-CN");
+    const toEn = languageItem(zhMenu, "en");
     await expect(toEn).toHaveAttribute("href", enPath);
     await expect(toEn).toHaveAttribute("hreflang", "en");
     await toEn.click();
@@ -88,12 +86,11 @@ test.describe("no automatic locale redirect", () => {
       await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
       await expect(page).toHaveURL(`${BASE_URL}/docs/components/button/`);
       await expect(page.locator("html")).toHaveAttribute("lang", "en");
-      const enSwitcherName = fill(EN.languageSwitcher.switchTo, {
-        language: EN.languageSwitcher["zh-CN"],
-      });
-      await expect(
-        page.getByRole("banner").getByRole("link", { name: enSwitcherName }),
-      ).toHaveAttribute("href", "/zh/docs/components/button/");
+      const menu = await openLanguageMenu(page, EN, "en");
+      await expect(languageItem(menu, "zh-CN")).toHaveAttribute(
+        "href",
+        "/zh/docs/components/button/",
+      );
     });
   });
 
@@ -104,12 +101,8 @@ test.describe("no automatic locale redirect", () => {
       await page.goto("/zh/docs/components/button/", { waitUntil: "networkidle" });
       await expect(page).toHaveURL(`${BASE_URL}/zh/docs/components/button/`);
       await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-      const zhSwitcherName = fill(ZH.languageSwitcher.switchTo, {
-        language: ZH.languageSwitcher.en,
-      });
-      await expect(
-        page.getByRole("banner").getByRole("link", { name: zhSwitcherName }),
-      ).toHaveAttribute("href", "/docs/components/button/");
+      const menu = await openLanguageMenu(page, ZH, "zh-CN");
+      await expect(languageItem(menu, "en")).toHaveAttribute("href", "/docs/components/button/");
     });
   });
 });

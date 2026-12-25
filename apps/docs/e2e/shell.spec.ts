@@ -1,5 +1,14 @@
 import { expect, test } from "@playwright/test";
-import { EN, EN_ROUTES, ZH, ZH_ROUTES, fill, routeLabel } from "./helpers";
+import {
+  EN,
+  EN_ROUTES,
+  ZH,
+  ZH_ROUTES,
+  languageItem,
+  languageTrigger,
+  openLanguageMenu,
+  routeLabel,
+} from "./helpers";
 
 test.describe("site shell", () => {
   test("desktop header and footer expose the shared navigation", async ({ page }) => {
@@ -234,18 +243,19 @@ test.describe("mobile shell", () => {
   });
 });
 
-test.describe("language switcher shell contract", () => {
-  test("switcher names and targets are localized in both directions", async ({ page }) => {
-    const enName = fill(EN.languageSwitcher.switchTo, { language: EN.languageSwitcher["zh-CN"] });
-    const zhName = fill(ZH.languageSwitcher.switchTo, { language: ZH.languageSwitcher.en });
-
+test.describe("language menu shell contract", () => {
+  test("menu targets are localized in both directions", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
-    const toZh = page.getByRole("banner").getByRole("link", { name: enName });
+    await expect(languageTrigger(page, EN, "en")).toBeVisible();
+    const enMenu = await openLanguageMenu(page, EN, "en");
+    const toZh = languageItem(enMenu, "zh-CN");
     await expect(toZh).toHaveAttribute("href", "/zh/");
     await expect(toZh).toHaveAttribute("hreflang", "zh-CN");
 
     await page.goto("/zh/", { waitUntil: "networkidle" });
-    const toEn = page.getByRole("banner").getByRole("link", { name: zhName });
+    await expect(languageTrigger(page, ZH, "zh-CN")).toBeVisible();
+    const zhMenu = await openLanguageMenu(page, ZH, "zh-CN");
+    const toEn = languageItem(zhMenu, "en");
     await expect(toEn).toHaveAttribute("href", "/");
     await expect(toEn).toHaveAttribute("hreflang", "en");
   });
