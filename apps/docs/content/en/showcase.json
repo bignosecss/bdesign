@@ -1,0 +1,121 @@
+{
+  "action": {
+    "label": "TODO_EN",
+    "hint": "Button · Badge · Chip",
+    "linkLabel": "TODO_EN",
+    "badges": { "success": "TODO_EN", "info": "TODO_EN", "warning": "TODO_EN" },
+    "buttons": { "draft": "TODO_EN", "export": "TODO_EN", "cancel": "TODO_EN", "more": "TODO_EN" },
+    "status": {
+      "draft": "TODO_EN",
+      "export": "TODO_EN",
+      "cancel": "TODO_EN",
+      "more": "TODO_EN",
+      "idle": "TODO_EN"
+    },
+    "filters": ["TODO_EN", "TODO_EN", "TODO_EN"],
+    "statusLine": "TODO_EN {action} {filter}"
+  },
+  "form": {
+    "label": "TODO_EN",
+    "hint": "Field · Input · Select · Textarea",
+    "linkLabel": "TODO_EN",
+    "email": {
+      "label": "TODO_EN",
+      "description": "TODO_EN",
+      "placeholder": "name@example.com",
+      "required": "TODO_EN",
+      "invalid": "TODO_EN"
+    },
+    "priority": {
+      "label": "TODO_EN",
+      "description": "TODO_EN",
+      "placeholder": "TODO_EN",
+      "options": ["TODO_EN", "TODO_EN", "TODO_EN", "TODO_EN", "TODO_EN"],
+      "ariaLabel": "TODO_EN"
+    },
+    "notes": { "label": "TODO_EN", "placeholder": "TODO_EN" }
+  },
+  "overlay": {
+    "label": "TODO_EN",
+    "hint": "Dialog · Toast · Menu",
+    "linkLabel": "TODO_EN",
+    "toastButton": "TODO_EN",
+    "toast": { "title": "TODO_EN", "description": "TODO_EN" },
+    "dialog": {
+      "trigger": "TODO_EN",
+      "title": "TODO_EN",
+      "description": "TODO_EN",
+      "close": "TODO_EN"
+    },
+    "menu": {
+      "trigger": "TODO_EN",
+      "rename": "TODO_EN",
+      "copyLink": "TODO_EN",
+      "remove": "TODO_EN"
+    },
+    "initial": "TODO_EN",
+    "lastSelected": "TODO_EN {value}"
+  },
+  "conversation": {
+    "label": "TODO_EN",
+    "hint": "TODO_EN",
+    "linkLabel": "TODO_EN",
+    "question": {
+      "header": "TODO_EN",
+      "question": "TODO_EN",
+      "detail": "TODO_EN",
+      "options": [
+        { "label": "TODO_EN", "description": "TODO_EN" },
+        { "label": "TODO_EN", "description": "TODO_EN" },
+        { "label": "TODO_EN", "description": "TODO_EN" }
+      ],
+      "customPlaceholder": "TODO_EN"
+    },
+    "labels": {
+      "card": "TODO_EN",
+      "submit": "TODO_EN",
+      "skip": "TODO_EN",
+      "dismiss": "TODO_EN",
+      "collapse": "TODO_EN",
+      "expand": "TODO_EN",
+      "other": "TODO_EN",
+      "answer": "TODO_EN"
+    },
+    "answersSent": "TODO_EN",
+    "answersNote": "TODO_EN",
+    "unanswered": "TODO_EN",
+    "skipped": "TODO_EN",
+    "otherPrefix": "TODO_EN",
+    "separator": "TODO_EN",
+    "askAgain": "TODO_EN"
+  },
+  "feedback": {
+    "label": "TODO_EN",
+    "hint": "Tabs · Progress · Skeleton",
+    "linkLabel": "TODO_EN",
+    "tabsAria": "TODO_EN",
+    "tabs": { "progress": "TODO_EN", "loading": "TODO_EN" },
+    "progressLabel": "TODO_EN",
+    "ringLabel": "TODO_EN",
+    "ringNote": "TODO_EN",
+    "loadingText": "TODO_EN"
+  },
+  "token": {
+    "label": "TODO_EN",
+    "hint": "TODO_EN",
+    "copyInstruction": "TODO_EN",
+    "copyAria": "TODO_EN {label} {token}",
+    "typeCopyAria": "TODO_EN {token} {sample}",
+    "copied": "TODO_EN",
+    "copiedStatus": "TODO_EN {token}",
+    "failedStatus": "TODO_EN",
+    "viewAll": "TODO_EN",
+    "footerNote": "TODO_EN",
+    "typeSamples": {
+      "display": "TODO_EN",
+      "headline": "TODO_EN",
+      "body": "TODO_EN",
+      "code": "const token"
+    }
+  }
+}

@@ -1,0 +1,364 @@
+// GENERATED FILE - run `pnpm --filter @pterosaurscannotfly/docs registry` after adding an English demo.
+// English demo source when <Name>.demo.en.tsx exists; zh demo source fallback until then.
+export type DemoCodeBlock = { name: string; code: string };
+
+export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
+  "Heading": [
+    {
+      "name": "Levels",
+      "code": "export const Levels = () => (\n  <div className=\"flex flex-col gap-2\">\n    <Heading level={1} size=\"lg\">\n      页面标题\n    </Heading>\n    <Heading level={2}>区块标题</Heading>\n    <Heading level={3} size=\"sm\">\n      小节标题\n    </Heading>\n  </div>\n);"
+    },
+    {
+      "name": "Sizes",
+      "code": "export const Sizes = () => (\n  <div className=\"flex flex-col gap-2\">\n    <Heading level={2} size=\"display\">\n      48/56\n    </Heading>\n    <Heading level={2} size=\"xl\">\n      32/40\n    </Heading>\n    <Heading level={2} size=\"lg\">\n      24/32\n    </Heading>\n    <Heading level={2} size=\"md\">\n      18/28\n    </Heading>\n    <Heading level={2} size=\"sm\">\n      16/24\n    </Heading>\n  </div>\n);"
+    }
+  ],
+  "Text": [
+    {
+      "name": "Tones",
+      "code": "export const Tones = () => (\n  <div className=\"flex flex-col gap-2\">\n    <Text>主要正文，承载可操作的信息。</Text>\n    <Text tone=\"secondary\">次要说明，解释上面的正文。</Text>\n    <Text tone=\"tertiary\">可跳过的元数据，例如时间戳。</Text>\n  </div>\n);"
+    },
+    {
+      "name": "Sizes",
+      "code": "export const Sizes = () => (\n  <div className=\"flex flex-col gap-2\">\n    <Text size=\"body-lg\">body-lg 16/24</Text>\n    <Text size=\"body-md\">body-md 14/20</Text>\n    <Text size=\"body-sm\">body-sm 12/16</Text>\n  </div>\n);"
+    },
+    {
+      "name": "Paragraph",
+      "code": "export const Paragraph = () => (\n  <Text as=\"p\" tone=\"secondary\">\n    Text 通过 <code>as</code> 选择元素，通过 <code>tone</code> 表达层级，不接受字号或颜色 props。\n  </Text>\n);"
+    }
+  ],
+  "Button": [
+    {
+      "name": "Filled",
+      "code": "export const Filled = () => <Button variant=\"filled\">保存</Button>;"
+    },
+    {
+      "name": "Variants",
+      "code": "export const Variants = () => (\n  <div className=\"flex flex-wrap items-center gap-3\">\n    <Button variant=\"filled\">保存</Button>\n    <Button variant=\"tonal\">预览</Button>\n    <Button variant=\"text\">取消</Button>\n    <Button variant=\"outlined\">导出</Button>\n    <Button variant=\"ghost\">更多</Button>\n  </div>\n);"
+    },
+    {
+      "name": "Sizes",
+      "code": "export const Sizes = () => (\n  <div className=\"flex flex-wrap items-center gap-3\">\n    <Button size=\"xs\">行内</Button>\n    <Button size=\"sm\">小</Button>\n    <Button size=\"md\">默认</Button>\n    <Button size=\"lg\">大</Button>\n  </div>\n);"
+    },
+    {
+      "name": "AsLink",
+      "code": "export const AsLink = () => (\n  <Button render={<a href=\"/settings\" />} variant=\"text\">\n    打开配置\n  </Button>\n);"
+    },
+    {
+      "name": "Disabled",
+      "code": "export const Disabled = () => <Button disabled>不可用</Button>;"
+    }
+  ],
+  "IconButton": [
+    {
+      "name": "Ghost",
+      "code": "export const Ghost = () => (\n  <IconButton label=\"关闭\">\n    <CloseIcon />\n  </IconButton>\n);"
+    },
+    {
+      "name": "Variants",
+      "code": "export const Variants = () => (\n  <div className=\"flex items-center gap-3\">\n    <IconButton label=\"新建\" variant=\"filled\">\n      <PlusIcon />\n    </IconButton>\n    <IconButton label=\"新建\" variant=\"tonal\">\n      <PlusIcon />\n    </IconButton>\n    <IconButton label=\"关闭\" variant=\"outlined\">\n      <CloseIcon />\n    </IconButton>\n    <IconButton label=\"关闭\" variant=\"text\">\n      <CloseIcon />\n    </IconButton>\n  </div>\n);"
+    },
+    {
+      "name": "Sizes",
+      "code": "export const Sizes = () => (\n  <div className=\"flex items-center gap-3\">\n    <IconButton label=\"关闭\" size=\"sm\">\n      <CloseIcon />\n    </IconButton>\n    <IconButton label=\"关闭\" size=\"md\">\n      <CloseIcon />\n    </IconButton>\n    <IconButton label=\"关闭\" size=\"lg\">\n      <CloseIcon />\n    </IconButton>\n  </div>\n);"
+    }
+  ],
+  "Field": [
+    {
+      "name": "Basic",
+      "code": "export const Basic = () => (\n  <Field label=\"项目名称\" description=\"用于看板展示，最多 24 个字。\">\n    <Input placeholder=\"例如：移动端改版\" />\n  </Field>\n);"
+    },
+    {
+      "name": "Required",
+      "code": "export const Required = () => (\n  <Field label=\"负责人\" required>\n    <Input placeholder=\"输入姓名\" />\n  </Field>\n);"
+    },
+    {
+      "name": "Invalid",
+      "code": "export const Invalid = () => (\n  <Field label=\"邮箱\" error=\"请输入有效的邮箱地址\">\n    <Input type=\"email\" defaultValue=\"not-an-email\" />\n  </Field>\n);"
+    }
+  ],
+  "Input": [
+    {
+      "name": "Basic",
+      "code": "export const Basic = () => (\n  <Field label=\"项目名称\">\n    <Input placeholder=\"例如：移动端改版\" />\n  </Field>\n);"
+    },
+    {
+      "name": "Sizes",
+      "code": "export const Sizes = () => (\n  <div className=\"flex flex-col gap-3\">\n    <Input size=\"sm\" aria-label=\"小号\" placeholder=\"小号\" />\n    <Input size=\"md\" aria-label=\"默认\" placeholder=\"默认\" />\n  </div>\n);"
+    },
+    {
+      "name": "Invalid",
+      "code": "export const Invalid = () => (\n  <Field label=\"邮箱\" error=\"请输入有效的邮箱地址\">\n    <Input type=\"email\" defaultValue=\"not-an-email\" />\n  </Field>\n);"
+    },
+    {
+      "name": "Disabled",
+      "code": "export const Disabled = () => (\n  <Field label=\"只读字段\">\n    <Input disabled defaultValue=\"不可编辑\" />\n  </Field>\n);"
+    }
+  ],
+  "Select": [
+    {
+      "name": "Basic",
+      "code": "export const Basic = () => (\n  <div className=\"w-64\">\n    <Select defaultValue=\"todo\">\n      <Select.Trigger aria-label=\"状态\" />\n      <Select.Content>\n        <Select.Item value=\"todo\">\n          <Select.ItemText>待办</Select.ItemText>\n          <Select.ItemIndicator />\n        </Select.Item>\n        <Select.Item value=\"doing\">\n          <Select.ItemText>进行中</Select.ItemText>\n          <Select.ItemIndicator />\n        </Select.Item>\n        <Select.Item value=\"done\">\n          <Select.ItemText>已完成</Select.ItemText>\n          <Select.ItemIndicator />\n        </Select.Item>\n      </Select.Content>\n    </Select>\n  </div>\n);"
+    },
+    {
+      "name": "InField",
+      "code": "export const InField = () => {\n  const [value, setValue] = useState<string | null>(null);\n  return (\n    <div className=\"w-64\">\n      <Field label=\"优先级\" description=\"决定任务在列表中的顺序。\">\n        <Select value={value} onValueChange={(next) => setValue(next as string | null)}>\n          <Select.Trigger placeholder=\"选择优先级\" />\n          <Select.Content>\n            <Select.Item value=\"high\">\n              <Select.ItemText>高</Select.ItemText>\n              <Select.ItemIndicator />\n            </Select.Item>\n            <Select.Item value=\"medium\">\n              <Select.ItemText>中</Select.ItemText>\n              <Select.ItemIndicator />\n            </Select.Item>\n            <Select.Item value=\"low\">\n              <Select.ItemText>低</Select.ItemText>\n              <Select.ItemIndicator />\n            </Select.Item>\n          </Select.Content>\n        </Select>\n      </Field>\n      <p className=\"mt-2 text-body-sm text-content-secondary\">当前值：{value ?? \"未选择\"}</p>\n    </div>\n  );\n};"
+    }
+  ],
+  "Textarea": [
+    {
+      "name": "Basic",
+      "code": "export const Basic = () => (\n  <Field label=\"备注\" description=\"最多 500 字。\">\n    <Textarea rows={4} placeholder=\"补充说明…\" />\n  </Field>\n);"
+    },
+    {
+      "name": "Invalid",
+      "code": "export const Invalid = () => (\n  <Field label=\"备注\" error=\"内容超出长度限制\">\n    <Textarea rows={3} defaultValue=\"这是一段超出限制的说明。\" />\n  </Field>\n);"
+    }
+  ],
+  "Avatar": [
+    {
+      "name": "Fallback",
+      "code": "export const Fallback = () => <Avatar alt=\"安冉\" fallback=\"安\" />;"
+    },
+    {
+      "name": "Sizes",
+      "code": "export const Sizes = () => (\n  <div className=\"flex items-end gap-3\">\n    <Avatar alt=\"安冉\" fallback=\"安\" size=\"sm\" />\n    <Avatar alt=\"安冉\" fallback=\"安\" size=\"md\" />\n    <Avatar alt=\"安冉\" fallback=\"安\" size=\"lg\" />\n  </div>\n);"
+    },
+    {
+      "name": "WithImage",
+      "code": "export const WithImage = () => (\n  <Avatar\n    alt=\"安冉\"\n    fallback=\"安\"\n    src=\"data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23ffcbf1'/%3E%3Ccircle cx='24' cy='18' r='8' fill='%238c4382'/%3E%3Cpath d='M8 46c2-10 8-14 16-14s14 4 16 14z' fill='%238c4382'/%3E%3C/svg%3E\"\n  />\n);"
+    }
+  ],
+  "Badge": [
+    {
+      "name": "Tones",
+      "code": "export const Tones = () => (\n  <div className=\"flex flex-wrap items-center gap-2\">\n    <Badge>默认</Badge>\n    <Badge tone=\"accent\">品牌</Badge>\n    <Badge tone=\"success\">已完成</Badge>\n    <Badge tone=\"warning\">待确认</Badge>\n    <Badge tone=\"info\">提示</Badge>\n    <Badge tone=\"error\">阻塞</Badge>\n  </div>\n);"
+    },
+    {
+      "name": "Sizes",
+      "code": "export const Sizes = () => (\n  <div className=\"flex items-center gap-2\">\n    <Badge size=\"sm\">小号</Badge>\n    <Badge size=\"md\">默认</Badge>\n  </div>\n);"
+    }
+  ],
+  "Card": [
+    {
+      "name": "Basic",
+      "code": "export const Basic = () => (\n  <Card className=\"max-w-sm\">\n    <CardHeader>\n      <CardTitle>移动端改版</CardTitle>\n      <CardDescription>最近更新 3 分钟前</CardDescription>\n    </CardHeader>\n    <CardContent>三个进行中的任务，预计本周五完成。</CardContent>\n  </Card>\n);"
+    },
+    {
+      "name": "WithFooter",
+      "code": "export const WithFooter = () => (\n  <Card className=\"max-w-sm\">\n    <CardHeader>\n      <CardTitle>项目设置</CardTitle>\n      <CardDescription>修改后立即生效。</CardDescription>\n    </CardHeader>\n    <CardContent>成员、通知与权限。</CardContent>\n    <CardFooter>\n      <Button variant=\"tonal\" size=\"sm\">\n        查看\n      </Button>\n      <Button variant=\"text\" size=\"sm\">\n        取消\n      </Button>\n    </CardFooter>\n  </Card>\n);"
+    }
+  ],
+  "Chip": [
+    {
+      "name": "Selectable",
+      "code": "export const Selectable = () => {\n  const [selected, setSelected] = useState(true);\n  return (\n    <Chip selected={selected} onClick={() => setSelected((value) => !value)}>\n      已完成\n    </Chip>\n  );\n};"
+    },
+    {
+      "name": "FilterRow",
+      "code": "export const FilterRow = () => {\n  const [active, setActive] = useState<string[]>([\"进行中\"]);\n  const options = [\"全部\", \"进行中\", \"已归档\"];\n  return (\n    <div className=\"flex flex-wrap gap-2\">\n      {options.map((option) => (\n        <Chip\n          key={option}\n          selected={active.includes(option)}\n          onClick={() =>\n            setActive((current) =>\n              current.includes(option)\n                ? current.filter((value) => value !== option)\n                : [...current, option],\n            )\n          }\n        >\n          {option}\n        </Chip>\n      ))}\n    </div>\n  );\n};"
+    },
+    {
+      "name": "Removable",
+      "code": "export const Removable = () => {\n  const [visible, setVisible] = useState(true);\n  if (!visible) return null;\n  return (\n    <Chip selected onRemove={() => setVisible(false)} removeLabel=\"移除“设计评审”\">\n      设计评审\n    </Chip>\n  );\n};"
+    }
+  ],
+  "Dot": [
+    {
+      "name": "Tones",
+      "code": "export const Tones = () => (\n  <div className=\"flex items-center gap-3\">\n    <Dot />\n    <Dot tone=\"accent\" />\n    <Dot tone=\"success\" />\n    <Dot tone=\"warning\" />\n    <Dot tone=\"info\" />\n    <Dot tone=\"error\" />\n  </div>\n);"
+    },
+    {
+      "name": "WithLabel",
+      "code": "export const WithLabel = () => <Dot tone=\"success\" label=\"在线\" />;"
+    },
+    {
+      "name": "Inline",
+      "code": "export const Inline = () => (\n  <span className=\"inline-flex items-center gap-2 text-body-sm text-content-secondary\">\n    <Dot tone=\"warning\" />\n    等待确认\n  </span>\n);"
+    }
+  ],
+  "AskUserQuestion": [
+    {
+      "name": "SingleChoice",
+      "code": "export const SingleChoice = () => {\n  const [answers, setAnswers] = useState<AskUserQuestionAnswer[] | null>(null);\n  const [dismissed, setDismissed] = useState(false);\n\n  if (dismissed) {\n    return (\n      <Card className=\"flex w-full max-w-md flex-col items-start gap-3 p-4\">\n        <Text as=\"p\" size=\"body-sm\" tone=\"secondary\">\n          Question dismissed. The agent keeps going without an answer.\n        </Text>\n        <Button variant=\"outlined\" size=\"sm\" onClick={() => setDismissed(false)}>\n          Ask again\n        </Button>\n      </Card>\n    );\n  }\n\n  if (answers) {\n    return <AnswerSummary answers={answers} onReset={() => setAnswers(null)} />;\n  }\n\n  return (\n    <AskUserQuestion\n      label=\"Battery angle question\"\n      questions={ANGLE_QUESTIONS}\n      onSubmit={setAnswers}\n      onDismiss={() => setDismissed(true)}\n    />\n  );\n};\n\nconst CAMPAIGN_QUESTIONS: AskUserQuestionItem[] = [\n  {\n    id: \"channel\",\n    header: \"Channel\",\n    question: \"Which channel should lead the campaign?\",\n    options: [\n      {\n        label: \"Newsletter\",\n        description: \"Warmer audience; the fastest way to test an angle.\",\n        recommended: true,\n      },\n      {\n        label: \"YouTube\",\n        description: \"Higher reach, slower to produce.\",\n      },\n      {\n        label: \"Instagram\",\n        description: \"Visual proof needs photos from real riders.\",\n      },\n    ],\n    customPlaceholder: \"Other channel…\",\n  },\n  {\n    id: \"topics\",\n    header: \"Topics\",\n    question: \"Which topics should the drafts cover?\",\n    detail: \"Select all that apply, or add a topic of your own.\",\n    multiSelect: true,\n    options: [\n      {\n        label: \"Battery life in cold weather\",\n        description: \"Mechanism, data, and a short buying checklist.\",\n      },\n      { label: \"Charging habits\", description: \"When and how often to top up.\" },\n      { label: \"Repair costs\", description: \"What parts fail and what they cost.\" },\n    ],\n    customPlaceholder: \"Other topic…\",\n  },\n];"
+    },
+    {
+      "name": "MultipleQuestions",
+      "code": "export const MultipleQuestions = () => {\n  const [answers, setAnswers] = useState<AskUserQuestionAnswer[] | null>(null);\n\n  if (answers) {\n    return <AnswerSummary answers={answers} onReset={() => setAnswers(null)} />;\n  }\n\n  return (\n    <AskUserQuestion\n      label=\"Campaign questions\"\n      questions={CAMPAIGN_QUESTIONS}\n      onSubmit={setAnswers}\n    />\n  );\n};\n\nconst BRIEF_QUESTIONS: AskUserQuestionItem[] = [\n  {\n    id: \"next\",\n    header: \"Follow-up\",\n    question: \"What should I prioritize in the next pass?\",\n    detail: \"Add any constraints, people, or sources I should keep in mind.\",\n    customPlaceholder: \"e.g. Focus on European commuters\",\n  },\n];"
+    },
+    {
+      "name": "FreeText",
+      "code": "export const FreeText = () => {\n  const [answers, setAnswers] = useState<AskUserQuestionAnswer[] | null>(null);\n\n  if (answers) {\n    return <AnswerSummary answers={answers} onReset={() => setAnswers(null)} />;\n  }\n\n  return (\n    <AskUserQuestion\n      label=\"Research brief question\"\n      questions={BRIEF_QUESTIONS}\n      onSubmit={setAnswers}\n    />\n  );\n};"
+    },
+    {
+      "name": "QuestionPromptDemo",
+      "code": "export const QuestionPromptDemo = () => {\n  const questions: AskUserQuestionItem[] = [\n    {\n      id: \"direction\",\n      header: \"Direction\",\n      question: \"Which direction should the launch post lead with?\",\n      detail: \"I compared the top cited videos with the questions buyers ask.\",\n      options: [\n        {\n          label: \"Battery life in cold weather\",\n          description: \"About 40% of buyer questions; every source agrees on the mechanism.\",\n          recommended: true,\n        },\n        {\n          label: \"Charging speed and habits\",\n          description: \"High search volume, but the evidence is thinner.\",\n        },\n        {\n          label: \"Repair cost and longevity\",\n          description: \"A smaller audience that stays loyal.\",\n        },\n      ],\n      customPlaceholder: \"Other direction…\",\n    },\n    {\n      id: \"proof\",\n      header: \"Proof\",\n      question: \"Which proof points should the post include?\",\n      detail: \"Select all that apply, or add one of your own.\",\n      multiSelect: true,\n      options: [\n        { label: \"Cold-weather range test\", description: \"One chart with the measured drop.\" },\n        { label: \"Buyer checklist\", description: \"Five questions to ask before buying.\" },\n        { label: \"Charging habits\", description: \"When and how often to top up.\" },\n      ],\n      customPlaceholder: \"Other proof point…\",\n    },\n  ];\n  const [answers, setAnswers] = useState<AskUserQuestionAnswer[] | null>(null);\n\n  const formatAnswer = (answer: AskUserQuestionAnswer) => {\n    if (answer.skipped) return \"Skipped\";\n    const parts = [...answer.selected, ...(answer.custom ? [`Other: ${answer.custom}`] : [])];\n    return parts.length > 0 ? parts.join(\", \") : \"No answer\";\n  };\n\n  if (answers) {\n    return (\n      <Card className=\"flex w-full max-w-md flex-col gap-3 p-4\">\n        <div className=\"flex flex-col gap-0.5\">\n          <Text as=\"p\" size=\"label-md\">\n            Answers sent\n          </Text>\n          <Text as=\"p\" size=\"body-sm\" tone=\"secondary\">\n            The agent receives one batch with both questions.\n          </Text>\n        </div>\n        <ul className=\"flex flex-col gap-1.5\">\n          {answers.map((answer) => (\n            <li key={answer.id} className=\"flex gap-2 text-body-sm\">\n              <span className=\"w-16 shrink-0 font-mono text-caption text-content-secondary\">\n                {answer.id}\n              </span>\n              <span className=\"min-w-0 text-content-primary\">{formatAnswer(answer)}</span>\n            </li>\n          ))}\n        </ul>\n        <Button\n          variant=\"outlined\"\n          size=\"sm\"\n          className=\"self-start\"\n          onClick={() => setAnswers(null)}\n        >\n          Ask again\n        </Button>\n      </Card>\n    );\n  }\n\n  return (\n    <AskUserQuestion label=\"Launch post questions\" questions={questions} onSubmit={setAnswers} />\n  );\n};"
+    }
+  ],
+  "Chat": [
+    {
+      "name": "Conversation",
+      "code": "export const Conversation = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n\n  return (\n    <Chat className=\"w-full max-w-md\">\n      <ChatMessageList label=\"Conversation\" className=\"h-64\">\n        <ChatMessage from=\"user\">What is the strongest angle for Wrenfield?</ChatMessage>\n        <ChatMessage\n          from=\"assistant\"\n          actions={\n            <>\n              <Button variant=\"text\" size=\"xs\">\n                Copy\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Retry\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Good\n              </Button>\n            </>\n          }\n        >\n          Battery life is the strongest angle. I drafted three ads around it.\n        </ChatMessage>\n        <ChatMessage from=\"assistant\" state=\"streaming\">\n          Prompt volumes exceed 5,000 a week\n        </ChatMessage>\n      </ChatMessageList>\n      <ChatComposer\n        label=\"Message\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => setValue(\"\")}\n      />\n    </Chat>\n  );\n};"
+    }
+  ],
+  "ChatApproval": [
+    {
+      "name": "Approval",
+      "code": "export const Approval = () => {\n  const [result, setResult] = useState<\"idle\" | \"approved\" | \"denied\">(\"idle\");\n\n  return (\n    <ChatApproval\n      title=\"Publish 3 drafts to Wrenfield?\"\n      description=\"This makes them public on your blog and newsletter.\"\n      result={result}\n      onAllow={() => setResult(\"approved\")}\n      onDeny={() => setResult(\"denied\")}\n    />\n  );\n};"
+    }
+  ],
+  "ChatArtifactPanel": [
+    {
+      "name": "ArtifactPanel",
+      "code": "export const ArtifactPanel = () => {\n  const [open, setOpen] = useState(true);\n  const panelRef = useRef<ChatArtifactPanelHandle>(null);\n\n  return (\n    <div className=\"flex w-full max-w-xl flex-col gap-2\">\n      <ChatArtifactPanel\n        ref={panelRef}\n        open={open}\n        onOpenChange={setOpen}\n        label=\"Artifact\"\n        className=\"h-48\"\n        panel={\n          <div className=\"flex flex-col gap-2\">\n            <Text size=\"label-sm\">25 New Blogs</Text>\n            <Text size=\"caption\" tone=\"secondary\">\n              Drafts grouped by search intent.\n            </Text>\n            <div className=\"flex flex-col gap-2\">\n              <span className=\"h-2 w-11/12 rounded-full bg-border-default\" />\n              <span className=\"h-2 w-3/4 rounded-full bg-border-default\" />\n              <span className=\"h-2 w-4/5 rounded-full bg-border-default\" />\n            </div>\n          </div>\n        }\n      >\n        <div className=\"flex flex-col gap-2 p-3\">\n          <Text size=\"label-sm\">Battery life and health</Text>\n          <Text size=\"body-sm\" tone=\"secondary\">\n            Battery life is now the strongest angle for Wrenfield. I drafted 25 blog topics from the\n            top cited videos.\n          </Text>\n        </div>\n      </ChatArtifactPanel>\n      <Button\n        variant=\"outlined\"\n        size=\"sm\"\n        className=\"self-start\"\n        onClick={() => panelRef.current?.requestOpen(!open, { focus: true })}\n      >\n        {open ? \"Close panel\" : \"Open artifact\"}\n      </Button>\n    </div>\n  );\n};"
+    }
+  ],
+  "ChatCitation": [
+    {
+      "name": "Citations",
+      "code": "export const Citations = () => (\n  <p className=\"max-w-md text-body-sm leading-6 text-content-primary\">\n    Battery life{\" \"}\n    <ChatCitation\n      label=\"Source 1: wrenfield.com\"\n      domain=\"wrenfield.com\"\n      title=\"E-bike battery life and health: the 2026 buyer guide\"\n    >\n      1\n    </ChatCitation>{\" \"}\n    is the strongest angle for Wrenfield.\n  </p>\n);"
+    }
+  ],
+  "ChatComposer": [
+    {
+      "name": "Composer",
+      "code": "export const Composer = () => {\n  const [value, setValue] = useState(\"\");\n  const [attachments, setAttachments] = useState([{ id: \"brief\", label: \"brief.pdf\" }]);\n\n  return (\n    <ChatComposer\n      className=\"max-w-md\"\n      label=\"Message\"\n      value={value}\n      onValueChange={setValue}\n      onSubmit={() => setValue(\"\")}\n      attachments={attachments}\n      onRemoveAttachment={(id) =>\n        setAttachments((current) => current.filter((item) => item.id !== id))\n      }\n    />\n  );\n};"
+    },
+    {
+      "name": "ComposerGenerating",
+      "code": "export const ComposerGenerating = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n  const [attachments, setAttachments] = useState([{ id: \"brief\", label: \"brief.pdf\" }]);\n  const [generating, setGenerating] = useState(true);\n\n  return (\n    <ChatComposer\n      className=\"max-w-md\"\n      label=\"Message\"\n      value={value}\n      onValueChange={setValue}\n      onSubmit={() => setGenerating(true)}\n      onStop={() => setGenerating(false)}\n      state={generating ? \"generating\" : \"idle\"}\n      attachments={attachments}\n      onRemoveAttachment={(id) =>\n        setAttachments((current) => current.filter((item) => item.id !== id))\n      }\n    />\n  );\n};"
+    }
+  ],
+  "ChatMessage": [
+    {
+      "name": "Senders",
+      "code": "export const Senders = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <ChatMessage from=\"user\">What is the strongest angle for Wrenfield?</ChatMessage>\n    <ChatMessage from=\"assistant\">Battery life is the strongest angle.</ChatMessage>\n    <ChatMessage from=\"system\">Conversation started · 10:42</ChatMessage>\n  </div>\n);"
+    },
+    {
+      "name": "Actions",
+      "code": "export const Actions = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <ChatMessage\n      from=\"assistant\"\n      label=\"Assistant answer\"\n      actions={\n        <>\n          <Button variant=\"text\" size=\"xs\">\n            Copy\n          </Button>\n          <Button variant=\"text\" size=\"xs\">\n            Retry\n          </Button>\n          <Button variant=\"text\" size=\"xs\">\n            Good\n          </Button>\n        </>\n      }\n    >\n      Battery life is the strongest angle. I drafted three ads around it.\n    </ChatMessage>\n  </div>\n);"
+    },
+    {
+      "name": "ErrorRetry",
+      "code": "export const ErrorRetry = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <ChatMessage from=\"assistant\" state=\"error\" onRetry={() => {}}>\n      Battery life is the strongest angle.\n    </ChatMessage>\n  </div>\n);"
+    }
+  ],
+  "ChatMessageList": [
+    {
+      "name": "StickToBottom",
+      "code": "export const StickToBottom = () => (\n  <ChatMessageList\n    label=\"Conversation messages\"\n    stickToBottom\n    className=\"h-56 w-full max-w-md rounded-lg border border-border-default bg-surface-default\"\n  >\n    {[\n      \"I pulled the top 25 videos cited for this topic.\",\n      \"Three of them are from the same channel.\",\n      \"Draft 1: Do e-bike batteries lose range in cold weather?\",\n      \"Draft 2: How long should a charge really last?\",\n      \"Draft 3: Five habits that quietly drain your battery.\",\n      \"I grouped them by search intent.\",\n      \"Informational queries dominate the set.\",\n      \"Commercial queries are a smaller but warmer segment.\",\n    ].map((line, index) => (\n      <ChatMessage key={line} from={index % 3 === 0 ? \"user\" : \"assistant\"}>\n        {line}\n      </ChatMessage>\n    ))}\n  </ChatMessageList>\n);"
+    }
+  ],
+  "ChatMessageRail": [
+    {
+      "name": "ConversationRail",
+      "code": "export const ConversationRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n  const [previewIndex, setPreviewIndex] = useState<number | null>(null);\n  const listRef = useRef<HTMLDivElement>(null);\n\n  const jumpToMessage = (index: number) => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const target = root?.querySelector<HTMLElement>(`[data-rail-message=\"${index}\"]`);\n    if (!region || !target) return;\n\n    const top =\n      target.getBoundingClientRect().top -\n      region.getBoundingClientRect().top +\n      region.scrollTop -\n      8;\n    region.scrollTo({ top, behavior: \"auto\" });\n  };\n\n  return (\n    <div className=\"relative h-72 w-full max-w-md rounded-lg border border-border-default bg-surface-default\">\n      <ChatMessageList ref={listRef} label=\"Demo conversation\" className=\"h-full rounded-lg ps-20\">\n        {RAIL_ITEMS.map((item, index) => (\n          <div key={item.id} className=\"flex flex-col gap-3\">\n            <ChatMessage from=\"user\" data-rail-message={index}>\n              {item.user}\n            </ChatMessage>\n            {item.assistant ? <ChatMessage from=\"assistant\">{item.assistant}</ChatMessage> : null}\n          </div>\n        ))}\n      </ChatMessageList>\n      <ChatMessageRail\n        label=\"Conversation message minimap\"\n        items={RAIL_ITEMS}\n        activeIndex={activeIndex}\n        previewIndex={previewIndex}\n        onPreviewIndexChange={setPreviewIndex}\n        onJump={(item, index) => {\n          setActiveIndex(RAIL_ITEMS.indexOf(item));\n          jumpToMessage(index);\n        }}\n      />\n    </div>\n  );\n};"
+    }
+  ],
+  "ChatStatus": [
+    {
+      "name": "Status",
+      "code": "export const Status = () => (\n  <DemoPlayback>\n    <div className=\"flex flex-col gap-3\">\n      <ChatStatus variant=\"dots\" label=\"Assistant is thinking\" />\n      <ChatStatus variant=\"shimmer\" label=\"Thinking about your request…\" />\n      <ChatStatus variant=\"ticker\" label=\"Working 3s\" state=\"working\" />\n      <ChatStatus variant=\"phase\" label=\"Reading 3 sources\" state=\"working\" />\n      <ChatStatus variant=\"ticker\" label=\"Worked for 12s\" state=\"done\" />\n      <ChatStatus variant=\"phase\" label=\"The request failed\" state=\"error\" />\n    </div>\n  </DemoPlayback>\n);"
+    }
+  ],
+  "ChatStreamingText": [
+    {
+      "name": "Streaming",
+      "code": "export const Streaming = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-4\">\n    <ChatStreamingText\n      variant=\"fade\"\n      blocks={[\n        \"Based on your marketing meeting, I noticed that battery life is a major focus for the SEO team.\",\n        \"Prompt volumes exceed 5,000 a week, so it is a good one to focus on.\",\n      ]}\n    />\n    <ChatStreamingText variant=\"caret\" text=\"I pulled the top 25 videos\" streaming />\n    <ChatStreamingText variant=\"typewriter\" text=\"I can help with that. Let me pull the numbers.\" />\n    <ChatStreamingText\n      variant=\"markdown\"\n      segments={[\n        { id: \"lead\", content: \"The strongest angle is \" },\n        { id: \"commit\", content: \"battery life\", emphasis: true },\n        { id: \"tail\", content: \" — it drives 40% of buyer questions.\" },\n      ]}\n    />\n  </div>\n);"
+    }
+  ],
+  "ChatToolCall": [
+    {
+      "name": "ToolCalls",
+      "code": "export const ToolCalls = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-2\">\n    <ChatToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>\n      <ul className=\"flex flex-col gap-2\">\n        <li>\n          <b className=\"font-medium text-content-primary\">wrenfield.com</b> — Battery life guide\n        </li>\n        <li>\n          <b className=\"font-medium text-content-primary\">ebike-review.com</b> — Range in cold\n          weather\n        </li>\n        <li>\n          <b className=\"font-medium text-content-primary\">reddit.com</b> — r/ebikes battery thread\n        </li>\n      </ul>\n    </ChatToolCall>\n    <ChatToolCall title=\"Scrubbing YouTube videos\" status=\"running\" meta=\"3 sources\" />\n  </div>\n);"
+    }
+  ],
+  "ChatToolTimeline": [
+    {
+      "name": "ToolTimeline",
+      "code": "export const ToolTimeline = () => (\n  <DemoPlayback>\n    <ChatToolTimeline\n      label=\"Tool activity\"\n      heading=\"Running 2 tools\"\n      className=\"max-w-md\"\n      items={[\n        { id: \"brainstorm\", title: \"Brainstorm capabilities\", status: \"done\" },\n        { id: \"youtube\", title: \"Scrubbing YouTube videos\", status: \"running\" },\n        { id: \"draft\", title: \"Writing capabilities\", status: \"queued\" },\n      ]}\n    />\n  </DemoPlayback>\n);"
+    }
+  ],
+  "Menu": [
+    {
+      "name": "Basic",
+      "code": "export const Basic = () => {\n  const [last, setLast] = useState(\"未选择\");\n  return (\n    <div className=\"flex items-center gap-3\">\n      <Menu>\n        <Menu.Trigger render={<Button variant=\"tonal\" />}>更多操作</Menu.Trigger>\n        <Menu.Content>\n          <Menu.Item onClick={() => setLast(\"重命名\")}>重命名</Menu.Item>\n          <Menu.Item onClick={() => setLast(\"复制链接\")}>复制链接</Menu.Item>\n          <Menu.Separator />\n          <Menu.Item onClick={() => setLast(\"删除\")}>删除</Menu.Item>\n        </Menu.Content>\n      </Menu>\n      <span className=\"text-body-sm text-content-secondary\">上次：{last}</span>\n    </div>\n  );\n};"
+    },
+    {
+      "name": "Grouped",
+      "code": "export const Grouped = () => (\n  <Menu>\n    <Menu.Trigger render={<Button variant=\"outlined\" />}>项目设置</Menu.Trigger>\n    <Menu.Content>\n      <Menu.Group>\n        <Menu.GroupLabel>常规</Menu.GroupLabel>\n        <Menu.Item>重命名</Menu.Item>\n        <Menu.Item>归档</Menu.Item>\n      </Menu.Group>\n      <Menu.Separator />\n      <Menu.Group>\n        <Menu.GroupLabel>危险操作</Menu.GroupLabel>\n        <Menu.Item>删除</Menu.Item>\n      </Menu.Group>\n    </Menu.Content>\n  </Menu>\n);"
+    }
+  ],
+  "Tabs": [
+    {
+      "name": "Filled",
+      "code": "export const Filled = () => (\n  <Tabs defaultValue=\"daily\" variant=\"filled\">\n    <Tabs.List>\n      <Tabs.Tab value=\"daily\">日常工作</Tabs.Tab>\n      <Tabs.Tab value=\"weekly\">周报月报</Tabs.Tab>\n    </Tabs.List>\n    <Tabs.Panel value=\"daily\">今天有三个待办，两个已完成。</Tabs.Panel>\n    <Tabs.Panel value=\"weekly\">本周完成 12 项，较上周多 3 项。</Tabs.Panel>\n  </Tabs>\n);"
+    },
+    {
+      "name": "Underlined",
+      "code": "export const Underlined = () => (\n  <Tabs defaultValue=\"overview\" variant=\"underlined\">\n    <Tabs.List>\n      <Tabs.Tab value=\"overview\">概览</Tabs.Tab>\n      <Tabs.Tab value=\"members\">成员</Tabs.Tab>\n      <Tabs.Tab value=\"settings\">设置</Tabs.Tab>\n    </Tabs.List>\n    <Tabs.Panel value=\"overview\">项目概览。</Tabs.Panel>\n    <Tabs.Panel value=\"members\">成员列表。</Tabs.Panel>\n    <Tabs.Panel value=\"settings\">项目设置。</Tabs.Panel>\n  </Tabs>\n);"
+    }
+  ],
+  "Dialog": [
+    {
+      "name": "Basic",
+      "code": "export const Basic = () => (\n  <Dialog>\n    <Dialog.Trigger render={<Button variant=\"tonal\" />}>打开对话框</Dialog.Trigger>\n    <Dialog.Content>\n      <Dialog.Title>关于 bdesign</Dialog.Title>\n      <Dialog.Description>\n        bdesign 把 token、组件契约和文档放在同一个仓库里，并用一条命令验证它们没有漂移。\n      </Dialog.Description>\n      <Dialog.Footer>\n        <Dialog.Close render={<Button variant=\"text\" />}>关闭</Dialog.Close>\n      </Dialog.Footer>\n    </Dialog.Content>\n  </Dialog>\n);"
+    },
+    {
+      "name": "Destructive",
+      "code": "export const Destructive = () => (\n  <Dialog>\n    <Dialog.Trigger render={<Button variant=\"text\" />}>删除项目</Dialog.Trigger>\n    <Dialog.Content>\n      <Dialog.Title>确认删除？</Dialog.Title>\n      <Dialog.Description>此操作不可撤销，项目内的任务会一并删除。</Dialog.Description>\n      <Dialog.Footer>\n        <Dialog.Close render={<Button variant=\"text\" />}>取消</Dialog.Close>\n        <Button variant=\"filled\">删除</Button>\n      </Dialog.Footer>\n    </Dialog.Content>\n  </Dialog>\n);"
+    }
+  ],
+  "HoverCard": [
+    {
+      "name": "Basic",
+      "code": "export const Basic = () => (\n  <div className=\"flex items-center gap-3\">\n    <HoverCard>\n      <HoverCard.Trigger render={<Button variant=\"outlined\" />}>查看定义</HoverCard.Trigger>\n      <HoverCard.Content className=\"w-72 p-3\">\n        <p className=\"text-label-sm text-content-primary\">HoverCard</p>\n        <p className=\"mt-1 text-body-sm text-content-secondary\">\n          悬停或聚焦触发器时显示补充信息；指针可以移入卡片继续阅读或操作其中的链接与按钮。\n        </p>\n      </HoverCard.Content>\n    </HoverCard>\n    <span className=\"text-body-sm text-content-secondary\">悬停或聚焦查看定义</span>\n  </div>\n);"
+    },
+    {
+      "name": "Interactive",
+      "code": "export const Interactive = () => {\n  const [follows, setFollows] = useState(0);\n  return (\n    <div className=\"flex items-center gap-3\">\n      <HoverCard>\n        <HoverCard.Trigger render={<Button variant=\"tonal\" />}>查看贡献者</HoverCard.Trigger>\n        <HoverCard.Content side=\"bottom\" align=\"start\" sideOffset={8} className=\"w-72 p-3\">\n          <p className=\"text-label-sm text-content-primary\">wrenfield</p>\n          <p className=\"mt-1 text-body-sm text-content-secondary\">\n            维护 bdesign 的 token 管线和文档站，最近提交了 12 个组件。\n          </p>\n          <Button\n            variant=\"text\"\n            size=\"sm\"\n            className=\"mt-2\"\n            onClick={() => setFollows((count) => count + 1)}\n          >\n            关注（{follows}）\n          </Button>\n        </HoverCard.Content>\n      </HoverCard>\n      <span className=\"text-body-sm text-content-secondary\">已关注 {follows} 次</span>\n    </div>\n  );\n};"
+    }
+  ],
+  "Progress": [
+    {
+      "name": "Bar",
+      "code": "export const Bar = () => <Progress value={64} label=\"Indexing 25 sources\" className=\"max-w-sm\" />;"
+    },
+    {
+      "name": "Ring",
+      "code": "export const Ring = () => (\n  <Progress value={64} label=\"Indexing 25 sources\" variant=\"ring\" className=\"max-w-xs\" />\n);"
+    },
+    {
+      "name": "Complete",
+      "code": "export const Complete = () => (\n  <div className=\"flex w-full max-w-sm flex-col gap-4\">\n    <Progress value={100} label=\"Uploading brief.pdf\" />\n    <Progress value={100} label=\"Uploading brief.pdf\" variant=\"ring\" />\n  </div>\n);"
+    },
+    {
+      "name": "Clamped",
+      "code": "export const Clamped = () => (\n  <Progress value={140} max={100} label=\"Clamped to the maximum\" className=\"max-w-sm\" />\n);"
+    }
+  ],
+  "Skeleton": [
+    {
+      "name": "TextLines",
+      "code": "export const TextLines = () => (\n  <SkeletonPlayback>\n    <div className=\"flex flex-col gap-2\">\n      <Skeleton variant=\"text\" className=\"w-full\" />\n      <Skeleton variant=\"text\" className=\"w-10/12\" />\n      <Skeleton variant=\"text\" className=\"w-3/4\" />\n      <Skeleton variant=\"text\" className=\"w-2/5\" />\n    </div>\n  </SkeletonPlayback>\n);"
+    },
+    {
+      "name": "Block",
+      "code": "export const Block = () => (\n  <SkeletonPlayback>\n    <Skeleton variant=\"block\" className=\"h-24 w-full\" />\n  </SkeletonPlayback>\n);"
+    },
+    {
+      "name": "Circle",
+      "code": "export const Circle = () => (\n  <SkeletonPlayback>\n    <div className=\"flex items-center gap-3\">\n      <Skeleton variant=\"circle\" />\n      <div className=\"flex flex-1 flex-col gap-2\">\n        <Skeleton variant=\"text\" className=\"w-1/3\" />\n        <Skeleton variant=\"text\" className=\"w-2/3\" />\n      </div>\n    </div>\n  </SkeletonPlayback>\n);"
+    },
+    {
+      "name": "Composition",
+      "code": "export const Composition = () => (\n  <SkeletonPlayback>\n    <div className=\"flex w-full flex-col gap-3 rounded-lg border border-border-default bg-surface-default p-4\">\n      <div className=\"flex items-center gap-3\">\n        <Skeleton variant=\"circle\" className=\"size-10\" />\n        <div className=\"flex flex-1 flex-col gap-2\">\n          <Skeleton variant=\"text\" className=\"w-2/5\" />\n          <Skeleton variant=\"text\" className=\"w-1/4\" />\n        </div>\n      </div>\n      <Skeleton variant=\"block\" className=\"h-16\" />\n      <Skeleton variant=\"text\" className=\"w-full\" />\n      <Skeleton variant=\"text\" className=\"w-3/4\" />\n    </div>\n  </SkeletonPlayback>\n);"
+    }
+  ],
+  "Toast": [
+    {
+      "name": "Basic",
+      "code": "export const Basic = () => (\n  <Toast.Provider>\n    <ToastTrigger />\n  </Toast.Provider>\n);"
+    }
+  ]
+};

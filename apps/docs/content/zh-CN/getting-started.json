@@ -1,0 +1,90 @@
+{
+  "requirements": {
+    "heading": "环境要求",
+    "items": [
+      "Node.js ≥ 22（根 package.json 的 engines 要求，CI 使用 Node 22）。",
+      "React 与 React DOM 19 或更高版本（组件包的 peer 依赖）。",
+      "pnpm 12（仓库脚本按 pnpm workspace 编写）。",
+      "视觉 e2e 需要系统 Chrome；架构图测试需要 ffmpeg 与 ffprobe。"
+    ]
+  },
+  "cli": {
+    "heading": "通过 shadcn CLI 安装（源码分发）",
+    "intro": "shadcn CLI 把 @bdesign/<slug> 条目源码复制进项目，文件归你所有，可直接阅读和修改。@bdesign 是 components.json 里的 registry 命名空间，与 npm 包名无关。",
+    "prereq": "前置条件：React 19、Tailwind v4，以及已初始化的 shadcn 项目（components.json 与 tsconfig/jsconfig 的 @/* 路径别名）。",
+    "registryHeading": "配置 @bdesign 命名空间",
+    "registryLead": "在 components.json 的 registries 中加入 @bdesign。手写 JSON 是权威配置，也可以用 CLI 添加同一项：",
+    "registriesTitle": "components.json",
+    "registryAddTitle": "bash · 添加命名空间",
+    "addHeading": "添加组件",
+    "addLead": "把 button 换成任意组件 slug。完整目录见 [CLI 注册表](/docs/resources/registry) 与 catalog：`https://bdesign.bignose.xyz/r/registry.json`。",
+    "addTitle": "bash · 添加组件",
+    "rewriteNote": "CLI 按 components.json 的 aliases（默认 @/components/ui/<slug>.tsx 与 @/lib/*）写入源码，安装 @pterosaurscannotfly/bdesign，并把 `@import \"@pterosaurscannotfly/bdesign/tailwind.css\"`、`@import \"@pterosaurscannotfly/bdesign/styles.css\"`、md-state 与 Chat 共享样式注入指定的 CSS 文件。token 始终来自 npm 包，不会复制 token CSS 快照。",
+    "mixNote": "两条渠道可以混用，token 都来自 @pterosaurscannotfly/bdesign。"
+  },
+  "npm": {
+    "heading": "通过 npm 安装",
+    "body": "不用 Tailwind，或偏好版本化的编译 CSS 时，安装 @pterosaurscannotfly/bdesign-react（依赖 @pterosaurscannotfly/bdesign，两个包共享同一版本 v{version}）。styles.css 已包含 token 与组件用到的 utility，不需要安装 Tailwind。",
+    "installTitle": "bash · 安装 npm 包"
+  },
+  "usage": {
+    "heading": "样式与组件",
+    "cliNote": "通过 shadcn CLI 安装时，CLI 已注入 token CSS、md-state 与 Chat 共享样式；从 @/components/ui/<slug> 导入复制的组件。",
+    "cliTitle": "SaveButton.tsx · 源码复制",
+    "npmNote": "使用 npm 编译包时，导入 styles.css，再从 @pterosaurscannotfly/bdesign-react 按需导入组件；不需要 Tailwind。",
+    "npmTitle": "SaveForm.tsx · 编译包",
+    "usageSourceCode": "import { Button } from \"@/components/ui/button\";\n\nexport function SaveButton() {\n  return <Button variant=\"filled\">保存</Button>;\n}",
+    "usageCode": "import \"@pterosaurscannotfly/bdesign-react/styles.css\";\nimport { Button, Field, Input } from \"@pterosaurscannotfly/bdesign-react\";\n\nexport function SaveForm() {\n  return (\n    <form>\n      <Field label=\"项目名称\" description=\"用于看板展示\">\n        <Input placeholder=\"例如：移动端改版\" />\n      </Field>\n      <Button variant=\"filled\">保存</Button>\n    </form>\n  );\n}"
+  },
+  "tailwind": {
+    "heading": "Tailwind（可选）",
+    "body": "在自己的代码里使用 token 工具类时，在 @import \"tailwindcss\" 之后导入 @pterosaurscannotfly/bdesign/tailwind.css。它把 DESIGN.md 的语义色、圆角、字阶、阴影与缓动映射到 Tailwind v4；shadcn CLI 安装时会自动注入。",
+    "title": "app.css"
+  },
+  "localDev": {
+    "heading": "本地开发",
+    "body": "pnpm dev 是 docs:dev 的别名，启动 http://localhost:3000/docs/；pnpm build 构建两个发布包。",
+    "title": "bash · 本地开发"
+  },
+  "verify": {
+    "heading": "验证命令",
+    "lead": "在仓库根目录运行；改动完成后每一项都应通过。",
+    "caption": "验证命令与检查内容",
+    "commandHeading": "命令",
+    "descriptionHeading": "检查内容",
+    "commands": [
+      {
+        "command": "pnpm check",
+        "description": "tokens、生成文件、组件契约、文档与 shadcn registry 校验、上下文门禁与 DESIGN.md lint"
+      },
+      {
+        "command": "pnpm test",
+        "description": "token round-trip、组件单元与 axe 测试，以及 shadcn CLI 对生成的 registry 的冒烟测试"
+      },
+      {
+        "command": "pnpm build",
+        "description": "构建两个发布包并校验打包后的 npm 产物"
+      },
+      {
+        "command": "pnpm docs:build",
+        "description": "静态导出文档站、Pagefind 索引与旧路径重定向，并逐字节校验 out/r registry"
+      },
+      {
+        "command": "pnpm test:e2e",
+        "description": "Playwright 视觉与动效回归测试（需要先构建文档站）"
+      },
+      {
+        "command": "pnpm test:architecture",
+        "description": "架构图、页面新鲜度与导出校验（需要 ffprobe；重渲染需要 Chrome 与 ffmpeg）"
+      },
+      {
+        "command": "pnpm lint",
+        "description": "ESLint"
+      },
+      {
+        "command": "pnpm format:check",
+        "description": "Prettier"
+      }
+    ]
+  }
+}

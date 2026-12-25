@@ -1,0 +1,61 @@
+{
+  "requirements": {
+    "heading": "TODO_EN",
+    "items": ["TODO_EN", "TODO_EN", "TODO_EN", "TODO_EN"]
+  },
+  "cli": {
+    "heading": "TODO_EN",
+    "intro": "TODO_EN",
+    "prereq": "TODO_EN",
+    "registryHeading": "TODO_EN",
+    "registryLead": "TODO_EN",
+    "registriesTitle": "components.json",
+    "registryAddTitle": "TODO_EN",
+    "addHeading": "TODO_EN",
+    "addLead": "TODO_EN",
+    "addTitle": "TODO_EN",
+    "rewriteNote": "TODO_EN",
+    "mixNote": "TODO_EN"
+  },
+  "npm": {
+    "heading": "TODO_EN",
+    "body": "TODO_EN",
+    "installTitle": "TODO_EN"
+  },
+  "usage": {
+    "heading": "TODO_EN",
+    "cliNote": "TODO_EN",
+    "cliTitle": "TODO_EN",
+    "npmNote": "TODO_EN",
+    "npmTitle": "TODO_EN",
+    "usageSourceCode": "TODO_EN",
+    "usageCode": "TODO_EN"
+  },
+  "tailwind": {
+    "heading": "TODO_EN",
+    "body": "TODO_EN",
+    "title": "app.css"
+  },
+  "localDev": {
+    "heading": "TODO_EN",
+    "body": "TODO_EN",
+    "title": "TODO_EN"
+  },
+  "verify": {
+    "heading": "TODO_EN",
+    "lead": "TODO_EN",
+    "caption": "TODO_EN",
+    "commandHeading": "TODO_EN",
+    "descriptionHeading": "TODO_EN",
+    "commands": [
+      { "command": "pnpm check", "description": "TODO_EN" },
+      { "command": "pnpm test", "description": "TODO_EN" },
+      { "command": "pnpm build", "description": "TODO_EN" },
+      { "command": "pnpm docs:build", "description": "TODO_EN" },
+      { "command": "pnpm test:e2e", "description": "TODO_EN" },
+      { "command": "pnpm test:architecture", "description": "TODO_EN" },
+      { "command": "pnpm lint", "description": "TODO_EN" },
+      { "command": "pnpm format:check", "description": "TODO_EN" }
+    ]
+  }
+}

@@ -1,5 +1,8 @@
 "use client";
 
+import { getUi } from "@/lib/content/ui";
+import { formatMessage } from "@/lib/i18n";
+import { useLocale } from "@/lib/use-locale";
 import { CopyButton } from "./copy-button";
 
 /**
@@ -8,19 +11,23 @@ import { CopyButton } from "./copy-button";
  * column scrolls horizontally inside the block.
  */
 export function CodeBlock({ html, code, title }: { html: string; code: string; title?: string }) {
+  const locale = useLocale();
+  const ui = getUi(locale);
+  const label = title ?? "tsx";
   return (
-    <div
-      data-md-label={title ?? "tsx"}
-      className="min-w-0 overflow-hidden rounded-lg bg-surface-raised"
-    >
+    <div data-md-label={label} className="min-w-0 overflow-hidden rounded-lg bg-surface-raised">
       <div className="flex items-center justify-between gap-2 px-4 pt-2.5 pb-0.5">
         <span
           data-md-ignore
           className="min-w-0 truncate font-mono text-caption text-content-secondary"
         >
-          {title ?? "tsx"}
+          {label}
         </span>
-        <CopyButton text={code} label="复制" ariaLabel={`复制代码：${title ?? "tsx"}`} />
+        <CopyButton
+          text={code}
+          label={ui.copy.copy}
+          ariaLabel={formatMessage(ui.copy.copyCodeAria, { title: label })}
+        />
       </div>
       <div dangerouslySetInnerHTML={{ __html: html }} />
     </div>

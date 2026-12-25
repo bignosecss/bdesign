@@ -1,0 +1,960 @@
+{
+  "heading": {
+    "description": "Section and page title where outline level and visual size are controlled separately.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "display": "TODO_EN",
+      "xl": "TODO_EN",
+      "lg": "TODO_EN",
+      "md": "TODO_EN",
+      "sm": "TODO_EN"
+    },
+    "example": "TODO_EN"
+  },
+  "text": {
+    "description": "Semantic wrapper for body and supporting copy.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "body-lg": "TODO_EN",
+      "body-md": "TODO_EN",
+      "body-sm": "TODO_EN",
+      "label-md": "TODO_EN",
+      "label-sm": "TODO_EN",
+      "caption": "TODO_EN"
+    },
+    "tones": {
+      "primary": "TODO_EN",
+      "secondary": "TODO_EN",
+      "tertiary": "TODO_EN"
+    },
+    "example": "TODO_EN"
+  },
+  "button": {
+    "description": "Triggers an action; use a link for navigation.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {
+      "filled": "TODO_EN",
+      "tonal": "TODO_EN",
+      "text": "TODO_EN",
+      "outlined": "TODO_EN",
+      "ghost": "TODO_EN"
+    },
+    "sizes": {
+      "xs": "TODO_EN",
+      "sm": "TODO_EN",
+      "md": "TODO_EN",
+      "lg": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "icon-button": {
+    "description": "Icon-only action button that requires an accessible label.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {
+      "ghost": "TODO_EN",
+      "filled": "TODO_EN",
+      "tonal": "TODO_EN",
+      "text": "TODO_EN",
+      "outlined": "TODO_EN"
+    },
+    "sizes": {
+      "sm": "TODO_EN",
+      "md": "TODO_EN",
+      "lg": "TODO_EN"
+    },
+    "example": "TODO_EN"
+  },
+  "field": {
+    "description": "Associates a label, description, and error with one form control.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "input": {
+    "description": "Single-line text input.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "sm": "TODO_EN",
+      "md": "TODO_EN"
+    },
+    "example": "TODO_EN"
+  },
+  "select": {
+    "description": "Picks one value from a fixed set of options; the base component handles list navigation, typeahead, and portaling.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "parts": {
+      "Select.Trigger": "TODO_EN",
+      "Select.Content": "TODO_EN",
+      "Select.Item": "TODO_EN",
+      "Select.ItemIndicator": "TODO_EN",
+      "Select.Group": "TODO_EN",
+      "Select.GroupLabel": "TODO_EN"
+    },
+    "example": "TODO_EN"
+  },
+  "textarea": {
+    "description": "Multi-line text input.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "sm": "TODO_EN",
+      "md": "TODO_EN"
+    },
+    "example": "TODO_EN"
+  },
+  "avatar": {
+    "description": "Identity marker for a person or entity that falls back to initials when no image is available.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "sm": "TODO_EN",
+      "md": "TODO_EN",
+      "lg": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "badge": {
+    "description": "Non-interactive short status label.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "sm": "TODO_EN",
+      "md": "TODO_EN"
+    },
+    "tones": {
+      "neutral": "TODO_EN",
+      "accent": "TODO_EN",
+      "success": "TODO_EN",
+      "warning": "TODO_EN",
+      "info": "TODO_EN",
+      "error": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "card": {
+    "description": "Groups related content on a bounded surface whose structure comes from compound parts.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "parts": {
+      "CardHeader": "TODO_EN",
+      "CardTitle": "TODO_EN",
+      "CardDescription": "TODO_EN",
+      "CardContent": "TODO_EN",
+      "CardFooter": "TODO_EN"
+    },
+    "example": "TODO_EN"
+  },
+  "chip": {
+    "description": "Selectable and optionally removable filter token.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "selected": "TODO_EN",
+      "unselected": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "dot": {
+    "description": "Tiny status dot that is decorative by default.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "sizes": {
+      "sm": "TODO_EN",
+      "md": "TODO_EN"
+    },
+    "tones": {
+      "neutral": "TODO_EN",
+      "accent": "TODO_EN",
+      "success": "TODO_EN",
+      "warning": "TODO_EN",
+      "info": "TODO_EN",
+      "error": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "ask-user-question": {
+    "description": "Inline question card for agent conversations that asks single-choice, multi-choice, and free-text questions one at a time, with progress, skip, collapse, and explicit submit.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "idle": "TODO_EN",
+      "selected": "TODO_EN",
+      "multi": "TODO_EN",
+      "custom": "TODO_EN",
+      "skipped": "TODO_EN",
+      "submitting": "TODO_EN",
+      "collapsed": "TODO_EN",
+      "incomplete": "TODO_EN",
+      "reduced-motion": "TODO_EN"
+    },
+    "parts": {
+      "header": "TODO_EN",
+      "question": "TODO_EN",
+      "options": "TODO_EN",
+      "custom": "TODO_EN",
+      "footer": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN",
+    "extras": {
+      "interaction": {
+        "heading": "TODO_EN",
+        "items": ["TODO_EN", "TODO_EN", "TODO_EN", "TODO_EN"]
+      },
+      "recording": {
+        "heading": "TODO_EN",
+        "description": "TODO_EN",
+        "videoLabel": "TODO_EN",
+        "videoCaption": "TODO_EN"
+      }
+    }
+  },
+  "chat": {
+    "description": "Layout root for an agent conversation that stacks the message list, composer, and artifact panel in one column.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "states": {},
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "chat-approval": {
+    "description": "Inline approval card that keeps conversation context, asks permission with two equal Allow and Deny actions, and announces the result through role=status.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {
+      "idle": "TODO_EN",
+      "approved": "TODO_EN",
+      "denied": "TODO_EN"
+    },
+    "states": {
+      "row-in": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "chat-artifact-panel": {
+    "description": "Artifact side panel that pushes and narrows the conversation column in push mode and slides in from the right with translate, using element-level View Transitions where supported.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {
+      "push": "TODO_EN",
+      "overlay": "TODO_EN"
+    },
+    "states": {
+      "open": "TODO_EN",
+      "reflow": "TODO_EN",
+      "reduced-motion": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "chat-citation": {
+    "description": "Inline full-radius citation pill that opens an overlay-level source card on hover or focus.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "open": "TODO_EN",
+      "reduced-motion": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "chat-composer": {
+    "description": "Agent conversation input area with a controlled single-line input, removable attachment chips, and a send/stop button that switches with the generating state.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "idle": "TODO_EN",
+      "generating": "TODO_EN",
+      "attachments": "TODO_EN",
+      "reduced-motion": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "chat-message": {
+    "description": "One conversation message that distinguishes the sender by from and expresses generating or error with state; its action row keeps a fixed height and becomes inert while hidden.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {
+      "user": "TODO_EN",
+      "assistant": "TODO_EN",
+      "system": "TODO_EN"
+    },
+    "states": {
+      "complete": "TODO_EN",
+      "streaming": "TODO_EN",
+      "error": "TODO_EN",
+      "actionsOpen": "TODO_EN",
+      "reduced-motion": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "chat-message-list": {
+    "description": "Focusable scroll region for messages; stickToBottom keeps the newest message in view and offers Jump to latest after the user scrolls away.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "stickToBottom": "TODO_EN",
+      "jump": "TODO_EN",
+      "reduced-motion": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "chat-message-rail": {
+    "description": "Message minimap for AI conversations with one tick per user message, previewed by hover or keyboard and visited on activation.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "active": "TODO_EN",
+      "preview": "TODO_EN",
+      "controlled": "TODO_EN",
+      "coarse-pointer": "TODO_EN",
+      "reduced-motion": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN",
+    "extras": {
+      "recording": {
+        "heading": "TODO_EN",
+        "description": "TODO_EN",
+        "videoLabel": "TODO_EN",
+        "videoCaption": "TODO_EN"
+      }
+    }
+  },
+  "chat-status": {
+    "description": "Required status phrase with a loop that suits the wait: typing dots, shimmer, ticker, or crossfaded phase labels.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {
+      "dots": "TODO_EN",
+      "shimmer": "TODO_EN",
+      "ticker": "TODO_EN",
+      "phase": "TODO_EN"
+    },
+    "states": {
+      "thinking": "TODO_EN",
+      "working": "TODO_EN",
+      "done": "TODO_EN",
+      "error": "TODO_EN",
+      "reduced-motion": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "chat-streaming-text": {
+    "description": "Four streaming text presentations: new-block fade-in, trailing block caret, typewriter, and committed markdown fragments.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {
+      "fade": "TODO_EN",
+      "caret": "TODO_EN",
+      "typewriter": "TODO_EN",
+      "markdown": "TODO_EN"
+    },
+    "states": {
+      "typewriter-playing": "TODO_EN",
+      "typewriter-complete": "TODO_EN",
+      "streaming": "TODO_EN",
+      "reduced-motion": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "chat-tool-call": {
+    "description": "One-line tool-call card that gives the conclusion collapsed and the evidence expanded; expansion changes layout instantly and animates only opacity and translate.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "TODO_EN",
+      "running": "TODO_EN",
+      "done": "TODO_EN",
+      "error": "TODO_EN",
+      "collapsed": "TODO_EN",
+      "expanded": "TODO_EN",
+      "reduced-motion": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "chat-tool-timeline": {
+    "description": "Ordered tool rows on a vertical rail; new rows enter with row-in and state dots crossfade from a spinning arc to a checkmark.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "TODO_EN",
+      "running": "TODO_EN",
+      "done": "TODO_EN",
+      "error": "TODO_EN",
+      "heading": "TODO_EN",
+      "reduced-motion": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "menu": {
+    "description": "Command menu attached to a trigger control; the base component handles keyboard navigation and typeahead.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "parts": {
+      "Menu.Trigger": "TODO_EN",
+      "Menu.Content": "TODO_EN",
+      "Menu.Item": "TODO_EN",
+      "Menu.Group": "TODO_EN",
+      "Menu.GroupLabel": "TODO_EN",
+      "Menu.Separator": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "tabs": {
+    "description": "Switches between sibling views; the base component handles roving tabindex and aria-controls.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {
+      "filled": "TODO_EN",
+      "underlined": "TODO_EN"
+    },
+    "sizes": {},
+    "states": {
+      "active": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "dialog": {
+    "description": "Modal dialog whose focus trap, Escape handling, scroll lock, and aria-modal come from the base component.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "parts": {
+      "Dialog.Trigger": "TODO_EN",
+      "Dialog.Content": "TODO_EN",
+      "Dialog.Title": "TODO_EN",
+      "Dialog.Description": "TODO_EN",
+      "Dialog.Close": "TODO_EN",
+      "Dialog.Footer": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "hover-card": {
+    "description": "Floating card shown on hover, focus, or click of its trigger; carries links, buttons, or option groups with keyboard entry, Escape, and focus-leave dismissal.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "closed": "TODO_EN",
+      "hover-open": "TODO_EN",
+      "focus-open": "TODO_EN",
+      "press-open": "TODO_EN",
+      "reduced-motion": "TODO_EN"
+    },
+    "parts": {
+      "HoverCard": "TODO_EN",
+      "HoverCard.Trigger": "TODO_EN",
+      "HoverCard.Content": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "progress": {
+    "description": "Determinate progress ring or bar for measurable work; value and label are required.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {
+      "bar": "TODO_EN",
+      "ring": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "skeleton": {
+    "description": "Placeholder block for known structures whose shimmer comes from the skeleton motion token.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {
+      "text": "TODO_EN",
+      "block": "TODO_EN",
+      "circle": "TODO_EN"
+    },
+    "example": "TODO_EN",
+    "counterExample": "TODO_EN"
+  },
+  "toast": {
+    "description": "Non-blocking short notification that shows at most limit toasts (3 by default), closes the oldest on overflow, and leaves live region, pause, and swipe dismissal to the base component.",
+    "whenToUse": "TODO_EN",
+    "whenNotToUse": [
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      },
+      {
+        "case": "TODO_EN",
+        "useInstead": "TODO_EN"
+      }
+    ],
+    "variants": {},
+    "parts": {
+      "Toast.Provider": "TODO_EN",
+      "Toast.useToast": "TODO_EN",
+      "Toast.Action": "TODO_EN"
+    },
+    "example": "TODO_EN"
+  }
+}

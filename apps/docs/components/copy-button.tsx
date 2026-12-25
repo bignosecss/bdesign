@@ -1,18 +1,21 @@
 "use client";
 
+import { getUi } from "@/lib/content/ui";
 import { cn } from "@/lib/cn";
+import { formatMessage } from "@/lib/i18n";
 import { useCopyState } from "@/lib/use-copy";
+import { useLocale } from "@/lib/use-locale";
 
 /**
  * Copies `text` with the Async Clipboard API. The button keeps one fixed-width
- * row and swaps its icon and label in place ("复制" or "复制代码" to "已复制"),
- * while an sr-only role="status" region announces "已复制" or "复制失败". Repeated
- * clicks restart the timer; the aria-label follows the visible label so
- * label-in-name holds in every state.
+ * row and swaps its icon and label in place, while an sr-only role="status"
+ * region announces the localized copied/failed message. Repeated clicks restart
+ * the timer; the aria-label follows the visible label so label-in-name holds in
+ * every state.
  */
 export function CopyButton({
   text,
-  label = "复制",
+  label,
   ariaLabel,
   timeout = 2000,
   className,
@@ -23,14 +26,17 @@ export function CopyButton({
   timeout?: number;
   className?: string;
 }) {
+  const locale = useLocale();
+  const ui = getUi(locale);
   const { state, announcement, report } = useCopyState(timeout);
   const copied = state === "copied";
-  const accessibleContext = ariaLabel ?? label;
+  const visibleLabel = label ?? ui.copy.copy;
+  const accessibleContext = ariaLabel ?? visibleLabel;
   const currentAriaLabel =
     state === "copied"
-      ? `已复制：${accessibleContext}`
+      ? formatMessage(ui.copy.copiedAria, { context: accessibleContext })
       : state === "failed"
-        ? `复制失败：${accessibleContext}`
+        ? formatMessage(ui.copy.failedAria, { context: accessibleContext })
         : accessibleContext;
 
   async function handleCopy() {
@@ -51,7 +57,7 @@ export function CopyButton({
         aria-label={currentAriaLabel}
         className={cn(
           "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-sm px-2 text-label-sm whitespace-nowrap transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-          label.length > 2 ? "w-24" : "w-20",
+          visibleLabel.length > 2 ? "w-24" : "w-20",
           copied
             ? "text-accent-text"
             : state === "failed"
@@ -91,7 +97,7 @@ export function CopyButton({
             />
           </svg>
         )}
-        <span>{copied ? "已复制" : label}</span>
+        <span>{copied ? ui.copy.copied : visibleLabel}</span>
       </button>
       <span role="status" aria-live="polite" className="sr-only">
         {announcement}

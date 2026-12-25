@@ -1,0 +1,399 @@
+/**
+ * Content contract for the docs site.
+ *
+ * `content/en/*.json` and `content/zh-CN/*.json` hold the same files with the
+ * same key structure. English is the default locale; Chinese preserves the
+ * copy that lived in the app before the bilingual split. Values owned by a
+ * translation lane are `"TODO_EN"` until filled; `scripts/check-translations.mjs`
+ * counts them and fails while any remain.
+ *
+ * Ownership:
+ *   U2 — ui.json, routes.json
+ *   T1 — home.json, docs.json, getting-started.json, foundations.json,
+ *        patterns.json, resources.json, showcase.json
+ *   T2 — components.json, a11y.json, vocabulary.json (plus *.demo.en.tsx)
+ *
+ * Inline text supports `code spans` and [links](/docs/...) in prose strings;
+ * links use English logical routes (without /zh) and are localized when rendered.
+ */
+
+export type RouteKind =
+  | "home"
+  | "docs"
+  | "foundation-index"
+  | "foundation"
+  | "component-index"
+  | "component"
+  | "pattern"
+  | "resource";
+
+export type RouteTocItem = { id: string; label: string };
+
+export type RouteMeta = {
+  kind: RouteKind;
+  /** Short page title used in <title>; unique across both locales. */
+  title: string;
+  /** Visible H1 when it differs from the metadata title. */
+  heading?: string;
+  /** Meta description, OG description, JSON-LD description and visible page lead. */
+  description: string;
+  /** Sidebar, breadcrumb, pager and footer label for the route. */
+  navLabel: string;
+  slug?: string;
+  /** Short listing hint (foundations index). */
+  hint?: string;
+  /** Page section outline; component routes derive theirs from sectionLabels. */
+  toc?: RouteTocItem[];
+};
+
+export type RoutesContent = {
+  labels: {
+    docs: string;
+    components: string;
+    aiElements: string;
+    foundations: string;
+    resources: string;
+  };
+  primaryNav: {
+    id: "docs" | "components" | "ai-elements" | "foundations";
+    label: string;
+    href: string;
+  }[];
+  sidebar: { id: string; label: string; routes: string[] }[];
+  footer: { title: string; routes: string[] }[];
+  pagerOrder: string[];
+  sectionLabels: {
+    installation: string;
+    usage: string;
+    examples: string;
+    whenToUse: string;
+    whenNotToUse: string;
+    variants: string;
+    sizes: string;
+    tones: string;
+    states: string;
+    parts: string;
+    props: string;
+    tokens: string;
+    accessibility: string;
+    vocabulary: string;
+    doDont: string;
+    interaction: string;
+    recording: string;
+  };
+  routes: Record<string, RouteMeta>;
+};
+
+export type ComponentOverlay = {
+  description: string;
+  whenToUse: string;
+  whenNotToUse: { case: string; useInstead: string }[];
+  variants?: Record<string, string>;
+  sizes?: Record<string, string>;
+  tones?: Record<string, string>;
+  states?: Record<string, string>;
+  parts?: Record<string, string>;
+  example?: string;
+  counterExample?: string;
+  extras?: {
+    interaction?: { heading: string; items: string[] };
+    recording?: {
+      heading: string;
+      description: string;
+      videoLabel: string;
+      videoCaption: string;
+    };
+  };
+};
+
+export type ComponentsContent = Record<string, ComponentOverlay>;
+
+export type A11yNote = { keyboard: string[]; semantics: string[] };
+export type A11yContent = Record<string, A11yNote>;
+
+export type VocabularyTerm = {
+  id: string;
+  component: string;
+  term: string;
+  aliases: string[];
+  category: string;
+  description: string;
+  note: string;
+  sayThis: string;
+  impl: string;
+  related: string[];
+  buildWith: string[];
+  wide?: boolean;
+};
+
+export type VocabularyContent = {
+  categories: { id: string; label: string }[];
+  terms: VocabularyTerm[];
+};
+
+export type PatternsContent = {
+  examplesHeading: string;
+  forms: { demos: Record<string, string> };
+  feedback: { demos: Record<string, string> };
+};
+
+export type ShowcaseContent = {
+  action: {
+    label: string;
+    hint: string;
+    linkLabel: string;
+    badges: { success: string; info: string; warning: string };
+    buttons: { draft: string; export: string; cancel: string; more: string };
+    status: { draft: string; export: string; cancel: string; more: string; idle: string };
+    filters: string[];
+    statusLine: string;
+  };
+  form: {
+    label: string;
+    hint: string;
+    linkLabel: string;
+    email: {
+      label: string;
+      description: string;
+      placeholder: string;
+      required: string;
+      invalid: string;
+    };
+    priority: {
+      label: string;
+      description: string;
+      placeholder: string;
+      options: string[];
+      ariaLabel: string;
+    };
+    notes: { label: string; placeholder: string };
+  };
+  overlay: {
+    label: string;
+    hint: string;
+    linkLabel: string;
+    toastButton: string;
+    toast: { title: string; description: string };
+    dialog: { trigger: string; title: string; description: string; close: string };
+    menu: { trigger: string; rename: string; copyLink: string; remove: string };
+    initial: string;
+    lastSelected: string;
+  };
+  conversation: {
+    label: string;
+    hint: string;
+    linkLabel: string;
+    question: {
+      header: string;
+      question: string;
+      detail: string;
+      options: { label: string; description: string }[];
+      customPlaceholder: string;
+    };
+    labels: {
+      card: string;
+      submit: string;
+      skip: string;
+      dismiss: string;
+      collapse: string;
+      expand: string;
+      other: string;
+      answer: string;
+    };
+    answersSent: string;
+    answersNote: string;
+    unanswered: string;
+    skipped: string;
+    otherPrefix: string;
+    separator: string;
+    askAgain: string;
+  };
+  feedback: {
+    label: string;
+    hint: string;
+    linkLabel: string;
+    tabsAria: string;
+    tabs: { progress: string; loading: string };
+    progressLabel: string;
+    ringLabel: string;
+    ringNote: string;
+    loadingText: string;
+  };
+  token: {
+    label: string;
+    hint: string;
+    copyInstruction: string;
+    copyAria: string;
+    typeCopyAria: string;
+    copied: string;
+    copiedStatus: string;
+    failedStatus: string;
+    viewAll: string;
+    footerNote: string;
+    typeSamples: { display: string; headline: string; body: string; code: string };
+  };
+};
+
+export type HomeContent = {
+  hero: {
+    versionLinkLabel: string;
+    titleBefore: string;
+    titleAccent: string;
+    titleAfter: string;
+    primaryAction: string;
+    secondaryAction: string;
+  };
+  facts: { components: string; demos: string; foundations: string; roles: string };
+  showcase: { title: string; lead: string };
+  principles: {
+    title: string;
+    lead: string;
+    linkLabel: string;
+    items: { title: string; body: string }[];
+  };
+  howItWorks: {
+    title: string;
+    lead: string;
+    linkLabel: string;
+    steps: { name: string; body: string }[];
+  };
+  quickStart: {
+    title: string;
+    lead: string;
+    linkLabel: string;
+    codeTitle: string;
+    code: string;
+  };
+  explore: {
+    title: string;
+    aiTitle: string;
+    aiLead: string;
+    aiMoments: { title: string; gloss: string; body: string }[];
+    aiLinkLabel: string;
+    categoriesTitle: string;
+    categoriesLead: string;
+    categoriesLinkLabel: string;
+  };
+};
+
+export type DocsIntroContent = {
+  principlesHeading: string;
+  principles: { title: string; body: string }[];
+  liveDemo: { heading: string; lead: string };
+  howItWorks: { heading: string; lead: string };
+  quality: { heading: string; items: string[] };
+  start: {
+    heading: string;
+    lead: string;
+    items: { href: string; title: string; body: string }[];
+  };
+  introDemos: {
+    field: { label: string; hint: string; linkLabel: string };
+    toast: { label: string; hint: string; linkLabel: string };
+    tabs: { label: string; hint: string; linkLabel: string };
+  };
+};
+
+export type GettingStartedContent = {
+  requirements: { heading: string; items: string[] };
+  cli: {
+    heading: string;
+    intro: string;
+    prereq: string;
+    registryHeading: string;
+    registryLead: string;
+    registriesTitle: string;
+    registryAddTitle: string;
+    addHeading: string;
+    addLead: string;
+    addTitle: string;
+    rewriteNote: string;
+    mixNote: string;
+  };
+  npm: { heading: string; body: string; installTitle: string };
+  usage: {
+    heading: string;
+    cliNote: string;
+    cliTitle: string;
+    npmNote: string;
+    npmTitle: string;
+    usageSourceCode: string;
+    usageCode: string;
+  };
+  tailwind: { heading: string; body: string; title: string };
+  localDev: { heading: string; body: string; title: string };
+  verify: {
+    heading: string;
+    lead: string;
+    caption: string;
+    commandHeading: string;
+    descriptionHeading: string;
+    commands: { command: string; description: string }[];
+  };
+};
+
+export type FoundationsContent = {
+  layoutRule: string;
+  color: {
+    paletteHeading: string;
+    lightColumnTitle: string;
+    darkColumnTitle: string;
+    contrastLightHeading: string;
+    contrastDarkHeading: string;
+    contrastHeadings: string[];
+    pass: string;
+    fail: string;
+  };
+  typography: {
+    scaleHeading: string;
+    sampleText: string;
+    stackHeading: string;
+    sansSample: string;
+  };
+  spacing: {
+    scaleHeading: string;
+    layoutHeading: string;
+    layoutDescriptions: Record<"page-gutter" | "page-block" | "content-max-width", string>;
+  };
+  motion: {
+    duration: string;
+    delay: string;
+    timingFunction: string;
+    reducedMotion: string;
+  };
+};
+
+export type ResourcesContent = {
+  changelog: { fallback: string };
+  designMd: {
+    overviewHeading: string;
+    counts: {
+      palette: string;
+      semanticRoles: string;
+      componentTokens: string;
+      typeScale: string;
+      spacing: string;
+      rounded: string;
+      motion: string;
+    };
+    layoutHeading: string;
+    spacingNote: string;
+    pipelineHeading: string;
+    pipeline: string[];
+    sectionsNote: string;
+  };
+  registry: {
+    cliHeading: string;
+    prereq: string;
+    registryLead: string;
+    registriesTitle: string;
+    registryAddTitle: string;
+    addLead: string;
+    addTitle: string;
+    catalogLead: string;
+    componentsHeading: string;
+    componentsLead: string;
+    copyCommandAria: string;
+    copyLabel: string;
+  };
+};

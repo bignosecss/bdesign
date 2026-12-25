@@ -4,25 +4,33 @@ import { Badge, Button, Dialog, IconButton } from "@pterosaurscannotfly/bdesign-
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { getUi } from "@/lib/content/ui";
 import { cn } from "@/lib/cn";
+import { formatMessage, localePath } from "@/lib/i18n";
 import {
   ariaCurrentFor,
   githubUrl,
   licenseUrl,
   matchesPath,
-  primaryNav,
   quickStartHref,
+  getPrimaryNav,
 } from "@/lib/nav";
+import { useLocale } from "@/lib/use-locale";
 
 /** Compact navigation below the desktop breakpoint, rendered in a bdesign Dialog drawer. */
 export function MobileMenu({ version }: { version: string }) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
+  const locale = useLocale();
+  const ui = getUi(locale);
+  const primaryNav = getPrimaryNav(locale);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <Dialog.Trigger
-        render={<IconButton label="打开菜单" variant="ghost" size="sm" className="lg:hidden" />}
+        render={
+          <IconButton label={ui.mobileMenu.open} variant="ghost" size="sm" className="lg:hidden" />
+        }
       >
         <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4">
           <path
@@ -38,8 +46,10 @@ export function MobileMenu({ version }: { version: string }) {
         className="left-0 top-0 h-dvh w-[min(20rem,85vw)] translate-x-0 translate-y-0 overflow-y-auto rounded-none rounded-r-lg p-5"
       >
         <div className="flex items-start justify-between gap-3">
-          <Dialog.Title>站点导航</Dialog.Title>
-          <Dialog.Close render={<IconButton label="关闭菜单" variant="ghost" size="sm" />}>
+          <Dialog.Title>{ui.mobileMenu.title}</Dialog.Title>
+          <Dialog.Close
+            render={<IconButton label={ui.mobileMenu.close} variant="ghost" size="sm" />}
+          >
             <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
               <path
                 d="M4 4l8 8M12 4l-8 8"
@@ -51,14 +61,14 @@ export function MobileMenu({ version }: { version: string }) {
           </Dialog.Close>
         </div>
 
-        <nav aria-label="移动端导航" className="mt-5">
+        <nav aria-label={ui.mobileMenu.navAria} className="mt-5">
           <ul className="flex flex-col gap-1">
             {primaryNav.map((item) => {
               const active = matchesPath(pathname, item);
               return (
-                <li key={item.href}>
+                <li key={item.id}>
                   <Link
-                    href={item.href}
+                    href={localePath(locale, item.href)}
                     aria-current={ariaCurrentFor(pathname, item)}
                     onClick={() => setOpen(false)}
                     className={cn(
@@ -79,10 +89,12 @@ export function MobileMenu({ version }: { version: string }) {
 
         <div className="mt-6 flex flex-col gap-3 pt-2">
           <Button
-            render={<Link href={quickStartHref} onClick={() => setOpen(false)} />}
+            render={
+              <Link href={localePath(locale, quickStartHref)} onClick={() => setOpen(false)} />
+            }
             variant="filled"
           >
-            快速开始
+            {ui.mobileMenu.quickStart}
           </Button>
           <div className="flex flex-wrap items-center gap-2">
             <a
@@ -91,7 +103,7 @@ export function MobileMenu({ version }: { version: string }) {
               rel="noreferrer"
               className="text-label-sm text-accent-text underline underline-offset-2"
             >
-              GitHub
+              {ui.mobileMenu.github}
             </a>
             <span aria-hidden="true" className="text-content-tertiary">
               ·
@@ -102,11 +114,12 @@ export function MobileMenu({ version }: { version: string }) {
               rel="noreferrer"
               className="text-label-sm text-accent-text underline underline-offset-2"
             >
-              MIT License
+              {ui.mobileMenu.license}
             </a>
           </div>
           <Link
-            href="/docs/resources/changelog"
+            href={localePath(locale, "/docs/resources/changelog")}
+            aria-label={formatMessage(ui.mobileMenu.versionAria, { version })}
             onClick={() => setOpen(false)}
             className="inline-flex min-h-6 w-fit items-center no-underline"
           >

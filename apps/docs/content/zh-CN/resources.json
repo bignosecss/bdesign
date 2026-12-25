@@ -1,0 +1,41 @@
+{
+  "changelog": {
+    "fallback": "CHANGELOG.md 还没有生成。运行 Changesets 后这里会显示内容。"
+  },
+  "designMd": {
+    "overviewHeading": "Token 概览",
+    "counts": {
+      "palette": "Palette",
+      "semanticRoles": "语义角色（每套）",
+      "componentTokens": "组件 token",
+      "typeScale": "Type scale",
+      "spacing": "Spacing",
+      "rounded": "Rounded",
+      "motion": "Motion"
+    },
+    "layoutHeading": "布局规则",
+    "pipelineHeading": "生成管线",
+    "pipeline": [
+      "build.mjs 解析 front matter 与 fenced yaml，合并顶层 section。",
+      "解析 {colors.*} 引用，把每个颜色转成 OKLCH 并断言 round-trip。",
+      "输出 styles.css、tailwind.css、tokens.json、tokens.d.ts。",
+      "check.mjs 在内存里重新生成并比对磁盘，同时跑结构、parity、对比度与 prose 覆盖。"
+    ],
+    "sectionsNote": "仓库内的 DESIGN.md 包含 Overview、Colors、Typography、Layout、Elevation & Depth、Shapes、Motion & Micro-interaction、Voice & Content Strategy、Components、Do's and Don'ts 各节；其中 Colors、Typography、Layout、Shapes、Motion & Micro-interaction 与 Components 给出 YAML token，文末 Appendix — Token naming 列出规范 token 名。",
+    "spacingNote": "Token 值与完整说明见 [间距基础页](/docs/foundations/spacing)。"
+  },
+  "registry": {
+    "cliHeading": "安装方式",
+    "prereq": "前置条件：React 19、Tailwind v4 与已初始化的 shadcn 项目（components.json 与 `@/*` 路径别名）。源码落盘位置与样式注入见 [快速开始 · 通过 shadcn CLI 安装](/docs/getting-started/#cli-install)。",
+    "registryLead": "在 components.json 的 registries 中加入 @bdesign。手写 JSON 是权威配置，也可以用 CLI 添加同一项：",
+    "registriesTitle": "components.json",
+    "registryAddTitle": "bash · 添加命名空间",
+    "addLead": "按条目添加源码，例如：",
+    "addTitle": "bash · 添加组件",
+    "catalogLead": "完整条目以 catalog 为准：[https://bdesign.bignose.xyz/r/registry.json](https://bdesign.bignose.xyz/r/registry.json)。项目没有 Tailwind 或只需要版本化编译 CSS 时，改用 npm 包 @pterosaurscannotfly/bdesign-react，见 [快速开始 · 通过 npm 安装](/docs/getting-started/#install)。",
+    "componentsHeading": "组件命令",
+    "componentsLead": "全部 {count} 个组件条目；源码写入 components.json 的 aliases（默认 @/components/ui/<slug>.tsx），归你所有并可直接修改。",
+    "copyCommandAria": "复制安装命令：{name}",
+    "copyLabel": "复制"
+  }
+}

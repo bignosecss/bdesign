@@ -3,16 +3,13 @@
 import { HoverCard, IconButton } from "@pterosaurscannotfly/bdesign-react";
 import { useTheme } from "next-themes";
 import { useEffect, useId, useState, type KeyboardEvent } from "react";
+import { getUi } from "@/lib/content/ui";
 import { cn } from "@/lib/cn";
+import { formatMessage } from "@/lib/i18n";
+import { useLocale } from "@/lib/use-locale";
 
 const MODES = ["system", "light", "dark"] as const;
 type Mode = (typeof MODES)[number];
-
-const LABELS: Record<Mode, string> = {
-  system: "跟随系统",
-  light: "浅色",
-  dark: "深色",
-};
 
 /** Short open delay keeps the header control responsive; the close delay lets the pointer travel into the card. */
 const OPEN_DELAY = 180;
@@ -79,12 +76,19 @@ function CheckIcon() {
  */
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
+  const locale = useLocale();
+  const ui = getUi(locale);
   const [mounted, setMounted] = useState(false);
   const titleId = useId();
 
   useEffect(() => setMounted(true), []);
 
   const mode: Mode = mounted && MODES.includes(theme as Mode) ? (theme as Mode) : "system";
+  const labels: Record<Mode, string> = {
+    system: ui.theme.system,
+    light: ui.theme.light,
+    dark: ui.theme.dark,
+  };
 
   const handleGroupKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "Enter" || event.defaultPrevented || event.nativeEvent.isComposing) return;
@@ -98,7 +102,13 @@ export function ThemeToggle() {
   return (
     <HoverCard>
       <HoverCard.Trigger
-        render={<IconButton label={`主题：${LABELS[mode]}`} variant="ghost" size="sm" />}
+        render={
+          <IconButton
+            label={formatMessage(ui.theme.triggerAria, { mode: labels[mode] })}
+            variant="ghost"
+            size="sm"
+          />
+        }
         delay={OPEN_DELAY}
         closeDelay={CLOSE_DELAY}
       >
@@ -112,7 +122,7 @@ export function ThemeToggle() {
           className="flex flex-col gap-0.5"
         >
           <span id={titleId} className="px-2.5 pt-1.5 pb-1 text-label-sm text-content-secondary">
-            主题
+            {ui.theme.title}
           </span>
           {MODES.map((option) => {
             const selected = mode === option;
@@ -135,7 +145,7 @@ export function ThemeToggle() {
                   className="sr-only"
                 />
                 <ModeIcon mode={option} />
-                <span className="min-w-0 flex-1">{LABELS[option]}</span>
+                <span className="min-w-0 flex-1">{labels[option]}</span>
                 {selected ? <CheckIcon /> : null}
               </label>
             );

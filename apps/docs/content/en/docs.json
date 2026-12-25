@@ -1,0 +1,38 @@
+{
+  "principlesHeading": "TODO_EN",
+  "principles": [
+    { "title": "TODO_EN", "body": "TODO_EN" },
+    { "title": "TODO_EN", "body": "TODO_EN" },
+    { "title": "TODO_EN", "body": "TODO_EN" },
+    { "title": "TODO_EN", "body": "TODO_EN" }
+  ],
+  "liveDemo": {
+    "heading": "TODO_EN",
+    "lead": "TODO_EN"
+  },
+  "howItWorks": {
+    "heading": "TODO_EN",
+    "lead": "TODO_EN"
+  },
+  "quality": {
+    "heading": "TODO_EN",
+    "items": ["TODO_EN", "TODO_EN", "TODO_EN", "TODO_EN"]
+  },
+  "start": {
+    "heading": "TODO_EN",
+    "lead": "TODO_EN",
+    "items": [
+      { "href": "/docs/getting-started", "title": "TODO_EN", "body": "TODO_EN" },
+      { "href": "/docs/foundations", "title": "TODO_EN", "body": "TODO_EN" },
+      { "href": "/docs/components", "title": "TODO_EN", "body": "TODO_EN" },
+      { "href": "/docs/components/chat", "title": "TODO_EN", "body": "TODO_EN" },
+      { "href": "/docs/resources/design-md", "title": "TODO_EN", "body": "TODO_EN" },
+      { "href": "/docs/resources/registry", "title": "TODO_EN", "body": "TODO_EN" }
+    ]
+  },
+  "introDemos": {
+    "field": { "label": "TODO_EN", "hint": "Field · Input", "linkLabel": "TODO_EN" },
+    "toast": { "label": "TODO_EN", "hint": "Toast", "linkLabel": "TODO_EN" },
+    "tabs": { "label": "TODO_EN", "hint": "Tabs", "linkLabel": "TODO_EN" }
+  }
+}

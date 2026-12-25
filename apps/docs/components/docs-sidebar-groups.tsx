@@ -3,12 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
-import {
-  isSidebarLinkActive,
-  normalizePath,
-  sidebarGroups,
-  type SidebarLink,
-} from "@/lib/docs-nav";
+import { getSidebarGroups, isSidebarLinkActive, type SidebarLink } from "@/lib/docs-nav";
+import { useLocale } from "@/lib/use-locale";
 
 const stateTransition =
   "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)]";
@@ -69,12 +65,14 @@ export function DocsSidebarGroups({
   onNavigate?: () => void;
   touch?: boolean;
 }) {
-  const pathname = normalizePath(usePathname());
+  const locale = useLocale();
+  const pathname = usePathname() ?? "/";
+  const sidebarGroups = getSidebarGroups(locale);
 
   return (
     <div className="flex flex-col gap-5">
       {sidebarGroups.map((group) => (
-        <section key={group.title}>
+        <section key={group.id}>
           <p className="px-3 pb-1.5 text-label-sm text-content-tertiary">{group.title}</p>
           <ul aria-label={group.title} className="flex flex-col gap-0.5">
             {group.items.map((link) => (

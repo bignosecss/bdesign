@@ -1,0 +1,134 @@
+{
+  "Text": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN"]
+  },
+  "Heading": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN"]
+  },
+  "Button": {
+    "keyboard": ["TODO_EN", "TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "IconButton": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN"]
+  },
+  "Field": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN", "TODO_EN"]
+  },
+  "Input": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "Textarea": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN"]
+  },
+  "Card": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN"]
+  },
+  "Badge": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN"]
+  },
+  "Chip": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "Avatar": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN"]
+  },
+  "Dialog": {
+    "keyboard": ["TODO_EN", "TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN", "TODO_EN"]
+  },
+  "Menu": {
+    "keyboard": ["TODO_EN", "TODO_EN", "TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "HoverCard": {
+    "keyboard": ["TODO_EN", "TODO_EN", "TODO_EN", "TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN", "TODO_EN"]
+  },
+  "Tabs": {
+    "keyboard": ["TODO_EN", "TODO_EN", "TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "Select": {
+    "keyboard": ["TODO_EN", "TODO_EN", "TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "Toast": {
+    "keyboard": ["TODO_EN", "TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "Dot": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN"]
+  },
+  "Chat": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "ChatMessageList": {
+    "keyboard": ["TODO_EN", "TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "ChatMessage": {
+    "keyboard": ["TODO_EN", "TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "ChatCitation": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "ChatToolCall": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "ChatToolTimeline": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "ChatApproval": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "ChatStatus": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "ChatStreamingText": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "ChatArtifactPanel": {
+    "keyboard": ["TODO_EN", "TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "ChatComposer": {
+    "keyboard": ["TODO_EN", "TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "AskUserQuestion": {
+    "keyboard": ["TODO_EN", "TODO_EN", "TODO_EN", "TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN", "TODO_EN", "TODO_EN"]
+  },
+  "ChatMessageRail": {
+    "keyboard": ["TODO_EN", "TODO_EN", "TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN", "TODO_EN"]
+  },
+  "Skeleton": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN"]
+  },
+  "Progress": {
+    "keyboard": ["TODO_EN"],
+    "semantics": ["TODO_EN", "TODO_EN", "TODO_EN"]
+  }
+}

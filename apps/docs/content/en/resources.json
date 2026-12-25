@@ -1,0 +1,36 @@
+{
+  "changelog": {
+    "fallback": "TODO_EN"
+  },
+  "designMd": {
+    "overviewHeading": "TODO_EN",
+    "counts": {
+      "palette": "Palette",
+      "semanticRoles": "TODO_EN",
+      "componentTokens": "TODO_EN",
+      "typeScale": "Type scale",
+      "spacing": "Spacing",
+      "rounded": "Rounded",
+      "motion": "Motion"
+    },
+    "layoutHeading": "TODO_EN",
+    "pipelineHeading": "TODO_EN",
+    "pipeline": ["TODO_EN", "TODO_EN", "TODO_EN", "TODO_EN"],
+    "sectionsNote": "TODO_EN",
+    "spacingNote": "TODO_EN"
+  },
+  "registry": {
+    "cliHeading": "TODO_EN",
+    "prereq": "TODO_EN",
+    "registryLead": "TODO_EN",
+    "registriesTitle": "components.json",
+    "registryAddTitle": "TODO_EN",
+    "addLead": "TODO_EN",
+    "addTitle": "TODO_EN",
+    "catalogLead": "TODO_EN",
+    "componentsHeading": "TODO_EN",
+    "componentsLead": "TODO_EN",
+    "copyCommandAria": "TODO_EN",
+    "copyLabel": "TODO_EN"
+  }
+}

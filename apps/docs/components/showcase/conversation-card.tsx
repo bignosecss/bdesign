@@ -8,54 +8,64 @@ import {
   type AskUserQuestionItem,
 } from "@pterosaurscannotfly/bdesign-react";
 import { useState } from "react";
+import { getShowcase } from "@/lib/content/pages";
+import type { ShowcaseContent } from "@/content/types";
+import { localePath } from "@/lib/i18n";
+import { useLocale } from "@/lib/use-locale";
 import { ShowcaseCard } from "./card-shell";
 
-const QUESTIONS: AskUserQuestionItem[] = [
-  {
-    id: "start",
-    header: "下一步",
-    question: "先从哪里开始了解 bdesign？",
-    detail: "选择一个方向，或输入自己的问题。",
-    options: [
-      { label: "快速开始", description: "安装、导入与验证命令。" },
-      { label: "组件目录", description: "用法、props 与 live demo。" },
-      { label: "DESIGN.md", description: "token、prose 与校验规则。" },
-    ],
-    customPlaceholder: "输入其他方向…",
-  },
-];
-
-function formatAnswer(answer: AskUserQuestionAnswer | undefined) {
-  if (!answer) return "未作答";
-  if (answer.skipped) return "已跳过";
-  const parts = [...answer.selected, ...(answer.custom ? [`其他：${answer.custom}`] : [])];
-  return parts.join("，") || "未作答";
+function formatAnswer(
+  answer: AskUserQuestionAnswer | undefined,
+  copy: ShowcaseContent["conversation"],
+) {
+  if (!answer) return copy.unanswered;
+  if (answer.skipped) return copy.skipped;
+  const parts = [
+    ...answer.selected,
+    ...(answer.custom ? [`${copy.otherPrefix}${answer.custom}`] : []),
+  ];
+  return parts.join(copy.separator) || copy.unanswered;
 }
 
 export function ConversationCard({ className }: { className?: string }) {
+  const locale = useLocale();
+  const copy = getShowcase(locale).conversation;
   const [answers, setAnswers] = useState<AskUserQuestionAnswer[] | null>(null);
+  const questions: AskUserQuestionItem[] = [
+    {
+      id: "start",
+      header: copy.question.header,
+      question: copy.question.question,
+      detail: copy.question.detail,
+      options: copy.question.options.map((option) => ({
+        label: option.label,
+        description: option.description,
+      })),
+      customPlaceholder: copy.question.customPlaceholder,
+    },
+  ];
 
   return (
     <ShowcaseCard
       slot="conversation"
-      label="对话"
-      hint="AskUserQuestion · Radio · 自由输入"
-      href="/docs/components/ask-user-question"
-      linkLabel="AskUserQuestion 文档 →"
+      label={copy.label}
+      hint={copy.hint}
+      href={localePath(locale, "/docs/components/ask-user-question")}
+      linkLabel={copy.linkLabel}
       className={className}
     >
       {answers ? (
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
             <Text as="p" size="label-md">
-              答案已发送
+              {copy.answersSent}
             </Text>
             <Text as="p" size="body-sm" tone="secondary">
-              组件把这一批答案交给调用方，由应用决定下一步。
+              {copy.answersNote}
             </Text>
           </div>
           <Text as="p" size="body-sm" className="font-mono text-content-secondary">
-            {answers[0]?.id} · {formatAnswer(answers[0])}
+            {answers[0]?.id} · {formatAnswer(answers[0], copy)}
           </Text>
           <Button
             variant="outlined"
@@ -63,20 +73,20 @@ export function ConversationCard({ className }: { className?: string }) {
             className="self-start"
             onClick={() => setAnswers(null)}
           >
-            重新提问
+            {copy.askAgain}
           </Button>
         </div>
       ) : (
         <AskUserQuestion
-          label="bdesign 入门问题"
-          questions={QUESTIONS}
-          submitLabel="发送答案"
-          skipLabel="跳过"
-          dismissLabel="关闭问题"
-          collapseLabel="收起问题"
-          expandLabel="展开问题"
-          otherLabel="其他答案"
-          answerLabel="你的回答"
+          label={copy.labels.card}
+          questions={questions}
+          submitLabel={copy.labels.submit}
+          skipLabel={copy.labels.skip}
+          dismissLabel={copy.labels.dismiss}
+          collapseLabel={copy.labels.collapse}
+          expandLabel={copy.labels.expand}
+          otherLabel={copy.labels.other}
+          answerLabel={copy.labels.answer}
           onSubmit={setAnswers}
         />
       )}

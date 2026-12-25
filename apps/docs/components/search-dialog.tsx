@@ -2,6 +2,9 @@
 
 import { Dialog, IconButton } from "@pterosaurscannotfly/bdesign-react";
 import { useEffect, useRef, useState } from "react";
+import { getUi } from "@/lib/content/ui";
+import { formatMessage } from "@/lib/i18n";
+import { useLocale } from "@/lib/use-locale";
 
 type PagefindUI = new (options: {
   element: HTMLElement;
@@ -9,38 +12,10 @@ type PagefindUI = new (options: {
   resetStyles: boolean;
   autofocus?: boolean;
   translations?: Record<string, string>;
+  pagefind_options?: Record<string, unknown>;
 }) => unknown;
 
 type PagefindWindow = Window & { PagefindUI?: PagefindUI };
-
-/** Pagefind UI's built-in strings, translated for the Chinese-first site. */
-const PAGEFIND_TRANSLATIONS: Record<string, string> = {
-  placeholder: "搜索文档…",
-  clear_search: "清除",
-  load_more: "加载更多结果",
-  search_label: "搜索本站文档",
-  filters_label: "筛选",
-  zero_results: "没有找到 [SEARCH_TERM] 的结果",
-  many_results: "找到 [COUNT] 条 [SEARCH_TERM] 的结果",
-  one_result: "找到 [COUNT] 条 [SEARCH_TERM] 的结果",
-  total_zero_results: "没有结果",
-  total_one_result: "[COUNT] 条结果",
-  total_many_results: "[COUNT] 条结果",
-  alt_search: "没有找到 [SEARCH_TERM] 的结果，改为显示 [DIFFERENT_TERM] 的结果",
-  search_suggestion: "没有找到 [SEARCH_TERM] 的结果，可以尝试以下搜索：",
-  searching: "正在搜索 [SEARCH_TERM]…",
-  results_label: "搜索结果",
-  keyboard_navigate: "导航",
-  keyboard_select: "选择",
-  keyboard_clear: "清除",
-  keyboard_close: "关闭",
-  keyboard_search: "搜索",
-  error_search: "搜索失败",
-  filter_selected_one: "已选 [COUNT] 项",
-  filter_selected_many: "已选 [COUNT] 项",
-  input_hint: "输入时结果会实时出现",
-  loading: "正在加载",
-};
 
 let loaded: Promise<void> | undefined;
 let scriptElement: HTMLScriptElement | undefined;
@@ -82,9 +57,13 @@ function loadPagefind(): Promise<void> {
 /**
  * Search entry for both shells: a visible capsule on desktop and an icon button
  * below the desktop breakpoint, backed by one Pagefind dialog. The dialog opens
- * from the button or from the global Cmd/Ctrl+K shortcut.
+ * from the button or from the global Cmd/Ctrl+K shortcut. Pagefind indexes the
+ * en and zh-cn languages separately; the active <html lang> and the explicit
+ * language option both select the current locale's index.
  */
 export function SearchDialog() {
+  const locale = useLocale();
+  const ui = getUi(locale);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const container = useRef<HTMLDivElement>(null);
@@ -137,7 +116,7 @@ export function SearchDialog() {
         if (cancelled || !container.current) return;
         if (!Pagefind) {
           resetPagefind();
-          setError("Pagefind UI did not load.");
+          setError(ui.search.scriptError);
           return;
         }
         container.current.replaceChildren();
@@ -146,7 +125,8 @@ export function SearchDialog() {
           showSubResults: true,
           resetStyles: false,
           autofocus: true,
-          translations: PAGEFIND_TRANSLATIONS,
+          translations: ui.search.translations,
+          pagefind_options: { language: locale === "zh-CN" ? "zh-cn" : "en" },
         });
         setError(null);
         focusSearchInput();
@@ -161,7 +141,7 @@ export function SearchDialog() {
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("keydown", onKeyDown, true);
     };
-  }, [open]);
+  }, [open, locale, ui.search.scriptError, ui.search.translations]);
 
   return (
     <Dialog
@@ -181,11 +161,18 @@ export function SearchDialog() {
             strokeLinecap="round"
           />
         </svg>
-        <span>搜索文档…</span>
+        <span>{ui.search.triggerLabel}</span>
         <kbd className="font-mono text-caption text-content-tertiary">⌘K</kbd>
       </Dialog.Trigger>
       <Dialog.Trigger
-        render={<IconButton label="搜索文档" variant="ghost" size="sm" className="lg:hidden" />}
+        render={
+          <IconButton
+            label={ui.search.triggerAria}
+            variant="ghost"
+            size="sm"
+            className="lg:hidden"
+          />
+        }
       >
         <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4">
           <circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -200,10 +187,12 @@ export function SearchDialog() {
       <Dialog.Content className="flex max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100vw-2rem))] flex-col">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <Dialog.Title>搜索文档</Dialog.Title>
-            <Dialog.Description>按组件名、token 名或用法搜索。</Dialog.Description>
+            <Dialog.Title>{ui.search.title}</Dialog.Title>
+            <Dialog.Description>{ui.search.description}</Dialog.Description>
           </div>
-          <Dialog.Close render={<IconButton label="关闭搜索" variant="ghost" size="sm" />}>
+          <Dialog.Close
+            render={<IconButton label={ui.search.closeAria} variant="ghost" size="sm" />}
+          >
             <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
               <path
                 d="M4 4l8 8M12 4l-8 8"
@@ -217,7 +206,7 @@ export function SearchDialog() {
         <div ref={container} className="mt-4 min-h-0 flex-1 overflow-y-auto" />
         {error ? (
           <p role="alert" className="mt-4 text-body-sm text-content-secondary">
-            搜索索引在构建后可用。运行 <code className="font-mono">pnpm docs:build</code> 后再试。
+            {formatMessage(ui.search.error, {})}
           </p>
         ) : null}
       </Dialog.Content>

@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { getUi } from "@/lib/content/ui";
+import { formatMessage, localePath, type Locale } from "@/lib/i18n";
 import { githubUrl } from "@/lib/nav";
+import { LanguageSwitcher } from "./language-switcher";
 import { MobileMenu } from "./mobile-menu";
 import { PrimaryNav } from "./primary-nav";
 import { SearchDialog } from "./search-dialog";
@@ -12,14 +15,15 @@ const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
 /** Shared site header for the marketing and docs shells. */
-export function SiteHeader({ version }: { version: string }) {
+export function SiteHeader({ version, locale }: { version: string; locale: Locale }) {
+  const ui = getUi(locale);
   return (
     <header className="bd-header sticky top-0 z-40" data-pagefind-ignore>
       <div className="bd-header__bar flex h-14 w-full items-center gap-1 px-5">
-        <Wordmark />
+        <Wordmark locale={locale} />
         <Link
-          href="/docs/resources/changelog"
-          aria-label={`版本 v${version} 更新日志`}
+          href={localePath(locale, "/docs/resources/changelog")}
+          aria-label={formatMessage(ui.header.versionAria, { version })}
           className={`ml-1 hidden items-center rounded-md px-1 py-2 font-mono text-caption text-content-tertiary no-underline hover:text-content-secondary sm:inline-flex ${stateTransition} ${focusRing}`}
         >
           v{version}
@@ -27,12 +31,13 @@ export function SiteHeader({ version }: { version: string }) {
         <PrimaryNav />
         <div className="ml-auto flex items-center gap-0.5">
           <SearchDialog />
+          <LanguageSwitcher />
           <ThemeToggle />
           <a
             href={githubUrl}
             target="_blank"
             rel="noreferrer"
-            aria-label="GitHub 仓库"
+            aria-label={ui.header.githubAria}
             className={`hidden size-9 shrink-0 items-center justify-center rounded-full text-content-primary hover:bg-surface-raised lg:inline-flex ${stateTransition} ${focusRing}`}
           >
             <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">

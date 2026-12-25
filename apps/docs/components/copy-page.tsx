@@ -2,9 +2,12 @@
 
 import { Menu } from "@pterosaurscannotfly/bdesign-react";
 import { useRef } from "react";
+import { getUi } from "@/lib/content/ui";
 import { cn } from "@/lib/cn";
+import { formatMessage } from "@/lib/i18n";
 import { siteUrl } from "@/lib/site";
 import { useCopyState } from "@/lib/use-copy";
+import { useLocale } from "@/lib/use-locale";
 
 const stateTransition =
   "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none";
@@ -116,24 +119,25 @@ const menuItemClasses =
 
 /**
  * Split Copy Page control for every docs page: the main button fetches the
- * page's static Markdown endpoint and copies it in place ("复制页面" to "已复制"),
- * and the chevron opens a menu with the Markdown link and ChatGPT / Claude
- * prompts that contain the page's absolute .md URL.
+ * page's locale-specific static Markdown endpoint and copies it in place, and
+ * the chevron opens a menu with the Markdown link and ChatGPT / Claude prompts
+ * that contain the page's absolute .md URL.
  */
 export function CopyPageButton({ mdHref }: { mdHref: string }) {
+  const locale = useLocale();
+  const ui = getUi(locale);
   const { state, announcement, report } = useCopyState();
   const cached = useRef<string | undefined>(undefined);
   const copied = state === "copied";
   const mdUrl = `${siteUrl}${mdHref}`;
-  const prompt = `阅读这份 bdesign 文档，并据此回答我的问题：${mdUrl}`;
+  const prompt = formatMessage(ui.copyPage.prompt, { url: mdUrl });
   const chatGptHref = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
   const claudeHref = `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
-  const ariaLabel =
-    state === "copied"
-      ? "已复制：复制页面为 Markdown"
-      : state === "failed"
-        ? "复制失败：复制页面为 Markdown"
-        : "复制页面为 Markdown";
+  const ariaLabel = copied
+    ? ui.copyPage.copiedAria
+    : state === "failed"
+      ? ui.copyPage.failedAria
+      : ui.copyPage.buttonAria;
 
   async function handleCopy() {
     let ok = true;
@@ -175,14 +179,14 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
         )}
       >
         {copied ? <CheckIcon /> : <CopyIcon />}
-        <span>{copied ? "已复制" : "复制页面"}</span>
+        <span>{copied ? ui.copyPage.copied : ui.copyPage.button}</span>
       </button>
       <Menu>
         <Menu.Trigger
           render={
             <button
               type="button"
-              aria-label="更多复制选项"
+              aria-label={ui.copyPage.moreAria}
               className={cn(
                 "inline-flex h-9 w-8 items-center justify-center rounded-r-md border-l border-border-default bg-surface-raised text-content-secondary hover:bg-surface-raised-high hover:text-content-primary",
                 stateTransition,
@@ -199,19 +203,21 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
             className={menuItemClasses}
           >
             <FileIcon />
-            查看 Markdown
+            {ui.copyPage.viewMarkdown}
           </Menu.Item>
           <Menu.Item
             render={<a href={chatGptHref} target="_blank" rel="noreferrer" />}
             className={menuItemClasses}
           >
-            <ExternalIcon />在 ChatGPT 中打开
+            <ExternalIcon />
+            {ui.copyPage.openInChatGpt}
           </Menu.Item>
           <Menu.Item
             render={<a href={claudeHref} target="_blank" rel="noreferrer" />}
             className={menuItemClasses}
           >
-            <ExternalIcon />在 Claude 中打开
+            <ExternalIcon />
+            {ui.copyPage.openInClaude}
           </Menu.Item>
         </Menu.Content>
       </Menu>

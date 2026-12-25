@@ -1,19 +1,21 @@
+import { getUi } from "@/lib/content/ui";
 import type { PropRow } from "@/lib/registry";
-
-const HEADINGS = ["Prop", "Type", "Default", "Notes"];
+import type { Locale } from "@/lib/i18n";
 
 /**
  * Open props table: header and rows are separated by hairlines only. The
  * wrapper scrolls horizontally inside the reading column when the table is
  * wider than the viewport.
  */
-export function PropTable({ props }: { props: PropRow[] }) {
+export function PropTable({ props, locale }: { props: PropRow[]; locale: Locale }) {
+  const ui = getUi(locale);
+  const headings = ui.propTable.headings;
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[36rem] border-collapse text-left">
         <thead>
           <tr>
-            {HEADINGS.map((heading) => (
+            {headings.map((heading) => (
               <th
                 key={heading}
                 scope="col"
@@ -28,7 +30,7 @@ export function PropTable({ props }: { props: PropRow[] }) {
           {props.length === 0 ? (
             <tr>
               <td colSpan={4} className="py-3 text-body-sm text-content-secondary">
-                没有自定义 props；其余 DOM 属性透传到底层元素。
+                {ui.propTable.empty}
               </td>
             </tr>
           ) : (

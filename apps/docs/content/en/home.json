@@ -1,0 +1,64 @@
+{
+  "hero": {
+    "versionLinkLabel": "TODO_EN",
+    "titleBefore": "TODO_EN",
+    "titleAccent": "TODO_EN",
+    "titleAfter": "TODO_EN",
+    "primaryAction": "TODO_EN",
+    "secondaryAction": "TODO_EN"
+  },
+  "facts": {
+    "components": "TODO_EN",
+    "demos": "TODO_EN",
+    "foundations": "TODO_EN",
+    "roles": "TODO_EN"
+  },
+  "showcase": {
+    "title": "TODO_EN",
+    "lead": "TODO_EN"
+  },
+  "principles": {
+    "title": "TODO_EN",
+    "lead": "TODO_EN",
+    "linkLabel": "TODO_EN",
+    "items": [
+      { "title": "TODO_EN", "body": "TODO_EN" },
+      { "title": "TODO_EN", "body": "TODO_EN" },
+      { "title": "TODO_EN", "body": "TODO_EN" },
+      { "title": "TODO_EN", "body": "TODO_EN" }
+    ]
+  },
+  "howItWorks": {
+    "title": "TODO_EN",
+    "lead": "TODO_EN",
+    "linkLabel": "TODO_EN",
+    "steps": [
+      { "name": "DESIGN.md", "body": "TODO_EN" },
+      { "name": "packages/tokens", "body": "TODO_EN" },
+      { "name": "packages/react", "body": "TODO_EN" },
+      { "name": "apps/docs", "body": "TODO_EN" }
+    ]
+  },
+  "quickStart": {
+    "title": "TODO_EN",
+    "lead": "TODO_EN",
+    "linkLabel": "TODO_EN",
+    "codeTitle": "SaveForm.tsx",
+    "code": "TODO_EN"
+  },
+  "explore": {
+    "title": "TODO_EN",
+    "aiTitle": "TODO_EN",
+    "aiLead": "TODO_EN",
+    "aiMoments": [
+      { "title": "Think", "gloss": "TODO_EN", "body": "TODO_EN" },
+      { "title": "Write", "gloss": "TODO_EN", "body": "TODO_EN" },
+      { "title": "Act", "gloss": "TODO_EN", "body": "TODO_EN" },
+      { "title": "Deliver", "gloss": "TODO_EN", "body": "TODO_EN" }
+    ],
+    "aiLinkLabel": "TODO_EN",
+    "categoriesTitle": "TODO_EN",
+    "categoriesLead": "TODO_EN",
+    "categoriesLinkLabel": "TODO_EN"
+  }
+}

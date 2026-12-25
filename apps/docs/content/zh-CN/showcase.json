@@ -1,0 +1,121 @@
+{
+  "action": {
+    "label": "动作",
+    "hint": "Button · Badge · Chip",
+    "linkLabel": "Button 文档 →",
+    "badges": { "success": "已完成", "info": "进行中", "warning": "待确认" },
+    "buttons": { "draft": "保存草稿", "export": "导出", "cancel": "取消", "more": "更多" },
+    "status": {
+      "draft": "已保存草稿",
+      "export": "已准备导出",
+      "cancel": "已取消修改",
+      "more": "更多动作",
+      "idle": "未触发动作"
+    },
+    "filters": ["全部", "进行中", "已归档"],
+    "statusLine": "{action} · 筛选：{filter}"
+  },
+  "form": {
+    "label": "表单",
+    "hint": "Field · Input · Select · Textarea",
+    "linkLabel": "Field 文档 →",
+    "email": {
+      "label": "工作邮箱",
+      "description": "用于接收通知。",
+      "placeholder": "name@example.com",
+      "required": "请输入邮箱地址",
+      "invalid": "请输入有效的邮箱地址"
+    },
+    "priority": {
+      "label": "优先级",
+      "description": "决定任务在列表中的顺序。",
+      "placeholder": "选择优先级",
+      "options": ["紧急", "高", "中", "低", "稍后"],
+      "ariaLabel": "优先级"
+    },
+    "notes": { "label": "备注", "placeholder": "补充说明…" }
+  },
+  "overlay": {
+    "label": "浮层",
+    "hint": "Dialog · Toast · Menu",
+    "linkLabel": "Dialog 文档 →",
+    "toastButton": "显示通知",
+    "toast": { "title": "已保存", "description": "项目设置已更新。" },
+    "dialog": {
+      "trigger": "打开对话框",
+      "title": "关于 bdesign",
+      "description": "token、组件契约和文档在同一个仓库，用一条命令验证没有漂移。",
+      "close": "关闭"
+    },
+    "menu": {
+      "trigger": "更多操作",
+      "rename": "重命名",
+      "copyLink": "复制链接",
+      "remove": "删除"
+    },
+    "initial": "未选择",
+    "lastSelected": "菜单上次选择：{value}"
+  },
+  "conversation": {
+    "label": "对话",
+    "hint": "AskUserQuestion · Radio · 自由输入",
+    "linkLabel": "AskUserQuestion 文档 →",
+    "question": {
+      "header": "下一步",
+      "question": "先从哪里开始了解 bdesign？",
+      "detail": "选择一个方向，或输入自己的问题。",
+      "options": [
+        { "label": "快速开始", "description": "安装、导入与验证命令。" },
+        { "label": "组件目录", "description": "用法、props 与 live demo。" },
+        { "label": "DESIGN.md", "description": "token、prose 与校验规则。" }
+      ],
+      "customPlaceholder": "输入其他方向…"
+    },
+    "labels": {
+      "card": "bdesign 入门问题",
+      "submit": "发送答案",
+      "skip": "跳过",
+      "dismiss": "关闭问题",
+      "collapse": "收起问题",
+      "expand": "展开问题",
+      "other": "其他答案",
+      "answer": "你的回答"
+    },
+    "answersSent": "答案已发送",
+    "answersNote": "组件把这一批答案交给调用方，由应用决定下一步。",
+    "unanswered": "未作答",
+    "skipped": "已跳过",
+    "otherPrefix": "其他：",
+    "separator": "，",
+    "askAgain": "重新提问"
+  },
+  "feedback": {
+    "label": "反馈",
+    "hint": "Tabs · Progress · Skeleton",
+    "linkLabel": "Tabs 文档 →",
+    "tabsAria": "反馈示例",
+    "tabs": { "progress": "进度", "loading": "加载" },
+    "progressLabel": "索引 25 个来源",
+    "ringLabel": "已校验组件",
+    "ringNote": "环形进度用于紧凑的单值；没有已知时长的等待交给状态词。",
+    "loadingText": "正在载入预览…"
+  },
+  "token": {
+    "label": "Token 标本",
+    "hint": "语义色板 · 字阶 · 点击复制 CSS 变量",
+    "copyInstruction": "点击色块或字阶复制 CSS 变量；主题跟随系统切换。",
+    "copyAria": "复制 CSS 变量 {label}（{token}）",
+    "typeCopyAria": "复制 CSS 变量 {token}（{sample}）",
+    "copied": "已复制",
+    "copiedStatus": "已复制 {token}",
+    "failedStatus": "复制失败，请手动复制",
+    "viewAll": "查看全部 token →",
+    "footerNote": "每个值由 DESIGN.md 编译，check.mjs 校验明暗 parity 与对比度。",
+    "typeSamples": {
+      "display": "设计",
+      "headline": "标题",
+      "body": "正文 14/20",
+      "code": "const token"
+    }
+  }
+}

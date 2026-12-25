@@ -1,0 +1,685 @@
+{
+  "labels": {
+    "docs": "Documentation",
+    "components": "Components",
+    "aiElements": "AI Elements",
+    "foundations": "Foundations",
+    "resources": "Resources"
+  },
+  "primaryNav": [
+    {
+      "id": "docs",
+      "label": "Documentation",
+      "href": "/docs/"
+    },
+    {
+      "id": "components",
+      "label": "Components",
+      "href": "/docs/components/"
+    },
+    {
+      "id": "ai-elements",
+      "label": "AI Elements",
+      "href": "/docs/components/chat/"
+    },
+    {
+      "id": "foundations",
+      "label": "Foundations",
+      "href": "/docs/foundations/"
+    }
+  ],
+  "sidebar": [
+    {
+      "id": "start",
+      "label": "Start",
+      "routes": ["/docs", "/docs/getting-started", "/docs/foundations"]
+    },
+    {
+      "id": "components",
+      "label": "Components",
+      "routes": [
+        "/docs/components/avatar",
+        "/docs/components/badge",
+        "/docs/components/button",
+        "/docs/components/card",
+        "/docs/components/chip",
+        "/docs/components/dialog",
+        "/docs/components/dot",
+        "/docs/components/field",
+        "/docs/components/heading",
+        "/docs/components/hover-card",
+        "/docs/components/icon-button",
+        "/docs/components/input",
+        "/docs/components/menu",
+        "/docs/components/progress",
+        "/docs/components/select",
+        "/docs/components/skeleton",
+        "/docs/components/tabs",
+        "/docs/components/text",
+        "/docs/components/textarea",
+        "/docs/components/toast",
+        "/docs/patterns/forms",
+        "/docs/patterns/feedback"
+      ]
+    },
+    {
+      "id": "ai-elements",
+      "label": "AI Elements",
+      "routes": [
+        "/docs/components/ask-user-question",
+        "/docs/components/chat",
+        "/docs/components/chat-approval",
+        "/docs/components/chat-artifact-panel",
+        "/docs/components/chat-citation",
+        "/docs/components/chat-composer",
+        "/docs/components/chat-message",
+        "/docs/components/chat-message-list",
+        "/docs/components/chat-message-rail",
+        "/docs/components/chat-status",
+        "/docs/components/chat-streaming-text",
+        "/docs/components/chat-tool-call",
+        "/docs/components/chat-tool-timeline"
+      ]
+    },
+    {
+      "id": "resources",
+      "label": "Resources",
+      "routes": [
+        "/docs/resources/design-md",
+        "/docs/resources/registry",
+        "/docs/resources/changelog"
+      ]
+    }
+  ],
+  "footer": [
+    {
+      "title": "Documentation",
+      "routes": [
+        "/docs",
+        "/docs/getting-started",
+        "/docs/foundations",
+        "/docs/components",
+        "/docs/components/chat"
+      ]
+    },
+    {
+      "title": "Resources",
+      "routes": [
+        "/docs/resources/design-md",
+        "/docs/resources/registry",
+        "/docs/resources/changelog"
+      ]
+    }
+  ],
+  "pagerOrder": [
+    "/docs",
+    "/docs/getting-started",
+    "/docs/foundations",
+    "/docs/foundations/color",
+    "/docs/foundations/typography",
+    "/docs/foundations/spacing",
+    "/docs/foundations/radius",
+    "/docs/foundations/elevation",
+    "/docs/foundations/motion",
+    "/docs/components",
+    "/docs/components/heading",
+    "/docs/components/text",
+    "/docs/components/button",
+    "/docs/components/icon-button",
+    "/docs/components/field",
+    "/docs/components/input",
+    "/docs/components/select",
+    "/docs/components/textarea",
+    "/docs/components/avatar",
+    "/docs/components/badge",
+    "/docs/components/card",
+    "/docs/components/chip",
+    "/docs/components/dot",
+    "/docs/components/ask-user-question",
+    "/docs/components/chat",
+    "/docs/components/chat-approval",
+    "/docs/components/chat-artifact-panel",
+    "/docs/components/chat-citation",
+    "/docs/components/chat-composer",
+    "/docs/components/chat-message",
+    "/docs/components/chat-message-list",
+    "/docs/components/chat-message-rail",
+    "/docs/components/chat-status",
+    "/docs/components/chat-streaming-text",
+    "/docs/components/chat-tool-call",
+    "/docs/components/chat-tool-timeline",
+    "/docs/components/menu",
+    "/docs/components/tabs",
+    "/docs/components/dialog",
+    "/docs/components/hover-card",
+    "/docs/components/progress",
+    "/docs/components/skeleton",
+    "/docs/components/toast",
+    "/docs/patterns/forms",
+    "/docs/patterns/feedback",
+    "/docs/resources/design-md",
+    "/docs/resources/registry",
+    "/docs/resources/changelog"
+  ],
+  "sectionLabels": {
+    "installation": "Installation",
+    "usage": "Usage",
+    "examples": "Examples",
+    "whenToUse": "When to use",
+    "whenNotToUse": "When not to use",
+    "variants": "Variants",
+    "sizes": "Sizes",
+    "tones": "Tones",
+    "states": "States",
+    "parts": "Parts",
+    "props": "Props",
+    "tokens": "Tokens used",
+    "accessibility": "Accessibility",
+    "vocabulary": "Vocabulary",
+    "doDont": "Do / Don't",
+    "interaction": "Interaction conventions",
+    "recording": "Screen recording"
+  },
+  "routes": {
+    "/": {
+      "kind": "home",
+      "title": "bdesign — a design system that verifies itself",
+      "description": "Bring color, type, spacing, layout, radius, shadow, and motion into one DESIGN.md source of truth; components expose only semantic roles, and a single pnpm check verifies that nothing drifts.",
+      "navLabel": "Home"
+    },
+    "/docs": {
+      "kind": "docs",
+      "title": "Introduction",
+      "heading": "bdesign design system",
+      "description": "Bring color, type, spacing, layout, radius, shadow, and motion into one DESIGN.md source of truth, wrap components in a semantic API, and prove with one command that nothing drifts.",
+      "navLabel": "Introduction",
+      "toc": [
+        {
+          "id": "principles",
+          "label": "Four principles"
+        },
+        {
+          "id": "live-demo",
+          "label": "Live components"
+        },
+        {
+          "id": "how-it-works",
+          "label": "How it works"
+        },
+        {
+          "id": "quality",
+          "label": "Where quality comes from"
+        },
+        {
+          "id": "start",
+          "label": "Where to start"
+        }
+      ]
+    },
+    "/docs/getting-started": {
+      "kind": "docs",
+      "title": "Getting started",
+      "heading": "Getting started",
+      "description": "Get component source through the shadcn CLI or install the compiled npm package. Current version v{version}.",
+      "navLabel": "Getting started",
+      "toc": [
+        {
+          "id": "requirements",
+          "label": "Requirements"
+        },
+        {
+          "id": "cli-install",
+          "label": "Install with the shadcn CLI"
+        },
+        {
+          "id": "install",
+          "label": "Install from npm"
+        },
+        {
+          "id": "usage",
+          "label": "Styles and components"
+        },
+        {
+          "id": "tailwind",
+          "label": "Tailwind (optional)"
+        },
+        {
+          "id": "local-dev",
+          "label": "Local development"
+        },
+        {
+          "id": "verify",
+          "label": "Verification commands"
+        }
+      ]
+    },
+    "/docs/foundations": {
+      "kind": "foundation-index",
+      "title": "Foundations",
+      "heading": "Foundations",
+      "description": "Every value comes from DESIGN.md; palette, type sizes, and spacing are generated from tokens.json at build time.",
+      "navLabel": "Foundations"
+    },
+    "/docs/components": {
+      "kind": "component-index",
+      "title": "Components",
+      "heading": "Components",
+      "description": "{count} semantic components, each with usage rules, live demos, a props table, and accessibility notes.",
+      "navLabel": "Components"
+    },
+    "/docs/patterns/forms": {
+      "kind": "pattern",
+      "title": "Forms",
+      "heading": "Forms",
+      "description": "Assemble labels, descriptions, and errors with Field. Make the primary action filled and keep other actions tonal or text by default.",
+      "navLabel": "Forms"
+    },
+    "/docs/patterns/feedback": {
+      "kind": "pattern",
+      "title": "Feedback",
+      "heading": "Feedback",
+      "description": "Badge names the status and Dot marks presence; color is never the only information. Use error for failures and warning for things that need attention without failing.",
+      "navLabel": "Feedback"
+    },
+    "/docs/resources/design-md": {
+      "kind": "resource",
+      "title": "DESIGN.md",
+      "heading": "DESIGN.md",
+      "description": "The single source of truth: values, usage, and rationale live together. The build script compiles CSS, the Tailwind bridge, JSON, and types; the checker regenerates everything and compares it with disk.",
+      "navLabel": "DESIGN.md",
+      "toc": [
+        {
+          "id": "token-overview",
+          "label": "Token overview"
+        },
+        {
+          "id": "layout",
+          "label": "Layout rule"
+        },
+        {
+          "id": "pipeline",
+          "label": "Generation pipeline"
+        }
+      ]
+    },
+    "/docs/resources/registry": {
+      "kind": "resource",
+      "title": "CLI registry",
+      "heading": "CLI registry",
+      "description": "bdesign ships both compiled npm packages and a shadcn source-copy registry; the CLI writes component source into the project while tokens always come from @pterosaurscannotfly/bdesign.",
+      "navLabel": "CLI registry",
+      "toc": [
+        {
+          "id": "cli",
+          "label": "Installation"
+        },
+        {
+          "id": "components",
+          "label": "Component commands"
+        }
+      ]
+    },
+    "/docs/resources/changelog": {
+      "kind": "resource",
+      "title": "Changelog",
+      "heading": "Changelog",
+      "description": "Maintained with Changesets; each release maps to a git tag.",
+      "navLabel": "Changelog"
+    },
+    "/docs/foundations/color": {
+      "kind": "foundation",
+      "slug": "color",
+      "title": "Color",
+      "heading": "Color",
+      "description": "Brand palette, light and dark semantic roles, and a live contrast matrix.",
+      "navLabel": "Color",
+      "hint": "palette, semantic roles, contrast",
+      "toc": [
+        {
+          "id": "palette",
+          "label": "Palette"
+        },
+        {
+          "id": "contrast-light",
+          "label": "Contrast matrix · light"
+        },
+        {
+          "id": "contrast-dark",
+          "label": "Contrast matrix · dark"
+        }
+      ]
+    },
+    "/docs/foundations/typography": {
+      "kind": "foundation",
+      "slug": "typography",
+      "title": "Typography",
+      "heading": "Typography",
+      "description": "System font stacks and every type size, weight, and line height.",
+      "navLabel": "Typography",
+      "hint": "font stacks and type scale",
+      "toc": [
+        {
+          "id": "type-scale",
+          "label": "Type scale"
+        },
+        {
+          "id": "font-stack",
+          "label": "Font stack"
+        }
+      ]
+    },
+    "/docs/foundations/spacing": {
+      "kind": "foundation",
+      "slug": "spacing",
+      "title": "Spacing",
+      "heading": "Spacing",
+      "description": "4px grid, full-bleed shell, and the 48rem reading column.",
+      "navLabel": "Spacing",
+      "hint": "4px grid, full-bleed shell, and 48rem reading column",
+      "toc": [
+        {
+          "id": "scale",
+          "label": "Scale"
+        },
+        {
+          "id": "layout",
+          "label": "Page layout"
+        }
+      ]
+    },
+    "/docs/foundations/radius": {
+      "kind": "foundation",
+      "slug": "radius",
+      "title": "Radius",
+      "heading": "Radius",
+      "description": "Radius steps named by size and their nesting rules.",
+      "navLabel": "Radius",
+      "hint": "sizes and nesting rules",
+      "toc": []
+    },
+    "/docs/foundations/elevation": {
+      "kind": "foundation",
+      "slug": "elevation",
+      "title": "Elevation",
+      "heading": "Elevation",
+      "description": "Surface levels and shadows reserved for overlays.",
+      "navLabel": "Elevation",
+      "hint": "surface levels and shadows",
+      "toc": []
+    },
+    "/docs/foundations/motion": {
+      "kind": "foundation",
+      "slug": "motion",
+      "title": "Motion",
+      "heading": "Motion",
+      "description": "State durations, easing curves, and reduced-motion rules.",
+      "navLabel": "Motion",
+      "hint": "durations, easing, reduced motion",
+      "toc": []
+    },
+    "/docs/components/heading": {
+      "kind": "component",
+      "slug": "heading",
+      "title": "Heading",
+      "heading": "Heading",
+      "description": "Section and page title where outline level and visual size are controlled separately.",
+      "navLabel": "Heading"
+    },
+    "/docs/components/text": {
+      "kind": "component",
+      "slug": "text",
+      "title": "Text",
+      "heading": "Text",
+      "description": "Semantic wrapper for body and supporting copy.",
+      "navLabel": "Text"
+    },
+    "/docs/components/button": {
+      "kind": "component",
+      "slug": "button",
+      "title": "Button",
+      "heading": "Button",
+      "description": "Triggers an action; use a link for navigation.",
+      "navLabel": "Button"
+    },
+    "/docs/components/icon-button": {
+      "kind": "component",
+      "slug": "icon-button",
+      "title": "IconButton",
+      "heading": "IconButton",
+      "description": "Icon-only action button that requires an accessible label.",
+      "navLabel": "IconButton"
+    },
+    "/docs/components/field": {
+      "kind": "component",
+      "slug": "field",
+      "title": "Field",
+      "heading": "Field",
+      "description": "Associates a label, description, and error with one form control.",
+      "navLabel": "Field"
+    },
+    "/docs/components/input": {
+      "kind": "component",
+      "slug": "input",
+      "title": "Input",
+      "heading": "Input",
+      "description": "Single-line text input.",
+      "navLabel": "Input"
+    },
+    "/docs/components/select": {
+      "kind": "component",
+      "slug": "select",
+      "title": "Select",
+      "heading": "Select",
+      "description": "Picks one value from a fixed set of options; the base component handles list navigation, typeahead, and portaling.",
+      "navLabel": "Select"
+    },
+    "/docs/components/textarea": {
+      "kind": "component",
+      "slug": "textarea",
+      "title": "Textarea",
+      "heading": "Textarea",
+      "description": "Multi-line text input.",
+      "navLabel": "Textarea"
+    },
+    "/docs/components/avatar": {
+      "kind": "component",
+      "slug": "avatar",
+      "title": "Avatar",
+      "heading": "Avatar",
+      "description": "Identity marker for a person or entity that falls back to initials when no image is available.",
+      "navLabel": "Avatar"
+    },
+    "/docs/components/badge": {
+      "kind": "component",
+      "slug": "badge",
+      "title": "Badge",
+      "heading": "Badge",
+      "description": "Non-interactive short status label.",
+      "navLabel": "Badge"
+    },
+    "/docs/components/card": {
+      "kind": "component",
+      "slug": "card",
+      "title": "Card",
+      "heading": "Card",
+      "description": "Groups related content on a bounded surface whose structure comes from compound parts.",
+      "navLabel": "Card"
+    },
+    "/docs/components/chip": {
+      "kind": "component",
+      "slug": "chip",
+      "title": "Chip",
+      "heading": "Chip",
+      "description": "Selectable and optionally removable filter token.",
+      "navLabel": "Chip"
+    },
+    "/docs/components/dot": {
+      "kind": "component",
+      "slug": "dot",
+      "title": "Dot",
+      "heading": "Dot",
+      "description": "Tiny status dot that is decorative by default.",
+      "navLabel": "Dot"
+    },
+    "/docs/components/ask-user-question": {
+      "kind": "component",
+      "slug": "ask-user-question",
+      "title": "AskUserQuestion",
+      "heading": "AskUserQuestion",
+      "description": "Inline question card for agent conversations that asks single-choice, multi-choice, and free-text questions one at a time, with progress, skip, collapse, and explicit submit.",
+      "navLabel": "AskUserQuestion"
+    },
+    "/docs/components/chat": {
+      "kind": "component",
+      "slug": "chat",
+      "title": "Chat",
+      "heading": "Chat",
+      "description": "Layout root for an agent conversation that stacks the message list, composer, and artifact panel in one column.",
+      "navLabel": "Chat"
+    },
+    "/docs/components/chat-approval": {
+      "kind": "component",
+      "slug": "chat-approval",
+      "title": "ChatApproval",
+      "heading": "ChatApproval",
+      "description": "Inline approval card that keeps conversation context, asks permission with two equal Allow and Deny actions, and announces the result through role=status.",
+      "navLabel": "ChatApproval"
+    },
+    "/docs/components/chat-artifact-panel": {
+      "kind": "component",
+      "slug": "chat-artifact-panel",
+      "title": "ChatArtifactPanel",
+      "heading": "ChatArtifactPanel",
+      "description": "Artifact side panel that pushes and narrows the conversation column in push mode and slides in from the right with translate, using element-level View Transitions where supported.",
+      "navLabel": "ChatArtifactPanel"
+    },
+    "/docs/components/chat-citation": {
+      "kind": "component",
+      "slug": "chat-citation",
+      "title": "ChatCitation",
+      "heading": "ChatCitation",
+      "description": "Inline full-radius citation pill that opens an overlay-level source card on hover or focus.",
+      "navLabel": "ChatCitation"
+    },
+    "/docs/components/chat-composer": {
+      "kind": "component",
+      "slug": "chat-composer",
+      "title": "ChatComposer",
+      "heading": "ChatComposer",
+      "description": "Agent conversation input area with a controlled single-line input, removable attachment chips, and a send/stop button that switches with the generating state.",
+      "navLabel": "ChatComposer"
+    },
+    "/docs/components/chat-message": {
+      "kind": "component",
+      "slug": "chat-message",
+      "title": "ChatMessage",
+      "heading": "ChatMessage",
+      "description": "One conversation message that distinguishes the sender by from and expresses generating or error with state; its action row keeps a fixed height and becomes inert while hidden.",
+      "navLabel": "ChatMessage"
+    },
+    "/docs/components/chat-message-list": {
+      "kind": "component",
+      "slug": "chat-message-list",
+      "title": "ChatMessageList",
+      "heading": "ChatMessageList",
+      "description": "Focusable scroll region for messages; stickToBottom keeps the newest message in view and offers Jump to latest after the user scrolls away.",
+      "navLabel": "ChatMessageList"
+    },
+    "/docs/components/chat-message-rail": {
+      "kind": "component",
+      "slug": "chat-message-rail",
+      "title": "ChatMessageRail",
+      "heading": "ChatMessageRail",
+      "description": "Message minimap for AI conversations with one tick per user message, previewed by hover or keyboard and visited on activation.",
+      "navLabel": "ChatMessageRail"
+    },
+    "/docs/components/chat-status": {
+      "kind": "component",
+      "slug": "chat-status",
+      "title": "ChatStatus",
+      "heading": "ChatStatus",
+      "description": "Required status phrase with a loop that suits the wait: typing dots, shimmer, ticker, or crossfaded phase labels.",
+      "navLabel": "ChatStatus"
+    },
+    "/docs/components/chat-streaming-text": {
+      "kind": "component",
+      "slug": "chat-streaming-text",
+      "title": "ChatStreamingText",
+      "heading": "ChatStreamingText",
+      "description": "Four streaming text presentations: new-block fade-in, trailing block caret, typewriter, and committed markdown fragments.",
+      "navLabel": "ChatStreamingText"
+    },
+    "/docs/components/chat-tool-call": {
+      "kind": "component",
+      "slug": "chat-tool-call",
+      "title": "ChatToolCall",
+      "heading": "ChatToolCall",
+      "description": "One-line tool-call card that gives the conclusion collapsed and the evidence expanded; expansion changes layout instantly and animates only opacity and translate.",
+      "navLabel": "ChatToolCall"
+    },
+    "/docs/components/chat-tool-timeline": {
+      "kind": "component",
+      "slug": "chat-tool-timeline",
+      "title": "ChatToolTimeline",
+      "heading": "ChatToolTimeline",
+      "description": "Ordered tool rows on a vertical rail; new rows enter with row-in and state dots crossfade from a spinning arc to a checkmark.",
+      "navLabel": "ChatToolTimeline"
+    },
+    "/docs/components/menu": {
+      "kind": "component",
+      "slug": "menu",
+      "title": "Menu",
+      "heading": "Menu",
+      "description": "Command menu attached to a trigger control; the base component handles keyboard navigation and typeahead.",
+      "navLabel": "Menu"
+    },
+    "/docs/components/tabs": {
+      "kind": "component",
+      "slug": "tabs",
+      "title": "Tabs",
+      "heading": "Tabs",
+      "description": "Switches between sibling views; the base component handles roving tabindex and aria-controls.",
+      "navLabel": "Tabs"
+    },
+    "/docs/components/dialog": {
+      "kind": "component",
+      "slug": "dialog",
+      "title": "Dialog",
+      "heading": "Dialog",
+      "description": "Modal dialog whose focus trap, Escape handling, scroll lock, and aria-modal come from the base component.",
+      "navLabel": "Dialog"
+    },
+    "/docs/components/hover-card": {
+      "kind": "component",
+      "slug": "hover-card",
+      "title": "HoverCard",
+      "heading": "HoverCard",
+      "description": "Floating card shown on hover, focus, or click of its trigger; carries links, buttons, or option groups with keyboard entry, Escape, and focus-leave dismissal.",
+      "navLabel": "HoverCard"
+    },
+    "/docs/components/progress": {
+      "kind": "component",
+      "slug": "progress",
+      "title": "Progress",
+      "heading": "Progress",
+      "description": "Determinate progress ring or bar for measurable work; value and label are required.",
+      "navLabel": "Progress"
+    },
+    "/docs/components/skeleton": {
+      "kind": "component",
+      "slug": "skeleton",
+      "title": "Skeleton",
+      "heading": "Skeleton",
+      "description": "Placeholder block for known structures whose shimmer comes from the skeleton motion token.",
+      "navLabel": "Skeleton"
+    },
+    "/docs/components/toast": {
+      "kind": "component",
+      "slug": "toast",
+      "title": "Toast",
+      "heading": "Toast",
+      "description": "Non-blocking short notification that shows at most limit toasts (3 by default), closes the oldest on overflow, and leaves live region, pause, and swipe dismissal to the base component.",
+      "navLabel": "Toast"
+    }
+  }
+}

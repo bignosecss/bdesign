@@ -1,0 +1,201 @@
+{
+  "siteName": "bdesign",
+  "meta": {
+    "title": "bdesign — 一套能自我验证的设计系统",
+    "description": "bdesign 是一套可验证、能自我展示的产品界面设计系统：单一事实源的 DESIGN.md、语义组件、强制校验与由自己组件构建的文档站。"
+  },
+  "ogImageAlt": "bdesign：一套能自我验证的设计系统。单一事实源、语义组件、可验证、自我展示。",
+  "skipLink": "跳到主要内容",
+  "wordmark": {
+    "homeAria": "bdesign 首页"
+  },
+  "header": {
+    "navAria": "主导航",
+    "githubAria": "GitHub 仓库",
+    "versionAria": "版本 v{version} 更新日志"
+  },
+  "languageSwitcher": {
+    "aria": "语言",
+    "switchTo": "切换到 {language}",
+    "en": "English",
+    "zh-CN": "简体中文"
+  },
+  "mobileMenu": {
+    "open": "打开菜单",
+    "close": "关闭菜单",
+    "title": "站点导航",
+    "navAria": "移动端导航",
+    "quickStart": "快速开始",
+    "github": "GitHub",
+    "license": "MIT License",
+    "versionAria": "版本 v{version} 更新日志"
+  },
+  "mobileDocsDirectory": {
+    "trigger": "文档目录",
+    "title": "文档目录",
+    "close": "关闭文档目录",
+    "navAria": "文档目录"
+  },
+  "sidebar": {
+    "asideAria": "文档导航",
+    "navAria": "文档"
+  },
+  "footer": {
+    "navAria": "页脚导航",
+    "tagline": "DESIGN.md 是唯一事实源，文档站由 bdesign 的组件和 token 构建。",
+    "project": "项目",
+    "github": "GitHub",
+    "license": "MIT License",
+    "builtWith": "built with bdesign",
+    "licenseShort": "MIT License"
+  },
+  "theme": {
+    "title": "主题",
+    "triggerAria": "主题：{mode}",
+    "system": "跟随系统",
+    "light": "浅色",
+    "dark": "深色"
+  },
+  "search": {
+    "triggerLabel": "搜索文档…",
+    "triggerAria": "搜索文档",
+    "title": "搜索文档",
+    "description": "按组件名、token 名或用法搜索。",
+    "closeAria": "关闭搜索",
+    "error": "搜索索引在构建后可用。运行 pnpm docs:build 后再试。",
+    "scriptError": "Pagefind UI did not load.",
+    "translations": {
+      "placeholder": "搜索文档…",
+      "clear_search": "清除",
+      "load_more": "加载更多结果",
+      "search_label": "搜索本站文档",
+      "filters_label": "筛选",
+      "zero_results": "没有找到 [SEARCH_TERM] 的结果",
+      "many_results": "找到 [COUNT] 条 [SEARCH_TERM] 的结果",
+      "one_result": "找到 [COUNT] 条 [SEARCH_TERM] 的结果",
+      "total_zero_results": "没有结果",
+      "total_one_result": "[COUNT] 条结果",
+      "total_many_results": "[COUNT] 条结果",
+      "alt_search": "没有找到 [SEARCH_TERM] 的结果，改为显示 [DIFFERENT_TERM] 的结果",
+      "search_suggestion": "没有找到 [SEARCH_TERM] 的结果，可以尝试以下搜索：",
+      "searching": "正在搜索 [SEARCH_TERM]…",
+      "results_label": "搜索结果",
+      "keyboard_navigate": "导航",
+      "keyboard_select": "选择",
+      "keyboard_clear": "清除",
+      "keyboard_close": "关闭",
+      "keyboard_search": "搜索",
+      "error_search": "搜索失败",
+      "filter_selected_one": "已选 [COUNT] 项",
+      "filter_selected_many": "已选 [COUNT] 项",
+      "input_hint": "输入时结果会实时出现",
+      "loading": "正在加载"
+    }
+  },
+  "copy": {
+    "copy": "复制",
+    "copyCode": "复制代码",
+    "copied": "已复制",
+    "copyFailed": "复制失败",
+    "copiedAria": "已复制：{context}",
+    "failedAria": "复制失败：{context}",
+    "copyCodeAria": "复制代码：{title}",
+    "missingDemo": "示例 {name} 没有导出。",
+    "missingDemoRegistered": "示例 {name} 没有注册。"
+  },
+  "copyPage": {
+    "button": "复制页面",
+    "copied": "已复制",
+    "copyFailed": "复制失败",
+    "buttonAria": "复制页面为 Markdown",
+    "copiedAria": "已复制：复制页面为 Markdown",
+    "failedAria": "复制失败：复制页面为 Markdown",
+    "moreAria": "更多复制选项",
+    "viewMarkdown": "查看 Markdown",
+    "openInChatGpt": "在 ChatGPT 中打开",
+    "openInClaude": "在 Claude 中打开",
+    "prompt": "阅读这份 bdesign 文档，并据此回答我的问题：{url}"
+  },
+  "installation": {
+    "tabsAria": "安装方式",
+    "cli": "CLI",
+    "manual": "Manual",
+    "packageManagerAria": "包管理器",
+    "stepDependencies": "1. 安装依赖",
+    "stepFiles": "2. 复制源码文件",
+    "stepStyles": "3. 样式前置",
+    "copyCli": "复制 CLI 安装命令：{name}",
+    "copyDependencies": "复制依赖安装命令：{name}",
+    "copySource": "复制源码",
+    "copyStyle": "复制样式",
+    "expandAll": "展开全部",
+    "collapse": "收起",
+    "expand": "展开",
+    "toggleAria": "{action}：{path}",
+    "copyAria": "{action}：{path}",
+    "copy": "复制"
+  },
+  "demo": {
+    "preview": "预览",
+    "code": "代码",
+    "reset": "重置",
+    "copyCode": "复制代码",
+    "sectionAria": "{name} 示例",
+    "tabsAria": "{name} 展示方式",
+    "resetAria": "重置 {name} 示例",
+    "copyCodeAria": "复制代码：{name}"
+  },
+  "propTable": {
+    "headings": ["Prop", "Type", "Default", "Notes"],
+    "empty": "没有自定义 props；其余 DOM 属性透传到底层元素。"
+  },
+  "pager": {
+    "navAria": "上一页和下一页",
+    "previous": "← 上一页",
+    "next": "下一页 →",
+    "previousAria": "上一页：{title}",
+    "nextAria": "下一页：{title}"
+  },
+  "toc": {
+    "title": "本页目录",
+    "navAria": "本页目录导航"
+  },
+  "breadcrumbs": {
+    "aria": "面包屑"
+  },
+  "docs": {
+    "usageCopy": "复制",
+    "usageCopyAria": "复制 usage import 语句",
+    "default": "默认",
+    "useInstead": "改用 {component}",
+    "do": "Do",
+    "dont": "Don't",
+    "exampleTitle": "example",
+    "counterExampleTitle": "incorrect",
+    "a11yKeyboard": "键盘",
+    "a11ySemantics": "语义",
+    "a11yFallback": "遵循原生元素语义；没有额外的键盘约定。",
+    "vocabularySayThis": "Say this",
+    "vocabularyBuildWith": "Build with",
+    "vocabularyRelated": "Related",
+    "vocabularyPause": "暂停所有演示",
+    "vocabularyPlay": "播放所有演示",
+    "vocabularyReducedMotion": "检测到系统开启了“减少动态”，演示已暂停；按“播放所有演示”可以手动查看。",
+    "vocabularyTermCount": "{count} 条术语",
+    "vocabularyTermsCount": "{count} 条术语"
+  },
+  "notFound": {
+    "eyebrow": "404",
+    "title": "页面不存在",
+    "description": "找不到请求的页面；可以回到文档或首页继续浏览。",
+    "heading": "这个页面不存在",
+    "body": "链接可能已经移动，或地址里有拼写错误。旧版组件、基础、模式与资源链接会跳到 /zh/docs/ 下的新地址。",
+    "zh": "页面不存在：链接可能已经移动，或地址里有拼写错误。",
+    "backDocs": "回到文档",
+    "home": "返回首页"
+  },
+  "architecture": {
+    "alt": "bdesign 架构循环：DESIGN.md 经 tokens build.mjs 编译为 styles.css、tailwind.css、tokens.json 与 tokens.d.ts；check.mjs 校验 lint、对比度、parity 与新鲜度；组件在 bdesign-react 中就位；文档站由这些组件构建。",
+    "caption": "10 秒循环；减少动态时显示静态终帧。"
+  }
+}

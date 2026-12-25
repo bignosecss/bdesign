@@ -1,0 +1,18 @@
+// GENERATED FILE - run `pnpm --filter @pterosaurscannotfly/docs registry` after adding an English pattern demo.
+"use client";
+
+import type { ComponentType } from "react";
+import * as feedbackZh from "../components/pattern-demos/feedback.demo";
+import * as formsZh from "../components/pattern-demos/forms.demo";
+
+
+export const patternDemoMap: Record<string, Record<string, ComponentType>> = {
+  "feedback": feedbackZh as unknown as Record<string, ComponentType>,
+  "forms": formsZh as unknown as Record<string, ComponentType>,
+};
+
+/** English pattern modules when present; zh modules stay as the fallback. */
+export const patternDemoMapEn: Record<string, Record<string, ComponentType>> = {
+  "feedback": feedbackZh as unknown as Record<string, ComponentType>,
+  "forms": formsZh as unknown as Record<string, ComponentType>,
+};

@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { getUi } from "@/lib/content/ui";
 import { cn } from "@/lib/cn";
 import type { TocItem, TocTreeNode } from "@/lib/docs-nav";
 import {
   createProgrammaticScrollLock,
   type ProgrammaticScrollLock,
 } from "@/lib/programmatic-scroll";
+import { useLocale } from "@/lib/use-locale";
 
 const stateTransition =
   "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)]";
@@ -44,9 +46,9 @@ function depthIndent(depth: number): string | undefined {
 }
 
 /**
- * Right-hand "本页目录". Foundations render a page tree; every other route renders
- * the page's flat section list. Scroll-spy marks the current anchor; page links mark
- * the current route.
+ * Right-hand "on this page" TOC. Foundations render a page tree; every other
+ * route renders the page's flat section list. Scroll-spy marks the current
+ * anchor; page links mark the current route.
  */
 export function TableOfContents({
   pathname,
@@ -57,6 +59,8 @@ export function TableOfContents({
   items: TocItem[];
   tree?: TocTreeNode[] | null;
 }) {
+  const locale = useLocale();
+  const ui = getUi(locale);
   const anchorIds = useMemo(
     () => (tree ? collectIds(tree) : items.map((item) => item.id)),
     [tree, items],
@@ -203,12 +207,12 @@ export function TableOfContents({
     });
 
   return (
-    <aside aria-label="本页目录" className="hidden w-48 shrink-0 xl:block" data-pagefind-ignore>
+    <aside aria-label={ui.toc.title} className="hidden w-48 shrink-0 xl:block" data-pagefind-ignore>
       <nav
-        aria-label="本页目录导航"
+        aria-label={ui.toc.navAria}
         className="bd-scroll sticky top-20 flex max-h-[calc(100dvh-6rem)] flex-col gap-1.5 overflow-y-auto pr-1"
       >
-        <p className="text-label-sm text-content-tertiary">本页目录</p>
+        <p className="text-label-sm text-content-tertiary">{ui.toc.title}</p>
         {tree ? (
           <ul className="flex flex-col gap-0.5">{renderTree(tree, 0, "toc")}</ul>
         ) : (

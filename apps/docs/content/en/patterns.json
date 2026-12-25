@@ -1,0 +1,14 @@
+{
+  "examplesHeading": "TODO_EN",
+  "forms": {
+    "demos": {
+      "NewProjectForm": "TODO_EN",
+      "InvalidEmailForm": "TODO_EN"
+    }
+  },
+  "feedback": {
+    "demos": {
+      "ProjectStatusList": "TODO_EN"
+    }
+  }
+}
