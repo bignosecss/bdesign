@@ -113,8 +113,15 @@ test.describe("DemoPreview", () => {
     await preview.getByRole("tab", { name: "代码" }).click();
     await expect(previewPanel).toBeHidden();
     await expect(codePanel).toBeVisible();
-    const heightAfter = (await preview.boundingBox())?.height ?? 0;
-    expect(Math.abs(heightAfter - heightBefore)).toBeLessThanOrEqual(1);
+    await expect
+      .poll(
+        async () => {
+          const heightAfter = (await preview.boundingBox())?.height ?? 0;
+          return Math.abs(heightAfter - heightBefore);
+        },
+        { message: `frame height should stay ${heightBefore}px after switching to code` },
+      )
+      .toBeLessThanOrEqual(1);
     const scrolls = await codePanel.evaluate(
       (node) => node.scrollHeight > node.clientHeight && node.clientHeight > 0,
     );
