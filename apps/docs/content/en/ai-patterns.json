@@ -1,0 +1,614 @@
+{
+  "hub": {
+    "layers": {
+      "heading": "Two layers, one element set",
+      "lead": "AI Patterns show how the published Conversation components fit together in real tasks. Every stage runs from local scripted data: no network requests, no real model, and no new package exports.",
+      "items": {
+        "patterns": {
+          "title": "AI Patterns",
+          "body": "Six task recipes. Each one fixes the order of steps, the manual decision it must pause for, and the states that copy has to cover."
+        },
+        "elements": {
+          "title": "AI Elements",
+          "body": "Thirteen Conversation components. They keep their own props, states and accessibility contracts, and each page links back to the patterns that use it."
+        }
+      }
+    },
+    "patternList": {
+      "heading": "Six scenarios",
+      "lead": "Each card opens a live stage with Preview and Code, followed by the elements it composes, its states and copy, its manual decision points, and when to reach for it."
+    },
+    "elementList": {
+      "heading": "All 13 elements",
+      "lead": "Every Conversation component appears in at least one scenario. Open a component page for its API, or jump straight to the patterns that use it."
+    }
+  },
+  "labels": {
+    "usedIn": "Used in",
+    "openPattern": "View pattern",
+    "openPatternAria": "View {name} pattern",
+    "demoHeading": "Live demo",
+    "elementsHeading": "Elements used",
+    "statesHeading": "States & copy",
+    "stateColumn": "State",
+    "triggerColumn": "Trigger",
+    "copyColumn": "Visible copy",
+    "statesCaption": "States and visible copy for {name}",
+    "decisionsHeading": "Decision points",
+    "whenToUseHeading": "When to use",
+    "whenNotToUseHeading": "When not to use",
+    "useInstead": "Use instead",
+    "relatedHeading": "Related patterns",
+    "replay": "Replay",
+    "replayAria": "Replay {name} demo",
+    "play": "Play",
+    "next": "Next step",
+    "reducedMotionNote": "Reduced motion is on. Use Play, Next step and Replay to move through the stage with instant state changes.",
+    "stageAria": "{name} scripted scenario"
+  },
+  "patterns": [
+    {
+      "slug": "research-answer",
+      "title": "Research and answer",
+      "category": "Research",
+      "summary": "Ask why a checkout deploy got slow; the agent runs three ordered research steps, then answers with committed streaming text and an inline citation.",
+      "demoName": "ResearchAnswer",
+      "elements": [
+        {
+          "component": "StatusIndicator",
+          "role": "Names the current research phase while tools run."
+        },
+        {
+          "component": "ToolTimeline",
+          "role": "Shows the three ordered steps and updates titles in the right tense."
+        },
+        {
+          "component": "StreamingText",
+          "role": "Delivers the composed answer and highlights the committed claim."
+        },
+        {
+          "component": "InlineCitation",
+          "role": "Attaches a source card to the claim inside the answer."
+        },
+        {
+          "component": "Chat",
+          "role": "Stacks the transcript and composer as the conversation root."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Bounds the transcript and keeps the newest message in view."
+        },
+        {
+          "component": "Message",
+          "role": "Separates the user question from the assistant answer."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Frames the question as a real composer below the transcript."
+        }
+      ],
+      "decisions": [],
+      "states": [
+        {
+          "state": "Researching",
+          "trigger": "Stage enters view, or Play is pressed under reduced motion.",
+          "copy": "StatusIndicator “Researching checkout deploys…” and step 1 of 3 running."
+        },
+        {
+          "state": "Gathering evidence",
+          "trigger": "Each timeline step completes.",
+          "copy": "“Searched build logs”, “Read deploy history”, “Checked recent changes”; heading “Running step 2 of 3” becomes “Researched in 3 steps”."
+        },
+        {
+          "state": "Answering",
+          "trigger": "All three steps finish.",
+          "copy": "StreamingText answer with InlineCitation “1” and emphasis on “the 14:05 deploy”."
+        },
+        {
+          "state": "Done",
+          "trigger": "Answer is committed; the stage stops.",
+          "copy": "StatusIndicator done: “Research complete” and timeline heading “Researched in 3 steps”; the final answer stays visible."
+        },
+        {
+          "state": "Error",
+          "trigger": "A tool step fails before the answer starts.",
+          "copy": "ToolTimeline error row “Could not read build logs” and StatusIndicator error: “Research stopped”."
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "Initial state with Play; Next step advances instantly; no shimmer, typing or row-in motion."
+        }
+      ],
+      "whenToUse": "The answer depends on ordered tool evidence and one or two sources the reader can open without leaving the thread.",
+      "whenNotToUse": [
+        {
+          "case": "The answer is one fact that needs no tool work.",
+          "alternative": "Reply directly in a message beside the composer.",
+          "target": {
+            "kind": "component",
+            "name": "Message"
+          }
+        },
+        {
+          "case": "Waiting can be expressed as a real percentage.",
+          "alternative": "Track measurable work instead of a status phrase and timeline.",
+          "target": {
+            "kind": "component",
+            "name": "Progress"
+          }
+        }
+      ],
+      "related": ["long-task", "failure-retry"]
+    },
+    {
+      "slug": "permission",
+      "title": "Permission before action",
+      "category": "Permission",
+      "summary": "The user asks to publish three drafts; a tool call shows exactly what will change, and an inline confirmation waits for Allow or Deny before anything happens.",
+      "demoName": "PermissionBeforeAction",
+      "elements": [
+        {
+          "component": "ToolCall",
+          "role": "Expands to the concrete drafts and destination before the decision."
+        },
+        {
+          "component": "Confirmation",
+          "role": "Asks for permission inline with equal Allow and Deny actions and announces the result."
+        },
+        {
+          "component": "StatusIndicator",
+          "role": "Moves from preparing to the chosen branch result."
+        },
+        {
+          "component": "Chat",
+          "role": "Keeps the permission card inside the conversation column."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Keeps the transcript bounded while the confirmation sits inline."
+        },
+        {
+          "component": "Message",
+          "role": "Carries the request and the branch outcome as messages."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Stays usable before and after the decision."
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Allow or Deny",
+          "body": "Both actions share one visual weight, and the timeline waits until one is chosen. Allow publishes and reports the live result; Deny leaves every draft private and says so."
+        },
+        {
+          "title": "Outcome follows the branch",
+          "body": "After the decision the buttons are replaced by the component's role=status line, and the rest of the stage continues on the chosen branch. No control is left dead."
+        }
+      ],
+      "states": [
+        {
+          "state": "Preparing",
+          "trigger": "Stage enters view.",
+          "copy": "ToolCall running “Checking 3 draft posts”; StatusIndicator “Preparing to publish 3 drafts…”."
+        },
+        {
+          "state": "Waiting for approval",
+          "trigger": "ToolCall finishes and the stage pauses at its manual gate.",
+          "copy": "Confirmation title “Publish 3 drafts to Wrenfield?” with Allow and Deny side by side; StatusIndicator “Waiting for approval”."
+        },
+        {
+          "state": "Approved",
+          "trigger": "The user chooses Allow.",
+          "copy": "Confirmation role=status “Approved — the action is live”; ToolCall “Published 3 drafts” done; Message “Published 3 drafts to Wrenfield. They are live on your blog and newsletter.”; StatusIndicator done “Published 3 drafts”."
+        },
+        {
+          "state": "Denied",
+          "trigger": "The user chooses Deny.",
+          "copy": "Confirmation role=status “Denied — nothing happened”; ToolCall “Prepared 3 drafts” with meta “No changes”; Message “Nothing changed — your 3 drafts are still private.”; StatusIndicator done “Nothing was published”."
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "Play and Next step advance instantly; Allow and Deny still branch to their different outcomes."
+        }
+      ],
+      "whenToUse": "An action changes public or shared state and the user should see the exact target before approving.",
+      "whenNotToUse": [
+        {
+          "case": "The action is reversible and low impact.",
+          "alternative": "Run it and report the outcome in a tool call.",
+          "target": {
+            "kind": "component",
+            "name": "ToolCall"
+          }
+        },
+        {
+          "case": "The agent only needs missing information, not permission to act.",
+          "alternative": "Ask with a questionnaire in the clarify pattern.",
+          "target": {
+            "kind": "pattern",
+            "slug": "clarify"
+          }
+        }
+      ],
+      "related": ["clarify", "failure-retry"]
+    },
+    {
+      "slug": "clarify",
+      "title": "Clarify before acting",
+      "category": "Clarification",
+      "summary": "A vague request arrives; a single inline questionnaire collects one choice, several assets, and free-text detail, then turns the answers into a user message and a short answer.",
+      "demoName": "ClarifyBeforeActing",
+      "elements": [
+        {
+          "component": "Questionnaire",
+          "role": "Asks one single-select, one multi-select and one free-text question with explicit submit."
+        },
+        {
+          "component": "StatusIndicator",
+          "role": "Shows that the agent is waiting for answers, then drafting."
+        },
+        {
+          "component": "StreamingText",
+          "role": "Delivers the short result once the answers are in."
+        },
+        {
+          "component": "Chat",
+          "role": "Hosts the question card inside the same conversation."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Keeps the question and the summarized answers in one bounded transcript."
+        },
+        {
+          "component": "Message",
+          "role": "Renders the vague request and the submitted summary as user turns."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Remains below the thread as the composer."
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Answer, skip or write Other",
+          "body": "Single-select choices advance after a short beat; multi-select stays open; every question allows an Other field and the final question uses a free-text answer area. Skipping records the question as skipped and still submits the rest."
+        },
+        {
+          "title": "Explicit submit",
+          "body": "The last question never auto-submits. Send answers turns the questionnaire into one summarized user message before the assistant continues."
+        }
+      ],
+      "states": [
+        {
+          "state": "Asking",
+          "trigger": "The vague request reaches the agent and the stage pauses at its manual gate.",
+          "copy": "Questionnaire “Launch prep questions” with questions 1 of 3 to 3 of 3; StatusIndicator “Waiting for your answers”."
+        },
+        {
+          "state": "Answered",
+          "trigger": "The user answers and presses Send answers.",
+          "copy": "The card is replaced by a user Message: “Channel: Email newsletter · Assets: Hero image, Short video · Extra: Mention the 20% launch discount.”"
+        },
+        {
+          "state": "Skipping",
+          "trigger": "The user presses Skip on a question.",
+          "copy": "That answer is recorded as “Skipped” in the summary message; the last question still requires an explicit submit."
+        },
+        {
+          "state": "Drafting",
+          "trigger": "Answers are submitted.",
+          "copy": "StatusIndicator working “Drafting the email newsletter…”; the assistant continues with a short StreamingText result."
+        },
+        {
+          "state": "Done",
+          "trigger": "The result is visible and the stage stops.",
+          "copy": "StatusIndicator done “Drafted the email newsletter”; summary and result stay in the thread."
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "Play and Next step advance instantly; the questionnaire, Skip and Send answers still work."
+        }
+      ],
+      "whenToUse": "The request leaves out choices the agent cannot safely guess, and a few structured questions will unblock a much better answer.",
+      "whenNotToUse": [
+        {
+          "case": "There is one risky action to approve or deny.",
+          "alternative": "Use an inline confirmation in the permission pattern.",
+          "target": {
+            "kind": "pattern",
+            "slug": "permission"
+          }
+        },
+        {
+          "case": "The agent can proceed with a clear default the user can correct.",
+          "alternative": "State the assumption in a message and continue.",
+          "target": {
+            "kind": "component",
+            "name": "Message"
+          }
+        }
+      ],
+      "related": ["permission", "research-answer"]
+    },
+    {
+      "slug": "long-task",
+      "title": "Long task with artifact",
+      "category": "Artifacts",
+      "summary": "A multi-step task runs on a tool timeline; when it finishes, a document opens in an artifact panel while the chat stays usable, and the user can close and reopen it with focus following.",
+      "demoName": "LongTaskWithArtifact",
+      "elements": [
+        {
+          "component": "ToolTimeline",
+          "role": "Runs the three ordered task steps with a heading that summarizes progress."
+        },
+        {
+          "component": "ArtifactPanel",
+          "role": "Pushes the chat column and opens the checklist beside it; focus moves only on explicit open or close."
+        },
+        {
+          "component": "StatusIndicator",
+          "role": "Names the active step and the finished result."
+        },
+        {
+          "component": "Chat",
+          "role": "Stays mounted and usable while the artifact is open."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Keeps the conversation bounded inside the narrowed column."
+        },
+        {
+          "component": "Message",
+          "role": "Carries the request and the handoff to the artifact."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Remains usable after the artifact opens."
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Close or reopen the artifact",
+          "body": "The panel never traps focus. Opening with the toggle sends focus to the artifact region; closing sends it back to the conversation column, and the composer stays usable throughout."
+        }
+      ],
+      "states": [
+        {
+          "state": "Planning",
+          "trigger": "Stage enters view.",
+          "copy": "ToolTimeline “Reading source notes” running, “Drafting checklist items” and “Formatting the artifact” queued; StatusIndicator “Planning the checklist…”."
+        },
+        {
+          "state": "Running",
+          "trigger": "Each task step completes.",
+          "copy": "Headings “Running step 2 of 3” and “Running step 3 of 3”; StatusIndicator “Drafting checklist items…” then “Formatting the artifact…”."
+        },
+        {
+          "state": "Reviewing artifact",
+          "trigger": "All steps finish.",
+          "copy": "Heading “Finished in 3 steps”; StatusIndicator done “Drafted the checklist”; ArtifactPanel opens with the “Launch checklist” preview and Message “The launch checklist is ready in the artifact panel.”"
+        },
+        {
+          "state": "Closed",
+          "trigger": "The user presses Close panel.",
+          "copy": "The panel closes to translate-x-full and becomes inert; focus returns to the chat column; the button reads “Open artifact”."
+        },
+        {
+          "state": "Reopened",
+          "trigger": "The user presses Open artifact.",
+          "copy": "The panel opens and focus moves to the artifact region; the conversation keeps its scroll position."
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "Play and Next step advance instantly; the panel opens and closes without translate motion or a View Transition, and focus still moves on toggle."
+        }
+      ],
+      "whenToUse": "A task produces a document, code or image that deserves more room than a chat bubble while the conversation remains useful.",
+      "whenNotToUse": [
+        {
+          "case": "The result is a short answer with no lasting document.",
+          "alternative": "Keep it inline in a message beside the tool timeline.",
+          "target": {
+            "kind": "component",
+            "name": "Message"
+          }
+        },
+        {
+          "case": "A blocking failure needs an inline retry first.",
+          "alternative": "Show the error with Message's error state in failure and retry.",
+          "target": {
+            "kind": "pattern",
+            "slug": "failure-retry"
+          }
+        }
+      ],
+      "related": ["research-answer", "long-conversation"]
+    },
+    {
+      "slug": "failure-retry",
+      "title": "Failure and retry",
+      "category": "Recovery",
+      "summary": "A changelog sync fails halfway; the timeline summarizes the failure, the answer keeps its partial text in the error state, and an inline Retry resumes the failed step only when the user asks.",
+      "demoName": "FailureAndRetry",
+      "elements": [
+        {
+          "component": "ToolTimeline",
+          "role": "Shows the failed step and changes its heading to summarize the failure."
+        },
+        {
+          "component": "Message",
+          "role": "Enters state error, keeps partial text and offers inline Retry; becomes streaming again while retrying."
+        },
+        {
+          "component": "StreamingText",
+          "role": "Types the resumed progress, then delivers the completed answer."
+        },
+        {
+          "component": "StatusIndicator",
+          "role": "Moves from working to error and back to done."
+        },
+        {
+          "component": "Chat",
+          "role": "Keeps the failure and recovery inside the same thread."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Keeps the partial answer and retry control in view."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Stays available for a different request."
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Retry is the only way forward",
+          "body": "The error state stays put for as long as the user needs; there is no timer and no automatic retry. Pressing Retry re-runs only the failed step and preserves the partial text."
+        }
+      ],
+      "states": [
+        {
+          "state": "Running",
+          "trigger": "Stage enters view.",
+          "copy": "ToolTimeline “Read the changelog” done and “Generating release notes” running; StatusIndicator “Syncing the changelog…”."
+        },
+        {
+          "state": "Failed",
+          "trigger": "The second step fails; the stage pauses at its manual gate.",
+          "copy": "Heading “Failed after 2 steps”; error row “Couldn't generate release notes”; StatusIndicator error “Sync failed”; Message state error keeps “I found 4 changes since v0.5.2 and started writing the release notes.” and shows Retry."
+        },
+        {
+          "state": "Retrying",
+          "trigger": "The user presses Retry. Nothing retries automatically.",
+          "copy": "The second step runs again; StatusIndicator “Retrying release notes…”; Message state streaming keeps the partial text and types “Picking up where it stopped…”."
+        },
+        {
+          "state": "Done",
+          "trigger": "The retried step completes and the answer streams.",
+          "copy": "Heading “Synced in 2 steps”; StatusIndicator done “Synced the changelog”; complete Message with the release notes summary."
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "Play and Next step advance instantly; the retry control still gates recovery and the typewriter shows its full text at once."
+        }
+      ],
+      "whenToUse": "A recoverable tool failure interrupts an answer, and the user should decide whether to spend another attempt.",
+      "whenNotToUse": [
+        {
+          "case": "A retry would repeat a side effect that needs permission.",
+          "alternative": "Ask first with an inline confirmation in the permission pattern.",
+          "target": {
+            "kind": "pattern",
+            "slug": "permission"
+          }
+        },
+        {
+          "case": "The problem is invalid input, not a failed tool.",
+          "alternative": "Show the error on the field itself.",
+          "target": {
+            "kind": "component",
+            "name": "Field"
+          }
+        }
+      ],
+      "related": ["permission", "research-answer"]
+    },
+    {
+      "slug": "long-conversation",
+      "title": "Long conversation",
+      "category": "Navigation",
+      "summary": "A multi-turn thread grows past the viewport; the message rail previews turns and jumps to any user message while the scroller follows new messages or returns to the latest.",
+      "demoName": "LongConversation",
+      "elements": [
+        {
+          "component": "MessageRail",
+          "role": "Previews a turn on hover or keyboard focus and jumps to the chosen user message."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Follows new messages, pauses when the user scrolls away, and offers Jump to latest."
+        },
+        {
+          "component": "Message",
+          "role": "Renders each user and assistant turn in the thread."
+        },
+        {
+          "component": "Chat",
+          "role": "Holds the rail, bounded scroller and composer in one column."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Completes the thread as the composer below the scroller."
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Preview and jump from the rail",
+          "body": "Hover previews the nearest turn; keyboard users can arrow through turns and press Enter to jump. The scroller yields to the jump and keeps the target message in view."
+        },
+        {
+          "title": "Follow or jump to latest",
+          "body": "New messages stay in view until the reader scrolls away. Jump to latest returns to the newest turn without changing the active rail target."
+        }
+      ],
+      "states": [
+        {
+          "state": "Following",
+          "trigger": "Turns arrive while the reader stays at the bottom.",
+          "copy": "MessageScroller sticks to the newest message; Jump to latest stays hidden."
+        },
+        {
+          "state": "Reading back",
+          "trigger": "The user scrolls up through earlier turns.",
+          "copy": "Stick-to-bottom pauses and “Jump to latest ↓” fades in."
+        },
+        {
+          "state": "Jumped to latest",
+          "trigger": "The user presses Jump to latest.",
+          "copy": "The newest turn returns to view and the button fades out (instantly under reduced motion)."
+        },
+        {
+          "state": "Rail preview",
+          "trigger": "The pointer hovers or keyboard focus reaches the rail.",
+          "copy": "The preview card shows the user message and a short assistant recap; nearby ticks scale up."
+        },
+        {
+          "state": "Rail jump",
+          "trigger": "The user clicks the rail or presses Enter on a previewed turn.",
+          "copy": "The scroller jumps to that user message and the active tick marks it."
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "Play and Next step advance instantly; rail previews and jumps keep working without scale or opacity transitions."
+        }
+      ],
+      "whenToUse": "A thread has enough turns that the reader needs a minimap and an explicit way back to the newest message.",
+      "whenNotToUse": [
+        {
+          "case": "The thread has one or two turns.",
+          "alternative": "Skip the rail and let the scroller follow the newest message.",
+          "target": {
+            "kind": "component",
+            "name": "MessageScroller"
+          }
+        },
+        {
+          "case": "The user needs a document beside the chat.",
+          "alternative": "Open the document in an artifact panel.",
+          "target": {
+            "kind": "component",
+            "name": "ArtifactPanel"
+          }
+        }
+      ],
+      "related": ["long-task", "clarify"]
+    }
+  ]
+}

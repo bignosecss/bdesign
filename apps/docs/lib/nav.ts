@@ -33,13 +33,16 @@ const conversationPaths = [
 
 export const conversationComponentPaths: readonly string[] = conversationPaths;
 
+/** AI Patterns hub; the AI Elements primary nav item also covers its pattern pages. */
+const aiPatternPaths = ["/docs/patterns/ai"];
+
 const NAV_MATCHES: Record<PrimaryNavItem["id"], NavMatch> = {
   docs: { exact: ["/docs", "/docs/getting-started"] },
   components: {
     prefixes: ["/docs/components", "/docs/patterns/forms", "/docs/patterns/feedback"],
-    exclude: conversationPaths,
+    exclude: [...conversationPaths, ...aiPatternPaths],
   },
-  "ai-elements": { prefixes: conversationPaths },
+  "ai-elements": { prefixes: [...aiPatternPaths, ...conversationPaths] },
   foundations: { prefixes: ["/docs/foundations"] },
 };
 

@@ -20,7 +20,7 @@
     {
       "id": "ai-elements",
       "label": "AI 元素",
-      "href": "/docs/components/chat/"
+      "href": "/docs/patterns/ai/"
     },
     {
       "id": "foundations",
@@ -60,6 +60,19 @@
         "/docs/components/toast",
         "/docs/patterns/forms",
         "/docs/patterns/feedback"
+      ]
+    },
+    {
+      "id": "ai-patterns",
+      "label": "AI 场景",
+      "routes": [
+        "/docs/patterns/ai",
+        "/docs/patterns/ai/research-answer",
+        "/docs/patterns/ai/permission",
+        "/docs/patterns/ai/clarify",
+        "/docs/patterns/ai/long-task",
+        "/docs/patterns/ai/failure-retry",
+        "/docs/patterns/ai/long-conversation"
       ]
     },
     {
@@ -157,6 +170,13 @@
     "/docs/components/toast",
     "/docs/patterns/forms",
     "/docs/patterns/feedback",
+    "/docs/patterns/ai",
+    "/docs/patterns/ai/research-answer",
+    "/docs/patterns/ai/permission",
+    "/docs/patterns/ai/clarify",
+    "/docs/patterns/ai/long-task",
+    "/docs/patterns/ai/failure-retry",
+    "/docs/patterns/ai/long-conversation",
     "/docs/resources/design-md",
     "/docs/resources/registry",
     "/docs/resources/changelog"
@@ -178,7 +198,8 @@
     "vocabulary": "词汇表",
     "doDont": "Do / Don't",
     "interaction": "交互约定",
-    "recording": "录屏"
+    "recording": "录屏",
+    "patterns": "用于这些场景"
   },
   "routes": {
     "/": {
@@ -268,6 +289,251 @@
       "heading": "反馈",
       "description": "Badge 说状态，Dot 说存在；颜色永远不是唯一信息。错误用 error，需要留意但没失败用 warning。",
       "navLabel": "反馈"
+    },
+    "/docs/patterns/ai": {
+      "kind": "ai-pattern-index",
+      "title": "AI 场景",
+      "heading": "AI 场景",
+      "description": "六个脚本化场景把 13 个 AI 元素组合成真实的 Agent 任务：研究并回答、执行前授权、先澄清再行动、长任务与产物、失败与重试、长对话导航。",
+      "navLabel": "AI 场景",
+      "toc": [
+        {
+          "id": "layers",
+          "label": "两层结构，同一组元素"
+        },
+        {
+          "id": "patterns",
+          "label": "六个场景"
+        },
+        {
+          "id": "elements",
+          "label": "全部 13 个元素"
+        }
+      ]
+    },
+    "/docs/patterns/ai/research-answer": {
+      "kind": "ai-pattern",
+      "slug": "research-answer",
+      "title": "研究并回答",
+      "heading": "研究并回答",
+      "description": "用户问结账部署为什么变慢；Agent 依次运行三步研究，再用已提交的流式文本和行内引用给出回答。",
+      "navLabel": "研究并回答",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
+    },
+    "/docs/patterns/ai/permission": {
+      "kind": "ai-pattern",
+      "slug": "permission",
+      "title": "执行前授权",
+      "heading": "执行前授权",
+      "description": "用户要求发布三篇草稿；工具调用展示会改动的具体内容，内联授权卡等待 Allow 或 Deny，确认前不会执行。",
+      "navLabel": "执行前授权",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "decisions",
+          "label": "决策点"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
+    },
+    "/docs/patterns/ai/clarify": {
+      "kind": "ai-pattern",
+      "slug": "clarify",
+      "title": "先澄清再行动",
+      "heading": "先澄清再行动",
+      "description": "收到含糊请求后，用内联问卷收集单选、多选与自由文本；答案提交后变成一条用户消息，助手再给出简短流式结果。",
+      "navLabel": "先澄清再行动",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "decisions",
+          "label": "决策点"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
+    },
+    "/docs/patterns/ai/long-task": {
+      "kind": "ai-pattern",
+      "slug": "long-task",
+      "title": "长任务与产物",
+      "heading": "长任务与产物",
+      "description": "多步骤任务在工具时间线上运行；完成后文档在产物侧栏打开，对话仍可使用，用户可以关闭并重新打开面板，焦点按约定移动。",
+      "navLabel": "长任务与产物",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "decisions",
+          "label": "决策点"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
+    },
+    "/docs/patterns/ai/failure-retry": {
+      "kind": "ai-pattern",
+      "slug": "failure-retry",
+      "title": "失败与重试",
+      "heading": "失败与重试",
+      "description": "更新日志同步在中途失败；时间线概括失败，回答在错误状态保留部分文本，只有用户点击内联重试才会重新运行失败步骤。",
+      "navLabel": "失败与重试",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "decisions",
+          "label": "决策点"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
+    },
+    "/docs/patterns/ai/long-conversation": {
+      "kind": "ai-pattern",
+      "slug": "long-conversation",
+      "title": "长对话导航",
+      "heading": "长对话导航",
+      "description": "多轮对话超出视口；消息轨道可预览并跳到任意用户消息，消息滚动区跟随新消息或回到最新消息。",
+      "navLabel": "长对话导航",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "decisions",
+          "label": "决策点"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
     },
     "/docs/resources/design-md": {
       "kind": "resource",

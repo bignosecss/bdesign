@@ -1,3 +1,4 @@
+import enAiPatterns from "@/content/en/ai-patterns.json";
 import enDocs from "@/content/en/docs.json";
 import enFoundations from "@/content/en/foundations.json";
 import enGettingStarted from "@/content/en/getting-started.json";
@@ -5,6 +6,7 @@ import enHome from "@/content/en/home.json";
 import enPatterns from "@/content/en/patterns.json";
 import enResources from "@/content/en/resources.json";
 import enShowcase from "@/content/en/showcase.json";
+import zhAiPatterns from "@/content/zh-CN/ai-patterns.json";
 import zhDocs from "@/content/zh-CN/docs.json";
 import zhFoundations from "@/content/zh-CN/foundations.json";
 import zhGettingStarted from "@/content/zh-CN/getting-started.json";
@@ -13,6 +15,7 @@ import zhPatterns from "@/content/zh-CN/patterns.json";
 import zhResources from "@/content/zh-CN/resources.json";
 import zhShowcase from "@/content/zh-CN/showcase.json";
 import type {
+  AiPatternsContent,
   DocsIntroContent,
   FoundationsContent,
   GettingStartedContent,
@@ -25,6 +28,10 @@ import type { Locale } from "@/lib/i18n";
 
 type Localized<T> = Record<Locale, T>;
 
+const aiPatterns: Localized<AiPatternsContent> = {
+  en: enAiPatterns as AiPatternsContent,
+  "zh-CN": zhAiPatterns as unknown as AiPatternsContent,
+};
 const home: Localized<HomeContent> = {
   en: enHome as HomeContent,
   "zh-CN": zhHome as unknown as HomeContent,
@@ -54,6 +61,7 @@ const showcase: Localized<ShowcaseContent> = {
   "zh-CN": zhShowcase as unknown as ShowcaseContent,
 };
 
+export const getAiPatterns = (locale: Locale) => aiPatterns[locale];
 export const getHome = (locale: Locale) => home[locale];
 export const getDocsIntro = (locale: Locale) => docs[locale];
 export const getGettingStarted = (locale: Locale) => gettingStarted[locale];

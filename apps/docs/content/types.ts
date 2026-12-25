@@ -25,6 +25,8 @@ export type RouteKind =
   | "component-index"
   | "component"
   | "pattern"
+  | "ai-pattern-index"
+  | "ai-pattern"
   | "resource";
 
 export type RouteTocItem = { id: string; label: string };
@@ -80,6 +82,7 @@ export type RoutesContent = {
     doDont: string;
     interaction: string;
     recording: string;
+    patterns: string;
   };
   routes: Record<string, RouteMeta>;
 };
@@ -139,6 +142,89 @@ export type PatternsContent = {
   examplesHeading: string;
   forms: { demos: Record<string, string> };
   feedback: { demos: Record<string, string> };
+};
+
+export type AiPatternLinkTarget =
+  | { kind: "component"; name: string }
+  | { kind: "pattern"; slug: string }
+  | { kind: "route"; href: string };
+
+export type AiPatternElement = {
+  /** Published registry component name, e.g. "StatusIndicator". */
+  component: string;
+  /** What the component does in this scenario. */
+  role: string;
+};
+
+export type AiPatternDecision = {
+  title: string;
+  body: string;
+};
+
+export type AiPatternState = {
+  state: string;
+  trigger: string;
+  copy: string;
+};
+
+export type AiPatternAvoid = {
+  case: string;
+  alternative: string;
+  target: AiPatternLinkTarget;
+};
+
+export type AiPattern = {
+  slug: string;
+  title: string;
+  category: string;
+  summary: string;
+  /** Exported demo component name in ai-<slug>.demo.tsx. */
+  demoName: string;
+  elements: AiPatternElement[];
+  decisions: AiPatternDecision[];
+  states: AiPatternState[];
+  whenToUse: string;
+  whenNotToUse: AiPatternAvoid[];
+  related: string[];
+};
+
+export type AiPatternsContent = {
+  hub: {
+    layers: {
+      heading: string;
+      lead: string;
+      items: {
+        patterns: { title: string; body: string };
+        elements: { title: string; body: string };
+      };
+    };
+    patternList: { heading: string; lead: string };
+    elementList: { heading: string; lead: string };
+  };
+  labels: {
+    usedIn: string;
+    openPattern: string;
+    openPatternAria: string;
+    demoHeading: string;
+    elementsHeading: string;
+    statesHeading: string;
+    stateColumn: string;
+    triggerColumn: string;
+    copyColumn: string;
+    statesCaption: string;
+    decisionsHeading: string;
+    whenToUseHeading: string;
+    whenNotToUseHeading: string;
+    useInstead: string;
+    relatedHeading: string;
+    replay: string;
+    replayAria: string;
+    play: string;
+    next: string;
+    reducedMotionNote: string;
+    stageAria: string;
+  };
+  patterns: AiPattern[];
 };
 
 export type ShowcaseContent = {

@@ -37,6 +37,7 @@ const REQUIRED_MODULES = [
   "getting-started",
   "foundations",
   "patterns",
+  "ai-patterns",
   "resources",
   "components",
   "a11y",

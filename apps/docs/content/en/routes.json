@@ -20,7 +20,7 @@
     {
       "id": "ai-elements",
       "label": "AI Elements",
-      "href": "/docs/components/chat/"
+      "href": "/docs/patterns/ai/"
     },
     {
       "id": "foundations",
@@ -60,6 +60,19 @@
         "/docs/components/toast",
         "/docs/patterns/forms",
         "/docs/patterns/feedback"
+      ]
+    },
+    {
+      "id": "ai-patterns",
+      "label": "AI Patterns",
+      "routes": [
+        "/docs/patterns/ai",
+        "/docs/patterns/ai/research-answer",
+        "/docs/patterns/ai/permission",
+        "/docs/patterns/ai/clarify",
+        "/docs/patterns/ai/long-task",
+        "/docs/patterns/ai/failure-retry",
+        "/docs/patterns/ai/long-conversation"
       ]
     },
     {
@@ -157,6 +170,13 @@
     "/docs/components/toast",
     "/docs/patterns/forms",
     "/docs/patterns/feedback",
+    "/docs/patterns/ai",
+    "/docs/patterns/ai/research-answer",
+    "/docs/patterns/ai/permission",
+    "/docs/patterns/ai/clarify",
+    "/docs/patterns/ai/long-task",
+    "/docs/patterns/ai/failure-retry",
+    "/docs/patterns/ai/long-conversation",
     "/docs/resources/design-md",
     "/docs/resources/registry",
     "/docs/resources/changelog"
@@ -178,7 +198,8 @@
     "vocabulary": "Vocabulary",
     "doDont": "Do / Don't",
     "interaction": "Interaction conventions",
-    "recording": "Screen recording"
+    "recording": "Screen recording",
+    "patterns": "Used in patterns"
   },
   "routes": {
     "/": {
@@ -268,6 +289,251 @@
       "heading": "Feedback",
       "description": "Badge names the status and Dot marks presence; color is never the only information. Use error for failures and warning for things that need attention without failing.",
       "navLabel": "Feedback"
+    },
+    "/docs/patterns/ai": {
+      "kind": "ai-pattern-index",
+      "title": "AI Patterns",
+      "heading": "AI Patterns",
+      "description": "Six scripted scenarios show the 13 AI Elements working together in real agent tasks: research and answer, permission before action, clarify before acting, long tasks with artifacts, failure and retry, and long conversation navigation.",
+      "navLabel": "AI Patterns",
+      "toc": [
+        {
+          "id": "layers",
+          "label": "Two layers, one element set"
+        },
+        {
+          "id": "patterns",
+          "label": "Six scenarios"
+        },
+        {
+          "id": "elements",
+          "label": "All 13 elements"
+        }
+      ]
+    },
+    "/docs/patterns/ai/research-answer": {
+      "kind": "ai-pattern",
+      "slug": "research-answer",
+      "title": "Research and answer",
+      "heading": "Research and answer",
+      "description": "Ask why a checkout deploy got slow; the agent runs three ordered research steps, then answers with committed streaming text and an inline citation.",
+      "navLabel": "Research and answer",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
+    },
+    "/docs/patterns/ai/permission": {
+      "kind": "ai-pattern",
+      "slug": "permission",
+      "title": "Permission before action",
+      "heading": "Permission before action",
+      "description": "The user asks to publish three drafts; a tool call shows exactly what will change, and an inline confirmation waits for Allow or Deny before anything happens.",
+      "navLabel": "Permission before action",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "decisions",
+          "label": "Decision points"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
+    },
+    "/docs/patterns/ai/clarify": {
+      "kind": "ai-pattern",
+      "slug": "clarify",
+      "title": "Clarify before acting",
+      "heading": "Clarify before acting",
+      "description": "A vague request arrives; a single inline questionnaire collects one choice, several assets, and free-text detail, then turns the answers into a user message and a short answer.",
+      "navLabel": "Clarify before acting",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "decisions",
+          "label": "Decision points"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
+    },
+    "/docs/patterns/ai/long-task": {
+      "kind": "ai-pattern",
+      "slug": "long-task",
+      "title": "Long task with artifact",
+      "heading": "Long task with artifact",
+      "description": "A multi-step task runs on a tool timeline; when it finishes, a document opens in an artifact panel while the chat stays usable, and the user can close and reopen it with focus following.",
+      "navLabel": "Long task with artifact",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "decisions",
+          "label": "Decision points"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
+    },
+    "/docs/patterns/ai/failure-retry": {
+      "kind": "ai-pattern",
+      "slug": "failure-retry",
+      "title": "Failure and retry",
+      "heading": "Failure and retry",
+      "description": "A changelog sync fails halfway; the timeline summarizes the failure, the answer keeps its partial text in the error state, and an inline Retry resumes the failed step only when the user asks.",
+      "navLabel": "Failure and retry",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "decisions",
+          "label": "Decision points"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
+    },
+    "/docs/patterns/ai/long-conversation": {
+      "kind": "ai-pattern",
+      "slug": "long-conversation",
+      "title": "Long conversation",
+      "heading": "Long conversation",
+      "description": "A multi-turn thread grows past the viewport; the message rail previews turns and jumps to any user message while the scroller follows new messages or returns to the latest.",
+      "navLabel": "Long conversation",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "decisions",
+          "label": "Decision points"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
     },
     "/docs/resources/design-md": {
       "kind": "resource",
