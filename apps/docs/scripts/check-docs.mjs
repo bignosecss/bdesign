@@ -5,6 +5,8 @@
  *   - the shadcn registry passes official schema, graph, dependency, and style validation
  *   - no raw colors in docs source or CSS; brand SVGs under app/ may use hexes only when every
  *     hex is a current value in tokens.json, so a palette change without a favicon update fails
+ *   - the site wordmark and the light/dark brand SVGs share one geometric b mark, and app/icon.svg
+ *     keeps its stem-and-bowl geometry, so the header logo cannot drift from the favicon
  *   - the removed `bd-breakout` utility never returns to docs source or CSS; every docs section
  *     stays in the single reading column
  *   - lib/nav.ts conversationPaths matches every category "Conversation" component slug in
@@ -123,6 +125,99 @@ for (const file of [...files.filter((path) => path.endsWith(".svg")), ...brandSv
         `${rel(file)}: raw color "${match[0]}" is not a current token value — regenerate the brand asset from tokens.json`,
       );
     }
+  }
+}
+
+/* 2c. Brand mark consistency ------------------------------------------------ */
+const MARK_GEOMETRY_ATTRS = new Set([
+  "x",
+  "y",
+  "width",
+  "height",
+  "rx",
+  "cx",
+  "cy",
+  "r",
+  "stroke-width",
+]);
+
+function parseMarkShapes(source) {
+  return [...source.matchAll(/<(rect|circle)\b([^>]*?)\/?>/g)].map((match) => {
+    const attrs = {};
+    for (const attr of match[2].matchAll(/([a-zA-Z-]+)="([^"]*)"/g)) {
+      const name = attr[1] === "strokeWidth" ? "stroke-width" : attr[1];
+      if (MARK_GEOMETRY_ATTRS.has(name)) attrs[name] = attr[2];
+    }
+    return { tag: match[1], attrs };
+  });
+}
+
+function markGeometry(source) {
+  return JSON.stringify({
+    viewBox: (source.match(/\bviewBox="([^"]*)"/)?.[1] ?? "").replace(/\s+/g, " ").trim(),
+    shapes: parseMarkShapes(source),
+  });
+}
+
+const markLightPath = join(brandDir, "mark-light.svg");
+const markDarkPath = join(brandDir, "mark-dark.svg");
+const wordmarkPath = join(APP_DIR, "components/wordmark.tsx");
+const iconPath = join(APP_DIR, "app/icon.svg");
+
+if (!existsSync(markLightPath)) {
+  errors.push("docs/brand/mark-light.svg is missing — the brand mark has no canonical geometry");
+} else {
+  const canonicalMark = markGeometry(readFileSync(markLightPath, "utf8"));
+  if (!existsSync(markDarkPath)) {
+    errors.push("docs/brand/mark-dark.svg is missing — expected the dark brand mark");
+  } else if (markGeometry(readFileSync(markDarkPath, "utf8")) !== canonicalMark) {
+    errors.push(
+      "docs/brand/mark-dark.svg: geometry differs from docs/brand/mark-light.svg — keep one brand mark shape and change only colors",
+    );
+  }
+  if (!existsSync(wordmarkPath)) {
+    errors.push("components/wordmark.tsx is missing");
+  } else {
+    const wordmarkSource = readFileSync(wordmarkPath, "utf8");
+    const markBody = wordmarkSource.match(/export function WordmarkMark\b[\s\S]*?\n}\n/)?.[0] ?? "";
+    if (markBody === "") {
+      errors.push("components/wordmark.tsx: could not find the WordmarkMark component");
+    } else if (markGeometry(markBody) !== canonicalMark) {
+      errors.push(
+        "components/wordmark.tsx: WordmarkMark geometry differs from docs/brand/mark-light.svg — use the geometric b mark, not a text glyph",
+      );
+    }
+  }
+}
+
+if (!existsSync(iconPath)) {
+  errors.push("app/icon.svg is missing — the favicon is part of the brand mark");
+} else {
+  const iconSource = readFileSync(iconPath, "utf8");
+  const iconViewBox = (iconSource.match(/\bviewBox="([^"]*)"/)?.[1] ?? "").trim();
+  const iconShapes = parseMarkShapes(iconSource);
+  const matches = ({ tag, attrs }, expected) =>
+    tag === expected.tag &&
+    Object.entries(expected.attrs).every(([name, value]) => attrs[name] === value);
+  const hasTile = iconShapes.some((shape) =>
+    matches(shape, { tag: "rect", attrs: { width: "32", height: "32", rx: "7" } }),
+  );
+  const hasStem = iconShapes.some((shape) =>
+    matches(shape, {
+      tag: "rect",
+      attrs: { x: "7", y: "5", width: "5", height: "22", rx: "2.5" },
+    }),
+  );
+  const hasBowl = iconShapes.some((shape) =>
+    matches(shape, {
+      tag: "circle",
+      attrs: { cx: "18.5", cy: "18.5", r: "6", "stroke-width": "4.5" },
+    }),
+  );
+  if (iconViewBox !== "0 0 32 32" || !hasTile || !hasStem || !hasBowl) {
+    errors.push(
+      "app/icon.svg: favicon geometry drifted from the geometric b mark — update the wordmark, brand SVGs and this rule together if the mark changes",
+    );
   }
 }
 
@@ -609,8 +704,8 @@ if (errors.length > 0) {
 const scanned = files.filter((path) => /\.(?:tsx?|css|svg)$/.test(path)).length + brandSvgs.length;
 console.log(
   `docs check passed: registry fresh, ${scanned} files free of raw colors and the removed ` +
-    `bd-breakout utility (brand SVGs use token values), ${routes.size} routes derived ` +
-    `(${enRouteCount} en + ${zhRouteCount} zh) and links resolve, resources nav complete, ` +
-    `AGENTS.md commands and quick-start links exist, Pagefind scope intact, redirects ` +
-    `(${manifest.cases.length} cases) and nginx snippet fresh`,
+    `bd-breakout utility (brand SVGs use token values and match the wordmark and favicon), ` +
+    `${routes.size} routes derived (${enRouteCount} en + ${zhRouteCount} zh) and links resolve, ` +
+    `resources nav complete, AGENTS.md commands and quick-start links exist, Pagefind scope ` +
+    `intact, redirects (${manifest.cases.length} cases) and nginx snippet fresh`,
 );
