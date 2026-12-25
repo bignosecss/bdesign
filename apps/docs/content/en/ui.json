@@ -15,10 +15,8 @@
     "versionAria": "Version v{version} changelog"
   },
   "languageSwitcher": {
-    "aria": "Language",
-    "switchTo": "Switch to {language}",
-    "en": "English",
-    "zh-CN": "Chinese"
+    "triggerAria": "Language: {language}",
+    "menuAria": "Select language"
   },
   "mobileMenu": {
     "open": "Open menu",

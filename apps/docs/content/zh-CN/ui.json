@@ -15,10 +15,8 @@
     "versionAria": "版本 v{version} 更新日志"
   },
   "languageSwitcher": {
-    "aria": "语言",
-    "switchTo": "切换到 {language}",
-    "en": "English",
-    "zh-CN": "简体中文"
+    "triggerAria": "语言：{language}",
+    "menuAria": "选择语言"
   },
   "mobileMenu": {
     "open": "打开菜单",
