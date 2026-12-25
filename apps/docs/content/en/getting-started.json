@@ -1,61 +1,90 @@
 {
   "requirements": {
-    "heading": "TODO_EN",
-    "items": ["TODO_EN", "TODO_EN", "TODO_EN", "TODO_EN"]
+    "heading": "Requirements",
+    "items": [
+      "Node.js ≥ 22 (the root package.json engines requirement; CI uses Node 22).",
+      "React and React DOM 19 or later (peer dependencies of the component package).",
+      "pnpm 12 (repository scripts are written for the pnpm workspace).",
+      "Visual e2e requires system Chrome; architecture drawing tests require ffmpeg and ffprobe."
+    ]
   },
   "cli": {
-    "heading": "TODO_EN",
-    "intro": "TODO_EN",
-    "prereq": "TODO_EN",
-    "registryHeading": "TODO_EN",
-    "registryLead": "TODO_EN",
+    "heading": "Install with the shadcn CLI (source distribution)",
+    "intro": "The shadcn CLI copies the source of an @bdesign/<slug> entry into your project; the files are yours to read and modify. @bdesign is the registry namespace in components.json, independent of the npm package name.",
+    "prereq": "Prerequisites: React 19, Tailwind v4, and an initialized shadcn project (components.json and the @/* path alias in tsconfig/jsconfig).",
+    "registryHeading": "Configure the @bdesign namespace",
+    "registryLead": "Add @bdesign to registries in components.json. The hand-written JSON is the authoritative configuration, or you can add the same entry with the CLI:",
     "registriesTitle": "components.json",
-    "registryAddTitle": "TODO_EN",
-    "addHeading": "TODO_EN",
-    "addLead": "TODO_EN",
-    "addTitle": "TODO_EN",
-    "rewriteNote": "TODO_EN",
-    "mixNote": "TODO_EN"
+    "registryAddTitle": "bash · Add namespace",
+    "addHeading": "Add a component",
+    "addLead": "Replace button with any component slug. For the full list, see the [CLI registry](/docs/resources/registry) and the catalog: `https://bdesign.bignose.xyz/r/registry.json`.",
+    "addTitle": "bash · Add component",
+    "rewriteNote": "The CLI writes source according to the aliases in components.json (by default @/components/ui/<slug>.tsx and @/lib/*), installs @pterosaurscannotfly/bdesign, and injects `@import \"@pterosaurscannotfly/bdesign/tailwind.css\"`, `@import \"@pterosaurscannotfly/bdesign/styles.css\"`, md-state, and Chat shared styles into the specified CSS file. Tokens always come from the npm package; a token CSS snapshot is never copied.",
+    "mixNote": "The two channels can be mixed; tokens always come from @pterosaurscannotfly/bdesign."
   },
   "npm": {
-    "heading": "TODO_EN",
-    "body": "TODO_EN",
-    "installTitle": "TODO_EN"
+    "heading": "Install from npm",
+    "body": "When you do not use Tailwind, or prefer versioned compiled CSS, install @pterosaurscannotfly/bdesign-react (it depends on @pterosaurscannotfly/bdesign, and both packages share the same version v{version}). styles.css already includes tokens and the utilities components use, so you do not need to install Tailwind.",
+    "installTitle": "bash · Install npm package"
   },
   "usage": {
-    "heading": "TODO_EN",
-    "cliNote": "TODO_EN",
-    "cliTitle": "TODO_EN",
-    "npmNote": "TODO_EN",
-    "npmTitle": "TODO_EN",
-    "usageSourceCode": "TODO_EN",
-    "usageCode": "TODO_EN"
+    "heading": "Styles and components",
+    "cliNote": "When you install with the shadcn CLI, the CLI has already injected token CSS, md-state, and Chat shared styles; import the copied components from @/components/ui/<slug>.",
+    "cliTitle": "SaveButton.tsx · copied source",
+    "npmNote": "With the compiled npm package, import styles.css, then import components from @pterosaurscannotfly/bdesign-react as needed; Tailwind is not required.",
+    "npmTitle": "SaveForm.tsx · compiled package",
+    "usageSourceCode": "import { Button } from \"@/components/ui/button\";\n\nexport function SaveButton() {\n  return <Button variant=\"filled\">Save</Button>;\n}",
+    "usageCode": "import \"@pterosaurscannotfly/bdesign-react/styles.css\";\nimport { Button, Field, Input } from \"@pterosaurscannotfly/bdesign-react\";\n\nexport function SaveForm() {\n  return (\n    <form>\n      <Field label=\"Project name\" description=\"Shown on the board\">\n        <Input placeholder=\"e.g. Mobile redesign\" />\n      </Field>\n      <Button variant=\"filled\">Save</Button>\n    </form>\n  );\n}"
   },
   "tailwind": {
-    "heading": "TODO_EN",
-    "body": "TODO_EN",
+    "heading": "Tailwind (optional)",
+    "body": "To use token utility classes in your own code, import @pterosaurscannotfly/bdesign/tailwind.css after @import \"tailwindcss\". It maps DESIGN.md semantic colors, radius, type scale, shadows, and easing to Tailwind v4; the shadcn CLI injects it automatically at install time.",
     "title": "app.css"
   },
   "localDev": {
-    "heading": "TODO_EN",
-    "body": "TODO_EN",
-    "title": "TODO_EN"
+    "heading": "Local development",
+    "body": "pnpm dev is an alias for docs:dev and starts http://localhost:3000/docs/; pnpm build builds both publishable packages.",
+    "title": "bash · Local development"
   },
   "verify": {
-    "heading": "TODO_EN",
-    "lead": "TODO_EN",
-    "caption": "TODO_EN",
-    "commandHeading": "TODO_EN",
-    "descriptionHeading": "TODO_EN",
+    "heading": "Verification commands",
+    "lead": "Run from the repository root; after a change, every item should pass.",
+    "caption": "Verification commands and what each checks",
+    "commandHeading": "Command",
+    "descriptionHeading": "What it checks",
     "commands": [
-      { "command": "pnpm check", "description": "TODO_EN" },
-      { "command": "pnpm test", "description": "TODO_EN" },
-      { "command": "pnpm build", "description": "TODO_EN" },
-      { "command": "pnpm docs:build", "description": "TODO_EN" },
-      { "command": "pnpm test:e2e", "description": "TODO_EN" },
-      { "command": "pnpm test:architecture", "description": "TODO_EN" },
-      { "command": "pnpm lint", "description": "TODO_EN" },
-      { "command": "pnpm format:check", "description": "TODO_EN" }
+      {
+        "command": "pnpm check",
+        "description": "tokens, generated files, component contracts, docs and shadcn registry validation, context hygiene, and DESIGN.md lint"
+      },
+      {
+        "command": "pnpm test",
+        "description": "token round-trip, component unit and axe tests, and a shadcn CLI smoke test against the generated registry"
+      },
+      {
+        "command": "pnpm build",
+        "description": "builds both publishable packages and verifies the packed npm artifacts"
+      },
+      {
+        "command": "pnpm docs:build",
+        "description": "static export of the docs site, Pagefind index, and legacy path redirects, plus a byte-for-byte check of the out/r registry"
+      },
+      {
+        "command": "pnpm test:e2e",
+        "description": "Playwright visual and motion regression tests (needs a built docs site)"
+      },
+      {
+        "command": "pnpm test:architecture",
+        "description": "architecture drawing, page freshness, and exports checks (needs ffprobe; re-rendering needs Chrome and ffmpeg)"
+      },
+      {
+        "command": "pnpm lint",
+        "description": "ESLint"
+      },
+      {
+        "command": "pnpm format:check",
+        "description": "Prettier"
+      }
     ]
   }
 }
