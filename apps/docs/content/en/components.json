@@ -429,8 +429,8 @@
     }
   },
   "chat": {
-    "description": "Layout root for an agent conversation that stacks the message list, composer, and artifact panel in one column.",
-    "whenToUse": "As the outer container when assembling an agent conversation UI, with independent components such as MessageScroller and PromptInput inside.",
+    "description": "Layout root for an agent conversation: stacks the message list, composer and artifact panel in one column, or overlays the composer on the bottom edge of the transcript through the composer slot.",
+    "whenToUse": "As the outer container when assembling an agent conversation UI, with independent components such as MessageScroller and PromptInput inside; use composer with composerPlacement=\"overlay\" when the composer should float above the transcript.",
     "whenNotToUse": [
       {
         "case": "Only one message bubble or one scroll area",
@@ -446,11 +446,16 @@
       }
     ],
     "variants": {},
-    "states": {},
-    "example": "<Chat className=\"h-96\"><MessageScroller label=\"Conversation\"><Message from=\"user\"><Bubble>…</Bubble></Message><Message from=\"assistant\"><Markdown>…</Markdown></Message></MessageScroller><PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
+    "states": {
+      "stacked": "Default: children and composer stay in normal flow in one column with gap-3; omitting composerPlacement keeps the original behavior.",
+      "overlay": "Overlay: the root is relative, children stay in normal flow, and the composer sits in an absolute inset-x-0 bottom-0 z-20 lane; the lane is pointer-events-none and only the composer wrapper receives pointer events."
+    },
+    "example": "<Chat className=\"h-96\" composerPlacement=\"overlay\" composer={<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />}><MessageScroller label=\"Conversation\" stickToBottom className=\"min-h-0 flex-1\">…</MessageScroller></Chat>",
     "counterExample": "<div className=\"flex flex-col gap-2\"><PromptInput … /></div> (missing min-h-0; the scroll area cannot shrink)",
     "limits": {
-      "layout": "Provides only the flex min-h-0 flex-col gap-3 layout semantics; messages, scrolling, composer and artifact behavior belong to their own components.",
+      "layout": "Default stacked provides only flex min-h-0 flex-col gap-3 semantics; overlay adds relative and takes the composer out of flow; messages, scrolling, composer and artifact behavior belong to their own components.",
+      "inset": "Overlay measures the composer lane with ResizeObserver (an immediate measure fallback without it) and writes its height to --chat-composer-inset in px on the root; 0px on the server and before measurement; disconnects on unmount.",
+      "accessibility": "In overlay the composer still follows children in DOM order, so keyboard focus moves from the conversation region to the composer; no extra landmark is created.",
       "type": "Inherits font-sans, text-body-md and text-content-primary; renders no extra wrapper."
     }
   },
@@ -522,12 +527,12 @@
     }
   },
   "inline-citation": {
-    "description": "Inline full-radius citation pill that opens an overlay-level source card on hover or focus.",
-    "whenToUse": "Annotating sources in answer body copy and letting readers view the source title and domain in place from the pill.",
+    "description": "Quiet inline citation text trigger with no outlined circular badge; hover or focus opens a source card at overlay elevation.",
+    "whenToUse": "Annotating sources in answer body copy and letting readers open the source title and domain in place from the short trigger.",
     "whenNotToUse": [
       {
         "case": "The source needs its own full reading view or long list",
-        "useInstead": "A regular link or a page footnotes area"
+        "useInstead": "Sources or a page footnotes area"
       },
       {
         "case": "A complex popover that switches between multiple sources",
@@ -540,23 +545,24 @@
     ],
     "variants": {},
     "states": {
-      "open": "The source card opens when the pill is hovered or focused; when controlled, it is driven by open / onOpenChange.",
+      "closed": "Default: the trigger renders as a compact inline accent-text button.",
+      "open": "The source card opens when the trigger is hovered or focused; when controlled it is driven by open / onOpenChange.",
       "reduced-motion": "The source card shows or hides immediately, with no translate, scale, or fade."
     },
     "example": "<InlineCitation label=\"Source 1: wrenfield.com\" domain=\"wrenfield.com\" title=\"E-bike battery guide\">1</InlineCitation>",
     "counterExample": "<InlineCitation domain=\"wrenfield.com\" title=\"…\">1</InlineCitation> (label is required)",
     "limits": {
-      "label": "label is required and becomes the accessible name of the citation pill, for example Source 1: wrenfield.com.",
-      "pill": "Full-radius pill; keep labels to about 12 characters or fewer. The source card is not a second focusable action.",
-      "elevation": "The source card uses the elevation-overlay shadow and adds no extra border level."
+      "label": "label is required and becomes the accessible name of the citation trigger, for example Source 1: wrenfield.com.",
+      "trigger": "Uses Button text / xs inline styling without a circular outlined badge; keep labels short.",
+      "elevation": "The source card uses the elevation-overlay shadow on surface.default and is not a second focusable action."
     }
   },
   "prompt-input": {
-    "description": "Agent conversation input area: a rounded shell holding a controlled auto-growing multiline textarea, removable attachment chips, a bottom toolbar slot, and a send/stop button that switches with the generating state.",
-    "whenToUse": "Collecting a multiline controlled prompt at the bottom of an agent conversation, with removable attachments, toolbar controls such as model or effort, and a stop action while generating.",
+    "description": "Single-layer agent composer: a rounded shell holding queued follow-up rows, removable attachment chips, a controlled auto-growing multiline textarea, a split footer toolbar, and a send/stop button that switches with the generating state.",
+    "whenToUse": "Collecting a multiline controlled prompt at the bottom of an agent conversation, with removable attachments, queued or steered follow-ups, toolbar controls such as model or effort, and a stop action while generating.",
     "whenNotToUse": [
       {
-        "case": "Only a single-line input with no attachments, toolbar or send state",
+        "case": "Only a single-line input with no attachments, queue, toolbar or send state",
         "useInstead": "Input"
       },
       {
@@ -571,22 +577,26 @@
     "variants": {},
     "states": {
       "idle": "Idle: the textarea accepts multiline input; Send is enabled when the text is non-whitespace or an attachment exists, and disabled otherwise so nothing submits.",
-      "generating": "Generating: the form is marked aria-busy and the send button switches to stop; Enter inserts a newline instead of submitting; the button is disabled when onStop is not provided.",
+      "generating": "Generating: the form is marked aria-busy and the button switches to stop; with onQueueAdd and a non-empty draft or attachment, Enter queues instead of inserting a newline or clearing the input; without onQueueAdd Enter keeps inserting newlines and never submits; stop is disabled when onStop is not provided.",
+      "queue": "Queue: queued renders above the textarea as compact rows with truncated text and attachment labels in a list named by queueLabel; Edit, Steer and Remove render only when their callbacks exist (Steer is a text button, Edit and Remove are labelled icon buttons) and stay keyboard reachable.",
       "attachments": "With attachments, removable Chips wrap above the textarea inside the shell; attachments alone are sendable, and each remove target is at least 24px on coarse pointers.",
       "error": "Error: the textarea is marked aria-invalid and described by the message; the shell border becomes border-error-base; the message renders below the shell with role=alert; no default error copy.",
       "disabled": "Disabled: the textarea and primary action are natively disabled; the shell carries data-disabled and opacity-50; toolbar controls must be disabled by the caller.",
       "long-text": "Long text: the textarea grows with content without height animation, scrolls internally past 208px, and keeps the footer and Send pinned.",
       "reduced-motion": "The send and stop icons replace each other immediately and attachment entry drops its translate and fade; height and layout never animate."
     },
-    "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} error={error} keyboardHint=\"Press Enter to send, Shift+Enter for a new line.\" />",
+    "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} state=\"generating\" onStop={stop} queued={queued} onQueueAdd={queue} onQueueEdit={edit} onQueueSteer={steer} onQueueRemove={remove} toolbar={attach} toolbarEnd={<ModelSelector … />} />",
     "counterExample": "<PromptInput value={value} onValueChange={setValue} onSubmit={send} /> (label is required)",
     "limits": {
       "input": "Controlled native multiline textarea; an empty or whitespace-only string with no attachments does not submit.",
       "height": "Minimum height 56px on mobile / 48px from sm, maximum 208px; field-sizing-content is used first with a scrollHeight fallback on older browsers.",
-      "keyboard": "Enter submits when idle, not composing, not repeating and sendable; Shift+Enter inserts a newline; Cmd/Ctrl+Enter submits only while idle; IME, touch keyboards whose Enter has an empty code, and Escape are not hijacked.",
+      "keyboard": "Enter submits when idle, not composing, not repeating and sendable; while generating with onQueueAdd it queues instead; Shift+Enter inserts a newline; Cmd/Ctrl+Enter submits only while idle; IME, touch keyboards whose Enter has an empty code, Alt and Escape are not hijacked.",
+      "queue": "PromptInput does not own queue or draft state: onQueueAdd only notifies the caller (value and attachments are cleared by the caller); onQueueEdit, onQueueSteer and onQueueRemove receive item.id; queued rows do not change send/stop availability.",
+      "queue-labels": "queueLabel, steerLabel, editLabel, removeLabel and queuedAddLabel are localizable; queuedAddLabel is sr-only, wired to the textarea through aria-describedby while generating with onQueueAdd, and can be omitted with an empty string.",
       "send": "Send and stop share one 40px filled IconButton whose label switches between submitLabel and stopLabel; focus returns to the textarea with preventScroll after submit.",
       "attachments": "The remove button accessible name is fixed as Remove <label>; attachments alone can be sent.",
-      "toolbar": "toolbar renders in the footer row left of the send or stop button; the row scrolls horizontally and the caller disables its controls.",
+      "shell": "The single-layer shell is rounded-2xl with bg-surface-raised, border-border-control and shadow-sm; the focused textarea shows a focus ring; an error switches the shell border to border-error-base.",
+      "toolbar": "toolbar renders in the flexible left side of the footer row (min-w-0 flex-1 overflow-x-auto); toolbarEnd sits on the same row immediately before send or stop; omitting toolbarEnd keeps the original layout; the caller keeps controls disabled and handles overflow.",
       "hint": "keyboardHint is localizable, wired to the textarea through aria-describedby; pass an empty string to omit it.",
       "error": "The error message comes from the caller and sets aria-invalid and aria-describedby on the textarea."
     }
@@ -634,7 +644,7 @@
     }
   },
   "message-scroller": {
-    "description": "Focusable scroll region for messages; stickToBottom keeps the newest message in view and offers Jump to latest after the user scrolls away.",
+    "description": "Focusable scroll region for messages; stickToBottom keeps the newest message in view and offers Jump to latest after the user scrolls away, and the bottom reserves --chat-composer-inset for an overlay composer.",
     "whenToUse": "Holding multiple messages in one conversation when you need a named, keyboard-scrollable region and optional following of new messages.",
     "whenNotToUse": [
       {
@@ -654,6 +664,7 @@
     "states": {
       "stickToBottom": "Scrolls to the bottom automatically when a new message arrives or after a re-render; releases immediately when the user scrolls up with the wheel, swipes up on touch, or scrolls out of the 40px threshold.",
       "jump": "After leaving the bottom, the Jump to latest button is focusable and clickable; once back inside the threshold it becomes inert again and fades out.",
+      "composer-inset": "Content bottom reserves var(--chat-composer-inset, 0px) for an overlay composer; with stickToBottom the Jump to latest offset adds 3rem and the button bottom moves up to match.",
       "reduced-motion": "Jump to latest scrolls with instant; the button fade transition is removed."
     },
     "example": "<MessageScroller label=\"Conversation\" stickToBottom className=\"h-64\">…</MessageScroller>",
@@ -661,7 +672,8 @@
     "limits": {
       "label": "label is required and becomes the accessible name for role=region.",
       "threshold": "Within 40px of the bottom counts as stuck to the bottom; scrolling up stops auto-follow.",
-      "scrollbar": "Keep the native scrollbar; the scroll area is Tab-focusable with a focus-visible ring."
+      "scrollbar": "Keep the native scrollbar; the scroll area is Tab-focusable with a focus-visible ring.",
+      "inset": "Missing --chat-composer-inset is treated as 0px with no spacing change; Chat's overlay composer measures and writes the variable."
     }
   },
   "message-rail": {
@@ -726,7 +738,7 @@
     ],
     "variants": {
       "dots": "Three dots rise in sequence; suits short waits.",
-      "shimmer": "A narrow shimmer sweep crosses the status phrase; suits short states such as Thinking.",
+      "shimmer": "A constant readable base stays visible while one fixed-width 4.5rem highlight band sweeps across the status phrase; suits short states such as Thinking.",
       "ticker": "The status phrase with an elapsed-time number; tabular-nums keeps the width stable.",
       "phase": "When the phase label changes, the old word fades out with swap-out and the new word fades in with swap-in."
     },
@@ -742,11 +754,12 @@
     "limits": {
       "label": "label is required; loops cannot be used without a status word.",
       "phase": "The phase variant positions with the previous word's width; keep labels short; under reduced motion it swaps immediately.",
-      "durations": "Custom durations are not accepted; cadence comes only from motion tokens."
+      "durations": "Custom durations are not accepted; cadence comes only from motion tokens.",
+      "shimmer": "The base layer is content.secondary mixed toward transparent (never content.tertiary) and stays at or above 4.5:1 on surface.muted; reduced motion and forced colors keep the word static."
     }
   },
   "streaming-text": {
-    "description": "Four streaming text presentations: new-block fade-in, trailing block caret, typewriter, and committed markdown fragments.",
+    "description": "Five streaming text presentations: new-block fade-in, trailing block caret, typewriter, per-word blur-in for streamed plain text, and committed markdown fragments.",
     "whenToUse": "As an answer streams in, use the variant that matches how text appears to turn tokens into readable text.",
     "whenNotToUse": [
       {
@@ -770,18 +783,20 @@
       "fade": "Committed markdown blocks fade in with the stream-in token; text that keeps growing inside a block does not replay the animation.",
       "caret": "A block caret at the end of streaming text; removed when streaming=false.",
       "typewriter": "Short sentences reveal character by character at 45ms or the motion.typewriter token; playback can be paused mid-way.",
+      "blur-in": "Plain text splits into word units (one unit per CJK grapheme); only newly arrived units fade and de-blur from 4px over 150ms ease-out, staggered 40ms with a 320ms backlog cap; old units never replay.",
       "markdown": "Committed fragments; emphasis fragments flash once with markdown-flash."
     },
     "states": {
       "typewriter-playing": "When playing=false, the character timer pauses and already visible characters stay.",
       "typewriter-complete": "Fires onComplete once after the full text is shown.",
-      "streaming": "The caret variant shows the caret when streaming=true.",
-      "reduced-motion": "Fades and flashes are removed; the typewriter shows the full text immediately."
+      "streaming": "The caret variant shows the caret when streaming=true; blur-in blurs only newly arrived units and keeps the caret while streaming.",
+      "reduced-motion": "Blur-in, fades and flashes are removed; text appears at full opacity immediately and the typewriter shows the full text."
     },
-    "example": "<StreamingText variant=\"fade\" blocks={[\"First block\", \"Second block\"]} />",
+    "example": "<StreamingText variant=\"blur-in\" text=\"Battery life is the strongest angle.\" streaming />",
     "counterExample": "<StreamingText variant=\"caret\" text=\"…\" streaming={false} /> while still expecting a caret (the caret is kept only when streaming is true)",
     "limits": {
       "typewriter": "Only for short lines or intros; character-by-character output makes long answers wait.",
+      "blur-in": "New units are detected from prefix growth; replacing the whole string resets the prefix; units stagger 40ms and the schedule is capped at 320ms.",
       "markdown": "Callers commit emphasis fragments only at semantic boundaries; the component does not parse incrementally.",
       "durations": "Cadence comes only from motion tokens; custom durations are not accepted."
     }
@@ -822,7 +837,7 @@
     }
   },
   "tool-timeline": {
-    "description": "Ordered tool rows on a vertical rail; new rows enter with row-in and state dots crossfade from a spinning arc to a checkmark.",
+    "description": "Flat ordered tool rows: each row pairs a bare status icon or tool icon with its label, the running title carries shimmer, new rows enter with row-in, and there is no vertical rail or circular base.",
     "whenToUse": "When one answer contains multiple tool calls that need progress and results in order, with a count heading.",
     "whenNotToUse": [
       {
@@ -840,19 +855,20 @@
     ],
     "variants": {},
     "states": {
-      "queued": "Waiting to run: shows a neutral dot.",
-      "running": "Running: shows a spinning arc.",
-      "done": "Done: the spinning arc crossfades into a checkmark.",
-      "error": "Failed: the dot switches to the error colour.",
+      "queued": "Waiting to run: bare clock icon; sr-only Queued suffix.",
+      "running": "Running: bare spinning arc and a bds-chat-shimmer-text title sweep; sr-only Running suffix.",
+      "done": "Done: bare check icon; sr-only Done suffix.",
+      "error": "Failed: bare alert triangle with an error-colored title; sr-only Error suffix.",
+      "icon": "A passed icon replaces the default status icon; status stays in data-status and the sr-only text.",
       "heading": "When heading is passed, it renders as an aria-live=polite count label.",
-      "reduced-motion": "The new-row row-in and state crossfades complete immediately."
+      "reduced-motion": "New-row row-in, title shimmer and status arc resolve instantly; titles and status words stay readable."
     },
     "example": "<ToolTimeline label=\"Tool activity\" heading=\"Running 2 tools\" items={[{ id: \"search\", title: \"Searching\", status: \"running\" }]} />",
     "counterExample": "<ToolTimeline items={items} label=\"\" /> (label is required)",
     "limits": {
       "order": "The list uses ol; every item id must be unique.",
       "label": "label is required and becomes the list's accessible name.",
-      "rail": "The vertical rail is purely decorative (1px border-strong) and carries no interaction."
+      "row": "Rows use no card, vertical rail or circular base; icons are fixed at 16px and only an optional tool icon overrides the default status mark."
     }
   },
   "menu": {
@@ -1137,7 +1153,7 @@
     }
   },
   "markdown": {
-    "description": "Renders assistant answers as GFM: headings, lists, tables, blockquotes, links, inline code and fenced code; raw HTML is ignored, links are validated, and fenced code goes through CodeBlock.",
+    "description": "Renders assistant answers as GFM: headings, lists, tables, blockquotes, links, inline code and fenced code; raw HTML is ignored, links are validated, fenced code goes through CodeBlock, and streaming answers blur in newly arrived words.",
     "whenToUse": "Rendering assistant answers, document fragments or any authored Markdown body that needs bdesign typography, safe links and citation pills.",
     "whenNotToUse": [
       {
@@ -1156,9 +1172,9 @@
     "variants": {},
     "states": {
       "static": "Static body: blocks fade in once with stream-in on mount and do not replay.",
-      "streaming": "Streaming answer: root is aria-busy, a blinking caret shows at the end, and committed blocks fade in.",
+      "streaming": "Streaming answer: root is aria-busy, a blinking caret shows at the end, committed blocks fade in, and newly arrived plain-text words or graphemes blur in over 150ms; old text never replays.",
       "flash": "Committed bold, links and inline code flash once with markdown-flash.",
-      "reduced-motion": "Block fade and caret blink are removed; flashed tokens keep a static accent-container fill."
+      "reduced-motion": "Blur-in, block fade and caret blink are removed; text appears at full opacity immediately while flashed tokens keep a static accent-container fill."
     },
     "example": "<Markdown citations={{ \"source-1\": { label: \"Source 1: wrenfield.com\", domain: \"wrenfield.com\", title: \"Deploy timings\" } }}>{\"The slowdown started with **the 14:05 deploy**[1](citation:source-1).\"}</Markdown>",
     "counterExample": "<Markdown>{\"<script>alert(1)</script>\"}</Markdown> (raw HTML is ignored, not executed)",
@@ -1166,19 +1182,19 @@
       "html": "Raw HTML is always ignored; rehype-raw is not loaded. Sanitize HTML separately if needed.",
       "links": "Links allow only http(s), mailto, tel, relative URLs and citation:; other schemes render as an empty URL.",
       "citations": "Only citation: links with a matching citations id render InlineCitation; missing ids fall back to plain text.",
-      "streaming": "flash fires only when semantic blocks commit; the component does not parse Markdown incrementally."
+      "streaming": "flash fires only when semantic blocks commit; blur-in skips code, tables, raw HTML, math and svg, and a whole-string replacement resets the prefix; the component does not parse Markdown incrementally."
     }
   },
   "trace": {
-    "description": "Shared Agent step shell: one card with a status mark, heading, optional meta or action and an optional collapsible detail body; expansion changes layout immediately and animates only opacity and translate.",
-    "whenToUse": "Showing one step of an Agent workflow (reasoning, plan, terminal command) where Reasoning, Plan and Terminal can share the same heading row and disclosure.",
+    "description": "Shared flat Agent step row: a bare status icon or custom icon, title, optional meta, trailing action and collapsible detail; expanded content is indented under a left hairline and only opacity and translate animate.",
+    "whenToUse": "Showing one step of an agent workflow (reasoning, plan, terminal command) so Reasoning, Plan and Terminal share the same flat row, running-title shimmer and disclosure.",
     "whenNotToUse": [
       {
         "case": "Expanding a tool call to its input and output evidence",
         "useInstead": "ToolCall"
       },
       {
-        "case": "Listing several tool calls on a progress rail",
+        "case": "Listing several tool calls in order with progress",
         "useInstead": "ToolTimeline"
       },
       {
@@ -1188,27 +1204,29 @@
     ],
     "variants": {},
     "states": {
-      "queued": "Queued: the status mark is a neutral dot.",
-      "running": "Running: the spinner plays and the title carries a screen-reader Running suffix.",
-      "done": "Done: the spinner crossfades into a check mark.",
-      "error": "Error: the dot switches to the error color.",
+      "queued": "Queued: bare clock icon, secondary title, sr-only Queued suffix.",
+      "running": "Running: bare spinning arc and the title carries the bds-chat-shimmer-text sweep; sr-only Running suffix; under reduced motion the arc and shimmer stay still and the title remains readable.",
+      "done": "Done: bare check icon, secondary title, sr-only Done suffix.",
+      "error": "Error: bare alert triangle with error-colored icon and title, sr-only Error suffix.",
+      "icon": "A passed icon replaces the default status icon; status still lives in data-status and the sr-only text.",
       "collapsed": "Collapsed by default: only the heading row shows; with children the row is the disclosure trigger.",
-      "expanded": "Expanded: the panel shows children and animates only opacity and translate, never height.",
-      "action": "The action renders as a sibling of the trigger and stays outside the trigger's accessible name.",
-      "static": "With collapsible=false or no children only the heading row renders; children still show below a divider.",
-      "reduced-motion": "Chevron rotation and panel fade-translate resolve instantly; the panel simply appears."
+      "expanded": "Expanded content is indented under the row with a left border hairline; only opacity and translate transition, never height.",
+      "action": "The action renders as a sibling of the disclosure trigger and stays outside the trigger's accessible name.",
+      "static": "With collapsible=false or no children only the heading row renders; children still show under the left hairline.",
+      "reduced-motion": "Chevron rotation and panel fade-translate resolve instantly; title shimmer and status arc stay still with readable text."
     },
     "example": "<Trace title=\"Read the sync hook\" status=\"done\" meta=\"12 lines\" defaultOpen><p>Reuses the existing retry callback.</p></Trace>",
     "counterExample": "<Trace title=\"Read the sync hook\" status=\"done\" action={<button>Copy</button>}>{/* an action never nests inside the trigger */}</Trace>",
     "limits": {
-      "layout": "Expansion changes layout immediately; never transition height or grid-template.",
+      "layout": "Expansion changes layout immediately; never transition height or grid-template; the flat row never wraps in a Card.",
       "heading": "title is required; the title truncates to one line while the full title and status stay readable to assistive technology.",
       "action": "The action sits outside the trigger so buttons never nest.",
-      "panel": "The panel is clipped with overflow-hidden and leaves the DOM when closed."
+      "panel": "The panel clips with overflow-hidden and leaves the DOM when closed; the left hairline and body indent together.",
+      "row": "Compact flat row at min-h-7 / py-1 with a rounded surface-muted hover and focus background."
     }
   },
   "reasoning": {
-    "description": "Collapsible reasoning copy shown while a model thinks: ordered steps or free-form text, a streaming caret and status, with the Trace disclosure supplying keyboard and screen-reader semantics.",
+    "description": "Collapsible reasoning content shown while a model thinks: a flat Trace row carries status and the running-title shimmer, expanded content shows ordered steps or free text without numbered circles, plus a streaming caret.",
     "whenToUse": "While the model is still reasoning and no answer exists yet, keep the thinking steps or reasoning text in a collapsible block and keep a finished duration row afterwards.",
     "whenNotToUse": [
       {
@@ -1226,23 +1244,23 @@
     ],
     "variants": {},
     "states": {
-      "thinking": "Thinking: the status mark spins, the body is open by default, and the streaming caret shows at the end.",
-      "done": "Done: the status mark becomes a check, the caret hides by default, and the title can read “Thought for N seconds”.",
-      "error": "Error: the status mark switches to the error color and the reasoning copy stays.",
+      "thinking": "Thinking: the Trace row shows a bare spinning arc with the shimmering title; when open by default the body ends with a streaming caret.",
+      "done": "Done: a bare check replaces the arc, the caret hides by default, and the title can read “Thought for N seconds”.",
+      "error": "Error: bare alert triangle with an error-colored title replaces the running state; the reasoning copy stays.",
       "collapsed": "Collapsed: only the heading row and status show; panel content is not rendered.",
       "streaming": "streaming explicitly controls the caret; by default it only shows while status is thinking.",
-      "reduced-motion": "Step entry movement and caret blinking are removed; the caret stays visible but still."
+      "reduced-motion": "Step entry movement, title shimmer, status arc and caret blinking are all removed; content and status words stay readable."
     },
     "example": "<Reasoning title=\"Thinking through the fix\" status=\"thinking\" steps={[{ id: \"hook\", text: \"Reuse the retry callback.\" }]} />",
     "counterExample": "<Reasoning title=\"Thinking\" status=\"thinking\" defaultOpen /> (no steps or children means nothing to expand)",
     "limits": {
-      "steps": "Steps render in order as an ol; each step id must be unique.",
+      "steps": "Steps render in order as an ol with list semantics; no numbered circles or nested cards; each step id must be unique.",
       "streaming": "The caret only hangs off the last step or free-form text; it signals streaming and never a duration.",
       "body": "Provide expandable content; when neither steps nor children exist the panel is omitted."
     }
   },
   "plan": {
-    "description": "Ordered plan of work with a per-step status mark and done-count summary; reuses the Trace shell and collapses from its heading row.",
+    "description": "Ordered plan of work shown through a flat Trace summary row with the running-title shimmer and a done-count summary; expanded steps use bare status icons and no cards.",
     "whenToUse": "When the agent lists a step-by-step plan before or during work and readers need each step's status plus an overall progress summary.",
     "whenNotToUse": [
       {
@@ -1260,17 +1278,17 @@
     ],
     "variants": {},
     "states": {
-      "queued": "All steps waiting or not started: the heading mark is a neutral dot and the summary shows the done count.",
-      "running": "At least one step runs: the heading spinner plays and that step shows a spinner.",
-      "done": "Every step done: the heading mark becomes a check and the summary shows all done.",
-      "error": "Any step failed: the heading mark switches to the error color and the failed step stays in the list.",
-      "collapsed": "Open by default; the heading row disclosure collapses it or open controls it.",
-      "reduced-motion": "Row entry movement and status crossfades resolve instantly."
+      "queued": "All steps waiting or not started: the summary row shows a bare clock icon and the done-count summary.",
+      "running": "At least one step runs: the summary row shows a bare spinning arc with the shimmering title and that step shows a spinner.",
+      "done": "Every step done: the summary row switches to a bare check and the summary shows all done.",
+      "error": "Any step failed: the summary row and the failed step show a bare alert triangle with error color and the failed step stays in the list.",
+      "collapsed": "Open by default; the summary row disclosure collapses it or open controls it.",
+      "reduced-motion": "Row entry movement, title shimmer and status arcs resolve instantly; steps and status words stay readable."
     },
     "example": "<Plan label=\"Refactor steps\" items={[{ id: \"read\", title: \"Read the sync hook\", status: \"done\" }, { id: \"edit\", title: \"Add a retry button\", status: \"running\" }]} />",
     "counterExample": "<Plan items={[]} label=\"\" /> (label is required)",
     "limits": {
-      "order": "The list uses ol semantics; each step id must be unique.",
+      "order": "The list uses ol semantics; each step id must be unique; no numbered circle bases.",
       "label": "label is required and becomes the ordered list's accessible name.",
       "summary": "The default summary copy is English; pass summary to localize it.",
       "scope": "Plan steps are not tool calls; give tool evidence to ToolTimeline or Terminal."
@@ -1312,8 +1330,8 @@
     }
   },
   "sources": {
-    "description": "Accessible ordered list of cited sources: each item is a keyboard-reachable link with its title and domain, ordered to match InlineCitation numbers.",
-    "whenToUse": "After an answer cites sources, list each source's title, domain and link below the reply so readers and keyboard users can open them in order.",
+    "description": "Collapsible cited sources: a single flat Trace row collapsed by default, expanding to keyboard-reachable title and domain links in citation order, with no numbered circle bases.",
+    "whenToUse": "After an answer cites sources, collapse them into one “Used N sources” or custom-heading row below the reply and expand when readers want to open each source.",
     "whenNotToUse": [
       {
         "case": "Only marking one inline citation without a separate list",
@@ -1330,17 +1348,20 @@
     ],
     "variants": {},
     "states": {
-      "cited": "Lists each source: the number matches the InlineCitation number, the title is the link text, and the domain sits below.",
-      "empty": "Renders nothing when items is empty (when citing).",
-      "reduced-motion": "No animation; link state only changes color and stays usable under reduced motion."
+      "collapsed": "Collapsed by default: one row shows a globe icon, the heading (default “Used N sources”), count label and chevron.",
+      "expanded": "Expanded: shows ordered source rows with bare numbers, title links and domains in citation order.",
+      "empty": "Renders nothing when items is empty.",
+      "controlled": "Uncontrolled via defaultOpen, or controlled via open / onOpenChange.",
+      "reduced-motion": "Row hover color stays; panel translate and fade resolve immediately and the chevron does not rotate."
     },
-    "example": "<Sources heading=\"Sources\" label=\"Cited sources\" items={[{ id: \"wrenfield\", title: \"Battery guide\", domain: \"wrenfield.com\", href: \"https://wrenfield.com/battery-guide\" }]} />",
+    "example": "<Sources heading=\"Sources\" summary=\"2 sources\" label=\"Cited sources\" items={[{ id: \"wrenfield\", title: \"Battery guide\", domain: \"wrenfield.com\", href: \"https://wrenfield.com/battery-guide\" }]} />",
     "counterExample": "<Sources items={[]} label=\"\" /> (label is required; an empty list renders nothing)",
     "limits": {
-      "label": "label is required and names the ordered list; heading is optional visible copy.",
-      "order": "Sources follow citation order in an ol; number markers are aria-hidden and never announced twice.",
+      "label": "label is required and names the expanded ordered list; heading is optional visible row copy.",
+      "summary": "summary localizes the count label next to a custom heading; defaults to N source(s).",
+      "order": "Ordered as cited with ol semantics; bare numbers are aria-hidden and never announced twice.",
       "href": "The caller supplies href and it renders as a same-tab link; no forced target=_blank.",
-      "trailing": "No dismiss or collapse action; the list stays visible so assistive technology reads it linearly."
+      "trailing": "No dismiss action; collapse is handled by the Trace disclosure button; an empty list renders nothing."
     }
   },
   "model-selector": {

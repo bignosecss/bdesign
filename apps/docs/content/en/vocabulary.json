@@ -38,14 +38,14 @@
       "id": "streaming-blur-in",
       "component": "StreamingText",
       "term": "Streaming blur-in",
-      "aliases": ["block fade-in", "de-blur reveal"],
+      "aliases": ["per-word blur-in", "streamed word reveal", "de-blur reveal"],
       "category": "streaming",
-      "description": "A newly inserted text block starts transparent and fades in over 600ms; text that keeps growing inside a block is not animated token by token.",
-      "note": "T3 Code has no per-word filter: blur; it gives newly inserted markdown blocks opacity 0→1, 600ms ease-out, and @starting-style. The “blur” in the recording is mostly translucency and video compression.",
-      "sayThis": "Fade each newly inserted markdown block in over 600ms with @starting-style; keep opacity only and don't animate every token.",
-      "impl": "opacity 0→1 · 600ms ease-out · @starting-style · block-level · no filter",
+      "description": "Only newly arrived words (or CJK graphemes) start transparent and blurred, then resolve to full clarity in 150ms while earlier text stays put.",
+      "note": "Blur each newly arrived unit with filter blur(4px)→0 and opacity 0→1 over 150ms ease-out; stagger units 40ms apart with a 320ms backlog cap so fast streams stay caught up. Old units never replay, code and tables keep block-level fade, and reduced motion shows text at full opacity with no blur. The block-level 600ms fade (motion.stream-in) is a separate layer for whole inserts.",
+      "sayThis": "Blur in only the words that just arrived: opacity 0→1 and blur 4px→0 over 150ms, staggered 40ms; never replay old words.",
+      "impl": "opacity 0→1 · filter blur(4px)→0 · 150ms ease-out · 40ms stagger · 320ms backlog cap · words / CJK graphemes",
       "related": ["streaming-caret", "progressive-markdown", "typewriter"],
-      "buildWith": ["StreamingText", "--motion-stream-in"]
+      "buildWith": ["StreamingText", "--motion-blur-in", "--motion-stream-in"]
     },
     {
       "id": "streaming-caret",
@@ -92,10 +92,10 @@
       "term": "Shimmer label",
       "aliases": ["shimmer text", "thinking shimmer"],
       "category": "status",
-      "description": "A highlight sweeps across “Thinking…” to show the model is working.",
-      "note": "Use a status phrase with a shimmer, not an infinite spinner; the text itself says what is happening.",
-      "sayThis": "Show a ‘Thinking…’ label with a slow shimmer sweep instead of a spinner.",
-      "impl": "background-clip:text · narrow 200% sweep · motion.shimmer",
+      "description": "A constant readable base stays visible while one fixed-width 4.5rem highlight band sweeps across “Thinking…” to show the model is working.",
+      "note": "The base is content.secondary mixed toward transparent (never content.tertiary), so the label stays legible through the whole sweep; the moving band is content.primary and crosses the full word over 1.8s linear. Use a status phrase with shimmer instead of an infinite spinner; reduced motion and forced colors keep the word static and readable.",
+      "sayThis": "Show a ‘Thinking…’ label with a constant readable base and one fixed-width highlight band sweeping across it, not a spinner.",
+      "impl": "background-clip:text · constant base + 4.5rem band sweep · 1.8s linear · motion.shimmer",
       "related": ["phase-label", "typing-dots"],
       "buildWith": ["StatusIndicator", "--motion-shimmer"]
     },
@@ -142,14 +142,14 @@
       "id": "tool-timeline",
       "component": "ToolTimeline",
       "term": "Tool-call timeline",
-      "aliases": ["activity rail", "agent timeline"],
+      "aliases": ["tool log", "flat tool timeline", "tool activity rows"],
       "category": "agents",
-      "description": "Tool rows appear one by one along a vertical rail: hollow dot → spinning arc → checkmark.",
-      "note": "The vertical rail is a timeline metaphor; stagger is driven by real events, not decoration. A count label such as “Running N tools” tells people the scale.",
-      "sayThis": "Render each tool call on a vertical timeline: queued dot, spinning arc, checkmark.",
-      "impl": "event-driven stagger · 950ms/row · rail 1px · motion.spin",
+      "description": "Flat ordered tool rows: each row pairs a bare status icon or tool icon with its label, and the running title carries the shimmer sweep instead of a vertical rail or circular base.",
+      "note": "Stagger is driven by real events, not decoration. A count label such as “Running N tools” tells people the scale; completed rows show a bare check and the running row carries the shimmer.",
+      "sayThis": "Render tool calls as flat rows: bare status icon, label, and shimmer on the running title.",
+      "impl": "flat rows · shimmer on running title · row-in 150ms · motion.spin",
       "related": ["tool-call-card", "status-ticker", "crossfade-swap"],
-      "buildWith": ["ToolTimeline", "--motion-row-in", "--motion-spin"]
+      "buildWith": ["ToolTimeline", "--motion-row-in", "--motion-spin", "--motion-shimmer"]
     },
     {
       "id": "crossfade-swap",
@@ -219,14 +219,14 @@
     {
       "id": "citation-chip",
       "component": "InlineCitation",
-      "term": "Citation chip",
-      "aliases": ["source chip", "citation pill"],
+      "term": "Inline citation",
+      "aliases": ["inline reference", "source trigger"],
       "category": "conversation",
-      "description": "An inline small pill marks a source and opens a source card on hover.",
-      "note": "Reading flow is not interrupted; footnotes pull the eye to the bottom of the page. The hover card grows out of the chip's position.",
-      "sayThis": "Use inline citation chips that open a source hover card on hover or focus.",
-      "impl": "full-radius pill · hover/focus card · motion.state-change · elevation-overlay",
-      "related": ["progressive-markdown", "message-actions"],
+      "description": "A quiet inline citation trigger with no circular badge; hovering or focusing it opens a source card with the title and domain at overlay elevation.",
+      "note": "Reading flow is not interrupted; footnotes pull the eye to the bottom of the page. The hover card grows from the trigger's position, and the trigger reads as accent text rather than a chip or pill.",
+      "sayThis": "Use quiet inline citation triggers that open a source hover card on hover or focus.",
+      "impl": "quiet inline text trigger · hover/focus card · motion.state-change · elevation-overlay",
+      "related": ["progressive-markdown", "sources-list"],
       "buildWith": ["InlineCitation", "--motion-state-change", "--elevation-overlay"]
     },
     {
@@ -261,12 +261,25 @@
       "term": "Composer states",
       "aliases": ["composer morph", "send/stop toggle"],
       "category": "composer",
-      "description": "Attachments enter the composer shell as wrapping chips, and the send / stop button swaps both icon and state within 150ms.",
-      "note": "The stop button must sit in the same position as the send button so users can “hold the same spot” to stop; Enter sends, Shift+Enter adds a line, and height changes stay instant.",
+      "description": "Attachments enter the single-layer composer shell as wrapping chips, and the send / stop button swaps both icon and state within 150ms.",
+      "note": "The shell is one raised surface; attachments wrap above the textarea, toolbar controls sit on the left and toolbarEnd controls sit right before the send / stop button. Stop must sit in the same position as send so users can “hold the same spot” to stop; Enter sends, Shift+Enter adds a line, and height changes stay instant.",
       "sayThis": "Grow a native textarea inside one rounded shell, wrap removable chips above it, and morph the send icon into a stop square while generating.",
-      "impl": "morph motion.state-change · row-in chip entry · textarea body-lg/body-md",
+      "impl": "single-layer shell · 150ms send/stop morph · row-in chip entry · split toolbar",
       "related": ["message-actions", "stick-to-bottom"],
       "buildWith": ["PromptInput", "IconButton", "Chip", "Textarea", "--motion-state-change"]
+    },
+    {
+      "id": "queue-steer",
+      "component": "PromptInput",
+      "term": "Queue + steer",
+      "aliases": ["queued follow-up", "queue while generating", "steer next"],
+      "category": "composer",
+      "description": "While an answer generates, Enter queues the follow-up draft above the composer; queued rows stay editable, removable, or steerable to send next without stopping the current run.",
+      "note": "Queueing keeps the current answer running; stopping ends it, and steering promotes one queued row to go next. Each row carries Edit, Steer and Remove so a queued message never becomes a hidden trap: editing puts the text back in the draft, and Enter while generating adds another row.",
+      "sayThis": "Queue the follow-up while the answer runs; steer it when you want it sent next.",
+      "impl": "Enter queues while generating · queued rows above textarea · edit / steer / remove · stop stays separate",
+      "related": ["composer-states", "model-effort-trigger"],
+      "buildWith": ["PromptInput", "IconButton", "--motion-row-in"]
     },
     {
       "id": "error-retry",
@@ -312,13 +325,13 @@
     {
       "id": "trace-shell",
       "component": "Trace",
-      "term": "Trace shell",
-      "aliases": ["agent step shell", "shared trace card"],
+      "term": "Trace row",
+      "aliases": ["flat trace", "trace line", "agent step row"],
       "category": "agents",
-      "description": "One card shell with a status mark, heading, optional meta or action and an optional disclosure body shared by reasoning, plan and terminal steps.",
-      "note": "Expansion changes layout instantly and animates only opacity and translate; the action sits beside the trigger so buttons never nest, and the title carries a screen-reader status suffix.",
-      "sayThis": "Wrap each agent step in one themeable card shell with a status mark and disclosure; animate only opacity and translate.",
-      "impl": "status mark · disclosure trigger · opacity/translate only · action outside trigger",
+      "description": "One flat Agent step row with a bare status icon or custom icon, a title, optional meta or trailing action and an optional collapsible body; only opacity and translate animate.",
+      "note": "Running titles carry the shimmer sweep; expansion changes layout instantly and animates only opacity and translate; the action sits beside the trigger so buttons never nest, and the title carries a screen-reader status suffix.",
+      "sayThis": "Render each agent step as one flat row with a bare status icon and disclosure; animate only opacity and translate.",
+      "impl": "flat Trace row · bare status icon · running title shimmer · opacity/translate only",
       "related": ["reasoning-disclosure", "plan-checklist", "terminal-stream"],
       "buildWith": ["Trace", "--motion-row-in", "--motion-state-change"]
     },
@@ -328,12 +341,12 @@
       "term": "Reasoning disclosure",
       "aliases": ["chain of thought", "thinking steps"],
       "category": "agents",
-      "description": "Collapsible reasoning copy shown while a model thinks, with ordered steps or free text, a streaming caret and a finished duration row.",
-      "note": "Keep the thinking block open while status is thinking and collapse it to a short duration label when done; the caret only signals streaming, never a duration, and stays still under reduced motion.",
-      "sayThis": "Collapse the chain of thought into one disclosure row and show the streaming caret only while the model is still thinking.",
-      "impl": "collapsed thinking row · streaming caret · done duration label",
+      "description": "Collapsible reasoning content shown while a model thinks: a flat Trace row carries status and the running-title shimmer, expanded content shows ordered steps or free text without numbered circles, and a streaming caret ends the body.",
+      "note": "Keep the thinking block open while the status is thinking and collapse it to a short duration label when done; the caret only signals streaming, never a duration, and stays still under reduced motion.",
+      "sayThis": "Collapse the chain of thought into one flat Trace row and show the streaming caret only while the model is still thinking.",
+      "impl": "flat Trace row · running title shimmer · streaming caret · done duration label",
       "related": ["trace-shell", "plan-checklist"],
-      "buildWith": ["Reasoning", "Trace", "--motion-caret-blink"]
+      "buildWith": ["Reasoning", "Trace", "--motion-caret-blink", "--motion-shimmer"]
     },
     {
       "id": "plan-checklist",
@@ -341,12 +354,12 @@
       "term": "Plan checklist",
       "aliases": ["proposed plan", "task plan list"],
       "category": "agents",
-      "description": "An ordered plan list with a status mark per step and a done-count summary in the header row.",
-      "note": "A plan is planning work, not tool calls: reuse the Trace shell, show each step's status, and hand tool evidence to ToolTimeline or Terminal.",
-      "sayThis": "List the plan as an ordered checklist with per-step status marks and a done-count summary.",
-      "impl": "ordered checklist · per-step status mark · done-count summary · Trace shell",
+      "description": "Ordered plan of work shown through one flat Trace summary row with a running-title shimmer and a done-count summary; expanded steps use bare status icons and no cards.",
+      "note": "A plan is planning work, not tool calls: reuse the flat Trace summary row, show each step's bare status icon, and hand tool evidence to ToolTimeline or Terminal.",
+      "sayThis": "List the plan as an ordered checklist behind one flat Trace summary row with bare status icons and a done-count summary.",
+      "impl": "flat Trace summary · bare status icons · done-count summary · running title shimmer",
       "related": ["trace-shell", "tool-timeline"],
-      "buildWith": ["Plan", "Trace", "--motion-row-in"]
+      "buildWith": ["Plan", "Trace", "--motion-row-in", "--motion-shimmer"]
     },
     {
       "id": "terminal-stream",
@@ -368,10 +381,10 @@
       "aliases": ["model picker", "effort selector"],
       "category": "composer",
       "description": "One combined trigger that shows the selected model and reasoning effort, opening grouped radio items in a menu.",
-      "note": "Combine model and effort into one trigger when both show in a toolbar; selecting a radio item calls the callback, keeps the menu open so both can change, and Escape restores focus.",
+      "note": "Combine model and effort into one trigger when both show in a toolbar; place it in PromptInput toolbarEnd, immediately before send / stop. Selecting a radio item calls the callback, keeps the menu open so both can change, and Escape restores focus.",
       "sayThis": "Combine model and effort into one labelled trigger backed by grouped radio menu items.",
       "impl": "combined trigger label · RadioGroup · menuitemradio aria-checked · menu stays open",
-      "related": ["composer-states"],
+      "related": ["composer-states", "queue-steer"],
       "buildWith": ["ModelSelector", "Menu", "PromptInput", "--motion-state-change"]
     },
     {
@@ -380,12 +393,12 @@
       "term": "Cited sources",
       "aliases": ["source list", "references"],
       "category": "conversation",
-      "description": "An accessible ordered list of cited sources whose numbers match the inline citations in the answer.",
-      "note": "Each source is a keyboard-reachable link with its title and domain; render nothing when there are no citations, and keep the order aligned with InlineCitation.",
-      "sayThis": "List cited sources below the answer as keyboard-reachable links paired by number with inline citations.",
-      "impl": "ordered source list · title link + domain · matches InlineCitation numbers",
+      "description": "Cited sources collapsed into one flat Trace row: closed by default, expanding to keyboard-reachable title and domain links in citation order with bare numbers and no circular bases.",
+      "note": "Each source is a keyboard-reachable title link with its domain; the row summarizes the count (“Used N sources” or a custom heading), renders nothing when there are no citations, and keeps the order aligned with InlineCitation.",
+      "sayThis": "Collapse cited sources into one “Used N sources” row that expands to keyboard-reachable links paired by number with inline citations.",
+      "impl": "collapsible Trace row · bare numbers · title link + domain · matches InlineCitation numbers",
       "related": ["citation-chip", "reasoning-disclosure"],
-      "buildWith": ["Sources", "InlineCitation"]
+      "buildWith": ["Sources", "InlineCitation", "Trace"]
     }
   ]
 }

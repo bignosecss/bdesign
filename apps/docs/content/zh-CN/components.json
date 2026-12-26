@@ -429,8 +429,8 @@
     }
   },
   "chat": {
-    "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列。",
-    "whenToUse": "组装 agent 对话界面时作为外层容器，内部放 MessageScroller、PromptInput 等独立组件。",
+    "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列，也可通过 composer 插槽把输入区覆盖在对话底部的同一表面上。",
+    "whenToUse": "组装 agent 对话界面时作为外层容器，内部放 MessageScroller、PromptInput 等独立组件；需要 composer 浮在 transcript 上方时使用 composer 与 composerPlacement=\"overlay\"。",
     "whenNotToUse": [
       {
         "case": "只需要一条消息气泡或一个滚动区",
@@ -446,11 +446,16 @@
       }
     ],
     "variants": {},
-    "states": {},
-    "example": "<Chat className=\"h-96\"><MessageScroller label=\"Conversation\"><Message from=\"user\"><Bubble>…</Bubble></Message><Message from=\"assistant\"><Markdown>…</Markdown></Message></MessageScroller><PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
+    "states": {
+      "stacked": "默认：children 与 composer 都在正常流中，按顺序排列并沿用 gap-3；不给 composerPlacement 时保持原有用法。",
+      "overlay": "覆盖：根元素为 relative，children 留在正常流中，composer 位于底部 inset-x-0 bottom-0 z-20 的绝对定位通道；通道 pointer-events-none，只有 composer 容器接收指针事件。"
+    },
+    "example": "<Chat className=\"h-96\" composerPlacement=\"overlay\" composer={<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />}><MessageScroller label=\"Conversation\" stickToBottom className=\"min-h-0 flex-1\">…</MessageScroller></Chat>",
     "counterExample": "<div className=\"flex flex-col gap-2\"><PromptInput … /></div>（漏掉 min-h-0，滚动区无法收缩）",
     "limits": {
-      "layout": "仅提供 flex min-h-0 flex-col gap-3 的布局语义；消息、滚动、输入与产物行为由各自组件负责。",
+      "layout": "默认 stacked 仅提供 flex min-h-0 flex-col gap-3 的布局语义；overlay 时增加 relative 并把 composer 移出正常流；消息、滚动、输入与产物行为由各自组件负责。",
+      "inset": "overlay 模式用 ResizeObserver 测量 composer 通道高度（缺少时立即测量一次）并写入根元素的 --chat-composer-inset（px）；服务端与未测量时默认为 0px；卸载时断开 observer。",
+      "accessibility": "overlay 的 composer 仍位于 children 之后的 DOM 中，键盘焦点顺序从对话区域到 composer；不额外创建 landmark。",
       "type": "继承 font-sans、text-body-md 与 text-content-primary；不渲染额外容器。"
     }
   },
@@ -522,12 +527,12 @@
     }
   },
   "inline-citation": {
-    "description": "行内全圆角引用胶囊；悬停或聚焦时弹出带 overlay 层级的来源卡。",
-    "whenToUse": "在回答正文里标注来源，并让读者就地从胶囊查看来源标题与域名。",
+    "description": "安静的行内引用文字触发器；无描边圆形徽章，悬停或聚焦时弹出带 overlay 层级的来源卡。",
+    "whenToUse": "在回答正文里标注来源，并让读者就地从简短引用查看来源标题与域名。",
     "whenNotToUse": [
       {
         "case": "来源需要独立阅读全文或长列表",
-        "useInstead": "普通链接或页面脚注区域"
+        "useInstead": "Sources 或页面脚注区域"
       },
       {
         "case": "需要在多个来源之间切换的复杂弹层",
@@ -540,23 +545,24 @@
     ],
     "variants": {},
     "states": {
-      "open": "悬停或聚焦胶囊时来源卡打开；受控时由 open / onOpenChange 驱动。",
+      "closed": "默认：触发器以 accent 文字的紧凑行内按钮显示。",
+      "open": "悬停或聚焦触发器时来源卡打开；受控时由 open / onOpenChange 驱动。",
       "reduced-motion": "来源卡直接显示或隐藏，去掉位移、缩放与淡入淡出。"
     },
     "example": "<InlineCitation label=\"Source 1: wrenfield.com\" domain=\"wrenfield.com\" title=\"E-bike battery guide\">1</InlineCitation>",
     "counterExample": "<InlineCitation domain=\"wrenfield.com\" title=\"…\">1</InlineCitation>（label 必填）",
     "limits": {
-      "label": "label 必填，成为引用胶囊的无障碍名称，例如 Source 1: wrenfield.com。",
-      "pill": "全圆角胶囊，标签尽量不超过 12 字符；来源卡不是第二个可聚焦动作。",
-      "elevation": "来源卡使用 elevation-overlay 阴影，不额外叠加边框层级。"
+      "label": "label 必填，成为引用触发器的无障碍名称，例如 Source 1: wrenfield.com。",
+      "trigger": "使用 Button text / xs 的紧凑行内样式，不套圆形描边徽章；标签保持简短。",
+      "elevation": "来源卡使用 elevation-overlay 阴影与 surface.default，不是第二个可聚焦动作。"
     }
   },
   "prompt-input": {
-    "description": "Agent 对话的输入区：圆角外壳内的受控自适应多行 textarea、可移除附件 Chip、底部工具栏插槽，以及随生成态切换的发送/停止按钮。",
-    "whenToUse": "在 agent 对话底部收集多行受控输入，附带可移除附件与模型/强度等工具控件，并在生成中提供停止动作。",
+    "description": "Agent 对话的单层输入区：圆角外壳内包含队列中的后续消息行、受控自适应多行 textarea、可移除附件 Chip、左右分组的底部工具栏，以及随生成态切换的发送/停止按钮。",
+    "whenToUse": "在 agent 对话底部收集多行受控输入，附带可移除附件、排队或插队后续消息与模型等工具控件，并在生成中提供停止动作。",
     "whenNotToUse": [
       {
-        "case": "只需要单行输入，没有附件、工具栏或发送状态",
+        "case": "只需要单行输入，没有附件、队列、工具栏或发送状态",
         "useInstead": "Input"
       },
       {
@@ -571,22 +577,26 @@
     "variants": {},
     "states": {
       "idle": "空闲：textarea 可多行输入；内容非空白或存在附件时发送按钮可用，否则禁用且不提交。",
-      "generating": "生成中：表单标记 aria-busy，发送按钮切换为停止；Enter 不提交而换行；没有 onStop 时按钮禁用。",
+      "generating": "生成中：表单标记 aria-busy，按钮切换为停止；提供 onQueueAdd 且草稿非空/有附件时 Enter 调用 onQueueAdd 且不换行、不清空输入；未提供 onQueueAdd 时 Enter 保持原有换行行为且不提交；没有 onStop 时停止按钮禁用。",
+      "queue": "排队：queued 在 textarea 上方以带 queueLabel 的列表渲染为紧凑行，显示截断文本与附件标签；提供对应回调时才渲染 Edit、Steer、Remove 动作，Steer 为文字按钮，Edit/Remove 为带 label 的图标按钮，均可用键盘到达。",
       "attachments": "有附件时在 textarea 上方换行渲染可移除 Chip；仅附件也可发送；移除按钮在粗指针下至少 24px。",
       "error": "错误：textarea 标记 aria-invalid 并关联错误文案；外壳边框为 border-error-base；错误以 role=alert 渲染在外壳下方；无默认错误文案。",
       "disabled": "禁用：textarea 与主按钮原生禁用，外壳带 data-disabled 与 opacity-50；工具栏控件由调用方同步禁用。",
       "long-text": "长文本：textarea 随内容增长且不做高度动画，最大 208px 后内部滚动，底部工具栏与发送按钮保持固定。",
       "reduced-motion": "发送与停止图标直接替换，附件入场不做位移或淡入；高度与布局始终不参与动画。"
     },
-    "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} error={error} keyboardHint=\"Press Enter to send, Shift+Enter for a new line.\" />",
+    "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} state=\"generating\" onStop={stop} queued={queued} onQueueAdd={queue} onQueueEdit={edit} onQueueSteer={steer} onQueueRemove={remove} toolbar={attach} toolbarEnd={<ModelSelector … />} />",
     "counterExample": "<PromptInput value={value} onValueChange={setValue} onSubmit={send} />（label 必填）",
     "limits": {
       "input": "受控原生多行 textarea；空字符串、纯空白且无附件不会提交。",
       "height": "最小高度 56px（移动）/ 48px（sm 及以上），最大 208px；优先 field-sizing-content，旧浏览器用 scrollHeight 回退。",
-      "keyboard": "Enter 在空闲、非输入法组合、未长按且可发送时提交；Shift+Enter 换行；Cmd/Ctrl+Enter 仅空闲时提交；IME、Enter code 为空的触摸键盘与 Escape 均不劫持。",
+      "keyboard": "Enter 在空闲、非输入法组合、未长按且可发送时提交；生成中且提供 onQueueAdd 时，同样的 Enter 触发排队；Shift+Enter 换行；Cmd/Ctrl+Enter 仅空闲时提交；IME、Enter code 为空的触摸键盘、Alt 与 Escape 均不劫持。",
+      "queue": "PromptInput 不拥有队列或草稿状态：onQueueAdd 只通知调用方（value 与 attachments 由调用方清空）；onQueueEdit / onQueueSteer / onQueueRemove 以 item.id 回调；队列行不改变发送/停止按钮的可用性。",
+      "queue-labels": "queueLabel、steerLabel、editLabel、removeLabel 与 queuedAddLabel 均可本地化；queuedAddLabel 仅在生成中且提供 onQueueAdd 时作为 sr-only 文本经 aria-describedby 关联到 textarea，传空字符串可省略。",
       "send": "发送/停止共用一个 40px filled IconButton，label 随状态在 submitLabel 与 stopLabel 间切换；提交后以 preventScroll 恢复 textarea 焦点。",
       "attachments": "移除按钮的无障碍名称固定为 Remove <label>；仅附件也可发送。",
-      "toolbar": "toolbar 渲染在底部工具行的发送按钮左侧；禁用与溢出由调用方与工具行滚动处理。",
+      "shell": "单层外壳为 rounded-2xl、bg-surface-raised、border-border-control 与 shadow-sm；聚焦 textarea 时显示 focus ring，错误时外壳边框改为 border-error-base。",
+      "toolbar": "toolbar 渲染在底部工具行左侧的 min-w-0 flex-1 overflow-x-auto 容器；toolbarEnd 在同一行紧邻发送/停止按钮左侧；未提供 toolbarEnd 时保持原有布局；禁用与溢出由调用方同步处理。",
       "hint": "keyboardHint 为本地化文案，经 aria-describedby 关联到 textarea；传空字符串可省略。",
       "error": "错误文案由调用方提供，同时设置 aria-invalid 与 aria-describedby。"
     }
@@ -634,7 +644,7 @@
     }
   },
   "message-scroller": {
-    "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest。",
+    "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest；底部会预留 --chat-composer-inset 以避开浮层 composer。",
     "whenToUse": "承载一条对话的多条消息，需要键盘可滚动的命名区域与可选的新消息跟随。",
     "whenNotToUse": [
       {
@@ -654,6 +664,7 @@
     "states": {
       "stickToBottom": "新消息到达或重渲染后自动滚到底部；用户向上滚轮、触摸上滑或滚出 40px 阈值时立即放手。",
       "jump": "离开底部后 Jump to latest 按钮可聚焦并可点击操作；回到阈值内时重新 inert 并淡出。",
+      "composer-inset": "内容底部使用 var(--chat-composer-inset, 0px) 预留浮层 composer 高度；stickToBottom 时叠加 Jump to latest 的 3rem，按钮 bottom 同步上移。",
       "reduced-motion": "Jump to latest 的滚动使用 instant，按钮淡入淡出过渡移除。"
     },
     "example": "<MessageScroller label=\"Conversation\" stickToBottom className=\"h-64\">…</MessageScroller>",
@@ -661,7 +672,8 @@
     "limits": {
       "label": "label 必填，成为 role=region 的无障碍名称。",
       "threshold": "距底部 40px 内视为贴底；向上滚动后停止自动跟随。",
-      "scrollbar": "保留原生滚动条；滚动区域可 Tab 聚焦并带 focus-visible 焦点环。"
+      "scrollbar": "保留原生滚动条；滚动区域可 Tab 聚焦并带 focus-visible 焦点环。",
+      "inset": "未设置 --chat-composer-inset 时按 0px 处理，原有间距不变；该变量由 Chat 的 overlay composer 测量并写入。"
     }
   },
   "message-rail": {
@@ -726,7 +738,7 @@
     ],
     "variants": {
       "dots": "三点依次上浮，适合短等待。",
-      "shimmer": "状态词上有窄幅扫光，适合 Thinking 这类短状态。",
+      "shimmer": "可读的常亮基底保持可见，一道固定 4.5rem 宽的高光带扫过状态词；适合 Thinking 这类短状态。",
       "ticker": "带计时数字的状态词，tabular-nums 保持宽度稳定。",
       "phase": "阶段名切换时旧词用 swap-out 淡出、新词用 swap-in 淡入。"
     },
@@ -742,11 +754,12 @@
     "limits": {
       "label": "label 必填；循环不能脱离状态词单独使用。",
       "phase": "phase 变体用旧词宽度做定位，标签应保持短句；reduced motion 下直接替换。",
-      "durations": "不能传入任意时长；节奏只来自 motion token。"
+      "durations": "不能传入任意时长；节奏只来自 motion token。",
+      "shimmer": "基底层用 content.secondary 混透明（不用 content.tertiary），在 surface.muted 上保持 4.5:1 以上对比；reduced motion 与 forced colors 下文字静止。"
     }
   },
   "streaming-text": {
-    "description": "四种流式文本呈现：新块淡入、末尾方块光标、逐字打字机与已提交的 markdown 片段。",
+    "description": "五种流式文本呈现：新块淡入、末尾方块光标、逐字打字机、流式纯文本逐词模糊浮现，以及已提交的 markdown 片段。",
     "whenToUse": "回答正在流式到达时，用与出现方式匹配的变体把 token 变成可读的文本。",
     "whenNotToUse": [
       {
@@ -770,18 +783,20 @@
       "fade": "已提交的 markdown 块按 stream-in token 淡入；块内继续增长的文字不重播动画。",
       "caret": "流式文本末尾的方块光标，streaming=false 时移除。",
       "typewriter": "短句按 45ms 或 motion.typewriter token 逐字显示，节奏在播放中可暂停。",
+      "blur-in": "纯文本按词或 CJK 字素分段；只有新到达的单元按 blur-in token 从透明模糊（4px）浮现到清晰，150ms ease-out，错开 40ms，调度总时长封顶 320ms；旧单元不重播。",
       "markdown": "已提交片段；emphasis 片段闪一次 markdown-flash。"
     },
     "states": {
       "typewriter-playing": "playing=false 时暂停逐字计时，保留已经显示的字符。",
       "typewriter-complete": "整段文本显示后触发一次 onComplete。",
-      "streaming": "caret 变体在 streaming=true 时显示光标。",
-      "reduced-motion": "淡入与闪烁移除，打字机直接显示完整文本。"
+      "streaming": "caret 变体在 streaming=true 时显示光标；blur-in 只给新到达的单元加模糊浮现并保持光标。",
+      "reduced-motion": "模糊浮现、淡入与闪烁移除，文字立即满不透明度显示，打字机直接显示完整文本。"
     },
-    "example": "<StreamingText variant=\"fade\" blocks={[\"First block\", \"Second block\"]} />",
+    "example": "<StreamingText variant=\"blur-in\" text=\"Battery life is the strongest angle.\" streaming />",
     "counterExample": "<StreamingText variant=\"caret\" text=\"…\" streaming={false} /> 时仍期待光标出现（光标只在 streaming 为真时保留）",
     "limits": {
       "typewriter": "只适合短句或开场白；长回答逐字显示会让人等待。",
+      "blur-in": "按前缀增长识别新单元，整段替换会重置前缀；新单元错开 40ms，调度总时长封顶 320ms。",
       "markdown": "调用方只在语义边界提交 emphasis 片段，组件不做增量解析。",
       "durations": "节奏只来自 motion token，不接受自定义 duration。"
     }
@@ -822,7 +837,7 @@
     }
   },
   "tool-timeline": {
-    "description": "带竖轨的有序工具行；新行用 row-in 进入，状态点从旋转弧交叉淡化为对勾。",
+    "description": "扁平的有序工具行：每行使用裸状态图标或工具图标，运行中标题展示 shimmer；新行用 row-in 进入，不再使用竖轨或圆底。",
     "whenToUse": "一次回答包含多个工具调用，需要按顺序展示进度与结果，并给出计数标题时。",
     "whenNotToUse": [
       {
@@ -840,19 +855,20 @@
     ],
     "variants": {},
     "states": {
-      "queued": "等待执行：显示中性圆点。",
-      "running": "执行中：显示旋转弧。",
-      "done": "完成：旋转弧交叉淡化为对勾。",
-      "error": "失败：圆点切换为 error 色。",
-      "heading": "传入 heading 时作为 aria-live=polite 的计数标签显示。",
-      "reduced-motion": "新行 row-in 与状态交叉淡化立即完成。"
+      "queued": "等待执行：显示裸时钟图标，状态词经 sr-only 补全 Queued。",
+      "running": "执行中：显示裸旋转弧，标题走 bds-chat-shimmer-text 扫光，sr-only 补全 Running。",
+      "done": "完成：显示裸对勾图标，状态词经 sr-only 补全 Done。",
+      "error": "失败：显示裸三角感叹号与 error 色标题，状态词经 sr-only 补全 Error。",
+      "icon": "传入 icon 时替代默认状态图标；状态仍保留在 data-status 与 sr-only 文本中。",
+      "heading": "传入 heading 时作为 aria-live=polite 的计数标签显示在列表上方。",
+      "reduced-motion": "新行 row-in、标题 shimmer 与状态弧立即静止，标题和状态词保持可读。"
     },
     "example": "<ToolTimeline label=\"Tool activity\" heading=\"Running 2 tools\" items={[{ id: \"search\", title: \"Searching\", status: \"running\" }]} />",
     "counterExample": "<ToolTimeline items={items} label=\"\" />（label 必填）",
     "limits": {
-      "order": "列表使用 ol；每条 item 的 id 必须唯一。",
+      "order": "列表使用 ol；每条 item 的 id 必须唯一，顺序即展示顺序。",
       "label": "label 必填，成为列表的无障碍名称。",
-      "rail": "竖轨是纯装饰（1px border-strong），不承载交互。"
+      "row": "行不套卡片、竖轨或圆形底座；图标固定为 16px，只有可选的 tool icon 可覆盖默认状态图标。"
     }
   },
   "menu": {
@@ -1137,7 +1153,7 @@
     }
   },
   "markdown": {
-    "description": "把助手回答渲染为 GFM：标题、列表、表格、引用、链接、行内 code 与围栏代码；默认忽略原始 HTML、校验链接协议，围栏代码交给 CodeBlock。",
+    "description": "把助手回答渲染为 GFM：标题、列表、表格、引用、链接、行内 code 与围栏代码；默认忽略原始 HTML、校验链接协议，围栏代码交给 CodeBlock，流式回答中新到达的词会模糊浮现。",
     "whenToUse": "渲染助手回答、文档片段或任何作者编写的 Markdown 正文，需要 bdesign 排版、安全链接与引用胶囊时使用。",
     "whenNotToUse": [
       {
@@ -1156,9 +1172,9 @@
     "variants": {},
     "states": {
       "static": "静态正文：块在挂载时按 stream-in 淡入一次，之后不再重播。",
-      "streaming": "流式回答：根节点 aria-busy，末尾显示闪烁光标，提交的块淡入。",
+      "streaming": "流式回答：根节点 aria-busy，末尾显示闪烁光标，提交的块淡入；新到达的纯文本词或字素在 150ms 内模糊浮现，旧文本不重播。",
       "flash": "已提交的 bold、链接与行内 code 用 markdown-flash 闪一次。",
-      "reduced-motion": "块淡入与光标闪烁移除，闪烁 token 保留静态 accent-container 底色。"
+      "reduced-motion": "模糊浮现、块淡入与光标闪烁移除，文字立即完整显示，闪烁 token 保留静态 accent-container 底色。"
     },
     "example": "<Markdown citations={{ \"source-1\": { label: \"Source 1: wrenfield.com\", domain: \"wrenfield.com\", title: \"Deploy timings\" } }}>{\"The slowdown started with **the 14:05 deploy**[1](citation:source-1).\"}</Markdown>",
     "counterExample": "<Markdown>{\"<script>alert(1)</script>\"}</Markdown>（原始 HTML 被忽略，不执行）",
@@ -1166,19 +1182,19 @@
       "html": "原始 HTML 一律忽略，不加载 rehype-raw；需要 HTML 时由调用方另行清洗。",
       "links": "链接只允许 http(s)、mailto、tel、相对地址与 citation:；其他协议输出为空。",
       "citations": "只有 citations 中存在对应 id 的 citation: 链接才渲染 InlineCitation，缺失时退化为纯文本。",
-      "streaming": "flash 只在语义块提交时触发；组件不做增量 Markdown 解析。"
+      "streaming": "flash 只在语义块提交时触发；blur-in 跳过 code、表格、原始 HTML、math 与 svg，整段替换会重置前缀；组件不做增量 Markdown 解析。"
     }
   },
   "trace": {
-    "description": "共享的 Agent 步骤外壳：一张卡片承载状态标记、标题、可选 meta 或尾部动作与可折叠详情；展开即时改变布局，仅 opacity 与 translate 过渡。",
-    "whenToUse": "展示 Agent 工作流里的单个步骤（推理、计划、终端命令），并让 Reasoning、Plan、Terminal 共享同一套标题行与折叠交互时。",
+    "description": "共享的扁平 Agent 步骤行：裸状态图标或自定义图标、标题、可选 meta、尾部动作和可折叠详情；展开内容缩进在左侧细线下，仅 opacity / translate 过渡。",
+    "whenToUse": "展示 Agent 工作流里的单个步骤（推理、计划、终端命令等），并让 Reasoning、Plan、Terminal 共享同一套扁平行、运行中标题 shimmer 与折叠交互时。",
     "whenNotToUse": [
       {
         "case": "展开后要展示工具调用的输入输出证据",
         "useInstead": "ToolCall"
       },
       {
-        "case": "多个工具调用需要排在竖轨上展示进度",
+        "case": "多个工具调用需要按顺序展示进度",
         "useInstead": "ToolTimeline"
       },
       {
@@ -1188,27 +1204,29 @@
     ],
     "variants": {},
     "states": {
-      "queued": "等待：状态标记显示中性圆点。",
-      "running": "执行中：旋转弧播放，标题经 sr-only 补全 Running 状态。",
-      "done": "完成：旋转弧交叉淡化为对勾。",
-      "error": "失败：圆点切换为 error 色。",
+      "queued": "等待：显示裸时钟图标，标题用次要色，状态词经 sr-only 补全 Queued。",
+      "running": "执行中：显示裸旋转弧，标题走 bds-chat-shimmer-text 扫光，sr-only 补全 Running；reduced motion 下弧与 shimmer 静止、标题可读。",
+      "done": "完成：显示裸对勾图标，标题用次要色，sr-only 补全 Done。",
+      "error": "失败：显示裸三角感叹号，图标与标题使用 error 色，sr-only 补全 Error。",
+      "icon": "传入 icon 时替代默认状态图标；状态仍保留在 data-status 与 sr-only 文本中。",
       "collapsed": "默认折叠，只显示标题行；有 children 时标题行是 disclosure 触发按钮。",
-      "expanded": "展开面板显示 children；只有 opacity / translate 过渡，不做高度动画。",
+      "expanded": "展开内容缩进在标题下方并带左侧 border 细线；只有 opacity / translate 过渡，不做高度动画。",
       "action": "action 作为触发按钮的兄弟节点渲染，不进入触发按钮的无障碍名称。",
-      "static": "collapsible=false 或没有 children 时只渲染标题行，children 仍直接显示在分隔线下方。",
-      "reduced-motion": "chevron 旋转与面板淡入位移立即完成，面板直接显示。"
+      "static": "collapsible=false 或没有 children 时只渲染静态标题行；children 仍显示在左侧细线下方。",
+      "reduced-motion": "chevron 旋转与面板淡入位移立即完成，标题 shimmer 与状态弧保持静止且文本可读。"
     },
     "example": "<Trace title=\"Read the sync hook\" status=\"done\" meta=\"12 lines\" defaultOpen><p>Reuses the existing retry callback.</p></Trace>",
     "counterExample": "<Trace title=\"Read the sync hook\" status=\"done\" action={<button>复制</button>}>{/* 可折叠时 action 不放进 trigger 内部 */}</Trace>",
     "limits": {
-      "layout": "展开即时改变布局，不得对 height 或 grid-template 做过渡。",
+      "layout": "展开即时改变布局，不得对 height 或 grid-template 做过渡；扁平行不套 Card。",
       "heading": "title 必填；标题单行省略，完整标题与状态名仍可被辅助技术读取。",
       "action": "action 放在触发按钮之外，避免按钮内嵌套按钮。",
-      "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除。"
+      "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除；左侧细线与正文一起缩进。",
+      "row": "行使用 min-h-7 / py-1 的紧凑扁平行，hover 与 focus 背景为 surface.muted 圆角。"
     }
   },
   "reasoning": {
-    "description": "模型思考时展示的可折叠推理内容：有序步骤或自由文本、流式光标与状态，由 Trace 的 disclosure 提供键盘与读屏语义。",
+    "description": "模型思考时展示的可折叠推理内容：扁平 Trace 行承载状态与运行中标题 shimmer，展开后显示无编号圆点的有序步骤或自由文本、流式光标。",
     "whenToUse": "模型还在推理、回答尚未开始时，把思考步骤或推理文本收成可展开的一段，并在结束后保留“思考了多久”的结论行。",
     "whenNotToUse": [
       {
@@ -1226,23 +1244,23 @@
     ],
     "variants": {},
     "states": {
-      "thinking": "思考中：状态标记显示旋转弧，默认展开时末尾显示流式光标。",
-      "done": "已完成：状态标记换成对勾，默认不显示光标，标题可改为“已思考 N 秒”。",
-      "error": "失败：状态标记切换为 error 色，推理内容保留。",
-      "collapsed": "折叠：只显示标题行与状态，不渲染面板内容。",
+      "thinking": "思考中：Trace 行显示裸旋转弧与标题 shimmer，默认展开时末尾显示流式光标。",
+      "done": "已完成：裸对勾替代旋转弧，默认不显示光标，标题可改为“已思考 N 秒”。",
+      "error": "失败：裸三角感叹号与 error 色标题替代运行状态，推理内容保留。",
+      "collapsed": "折叠：只显示扁平标题行与状态，不渲染面板内容。",
       "streaming": "streaming 显式控制末尾光标；缺省时仅在 thinking 状态显示。",
-      "reduced-motion": "步骤入场位移和光标闪烁移除，光标保持可见但静止。"
+      "reduced-motion": "步骤入场位移、标题 shimmer、状态弧与光标闪烁全部静止，内容与状态词保持可读。"
     },
     "example": "<Reasoning title=\"Thinking through the fix\" status=\"thinking\" steps={[{ id: \"hook\", text: \"Reuse the retry callback.\" }]} />",
     "counterExample": "<Reasoning title=\"Thinking\" status=\"thinking\" defaultOpen />（没有 steps 或 children，没有可展开内容）",
     "limits": {
-      "steps": "步骤按顺序渲染为 ol；每步 id 必须唯一。",
+      "steps": "步骤按顺序渲染为 ol 并保留 list 语义；不绘制编号圆点或嵌套卡片，每步 id 必须唯一。",
       "streaming": "光标只挂在最后一步或自由文本末尾；只做流式指示，不做计时。",
       "body": "需要可展开内容；steps 与 children 都没有时不渲染面板。"
     }
   },
   "plan": {
-    "description": "有序的计划步骤列表：每步带状态标记与完成数摘要，复用 Trace 外壳并从标题行折叠。",
+    "description": "有序的计划步骤列表：复用扁平 Trace 摘要行展示进度摘要与运行中标题 shimmer，展开后每步使用裸状态图标，不套卡片。",
     "whenToUse": "Agent 在动手前或执行中列出分步计划，需要让读者看到每步状态和整体进度摘要时。",
     "whenNotToUse": [
       {
@@ -1260,17 +1278,17 @@
     ],
     "variants": {},
     "states": {
-      "queued": "全部等待或尚未开始：标题状态点为中性圆点，摘要显示已完成步数。",
-      "running": "至少一步执行中：标题旋转弧播放，对应步骤显示旋转弧。",
-      "done": "全部步骤完成：标题切换为对勾，摘要显示全部完成。",
-      "error": "任一步骤失败：标题状态点切换为 error 色，失败步骤保留在列表中。",
-      "collapsed": "默认展开；可通过标题行的 disclosure 按钮折叠或由 open 控制。",
-      "reduced-motion": "行入场位移与状态交叉淡化立即完成。"
+      "queued": "全部等待或尚未开始：摘要行显示裸时钟图标，摘要显示已完成步数。",
+      "running": "至少一步执行中：摘要行显示裸旋转弧与标题 shimmer，对应步骤显示裸旋转弧。",
+      "done": "全部步骤完成：摘要行切换为裸对勾图标，摘要显示全部完成。",
+      "error": "任一步骤失败：摘要行与失败步骤使用裸三角感叹号及 error 色，失败步骤保留在列表中。",
+      "collapsed": "默认展开；可通过摘要行的 disclosure 按钮折叠或由 open 控制。",
+      "reduced-motion": "行入场位移、标题 shimmer 与状态弧立即静止，步骤与状态词保持可读。"
     },
     "example": "<Plan label=\"Refactor steps\" items={[{ id: \"read\", title: \"Read the sync hook\", status: \"done\" }, { id: \"edit\", title: \"Add a retry button\", status: \"running\" }]} />",
     "counterExample": "<Plan items={[]} label=\"\" />（label 必填）",
     "limits": {
-      "order": "列表使用 ol 语义；每步 id 必须唯一。",
+      "order": "列表使用 ol 语义；每步 id 必须唯一，不使用编号圆点底座。",
       "label": "label 必填，成为有序列表的无障碍名称。",
       "summary": "默认摘要文案为英文；需要本地化时传入 summary。",
       "scope": "计划步骤不是工具调用；工具证据交给 ToolTimeline 或 Terminal。"
@@ -1312,8 +1330,8 @@
     }
   },
   "sources": {
-    "description": "可访问的引用来源有序列表：每项是可键盘触达的标题与域名链接，顺序与 InlineCitation 编号一致。",
-    "whenToUse": "回答中引用了来源后，在正文下方列出每条来源的标题、域名和链接，方便读者与键盘用户逐一打开。",
+    "description": "折叠为单条扁平 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接，不再使用编号圆底。",
+    "whenToUse": "回答中引用了来源后，在正文下方以“Used N sources”或自定义标题收成一行，需要时再展开逐条打开。",
     "whenNotToUse": [
       {
         "case": "只在正文里标注单条引用，不需要独立列表",
@@ -1330,17 +1348,20 @@
     ],
     "variants": {},
     "states": {
-      "cited": "列出每条来源：序号与 InlineCitation 编号一致，标题为链接文本，下方显示域名。",
-      "empty": "items 为空时不渲染任何内容（when citing）。",
-      "reduced-motion": "没有动画；链接状态仅做颜色过渡并在 reduced motion 下保持可用。"
+      "collapsed": "默认折叠：单行显示地球图标、heading（缺省为 Used N sources）、数量标签与 chevron。",
+      "expanded": "展开后按引用顺序显示有序来源行：裸序号、标题链接与域名。",
+      "empty": "items 为空时不渲染任何内容。",
+      "controlled": "可通过 defaultOpen 非受控展开，或通过 open / onOpenChange 受控展开。",
+      "reduced-motion": "行悬停颜色变化保留，面板位移与淡入立即完成，chevron 不旋转。"
     },
-    "example": "<Sources heading=\"Sources\" label=\"Cited sources\" items={[{ id: \"wrenfield\", title: \"Battery guide\", domain: \"wrenfield.com\", href: \"https://wrenfield.com/battery-guide\" }]} />",
+    "example": "<Sources heading=\"Sources\" summary=\"2 sources\" label=\"Cited sources\" items={[{ id: \"wrenfield\", title: \"Battery guide\", domain: \"wrenfield.com\", href: \"https://wrenfield.com/battery-guide\" }]} />",
     "counterExample": "<Sources items={[]} label=\"\" />（label 必填；空列表不渲染）",
     "limits": {
-      "label": "label 必填，成为有序列表的无障碍名称；heading 可选，用于可见标题。",
-      "order": "按引用顺序排列，列表使用 ol 语义；序号圆点 aria-hidden，不重复播报。",
-      "href": "href 由调用方提供并直接渲染为同标签页链接，不强制 target=_blank。",
-      "trailing": "不包含关闭或折叠动作；来源列表始终可见，便于辅助技术线性读取。"
+      "label": "label 必填，成为展开后有序列表的无障碍名称；heading 可选，作为折叠行标题。",
+      "summary": "summary 可本地化自定义标题旁的数量标签；缺省显示 N source(s)。",
+      "order": "按引用顺序排列，列表使用 ol 语义；裸序号 aria-hidden，不重复播报。",
+      "href": "href 由调用方提供并直接渲染为同标签页链接，不强制 target=_blank，也不附加新标签页提示。",
+      "trailing": "没有关闭动作；折叠由 Trace 的 disclosure 按钮承担，空列表直接不渲染。"
     }
   },
   "model-selector": {

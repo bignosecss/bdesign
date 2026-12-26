@@ -22,8 +22,8 @@ const VOCABULARY_PAGES = chatVocabularyComponents.map((component) => ({
 }));
 
 test.describe("AI chat vocabulary on component pages", () => {
-  test("renders all 27 terms with metadata on their owning component pages", async ({ page }) => {
-    expect(chatTerms).toHaveLength(27);
+  test("renders all 28 terms with metadata on their owning component pages", async ({ page }) => {
+    expect(chatTerms).toHaveLength(28);
     let seen = 0;
 
     for (const { slug, terms } of VOCABULARY_PAGES) {
@@ -44,7 +44,7 @@ test.describe("AI chat vocabulary on component pages", () => {
       seen += terms.length;
     }
 
-    expect(seen).toBe(27);
+    expect(seen).toBe(28);
   });
 
   test("pauses and resumes every demo on a vocabulary page", async ({ page }) => {
@@ -107,7 +107,7 @@ test.describe("AI chat vocabulary on component pages", () => {
     expect(errors).toEqual([]);
   });
 
-  test("renders the citation as a full-radius pill", async ({ page }) => {
+  test("renders the citation as a quiet inline text trigger", async ({ page }) => {
     await page.goto("/docs/components/inline-citation/", { waitUntil: "networkidle" });
 
     const citation = page.locator(
@@ -120,10 +120,15 @@ test.describe("AI chat vocabulary on component pages", () => {
       return {
         radius: Number.parseFloat(style.borderTopLeftRadius),
         height: node.getBoundingClientRect().height,
+        borderTopWidth: Number.parseFloat(style.borderTopWidth),
+        background: style.backgroundColor,
       };
     });
     expect(shape.height).toBeGreaterThan(0);
-    expect(shape.radius).toBeGreaterThanOrEqual(shape.height / 2 - 0.5);
+    expect(shape.radius).toBeGreaterThan(0);
+    expect(shape.radius).toBeLessThan(shape.height / 2);
+    expect(shape.borderTopWidth).toBe(0);
+    expect(shape.background).toBe("rgba(0, 0, 0, 0)");
   });
 
   test("uses an icon-only IconButton for composer send and stop", async ({ page }) => {
@@ -151,15 +156,51 @@ test.describe("AI chat vocabulary on component pages", () => {
     await expect(drawer.getByRole("button", { name: /close panel/i })).toBeVisible();
   });
 
-  test("keeps the narrow shimmer sweep and a readable forced-colors fallback", async ({ page }) => {
+  test("keeps the fixed-width shimmer band and a readable forced-colors fallback", async ({
+    page,
+  }) => {
     await page.goto("/docs/components/status-indicator/", { waitUntil: "networkidle" });
     const shimmer = page.locator('article[data-term="shimmer-label"] .bds-chat-shimmer-text');
+    await expect(shimmer).toBeVisible();
 
     const gradient = await shimmer.evaluate((node) => getComputedStyle(node).backgroundImage);
-    expect(gradient).toContain("48%");
-    expect(gradient).toContain("52%");
-    await expect(shimmer).toHaveCSS("background-size", "200% 100%");
+    expect(gradient.match(/linear-gradient/gu) ?? []).toHaveLength(2);
+    expect(gradient).not.toContain("48%");
+    expect(gradient).not.toContain("52%");
+    // The constant base layer spans 100% of the text; the highlight band is a fixed 4.5rem (72px).
+    await expect(shimmer).toHaveCSS("background-size", "72px 100%, 100% 100%");
     await expect(shimmer).toHaveCSS("animation-name", "chat-shimmer");
+    await expect(shimmer).toHaveCSS("animation-duration", "1.8s");
+
+    const travel = await page.evaluate(async () => {
+      const chunks: string[] = [];
+      const visit = (rules: CSSRuleList) => {
+        for (const rule of rules) {
+          if (rule instanceof CSSKeyframesRule && rule.name === "chat-shimmer") {
+            chunks.push(rule.cssText);
+          } else if ("cssRules" in rule && rule.cssRules) {
+            visit(rule.cssRules as CSSRuleList);
+          }
+        }
+      };
+      for (const sheet of document.styleSheets) {
+        try {
+          visit(sheet.cssRules);
+        } catch {
+          if (sheet.href) {
+            try {
+              chunks.push(await (await fetch(sheet.href)).text());
+            } catch {
+              // Ignore unreadable cross-origin stylesheets.
+            }
+          }
+        }
+      }
+      return chunks.join("\n");
+    });
+    expect(travel).not.toContain("200%");
+    expect(travel).toContain("var(--bds-chat-shimmer-band");
+    expect(travel).toContain("100% + var(--bds-chat-shimmer-band");
 
     await page.emulateMedia({ forcedColors: "active" });
     await expect(shimmer).toHaveCSS("background-image", "none");
@@ -174,6 +215,73 @@ test.describe("AI chat vocabulary on component pages", () => {
     expect(forced.textFill).toBe(forced.color);
     expect(forced.textFill).not.toBe("rgba(0, 0, 0, 0)");
   });
+
+  test("blurs only newly arrived words in the streaming blur-in demo", async ({ page }) => {
+    await page.goto("/docs/components/streaming-text/", { waitUntil: "networkidle" });
+    const demo = page.locator('[data-demo="streaming-blur-in"]');
+    await demo.scrollIntoViewIfNeeded();
+    await demo.getByRole("button", { name: "Replay streaming blur-in" }).click();
+
+    await expect(demo.locator("[data-stream-blur]").first()).toBeVisible();
+    await expect(demo).toContainText("Based on your marketing meeting");
+  });
+
+  test("shows the blur-in vocabulary demo as static text under reduced motion", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/docs/components/streaming-text/", { waitUntil: "networkidle" });
+    const demo = page.locator('[data-demo="streaming-blur-in"]');
+    await expect(demo).toContainText("Prompt volumes exceed 5,000 a week");
+    await expect(demo.locator("[data-stream-blur]")).toHaveCount(0);
+  });
+
+  test("queues, steers, edits and removes follow-ups in the queue + steer demo", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/prompt-input/", { waitUntil: "networkidle" });
+    const pause = page.getByRole("button", { name: "Pause all demos" });
+    await pause.scrollIntoViewIfNeeded();
+    await pause.click();
+    await expect(page.getByTestId("chat-vocabulary")).toHaveAttribute("data-playing", "false");
+
+    const demo = page.locator('[data-demo="queue-steer"]');
+    await demo.scrollIntoViewIfNeeded();
+    const queue = demo.getByRole("list", { name: "Queued messages" });
+    const rows = queue.getByRole("listitem");
+    const textarea = demo.getByRole("textbox", { name: "Message" });
+    const initialRows = await rows.count();
+    expect(initialRows).toBeGreaterThan(0);
+
+    await textarea.fill("Follow up with the pricing table");
+    await textarea.press("Enter");
+    await expect(queue.getByText("Follow up with the pricing table")).toBeVisible();
+    await expect(rows).toHaveCount(initialRows + 1);
+
+    await rows
+      .filter({ hasText: "Follow up with the pricing table" })
+      .getByRole("button", { name: "Steer" })
+      .click();
+    await expect(queue.getByText("Follow up with the pricing table")).toHaveCount(0);
+    await expect(rows).toHaveCount(initialRows);
+
+    await textarea.fill("Remove this queued row");
+    await textarea.press("Enter");
+    await expect(queue.getByText("Remove this queued row")).toBeVisible();
+    await rows
+      .filter({ hasText: "Remove this queued row" })
+      .getByRole("button", { name: "Remove queued message" })
+      .click();
+    await expect(queue.getByText("Remove this queued row")).toHaveCount(0);
+    await expect(rows).toHaveCount(initialRows);
+
+    const firstRow = rows.first();
+    const firstText = (await firstRow.locator("span").first().textContent())?.trim() ?? "";
+    expect(firstText.length).toBeGreaterThan(0);
+    await firstRow.getByRole("button", { name: "Edit queued message" }).click();
+    await expect(textarea).toHaveValue(firstText);
+    await expect(rows).toHaveCount(initialRows - 1);
+  });
 });
 
 test.describe("Chinese vocabulary parity", () => {
@@ -185,7 +293,7 @@ test.describe("Chinese vocabulary parity", () => {
     await expect(page.getByRole("heading", { name: "词汇表", level: 2 })).toBeVisible();
     const cards = page.locator("article[data-term]");
     await expect(cards).toHaveCount(4);
-    await expect(cards.first()).toContainText("新插入的文本块先透明");
+    await expect(cards.first()).toContainText("只有新到达的词");
     await expect(page.getByRole("button", { name: ZH.docs.vocabularyPause })).toBeVisible();
     await expect(page.getByTestId("chat-vocabulary")).toHaveAttribute("data-playing", "true");
 

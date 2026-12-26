@@ -38,14 +38,14 @@
       "id": "streaming-blur-in",
       "component": "StreamingText",
       "term": "Streaming blur-in",
-      "aliases": ["block fade-in", "de-blur reveal"],
+      "aliases": ["per-word blur-in", "streamed word reveal", "de-blur reveal"],
       "category": "streaming",
-      "description": "新插入的文本块先透明，再在 600ms 内淡入；块内继续增长的文字不再逐个做动画。",
-      "note": "T3 Code 没有逐词 filter: blur；它给新插入的 markdown block 加 opacity 0→1、600ms ease-out 和 @starting-style。录屏里的“模糊”更多是半透明与视频压缩的观感。",
-      "sayThis": "Fade each newly inserted markdown block in over 600ms with @starting-style; keep opacity only and don't animate every token.",
-      "impl": "opacity 0→1 · 600ms ease-out · @starting-style · block-level · no filter",
+      "description": "流式到达的纯文本里，只有新到达的词（或 CJK 字素）先透明模糊，再在 150ms 内恢复清晰；已经出现的旧文本保持不动。",
+      "note": "新到达的单元以 filter blur(4px)→0 和 opacity 0→1 在 150ms ease-out 内浮现；单元之间错开 40ms，总调度封顶 320ms，让快速流不会排队堆积。旧单元不重播，代码与表格保留整块淡入；reduced motion 下文字直接满不透明度且无模糊。整块插入的 600ms 淡入（motion.stream-in）是单独的一层。",
+      "sayThis": "Blur in only the words that just arrived: opacity 0→1 and blur 4px→0 over 150ms, staggered 40ms; never replay old words.",
+      "impl": "opacity 0→1 · filter blur(4px)→0 · 150ms ease-out · 40ms stagger · 320ms backlog cap · words / CJK graphemes",
       "related": ["streaming-caret", "progressive-markdown", "typewriter"],
-      "buildWith": ["StreamingText", "--motion-stream-in"]
+      "buildWith": ["StreamingText", "--motion-blur-in", "--motion-stream-in"]
     },
     {
       "id": "streaming-caret",
@@ -92,10 +92,10 @@
       "term": "Shimmer label",
       "aliases": ["shimmer text", "thinking shimmer"],
       "category": "status",
-      "description": "一道高光扫过 “Thinking…”，表示模型正在工作。",
-      "note": "用状态词加扫光，不用无限 spinner；文字本身说明“在做什么”。",
-      "sayThis": "Show a ‘Thinking…’ label with a slow shimmer sweep instead of a spinner.",
-      "impl": "background-clip:text · narrow 200% sweep · motion.shimmer",
+      "description": "一条可读的常亮基底保持可见，一道固定 4.5rem 宽的高光带反复扫过 “Thinking…”，表示模型正在工作。",
+      "note": "基底层用 content.secondary 混透明（不用 content.tertiary），整个循环里文字都保持可读；移动的高光带用 content.primary，在 1.8s linear 内扫过整个词。用带状态词的 shimmer，不用无限 spinner；reduced motion 与 forced colors 下文字静止可读。",
+      "sayThis": "Show a ‘Thinking…’ label with a constant readable base and one fixed-width highlight band sweeping across it, not a spinner.",
+      "impl": "background-clip:text · constant base + 4.5rem band sweep · 1.8s linear · motion.shimmer",
       "related": ["phase-label", "typing-dots"],
       "buildWith": ["StatusIndicator", "--motion-shimmer"]
     },
@@ -142,14 +142,14 @@
       "id": "tool-timeline",
       "component": "ToolTimeline",
       "term": "Tool-call timeline",
-      "aliases": ["activity rail", "agent timeline"],
+      "aliases": ["tool log", "flat tool timeline", "tool activity rows"],
       "category": "agents",
-      "description": "工具行沿竖线逐条出现：空心点 → 旋转弧 → 对勾。",
-      "note": "竖线是时间轴隐喻，stagger 由真实事件驱动，不做装饰。计数标签 “Running N tools” 让人知道规模。",
-      "sayThis": "Render each tool call on a vertical timeline: queued dot, spinning arc, checkmark.",
-      "impl": "event-driven stagger · 950ms/row · rail 1px · motion.spin",
+      "description": "扁平的有序工具行：每行是裸状态图标或工具图标加标签，运行中行的标题带 shimmer 扫光，不再使用竖轨或圆底。",
+      "note": "stagger 由真实事件驱动，不做装饰。计数标签 “Running N tools” 让人知道规模；完成行显示裸对勾，运行中行带 shimmer。",
+      "sayThis": "Render tool calls as flat rows: bare status icon, label, and shimmer on the running title.",
+      "impl": "flat rows · shimmer on running title · row-in 150ms · motion.spin",
       "related": ["tool-call-card", "status-ticker", "crossfade-swap"],
-      "buildWith": ["ToolTimeline", "--motion-row-in", "--motion-spin"]
+      "buildWith": ["ToolTimeline", "--motion-row-in", "--motion-spin", "--motion-shimmer"]
     },
     {
       "id": "crossfade-swap",
@@ -219,14 +219,14 @@
     {
       "id": "citation-chip",
       "component": "InlineCitation",
-      "term": "Citation chip",
-      "aliases": ["source chip", "citation pill"],
+      "term": "Inline citation",
+      "aliases": ["inline reference", "source trigger"],
       "category": "conversation",
-      "description": "行内小胶囊标注来源，悬停展开来源卡片。",
-      "note": "阅读流不中断；脚注会把视线拉到页尾。hover card 从 chip 的位置长出来。",
-      "sayThis": "Use inline citation chips that open a source hover card on hover or focus.",
-      "impl": "full-radius pill · hover/focus card · motion.state-change · elevation-overlay",
-      "related": ["progressive-markdown", "message-actions"],
+      "description": "安静的行内引用触发器，不再套圆形徽章；悬停或聚焦时在浮层高度弹出带标题与域名的来源卡。",
+      "note": "阅读流不中断；脚注会把视线拉到页尾。hover card 从触发器位置展开，触发器本身是 accent 文字，不是胶囊或徽章。",
+      "sayThis": "Use quiet inline citation triggers that open a source hover card on hover or focus.",
+      "impl": "quiet inline text trigger · hover/focus card · motion.state-change · elevation-overlay",
+      "related": ["progressive-markdown", "sources-list"],
       "buildWith": ["InlineCitation", "--motion-state-change", "--elevation-overlay"]
     },
     {
@@ -261,12 +261,25 @@
       "term": "Composer states",
       "aliases": ["composer morph", "send/stop toggle"],
       "category": "composer",
-      "description": "附件 chip 进入圆角外壳并换行排列，发送 / 停止按钮在 150ms 内切换图标与状态。",
-      "note": "停止按钮必须和发送按钮同位置，用户才能“按住同一个地方”中止；Enter 发送、Shift+Enter 换行，高度变化不做动画。",
+      "description": "附件 chip 进入单层输入外壳并换行排列，发送 / 停止按钮在 150ms 内切换图标与状态。",
+      "note": "外壳是单层 raised 表面；附件在 textarea 上方换行，toolbar 控件在底部左侧，toolbarEnd 控件紧邻发送 / 停止按钮左侧。停止按钮必须和发送按钮同位置，用户才能“按住同一个地方”中止；Enter 发送、Shift+Enter 换行，高度变化不做动画。",
       "sayThis": "Grow a native textarea inside one rounded shell, wrap removable chips above it, and morph the send icon into a stop square while generating.",
-      "impl": "morph motion.state-change · row-in chip entry · textarea body-lg/body-md",
+      "impl": "single-layer shell · 150ms send/stop morph · row-in chip entry · split toolbar",
       "related": ["message-actions", "stick-to-bottom"],
       "buildWith": ["PromptInput", "IconButton", "Chip", "Textarea", "--motion-state-change"]
+    },
+    {
+      "id": "queue-steer",
+      "component": "PromptInput",
+      "term": "Queue + steer",
+      "aliases": ["queued follow-up", "queue while generating", "steer next"],
+      "category": "composer",
+      "description": "回答正在生成时，Enter 把后续草稿排到输入框上方的队列里；队列中的行可以编辑、移除，或插队成为下一条发送，而不必停止当前生成。",
+      "note": "排队会让当前回答继续生成；停止会结束当前回答，插队则把某条队列消息提前到下一发送。每行都有编辑、插队和移除，避免排队消息变成看不见的陷阱：编辑会把文字放回草稿，生成中按 Enter 会再加一行。",
+      "sayThis": "Queue the follow-up while the answer runs; steer it when you want it sent next.",
+      "impl": "Enter queues while generating · queued rows above textarea · edit / steer / remove · stop stays separate",
+      "related": ["composer-states", "model-effort-trigger"],
+      "buildWith": ["PromptInput", "IconButton", "--motion-row-in"]
     },
     {
       "id": "error-retry",
@@ -312,13 +325,13 @@
     {
       "id": "trace-shell",
       "component": "Trace",
-      "term": "Trace shell",
-      "aliases": ["agent step shell", "shared trace card"],
+      "term": "Trace row",
+      "aliases": ["flat trace", "trace line", "agent step row"],
       "category": "agents",
-      "description": "一张卡片外壳，包含状态标记、标题、可选 meta 或尾部动作与可选折叠正文，供推理、计划和终端步骤共用。",
-      "note": "展开即时改变布局，只让 opacity 与 translate 动；action 放在触发按钮旁边避免嵌套按钮，标题通过读屏后缀播报状态。",
-      "sayThis": "Wrap each agent step in one themeable card shell with a status mark and disclosure; animate only opacity and translate.",
-      "impl": "status mark · disclosure trigger · opacity/translate only · action outside trigger",
+      "description": "共享的扁平 Agent 步骤行：裸状态图标或自定义图标、标题、可选 meta 或尾部动作与可折叠正文；展开内容缩进在左侧细线下，仅 opacity 与 translate 过渡。",
+      "note": "运行中标题带 shimmer 扫光；展开即时改变布局，只让 opacity 与 translate 动；action 放在触发按钮旁边避免嵌套按钮，标题通过读屏后缀播报状态。",
+      "sayThis": "Render each agent step as one flat row with a bare status icon and disclosure; animate only opacity and translate.",
+      "impl": "flat Trace row · bare status icon · running title shimmer · opacity/translate only",
       "related": ["reasoning-disclosure", "plan-checklist", "terminal-stream"],
       "buildWith": ["Trace", "--motion-row-in", "--motion-state-change"]
     },
@@ -328,12 +341,12 @@
       "term": "Reasoning disclosure",
       "aliases": ["chain of thought", "thinking steps"],
       "category": "agents",
-      "description": "模型思考时展示的可折叠推理内容，包含有序步骤或自由文本、流式光标与完成后的耗时行。",
+      "description": "模型思考时展示的可折叠推理内容：扁平 Trace 行承载状态与运行中标题 shimmer，展开后显示无编号圆点的有序步骤或自由文本，末尾带流式光标。",
       "note": "thinking 状态保持展开，完成后折叠成简短的耗时标题；光标只表示流式，不表示时长，并在 reduced motion 下静止。",
-      "sayThis": "Collapse the chain of thought into one disclosure row and show the streaming caret only while the model is still thinking.",
-      "impl": "collapsed thinking row · streaming caret · done duration label",
+      "sayThis": "Collapse the chain of thought into one flat Trace row and show the streaming caret only while the model is still thinking.",
+      "impl": "flat Trace row · running title shimmer · streaming caret · done duration label",
       "related": ["trace-shell", "plan-checklist"],
-      "buildWith": ["Reasoning", "Trace", "--motion-caret-blink"]
+      "buildWith": ["Reasoning", "Trace", "--motion-caret-blink", "--motion-shimmer"]
     },
     {
       "id": "plan-checklist",
@@ -341,12 +354,12 @@
       "term": "Plan checklist",
       "aliases": ["proposed plan", "task plan list"],
       "category": "agents",
-      "description": "有序的计划列表，每步带状态标记，标题行给出完成数摘要。",
-      "note": "计划是规划步骤而不是工具调用：复用 Trace 外壳展示每步状态，工具证据交给 ToolTimeline 或 Terminal。",
-      "sayThis": "List the plan as an ordered checklist with per-step status marks and a done-count summary.",
-      "impl": "ordered checklist · per-step status mark · done-count summary · Trace shell",
+      "description": "有序的计划步骤列表：复用一条扁平 Trace 摘要行展示运行中标题 shimmer 与完成数摘要，展开后每步使用裸状态图标，不套卡片。",
+      "note": "计划是规划步骤而不是工具调用：复用扁平 Trace 摘要行展示每步裸状态图标，工具证据交给 ToolTimeline 或 Terminal。",
+      "sayThis": "List the plan as an ordered checklist behind one flat Trace summary row with bare status icons and a done-count summary.",
+      "impl": "flat Trace summary · bare status icons · done-count summary · running title shimmer",
       "related": ["trace-shell", "tool-timeline"],
-      "buildWith": ["Plan", "Trace", "--motion-row-in"]
+      "buildWith": ["Plan", "Trace", "--motion-row-in", "--motion-shimmer"]
     },
     {
       "id": "terminal-stream",
@@ -368,10 +381,10 @@
       "aliases": ["model picker", "effort selector"],
       "category": "composer",
       "description": "一个合并的触发按钮，显示当前模型与推理强度，并在菜单中打开分组的单选项。",
-      "note": "两者同时出现在工具栏时合并为一个触发按钮；选择单选项只调用回调并保持菜单打开，Escape 把焦点还给触发按钮。",
+      "note": "两者同时出现在工具栏时合并为一个触发按钮；放在 PromptInput 的 toolbarEnd 中，紧邻发送 / 停止按钮左侧。选择单选项只调用回调并保持菜单打开，Escape 把焦点还给触发按钮。",
       "sayThis": "Combine model and effort into one labelled trigger backed by grouped radio menu items.",
       "impl": "combined trigger label · RadioGroup · menuitemradio aria-checked · menu stays open",
-      "related": ["composer-states"],
+      "related": ["composer-states", "queue-steer"],
       "buildWith": ["ModelSelector", "Menu", "PromptInput", "--motion-state-change"]
     },
     {
@@ -380,12 +393,12 @@
       "term": "Cited sources",
       "aliases": ["source list", "references"],
       "category": "conversation",
-      "description": "可访问的引用来源有序列表，序号与回答中的行内引用一致。",
-      "note": "每条来源是可键盘触达的标题加域名链接；没有引用时不渲染，顺序与 InlineCitation 保持一致。",
-      "sayThis": "List cited sources below the answer as keyboard-reachable links paired by number with inline citations.",
-      "impl": "ordered source list · title link + domain · matches InlineCitation numbers",
+      "description": "折叠为单条扁平 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接，使用裸序号，不再用编号圆底。",
+      "note": "每条来源是可键盘触达的标题加域名链接；折叠行概述数量（“Used N sources”或自定义标题），没有引用时不渲染，顺序与 InlineCitation 保持一致。",
+      "sayThis": "Collapse cited sources into one “Used N sources” row that expands to keyboard-reachable links paired by number with inline citations.",
+      "impl": "collapsible Trace row · bare numbers · title link + domain · matches InlineCitation numbers",
       "related": ["citation-chip", "reasoning-disclosure"],
-      "buildWith": ["Sources", "InlineCitation"]
+      "buildWith": ["Sources", "InlineCitation", "Trace"]
     }
   ]
 }
