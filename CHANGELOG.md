@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.7.0
+
+### Minor Changes
+
+- **Breaking:** Rename the Conversation (AI Elements) components from `Chat*` and
+  `AskUserQuestion` to role names (`ChatApproval` → `Confirmation`, `ChatComposer` →
+  `PromptInput`, `ChatMessage` → `Message`, and so on). Public types follow the component names,
+  docs slugs move to the new names, and old URLs redirect in one hop.
+- **Breaking:** Split `Message` into a turn row and an explicit `Bubble`; assistant replies render
+  as bare Markdown through the new `Markdown` component and fenced code through `CodeBlock`. Add
+  `Trace`, `Reasoning`, `Plan`, `Terminal`, `ModelSelector`, `Sources` and `Menu` radio items.
+- Redesign `PromptInput` as an auto-growing textarea composer shell with `toolbar`, `error`,
+  `disabled` and `keyboardHint` props, attachment-only send, IME-safe keyboard handling and
+  accessible error states.
+- Redesign the AI Patterns hub around an Element lens, add the `basic-answer`, `coding-agent` and
+  `composer` patterns, and update the docs site to 42 components, 22 AI Elements, 9 AI Patterns and
+  68 routes per locale.
+
 ## 0.6.0
 
 ### Minor Changes
