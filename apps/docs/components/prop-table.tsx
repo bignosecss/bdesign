@@ -54,7 +54,7 @@ export function PropTable({
                 <td className="border-b border-border-default py-2.5 pr-3 align-top font-mono text-body-sm text-content-secondary">
                   {defaultOverrides?.[prop.name] ?? prop.defaultValue ?? "-"}
                 </td>
-                <td className="border-b border-border-default py-2.5 pr-3 align-top text-body-sm leading-relaxed text-content-secondary">
+                <td className="border-b border-border-default py-2.5 pr-3 align-top text-body-sm text-content-secondary">
                   {prop.description || "-"}
                 </td>
               </tr>

@@ -140,10 +140,10 @@ export const registry: RegistryEntry[] = [
       "sizes": {
         "body-lg": "阅读面正文，16/24。",
         "body-md": "默认正文，14/20。",
-        "body-sm": "密集元数据，12/16。",
+        "body-sm": "密集辅助文字，12/16；用于元数据、提示与次级短段落。",
         "label-md": "表单标签，14/20 中等字重。",
         "label-sm": "小号标签，12/16 半粗。",
-        "caption": "仅保留给旧的 11px 用法。"
+        "caption": "密集元数据，11/1.333；用于表格单位、时间戳等，不用于正文或动作标签。"
       },
       "tones": {
         "primary": "正文与可操作文字。",
@@ -515,7 +515,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Basic",
-        "code": "export const Basic = () => (\n  <Field label=\"项目名称\" description=\"用于看板展示，最多 24 个字。\">\n    <Input placeholder=\"例如：移动端改版\" />\n  </Field>\n);"
+        "code": "export const Basic = () => (\n  <Field label=\"项目名称\" description={\"用于看板展示，最多 24\\u00a0个字。\"}>\n    <Input placeholder=\"例如：移动端改版\" />\n  </Field>\n);"
       },
       {
         "name": "Required",
@@ -900,7 +900,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Basic",
-        "code": "export const Basic = () => (\n  <Field label=\"备注\" description=\"最多 500 字。\">\n    <Textarea rows={4} placeholder=\"补充说明…\" />\n  </Field>\n);"
+        "code": "export const Basic = () => (\n  <Field label=\"备注\" description={\"最多 500\\u00a0字。\"}>\n    <Textarea rows={4} placeholder=\"补充说明…\" />\n  </Field>\n);"
       },
       {
         "name": "Invalid",
@@ -1156,7 +1156,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Basic",
-        "code": "export const Basic = () => (\n  <Card className=\"max-w-sm\">\n    <CardHeader>\n      <CardTitle>移动端改版</CardTitle>\n      <CardDescription>最近更新 3 分钟前</CardDescription>\n    </CardHeader>\n    <CardContent>三个进行中的任务，预计本周五完成。</CardContent>\n  </Card>\n);"
+        "code": "export const Basic = () => (\n  <Card className=\"max-w-sm\">\n    <CardHeader>\n      <CardTitle>移动端改版</CardTitle>\n      <CardDescription>最近更新 3&nbsp;分钟前</CardDescription>\n    </CardHeader>\n    <CardContent>三个进行中的任务，预计本周五完成。</CardContent>\n  </Card>\n);"
       },
       {
         "name": "WithFooter",
@@ -1900,7 +1900,7 @@ export const registry: RegistryEntry[] = [
       },
       "limits": {
         "label": "label 必填，成为引用胶囊的无障碍名称，例如 Source 1: wrenfield.com。",
-        "pill": "全圆角胶囊，标签尽量不超过 12 字符；来源卡不是第二个可聚焦动作。",
+        "pill": "全圆角胶囊，标签尽量不超过 12 字符；来源卡不是第二个可聚焦动作。",
         "elevation": "来源卡使用 elevation-overlay 阴影，不额外叠加边框层级。"
       },
       "aliases": [
@@ -1972,7 +1972,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Citations",
-        "code": "export const Citations = () => (\n  <p className=\"max-w-md text-body-sm leading-6 text-content-primary\">\n    Battery life{\" \"}\n    <InlineCitation\n      label=\"Source 1: wrenfield.com\"\n      domain=\"wrenfield.com\"\n      title=\"E-bike battery life and health: the 2026 buyer guide\"\n    >\n      1\n    </InlineCitation>{\" \"}\n    is the strongest angle for Wrenfield.\n  </p>\n);"
+        "code": "export const Citations = () => (\n  <p className=\"max-w-md text-body-md text-content-primary\">\n    Battery life{\" \"}\n    <InlineCitation\n      label=\"Source 1: wrenfield.com\"\n      domain=\"wrenfield.com\"\n      title=\"E-bike battery life and health: the 2026 buyer guide\"\n    >\n      1\n    </InlineCitation>{\" \"}\n    is the strongest angle for Wrenfield.\n  </p>\n);"
       }
     ]
   },
@@ -2038,10 +2038,11 @@ export const registry: RegistryEntry[] = [
         "--focus-ring",
         "--font-sans",
         "--font-mono",
+        "--text-headline-lg",
         "--text-headline-md",
         "--text-headline-sm",
-        "--text-label-md",
         "--text-label-sm",
+        "--text-label-sm--font-weight",
         "--text-body-md",
         "--text-body-sm",
         "--text-code",
@@ -3050,12 +3051,13 @@ export const registry: RegistryEntry[] = [
         "--rounded-md",
         "--rounded-lg",
         "--rounded-full",
-        "--text-body-lg",
+        "--text-headline-sm",
         "--text-body-md",
         "--text-body-sm",
         "--text-label-md",
         "--text-label-sm",
         "--text-caption",
+        "--text-code",
         "--font-mono",
         "--motion-state-change-duration",
         "--motion-state-change-timing-function"
@@ -3362,7 +3364,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "ReasoningSteps",
-        "code": "export const ReasoningSteps = () => {\n  const [open, setOpen] = useState(true);\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <Reasoning\n        title=\"正在思考修复方案\"\n        status=\"thinking\"\n        open={open}\n        onOpenChange={setOpen}\n        steps={[\n          { id: \"hook\", text: \"失败提示条已经拿到同步失败状态。\" },\n          { id: \"retry\", text: \"Hook 已经暴露重试回调，可以直接复用。\" },\n        ]}\n      />\n      <Reasoning\n        title=\"已思考 3 秒\"\n        status=\"done\"\n        defaultOpen\n        steps={[\n          { id: \"reuse\", text: \"复用现有的重试回调，不新增请求状态。\" },\n          { id: \"test\", text: \"补一条点击路径测试。\" },\n        ]}\n      />\n    </div>\n  );\n};"
+        "code": "export const ReasoningSteps = () => {\n  const [open, setOpen] = useState(true);\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <Reasoning\n        title=\"正在思考修复方案\"\n        status=\"thinking\"\n        open={open}\n        onOpenChange={setOpen}\n        steps={[\n          { id: \"hook\", text: \"失败提示条已经拿到同步失败状态。\" },\n          { id: \"retry\", text: \"Hook 已经暴露重试回调，可以直接复用。\" },\n        ]}\n      />\n      <Reasoning\n        title={\"已思考 3\\u00a0秒\"}\n        status=\"done\"\n        defaultOpen\n        steps={[\n          { id: \"reuse\", text: \"复用现有的重试回调，不新增请求状态。\" },\n          { id: \"test\", text: \"补一条点击路径测试。\" },\n        ]}\n      />\n    </div>\n  );\n};"
       }
     ]
   },
@@ -3424,9 +3426,10 @@ export const registry: RegistryEntry[] = [
         "--content-secondary",
         "--accent-text",
         "--focus-ring",
+        "--font-mono",
+        "--text-headline-sm",
         "--text-label-md",
-        "--text-caption",
-        "--text-body-sm"
+        "--text-caption"
       ]
     },
     "props": [
@@ -3464,7 +3467,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "CitedSources",
-        "code": "export const CitedSources = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-4\">\n    <p className=\"text-body-sm leading-6 text-content-primary\">\n      寒冷天气续航{\" \"}\n      <InlineCitation\n        label=\"来源 1：wrenfield.com\"\n        domain=\"wrenfield.com\"\n        title=\"电动自行车电池寿命与健康\"\n      >\n        1\n      </InlineCitation>{\" \"}\n      是最有说服力的角度；\n      <InlineCitation\n        label=\"来源 2：ebike-review.com\"\n        domain=\"ebike-review.com\"\n        title=\"寒冷天气续航实测\"\n      >\n        2\n      </InlineCitation>{\" \"}\n      覆盖冬季续航。\n    </p>\n    <Sources\n      heading=\"来源\"\n      label=\"引用来源\"\n      items={[\n        {\n          id: \"wrenfield\",\n          title: \"电动自行车电池寿命与健康：2026 买家指南\",\n          domain: \"wrenfield.com\",\n          href: \"https://wrenfield.com/battery-guide\",\n        },\n        {\n          id: \"review\",\n          title: \"寒冷天气续航实测\",\n          domain: \"ebike-review.com\",\n          href: \"https://ebike-review.com/cold-weather-range\",\n        },\n      ]}\n    />\n  </div>\n);"
+        "code": "export const CitedSources = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-4\">\n    <p className=\"text-body-md text-content-primary\">\n      寒冷天气续航{\" \"}\n      <InlineCitation\n        label=\"来源 1：wrenfield.com\"\n        domain=\"wrenfield.com\"\n        title=\"电动自行车电池寿命与健康\"\n      >\n        1\n      </InlineCitation>{\" \"}\n      是最有说服力的角度；\n      <InlineCitation\n        label=\"来源 2：ebike-review.com\"\n        domain=\"ebike-review.com\"\n        title=\"寒冷天气续航实测\"\n      >\n        2\n      </InlineCitation>{\" \"}\n      覆盖冬季续航。\n    </p>\n    <Sources\n      heading=\"来源\"\n      label=\"引用来源\"\n      items={[\n        {\n          id: \"wrenfield\",\n          title: \"电动自行车电池寿命与健康：2026 买家指南\",\n          domain: \"wrenfield.com\",\n          href: \"https://wrenfield.com/battery-guide\",\n        },\n        {\n          id: \"review\",\n          title: \"寒冷天气续航实测\",\n          domain: \"ebike-review.com\",\n          href: \"https://ebike-review.com/cold-weather-range\",\n        },\n      ]}\n    />\n  </div>\n);"
       }
     ]
   },
@@ -3640,6 +3643,8 @@ export const registry: RegistryEntry[] = [
       "tokens": [
         "--content-primary",
         "--accent-container",
+        "--text-body-md",
+        "--text-label-sm--font-weight",
         "--motion-stream-in-duration",
         "--motion-stream-in-timing-function",
         "--motion-caret-blink-duration",
@@ -3863,7 +3868,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "TerminalRuns",
-        "code": "export const TerminalRuns = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Terminal\n      label=\"测试运行\"\n      title=\"终端\"\n      command=\"pnpm test src/sync\"\n      status=\"running\"\n      streaming\n      output={\"RUN  v3.2.4 /app\\n✓ 重试失败的同步\"}\n      labels={{\n        copy: \"复制命令\",\n        copied: \"已复制\",\n        failed: \"复制失败\",\n        ariaLabel: \"复制命令\",\n        status: { queued: \"等待\", running: \"运行中\", done: \"已完成\", error: \"失败\" },\n      }}\n    />\n    <Terminal\n      label=\"构建命令\"\n      title=\"终端\"\n      command=\"pnpm build\"\n      status=\"done\"\n      output={\"✓ 1.2 秒内完成构建\"}\n      labels={{\n        copy: \"复制命令\",\n        copied: \"已复制\",\n        failed: \"复制失败\",\n        ariaLabel: \"复制命令\",\n        status: { queued: \"等待\", running: \"运行中\", done: \"已完成\", error: \"失败\" },\n      }}\n    />\n  </div>\n);"
+        "code": "export const TerminalRuns = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Terminal\n      label=\"测试运行\"\n      title=\"终端\"\n      command=\"pnpm test src/sync\"\n      status=\"running\"\n      streaming\n      output={\"RUN  v3.2.4 /app\\n✓ 重试失败的同步\"}\n      labels={{\n        copy: \"复制命令\",\n        copied: \"已复制\",\n        failed: \"复制失败\",\n        ariaLabel: \"复制命令\",\n        status: { queued: \"等待\", running: \"运行中\", done: \"已完成\", error: \"失败\" },\n      }}\n    />\n    <Terminal\n      label=\"构建命令\"\n      title=\"终端\"\n      command=\"pnpm build\"\n      status=\"done\"\n      output={\"✓ 1.2\\u00a0秒内完成构建\"}\n      labels={{\n        copy: \"复制命令\",\n        copied: \"已复制\",\n        failed: \"复制失败\",\n        ariaLabel: \"复制命令\",\n        status: { queued: \"等待\", running: \"运行中\", done: \"已完成\", error: \"失败\" },\n      }}\n    />\n  </div>\n);"
       }
     ]
   },
@@ -4009,7 +4014,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "ToolCalls",
-        "code": "export const ToolCalls = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-2\">\n    <ToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>\n      <ul className=\"flex flex-col gap-2\">\n        <li>\n          <b className=\"font-medium text-content-primary\">wrenfield.com</b> — Battery life guide\n        </li>\n        <li>\n          <b className=\"font-medium text-content-primary\">ebike-review.com</b> — Range in cold\n          weather\n        </li>\n        <li>\n          <b className=\"font-medium text-content-primary\">reddit.com</b> — r/ebikes battery thread\n        </li>\n      </ul>\n    </ToolCall>\n    <ToolCall title=\"Scrubbing YouTube videos\" status=\"running\" meta=\"3 sources\" />\n  </div>\n);"
+        "code": "export const ToolCalls = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-2\">\n    <ToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>\n      <ul className=\"flex flex-col gap-2\">\n        <li>\n          <b className=\"text-label-sm text-content-primary\">wrenfield.com</b> — Battery life guide\n        </li>\n        <li>\n          <b className=\"text-label-sm text-content-primary\">ebike-review.com</b> — Range in cold\n          weather\n        </li>\n        <li>\n          <b className=\"text-label-sm text-content-primary\">reddit.com</b> — r/ebikes battery thread\n        </li>\n      </ul>\n    </ToolCall>\n    <ToolCall title=\"Scrubbing YouTube videos\" status=\"running\" meta=\"3 sources\" />\n  </div>\n);"
       }
     ]
   },

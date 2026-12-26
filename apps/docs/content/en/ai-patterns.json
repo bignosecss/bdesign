@@ -802,7 +802,7 @@
         },
         {
           "component": "Reasoning",
-          "role": "Shows the collapsible reasoning steps while thinking, then the collapsed “Thought for 3 seconds” row."
+          "role": "Shows the collapsible reasoning steps while thinking, then the collapsed “Thought for 3\u00a0seconds” row."
         },
         {
           "component": "Terminal",
@@ -832,7 +832,7 @@
         {
           "state": "Plan ready",
           "trigger": "The first two transitions finish.",
-          "copy": "Reasoning collapses to “Thought for 3 seconds” with three steps; Plan appears as “Plan · 0 of 4 steps done” with four queued steps; Confirmation opens “Apply the plan and run the tests?” with Apply plan and Stop."
+          "copy": "Reasoning collapses to “Thought for 3\u00a0seconds” with three steps; Plan appears as “Plan · 0 of 4 steps done” with four queued steps; Confirmation opens “Apply the plan and run the tests?” with Apply plan and Stop."
         },
         {
           "state": "Approved",

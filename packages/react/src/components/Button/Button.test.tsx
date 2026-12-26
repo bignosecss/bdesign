@@ -39,6 +39,22 @@ describe("Button", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it("maps every size to a label or dense role utility", () => {
+    const expected = {
+      xs: "text-caption",
+      sm: "text-label-sm",
+      md: "text-label-md",
+      lg: "text-label-lg",
+    } as const;
+    for (const [size, role] of Object.entries(expected)) {
+      const { unmount } = render(<Button size={size as keyof typeof expected}>保存</Button>);
+      const button = screen.getByRole("button", { name: "保存" });
+      expect(button, size).toHaveClass(role);
+      expect(button, size).not.toHaveClass("text-body-lg");
+      unmount();
+    }
+  });
+
   it("has no serious accessibility violations", async () => {
     const { container } = render(<Button variant="filled">保存</Button>);
     await expectNoA11yViolations(container);

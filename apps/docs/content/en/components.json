@@ -47,10 +47,10 @@
     "sizes": {
       "body-lg": "Reading-column body copy, 16/24.",
       "body-md": "Default body copy, 14/20.",
-      "body-sm": "Dense metadata, 12/16.",
+      "body-sm": "Dense secondary text, 12/16: metadata, helper text and short secondary paragraphs.",
       "label-md": "Form labels, 14/20 medium weight.",
       "label-sm": "Small labels, 12/16 semibold.",
-      "caption": "Reserved only for legacy 11px usage."
+      "caption": "Dense metadata such as table units and timestamps; not for body copy or action labels."
     },
     "tones": {
       "primary": "Body copy and actionable text.",
@@ -415,7 +415,7 @@
         "heading": "Recording: question card",
         "description": "One question at a time; options use native radios and checkboxes. Single-choice advances automatically after a short pause on non-final questions, and the last requires an explicit submit.",
         "videoLabel": "Questionnaire interaction recording",
-        "videoCaption": "Single-choice auto-advance, multi-choice and custom answers, collapse and expand, and submitting the answer batch; muted, 60 fps, 11.6 seconds."
+        "videoCaption": "Single-choice auto-advance, multi-choice and custom answers, collapse and expand, and submitting the answer batch; muted, 60\u00a0fps, 11.6\u00a0seconds."
       }
     },
     "limits": {
@@ -547,7 +547,7 @@
     "counterExample": "<InlineCitation domain=\"wrenfield.com\" title=\"…\">1</InlineCitation> (label is required)",
     "limits": {
       "label": "label is required and becomes the accessible name of the citation pill, for example Source 1: wrenfield.com.",
-      "pill": "Full-radius pill; keep labels to about 12 characters or fewer. The source card is not a second focusable action.",
+      "pill": "Full-radius pill; keep labels to about 12\u00a0characters or fewer. The source card is not a second focusable action.",
       "elevation": "The source card uses the elevation-overlay shadow and adds no extra border level."
     }
   },
@@ -696,7 +696,7 @@
         "heading": "Recording: message minimap",
         "description": "The pointer slides along the rail to preview each user message, then clicks the 4th tick to jump to that message.",
         "videoLabel": "Message minimap interaction recording",
-        "videoCaption": "Hover preview, click the 4th tick to jump, and fade out on leave; muted, 60 fps, 6.3 seconds."
+        "videoCaption": "Hover preview, click the 4th tick to jump, and fade out on leave; muted, 60\u00a0fps, 6.3\u00a0seconds."
       }
     },
     "limits": {

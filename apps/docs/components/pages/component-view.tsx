@@ -60,7 +60,7 @@ function MetaDefinitionList({
     <dl className="grid grid-cols-[minmax(5.5rem,8.5rem)_minmax(0,1fr)] gap-x-4 gap-y-3.5 sm:gap-x-5">
       {Object.entries(entries).map(([name, description]) => (
         <Fragment key={name}>
-          <dt className="min-w-0 font-mono text-body-sm leading-5 wrap-anywhere text-accent-text">
+          <dt className="min-w-0 font-mono text-code wrap-anywhere text-accent-text">
             {name}
             {defaultName === name ? (
               <span className="ml-1 font-sans text-caption text-content-secondary">
@@ -189,7 +189,7 @@ export async function ComponentView({ locale, slug }: { locale: Locale; slug: st
                   href={localePath(locale, `/docs/patterns/ai/${use.slug}`)}
                   className="group flex min-w-0 flex-col gap-1 rounded-sm no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                 >
-                  <span className="text-label-md font-semibold text-content-primary group-hover:underline group-hover:underline-offset-4">
+                  <span className="text-label-md text-content-primary group-hover:underline group-hover:underline-offset-4">
                     {use.title}
                   </span>
                   <Text as="p" size="body-sm" tone="secondary">
@@ -210,7 +210,7 @@ export async function ComponentView({ locale, slug }: { locale: Locale; slug: st
           <Heading level={2} size="lg" id={componentSectionIds.whenToUse}>
             {sectionLabels.whenToUse}
           </Heading>
-          <Text as="p" size="body-md" tone="secondary">
+          <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
             {overlay.whenToUse}
           </Text>
         </div>
@@ -221,7 +221,7 @@ export async function ComponentView({ locale, slug }: { locale: Locale; slug: st
           <ul className="flex flex-col gap-3.5">
             {overlay.whenNotToUse.map((item) => (
               <li key={item.case}>
-                <Text as="p" size="body-md" className="text-content-primary">
+                <Text as="p" size="body-md" className="bd-measure-prose text-content-primary">
                   {item.case}
                 </Text>
                 <Text as="p" size="body-sm" tone="secondary" className="mt-0.5">
@@ -285,7 +285,7 @@ export async function ComponentView({ locale, slug }: { locale: Locale; slug: st
             <ProseList title={ui.docs.a11ySemantics} items={notes.semantics} />
           </div>
         ) : (
-          <Text as="p" tone="secondary">
+          <Text as="p" tone="secondary" className="bd-measure-prose">
             {ui.docs.a11yFallback}
           </Text>
         )}

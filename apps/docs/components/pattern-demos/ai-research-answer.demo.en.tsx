@@ -128,7 +128,7 @@ const ANSWER_LEAD = [ANSWER_BODY, "", "[source-1]: citation:source-1"].join("\n"
 const ANSWER_FULL = [
   ANSWER_BODY,
   "",
-  "- Cold starts pushed checkout `p95` from 2.1 s to 6.8 s",
+  "- Cold starts pushed checkout `p95` from 2.1\u00a0s to 6.8\u00a0s",
   "- The next deploy can skip the rebuild:",
   "",
   "```bash",

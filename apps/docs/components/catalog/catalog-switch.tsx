@@ -17,7 +17,7 @@ const stateTransition =
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
-const nameLink = `inline-flex min-h-11 items-center rounded-sm text-body-lg font-medium text-content-primary no-underline decoration-[1.5px] underline-offset-4 hover:underline ${focusRing}`;
+const nameLink = `inline-flex min-h-11 items-center rounded-sm text-label-md text-content-primary no-underline decoration-[1.5px] underline-offset-4 hover:underline ${focusRing}`;
 
 const cardShell = `group relative flex h-full flex-col overflow-hidden rounded-lg border border-border-default bg-surface-default hover:border-border-strong ${stateTransition}`;
 
@@ -83,7 +83,7 @@ function PatternCard({
           {pattern.summary}
         </Text>
         <div className="mt-auto flex items-center justify-between gap-2 pt-1.5">
-          <span className="text-label-sm font-medium text-accent-text">
+          <span className="text-label-sm text-accent-text">
             {openPatternLabel} <span aria-hidden="true">→</span>
           </span>
           <span className="text-body-sm text-content-tertiary tabular-nums">
@@ -110,7 +110,7 @@ function EntryPreviewCard({ entry }: { entry: CatalogEntryItem }) {
         <div className="flex min-w-0 items-baseline justify-between gap-2">
           <Link
             href={entry.href}
-            className={`text-label-md font-semibold text-content-primary no-underline decoration-[1.5px] underline-offset-4 after:absolute after:inset-0 group-hover:underline ${focusRing}`}
+            className={`text-label-md text-content-primary no-underline decoration-[1.5px] underline-offset-4 after:absolute after:inset-0 group-hover:underline ${focusRing}`}
           >
             {entry.name}
           </Link>

@@ -8,13 +8,23 @@
  *   - light and dark expose different role sets
  *   - a text or UI contrast pair is below WCAG AA
  *   - a semantic role has no prose in DESIGN.md
+ *   - typography roles break the stable role set, use a non-px size, non-unitless
+ *     line-height, invalid weight or non-em tracking, or a typography role has no
+ *     backticked prose outside YAML blocks
  *   - a generated file is missing or stale
  *
  * Reads only the repo; no git required.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { DESIGN_PATH, GENERATED_FILES, SRC_DIR, generate, readDesign } from "./lib/design.mjs";
+import {
+  DESIGN_PATH,
+  GENERATED_FILES,
+  SRC_DIR,
+  generate,
+  readDesign,
+  validateTypography,
+} from "./lib/design.mjs";
 
 const errors = [];
 const advisories = [];
@@ -31,6 +41,12 @@ try {
 
 const design = readDesign();
 advisories.push(...result.advisories);
+
+/* -------------------------------------------------------------------------- */
+/* 0. Typography schema and role invariants                                   */
+/* -------------------------------------------------------------------------- */
+
+for (const message of validateTypography(result.tokens)) fail(message);
 
 /* -------------------------------------------------------------------------- */
 /* 1. Generated files are fresh                                               */
@@ -54,6 +70,17 @@ for (const file of GENERATED_FILES) {
 for (const role of Object.keys(result.json.colors.light)) {
   if (!design.includes(`\`${role}\``)) {
     fail(`semantic role "${role}" has no prose in DESIGN.md (add a \`${role}\` bullet)`);
+  }
+}
+
+const proseOutsideYaml = design
+  .replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, "")
+  .replace(/```yaml\r?\n[\s\S]*?```/g, "");
+for (const role of Object.keys(result.tokens.typography)) {
+  if (!proseOutsideYaml.includes(`\`${role}\``)) {
+    fail(
+      `typography role "${role}" has no prose in DESIGN.md outside YAML blocks (mention \`${role}\` in the Typography section)`,
+    );
   }
 }
 
@@ -168,6 +195,7 @@ if (errors.length > 0) {
 
 console.log(
   `bdesign check passed: ${Object.keys(result.json.colors.light).length} roles x 2 modes, ` +
+    `${Object.keys(result.tokens.typography).length} typography roles validated, ` +
     `${GENERATED_FILES.length} generated files fresh, contrast matrix green`,
 );
 console.log(`  source: ${DESIGN_PATH}`);

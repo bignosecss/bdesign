@@ -18,7 +18,7 @@ export const ReasoningSteps = () => {
         ]}
       />
       <Reasoning
-        title="已思考 3 秒"
+        title={"已思考 3\u00a0秒"}
         status="done"
         defaultOpen
         steps={[

@@ -50,10 +50,11 @@ const knownVars = new Set([
 ]);
 
 for (const name of Object.keys(tokensJson.rounded ?? {})) knownVars.add(`--rounded-${name}`);
-for (const name of Object.keys(tokensJson.typography ?? {})) {
+for (const [name, spec] of Object.entries(tokensJson.typography ?? {})) {
   knownVars.add(`--text-${name}`);
   knownVars.add(`--text-${name}--line-height`);
   knownVars.add(`--text-${name}--font-weight`);
+  if (spec.letterSpacing !== undefined) knownVars.add(`--text-${name}--letter-spacing`);
 }
 knownVars.add("--font-sans");
 knownVars.add("--font-mono");

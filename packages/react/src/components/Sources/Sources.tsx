@@ -37,9 +37,7 @@ export function Sources({ label, heading, items, className, ref }: SourcesProps)
 
   return (
     <div ref={ref} data-sources="" className={cn("flex min-w-0 flex-col gap-2", className)}>
-      {heading ? (
-        <h3 className="text-label-md font-semibold text-content-primary">{heading}</h3>
-      ) : null}
+      {heading ? <h3 className="text-headline-sm text-content-primary">{heading}</h3> : null}
       <ol aria-label={label} className="flex flex-col gap-2">
         {items.map((item, index) => (
           <li
@@ -56,7 +54,7 @@ export function Sources({ label, heading, items, className, ref }: SourcesProps)
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <a
                 href={item.href}
-                className="min-w-0 rounded-sm text-label-md font-medium text-content-primary underline decoration-border-strong underline-offset-2 wrap-anywhere hover:decoration-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                className="min-w-0 rounded-sm text-label-md text-content-primary underline decoration-border-strong underline-offset-2 wrap-anywhere hover:decoration-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               >
                 {item.title}
               </a>

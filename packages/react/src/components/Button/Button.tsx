@@ -8,7 +8,7 @@ import { cn } from "../../lib/cn";
 export const buttonVariants = cva(
   [
     "md-state inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full",
-    "font-sans font-medium select-none transition-colors",
+    "font-sans select-none transition-colors",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
     "disabled:cursor-not-allowed disabled:opacity-50",
   ].join(" "),
@@ -28,7 +28,7 @@ export const buttonVariants = cva(
         xs: "h-7 px-2 text-caption",
         sm: "h-10 px-4 text-label-sm",
         md: "h-12 px-6 text-label-md",
-        lg: "h-14 px-8 text-body-lg",
+        lg: "h-14 px-8 text-label-lg",
       },
     },
     defaultVariants: { variant: "filled", size: "md" },

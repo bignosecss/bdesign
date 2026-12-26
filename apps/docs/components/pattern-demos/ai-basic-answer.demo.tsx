@@ -115,16 +115,17 @@ export const BasicAnswer = () => {
 
 const TRANSITIONS = [{ delay: 500 }, { delay: 900 }, { delay: 800 }];
 
-const ANSWER_BODY = "年度套餐可在购买后 **14 天**内退款[1][source-1]。";
+const ANSWER_BODY = "年度套餐可在购买后 **14\u00a0天**内退款[1][source-1]。";
 const ANSWER_LEAD = [ANSWER_BODY, "", "[source-1]: citation:source-1"].join("\n");
 const ANSWER_FULL = [
   ANSWER_BODY,
   "",
-  "14 天后套餐按月续订，你可以随时取消。",
+  "14\u00a0天后套餐按月续订，你可以随时取消。",
   "",
   "[source-1]: citation:source-1",
 ].join("\n");
-const ANSWER_PLAIN = "年度套餐可在购买后 14 天内退款。14 天后套餐按月续订，你可以随时取消。";
+const ANSWER_PLAIN =
+  "年度套餐可在购买后 14\u00a0天内退款。14\u00a0天后套餐按月续订，你可以随时取消。";
 
 const CITATIONS = {
   "source-1": {

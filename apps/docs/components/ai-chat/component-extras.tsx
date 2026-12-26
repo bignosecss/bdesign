@@ -32,7 +32,7 @@ export function QuestionnaireExtras({ locale }: { locale: Locale }) {
           <Heading level={2} size="lg" id="recording">
             {recording.heading}
           </Heading>
-          <Text as="p" size="body-md" tone="secondary" className="max-w-[42rem]">
+          <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
             {recording.description}
           </Text>
           <VideoFigure
@@ -58,7 +58,7 @@ export function MessageRailExtras({ locale }: { locale: Locale }) {
       <Heading level={2} size="lg" id="recording">
         {recording.heading}
       </Heading>
-      <Text as="p" size="body-md" tone="secondary" className="max-w-[42rem]">
+      <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
         {recording.description}
       </Text>
       <VideoFigure

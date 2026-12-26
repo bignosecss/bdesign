@@ -141,10 +141,10 @@ function ArtifactPreview() {
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <Text as="h3" size="label-md" className="font-semibold text-content-primary">
+        <Text as="h3" size="label-md">
           Launch checklist
         </Text>
-        <Text as="p" size="caption" tone="secondary">
+        <Text as="p" size="body-sm" tone="secondary">
           Prepared from 4 launch notes.
         </Text>
       </div>

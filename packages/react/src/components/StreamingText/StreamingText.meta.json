@@ -47,6 +47,8 @@
   "tokens": [
     "--content-primary",
     "--accent-container",
+    "--text-body-md",
+    "--text-label-sm--font-weight",
     "--motion-stream-in-duration",
     "--motion-stream-in-timing-function",
     "--motion-caret-blink-duration",

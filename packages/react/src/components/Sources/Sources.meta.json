@@ -43,8 +43,9 @@
     "--content-secondary",
     "--accent-text",
     "--focus-ring",
+    "--font-mono",
+    "--text-headline-sm",
     "--text-label-md",
-    "--text-caption",
-    "--text-body-sm"
+    "--text-caption"
   ]
 }

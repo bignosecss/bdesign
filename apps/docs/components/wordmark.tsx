@@ -36,7 +36,7 @@ export function Wordmark({ locale, className }: { locale: Locale; className?: st
       )}
     >
       <WordmarkMark />
-      <span className="text-headline-sm font-bold text-content-primary">bdesign</span>
+      <span className="text-headline-sm text-content-primary">bdesign</span>
     </Link>
   );
 }

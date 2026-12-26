@@ -33,7 +33,7 @@ export function AiPatternHubView({ locale }: { locale: Locale }) {
           <Heading level={2} size="lg" id="layers-title" className="text-balance">
             {hub.layers.heading}
           </Heading>
-          <Text as="p" size="body-md" tone="secondary" className="text-pretty">
+          <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose text-pretty">
             {hub.layers.lead}
           </Text>
         </div>
@@ -43,7 +43,7 @@ export function AiPatternHubView({ locale }: { locale: Locale }) {
               key={item.title}
               className="flex min-w-0 flex-col gap-1.5 border-t border-border-default pt-3"
             >
-              <dt className="text-label-md font-semibold text-content-primary">{item.title}</dt>
+              <dt className="text-label-md text-content-primary">{item.title}</dt>
               <dd className="m-0 text-body-sm text-content-secondary text-pretty">{item.body}</dd>
             </div>
           ))}

@@ -209,7 +209,7 @@ export function Terminal({
             <span className="min-w-0 wrap-anywhere">{displayCommand}</span>
           </p>
           {output ? (
-            <pre className="min-w-0 overflow-x-auto font-mono text-code leading-[1.5] whitespace-pre-wrap text-content-secondary wrap-anywhere">
+            <pre className="min-w-0 overflow-x-auto font-mono text-code whitespace-pre-wrap text-content-secondary wrap-anywhere">
               {output}
             </pre>
           ) : null}

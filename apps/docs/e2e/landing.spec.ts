@@ -23,7 +23,7 @@ const CARD_LINKS = [
 const TOAST_ROOT = 'div[role="dialog"][aria-labelledby].shadow-overlay';
 
 test.describe("landing page", () => {
-  test("hero, fact strip and links point into the docs shell", async ({ page }) => {
+  test("hero and links point into the docs shell", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     const main = page.getByRole("main");
 
@@ -43,19 +43,9 @@ test.describe("landing page", () => {
 
     const hero = page.getByRole("region", { name: "A design system that verifies itself" });
     await expect(hero).toContainText(
-      "Bring color, type, spacing, layout, radius, shadow, and motion into one DESIGN.md source of truth",
+      "A small design system for product interfaces, verified from one DESIGN.md spec by one command.",
     );
-    for (const label of [
-      "Semantic components",
-      "Live demos",
-      "Foundation pages",
-      "Semantic roles (one set per theme)",
-    ]) {
-      await expect(hero.getByText(label, { exact: true })).toBeVisible();
-    }
-    const factValues = await hero.locator("dl dt + dd, dl dd").allTextContents();
-    expect(factValues).toHaveLength(4);
-    for (const value of factValues) expect(Number(value)).toBeGreaterThan(0);
+    await expect(hero.locator("dl")).toHaveCount(0);
 
     for (const [name, href] of CARD_LINKS) {
       await expect(main.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
@@ -254,7 +244,7 @@ test.describe("landing page", () => {
 });
 
 test.describe("Chinese landing page", () => {
-  test("hero, facts and links are localized under /zh", async ({ page }) => {
+  test("hero and links are localized under /zh", async ({ page }) => {
     await page.goto("/zh/", { waitUntil: "networkidle" });
     const main = page.getByRole("main");
 
@@ -268,9 +258,8 @@ test.describe("Chinese landing page", () => {
       "/zh/docs/components/",
     );
     const hero = page.getByRole("region", { name: "一套能自我验证的设计系统" });
-    for (const label of ["语义组件", "live demo", "基础页面", "语义角色（明/暗各一套）"]) {
-      await expect(hero.getByText(label, { exact: true })).toBeVisible();
-    }
+    await expect(hero).toContainText("面向产品界面的小型设计系统");
+    await expect(hero.locator("dl")).toHaveCount(0);
     const firstLink = main.locator("a[href^='/zh/']").first();
     await expect(firstLink).toBeVisible();
     await expect(main.locator('a[href^="/docs/"]')).toHaveCount(0);

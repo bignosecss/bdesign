@@ -109,7 +109,8 @@ export const BasicAnswer = () => {
 
 const TRANSITIONS = [{ delay: 500 }, { delay: 900 }, { delay: 800 }];
 
-const ANSWER_BODY = "Annual plans can be refunded within **14 days** of purchase[1][source-1].";
+const ANSWER_BODY =
+  "Annual plans can be refunded within **14\u00a0days** of purchase[1][source-1].";
 const ANSWER_LEAD = [ANSWER_BODY, "", "[source-1]: citation:source-1"].join("\n");
 const ANSWER_FULL = [
   ANSWER_BODY,
@@ -119,7 +120,7 @@ const ANSWER_FULL = [
   "[source-1]: citation:source-1",
 ].join("\n");
 const ANSWER_PLAIN =
-  "Annual plans can be refunded within 14 days of purchase. After the 14-day window, the plan renews monthly and you can cancel at any time.";
+  "Annual plans can be refunded within 14\u00a0days of purchase. After the 14-day window, the plan renews monthly and you can cancel at any time.";
 
 const CITATIONS = {
   "source-1": {

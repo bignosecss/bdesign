@@ -3,7 +3,7 @@
 import { Markdown } from "./Markdown";
 
 const ANSWER = [
-  "## 最强卖点",
+  "## **最强卖点**",
   "",
   "电池续航[1](citation:battery)是**最有说服力的角度**，约 40% 的买家问题都围绕它。",
   "",
@@ -14,7 +14,7 @@ const ANSWER = [
   "",
   "| 指标 | 数值 |",
   "| --- | --- |",
-  "| 买家问题占比 | 40% |",
+  "| **买家问题占比** | 40% |",
   "",
   "查看 [买家指南](https://wrenfield.com/battery-guide) 或运行 `pnpm research`。",
   "",

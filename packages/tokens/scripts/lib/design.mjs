@@ -37,6 +37,30 @@ const REQUIRED_SECTIONS = ["colors", "typography", "spacing", "rounded", "motion
 
 const TYPOGRAPHY_FIELDS = ["fontFamily", "fontSize", "fontWeight", "lineHeight"];
 
+/** Stable typography role set: DESIGN.md prose and this list change together. */
+export const TYPOGRAPHY_ROLES = [
+  "display-lg",
+  "headline-xl",
+  "headline-lg",
+  "headline-md",
+  "headline-sm",
+  "body-lg",
+  "body-md",
+  "body-sm",
+  "label-lg",
+  "label-md",
+  "label-sm",
+  "caption",
+  "code",
+];
+
+const FONT_SIZE_RE = /^(?:\d+(?:\.\d+)?|\.\d+)px$/;
+const EM_VALUE_RE = /^-?(?:\d+(?:\.\d+)?|\.\d+)em$/;
+const LINE_HEIGHT_MIN = 1;
+const LINE_HEIGHT_MAX = 2;
+const LETTER_SPACING_MIN = -0.1;
+const LETTER_SPACING_MAX = 0.1;
+
 const COMPONENT_PROPERTIES = {
   backgroundColor: "bg",
   textColor: "fg",
@@ -114,6 +138,14 @@ export function parseDesign(md) {
       if (!Object.hasOwn(spec, field)) {
         throw new Error(`typography.${name} is missing "${field}"`);
       }
+    }
+    if (
+      Object.hasOwn(spec, "letterSpacing") &&
+      (typeof spec.letterSpacing !== "string" || !EM_VALUE_RE.test(spec.letterSpacing))
+    ) {
+      throw new Error(
+        `typography.${name}.letterSpacing must be an em value (e.g. -0.02em), got ${JSON.stringify(spec.letterSpacing)}`,
+      );
     }
   }
   if (!Object.hasOwn(tokens.typography, "body-md")) {
@@ -306,6 +338,104 @@ function assertRoundTrip(leaf) {
       `round-trip failed for ${leaf.path}: ${leaf.value} -> ${oklch} -> ${back} (expected ${expected})`,
     );
   }
+}
+
+/**
+ * Validate typography role specs and the stable role set. Returns human-readable
+ * errors so `check.mjs` can report every problem instead of stopping at the first.
+ */
+export function validateTypography(tokens) {
+  const errors = [];
+  const typography = tokens?.typography;
+  if (!typography || typeof typography !== "object" || Array.isArray(typography)) {
+    return ["typography section is missing or not an object"];
+  }
+
+  const names = Object.keys(typography);
+  if (names.length !== TYPOGRAPHY_ROLES.length) {
+    errors.push(
+      `typography defines ${names.length} roles; expected ${TYPOGRAPHY_ROLES.length} stable roles (${TYPOGRAPHY_ROLES.join(", ")})`,
+    );
+  }
+  for (const role of TYPOGRAPHY_ROLES) {
+    if (!Object.hasOwn(typography, role)) {
+      errors.push(`typography is missing stable role "${role}"`);
+    }
+  }
+  for (const name of names) {
+    if (!TYPOGRAPHY_ROLES.includes(name)) {
+      errors.push(
+        `typography defines unexpected role "${name}" — update DESIGN.md prose and TYPOGRAPHY_ROLES together`,
+      );
+    }
+  }
+
+  for (const [name, spec] of Object.entries(typography)) {
+    if (!spec || typeof spec !== "object") continue;
+
+    const fontSize = spec.fontSize;
+    if (
+      typeof fontSize !== "string" ||
+      !FONT_SIZE_RE.test(fontSize) ||
+      Number.parseFloat(fontSize) <= 0
+    ) {
+      errors.push(
+        `typography.${name}.fontSize must be a px length (got ${JSON.stringify(fontSize)})`,
+      );
+    }
+
+    const lineHeight = spec.lineHeight;
+    if (
+      typeof lineHeight !== "number" ||
+      !Number.isFinite(lineHeight) ||
+      lineHeight < LINE_HEIGHT_MIN ||
+      lineHeight > LINE_HEIGHT_MAX
+    ) {
+      errors.push(
+        `typography.${name}.lineHeight must be a unitless number between ${LINE_HEIGHT_MIN} and ${LINE_HEIGHT_MAX} (got ${JSON.stringify(lineHeight)})`,
+      );
+    }
+
+    const fontWeight = spec.fontWeight;
+    const validWeight =
+      typeof fontWeight === "number" &&
+      Number.isInteger(fontWeight) &&
+      fontWeight >= 100 &&
+      fontWeight <= 900;
+    if (!validWeight) {
+      errors.push(
+        `typography.${name}.fontWeight must be a numeric weight from 100 to 900 (got ${JSON.stringify(fontWeight)})`,
+      );
+    } else if (/^(?:display|headline)-/.test(name) && fontWeight !== 700) {
+      errors.push(`typography.${name}.fontWeight must be 700 (display and headline roles are 700)`);
+    } else if (/^body-/.test(name) && fontWeight !== 400) {
+      errors.push(`typography.${name}.fontWeight must be 400 (body roles are 400)`);
+    } else if (/^label-/.test(name) && fontWeight !== 500 && fontWeight !== 600) {
+      errors.push(`typography.${name}.fontWeight must be 500 or 600 (label roles are 500-600)`);
+    } else if (name === "caption" && fontWeight !== 600) {
+      errors.push(`typography.${name}.fontWeight must be 600 (caption is 600)`);
+    } else if (name === "code" && fontWeight !== 400) {
+      errors.push(`typography.${name}.fontWeight must be 400 (code is 400)`);
+    }
+
+    if (spec.letterSpacing !== undefined) {
+      const raw = spec.letterSpacing;
+      if (typeof raw !== "string" || !EM_VALUE_RE.test(raw)) {
+        errors.push(
+          `typography.${name}.letterSpacing must be an em value such as -0.02em (got ${JSON.stringify(raw)})`,
+        );
+      } else {
+        const em = Number.parseFloat(raw);
+        if (em < LETTER_SPACING_MIN || em > LETTER_SPACING_MAX) {
+          errors.push(
+            `typography.${name}.letterSpacing must be within ${LETTER_SPACING_MIN}em to ${LETTER_SPACING_MAX}em (got ${JSON.stringify(raw)})`,
+          );
+        }
+      }
+    }
+  }
+
+  return errors;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -513,10 +643,11 @@ function collectVarNames(tokens) {
   for (const leaf of flatten(tokens.components, ["components"]))
     names.add(componentVar(leaf.segments));
   for (const name of Object.keys(tokens.rounded)) names.add(`--rounded-${name}`);
-  for (const name of Object.keys(tokens.typography)) {
+  for (const [name, spec] of Object.entries(tokens.typography)) {
     names.add(`--text-${name}`);
     names.add(`--text-${name}--line-height`);
     names.add(`--text-${name}--font-weight`);
+    if (spec.letterSpacing !== undefined) names.add(`--text-${name}--letter-spacing`);
   }
   names.add("--font-sans");
   names.add("--font-mono");
@@ -549,8 +680,7 @@ export declare const colorTokens: readonly Token[];
 /* Entry point                                                                */
 /* -------------------------------------------------------------------------- */
 
-export function generate() {
-  const md = readDesign();
+export function generate(md = readDesign()) {
   const { tokens, advisories } = parseDesign(md);
   const sourceHash = createHash("sha256").update(md).digest("hex");
 

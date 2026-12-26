@@ -16,6 +16,19 @@ describe("Input", () => {
     expect(screen.getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
   });
 
+  it("uses 16px body text on coarse pointers at every size", () => {
+    render(
+      <>
+        <Input aria-label="小输入" size="sm" />
+        <Input aria-label="默认输入" />
+      </>,
+    );
+    const small = screen.getByRole("textbox", { name: "小输入" });
+    const medium = screen.getByRole("textbox", { name: "默认输入" });
+    expect(small).toHaveClass("text-body-sm", "pointer-coarse:text-body-lg");
+    expect(medium).toHaveClass("text-body-md", "pointer-coarse:text-body-lg");
+  });
+
   it("has no serious accessibility violations", async () => {
     const { container } = render(<Input aria-label="名称" />);
     await expectNoA11yViolations(container);

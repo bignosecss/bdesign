@@ -26,7 +26,7 @@
   },
   "limits": {
     "label": "label 必填，成为引用胶囊的无障碍名称，例如 Source 1: wrenfield.com。",
-    "pill": "全圆角胶囊，标签尽量不超过 12 字符；来源卡不是第二个可聚焦动作。",
+    "pill": "全圆角胶囊，标签尽量不超过 12\u00a0字符；来源卡不是第二个可聚焦动作。",
     "elevation": "来源卡使用 elevation-overlay 阴影，不额外叠加边框层级。"
   },
   "aliases": ["citation chip", "source chip", "citation pill"],

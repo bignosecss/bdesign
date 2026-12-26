@@ -715,7 +715,7 @@
         {
           "state": "完成",
           "trigger": "第二次过渡完成，完整回答与 Sources 提交。",
-          "copy": "StatusIndicator done 显示“已回答”；Markdown 追加“14 天后套餐按月续订，你可以随时取消。”，Message 操作栏出现“复制回答”，Sources 列出“年度套餐退款政策 · wrenfield.com”。"
+          "copy": "StatusIndicator done 显示“已回答”；Markdown 追加“14\u00a0天后套餐按月续订，你可以随时取消。”，Message 操作栏出现“复制回答”，Sources 列出“年度套餐退款政策 · wrenfield.com”。"
         },
         {
           "state": "复制回答",
@@ -802,7 +802,7 @@
         },
         {
           "component": "Reasoning",
-          "role": "思考时展开显示推理步骤，结束后折叠为“已思考 3 秒”一行。"
+          "role": "思考时展开显示推理步骤，结束后折叠为“已思考 3\u00a0秒”一行。"
         },
         {
           "component": "Terminal",
@@ -832,7 +832,7 @@
         {
           "state": "计划就绪",
           "trigger": "前两次过渡完成。",
-          "copy": "Reasoning 折叠为“已思考 3 秒”并显示三条步骤；Plan 出现“计划 · 已完成 0/4 步”与四个等待步骤；Confirmation 打开“应用计划并运行测试？”，提供“应用计划”和“停止”。"
+          "copy": "Reasoning 折叠为“已思考 3\u00a0秒”并显示三条步骤；Plan 出现“计划 · 已完成 0/4 步”与四个等待步骤；Confirmation 打开“应用计划并运行测试？”，提供“应用计划”和“停止”。"
         },
         {
           "state": "已批准",

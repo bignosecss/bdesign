@@ -13,5 +13,7 @@ export function getLayoutRule(locale: Locale): string {
     pageGutter: spacing["page-gutter"] ?? "",
     pageBlock: spacing["page-block"] ?? "",
     contentMaxWidth: spacing["content-max-width"] ?? "",
+    measureProse: spacing["measure-prose"] ?? "",
+    measureProseCjk: spacing["measure-prose-cjk"] ?? "",
   });
 }

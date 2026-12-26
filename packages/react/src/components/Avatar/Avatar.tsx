@@ -5,13 +5,13 @@ import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 
 export const avatarVariants = cva(
-  "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-container font-sans font-medium text-accent-container-foreground",
+  "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-container font-sans text-accent-container-foreground",
   {
     variants: {
       size: {
         sm: "size-8 text-label-sm",
         md: "size-10 text-label-md",
-        lg: "size-12 text-body-md",
+        lg: "size-12 text-label-md",
       },
     },
     defaultVariants: { size: "md" },

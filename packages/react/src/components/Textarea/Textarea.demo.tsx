@@ -2,7 +2,7 @@ import { Field } from "../Field/Field";
 import { Textarea } from "./Textarea";
 
 export const Basic = () => (
-  <Field label="备注" description="最多 500 字。">
+  <Field label="备注" description={"最多 500\u00a0字。"}>
     <Textarea rows={4} placeholder="补充说明…" />
   </Field>
 );

@@ -6,7 +6,7 @@ import { cn } from "../../lib/cn";
 
 export const chipVariants = cva(
   [
-    "inline-flex items-center gap-1 rounded-full border font-sans font-medium transition-colors",
+    "inline-flex items-center gap-1 rounded-full border font-sans transition-colors",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
     "disabled:cursor-not-allowed disabled:opacity-50",
   ].join(" "),
