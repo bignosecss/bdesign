@@ -89,6 +89,7 @@ export function TokenCard({
             <li key={swatch.token}>
               <button
                 type="button"
+                data-shape="surface"
                 onClick={() => copyToken(swatch.token)}
                 aria-label={formatMessage(copy.copyAria, {
                   label: swatch.label,
@@ -128,6 +129,7 @@ export function TokenCard({
             <li key={spec.token} className="min-w-0">
               <button
                 type="button"
+                data-shape="surface"
                 onClick={() => copyToken(spec.token)}
                 aria-label={formatMessage(copy.typeCopyAria, {
                   token: spec.token,

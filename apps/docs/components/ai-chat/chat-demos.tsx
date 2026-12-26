@@ -1330,7 +1330,7 @@ function MessageMinimap({ playing }: ChatDemoProps) {
           <MessageScroller
             ref={listRef}
             label="Minimap demo conversation"
-            className="h-full rounded-lg ps-20"
+            className="h-full rounded-lg ps-12 pe-2 sm:pe-12"
           >
             {MINIMAP_ITEMS.map((item, index) => (
               <div key={item.id} className="flex flex-col gap-3">

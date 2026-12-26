@@ -149,7 +149,7 @@ export const BasicAnswer = () => {
                       streaming={streaming}
                       flash
                       codeLabels={{
-                        copy: "复制",
+                        copy: "复制代码",
                         copied: "已复制",
                         failed: "复制失败",
                         ariaLabel: "复制代码",

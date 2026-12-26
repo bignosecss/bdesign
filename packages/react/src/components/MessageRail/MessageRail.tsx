@@ -47,7 +47,7 @@ function indexAtPointer(clientY: number, node: HTMLElement, itemCount: number) {
 
 /**
  * A minimap for long conversations. User messages map to tick positions on a
- * 72px rail, grouping into shared positions when the centered strip runs out
+ * 48px rail, grouping into shared positions when the centered strip runs out
  * of room. The pointer or keyboard chooses the nearest message and an overlay
  * card previews that turn. The rail is one native button, so Tab reaches it
  * and assistive technology gets a single, message-specific action name.
@@ -196,7 +196,7 @@ export function MessageRail({
       aria-label={label}
       data-message-rail-group=""
       className={cn(
-        "pointer-events-none absolute inset-y-0 start-0 z-40 w-[72px] select-none [@media(pointer:coarse)]:hidden",
+        "pointer-events-none absolute inset-y-0 start-0 z-40 w-12 select-none [@media(pointer:coarse)]:hidden",
         className,
       )}
       {...props}
@@ -205,7 +205,7 @@ export function MessageRail({
         ref={stripRef}
         data-message-rail-strip=""
         style={{ height: stripHeightCss }}
-        className="absolute top-1/2 start-8 w-10 -translate-y-1/2"
+        className="absolute top-1/2 start-3 w-8 -translate-y-1/2"
       >
         <button
           type="button"
@@ -264,7 +264,7 @@ export function MessageRail({
           aria-hidden="true"
           data-message-rail-preview-position=""
           style={{ top: `${positionPercent}%` }}
-          className="pointer-events-none absolute start-8 w-80 -translate-y-1/2 transition-none"
+          className="pointer-events-none absolute start-10 w-80 -translate-y-1/2 transition-none"
         >
           <div
             data-message-rail-preview=""

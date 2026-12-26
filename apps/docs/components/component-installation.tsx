@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@bdesign-react/Button";
 import { Heading } from "@bdesign-react/Heading";
 import { Tabs } from "@bdesign-react/Tabs";
 import { useEffect, useId, useRef, useState } from "react";
@@ -75,7 +76,7 @@ function PackageManagerSwitch({
     <div
       role="group"
       aria-label={ui.installation.packageManagerAria}
-      className="inline-flex items-center gap-0.5 rounded-lg bg-surface-raised p-1"
+      className="inline-flex items-center gap-0.5 rounded-full bg-surface-raised p-1"
     >
       {packageManagers.map((manager) => {
         const active = manager === value;
@@ -86,7 +87,7 @@ function PackageManagerSwitch({
             aria-pressed={active}
             onClick={() => onChange(manager)}
             className={cn(
-              "inline-flex h-6 items-center rounded-sm px-2 font-mono text-caption whitespace-nowrap",
+              "inline-flex h-6 items-center rounded-full px-2 font-mono text-caption whitespace-nowrap",
               stateTransition,
               focusRing,
               active
@@ -153,8 +154,9 @@ function CodeCard({ file, kind }: { file: InstallCodeFile; kind: "file" | "style
           {file.path}
         </span>
         <div className="flex shrink-0 items-center gap-0.5">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="xs"
             aria-expanded={expanded}
             aria-controls={panelId}
             aria-label={formatMessage(ui.installation.toggleAria, {
@@ -162,14 +164,10 @@ function CodeCard({ file, kind }: { file: InstallCodeFile; kind: "file" | "style
               path: file.path,
             })}
             onClick={() => setExpanded((value) => !value)}
-            className={cn(
-              "inline-flex h-7 items-center rounded-sm px-2 text-label-sm text-content-secondary hover:bg-surface-raised hover:text-content-primary",
-              stateTransition,
-              focusRing,
-            )}
+            className="h-7 px-2 text-label-sm text-content-secondary hover:bg-surface-raised hover:text-content-primary"
           >
             {toggleLabel}
-          </button>
+          </Button>
           <CopyButton
             text={file.code}
             label={ui.installation.copy}

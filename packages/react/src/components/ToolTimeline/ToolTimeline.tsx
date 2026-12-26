@@ -60,7 +60,7 @@ export function ToolTimeline({ label, heading, items, className }: ToolTimelineP
             <li
               key={item.id}
               data-status={itemStatus}
-              className="flex min-h-7 min-w-0 items-center gap-2 rounded-md px-2 py-1 text-body-sm motion-safe:animate-chat-row-in"
+              className="flex min-h-7 min-w-0 items-center gap-2 rounded-md py-1 text-body-sm motion-safe:animate-chat-row-in"
             >
               {item.icon ? (
                 <span

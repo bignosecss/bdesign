@@ -182,7 +182,7 @@ export function Terminal({
               )}
             >
               {copied ? <CheckIcon /> : <CopyIcon />}
-              <span className="grid justify-items-start">
+              <span className="grid justify-items-center">
                 <span className="invisible col-start-1 row-start-1" aria-hidden="true">
                   {copyText}
                 </span>

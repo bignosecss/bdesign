@@ -70,6 +70,8 @@ function CheckIcon() {
  * A bordered code surface with a language label and copy button. The button
  * writes through the Async Clipboard API, reports copied or failed in a live
  * region, keeps its width fixed, and stays clickable while feedback is shown.
+ * The fixed width is the widest of the copy, copied and failed labels, so keep
+ * custom or localized labels similar in width for a compact idle pill.
  * Line numbers are aria-hidden so copied and read text stays the code alone.
  */
 export function CodeBlock({
@@ -129,7 +131,7 @@ export function CodeBlock({
       className={cn("min-w-0 overflow-hidden rounded-lg bg-surface-raised", className)}
       {...props}
     >
-      <div className="flex items-center justify-between gap-2 px-4 pt-2.5 pb-0.5">
+      <div className="flex items-center justify-between gap-2 px-4 py-1.5">
         <span
           data-code-language=""
           className="min-w-0 truncate font-mono text-caption text-content-secondary"
@@ -153,7 +155,7 @@ export function CodeBlock({
             )}
           >
             {copied ? <CheckIcon /> : <CopyIcon />}
-            <span className="grid justify-items-start">
+            <span className="grid justify-items-center">
               <span className="invisible col-start-1 row-start-1" aria-hidden="true">
                 {copyText}
               </span>

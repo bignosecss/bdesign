@@ -78,7 +78,7 @@ export const ResearchAnswer = () => {
                     streaming={!answerComplete && !controller.reducedMotion}
                     flash
                     codeLabels={{
-                      copy: "Copy",
+                      copy: "Copy code",
                       copied: "Copied",
                       failed: "Copy failed",
                       ariaLabel: "Copy code",

@@ -1684,7 +1684,7 @@ export const registry: RegistryEntry[] = [
       "limits": {
         "copy": "复制只写入 Async Clipboard API；失败必须同时给出可见标签与播报，不能只静默失败。",
         "line-numbers": "行号不进入复制文本，也不被辅助技术读取。",
-        "width": "复制按钮在复制反馈期间不改变宽度、不禁用，重复点击会重置计时。"
+        "width": "复制按钮按 copy / copied / failed 三条文案中最宽的一条固定宽度，反馈期间不改变宽度、不禁用，重复点击会重置计时；传入自定义或本地化文案时让三条长度接近，避免空闲态残留空白。"
       },
       "aliases": [
         "code surface",
@@ -2138,7 +2138,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Answer",
-        "code": "export const Answer = () => (\n  <div className=\"w-full max-w-lg\">\n    <Markdown\n      citations={CITATIONS}\n      codeLabels={{ copy: \"复制\", copied: \"已复制\", failed: \"复制失败\", ariaLabel: \"复制代码\" }}\n    >\n      {ANSWER}\n    </Markdown>\n  </div>\n);"
+        "code": "export const Answer = () => (\n  <div className=\"w-full max-w-lg\">\n    <Markdown\n      citations={CITATIONS}\n      codeLabels={{ copy: \"复制代码\", copied: \"已复制\", failed: \"复制失败\", ariaLabel: \"复制代码\" }}\n    >\n      {ANSWER}\n    </Markdown>\n  </div>\n);"
       },
       {
         "name": "StreamingAnswer",
@@ -2335,7 +2335,7 @@ export const registry: RegistryEntry[] = [
       },
       "limits": {
         "itemCount": "少于两条消息时返回 null。",
-        "railWidth": "固定 72px；命中 strip 在 start-8、宽 40px；刻度 24×2px 从 strip 左缘开始。",
+        "railWidth": "固定 48px；命中 strip 在 start-3、宽 32px；刻度 24×2px 从 strip 左缘开始。",
         "previewWidth": "320px；user 单行省略，assistant 最多 3 行、60px。",
         "focus": "整条 rail 是一个原生 button；预览卡不抢焦点、不进入 tab 顺序。",
         "motion": "只使用 motion.state-change；只动 scale / translate / opacity。"
@@ -2405,7 +2405,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "ConversationRail",
-        "code": "export const ConversationRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n  const [previewIndex, setPreviewIndex] = useState<number | null>(null);\n  const listRef = useRef<HTMLDivElement>(null);\n\n  const jumpToMessage = (index: number) => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const target = root?.querySelector<HTMLElement>(`[data-rail-message=\"${index}\"]`);\n    if (!region || !target) return;\n\n    const top =\n      target.getBoundingClientRect().top -\n      region.getBoundingClientRect().top +\n      region.scrollTop -\n      8;\n    region.scrollTo({ top, behavior: \"auto\" });\n  };\n\n  return (\n    <div className=\"relative h-72 w-full max-w-md rounded-lg border border-border-default bg-surface-default\">\n      <MessageScroller ref={listRef} label=\"Demo conversation\" className=\"h-full rounded-lg ps-20\">\n        {RAIL_ITEMS.map((item, index) => (\n          <div key={item.id} className=\"flex flex-col gap-3\">\n            <Message from=\"user\" data-rail-message={index}>\n              <Bubble>{item.user}</Bubble>\n            </Message>\n            {item.assistant ? <Message from=\"assistant\">{item.assistant}</Message> : null}\n          </div>\n        ))}\n      </MessageScroller>\n      <MessageRail\n        label=\"Conversation message minimap\"\n        items={RAIL_ITEMS}\n        activeIndex={activeIndex}\n        previewIndex={previewIndex}\n        onPreviewIndexChange={setPreviewIndex}\n        onJump={(item, index) => {\n          setActiveIndex(RAIL_ITEMS.indexOf(item));\n          jumpToMessage(index);\n        }}\n      />\n    </div>\n  );\n};"
+        "code": "export const ConversationRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n  const [previewIndex, setPreviewIndex] = useState<number | null>(null);\n  const listRef = useRef<HTMLDivElement>(null);\n\n  const jumpToMessage = (index: number) => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const target = root?.querySelector<HTMLElement>(`[data-rail-message=\"${index}\"]`);\n    if (!region || !target) return;\n\n    const top =\n      target.getBoundingClientRect().top -\n      region.getBoundingClientRect().top +\n      region.scrollTop -\n      8;\n    region.scrollTo({ top, behavior: \"auto\" });\n  };\n\n  return (\n    <div className=\"relative h-72 w-full max-w-md rounded-lg border border-border-default bg-surface-default\">\n      <MessageScroller\n        ref={listRef}\n        label=\"Demo conversation\"\n        className=\"h-full rounded-lg ps-12 pe-2 sm:pe-12\"\n      >\n        {RAIL_ITEMS.map((item, index) => (\n          <div key={item.id} className=\"flex flex-col gap-3\">\n            <Message from=\"user\" data-rail-message={index}>\n              <Bubble>{item.user}</Bubble>\n            </Message>\n            {item.assistant ? <Message from=\"assistant\">{item.assistant}</Message> : null}\n          </div>\n        ))}\n      </MessageScroller>\n      <MessageRail\n        label=\"Conversation message minimap\"\n        items={RAIL_ITEMS}\n        activeIndex={activeIndex}\n        previewIndex={previewIndex}\n        onPreviewIndexChange={setPreviewIndex}\n        onJump={(item, index) => {\n          setActiveIndex(RAIL_ITEMS.indexOf(item));\n          jumpToMessage(index);\n        }}\n      />\n    </div>\n  );\n};"
       }
     ]
   },
@@ -3938,7 +3938,7 @@ export const registry: RegistryEntry[] = [
         "copy": "复制的是去掉末尾换行的 command 文本，不包含输出；失败时不禁用按钮，可重复点击。",
         "output": "输出保留换行并自动换行，长命令与长行在 320px 宽度内不会撑破页面。",
         "label": "label 必填，成为终端分组的无障碍名称；标题默认 Terminal，可传 title 本地化。",
-        "labels": "默认状态词与复制文案为英文；需要本地化时传入 labels。"
+        "labels": "默认状态词与复制文案为英文；需要本地化时传入 labels。复制按钮按 copy / copied / failed 中最宽的一条固定宽度，三条文案长度应接近。"
       },
       "aliases": [
         "shell block",

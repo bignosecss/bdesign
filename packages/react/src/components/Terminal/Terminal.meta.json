@@ -32,7 +32,7 @@
     "copy": "复制的是去掉末尾换行的 command 文本，不包含输出；失败时不禁用按钮，可重复点击。",
     "output": "输出保留换行并自动换行，长命令与长行在 320px 宽度内不会撑破页面。",
     "label": "label 必填，成为终端分组的无障碍名称；标题默认 Terminal，可传 title 本地化。",
-    "labels": "默认状态词与复制文案为英文；需要本地化时传入 labels。"
+    "labels": "默认状态词与复制文案为英文；需要本地化时传入 labels。复制按钮按 copy / copied / failed 中最宽的一条固定宽度，三条文案长度应接近。"
   },
   "aliases": ["shell block", "command output", "terminal block"],
   "replaces": ["手写 pre + 复制命令按钮"],

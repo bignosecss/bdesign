@@ -23,6 +23,8 @@ describe("CodeBlock", () => {
     expect(screen.getByText("2")).toBeInTheDocument();
 
     const button = screen.getByRole("button", { name: "Copy code" });
+    expect(button.querySelector(":scope > span")).toHaveClass("justify-items-center");
+    expect(button.closest("[data-code-block]")?.firstElementChild).toHaveClass("py-1.5");
     await userEvent.click(button);
 
     expect(writeText).toHaveBeenCalledWith("const a = 1;\nconst b = 2;");

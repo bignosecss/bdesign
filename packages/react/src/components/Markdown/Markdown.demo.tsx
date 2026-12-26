@@ -35,7 +35,7 @@ export const Answer = () => (
   <div className="w-full max-w-lg">
     <Markdown
       citations={CITATIONS}
-      codeLabels={{ copy: "复制", copied: "已复制", failed: "复制失败", ariaLabel: "复制代码" }}
+      codeLabels={{ copy: "复制代码", copied: "已复制", failed: "复制失败", ariaLabel: "复制代码" }}
     >
       {ANSWER}
     </Markdown>

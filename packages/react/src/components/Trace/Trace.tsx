@@ -48,7 +48,7 @@ export type TraceProps = {
   ref?: Ref<HTMLDivElement>;
 };
 
-const ROW_CLASSES = "flex min-h-7 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1";
+const ROW_CLASSES = "flex min-h-7 min-w-0 flex-1 items-center gap-2 rounded-md py-1";
 
 const TRIGGER_CLASSES = cn(
   ROW_CLASSES,

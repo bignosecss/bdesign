@@ -156,7 +156,7 @@ function VocabularySectionInner({
             type="button"
             variant="text"
             size="sm"
-            className="h-7 rounded-sm px-2 text-label-sm"
+            className="h-7 px-2 text-label-sm"
             onClick={() => setPlaying(!playing)}
           >
             {playing ? ui.docs.vocabularyPause : ui.docs.vocabularyPlay}

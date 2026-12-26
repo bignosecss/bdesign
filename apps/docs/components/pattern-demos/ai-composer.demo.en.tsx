@@ -373,7 +373,7 @@ export const Composer = () => {
                       flash
                       streaming={partialStreaming}
                       codeLabels={{
-                        copy: "Copy",
+                        copy: "Copy code",
                         copied: "Copied",
                         failed: "Copy failed",
                         ariaLabel: "Copy code",
@@ -428,7 +428,7 @@ export const Composer = () => {
                           flash
                           streaming={!itemDone && !controller.reducedMotion}
                           codeLabels={{
-                            copy: "Copy",
+                            copy: "Copy code",
                             copied: "Copied",
                             failed: "Copy failed",
                             ariaLabel: "Copy code",
