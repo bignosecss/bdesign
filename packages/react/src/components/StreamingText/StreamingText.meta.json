@@ -3,7 +3,7 @@
   "category": "Conversation",
   "status": "stable",
   "since": "0.4.0",
-  "description": "四种流式文本呈现：新块淡入、末尾方块光标、逐字打字机与已提交的 markdown 片段。",
+  "description": "五种流式文本呈现：新块淡入、末尾方块光标、逐字打字机、逐词模糊浮现与已提交的 markdown 片段。",
   "whenToUse": "回答正在流式到达时，用与出现方式匹配的变体把 token 变成可读的文本。",
   "whenNotToUse": [
     {
@@ -27,20 +27,22 @@
     "fade": "已提交的 markdown 块按 stream-in token 淡入；块内继续增长的文字不重播动画。",
     "caret": "流式文本末尾的方块光标，streaming=false 时移除。",
     "typewriter": "短句按 45ms 或 motion.typewriter token 逐字显示，节奏在播放中可暂停。",
+    "blur-in": "纯文本按词或 CJK 字素分段；只有新到达的单元按 blur-in token 从透明模糊浮现到清晰，旧单元保持稳定不重播。",
     "markdown": "已提交片段；emphasis 片段闪一次 markdown-flash。"
   },
   "states": {
     "typewriter-playing": "playing=false 时暂停逐字计时，保留已经显示的字符。",
     "typewriter-complete": "整段文本显示后触发一次 onComplete。",
-    "streaming": "caret 变体在 streaming=true 时显示光标。",
-    "reduced-motion": "淡入与闪烁移除，打字机直接显示完整文本。"
+    "streaming": "caret 变体在 streaming=true 时显示光标；blur-in 只给新到达的单元加模糊浮现并显示光标。",
+    "reduced-motion": "模糊浮现、淡入与闪烁移除，文字立即满不透明度显示，打字机直接显示完整文本。"
   },
   "limits": {
     "typewriter": "只适合短句或开场白；长回答逐字显示会让人等待。",
+    "blur-in": "按前缀增长识别新单元，整段替换会重置前缀；新单元错开 40ms，调度总时长封顶 320ms。",
     "markdown": "调用方只在语义边界提交 emphasis 片段，组件不做增量解析。",
     "durations": "节奏只来自 motion token，不接受自定义 duration。"
   },
-  "aliases": ["streaming text", "typewriter", "caret", "progressive markdown"],
+  "aliases": ["streaming text", "typewriter", "caret", "progressive markdown", "streaming blur-in"],
   "replaces": ["手写 setInterval 打字机与闪烁光标"],
   "example": "<StreamingText variant=\"fade\" blocks={[\"First block\", \"Second block\"]} />",
   "counterExample": "<StreamingText variant=\"caret\" text=\"…\" streaming={false} /> 时仍期待光标出现（光标只在 streaming 为真时保留）",
@@ -49,6 +51,8 @@
     "--accent-container",
     "--motion-stream-in-duration",
     "--motion-stream-in-timing-function",
+    "--motion-blur-in-duration",
+    "--motion-blur-in-timing-function",
     "--motion-caret-blink-duration",
     "--motion-caret-blink-timing-function",
     "--motion-typewriter-duration",
