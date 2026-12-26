@@ -4038,13 +4038,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
-    "description": "一行工具调用卡片，折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
+    "description": "共享扁平 Trace 行上的单次工具调用：折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
     "meta": {
       "name": "ToolCall",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
-      "description": "一行工具调用卡片，折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
+      "description": "共享扁平 Trace 行上的单次工具调用：折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
       "whenToUse": "把一次工具调用收成可展开的一行，在对话里保留 input / output 证据而不倾倒原始 JSON。",
       "whenNotToUse": [
         {
@@ -4062,13 +4062,13 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "等待执行：左侧显示中性圆点。",
-        "running": "执行中：旋转弧播放，状态名经 sr-only 补全。",
-        "done": "完成：旋转弧交叉淡化为对勾。",
-        "error": "失败：左侧圆点切换为 error 色。",
+        "queued": "等待执行：裸时钟图标，状态名经 sr-only 补全。",
+        "running": "执行中：旋转弧播放且标题带 shimmer，状态名经 sr-only 补全。",
+        "done": "完成：裸对勾图标。",
+        "error": "失败：裸警示三角与 error 色标题。",
         "collapsed": "默认折叠，只显示标题、状态、meta 与 chevron。",
-        "expanded": "展开面板显示 children；只有 opacity / translate 过渡。",
-        "reduced-motion": "chevron 旋转与面板淡入位移立即完成。"
+        "expanded": "展开内容缩进在左侧细线下，只有 opacity / translate 过渡。",
+        "reduced-motion": "chevron 旋转与面板淡入位移立即完成，shimmer 静止。"
       },
       "limits": {
         "layout": "展开即时改变布局，不得对 height / grid-template 做过渡。",
@@ -4076,9 +4076,9 @@ export const registry: RegistryEntry[] = [
         "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除。"
       },
       "aliases": [
-        "tool-call card",
-        "function-call card",
-        "tool card"
+        "tool-call line",
+        "function-call line",
+        "tool line"
       ],
       "replaces": [
         "手写 details/summary 工具调用"
@@ -4086,24 +4086,24 @@ export const registry: RegistryEntry[] = [
       "example": "<ToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>…</ToolCall>",
       "counterExample": "<ToolCall title=\"Searched the web\" status=\"running\">…</ToolCall> 嵌套在 ToolTimeline 中（两者只选其一）",
       "tokens": [
-        "--surface-default",
         "--surface-muted",
         "--border-default",
-        "--border-strong",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
         "--success-base",
         "--error-base",
         "--focus-ring",
+        "--rounded-md",
+        "--text-caption",
+        "--text-label-sm",
+        "--text-body-sm",
         "--motion-state-change-duration",
         "--motion-state-change-timing-function",
-        "--motion-swap-out-duration",
-        "--motion-swap-out-timing-function",
-        "--motion-swap-in-duration",
-        "--motion-swap-in-timing-function",
         "--motion-row-in-duration",
         "--motion-row-in-timing-function",
+        "--motion-shimmer-duration",
+        "--motion-shimmer-timing-function",
         "--motion-spin-duration",
         "--motion-spin-timing-function"
       ]
@@ -4138,7 +4138,7 @@ export const registry: RegistryEntry[] = [
         "name": "children",
         "type": "ReactNode",
         "required": false,
-        "description": "Expandable evidence shown in the panel."
+        "description": "Expandable evidence shown in the flat detail body."
       },
       {
         "name": "defaultOpen",
@@ -4162,7 +4162,7 @@ export const registry: RegistryEntry[] = [
         "name": "className",
         "type": "string",
         "required": false,
-        "description": "Extra classes merged onto the card."
+        "description": "Extra classes merged onto the tool-call line."
       },
       {
         "name": "ref",
