@@ -57,7 +57,7 @@ export function Chip({
           type="button"
           aria-label={removeLabel}
           onClick={onRemove}
-          className="inline-flex size-5 items-center justify-center rounded-full hover:bg-accent-muted-container focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring"
+          className="inline-flex size-5 items-center justify-center rounded-full hover:bg-accent-muted-container pointer-coarse:size-6 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring"
         >
           <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3">
             <path

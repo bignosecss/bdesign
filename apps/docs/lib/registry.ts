@@ -2463,22 +2463,22 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
-    "description": "Agent 对话的输入区：受控单行输入、可移除附件 Chip，以及随生成态切换的发送/停止按钮。",
+    "description": "Agent 对话的输入区：圆角外壳内的受控自适应多行 textarea、可移除附件 Chip、底部工具栏插槽，以及随生成态切换的发送/停止按钮。",
     "meta": {
       "name": "PromptInput",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
-      "description": "Agent 对话的输入区：受控单行输入、可移除附件 Chip，以及随生成态切换的发送/停止按钮。",
-      "whenToUse": "在 agent 对话底部收集一条受控输入，附带可移除附件，并在生成中提供停止动作。",
+      "description": "Agent 对话的输入区：圆角外壳内的受控自适应多行 textarea、可移除附件 Chip、底部工具栏插槽，以及随生成态切换的发送/停止按钮。",
+      "whenToUse": "在 agent 对话底部收集多行受控输入，附带可移除附件与模型/强度等工具控件，并在生成中提供停止动作。",
       "whenNotToUse": [
         {
-          "case": "多行长文本或富文本编辑",
-          "useInstead": "Textarea 或应用自己的编辑器"
+          "case": "只需要单行输入，没有附件、工具栏或发送状态",
+          "useInstead": "Input"
         },
         {
-          "case": "只需要一个独立输入框，没有附件和发送状态",
-          "useInstead": "Input"
+          "case": "需要富文本、行内提及或格式化编辑",
+          "useInstead": "应用自己的编辑器"
         },
         {
           "case": "只需要一次性的允许或拒绝确认",
@@ -2487,45 +2487,60 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "idle": "等待输入；发送按钮以 submit 提交表单，空内容或纯空白不会触发 onSubmit。",
-        "generating": "生成中：表单标记 aria-busy，发送按钮切换为停止；没有 onStop 时按钮禁用。",
-        "attachments": "有附件时在输入上方渲染可移除 Chip；每个 Chip 的移除按钮单独可聚焦。",
-        "reduced-motion": "发送与停止图标直接替换，去掉缩放与淡入。"
+        "idle": "空闲：textarea 可多行输入；内容非空白或存在附件时发送按钮可用，否则禁用且不提交。",
+        "generating": "生成中：表单标记 aria-busy，发送按钮切换为停止；Enter 不提交而换行；没有 onStop 时按钮禁用。",
+        "attachments": "有附件时在 textarea 上方换行渲染可移除 Chip；仅附件也可发送；移除按钮在粗指针下至少 24px。",
+        "error": "错误：textarea 标记 aria-invalid 并关联错误文案；外壳边框为 border-error-base；错误以 role=alert 渲染在外壳下方；无默认错误文案。",
+        "disabled": "禁用：textarea 与主按钮原生禁用，外壳带 data-disabled 与 opacity-50；工具栏控件由调用方同步禁用。",
+        "long-text": "长文本：textarea 随内容增长且不做高度动画，最大 208px 后内部滚动，底部工具栏与发送按钮保持固定。",
+        "reduced-motion": "发送与停止图标直接替换，附件入场不做位移或淡入；高度与布局始终不参与动画。"
       },
       "limits": {
-        "input": "受控单行 Input；空字符串或纯空白不会提交。",
-        "send": "发送/停止是同一个 IconButton，label 随状态变为 submitLabel 或 stopLabel。",
-        "attachments": "移除按钮的无障碍名称固定为 Remove <label>。",
-        "form": "回车提交走原生 form submit；Enter 在输入框内可提交。"
+        "input": "受控原生多行 textarea；空字符串、纯空白且无附件不会提交。",
+        "height": "最小高度 56px（移动）/ 48px（sm 及以上），最大 208px；优先 field-sizing-content，旧浏览器用 scrollHeight 回退。",
+        "keyboard": "Enter 在空闲、非输入法组合、未长按且可发送时提交；Shift+Enter 换行；Cmd/Ctrl+Enter 仅空闲时提交；IME、Enter code 为空的触摸键盘与 Escape 均不劫持。",
+        "send": "发送/停止共用一个 40px filled IconButton，label 随状态在 submitLabel 与 stopLabel 间切换；提交后以 preventScroll 恢复 textarea 焦点。",
+        "attachments": "移除按钮的无障碍名称固定为 Remove <label>；仅附件也可发送。",
+        "toolbar": "toolbar 渲染在底部工具行的发送按钮左侧；禁用与溢出由调用方与工具行滚动处理。",
+        "hint": "keyboardHint 为本地化文案，经 aria-describedby 关联到 textarea；传空字符串可省略。",
+        "error": "错误文案由调用方提供，同时设置 aria-invalid 与 aria-describedby。"
       },
       "aliases": [
         "composer",
         "prompt input",
         "chat input",
-        "message composer"
+        "message composer",
+        "multiline composer"
       ],
       "replaces": [
-        "手写表单 + 发送图标按钮",
+        "手写自适应 textarea 输入区 + 发送图标按钮",
         "手写附件 chip 移除按钮"
       ],
-      "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />",
+      "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} error={error} keyboardHint=\"Press Enter to send, Shift+Enter for a new line.\" />",
       "counterExample": "<PromptInput value={value} onValueChange={setValue} onSubmit={send} />（label 必填）",
       "tokens": [
         "--surface-default",
-        "--surface-raised",
-        "--surface-muted",
+        "--border-control",
         "--border-default",
-        "--border-strong",
         "--content-primary",
         "--content-secondary",
-        "--accent-base",
+        "--focus-ring",
+        "--error-base",
+        "--button-primary-bg",
+        "--button-primary-fg",
         "--accent-container",
         "--accent-container-foreground",
-        "--focus-ring",
+        "--accent-muted-container",
+        "--rounded-2xl",
         "--rounded-full",
+        "--text-body-lg",
+        "--text-body-md",
+        "--text-body-sm",
+        "--text-label-sm",
         "--motion-state-change-duration",
         "--motion-state-change-timing-function",
-        "--motion-row-in-duration"
+        "--motion-row-in-duration",
+        "--motion-row-in-timing-function"
       ]
     },
     "props": [
@@ -2533,25 +2548,25 @@ export const registry: RegistryEntry[] = [
         "name": "label",
         "type": "string",
         "required": true,
-        "description": "Visible-to-assistive-tech label for the input. Required."
+        "description": "Visible-to-assistive-tech label for the composer. Required."
       },
       {
         "name": "value",
         "type": "string",
         "required": true,
-        "description": "Controlled input value."
+        "description": "Controlled composer text."
       },
       {
         "name": "onValueChange",
         "type": "(value: string) => void",
         "required": true,
-        "description": "Called with the next input value on every edit."
+        "description": "Called with the next text on every edit."
       },
       {
         "name": "onSubmit",
         "type": "() => void",
         "required": true,
-        "description": "Called when the form submits non-empty, non-whitespace text while idle."
+        "description": "Called when the form submits non-whitespace text or at least one attachment while idle."
       },
       {
         "name": "onStop",
@@ -2571,7 +2586,7 @@ export const registry: RegistryEntry[] = [
         "type": "PromptInputAttachment[]",
         "required": false,
         "defaultValue": "[]",
-        "description": "Removable attachments shown as Chips above the input."
+        "description": "Removable attachments shown as Chips above the textarea."
       },
       {
         "name": "onRemoveAttachment",
@@ -2584,7 +2599,7 @@ export const registry: RegistryEntry[] = [
         "type": "string",
         "required": false,
         "defaultValue": "Ask a question or make a change",
-        "description": "Input placeholder text. Defaults to \"Ask a question or make a change\"."
+        "description": "Textarea placeholder text. Defaults to \"Ask a question or make a change\"."
       },
       {
         "name": "submitLabel",
@@ -2601,6 +2616,32 @@ export const registry: RegistryEntry[] = [
         "description": "Accessible label of the stop button. Defaults to \"Stop generating\"."
       },
       {
+        "name": "keyboardHint",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Press Enter to send, Shift+Enter for a new line.",
+        "description": "Localized keyboard hint wired to the textarea with aria-describedby. Pass \"\" to omit it."
+      },
+      {
+        "name": "toolbar",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Toolbar controls rendered in the footer row before the send or stop button."
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "required": false,
+        "description": "Validation message rendered below the shell with role=\"alert\"; marks the textarea invalid."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Disables the textarea and primary action, marks the shell disabled and fades it."
+      },
+      {
         "name": "className",
         "type": "string",
         "required": false,
@@ -2610,11 +2651,23 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Composer",
-        "code": "export const Composer = () => {\n  const [value, setValue] = useState(\"\");\n  const [attachments, setAttachments] = useState([{ id: \"brief\", label: \"brief.pdf\" }]);\n\n  return (\n    <PromptInput\n      className=\"max-w-md\"\n      label=\"Message\"\n      value={value}\n      onValueChange={setValue}\n      onSubmit={() => setValue(\"\")}\n      attachments={attachments}\n      onRemoveAttachment={(id) =>\n        setAttachments((current) => current.filter((item) => item.id !== id))\n      }\n    />\n  );\n};"
+        "code": "export const Composer = () => {\n  const [value, setValue] = useState(\"\");\n  const [attachments, setAttachments] = useState<PromptInputAttachment[]>([\n    { id: \"brief\", label: \"brief.pdf\" },\n  ]);\n  const [sent, setSent] = useState<string | null>(null);\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <PromptInput\n        label=\"消息\"\n        keyboardHint=\"按 Enter 发送，Shift+Enter 换行。\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => {\n          setSent(value.trim() || \"仅附件\");\n          setValue(\"\");\n          setAttachments([]);\n        }}\n        attachments={attachments}\n        onRemoveAttachment={(id) =>\n          setAttachments((current) => current.filter((item) => item.id !== id))\n        }\n      />\n      <Text as=\"p\" size=\"body-sm\" tone=\"secondary\" role=\"status\">\n        {sent ? `已发送：${sent}` : \"仅附件也可以发送。\"}\n      </Text>\n    </div>\n  );\n};"
       },
       {
         "name": "ComposerGenerating",
-        "code": "export const ComposerGenerating = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n  const [attachments, setAttachments] = useState([{ id: \"brief\", label: \"brief.pdf\" }]);\n  const [generating, setGenerating] = useState(true);\n\n  return (\n    <PromptInput\n      className=\"max-w-md\"\n      label=\"Message\"\n      value={value}\n      onValueChange={setValue}\n      onSubmit={() => setGenerating(true)}\n      onStop={() => setGenerating(false)}\n      state={generating ? \"generating\" : \"idle\"}\n      attachments={attachments}\n      onRemoveAttachment={(id) =>\n        setAttachments((current) => current.filter((item) => item.id !== id))\n      }\n    />\n  );\n};"
+        "code": "export const ComposerGenerating = () => {\n  const [value, setValue] = useState(\"总结电池研究\");\n  const [attachments, setAttachments] = useState<PromptInputAttachment[]>([\n    { id: \"brief\", label: \"brief.pdf\" },\n  ]);\n  const [generating, setGenerating] = useState(true);\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <PromptInput\n        label=\"消息\"\n        keyboardHint=\"按 Enter 发送，Shift+Enter 换行。\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => setGenerating(true)}\n        onStop={() => setGenerating(false)}\n        state={generating ? \"generating\" : \"idle\"}\n        attachments={attachments}\n        onRemoveAttachment={(id) =>\n          setAttachments((current) => current.filter((item) => item.id !== id))\n        }\n      />\n      <Text as=\"p\" size=\"body-sm\" tone=\"secondary\">\n        {generating ? \"生成中：按停止回到空闲。\" : \"已停止：发送按钮已恢复。\"}\n      </Text>\n    </div>\n  );\n};"
+      },
+      {
+        "name": "ComposerToolbar",
+        "code": "export const ComposerToolbar = () => {\n  const [value, setValue] = useState(\"\");\n  const [model, setModel] = useState(MODELS[0]);\n  const [effort, setEffort] = useState(\"medium\");\n  const [attachments, setAttachments] = useState<PromptInputAttachment[]>([]);\n  const [sent, setSent] = useState<string | null>(null);\n  const effortLabel = EFFORTS.find((item) => item.id === effort)?.zh ?? effort;\n\n  const attach = () => {\n    const next = FILES.find((file) => !attachments.some((item) => item.id === file.id));\n    if (next) setAttachments((current) => [...current, next]);\n  };\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <PromptInput\n        label=\"消息\"\n        placeholder=\"输入问题或描述修改…\"\n        submitLabel=\"发送\"\n        stopLabel=\"停止生成\"\n        keyboardHint=\"按 Enter 发送，Shift+Enter 换行。\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => {\n          setSent(`${value.trim() || \"仅附件\"}（${model} · ${effortLabel}）`);\n          setValue(\"\");\n          setAttachments([]);\n        }}\n        attachments={attachments}\n        onRemoveAttachment={(id) =>\n          setAttachments((current) => current.filter((item) => item.id !== id))\n        }\n        toolbar={\n          <>\n            <IconButton\n              label=\"添加附件\"\n              variant=\"ghost\"\n              size=\"sm\"\n              onClick={attach}\n              disabled={attachments.length >= FILES.length}\n            >\n              <PaperclipIcon />\n            </IconButton>\n            <Menu>\n              <Menu.Trigger render={<Button variant=\"ghost\" size=\"sm\" />}>\n                {`模型：${model} · 强度：${effortLabel}`}\n              </Menu.Trigger>\n              <Menu.Content aria-label=\"模型与强度\">\n                <Menu.Group>\n                  <Menu.GroupLabel>模型</Menu.GroupLabel>\n                  {MODELS.map((item) => (\n                    <Menu.Item key={item} onClick={() => setModel(item)}>\n                      {item}\n                    </Menu.Item>\n                  ))}\n                </Menu.Group>\n                <Menu.Separator />\n                <Menu.Group>\n                  <Menu.GroupLabel>推理强度</Menu.GroupLabel>\n                  {EFFORTS.map((item) => (\n                    <Menu.Item key={item.id} onClick={() => setEffort(item.id)}>\n                      {item.zh}\n                    </Menu.Item>\n                  ))}\n                </Menu.Group>\n              </Menu.Content>\n            </Menu>\n          </>\n        }\n      />\n      <Text as=\"p\" size=\"body-sm\" tone=\"secondary\" role=\"status\">\n        {sent ? `已发送：${sent}` : \"工具栏控件在发送按钮左侧，仅附件也可以发送。\"}\n      </Text>\n    </div>\n  );\n};"
+      },
+      {
+        "name": "ComposerError",
+        "code": "export const ComposerError = () => {\n  const [value, setValue] = useState(\"总结发布说明\");\n  const [error, setError] = useState<string | undefined>(\"消息发送失败，请重试。\");\n\n  return (\n    <div className=\"w-full max-w-md\">\n      <PromptInput\n        label=\"消息\"\n        keyboardHint=\"按 Enter 发送，Shift+Enter 换行。\"\n        value={value}\n        onValueChange={(next) => {\n          setValue(next);\n          setError(undefined);\n        }}\n        onSubmit={() => setError(\"消息发送失败，请重试。\")}\n        error={error}\n      />\n    </div>\n  );\n};"
+      },
+      {
+        "name": "ComposerDisabled",
+        "code": "export const ComposerDisabled = () => (\n  <div className=\"w-full max-w-md\">\n    <PromptInput\n      label=\"消息\"\n      keyboardHint=\"按 Enter 发送，Shift+Enter 换行。\"\n      value=\"总结发布说明\"\n      onValueChange={() => {}}\n      onSubmit={() => {}}\n      disabled\n    />\n  </div>\n);"
       }
     ]
   },

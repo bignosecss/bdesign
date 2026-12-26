@@ -190,12 +190,14 @@
   },
   "PromptInput": {
     "keyboard": [
-      "输入框内 Enter 提交原生 form；生成中按钮切换为停止。",
-      "附件移除按钮与发送/停止按钮都单独可聚焦。"
+      "空闲、非输入法组合、未长按且已有文本或附件时 Enter 提交；Shift+Enter 始终换行。",
+      "输入法组合中与 Enter code 为空的触摸键盘不会提交；Cmd/Ctrl+Enter 仅空闲时提交；不劫持 Escape。",
+      "textarea、附件移除按钮、工具栏控件与发送/停止按钮各自可聚焦；提交后以 preventScroll 将焦点还给 textarea。"
     ],
     "semantics": [
-      "label 通过 sr-only label 与输入框关联；生成中表单标记 aria-busy。",
-      "发送/停止 IconButton 的无障碍名称随状态切换，图标 aria-hidden。"
+      "label 通过 sr-only label 命名 textarea；keyboardHint 与 error 经 aria-describedby 关联，error 带 role=alert，textarea 标记 aria-invalid。",
+      "生成中表单标记 aria-busy；发送/停止 IconButton 在 submitLabel 与 stopLabel 间切换无障碍名称，图标 aria-hidden。",
+      "附件以 Chip 渲染在 textarea 上方，每个移除按钮命名为 Remove <label>；禁用时外壳带 data-disabled 与 opacity-50。"
     ]
   },
   "Questionnaire": {

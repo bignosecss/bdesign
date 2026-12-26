@@ -859,7 +859,7 @@
       "slug": "prompt-input",
       "title": "PromptInput",
       "heading": "PromptInput",
-      "description": "Agent conversation input area with a controlled single-line input, removable attachment chips, and a send/stop button that switches with the generating state.",
+      "description": "Agent conversation input area: a rounded shell holding a controlled auto-growing multiline textarea, removable attachment chips, a bottom toolbar slot, and a send/stop button that switches with the generating state.",
       "navLabel": "PromptInput"
     },
     "/docs/components/message": {

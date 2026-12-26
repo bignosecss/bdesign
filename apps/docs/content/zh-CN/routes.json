@@ -859,7 +859,7 @@
       "slug": "prompt-input",
       "title": "PromptInput 组件",
       "heading": "PromptInput",
-      "description": "Agent 对话的输入区：受控单行输入、可移除附件 Chip，以及随生成态切换的发送/停止按钮。",
+      "description": "Agent 对话的输入区：圆角外壳内的受控自适应多行 textarea、可移除附件 Chip、底部工具栏插槽，以及随生成态切换的发送/停止按钮。",
       "navLabel": "PromptInput"
     },
     "/docs/components/message": {

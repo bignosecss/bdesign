@@ -1384,6 +1384,7 @@ function ComposerStates({ playing }: ChatDemoProps) {
         onValueChange={setValue}
         onSubmit={() => {
           setTouched(true);
+          setValue("");
           setGenerating(true);
         }}
         onStop={() => {
