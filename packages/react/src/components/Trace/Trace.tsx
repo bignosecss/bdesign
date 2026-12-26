@@ -4,7 +4,6 @@ import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible"
 import type { ReactNode, Ref } from "react";
 import { cn } from "../../lib/cn";
 import { TOOL_STATUS_LABEL, ToolStatusMark, type ToolStatus } from "../../lib/chat-shared";
-import { Card } from "../Card/Card";
 
 function ChevronIcon({ className }: { className?: string }) {
   return (
@@ -30,7 +29,7 @@ export type TraceProps = {
   status?: ToolStatus;
   /** Optional trailing metadata rendered at the end of the heading row. */
   meta?: ReactNode;
-  /** Optional decorative leading icon shown next to the status mark. */
+  /** Optional decorative leading icon; replaces the default status mark when provided. */
   icon?: ReactNode;
   /** Optional trailing action rendered as a sibling of the disclosure trigger. */
   action?: ReactNode;
@@ -44,25 +43,46 @@ export type TraceProps = {
   open?: boolean;
   /** Called when the trigger requests an expand or collapse. */
   onOpenChange?: (open: boolean) => void;
-  /** Extra classes merged onto the card shell. */
+  /** Extra classes merged onto the flat trace root. */
   className?: string;
   ref?: Ref<HTMLDivElement>;
 };
 
-const TRIGGER_CLASSES =
-  "group flex min-w-0 flex-1 items-center gap-2 p-3 text-left text-label-sm text-content-primary outline-none transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring";
+const ROW_CLASSES = "flex min-h-7 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1";
+
+const TRIGGER_CLASSES = cn(
+  ROW_CLASSES,
+  "group text-left outline-none transition-colors hover:bg-surface-muted",
+  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring",
+);
 
 const PANEL_CLASSES = cn(
-  "overflow-hidden border-t border-border-default",
+  "overflow-hidden",
   "transition-[opacity,translate] duration-[var(--motion-row-in-duration)] ease-[var(--motion-row-in-timing-function)] motion-reduce:transition-none",
   "data-[starting-style]:-translate-y-1 data-[starting-style]:opacity-0",
   "motion-reduce:data-[starting-style]:translate-y-0 motion-reduce:data-[starting-style]:opacity-100",
 );
 
+const BODY_CLASSES =
+  "ml-6 border-l border-border-default py-1 pl-3 pr-2 text-body-sm text-content-secondary";
+
+function titleTone(status: ToolStatus) {
+  if (status === "running") {
+    return "bds-chat-shimmer-text motion-safe:animate-chat-shimmer motion-reduce:animate-none";
+  }
+  return status === "error" ? "text-error-base" : "text-content-secondary";
+}
+
+function iconTone(status: ToolStatus) {
+  if (status === "error") return "text-error-base";
+  return status === "running" ? "text-content-secondary" : "text-content-tertiary";
+}
+
 /**
- * Shared Agent step shell: one card with a status mark, heading, optional meta
- * and action, and an optional collapsible detail body. Expansion changes
- * layout immediately; only opacity and translate animate, never height.
+ * Shared Agent step line: a bare status mark or leading icon, heading, optional
+ * meta and action, and an optional collapsible body indented under a left
+ * hairline. Expansion changes layout immediately; only opacity and translate
+ * animate, never height.
  */
 export function Trace({
   title,
@@ -83,30 +103,35 @@ export function Trace({
 
   const headingContent = (
     <>
-      <ToolStatusMark status={status} />
       {icon ? (
         <span
           aria-hidden="true"
-          className="flex size-4 shrink-0 items-center justify-center text-content-secondary"
+          className={cn("flex size-4 shrink-0 items-center justify-center", iconTone(status))}
         >
           {icon}
         </span>
-      ) : null}
-      <span className="min-w-0 flex-1 truncate">
+      ) : (
+        <ToolStatusMark status={status} />
+      )}
+      <span className={cn("min-w-0 flex-1 truncate text-label-sm", titleTone(status))}>
         {title}
         <span className="sr-only"> — {TOOL_STATUS_LABEL[status]}</span>
       </span>
-      {meta ? <span className="shrink-0 text-caption text-content-secondary">{meta}</span> : null}
+      {meta ? (
+        <span className="shrink-0 whitespace-nowrap text-caption text-content-secondary">
+          {meta}
+        </span>
+      ) : null}
     </>
   );
 
-  const actionNode = action ? <span className="shrink-0 pr-2">{action}</span> : null;
+  const actionNode = action ? <span className="shrink-0 pr-1">{action}</span> : null;
 
-  const cardProps = {
+  const rootProps = {
     ref,
     "data-trace": "",
     "data-status": status,
-    className: cn("w-full overflow-hidden", className),
+    className: cn("w-full min-w-0", className),
   } as const;
 
   if (expandable) {
@@ -116,8 +141,8 @@ export function Trace({
         defaultOpen={defaultOpen}
         onOpenChange={onOpenChange ? (next: boolean) => onOpenChange(next) : undefined}
       >
-        <Card {...cardProps}>
-          <div className="flex items-center">
+        <div {...rootProps}>
+          <div className="flex min-w-0 items-center">
             <CollapsiblePrimitive.Trigger className={TRIGGER_CLASSES}>
               {headingContent}
               <ChevronIcon className="size-3 shrink-0 text-content-tertiary transition-[rotate] duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] group-data-[panel-open]:rotate-180 motion-reduce:transition-none" />
@@ -125,26 +150,20 @@ export function Trace({
             {actionNode}
           </div>
           <CollapsiblePrimitive.Panel data-trace-panel="" className={PANEL_CLASSES}>
-            <div className="p-3 text-body-sm text-content-secondary">{children}</div>
+            <div className={BODY_CLASSES}>{children}</div>
           </CollapsiblePrimitive.Panel>
-        </Card>
+        </div>
       </CollapsiblePrimitive.Root>
     );
   }
 
   return (
-    <Card {...cardProps}>
-      <div className="flex items-center">
-        <div className="flex min-w-0 flex-1 items-center gap-2 p-3 text-label-sm text-content-primary">
-          {headingContent}
-        </div>
+    <div {...rootProps}>
+      <div className="flex min-w-0 items-center">
+        <div className={ROW_CLASSES}>{headingContent}</div>
         {actionNode}
       </div>
-      {hasBody ? (
-        <div className="border-t border-border-default p-3 text-body-sm text-content-secondary">
-          {children}
-        </div>
-      ) : null}
-    </Card>
+      {hasBody ? <div className={BODY_CLASSES}>{children}</div> : null}
+    </div>
   );
 }

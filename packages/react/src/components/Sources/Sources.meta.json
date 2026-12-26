@@ -3,8 +3,8 @@
   "category": "Conversation",
   "status": "stable",
   "since": "0.7.0",
-  "description": "可访问的引用来源有序列表：每项是可键盘触达的外部链接，展示标题与域名，并与 InlineCitation 的编号顺序对应。",
-  "whenToUse": "回答中引用了来源后，在正文下方列出每条来源的标题、域名和链接，方便读者与键盘用户逐一打开。",
+  "description": "折叠为单条扁平 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接，不再使用编号圆底。",
+  "whenToUse": "回答中引用了来源后，在正文下方以“Used N sources”或自定义标题收成一行，需要时再展开逐条打开。",
   "whenNotToUse": [
     {
       "case": "只在正文里标注单条引用，不需要独立列表",
@@ -21,19 +21,22 @@
   ],
   "variants": {},
   "states": {
-    "cited": "列出每条来源：序号与 InlineCitation 编号一致，标题为链接文本，下方显示域名。",
-    "empty": "items 为空时不渲染任何内容（when citing）。",
-    "reduced-motion": "没有动画；链接状态仅做颜色过渡并在 reduced motion 下保持可用。"
+    "collapsed": "默认折叠：单行显示地球图标、heading（缺省为 Used N sources）、数量标签与 chevron。",
+    "expanded": "展开后按引用顺序显示有序来源行：裸序号、标题链接与域名。",
+    "empty": "items 为空时不渲染任何内容。",
+    "controlled": "可通过 defaultOpen 非受控展开，或通过 open / onOpenChange 受控展开。",
+    "reduced-motion": "行悬停颜色变化保留，面板位移与淡入立即完成，chevron 不旋转。"
   },
   "limits": {
-    "label": "label 必填，成为有序列表的无障碍名称；heading 可选，用于可见标题。",
-    "order": "按引用顺序排列，列表使用 ol 语义；序号圆点 aria-hidden，不重复播报。",
-    "href": "href 由调用方提供并直接渲染为同标签页链接，不强制 target=_blank。",
-    "trailing": "不包含关闭或折叠动作；来源列表始终可见，便于辅助技术线性读取。"
+    "label": "label 必填，成为展开后有序列表的无障碍名称；heading 可选，作为折叠行标题。",
+    "summary": "summary 可本地化自定义标题旁的数量标签；缺省显示 N source(s)。",
+    "order": "按引用顺序排列，列表使用 ol 语义；裸序号 aria-hidden，不重复播报。",
+    "href": "href 由调用方提供并直接渲染为同标签页链接，不强制 target=_blank，也不附加新标签页提示。",
+    "trailing": "没有关闭动作；折叠由 Trace 的 disclosure 按钮承担，空列表直接不渲染。"
   },
-  "aliases": ["source list", "cited sources", "references"],
-  "replaces": ["手写脚注链接列表"],
-  "example": "<Sources heading=\"Sources\" label=\"Cited sources\" items={[{ id: \"wrenfield\", title: \"Battery guide\", domain: \"wrenfield.com\", href: \"https://wrenfield.com/battery-guide\" }]} />",
+  "aliases": ["source list", "collapsed sources", "cited sources", "references"],
+  "replaces": ["手写脚注卡片与编号圆点列表"],
+  "example": "<Sources heading=\"Sources\" summary=\"2 sources\" label=\"Cited sources\" items={[{ id: \"wrenfield\", title: \"Battery guide\", domain: \"wrenfield.com\", href: \"https://wrenfield.com/battery-guide\" }]} />",
   "counterExample": "<Sources items={[]} label=\"\" />（label 必填；空列表不渲染）",
   "tokens": [
     "--surface-muted",
@@ -41,10 +44,18 @@
     "--border-strong",
     "--content-primary",
     "--content-secondary",
+    "--content-tertiary",
     "--accent-text",
     "--focus-ring",
+    "--rounded-md",
+    "--rounded-sm",
     "--text-label-md",
+    "--text-label-sm",
     "--text-caption",
-    "--text-body-sm"
+    "--text-body-sm",
+    "--motion-row-in-duration",
+    "--motion-row-in-timing-function",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function"
   ]
 }

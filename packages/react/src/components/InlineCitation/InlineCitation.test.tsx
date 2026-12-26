@@ -4,7 +4,7 @@ import { expectNoA11yViolations } from "../../test/axe";
 import { InlineCitation } from "./InlineCitation";
 
 describe("InlineCitation", () => {
-  it("renders the citation as a full-radius pill with a source card", async () => {
+  it("renders a quiet inline text trigger with a source card", async () => {
     render(
       <InlineCitation
         label="Source 1: wrenfield.com"
@@ -18,7 +18,10 @@ describe("InlineCitation", () => {
     );
 
     const trigger = screen.getByRole("button", { name: "Source 1: wrenfield.com" });
-    expect(trigger.className).toContain("rounded-full");
+    expect(trigger.className).toContain("rounded-sm");
+    expect(trigger.className).toContain("text-accent-text");
+    expect(trigger.className).not.toContain("rounded-full");
+    expect(trigger.className).not.toContain("border-border-strong");
     expect(trigger).toHaveTextContent("1");
 
     const card = await screen.findByRole("tooltip");

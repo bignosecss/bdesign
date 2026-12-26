@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type Ref } from "react";
 import { cn } from "./cn";
-import { Dot } from "../components/Dot/Dot";
 
 /** Tracks the OS reduced-motion preference and updates when it changes. */
 export function usePrefersReducedMotion() {
@@ -65,40 +64,74 @@ function SpinnerIcon({ className }: { className?: string }) {
   );
 }
 
-/**
- * A running spinner crossfades into a done check with the swap tokens.
- * Both glyphs are stacked, so no layout property changes.
- */
-export function ToolStatusMark({ status }: { status: ToolStatus }) {
-  const running = status === "running";
-  const done = status === "done";
+function ClockIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <circle cx="8" cy="8" r="5.5" />
+      <path d="M8 5v3.25l2.25 1.25" />
+    </svg>
+  );
+}
 
+function AlertIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M8 2.5 14 13.5H2L8 2.5Z" />
+      <path d="M8 6.25v3.5" />
+      <path d="M8 11.75h.01" />
+    </svg>
+  );
+}
+
+const STATUS_TONE: Record<ToolStatus, string> = {
+  queued: "text-content-tertiary",
+  running: "text-content-secondary",
+  done: "text-success-base",
+  error: "text-error-base",
+};
+
+/**
+ * A bare 16px status glyph: clock while queued, spinning arc while running,
+ * check when done, or alert triangle on error. Under reduced motion the
+ * running arc stays visible but stops spinning; callers pair the mark with a
+ * screen-reader status word so the state never depends on motion alone.
+ */
+export function ToolStatusMark({ status, className }: { status: ToolStatus; className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className="relative flex size-3 items-center justify-center text-success-base"
+      data-tool-status-mark=""
+      data-status={status}
+      className={cn(
+        "flex size-4 shrink-0 items-center justify-center",
+        STATUS_TONE[status],
+        className,
+      )}
     >
-      {status === "queued" || status === "error" ? (
-        <Dot tone={status === "error" ? "error" : "neutral"} size="sm" />
+      {status === "queued" ? <ClockIcon className="size-4" /> : null}
+      {status === "running" ? (
+        <SpinnerIcon className="size-4 motion-safe:animate-chat-spin motion-reduce:animate-none" />
       ) : null}
-      <span
-        className={cn(
-          "absolute inset-0 flex items-center justify-center text-content-secondary",
-          "transition-opacity duration-[var(--motion-swap-out-duration)] ease-[var(--motion-swap-out-timing-function)] motion-reduce:transition-none",
-          running ? "opacity-100" : "opacity-0",
-        )}
-      >
-        <SpinnerIcon className="size-3 motion-safe:animate-chat-spin motion-reduce:animate-none" />
-      </span>
-      <span
-        className={cn(
-          "absolute inset-0 flex items-center justify-center",
-          "transition-opacity duration-[var(--motion-swap-in-duration)] ease-[var(--motion-swap-in-timing-function)] motion-reduce:transition-none",
-          done ? "opacity-100" : "opacity-0",
-        )}
-      >
-        <CheckIcon className="size-3" />
-      </span>
+      {status === "done" ? <CheckIcon className="size-4" /> : null}
+      {status === "error" ? <AlertIcon className="size-4" /> : null}
     </span>
   );
 }
