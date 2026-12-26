@@ -447,7 +447,7 @@
     ],
     "variants": {},
     "states": {},
-    "example": "<Chat className=\"h-96\"><MessageScroller label=\"Conversation\"><Message from=\"assistant\">…</Message></MessageScroller><PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
+    "example": "<Chat className=\"h-96\"><MessageScroller label=\"Conversation\"><Message from=\"user\"><Bubble>…</Bubble></Message><Message from=\"assistant\"><Markdown>…</Markdown></Message></MessageScroller><PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
     "counterExample": "<div className=\"flex flex-col gap-2\"><PromptInput … /></div>（漏掉 min-h-0，滚动区无法收缩）",
     "limits": {
       "layout": "仅提供 flex min-h-0 flex-col gap-3 的布局语义；消息、滚动、输入与产物行为由各自组件负责。",
@@ -585,8 +585,8 @@
     }
   },
   "message": {
-    "description": "一条对话消息：按 from 区分发送者、按 state 表达生成或失败，操作栏固定行高并在隐藏时 inert。",
-    "whenToUse": "在对话记录里渲染单条用户、助手或系统消息，并提供悬停/聚焦操作与错误重试。",
+    "description": "一条对话轮次行：按 from 决定对齐，承载 state 的流式/失败语义、操作栏与行内重试；本身不绘制气泡表面。",
+    "whenToUse": "在对话记录里渲染单条用户、助手或系统轮次，并提供悬停/聚焦操作与错误重试；用户气泡用 Bubble 组合，助手回答用 Markdown 组合。",
     "whenNotToUse": [
       {
         "case": "整段对话需要滚动与贴底跟随",
@@ -599,23 +599,28 @@
       {
         "case": "需要内联授权确认",
         "useInstead": "Confirmation"
+      },
+      {
+        "case": "只需要气泡表面，不需要对齐、状态或操作",
+        "useInstead": "Bubble"
       }
     ],
     "variants": {
-      "user": "用户消息：右对齐，raised 表面。",
-      "assistant": "助手消息：左对齐，默认表面与边框。",
-      "system": "系统提示：居中、无气泡。"
+      "user": "用户轮次：右对齐；气泡表面由 Bubble 提供。",
+      "assistant": "助手轮次：左对齐，占满阅读宽度并直接渲染 Markdown。",
+      "system": "系统提示：居中纯文本，无气泡。"
     },
     "states": {
-      "complete": "完成态，气泡无状态标记。",
-      "streaming": "生成中：气泡标记 aria-busy。",
+      "complete": "完成态，内容体无状态标记。",
+      "streaming": "生成中：内容体标记 aria-busy。",
       "error": "失败：保留已有文本，显示 role=alert 与行内 Retry，并轻微 shake。",
       "actionsOpen": "受控展开消息操作；不传时由 hover / focus 控制，隐藏时 inert。",
       "reduced-motion": "错误 shake 与操作栏淡入移除，其余语义不变。"
     },
-    "example": "<Message from=\"assistant\" actions={<Button size=\"xs\">Copy</Button>}>Battery life is the strongest angle.</Message>",
+    "example": "<Message from=\"user\"><Bubble>Why is the checkout deploy so slow?</Bubble></Message>",
     "counterExample": "<Message from=\"assistant\" state=\"error\" onRetry={retry}>…</Message> 之外再弹 Toast（保留正文并在行内重试）",
     "limits": {
+      "surface": "不自动包气泡；需要表面时显式组合 Bubble，助手回答不要套 Bubble。",
       "actions": "操作栏始终挂载在固定行高内；隐藏时 inert 且不进入 Tab 顺序。",
       "error": "失败时不得清空已生成文本；Retry 必须在行内。",
       "label": "默认按发送者给出无障碍名称，可用 label 覆盖。"
@@ -748,6 +753,10 @@
       {
         "case": "需要把回答拆成多条消息",
         "useInstead": "Message + MessageScroller"
+      },
+      {
+        "case": "带 markdown 结构的长回答",
+        "useInstead": "Markdown"
       }
     ],
     "variants": {
@@ -1053,5 +1062,104 @@
       "Toast.Action": "可选的操作按钮。"
     },
     "example": "<Toast.Provider><App /></Toast.Provider>；const toast = Toast.useToast(); toast.add({ title: \"已保存\" })"
+  },
+  "bubble": {
+    "description": "显式的消息表面：raised 填充承载用户发言，outlined 表面带默认边框；宽度封顶但不再自动包住整条消息行。",
+    "whenToUse": "在 Message 行内为短消息提供独立的表面，典型是用户发言；需要单一明确表面对比于裸文本时使用。",
+    "whenNotToUse": [
+      {
+        "case": "需要助手回答的 markdown 阅读面",
+        "useInstead": "Markdown"
+      },
+      {
+        "case": "整条消息行的对齐、状态与操作",
+        "useInstead": "Message"
+      },
+      {
+        "case": "系统提示或居中说明",
+        "useInstead": "Text"
+      }
+    ],
+    "variants": {
+      "raised": "用户发言的默认表面：surface-raised 填充，无边框。",
+      "outlined": "需要可见边界的表面：surface-default 加 border-default。"
+    },
+    "states": {
+      "streaming": "流式标记由外层 Message 的 state 提供；Bubble 只负责表面。",
+      "reduced-motion": "Bubble 自身没有动画；状态与重试由 Message 承载。"
+    },
+    "example": "<Message from=\"user\"><Bubble>Why is the checkout deploy so slow?</Bubble></Message>",
+    "counterExample": "<Message from=\"assistant\"><Bubble>Long markdown answer…</Bubble></Message>（助手回答直接渲染 Markdown，不套 Bubble）",
+    "limits": {
+      "width": "短消息表面，max-w-80、rounded-lg 与 px-3 py-2；长回答不要放进 Bubble。",
+      "surface": "只选择语义 variant，不接受颜色、内边距或圆角等样式覆盖。",
+      "composition": "外层由 Message 提供角色、对齐、操作栏与错误重试。"
+    }
+  },
+  "code-block": {
+    "description": "带语言标签与复制按钮的代码块表面：固定宽度反馈、role=status 播报，可选行号，全部样式来自语义与排版 token。",
+    "whenToUse": "在回答或文档里展示一段围栏代码，并让读者复制原始代码不带上行号。",
+    "whenNotToUse": [
+      {
+        "case": "只需要一个行内代码片段",
+        "useInstead": "Markdown 的行内 code"
+      },
+      {
+        "case": "需要编辑代码或文本",
+        "useInstead": "Textarea"
+      },
+      {
+        "case": "只是一段普通引用或说明",
+        "useInstead": "Card 或 Text"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "idle": "未复制：复制按钮显示复制图标与标签。",
+      "copied": "复制成功：按钮切换为对勾与已复制标签，并通过 role=status 播报。",
+      "failed": "复制失败：按钮显示复制失败与 error 色，并通过 role=status 播报。",
+      "line-numbers": "可选非选中行号列，aria-hidden 且不进入复制文本。",
+      "reduced-motion": "按钮颜色过渡移除，复制状态仍立刻更新。"
+    },
+    "example": "<CodeBlock language=\"tsx\" lineNumbers code=\"const total = items.length;\" />",
+    "counterExample": "<CodeBlock code=\"…\" lineNumbers /> 时把行号也复制进剪贴板（行号必须 aria-hidden 且只展示）",
+    "limits": {
+      "copy": "复制只写入 Async Clipboard API；失败必须同时给出可见标签与播报，不能只静默失败。",
+      "line-numbers": "行号不进入复制文本，也不被辅助技术读取。",
+      "width": "复制按钮在复制反馈期间不改变宽度、不禁用，重复点击会重置计时。"
+    }
+  },
+  "markdown": {
+    "description": "把助手回答渲染为 GFM：标题、列表、表格、引用、链接、行内 code 与围栏代码；默认忽略原始 HTML、校验链接协议，围栏代码交给 CodeBlock。",
+    "whenToUse": "渲染助手回答、文档片段或任何作者编写的 Markdown 正文，需要 bdesign 排版、安全链接与引用胶囊时使用。",
+    "whenNotToUse": [
+      {
+        "case": "只有一两句纯文本、不需要 Markdown 结构",
+        "useInstead": "Text"
+      },
+      {
+        "case": "短句打字机开场或单块流式片段",
+        "useInstead": "StreamingText"
+      },
+      {
+        "case": "代码块本身",
+        "useInstead": "CodeBlock"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "static": "静态正文：块在挂载时按 stream-in 淡入一次，之后不再重播。",
+      "streaming": "流式回答：根节点 aria-busy，末尾显示闪烁光标，提交的块淡入。",
+      "flash": "已提交的 bold、链接与行内 code 用 markdown-flash 闪一次。",
+      "reduced-motion": "块淡入与光标闪烁移除，闪烁 token 保留静态 accent-container 底色。"
+    },
+    "example": "<Markdown citations={{ \"source-1\": { label: \"Source 1: wrenfield.com\", domain: \"wrenfield.com\", title: \"Deploy timings\" } }}>{\"The slowdown started with **the 14:05 deploy**[1](citation:source-1).\"}</Markdown>",
+    "counterExample": "<Markdown>{\"<script>alert(1)</script>\"}</Markdown>（原始 HTML 被忽略，不执行）",
+    "limits": {
+      "html": "原始 HTML 一律忽略，不加载 rehype-raw；需要 HTML 时由调用方另行清洗。",
+      "links": "链接只允许 http(s)、mailto、tel、相对地址与 citation:；其他协议输出为空。",
+      "citations": "只有 citations 中存在对应 id 的 citation: 链接才渲染 InlineCitation，缺失时退化为纯文本。",
+      "streaming": "flash 只在语义块提交时触发；组件不做增量 Markdown 解析。"
+    }
   }
 }

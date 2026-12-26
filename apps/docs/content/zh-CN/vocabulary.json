@@ -236,7 +236,7 @@
       "aliases": ["hover actions", "message toolbar"],
       "category": "conversation",
       "description": "复制、重试、反馈这些操作，悬停或聚焦时才出现。",
-      "note": "常驻会制造噪音；但出现时不能改变气泡高度，否则会抖。",
+      "note": "常驻会制造噪音；但出现时不能改变消息行高度，否则会抖。",
       "sayThis": "Reveal copy, retry, and feedback actions on message hover and keyboard focus.",
       "impl": "opacity/translate · motion.state-change · hover/focus · fixed row",
       "related": ["citation-chip", "composer-states"],

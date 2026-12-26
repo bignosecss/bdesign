@@ -1483,6 +1483,88 @@ export const registry: RegistryEntry[] = [
     ]
   },
   {
+    "name": "Bubble",
+    "slug": "bubble",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.7.0",
+    "description": "显式的消息表面：raised 填充承载用户发言，outlined 表面带默认边框；宽度封顶但不再自动包住整条消息行。",
+    "meta": {
+      "name": "Bubble",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.7.0",
+      "description": "显式的消息表面：raised 填充承载用户发言，outlined 表面带默认边框；宽度封顶但不再自动包住整条消息行。",
+      "whenToUse": "在 Message 行内为短消息提供独立的表面，典型是用户发言；需要单一明确表面对比于裸文本时使用。",
+      "whenNotToUse": [
+        {
+          "case": "需要助手回答的 markdown 阅读面",
+          "useInstead": "Markdown"
+        },
+        {
+          "case": "整条消息行的对齐、状态与操作",
+          "useInstead": "Message"
+        },
+        {
+          "case": "系统提示或居中说明",
+          "useInstead": "Text"
+        }
+      ],
+      "variants": {
+        "raised": "用户发言的默认表面：surface-raised 填充，无边框。",
+        "outlined": "需要可见边界的表面：surface-default 加 border-default。"
+      },
+      "states": {
+        "streaming": "流式标记由外层 Message 的 state 提供；Bubble 只负责表面。",
+        "reduced-motion": "Bubble 自身没有动画；状态与重试由 Message 承载。"
+      },
+      "limits": {
+        "width": "短消息表面，max-w-80、rounded-lg 与 px-3 py-2；长回答不要放进 Bubble。",
+        "surface": "只选择语义 variant，不接受颜色、内边距或圆角等样式覆盖。",
+        "composition": "外层由 Message 提供角色、对齐、操作栏与错误重试。"
+      },
+      "aliases": [
+        "message bubble",
+        "chat bubble",
+        "消息气泡"
+      ],
+      "replaces": [
+        "手写 max-w-80 rounded-lg bg-surface-raised 的消息气泡"
+      ],
+      "example": "<Message from=\"user\"><Bubble>Why is the checkout deploy so slow?</Bubble></Message>",
+      "counterExample": "<Message from=\"assistant\"><Bubble>Long markdown answer…</Bubble></Message>（助手回答直接渲染 Markdown，不套 Bubble）",
+      "tokens": [
+        "--surface-raised",
+        "--surface-default",
+        "--border-default",
+        "--content-primary",
+        "--rounded-lg",
+        "--text-body-md"
+      ],
+      "defaults": {
+        "variant": "raised"
+      }
+    },
+    "props": [
+      {
+        "name": "variant",
+        "type": "\"raised\" | \"outlined\"",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "Surfaces",
+        "code": "export const Surfaces = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message from=\"user\">\n      <Bubble>Why is the checkout deploy so slow?</Bubble>\n    </Message>\n    <Message from=\"assistant\">\n      <p className=\"text-body-md text-content-primary\">\n        The slowdown started with the 14:05 deploy, which rebuilt the checkout cache.\n      </p>\n    </Message>\n    <Message from=\"system\">Conversation started · 10:42</Message>\n  </div>\n);"
+      },
+      {
+        "name": "Variants",
+        "code": "export const Variants = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message from=\"user\" label=\"User message\">\n      <Bubble>Publish the three drafts we approved yesterday.</Bubble>\n    </Message>\n    <Message from=\"user\" label=\"User message with outlined surface\">\n      <Bubble variant=\"outlined\">Keep this draft private for now.</Bubble>\n    </Message>\n  </div>\n);"
+      }
+    ]
+  },
+  {
     "name": "Chat",
     "slug": "chat",
     "category": "Conversation",
@@ -1535,7 +1617,115 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Conversation",
-        "code": "export const Conversation = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n\n  return (\n    <Chat className=\"w-full max-w-md\">\n      <MessageScroller label=\"Conversation\" className=\"h-64\">\n        <Message from=\"user\">What is the strongest angle for Wrenfield?</Message>\n        <Message\n          from=\"assistant\"\n          actions={\n            <>\n              <Button variant=\"text\" size=\"xs\">\n                Copy\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Retry\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Good\n              </Button>\n            </>\n          }\n        >\n          Battery life is the strongest angle. I drafted three ads around it.\n        </Message>\n        <Message from=\"assistant\" state=\"streaming\">\n          Prompt volumes exceed 5,000 a week\n        </Message>\n      </MessageScroller>\n      <PromptInput\n        label=\"Message\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => setValue(\"\")}\n      />\n    </Chat>\n  );\n};"
+        "code": "export const Conversation = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n\n  return (\n    <Chat className=\"w-full max-w-md\">\n      <MessageScroller label=\"Conversation\" className=\"h-64\">\n        <Message from=\"user\">\n          <Bubble>What is the strongest angle for Wrenfield?</Bubble>\n        </Message>\n        <Message\n          from=\"assistant\"\n          actions={\n            <>\n              <Button variant=\"text\" size=\"xs\">\n                Copy\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Retry\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Good\n              </Button>\n            </>\n          }\n        >\n          Battery life is the strongest angle. I drafted three ads around it.\n        </Message>\n        <Message from=\"assistant\" state=\"streaming\">\n          Prompt volumes exceed 5,000 a week\n        </Message>\n      </MessageScroller>\n      <PromptInput\n        label=\"Message\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => setValue(\"\")}\n      />\n    </Chat>\n  );\n};"
+      }
+    ]
+  },
+  {
+    "name": "CodeBlock",
+    "slug": "code-block",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.7.0",
+    "description": "带语言标签与复制按钮的代码块表面：固定宽度反馈、role=status 播报，可选行号，全部样式来自语义与排版 token。",
+    "meta": {
+      "name": "CodeBlock",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.7.0",
+      "description": "带语言标签与复制按钮的代码块表面：固定宽度反馈、role=status 播报，可选行号，全部样式来自语义与排版 token。",
+      "whenToUse": "在回答或文档里展示一段围栏代码，并让读者复制原始代码不带上行号。",
+      "whenNotToUse": [
+        {
+          "case": "只需要一个行内代码片段",
+          "useInstead": "Markdown 的行内 code"
+        },
+        {
+          "case": "需要编辑代码或文本",
+          "useInstead": "Textarea"
+        },
+        {
+          "case": "只是一段普通引用或说明",
+          "useInstead": "Card 或 Text"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "idle": "未复制：复制按钮显示复制图标与标签。",
+        "copied": "复制成功：按钮切换为对勾与已复制标签，并通过 role=status 播报。",
+        "failed": "复制失败：按钮显示复制失败与 error 色，并通过 role=status 播报。",
+        "line-numbers": "可选非选中行号列，aria-hidden 且不进入复制文本。",
+        "reduced-motion": "按钮颜色过渡移除，复制状态仍立刻更新。"
+      },
+      "limits": {
+        "copy": "复制只写入 Async Clipboard API；失败必须同时给出可见标签与播报，不能只静默失败。",
+        "line-numbers": "行号不进入复制文本，也不被辅助技术读取。",
+        "width": "复制按钮在复制反馈期间不改变宽度、不禁用，重复点击会重置计时。"
+      },
+      "aliases": [
+        "code surface",
+        "code snippet",
+        "代码块"
+      ],
+      "replaces": [
+        "手写 pre + 复制按钮"
+      ],
+      "example": "<CodeBlock language=\"tsx\" lineNumbers code=\"const total = items.length;\" />",
+      "counterExample": "<CodeBlock code=\"…\" lineNumbers /> 时把行号也复制进剪贴板（行号必须 aria-hidden 且只展示）",
+      "tokens": [
+        "--surface-raised",
+        "--surface-raised-high",
+        "--content-primary",
+        "--content-secondary",
+        "--accent-text",
+        "--error-base",
+        "--focus-ring",
+        "--rounded-lg",
+        "--rounded-sm",
+        "--text-code",
+        "--text-caption",
+        "--text-label-sm",
+        "--font-mono",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "code",
+        "type": "string",
+        "required": true,
+        "description": "Code text to display and copy. Required."
+      },
+      {
+        "name": "language",
+        "type": "string",
+        "required": false,
+        "defaultValue": "text",
+        "description": "Language label shown in the header. Defaults to \"text\"."
+      },
+      {
+        "name": "lineNumbers",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Show a non-selectable line-number gutter beside the code. Defaults to false."
+      },
+      {
+        "name": "labels",
+        "type": "CodeBlockLabels",
+        "required": false,
+        "description": "Localized copy feedback labels."
+      }
+    ],
+    "demos": [
+      {
+        "name": "LanguageAndCopy",
+        "code": "export const LanguageAndCopy = () => (\n  <div className=\"w-full max-w-md\">\n    <CodeBlock language=\"ts\" code={SAMPLE} />\n  </div>\n);"
+      },
+      {
+        "name": "NumberedLines",
+        "code": "export const NumberedLines = () => (\n  <div className=\"w-full max-w-md\">\n    <CodeBlock language=\"ts\" code={SAMPLE} lineNumbers />\n  </div>\n);"
       }
     ]
   },
@@ -1787,19 +1977,150 @@ export const registry: RegistryEntry[] = [
     ]
   },
   {
+    "name": "Markdown",
+    "slug": "markdown",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.7.0",
+    "description": "把助手回答渲染为 GFM：标题、列表、表格、引用、链接、行内 code 与围栏代码；默认忽略原始 HTML、校验链接协议，围栏代码交给 CodeBlock。",
+    "meta": {
+      "name": "Markdown",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.7.0",
+      "description": "把助手回答渲染为 GFM：标题、列表、表格、引用、链接、行内 code 与围栏代码；默认忽略原始 HTML、校验链接协议，围栏代码交给 CodeBlock。",
+      "whenToUse": "渲染助手回答、文档片段或任何作者编写的 Markdown 正文，需要 bdesign 排版、安全链接与引用胶囊时使用。",
+      "whenNotToUse": [
+        {
+          "case": "只有一两句纯文本、不需要 Markdown 结构",
+          "useInstead": "Text"
+        },
+        {
+          "case": "短句打字机开场或单块流式片段",
+          "useInstead": "StreamingText"
+        },
+        {
+          "case": "代码块本身",
+          "useInstead": "CodeBlock"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "static": "静态正文：块在挂载时按 stream-in 淡入一次，之后不再重播。",
+        "streaming": "流式回答：根节点 aria-busy，末尾显示闪烁光标，提交的块淡入。",
+        "flash": "已提交的 bold、链接与行内 code 用 markdown-flash 闪一次。",
+        "reduced-motion": "块淡入与光标闪烁移除，闪烁 token 保留静态 accent-container 底色。"
+      },
+      "limits": {
+        "html": "原始 HTML 一律忽略，不加载 rehype-raw；需要 HTML 时由调用方另行清洗。",
+        "links": "链接只允许 http(s)、mailto、tel、相对地址与 citation:；其他协议输出为空。",
+        "citations": "只有 citations 中存在对应 id 的 citation: 链接才渲染 InlineCitation，缺失时退化为纯文本。",
+        "streaming": "flash 只在语义块提交时触发；组件不做增量 Markdown 解析。"
+      },
+      "aliases": [
+        "markdown answer",
+        "assistant markdown",
+        "Markdown 正文"
+      ],
+      "replaces": [
+        "手写 markdown 解析与 dangerouslySetInnerHTML"
+      ],
+      "example": "<Markdown citations={{ \"source-1\": { label: \"Source 1: wrenfield.com\", domain: \"wrenfield.com\", title: \"Deploy timings\" } }}>{\"The slowdown started with **the 14:05 deploy**[1](citation:source-1).\"}</Markdown>",
+      "counterExample": "<Markdown>{\"<script>alert(1)</script>\"}</Markdown>（原始 HTML 被忽略，不执行）",
+      "tokens": [
+        "--content-primary",
+        "--content-secondary",
+        "--surface-raised",
+        "--border-default",
+        "--border-strong",
+        "--accent-text",
+        "--accent-container",
+        "--focus-ring",
+        "--font-sans",
+        "--font-mono",
+        "--text-headline-md",
+        "--text-headline-sm",
+        "--text-label-md",
+        "--text-label-sm",
+        "--text-body-md",
+        "--text-body-sm",
+        "--text-code",
+        "--rounded-sm",
+        "--rounded-md",
+        "--rounded-lg",
+        "--motion-stream-in-duration",
+        "--motion-stream-in-timing-function",
+        "--motion-markdown-flash-duration",
+        "--motion-markdown-flash-timing-function",
+        "--motion-caret-blink-duration",
+        "--motion-caret-blink-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "children",
+        "type": "string",
+        "required": true,
+        "description": "Markdown (GFM) source. Raw HTML is ignored."
+      },
+      {
+        "name": "citations",
+        "type": "Record<string, MarkdownCitation>",
+        "required": false,
+        "description": "Citation sources keyed by id. Markdown links to `citation:<id>` (inline or\nreference-style) render as InlineCitation pills; missing ids render the link\ntext without a link."
+      },
+      {
+        "name": "streaming",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Streaming answer: mark the answer busy and show the trailing caret."
+      },
+      {
+        "name": "flash",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Flash committed markdown tokens (bold, links, inline code) once with\nmarkdown-flash; under reduced motion they keep an accent container fill."
+      },
+      {
+        "name": "codeLabels",
+        "type": "CodeBlockLabels",
+        "required": false,
+        "description": "Labels forwarded to copy buttons in fenced code blocks."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the rendered root."
+      }
+    ],
+    "demos": [
+      {
+        "name": "Answer",
+        "code": "export const Answer = () => (\n  <div className=\"w-full max-w-lg\">\n    <Markdown\n      citations={CITATIONS}\n      codeLabels={{ copy: \"复制\", copied: \"已复制\", failed: \"复制失败\", ariaLabel: \"复制代码\" }}\n    >\n      {ANSWER}\n    </Markdown>\n  </div>\n);"
+      },
+      {
+        "name": "StreamingAnswer",
+        "code": "export const StreamingAnswer = () => (\n  <div className=\"w-full max-w-lg\">\n    <Markdown citations={CITATIONS} streaming flash>\n      {\"电池续航[1](citation:battery)是**最有说服力的角度**。\"}\n    </Markdown>\n  </div>\n);"
+      }
+    ]
+  },
+  {
     "name": "Message",
     "slug": "message",
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
-    "description": "一条对话消息：按 from 区分发送者、按 state 表达生成或失败，操作栏固定行高并在隐藏时 inert。",
+    "description": "一条对话轮次行：按 from 决定对齐，承载 state 的流式/失败语义、操作栏与行内重试；本身不绘制气泡表面。",
     "meta": {
       "name": "Message",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
-      "description": "一条对话消息：按 from 区分发送者、按 state 表达生成或失败，操作栏固定行高并在隐藏时 inert。",
-      "whenToUse": "在对话记录里渲染单条用户、助手或系统消息，并提供悬停/聚焦操作与错误重试。",
+      "description": "一条对话轮次行：按 from 决定对齐，承载 state 的流式/失败语义、操作栏与行内重试；本身不绘制气泡表面。",
+      "whenToUse": "在对话记录里渲染单条用户、助手或系统轮次，并提供悬停/聚焦操作与错误重试；用户气泡用 Bubble 组合，助手回答用 Markdown 组合。",
       "whenNotToUse": [
         {
           "case": "整段对话需要滚动与贴底跟随",
@@ -1812,39 +2133,41 @@ export const registry: RegistryEntry[] = [
         {
           "case": "需要内联授权确认",
           "useInstead": "Confirmation"
+        },
+        {
+          "case": "只需要气泡表面，不需要对齐、状态或操作",
+          "useInstead": "Bubble"
         }
       ],
       "variants": {
-        "user": "用户消息：右对齐，raised 表面。",
-        "assistant": "助手消息：左对齐，默认表面与边框。",
-        "system": "系统提示：居中、无气泡。"
+        "user": "用户轮次：右对齐，内容由 Bubble 提供气泡表面。",
+        "assistant": "助手轮次：左对齐，内容占满阅读宽度并直接渲染 Markdown。",
+        "system": "系统提示：居中、纯文本，无气泡。"
       },
       "states": {
-        "complete": "完成态，气泡无状态标记。",
-        "streaming": "生成中：气泡标记 aria-busy。",
+        "complete": "完成态，内容无状态标记。",
+        "streaming": "生成中：内容体标记 aria-busy。",
         "error": "失败：保留已有文本，显示 role=alert 与行内 Retry，并轻微 shake。",
         "actionsOpen": "受控展开消息操作；不传时由 hover / focus 控制，隐藏时 inert。",
         "reduced-motion": "错误 shake 与操作栏淡入移除，其余语义不变。"
       },
       "limits": {
+        "surface": "不自动包气泡；需要表面时显式组合 Bubble，助手回答不要套 Bubble。",
         "actions": "操作栏始终挂载在固定行高内；隐藏时 inert 且不进入 Tab 顺序。",
         "error": "失败时不得清空已生成文本；Retry 必须在行内。",
         "label": "默认按发送者给出无障碍名称，可用 label 覆盖。"
       },
       "aliases": [
-        "message bubble",
-        "chat message",
-        "transcript row"
+        "message row",
+        "transcript turn",
+        "消息轮次"
       ],
       "replaces": [
         "手写消息气泡 + 悬停操作条"
       ],
-      "example": "<Message from=\"assistant\" actions={<Button size=\"xs\">Copy</Button>}>Battery life is the strongest angle.</Message>",
+      "example": "<Message from=\"user\"><Bubble>Why is the checkout deploy so slow?</Bubble></Message>",
       "counterExample": "<Message from=\"assistant\" state=\"error\" onRetry={retry}>…</Message> 之外再弹 Toast（保留正文并在行内重试）",
       "tokens": [
-        "--surface-default",
-        "--surface-raised",
-        "--border-default",
         "--content-primary",
         "--content-secondary",
         "--error-base",
@@ -1859,14 +2182,14 @@ export const registry: RegistryEntry[] = [
         "name": "from",
         "type": "\"user\" | \"assistant\" | \"system\"",
         "required": true,
-        "description": "Sender role; controls alignment and bubble surface."
+        "description": "Sender role; controls alignment and whether content is a plain system notice."
       },
       {
         "name": "state",
         "type": "undefined | \"complete\" | \"streaming\" | \"error\"",
         "required": false,
         "defaultValue": "complete",
-        "description": "Delivery state; streaming marks the bubble busy and error adds the retry row."
+        "description": "Delivery state; streaming marks the body busy and error adds the inline retry row and shake."
       },
       {
         "name": "actions",
@@ -1923,7 +2246,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Senders",
-        "code": "export const Senders = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message from=\"user\">What is the strongest angle for Wrenfield?</Message>\n    <Message from=\"assistant\">Battery life is the strongest angle.</Message>\n    <Message from=\"system\">Conversation started · 10:42</Message>\n  </div>\n);"
+        "code": "export const Senders = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message from=\"user\">\n      <Bubble>What is the strongest angle for Wrenfield?</Bubble>\n    </Message>\n    <Message from=\"assistant\">Battery life is the strongest angle.</Message>\n    <Message from=\"system\">Conversation started · 10:42</Message>\n  </div>\n);"
       },
       {
         "name": "Actions",
@@ -2043,7 +2366,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "ConversationRail",
-        "code": "export const ConversationRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n  const [previewIndex, setPreviewIndex] = useState<number | null>(null);\n  const listRef = useRef<HTMLDivElement>(null);\n\n  const jumpToMessage = (index: number) => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const target = root?.querySelector<HTMLElement>(`[data-rail-message=\"${index}\"]`);\n    if (!region || !target) return;\n\n    const top =\n      target.getBoundingClientRect().top -\n      region.getBoundingClientRect().top +\n      region.scrollTop -\n      8;\n    region.scrollTo({ top, behavior: \"auto\" });\n  };\n\n  return (\n    <div className=\"relative h-72 w-full max-w-md rounded-lg border border-border-default bg-surface-default\">\n      <MessageScroller ref={listRef} label=\"Demo conversation\" className=\"h-full rounded-lg ps-20\">\n        {RAIL_ITEMS.map((item, index) => (\n          <div key={item.id} className=\"flex flex-col gap-3\">\n            <Message from=\"user\" data-rail-message={index}>\n              {item.user}\n            </Message>\n            {item.assistant ? <Message from=\"assistant\">{item.assistant}</Message> : null}\n          </div>\n        ))}\n      </MessageScroller>\n      <MessageRail\n        label=\"Conversation message minimap\"\n        items={RAIL_ITEMS}\n        activeIndex={activeIndex}\n        previewIndex={previewIndex}\n        onPreviewIndexChange={setPreviewIndex}\n        onJump={(item, index) => {\n          setActiveIndex(RAIL_ITEMS.indexOf(item));\n          jumpToMessage(index);\n        }}\n      />\n    </div>\n  );\n};"
+        "code": "export const ConversationRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n  const [previewIndex, setPreviewIndex] = useState<number | null>(null);\n  const listRef = useRef<HTMLDivElement>(null);\n\n  const jumpToMessage = (index: number) => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const target = root?.querySelector<HTMLElement>(`[data-rail-message=\"${index}\"]`);\n    if (!region || !target) return;\n\n    const top =\n      target.getBoundingClientRect().top -\n      region.getBoundingClientRect().top +\n      region.scrollTop -\n      8;\n    region.scrollTo({ top, behavior: \"auto\" });\n  };\n\n  return (\n    <div className=\"relative h-72 w-full max-w-md rounded-lg border border-border-default bg-surface-default\">\n      <MessageScroller ref={listRef} label=\"Demo conversation\" className=\"h-full rounded-lg ps-20\">\n        {RAIL_ITEMS.map((item, index) => (\n          <div key={item.id} className=\"flex flex-col gap-3\">\n            <Message from=\"user\" data-rail-message={index}>\n              <Bubble>{item.user}</Bubble>\n            </Message>\n            {item.assistant ? <Message from=\"assistant\">{item.assistant}</Message> : null}\n          </div>\n        ))}\n      </MessageScroller>\n      <MessageRail\n        label=\"Conversation message minimap\"\n        items={RAIL_ITEMS}\n        activeIndex={activeIndex}\n        previewIndex={previewIndex}\n        onPreviewIndexChange={setPreviewIndex}\n        onJump={(item, index) => {\n          setActiveIndex(RAIL_ITEMS.indexOf(item));\n          jumpToMessage(index);\n        }}\n      />\n    </div>\n  );\n};"
       }
     ]
   },
@@ -2130,7 +2453,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "StickToBottom",
-        "code": "export const StickToBottom = () => (\n  <MessageScroller\n    label=\"Conversation messages\"\n    stickToBottom\n    className=\"h-56 w-full max-w-md rounded-lg border border-border-default bg-surface-default\"\n  >\n    {[\n      \"I pulled the top 25 videos cited for this topic.\",\n      \"Three of them are from the same channel.\",\n      \"Draft 1: Do e-bike batteries lose range in cold weather?\",\n      \"Draft 2: How long should a charge really last?\",\n      \"Draft 3: Five habits that quietly drain your battery.\",\n      \"I grouped them by search intent.\",\n      \"Informational queries dominate the set.\",\n      \"Commercial queries are a smaller but warmer segment.\",\n    ].map((line, index) => (\n      <Message key={line} from={index % 3 === 0 ? \"user\" : \"assistant\"}>\n        {line}\n      </Message>\n    ))}\n  </MessageScroller>\n);"
+        "code": "export const StickToBottom = () => (\n  <MessageScroller\n    label=\"Conversation messages\"\n    stickToBottom\n    className=\"h-56 w-full max-w-md rounded-lg border border-border-default bg-surface-default\"\n  >\n    {[\n      \"I pulled the top 25 videos cited for this topic.\",\n      \"Three of them are from the same channel.\",\n      \"Draft 1: Do e-bike batteries lose range in cold weather?\",\n      \"Draft 2: How long should a charge really last?\",\n      \"Draft 3: Five habits that quietly drain your battery.\",\n      \"I grouped them by search intent.\",\n      \"Informational queries dominate the set.\",\n      \"Commercial queries are a smaller but warmer segment.\",\n    ].map((line, index) => (\n      <Message key={line} from={index % 3 === 0 ? \"user\" : \"assistant\"}>\n        {index % 3 === 0 ? <Bubble>{line}</Bubble> : line}\n      </Message>\n    ))}\n  </MessageScroller>\n);"
       }
     ]
   },
@@ -2685,6 +3008,10 @@ export const registry: RegistryEntry[] = [
         {
           "case": "需要把回答拆成多条消息",
           "useInstead": "Message + MessageScroller"
+        },
+        {
+          "case": "带 markdown 结构的长回答",
+          "useInstead": "Markdown"
         }
       ],
       "variants": {
@@ -3933,9 +4260,12 @@ export const categories: { name: string; components: string[] }[] = [
     "name": "Conversation",
     "components": [
       "artifact-panel",
+      "bubble",
       "chat",
+      "code-block",
       "confirmation",
       "inline-citation",
+      "markdown",
       "message",
       "message-rail",
       "message-scroller",

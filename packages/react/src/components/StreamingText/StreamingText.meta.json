@@ -17,6 +17,10 @@
     {
       "case": "需要把回答拆成多条消息",
       "useInstead": "Message + MessageScroller"
+    },
+    {
+      "case": "带 markdown 结构的长回答",
+      "useInstead": "Markdown"
     }
   ],
   "variants": {

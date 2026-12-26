@@ -159,8 +159,8 @@
       "Retry is an inline button triggered by Enter / Space."
     ],
     "semantics": [
-      "Each message is a named group whose name defaults to User / Assistant / System message.",
-      "state=streaming marks the bubble with aria-busy; errors use role=alert and keep the existing text."
+      "Each turn is a named group whose name defaults to User / Assistant / System message; it draws no bubble surface.",
+      "state=streaming marks the message body aria-busy; errors use role=alert and keep the existing text."
     ]
   },
   "InlineCitation": {
@@ -268,6 +268,34 @@
       "Uses the native `role=progressbar` and exposes `aria-valuenow` / `aria-valuemax`.",
       "`label` is required and associated through `aria-labelledby`.",
       "Only determinate progress is supported; use `StatusIndicator` for indeterminate work."
+    ]
+  },
+  "Bubble": {
+    "keyboard": ["Not focusable; the bubble is a visual surface inside a Message row."],
+    "semantics": [
+      "Renders a plain div; sender, state, actions and retry are owned by Message.",
+      "The variant changes only the surface: raised uses surface-raised; outlined adds border-default."
+    ]
+  },
+  "CodeBlock": {
+    "keyboard": [
+      "The copy button is a native button reached by Tab and activated with Enter or Space.",
+      "Repeated activation restarts the feedback timer without disabling the button."
+    ],
+    "semantics": [
+      "Copy feedback is a visible label change plus a role=status live region; failures are announced, not expressed by color alone.",
+      "Line numbers are aria-hidden and excluded from copied text; code stays real pre/code text."
+    ]
+  },
+  "Markdown": {
+    "keyboard": [
+      "Links and citation pills are focusable by Tab; fenced code copy buttons are their own native buttons.",
+      "Headings keep their native heading level."
+    ],
+    "semantics": [
+      "Raw HTML is ignored and link URLs pass a scheme allowlist; external links open with rel=noopener noreferrer.",
+      "Citation links render as InlineCitation buttons named by the citation label; missing ids fall back to plain text.",
+      "The streaming caret is aria-hidden; the root marks aria-busy while streaming and reduced motion removes fade, blink and flash animation."
     ]
   }
 }

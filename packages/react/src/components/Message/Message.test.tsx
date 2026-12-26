@@ -2,14 +2,17 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/axe";
+import { Bubble } from "../Bubble/Bubble";
 import { Button } from "../Button/Button";
 import { Message } from "./Message";
 
 describe("Message", () => {
-  it("names every message group by sender", () => {
+  it("names every message group by sender and leaves surfaces to the caller", () => {
     render(
       <>
-        <Message from="user">Question</Message>
+        <Message from="user">
+          <Bubble>Question</Bubble>
+        </Message>
         <Message from="assistant">Answer</Message>
         <Message from="system">Context</Message>
       </>,
@@ -18,6 +21,12 @@ describe("Message", () => {
     expect(screen.getByRole("group", { name: "User message" })).toHaveTextContent("Question");
     expect(screen.getByRole("group", { name: "Assistant message" })).toHaveTextContent("Answer");
     expect(screen.getByRole("group", { name: "System message" })).toHaveTextContent("Context");
+    expect(screen.getByText("Question").className).toContain("bg-surface-raised");
+    const assistantBody = screen
+      .getByRole("group", { name: "Assistant message" })
+      .querySelector("[data-message-body]");
+    expect(assistantBody?.className).toContain("w-full");
+    expect(assistantBody?.className).not.toContain("bg-surface-raised");
   });
 
   it("supports a controlled actions disclosure", () => {
@@ -88,7 +97,9 @@ describe("Message", () => {
   it("has no serious accessibility violations", async () => {
     const { container } = render(
       <div>
-        <Message from="user">Question</Message>
+        <Message from="user">
+          <Bubble>Question</Bubble>
+        </Message>
         <Message
           from="assistant"
           actions={<Button size="sm">Copy</Button>}

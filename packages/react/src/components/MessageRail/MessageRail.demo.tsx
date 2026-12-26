@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Bubble } from "../Bubble/Bubble";
 import { Message } from "../Message/Message";
 import { MessageScroller } from "../MessageScroller/MessageScroller";
 import { MessageRail, type MessageRailItem } from "./MessageRail";
@@ -61,7 +62,7 @@ export const ConversationRail = () => {
         {RAIL_ITEMS.map((item, index) => (
           <div key={item.id} className="flex flex-col gap-3">
             <Message from="user" data-rail-message={index}>
-              {item.user}
+              <Bubble>{item.user}</Bubble>
             </Message>
             {item.assistant ? <Message from="assistant">{item.assistant}</Message> : null}
           </div>

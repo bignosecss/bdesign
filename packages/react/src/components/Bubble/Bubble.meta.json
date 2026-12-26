@@ -1,0 +1,50 @@
+{
+  "name": "Bubble",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.7.0",
+  "description": "显式的消息表面：raised 填充承载用户发言，outlined 表面带默认边框；宽度封顶但不再自动包住整条消息行。",
+  "whenToUse": "在 Message 行内为短消息提供独立的表面，典型是用户发言；需要单一明确表面对比于裸文本时使用。",
+  "whenNotToUse": [
+    {
+      "case": "需要助手回答的 markdown 阅读面",
+      "useInstead": "Markdown"
+    },
+    {
+      "case": "整条消息行的对齐、状态与操作",
+      "useInstead": "Message"
+    },
+    {
+      "case": "系统提示或居中说明",
+      "useInstead": "Text"
+    }
+  ],
+  "variants": {
+    "raised": "用户发言的默认表面：surface-raised 填充，无边框。",
+    "outlined": "需要可见边界的表面：surface-default 加 border-default。"
+  },
+  "states": {
+    "streaming": "流式标记由外层 Message 的 state 提供；Bubble 只负责表面。",
+    "reduced-motion": "Bubble 自身没有动画；状态与重试由 Message 承载。"
+  },
+  "limits": {
+    "width": "短消息表面，max-w-80、rounded-lg 与 px-3 py-2；长回答不要放进 Bubble。",
+    "surface": "只选择语义 variant，不接受颜色、内边距或圆角等样式覆盖。",
+    "composition": "外层由 Message 提供角色、对齐、操作栏与错误重试。"
+  },
+  "aliases": ["message bubble", "chat bubble", "消息气泡"],
+  "replaces": ["手写 max-w-80 rounded-lg bg-surface-raised 的消息气泡"],
+  "example": "<Message from=\"user\"><Bubble>Why is the checkout deploy so slow?</Bubble></Message>",
+  "counterExample": "<Message from=\"assistant\"><Bubble>Long markdown answer…</Bubble></Message>（助手回答直接渲染 Markdown，不套 Bubble）",
+  "tokens": [
+    "--surface-raised",
+    "--surface-default",
+    "--border-default",
+    "--content-primary",
+    "--rounded-lg",
+    "--text-body-md"
+  ],
+  "defaults": {
+    "variant": "raised"
+  }
+}

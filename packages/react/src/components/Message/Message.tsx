@@ -7,9 +7,9 @@ import { Button } from "../Button/Button";
 import { Text } from "../Text/Text";
 
 export type MessageProps = Omit<ComponentProps<"div">, "actions"> & {
-  /** Sender role; controls alignment and bubble surface. */
+  /** Sender role; controls alignment and whether content is a plain system notice. */
   from: "user" | "assistant" | "system";
-  /** Delivery state; streaming marks the bubble busy and error adds the retry row. */
+  /** Delivery state; streaming marks the body busy and error adds the inline retry row and shake. */
   state?: "complete" | "streaming" | "error";
   /** Toolbar slot. Kept in the DOM at a fixed height and inert while hidden. */
   actions?: ReactNode;
@@ -35,15 +35,12 @@ const SENDER_LABEL: Record<MessageProps["from"], string> = {
   system: "System message",
 };
 
-const MESSAGE_STATE_CLASSES: Record<NonNullable<MessageProps["state"]>, string> = {
-  complete: "",
-  streaming: "",
-  error: "border-error-base",
-};
-
 /**
- * One transcript message. Actions are always mounted at a fixed row height so
- * revealing them never moves the bubble; they stay inert until hover or focus.
+ * One transcript turn row. It aligns by sender role and owns delivery state,
+ * actions and inline retry, but adds no bubble surface: compose `Bubble` for a
+ * user bubble, `Markdown` for an assistant answer, or plain content otherwise.
+ * Actions stay mounted at a fixed row height so revealing them never moves the
+ * message; they stay inert until hover or focus.
  */
 export function Message({
   from,
@@ -79,15 +76,6 @@ export function Message({
     setActionsOpen(false);
   };
 
-  const bubbleClasses = cn(
-    "max-w-80 rounded-lg px-3 py-2 text-body-md leading-5",
-    from === "user"
-      ? "bg-surface-raised text-content-primary"
-      : "border border-border-default bg-surface-default text-content-primary",
-    state === "error" && MESSAGE_STATE_CLASSES.error,
-    state === "error" && "motion-safe:animate-chat-shake",
-  );
-
   return (
     <div
       ref={(node) => {
@@ -112,8 +100,8 @@ export function Message({
         }
       }}
       className={cn(
-        "flex flex-col rounded-lg outline-none",
-        from === "user" ? "items-end" : "items-start",
+        "flex min-w-0 flex-col font-sans text-body-md text-content-primary outline-none",
+        from === "user" ? "items-end" : from === "system" ? "items-center" : "items-start",
         interactive &&
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
         className,
@@ -125,7 +113,15 @@ export function Message({
           {children}
         </Text>
       ) : (
-        <div className={bubbleClasses} aria-busy={state === "streaming" ? true : undefined}>
+        <div
+          data-message-body=""
+          aria-busy={state === "streaming" ? true : undefined}
+          className={cn(
+            "min-w-0 max-w-full",
+            from === "assistant" && "w-full",
+            state === "error" && "motion-safe:animate-chat-shake",
+          )}
+        >
           {children}
         </div>
       )}

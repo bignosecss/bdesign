@@ -447,7 +447,7 @@
     ],
     "variants": {},
     "states": {},
-    "example": "<Chat className=\"h-96\"><MessageScroller label=\"Conversation\"><Message from=\"assistant\">…</Message></MessageScroller><PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
+    "example": "<Chat className=\"h-96\"><MessageScroller label=\"Conversation\"><Message from=\"user\"><Bubble>…</Bubble></Message><Message from=\"assistant\"><Markdown>…</Markdown></Message></MessageScroller><PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
     "counterExample": "<div className=\"flex flex-col gap-2\"><PromptInput … /></div> (missing min-h-0; the scroll area cannot shrink)",
     "limits": {
       "layout": "Provides only the flex min-h-0 flex-col gap-3 layout semantics; messages, scrolling, composer and artifact behavior belong to their own components.",
@@ -585,8 +585,8 @@
     }
   },
   "message": {
-    "description": "One conversation message that distinguishes the sender by from and expresses generating or error with state; its action row keeps a fixed height and becomes inert while hidden.",
-    "whenToUse": "Rendering a single user, assistant, or system message in a transcript, with hover/focus actions and inline error retry.",
+    "description": "One conversation turn row that aligns by from and owns delivery state, actions and inline retry; it draws no bubble surface.",
+    "whenToUse": "Rendering a single user, assistant or system turn in a transcript with hover/focus actions and inline error retry; compose Bubble for a user bubble and Markdown for an assistant answer.",
     "whenNotToUse": [
       {
         "case": "A whole conversation needs scrolling and stick-to-bottom following",
@@ -599,23 +599,28 @@
       {
         "case": "Needs an inline approval confirmation",
         "useInstead": "Confirmation"
+      },
+      {
+        "case": "Only a bubble surface without alignment, state or actions",
+        "useInstead": "Bubble"
       }
     ],
     "variants": {
-      "user": "User message: right-aligned, on the raised surface.",
-      "assistant": "Assistant message: left-aligned, on the default surface with a border.",
-      "system": "System notice: centred, with no bubble."
+      "user": "User turn: right-aligned; compose Bubble for the raised bubble surface.",
+      "assistant": "Assistant turn: left-aligned, fills the reading width and renders Markdown directly.",
+      "system": "System notice: centred plain text with no bubble."
     },
     "states": {
-      "complete": "Complete state; the bubble has no status marker.",
-      "streaming": "Generating: the bubble is marked aria-busy.",
-      "error": "Failed: keeps the existing text, shows role=alert with an inline Retry, and applies a slight shake.",
+      "complete": "Complete state; the content body has no status marker.",
+      "streaming": "Generating: the content body is marked aria-busy.",
+      "error": "Failed: keeps existing text, shows role=alert with inline Retry and applies a slight shake.",
       "actionsOpen": "Controlled expansion of message actions; when omitted, hover / focus controls it, and it is inert while hidden.",
       "reduced-motion": "The error shake and the action row fade are removed; all other semantics stay the same."
     },
-    "example": "<Message from=\"assistant\" actions={<Button size=\"xs\">Copy</Button>}>Battery life is the strongest angle.</Message>",
+    "example": "<Message from=\"user\"><Bubble>Why is the checkout deploy so slow?</Bubble></Message>",
     "counterExample": "<Message from=\"assistant\" state=\"error\" onRetry={retry}>…</Message> plus a separate Toast (keep the text and retry inline)",
     "limits": {
+      "surface": "Draws no automatic bubble; compose Bubble when a surface is needed, and never wrap an assistant answer in Bubble.",
       "actions": "The action bar stays mounted within its fixed row height; while hidden it is inert and removed from tab order.",
       "error": "A failure must not clear generated text; Retry must stay inline.",
       "label": "By default the accessible name follows the sender; label can override it."
@@ -748,6 +753,10 @@
       {
         "case": "Splitting an answer into multiple messages",
         "useInstead": "Message + MessageScroller"
+      },
+      {
+        "case": "Long assistant answer with markdown structure",
+        "useInstead": "Markdown"
       }
     ],
     "variants": {
@@ -1053,5 +1062,104 @@
       "Toast.Action": "Optional action button."
     },
     "example": "<Toast.Provider><App /></Toast.Provider>; const toast = Toast.useToast(); toast.add({ title: \"Saved\" })"
+  },
+  "bubble": {
+    "description": "Explicit message surface: a raised fill carries user turns, an outlined surface adds the default border; capped width without wrapping whole message rows.",
+    "whenToUse": "Giving a short message its own surface inside a Message row, typically the user's turn; use when a single clear surface must stand apart from bare text.",
+    "whenNotToUse": [
+      {
+        "case": "Assistant answer markdown needs a reading surface",
+        "useInstead": "Markdown"
+      },
+      {
+        "case": "Alignment, status and actions for the whole turn",
+        "useInstead": "Message"
+      },
+      {
+        "case": "System notices or centred notes",
+        "useInstead": "Text"
+      }
+    ],
+    "variants": {
+      "raised": "Default surface for user turns: surface-raised fill, no border.",
+      "outlined": "Surface that needs a visible boundary: surface-default with border-default."
+    },
+    "states": {
+      "streaming": "Streaming is marked by the outer Message state; Bubble only supplies the surface.",
+      "reduced-motion": "Bubble has no motion of its own; state and retry belong to Message."
+    },
+    "example": "<Message from=\"user\"><Bubble>Why is the checkout deploy so slow?</Bubble></Message>",
+    "counterExample": "<Message from=\"assistant\"><Bubble>Long markdown answer…</Bubble></Message> (render assistant answers with Markdown, not Bubble)",
+    "limits": {
+      "width": "Short-message surface capped at max-w-80 with rounded-lg and px-3 py-2; long answers do not go in Bubble.",
+      "surface": "Only the semantic variant is exposed; no color, padding or radius overrides.",
+      "composition": "The outer Message supplies the sender role, alignment, action row and error retry."
+    }
+  },
+  "code-block": {
+    "description": "Code surface with a language label and copy button: fixed-width feedback, role=status announcement, optional line numbers, all styling from semantic and typography tokens.",
+    "whenToUse": "Showing a fenced code block in an answer or document and letting the reader copy the raw code without line numbers.",
+    "whenNotToUse": [
+      {
+        "case": "Only an inline code fragment",
+        "useInstead": "Markdown inline code"
+      },
+      {
+        "case": "Editing code or text",
+        "useInstead": "Textarea"
+      },
+      {
+        "case": "Only a plain quote or note",
+        "useInstead": "Card or Text"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "idle": "Not copied: the copy button shows the copy icon and label.",
+      "copied": "Copied: the button swaps to a check and copied label and announces through role=status.",
+      "failed": "Copy failed: the button shows the failure label in error color and announces through role=status.",
+      "line-numbers": "Optional non-selectable line-number gutter, aria-hidden and excluded from copied text.",
+      "reduced-motion": "Button color transitions are removed; copy state still updates immediately."
+    },
+    "example": "<CodeBlock language=\"tsx\" lineNumbers code=\"const total = items.length;\" />",
+    "counterExample": "<CodeBlock code=\"…\" lineNumbers /> copying line numbers to the clipboard (line numbers must stay aria-hidden and display-only)",
+    "limits": {
+      "copy": "Copy writes through the Async Clipboard API; failure must show a visible label and announcement, never fail silently.",
+      "line-numbers": "Line numbers never enter copied text and are not read by assistive technology.",
+      "width": "The copy button keeps its width and is not disabled during feedback; repeated clicks restart the timer."
+    }
+  },
+  "markdown": {
+    "description": "Renders assistant answers as GFM: headings, lists, tables, blockquotes, links, inline code and fenced code; raw HTML is ignored, links are validated, and fenced code goes through CodeBlock.",
+    "whenToUse": "Rendering assistant answers, document fragments or any authored Markdown body that needs bdesign typography, safe links and citation pills.",
+    "whenNotToUse": [
+      {
+        "case": "Only one or two plain-text sentences without Markdown structure",
+        "useInstead": "Text"
+      },
+      {
+        "case": "A short typewriter opener or a single streaming fragment",
+        "useInstead": "StreamingText"
+      },
+      {
+        "case": "The code block itself",
+        "useInstead": "CodeBlock"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "static": "Static body: blocks fade in once with stream-in on mount and do not replay.",
+      "streaming": "Streaming answer: root is aria-busy, a blinking caret shows at the end, and committed blocks fade in.",
+      "flash": "Committed bold, links and inline code flash once with markdown-flash.",
+      "reduced-motion": "Block fade and caret blink are removed; flashed tokens keep a static accent-container fill."
+    },
+    "example": "<Markdown citations={{ \"source-1\": { label: \"Source 1: wrenfield.com\", domain: \"wrenfield.com\", title: \"Deploy timings\" } }}>{\"The slowdown started with **the 14:05 deploy**[1](citation:source-1).\"}</Markdown>",
+    "counterExample": "<Markdown>{\"<script>alert(1)</script>\"}</Markdown> (raw HTML is ignored, not executed)",
+    "limits": {
+      "html": "Raw HTML is always ignored; rehype-raw is not loaded. Sanitize HTML separately if needed.",
+      "links": "Links allow only http(s), mailto, tel, relative URLs and citation:; other schemes render as an empty URL.",
+      "citations": "Only citation: links with a matching citations id render InlineCitation; missing ids fall back to plain text.",
+      "streaming": "flash fires only when semantic blocks commit; the component does not parse Markdown incrementally."
+    }
   }
 }

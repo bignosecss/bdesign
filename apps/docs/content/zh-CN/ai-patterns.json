@@ -10,7 +10,7 @@
         },
         "elements": {
           "title": "AI 元素",
-          "body": "十三个对话组件。各自保留 props、状态与无障碍约定，每个组件页都链接回使用它的场景。"
+          "body": "十六个对话组件。各自保留 props、状态与无障碍约定，每个组件页都链接回使用它的场景。"
         }
       }
     },
@@ -19,7 +19,7 @@
       "lead": "每张卡片打开带预览与代码的实时舞台，下面依次是组合元素、状态与文案、手动决策点，以及适用时机。"
     },
     "elementList": {
-      "heading": "全部 13 个元素",
+      "heading": "全部 16 个元素",
       "lead": "每个对话组件至少出现在一个场景里。打开组件页查看 API，或直接跳到使用它的场景。"
     }
   },
@@ -51,40 +51,48 @@
       "slug": "research-answer",
       "title": "研究并回答",
       "category": "研究",
-      "summary": "用户问结账部署为什么变慢；Agent 依次运行三步研究，再用已提交的流式文本和行内引用给出回答。",
+      "summary": "用户问结账部署为什么变慢；Agent 依次运行三步研究，再用带代码块和行内引用的 Markdown 回答。",
       "demoName": "ResearchAnswer",
       "elements": [
         {
-          "component": "StatusIndicator",
-          "role": "在工具运行时说明当前研究阶段。"
-        },
-        {
-          "component": "ToolTimeline",
-          "role": "展示三个有序步骤，并用对应时态更新标题。"
-        },
-        {
-          "component": "StreamingText",
-          "role": "呈现组合好的回答，并强调已提交的结论。"
-        },
-        {
-          "component": "InlineCitation",
-          "role": "在回答中为结论附上可打开的来源卡。"
+          "component": "Bubble",
+          "role": "用 raised 表面承载用户问题。"
         },
         {
           "component": "Chat",
           "role": "作为对话根节点，把消息记录和输入区排成一列。"
         },
         {
+          "component": "CodeBlock",
+          "role": "在 Markdown 回答中渲染围栏部署命令。"
+        },
+        {
+          "component": "InlineCitation",
+          "role": "通过 Markdown 引用链接为结论附上可打开的来源卡。"
+        },
+        {
+          "component": "Markdown",
+          "role": "以已提交块、淡入、光标、markdown-flash 与引用呈现助手回答。"
+        },
+        {
+          "component": "Message",
+          "role": "对齐用户与助手轮次，不自动绘制气泡。"
+        },
+        {
           "component": "MessageScroller",
           "role": "限制消息记录高度，并让最新消息保持可见。"
         },
         {
-          "component": "Message",
-          "role": "区分用户提问与助手回答。"
-        },
-        {
           "component": "PromptInput",
           "role": "把问题放进消息记录下方的真实输入区。"
+        },
+        {
+          "component": "StatusIndicator",
+          "role": "在对应步骤与完成标签之间做 phase 切换。"
+        },
+        {
+          "component": "ToolTimeline",
+          "role": "展示三个有序步骤，并用对应时态更新标题。"
         }
       ],
       "decisions": [],
@@ -92,7 +100,7 @@
         {
           "state": "研究中",
           "trigger": "舞台进入视口，或减少动态下按下「播放」。",
-          "copy": "StatusIndicator：「正在研究结账部署…」，第 1/3 步运行中。"
+          "copy": "StatusIndicator phase「正在研究结账部署…」，第 1/3 步运行中。"
         },
         {
           "state": "收集证据",
@@ -101,23 +109,18 @@
         },
         {
           "state": "回答中",
-          "trigger": "三个步骤全部完成。",
-          "copy": "StreamingText 回答带 InlineCitation「1」，并强调「14:05 那次部署」。"
+          "trigger": "三个步骤全部完成；回答分两个块提交。",
+          "copy": "Markdown 回答先显示「14:05 那次部署」（stream-in 淡入、光标、markdown-flash）与 InlineCitation「1」；下一次推进提交列表与 CodeBlock「bash」，并停止光标。"
         },
         {
           "state": "完成",
           "trigger": "回答提交完成，舞台停止。",
-          "copy": "StatusIndicator 为 done：「研究完成」，时间线标题「已完成 3 步研究」；最终回答保留。"
-        },
-        {
-          "state": "失败",
-          "trigger": "回答开始前某个工具步骤失败。",
-          "copy": "ToolTimeline 错误行「无法读取构建日志」，StatusIndicator 为 error：「研究已停止」。"
+          "copy": "StatusIndicator done「研究完成」，时间线标题「已完成 3 步研究」；最终 Markdown 回答保留且不再显示光标。"
         },
         {
           "state": "减少动态",
           "trigger": "系统开启减少动态。",
-          "copy": "初始状态显示「播放」；「下一步」即时推进；不播放扫光、逐字或行进入动效。"
+          "copy": "初始状态显示「播放」；「下一步」即时推进；不播放淡入、光标或 token 闪烁动效；闪烁 token 保留静态 accent-container 底色。"
         }
       ],
       "whenToUse": "回答依赖有序的工具证据，并且有一到两个来源供读者直接在对话里查看时。",
@@ -145,36 +148,44 @@
       "slug": "permission",
       "title": "执行前授权",
       "category": "授权",
-      "summary": "用户要求发布三篇草稿；工具调用展示会改动的具体内容，内联授权卡等待允许或拒绝，确认前不会执行。",
+      "summary": "用户要求发布三篇草稿；工具调用展示会改动的具体内容，内联授权卡等待允许或拒绝，确认前不会执行；结果以 Markdown 到达。",
       "demoName": "PermissionBeforeAction",
       "elements": [
         {
-          "component": "ToolCall",
-          "role": "展开后给出具体的草稿与发布目标，帮助用户判断。"
-        },
-        {
-          "component": "Confirmation",
-          "role": "用对等的允许 / 拒绝动作内联询问许可，并播报结果。"
-        },
-        {
-          "component": "StatusIndicator",
-          "role": "从准备阶段推进到所选分支的结果。"
+          "component": "Bubble",
+          "role": "承载用户的发布请求。"
         },
         {
           "component": "Chat",
           "role": "把授权卡保留在对话列中。"
         },
         {
+          "component": "Confirmation",
+          "role": "用对等的允许 / 拒绝动作内联询问许可，并播报结果。"
+        },
+        {
+          "component": "Markdown",
+          "role": "以 markdown-flash 呈现允许或拒绝后的结果。"
+        },
+        {
+          "component": "Message",
+          "role": "承载请求与分支结果，助手回复不套气泡。"
+        },
+        {
           "component": "MessageScroller",
           "role": "约束消息记录高度，让授权卡内联出现。"
         },
         {
-          "component": "Message",
-          "role": "用消息承载请求与分支结果。"
-        },
-        {
           "component": "PromptInput",
           "role": "决策前后都保持可用。"
+        },
+        {
+          "component": "StatusIndicator",
+          "role": "短暂准备用 dots，授权与结果切换用 phase。"
+        },
+        {
+          "component": "ToolCall",
+          "role": "展开后给出具体的草稿与发布目标，帮助用户判断。"
         }
       ],
       "decisions": [
@@ -191,27 +202,27 @@
         {
           "state": "准备中",
           "trigger": "舞台进入视口。",
-          "copy": "ToolCall 运行中「正在检查 3 篇草稿」；StatusIndicator「正在准备发布 3 篇草稿…」。"
+          "copy": "ToolCall 运行中「正在检查 3 篇草稿」；StatusIndicator dots「正在准备发布 3 篇草稿…」。"
         },
         {
           "state": "等待授权",
           "trigger": "ToolCall 完成，舞台停在手动分支。",
-          "copy": "Confirmation 标题「发布 3 篇草稿到 Wrenfield？」并列显示「允许」「拒绝」；StatusIndicator「等待授权」。"
+          "copy": "Confirmation 标题「发布 3 篇草稿到 Wrenfield？」并列显示「允许」「拒绝」；StatusIndicator phase「等待授权」。"
         },
         {
           "state": "已允许",
           "trigger": "用户选择「允许」。",
-          "copy": "Confirmation role=status「已允许 — 动作已生效」；ToolCall 完成「已发布 3 篇草稿」；Message「已把 3 篇草稿发布到 Wrenfield，现在可在博客和邮件通讯中查看。」；StatusIndicator 完成「已发布 3 篇草稿」。"
+          "copy": "Confirmation role=status「已允许 — 动作已生效」；ToolCall 完成「已发布 3 篇草稿」；StatusIndicator 完成「已发布 3 篇草稿」；Markdown 结果「已把 3 篇草稿发布到 Wrenfield…」带链接列表与 markdown-flash。"
         },
         {
           "state": "已拒绝",
           "trigger": "用户选择「拒绝」。",
-          "copy": "Confirmation role=status「已拒绝 — 未发生任何更改」；ToolCall「已准备 3 篇草稿」并标注「未更改」；Message「未做任何更改 — 3 篇草稿仍保持私密。」；StatusIndicator 完成「未发布任何内容」。"
+          "copy": "Confirmation role=status「已拒绝 — 未发生任何更改」；ToolCall「已准备 3 篇草稿」并标注「未更改」；StatusIndicator 完成「未发布任何内容」；Markdown 结果「未做任何更改 — 3 篇草稿仍保持私密。」带 markdown-flash。"
         },
         {
           "state": "减少动态",
           "trigger": "系统开启减少动态。",
-          "copy": "「播放」「下一步」即时推进；「允许」与「拒绝」仍会进入不同结果分支。"
+          "copy": "「播放」「下一步」即时推进；「允许」与「拒绝」仍会进入不同结果分支，不播放动效。"
         }
       ],
       "whenToUse": "动作会改变公开或共享状态，用户需要先看到确切的执行目标再授权时。",
@@ -239,36 +250,44 @@
       "slug": "clarify",
       "title": "先澄清再行动",
       "category": "澄清",
-      "summary": "收到含糊请求后，用内联问卷收集单选、多选与自由文本；答案提交后变成一条用户消息，助手再给出简短流式结果。",
+      "summary": "收到含糊请求后，用内联问卷收集单选、多选与自由文本；答案提交后变成一条 Bubble 用户消息，助手再用 Markdown 给出简短回答。",
       "demoName": "ClarifyBeforeActing",
       "elements": [
         {
-          "component": "Questionnaire",
-          "role": "逐题询问单选、多选与自由文本，并保留显式提交。"
-        },
-        {
-          "component": "StatusIndicator",
-          "role": "先说明正在等待回答，再说明起草进度。"
-        },
-        {
-          "component": "StreamingText",
-          "role": "答案齐备后呈现简短结果。"
+          "component": "Bubble",
+          "role": "承载含糊请求与提交后的答案摘要。"
         },
         {
           "component": "Chat",
-          "role": "把提问卡留在同一段对话里。"
+          "role": "把提问卡与结果留在同一段对话里。"
+        },
+        {
+          "component": "Markdown",
+          "role": "以已提交块、光标与 markdown-flash 流式呈现邮件通讯结果。"
+        },
+        {
+          "component": "Message",
+          "role": "对齐请求、逐字开场、问卷与结果。"
         },
         {
           "component": "MessageScroller",
           "role": "把提问与答案摘要放在一个受约束的消息记录中。"
         },
         {
-          "component": "Message",
-          "role": "用用户消息呈现含糊请求与提交后的摘要。"
-        },
-        {
           "component": "PromptInput",
           "role": "留在对话底部作为输入区。"
+        },
+        {
+          "component": "Questionnaire",
+          "role": "逐题询问单选、多选与自由文本，并保留显式提交。"
+        },
+        {
+          "component": "StatusIndicator",
+          "role": "等待回答用 dots，起草用 shimmer，完成标签用 phase。"
+        },
+        {
+          "component": "StreamingText",
+          "role": "在问卷前逐字显示简短开场；真正的结果由 Markdown 呈现。"
         }
       ],
       "decisions": [
@@ -285,32 +304,32 @@
         {
           "state": "提问中",
           "trigger": "含糊请求到达 Agent，舞台停在手动分支。",
-          "copy": "Questionnaire「发布准备问题」显示第 1/3 至 3/3 题；StatusIndicator「正在等待你的回答」。"
+          "copy": "Questionnaire「发布准备问题」显示第 1/3 至 3/3 题；StreamingText 逐字显示简短开场「可以，不过我需要先确认三件事。」；StatusIndicator dots「正在等待你的回答」。"
         },
         {
           "state": "已回答",
           "trigger": "用户完成回答并按下「发送答案」。",
-          "copy": "提问卡换成一条用户 Message：「渠道：邮件通讯 · 素材：主视觉图、短视频 · 补充：提到 20% 发布折扣」。"
+          "copy": "提问卡换成一条 Bubble 用户消息：「渠道：邮件通讯 · 素材：主视觉图、短视频 · 补充：提到 20% 发布折扣」。"
         },
         {
           "state": "跳过",
           "trigger": "用户在某一题按下「跳过」。",
-          "copy": "摘要消息把该题记为「未回答」；最后一题仍需要显式提交。"
+          "copy": "摘要 Bubble 消息把该题记为「未回答」；最后一题仍需要显式提交。"
         },
         {
           "state": "起草中",
           "trigger": "答案已提交。",
-          "copy": "StatusIndicator working「正在起草邮件通讯…」；助手继续输出简短的 StreamingText 结果。"
+          "copy": "StatusIndicator shimmer「正在起草邮件通讯…」；助手 Markdown 结果以光标与「主题」上的 markdown-flash 开始流式显示。"
         },
         {
           "state": "完成",
           "trigger": "结果可见，舞台停止。",
-          "copy": "StatusIndicator done「已起草邮件通讯」；摘要与结果保留在对话中。"
+          "copy": "StatusIndicator done「已起草邮件通讯」；第二个 Markdown 块以 stream-in 淡入提交，光标停止；摘要与结果保留在对话中。"
         },
         {
           "state": "减少动态",
           "trigger": "系统开启减少动态。",
-          "copy": "「播放」「下一步」即时推进；问卷、「跳过」与「发送答案」仍可正常使用。"
+          "copy": "「播放」「下一步」即时推进；开场文字直接完整显示，不出现光标或动画；问卷、「跳过」与「发送答案」仍可正常使用。"
         }
       ],
       "whenToUse": "请求缺少 Agent 无法安全猜测的关键选择，用少量结构化问题就能换来更好的回答时。",
@@ -342,32 +361,40 @@
       "demoName": "LongTaskWithArtifact",
       "elements": [
         {
-          "component": "ToolTimeline",
-          "role": "运行三个有序任务步骤，并用标题概括进度。"
-        },
-        {
           "component": "ArtifactPanel",
           "role": "挤压对话列并在旁边打开清单；只有明确打开或关闭时才移动焦点。"
         },
         {
-          "component": "StatusIndicator",
-          "role": "说明当前步骤与最终结果。"
+          "component": "Bubble",
+          "role": "承载用户的任务请求。"
         },
         {
           "component": "Chat",
           "role": "产物打开时仍保持挂载且可用。"
         },
         {
-          "component": "MessageScroller",
-          "role": "在变窄的列里保持消息记录受约束。"
+          "component": "Markdown",
+          "role": "以 markdown-flash 呈现最终交接说明。"
         },
         {
           "component": "Message",
           "role": "承载请求与交接给产物的说明。"
         },
         {
+          "component": "MessageScroller",
+          "role": "在变窄的列里保持消息记录受约束。"
+        },
+        {
           "component": "PromptInput",
           "role": "产物打开后仍可使用。"
+        },
+        {
+          "component": "StatusIndicator",
+          "role": "在具名任务步骤与最终结果之间做 phase 切换。"
+        },
+        {
+          "component": "ToolTimeline",
+          "role": "运行三个有序任务步骤，并用标题概括进度。"
         }
       ],
       "decisions": [
@@ -380,17 +407,17 @@
         {
           "state": "规划中",
           "trigger": "舞台进入视口。",
-          "copy": "ToolTimeline「正在读取来源笔记」运行中，「起草清单条目」「排版产物」排队；StatusIndicator「正在规划清单…」。"
+          "copy": "ToolTimeline「正在读取来源笔记」运行中，「起草清单条目」「排版产物」排队；StatusIndicator phase「正在规划清单…」。"
         },
         {
           "state": "执行中",
           "trigger": "每个任务步骤完成时。",
-          "copy": "标题显示「正在执行第 2/3 步」「正在执行第 3/3 步」；StatusIndicator 依次显示「正在起草清单条目…」「正在排版产物…」。"
+          "copy": "标题显示「正在执行第 2/3 步」「正在执行第 3/3 步」；StatusIndicator phase 依次显示「正在起草清单条目…」「正在排版产物…」。"
         },
         {
           "state": "查看产物",
           "trigger": "所有步骤完成。",
-          "copy": "标题「3 步完成」；StatusIndicator done「已起草清单」；ArtifactPanel 打开并显示「发布清单」预览，Message「发布清单已在产物面板中准备好。」"
+          "copy": "标题「3 步完成」；StatusIndicator done「已起草清单」；ArtifactPanel 打开并显示「发布清单」预览，Markdown「发布清单已在产物面板中准备好。」带 markdown-flash。"
         },
         {
           "state": "已关闭",
@@ -433,28 +460,24 @@
       "slug": "failure-retry",
       "title": "失败与重试",
       "category": "恢复",
-      "summary": "更新日志同步在中途失败；时间线概括失败，回答在错误状态保留部分文本，只有用户点击内联重试才会重新运行失败步骤。",
+      "summary": "更新日志同步在中途失败；时间线概括失败，Markdown 回答在错误状态保留部分文本，只有用户点击内联重试才会重新运行失败步骤。",
       "demoName": "FailureAndRetry",
       "elements": [
         {
-          "component": "ToolTimeline",
-          "role": "展示失败步骤，并用标题概括失败。"
-        },
-        {
-          "component": "Message",
-          "role": "进入 error 状态，保留部分文本并提供内联重试；重试时回到 streaming。"
-        },
-        {
-          "component": "StreamingText",
-          "role": "逐字显示恢复进度，再呈现完成后的回答。"
-        },
-        {
-          "component": "StatusIndicator",
-          "role": "从执行中切到错误，再回到完成。"
+          "component": "Bubble",
+          "role": "承载用户的同步请求。"
         },
         {
           "component": "Chat",
           "role": "把失败与恢复留在同一段对话中。"
+        },
+        {
+          "component": "Markdown",
+          "role": "用已提交 Markdown 块保留部分文本、恢复中的流式回答与最终发布说明。"
+        },
+        {
+          "component": "Message",
+          "role": "进入 error 状态，保留部分 Markdown 并提供内联重试；重试时回到 streaming。"
         },
         {
           "component": "MessageScroller",
@@ -463,39 +486,47 @@
         {
           "component": "PromptInput",
           "role": "仍可用于提出其他请求。"
+        },
+        {
+          "component": "StatusIndicator",
+          "role": "同步或重试用 shimmer，失败与完成标签用 phase 切换。"
+        },
+        {
+          "component": "ToolTimeline",
+          "role": "展示失败步骤，并用标题概括失败。"
         }
       ],
       "decisions": [
         {
           "title": "只有重试才能继续",
-          "body": "错误状态会一直停留，没有计时器，也不会自动重试。点击「重试」只重新运行失败步骤，并保留部分文本。"
+          "body": "错误状态会一直停留，没有计时器，也不会自动重试。点击「重试」只重新运行失败步骤，并保留部分 Markdown 文本。"
         }
       ],
       "states": [
         {
           "state": "执行中",
           "trigger": "舞台进入视口。",
-          "copy": "ToolTimeline「已读取更新日志」完成、「正在生成发布说明」运行中；StatusIndicator「正在同步更新日志…」。"
+          "copy": "ToolTimeline「已读取更新日志」完成、「正在生成发布说明」运行中；StatusIndicator shimmer「正在同步更新日志…」。"
         },
         {
           "state": "失败",
           "trigger": "第二步失败，舞台停在手动分支。",
-          "copy": "标题「2 步后失败」；错误行「未能生成发布说明」；StatusIndicator error「同步失败」；Message error 保留「我找到了 v0.5.2 以来的 4 项变更，并开始撰写发布说明。」并显示「重试」。"
+          "copy": "标题「2 步后失败」；错误行「未能生成发布说明」；StatusIndicator phase error「同步失败」；Message error 用 Markdown 保留「我找到了 v0.5.2 以来的 4 项变更，并开始撰写发布说明。」并显示「重试」。"
         },
         {
           "state": "重试中",
           "trigger": "用户点击「重试」；不会自动重试。",
-          "copy": "第二步重新运行；StatusIndicator「正在重试发布说明…」；Message streaming 保留部分文本并逐字显示「从上次中断处继续…」。"
+          "copy": "第二步重新运行；StatusIndicator shimmer「正在重试发布说明…」；Message streaming 渲染带光标与 markdown-flash 的已提交 Markdown 块：「我找到了 v0.5.2 以来的 4 项变更…」与「从上次中断处继续…」。"
         },
         {
           "state": "完成",
           "trigger": "重试步骤完成，回答流式到达。",
-          "copy": "标题「2 步完成」；StatusIndicator done「已同步更新日志」；Message 完成并显示发布说明摘要。"
+          "copy": "标题「2 步完成」；StatusIndicator phase done「已同步更新日志」；完成的 Markdown 回答「已同步更新日志并起草发布说明。」带 markdown-flash。"
         },
         {
           "state": "减少动态",
           "trigger": "系统开启减少动态。",
-          "copy": "「播放」「下一步」即时推进；重试控件仍把守恢复，打字机直接显示完整文本。"
+          "copy": "「播放」「下一步」即时推进；重试控件仍把守恢复；不出现光标或淡入动效；完整文本直接显示。"
         }
       ],
       "whenToUse": "可恢复的工具失败打断了回答，用户需要决定是否再尝试一次时。",
@@ -523,9 +554,25 @@
       "slug": "long-conversation",
       "title": "长对话导航",
       "category": "导航",
-      "summary": "多轮对话超出视口；消息轨道可预览并跳到任意用户消息，消息滚动区跟随新消息或回到最新消息。",
+      "summary": "多轮对话超出视口；用户轮次用 Bubble，助手轮次用 Markdown，消息轨道可预览并跳到任意用户消息，消息滚动区跟随新消息或回到最新消息。",
       "demoName": "LongConversation",
       "elements": [
+        {
+          "component": "Bubble",
+          "role": "承载长对话中的每条用户轮次。"
+        },
+        {
+          "component": "Chat",
+          "role": "把轨道、受约束的滚动区和输入区放进同一列。"
+        },
+        {
+          "component": "Markdown",
+          "role": "以已提交块淡入、流式光标与 markdown-flash 呈现每条助手轮次。"
+        },
+        {
+          "component": "Message",
+          "role": "对齐对话中的每条用户与助手轮次。"
+        },
         {
           "component": "MessageRail",
           "role": "悬停或键盘聚焦时预览某一轮，并跳到选中的用户消息。"
@@ -533,14 +580,6 @@
         {
           "component": "MessageScroller",
           "role": "跟随新消息，用户向上滚动时暂停，并提供「跳到最新」。"
-        },
-        {
-          "component": "Message",
-          "role": "呈现对话中的每条用户与助手消息。"
-        },
-        {
-          "component": "Chat",
-          "role": "把轨道、受约束的滚动区和输入区放进同一列。"
         },
         {
           "component": "PromptInput",
@@ -561,7 +600,7 @@
         {
           "state": "跟随中",
           "trigger": "读者停留在底部时新消息到达。",
-          "copy": "MessageScroller 贴住最新消息；「跳到最新」保持隐藏。"
+          "copy": "MessageScroller 贴住最新消息；每条助手 Markdown 轮次都以已提交块的淡入、流式光标与 markdown-flash 到达；「跳到最新」保持隐藏。"
         },
         {
           "state": "回看中",
@@ -586,7 +625,7 @@
         {
           "state": "减少动态",
           "trigger": "系统开启减少动态。",
-          "copy": "「播放」「下一步」即时推进；轨道预览与跳转仍可用，不播放缩放或透明度过渡。"
+          "copy": "「播放」「下一步」即时推进；不播放光标、淡入或 markdown-flash 动效；轨道预览与跳转仍可用，不播放缩放或透明度过渡。"
         }
       ],
       "whenToUse": "对话轮次多到读者需要迷你地图和明确的返回最新消息方式时。",

@@ -1,7 +1,9 @@
 "use client";
 
+import { Bubble } from "@bdesign-react/Bubble";
 import { Chat } from "@bdesign-react/Chat";
 import { Confirmation } from "@bdesign-react/Confirmation";
+import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
@@ -66,12 +68,12 @@ export const PermissionBeforeAction = () => {
             className="min-h-0 flex-1 rounded-lg bg-surface-default"
           >
             <Message from="user" label="用户消息">
-              把昨天确认的三篇草稿发布出去。
+              <Bubble>把昨天确认的三篇草稿发布出去。</Bubble>
             </Message>
             {step >= 1 ? (
               <div className="flex flex-col items-start gap-2">
                 <StatusIndicator
-                  variant="phase"
+                  variant={step >= 2 ? "phase" : "dots"}
                   label={statusLabel}
                   state={branch !== null || step >= 3 ? "done" : "working"}
                 />
@@ -106,9 +108,11 @@ export const PermissionBeforeAction = () => {
             ) : null}
             {finished && outcome ? (
               <Message from="assistant" label="助手消息">
-                {outcome === "approved"
-                  ? "已把 3 篇草稿发布到 Wrenfield，现在可在博客和邮件通讯中查看。"
-                  : "未做任何更改 — 3 篇草稿仍保持私密。"}
+                <Markdown flash>
+                  {outcome === "approved"
+                    ? "已把 **3 篇草稿**发布到 Wrenfield，现在可在[博客](https://wrenfield.com)和邮件通讯中查看。\n\n- 寒冷天气电池指南\n- 一次充电应该用多久\n- 悄悄耗电的五个习惯"
+                    : "未做任何更改 — **3 篇草稿**仍保持私密。"}
+                </Markdown>
               </Message>
             ) : null}
           </MessageScroller>
