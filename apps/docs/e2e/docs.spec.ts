@@ -62,7 +62,7 @@ test.describe("docs information architecture", () => {
       "/docs/patterns/feedback/",
     );
     const aiElements = sidebar.getByRole("list", { name: "AI Elements" });
-    await expect(aiElements.getByRole("link")).toHaveCount(13);
+    await expect(aiElements.getByRole("link")).toHaveCount(22);
     expect(await aiElements.getByRole("link").allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
     for (const name of CONVERSATION_COMPONENTS) {
       const link = aiElements.getByRole("link", { name, exact: true });
@@ -72,7 +72,7 @@ test.describe("docs information architecture", () => {
       await expect(components.getByRole("link", { name, exact: true })).toHaveCount(0);
     }
     const aiPatterns = sidebar.getByRole("list", { name: "AI Patterns" });
-    await expect(aiPatterns.getByRole("link")).toHaveCount(7);
+    await expect(aiPatterns.getByRole("link")).toHaveCount(10);
     expect(await aiPatterns.getByRole("link").allInnerTexts()).toEqual([
       "AI Patterns",
       "Research and answer",
@@ -81,6 +81,9 @@ test.describe("docs information architecture", () => {
       "Long task with artifact",
       "Failure and retry",
       "Long conversation",
+      "Basic answer",
+      "Coding agent",
+      "Composer",
     ]);
     await expect(
       aiPatterns.getByRole("link", { name: "AI Patterns", exact: true }),
@@ -92,6 +95,9 @@ test.describe("docs information architecture", () => {
       ["Long task with artifact", "/docs/patterns/ai/long-task/"],
       ["Failure and retry", "/docs/patterns/ai/failure-retry/"],
       ["Long conversation", "/docs/patterns/ai/long-conversation/"],
+      ["Basic answer", "/docs/patterns/ai/basic-answer/"],
+      ["Coding agent", "/docs/patterns/ai/coding-agent/"],
+      ["Composer", "/docs/patterns/ai/composer/"],
     ] as const) {
       await expect(aiPatterns.getByRole("link", { name: label, exact: true })).toHaveAttribute(
         "href",
@@ -586,7 +592,7 @@ test.describe("docs information architecture", () => {
     const sorted = [...registry].sort((a, b) => a.name.localeCompare(b.name, "en"));
     const rows = main.locator("[data-registry-entry]");
     await expect(rows).toHaveCount(sorted.length);
-    await expect(rows).toHaveCount(33);
+    await expect(rows).toHaveCount(42);
     expect(await main.locator("[data-registry-command]").allTextContents()).toEqual(
       sorted.map((entry) => `pnpm dlx shadcn@latest add @bdesign/${entry.slug}`),
     );
@@ -932,44 +938,131 @@ test.describe("docs information architecture", () => {
     await expect(page.locator("#palette")).toBeInViewport();
   });
 
-  test("AI pattern hub highlights AI Elements as the current page", async ({ page }) => {
+  test("AI pattern hub highlights Components and AI Patterns in the header and breadcrumb", async ({
+    page,
+  }) => {
     await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
 
     const headerNav = page.getByRole("banner").getByRole("navigation", { name: en.header.navAria });
-    await expect(headerNav.getByRole("link", { name: "AI Elements" })).toHaveAttribute(
+    await expect(headerNav.getByRole("link", { name: "Components" })).toHaveAttribute(
       "aria-current",
-      "page",
+      "true",
     );
-    await expect(headerNav.getByRole("link", { name: "Components" })).not.toHaveAttribute(
+    await expect(headerNav.getByRole("link", { name: "Documentation" })).not.toHaveAttribute(
       "aria-current",
       /.+/,
     );
+    await expect(headerNav.getByRole("link", { name: "AI Elements" })).toHaveCount(0);
+
     const breadcrumb = page.getByRole("navigation", { name: en.breadcrumbs.aria });
-    await expect(breadcrumb.getByRole("link", { name: "AI Elements" })).toHaveAttribute(
+    await expect(breadcrumb.getByRole("link", { name: "Documentation" })).toHaveAttribute(
+      "href",
+      "/docs/",
+    );
+    await expect(breadcrumb.getByRole("link", { name: "Components" })).toHaveAttribute(
+      "href",
+      "/docs/components/",
+    );
+    await expect(breadcrumb.getByRole("link", { name: "AI Patterns" })).toHaveAttribute(
       "aria-current",
       "page",
     );
   });
 
-  test("AI element pages highlight AI Elements in the header, not Components", async ({ page }) => {
+  test("AI element pages highlight Components in the header", async ({ page }) => {
     await page.goto("/docs/components/chat/", { waitUntil: "networkidle" });
 
     const headerNav = page.getByRole("banner").getByRole("navigation", { name: en.header.navAria });
-    await expect(headerNav.getByRole("link", { name: "AI Elements" })).toHaveAttribute(
+    await expect(headerNav.getByRole("link", { name: "Components" })).toHaveAttribute(
       "aria-current",
       "true",
     );
-    await expect(headerNav.getByRole("link", { name: "Components" })).not.toHaveAttribute(
+    await expect(headerNav.getByRole("link", { name: "Documentation" })).not.toHaveAttribute(
       "aria-current",
       /.+/,
     );
+
+    const breadcrumb = page.getByRole("navigation", { name: en.breadcrumbs.aria });
+    await expect(breadcrumb.getByRole("link", { name: "Components" })).toHaveAttribute(
+      "href",
+      "/docs/components/",
+    );
+    await expect(breadcrumb.getByRole("link", { name: "Chat", exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  test("Components nav stays active across catalog, AI patterns and pattern guides", async ({
+    page,
+  }) => {
+    const cases = [
+      {
+        path: "/docs/components/",
+        breadcrumbs: ["Documentation", "Components"],
+        current: "Components",
+      },
+      {
+        path: "/docs/patterns/ai/",
+        breadcrumbs: ["Documentation", "Components", "AI Patterns"],
+        current: "AI Patterns",
+      },
+      {
+        path: "/docs/patterns/ai/research-answer/",
+        breadcrumbs: ["Documentation", "Components", "AI Patterns", "Research and answer"],
+        current: "Research and answer",
+      },
+      {
+        path: "/docs/patterns/forms/",
+        breadcrumbs: ["Documentation", "Components", "Forms"],
+        current: "Forms",
+      },
+      {
+        path: "/docs/patterns/feedback/",
+        breadcrumbs: ["Documentation", "Components", "Feedback"],
+        current: "Feedback",
+      },
+    ] as const;
+
+    for (const { path, breadcrumbs, current } of cases) {
+      await page.goto(path, { waitUntil: "networkidle" });
+
+      const headerNav = page
+        .getByRole("banner")
+        .getByRole("navigation", { name: en.header.navAria });
+      await expect(headerNav.getByRole("link", { name: "Components" })).toHaveAttribute(
+        "aria-current",
+        path === "/docs/components/" ? "page" : "true",
+      );
+      await expect(headerNav.getByRole("link", { name: "Documentation" })).not.toHaveAttribute(
+        "aria-current",
+        /.+/,
+      );
+      await expect(headerNav.getByRole("link", { name: "Foundations" })).not.toHaveAttribute(
+        "aria-current",
+        /.+/,
+      );
+
+      const breadcrumb = page.getByRole("navigation", { name: en.breadcrumbs.aria });
+      await expect(breadcrumb.locator("li")).toHaveCount(breadcrumbs.length);
+      for (const [index, label] of breadcrumbs.entries()) {
+        const link = breadcrumb.getByRole("link").nth(index);
+        await expect(link).toHaveText(label);
+        if (index === breadcrumbs.length - 1) {
+          await expect(link).toHaveAttribute("aria-current", "page");
+        } else {
+          await expect(link).not.toHaveAttribute("aria-current", /.+/);
+        }
+      }
+      await expect(breadcrumb.getByRole("link").last()).toHaveText(current);
+    }
   });
 
   test("PromptInput is documented as its own Conversation component", async ({ page }) => {
     await page.goto("/docs/components/prompt-input/", { waitUntil: "networkidle" });
 
     const headerNav = page.getByRole("banner").getByRole("navigation", { name: en.header.navAria });
-    await expect(headerNav.getByRole("link", { name: "AI Elements" })).toHaveAttribute(
+    await expect(headerNav.getByRole("link", { name: "Components" })).toHaveAttribute(
       "aria-current",
       "true",
     );
@@ -987,13 +1080,13 @@ test.describe("docs information architecture", () => {
     await expect(page.getByRole("button", { name: "Stop generating" }).first()).toBeVisible();
   });
 
-  test("AI Elements lists 13 flat Conversation component pages", async ({ page }) => {
+  test("AI Elements lists 22 flat Conversation component pages", async ({ page }) => {
     await page.goto("/docs/components/streaming-text/", { waitUntil: "networkidle" });
 
     const sidebar = page.getByRole("navigation", { name: en.sidebar.navAria, exact: true });
     const aiElements = sidebar.getByRole("list", { name: "AI Elements" });
     const links = aiElements.getByRole("link");
-    await expect(links).toHaveCount(13);
+    await expect(links).toHaveCount(22);
     expect(await links.allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
     const hrefs = await links.evaluateAll((items) =>
       items.map((item) => item.getAttribute("href")),
@@ -1007,10 +1100,14 @@ test.describe("docs information architecture", () => {
     ).toHaveAttribute("aria-current", "page");
 
     const breadcrumb = page.getByRole("navigation", { name: en.breadcrumbs.aria });
-    await expect(breadcrumb.getByRole("link", { name: "AI Elements" })).toHaveAttribute(
+    await expect(breadcrumb.locator("li")).toHaveCount(3);
+    await expect(breadcrumb.getByRole("link", { name: "Components" })).toHaveAttribute(
       "href",
-      "/docs/patterns/ai/",
+      "/docs/components/",
     );
+    await expect(
+      breadcrumb.getByRole("link", { name: "StreamingText", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
 
     const toc = page.getByRole("navigation", { name: en.toc.navAria });
     await expect(toc.getByRole("link", { name: "Vocabulary", exact: true })).toHaveAttribute(
@@ -1019,7 +1116,7 @@ test.describe("docs information architecture", () => {
     );
   });
 
-  test("conversation component pages highlight AI Elements and their main links resolve", async ({
+  test("conversation component pages highlight Components and their main links resolve", async ({
     page,
     request,
   }) => {
@@ -1033,13 +1130,22 @@ test.describe("docs information architecture", () => {
       const headerNav = page
         .getByRole("banner")
         .getByRole("navigation", { name: en.header.navAria });
-      await expect(headerNav.getByRole("link", { name: "AI Elements" })).toHaveAttribute(
+      await expect(headerNav.getByRole("link", { name: "Components" })).toHaveAttribute(
         "aria-current",
         "true",
       );
-      await expect(headerNav.getByRole("link", { name: "Components" })).not.toHaveAttribute(
+      await expect(headerNav.getByRole("link", { name: "Documentation" })).not.toHaveAttribute(
         "aria-current",
         /.+/,
+      );
+      const breadcrumb = page.getByRole("navigation", { name: en.breadcrumbs.aria });
+      await expect(breadcrumb.getByRole("link", { name: "Components" })).toHaveAttribute(
+        "href",
+        "/docs/components/",
+      );
+      await expect(breadcrumb.getByRole("link", { name: component, exact: true })).toHaveAttribute(
+        "aria-current",
+        "page",
       );
     }
 
@@ -1157,10 +1263,10 @@ test.describe("Chinese docs structure", () => {
       "/zh/docs/patterns/feedback/",
     );
     const aiElements = sidebar.getByRole("list", { name: "AI 元素" });
-    await expect(aiElements.getByRole("link")).toHaveCount(13);
+    await expect(aiElements.getByRole("link")).toHaveCount(22);
     expect(await aiElements.getByRole("link").allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
     const aiPatterns = sidebar.getByRole("list", { name: "AI 场景" });
-    await expect(aiPatterns.getByRole("link")).toHaveCount(7);
+    await expect(aiPatterns.getByRole("link")).toHaveCount(10);
     await expect(aiPatterns.getByRole("link", { name: "AI 场景", exact: true })).toHaveAttribute(
       "href",
       "/zh/docs/patterns/ai/",

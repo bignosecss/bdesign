@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Bubble } from "../Bubble/Bubble";
 import { Button } from "../Button/Button";
 import { PromptInput } from "../PromptInput/PromptInput";
 import { Message } from "../Message/Message";
@@ -13,7 +14,9 @@ export const Conversation = () => {
   return (
     <Chat className="w-full max-w-md">
       <MessageScroller label="Conversation" className="h-64">
-        <Message from="user">What is the strongest angle for Wrenfield?</Message>
+        <Message from="user">
+          <Bubble>What is the strongest angle for Wrenfield?</Bubble>
+        </Message>
         <Message
           from="assistant"
           actions={

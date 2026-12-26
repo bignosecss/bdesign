@@ -108,11 +108,11 @@ test.describe("catalog structure and copy", () => {
         await expect(node).toContainText(expected.count);
       }
       expect(COMPONENTS).toHaveLength(20);
-      expect(AI_ELEMENTS).toHaveLength(13);
+      expect(AI_ELEMENTS).toHaveLength(22);
 
       // Six real AI Pattern cards with localized category, summary, count and link.
       await expect(page.locator('#ai-patterns article[data-catalog-kind="pattern"]')).toHaveCount(
-        6,
+        9,
       );
       for (const pattern of patterns.patterns) {
         const item = card(page, "patterns", pattern.slug);
@@ -134,12 +134,12 @@ test.describe("catalog structure and copy", () => {
         );
       }
 
-      // 20 component preview cards and 13 AI Element preview cards.
+      // 20 component preview cards and 22 AI Element preview cards.
       await expect(section(page, "components").locator("article[data-catalog-card]")).toHaveCount(
         20,
       );
       await expect(section(page, "ai-elements").locator("article[data-catalog-card]")).toHaveCount(
-        13,
+        22,
       );
       for (const entry of COMPONENTS) {
         const item = card(page, "components", entry.slug);
@@ -216,7 +216,7 @@ test.describe("catalog structure and copy", () => {
 });
 
 test.describe("density switch", () => {
-  test("Preview and Index toggle the 33 building blocks without leaving the page", async ({
+  test("Preview and Index toggle the 42 building blocks without leaving the page", async ({
     page,
   }) => {
     await page.goto(routeIn("en", CATALOG_PATH), { waitUntil: "networkidle" });
@@ -232,7 +232,7 @@ test.describe("density switch", () => {
       page.locator(
         "#components article[data-catalog-card], #ai-elements article[data-catalog-card]",
       ),
-    ).toHaveCount(33);
+    ).toHaveCount(42);
     await expect(page.locator("[data-catalog-index-link]")).toHaveCount(0);
 
     await index.click();
@@ -247,7 +247,7 @@ test.describe("density switch", () => {
       page.locator("#components [data-catalog-slot], #ai-elements [data-catalog-slot]"),
     ).toHaveCount(0);
     // AI Patterns are never toggled.
-    await expect(page.locator('#ai-patterns article[data-catalog-kind="pattern"]')).toHaveCount(6);
+    await expect(page.locator('#ai-patterns article[data-catalog-kind="pattern"]')).toHaveCount(9);
 
     for (const [id, entries] of [
       ["components", COMPONENTS],
@@ -260,7 +260,7 @@ test.describe("density switch", () => {
         await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href"))),
       ).toEqual(entries.map((entry) => routeIn("en", `/docs/components/${entry.slug}`)));
     }
-    await expect(page.locator("[data-catalog-index-link]")).toHaveCount(33);
+    await expect(page.locator("[data-catalog-index-link]")).toHaveCount(42);
 
     // Index rows keep the 44px target and a visible keyboard focus ring.
     const firstIndexLink = page.locator("[data-catalog-index-link]").first();
@@ -283,7 +283,7 @@ test.describe("density switch", () => {
       page.locator(
         "#components article[data-catalog-card], #ai-elements article[data-catalog-card]",
       ),
-    ).toHaveCount(33);
+    ).toHaveCount(42);
     await expect(page.locator("[data-catalog-index-link]")).toHaveCount(0);
   });
 
@@ -294,10 +294,10 @@ test.describe("density switch", () => {
       name: copy.densityLabel,
     });
     await group.getByRole("button", { name: copy.density.index, exact: true }).click();
-    await expect(page.locator("[data-catalog-index-link]")).toHaveCount(33);
+    await expect(page.locator("[data-catalog-index-link]")).toHaveCount(42);
     await group.getByRole("button", { name: copy.density.preview, exact: true }).click();
     await expect(page.locator("#components article[data-catalog-card]")).toHaveCount(20);
-    await expect(page.locator("#ai-elements article[data-catalog-card]")).toHaveCount(13);
+    await expect(page.locator("#ai-elements article[data-catalog-card]")).toHaveCount(22);
   });
 });
 
@@ -309,7 +309,7 @@ test.describe("lazy previews", () => {
     await page.goto(routeIn("en", CATALOG_PATH), { waitUntil: "networkidle" });
 
     // Far-below AI Elements cards have not mounted demos yet: only skeletons.
-    await expect(page.locator("#ai-elements [data-catalog-skeleton]")).toHaveCount(13);
+    await expect(page.locator("#ai-elements [data-catalog-skeleton]")).toHaveCount(22);
 
     // Pattern cards mount their real localized scripted demo near the viewport.
     const patterns = PATTERNS.en.patterns;
@@ -341,12 +341,12 @@ test.describe("lazy previews", () => {
     await researchCard.scrollIntoViewIfNeeded();
     await expect(researchStage).toHaveAttribute("data-playing", "true");
 
-    // All 33 component preview cards load their demo and drop the skeleton.
+    // All 42 component preview cards load their demo and drop the skeleton.
     const cards = page.locator(
       "#components article[data-catalog-card], #ai-elements article[data-catalog-card]",
     );
-    await expect(cards).toHaveCount(33);
-    for (let index = 0; index < 33; index += 1) {
+    await expect(cards).toHaveCount(42);
+    for (let index = 0; index < 42; index += 1) {
       const item = cards.nth(index);
       await item.scrollIntoViewIfNeeded();
       const slot = item.locator("[data-catalog-slot]");
@@ -366,7 +366,7 @@ test.describe("lazy previews", () => {
     await expect(
       page.locator("#components [data-catalog-slot], #ai-elements [data-catalog-slot]"),
     ).toHaveCount(0);
-    await expect(page.locator("#ai-patterns [data-ai-pattern-stage]")).toHaveCount(6);
+    await expect(page.locator("#ai-patterns [data-ai-pattern-stage]")).toHaveCount(9);
   });
 
   test("pattern previews honor reduced motion and hide the inert Play controls", async ({
@@ -388,7 +388,7 @@ test.describe("lazy previews", () => {
     }
     await page.waitForTimeout(1200);
     const stages = page.locator("#ai-patterns [data-ai-pattern-stage]");
-    await expect(stages).toHaveCount(6);
+    await expect(stages).toHaveCount(9);
     for (const phase of await stages.evaluateAll((nodes) =>
       nodes.map((node) => node.getAttribute("data-scenario-phase")),
     )) {
@@ -403,7 +403,7 @@ test.describe("catalog card craft", () => {
   }) => {
     await page.goto(routeIn("en", CATALOG_PATH), { waitUntil: "networkidle" });
     const descriptions = page.locator("[data-catalog-description]");
-    await expect(descriptions).toHaveCount(6 + 20 + 13);
+    await expect(descriptions).toHaveCount(9 + 20 + 22);
 
     const rows = await descriptions.evaluateAll((nodes) =>
       nodes.map((node) => {
@@ -502,7 +502,7 @@ test.describe("catalog card craft", () => {
     const mainHrefs = await page
       .locator("main a[href^='/']")
       .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
-    expect(mainHrefs.length).toBeGreaterThan(33);
+    expect(mainHrefs.length).toBeGreaterThan(42);
     for (const pattern of PATTERNS.en.patterns) {
       await expect(card(page, "patterns", pattern.slug).getByRole("link")).toHaveAttribute(
         "href",
@@ -605,7 +605,7 @@ test.describe("catalog responsive layout", () => {
           .locator("[data-catalog-density-bar]")
           .getByRole("button", { name: copy.density.index, exact: true })
           .click();
-        await expect(page.locator("[data-catalog-index-link]")).toHaveCount(33);
+        await expect(page.locator("[data-catalog-index-link]")).toHaveCount(42);
         await scrollThrough(page);
         expect(await horizontalOverflow(page), `${locale} index @ ${width}px`).toBeLessThanOrEqual(
           0,

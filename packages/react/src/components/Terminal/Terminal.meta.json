@@ -1,0 +1,70 @@
+{
+  "name": "Terminal",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.7.0",
+  "description": "带流式输出、状态词与复制命令的终端命令块：等宽输出面复用 Trace 外壳与 CodeBlock 的剪贴板契约，支持本地化标签。",
+  "whenToUse": "Agent 执行一条 shell 命令并逐行返回输出时，展示命令、状态和可复制的命令文本。",
+  "whenNotToUse": [
+    {
+      "case": "展示普通代码片段或补丁而不是命令",
+      "useInstead": "CodeBlock"
+    },
+    {
+      "case": "多个步骤需要按顺序列出状态",
+      "useInstead": "ToolTimeline"
+    },
+    {
+      "case": "命令还没有输出、只需要等待状态",
+      "useInstead": "StatusIndicator"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "queued": "等待执行：标题行状态点为中性圆点，状态词默认 Queued。",
+    "running": "执行中：旋转弧播放，状态词默认 Running；可配合 streaming 显示光标。",
+    "done": "完成：状态标记切换为对勾，状态词默认 Done。",
+    "error": "失败：状态点切换为 error 色，状态词默认 Error。",
+    "copy": "复制命令：复制成功或失败都保持固定宽度并更新可见标签和 role=status 播报。",
+    "reduced-motion": "光标闪烁与状态过渡移除，命令、输出和状态词保持可见。"
+  },
+  "limits": {
+    "copy": "复制的是去掉末尾换行的 command 文本，不包含输出；失败时不禁用按钮，可重复点击。",
+    "output": "输出保留换行并自动换行，长命令与长行在 320px 宽度内不会撑破页面。",
+    "label": "label 必填，成为终端分组的无障碍名称；标题默认 Terminal，可传 title 本地化。",
+    "labels": "默认状态词与复制文案为英文；需要本地化时传入 labels。"
+  },
+  "aliases": ["shell block", "command output", "terminal block"],
+  "replaces": ["手写 pre + 复制命令按钮"],
+  "example": "<Terminal label=\"Test run\" command=\"pnpm test src/sync\" status=\"done\" output=\"✓ 3 tests passed\" />",
+  "counterExample": "<Terminal command=\"pnpm build\" />（label 必填）",
+  "tokens": [
+    "--surface-default",
+    "--surface-raised",
+    "--surface-raised-high",
+    "--border-default",
+    "--content-primary",
+    "--content-secondary",
+    "--content-tertiary",
+    "--accent-text",
+    "--error-base",
+    "--success-base",
+    "--focus-ring",
+    "--font-mono",
+    "--text-code",
+    "--text-label-sm",
+    "--text-caption",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function",
+    "--motion-caret-blink-duration",
+    "--motion-caret-blink-timing-function",
+    "--motion-row-in-duration",
+    "--motion-row-in-timing-function",
+    "--motion-spin-duration",
+    "--motion-spin-timing-function",
+    "--motion-swap-out-duration",
+    "--motion-swap-out-timing-function",
+    "--motion-swap-in-duration",
+    "--motion-swap-in-timing-function"
+  ]
+}

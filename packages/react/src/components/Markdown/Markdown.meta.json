@@ -1,0 +1,67 @@
+{
+  "name": "Markdown",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.7.0",
+  "description": "把助手回答渲染为 GFM：标题、列表、表格、引用、链接、行内 code 与围栏代码；默认忽略原始 HTML、校验链接协议，围栏代码交给 CodeBlock。",
+  "whenToUse": "渲染助手回答、文档片段或任何作者编写的 Markdown 正文，需要 bdesign 排版、安全链接与引用胶囊时使用。",
+  "whenNotToUse": [
+    {
+      "case": "只有一两句纯文本、不需要 Markdown 结构",
+      "useInstead": "Text"
+    },
+    {
+      "case": "短句打字机开场或单块流式片段",
+      "useInstead": "StreamingText"
+    },
+    {
+      "case": "代码块本身",
+      "useInstead": "CodeBlock"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "static": "静态正文：块在挂载时按 stream-in 淡入一次，之后不再重播。",
+    "streaming": "流式回答：根节点 aria-busy，末尾显示闪烁光标，提交的块淡入。",
+    "flash": "已提交的 bold、链接与行内 code 用 markdown-flash 闪一次。",
+    "reduced-motion": "块淡入与光标闪烁移除，闪烁 token 保留静态 accent-container 底色。"
+  },
+  "limits": {
+    "html": "原始 HTML 一律忽略，不加载 rehype-raw；需要 HTML 时由调用方另行清洗。",
+    "links": "链接只允许 http(s)、mailto、tel、相对地址与 citation:；其他协议输出为空。",
+    "citations": "只有 citations 中存在对应 id 的 citation: 链接才渲染 InlineCitation，缺失时退化为纯文本。",
+    "streaming": "flash 只在语义块提交时触发；组件不做增量 Markdown 解析。"
+  },
+  "aliases": ["markdown answer", "assistant markdown", "Markdown 正文"],
+  "replaces": ["手写 markdown 解析与 dangerouslySetInnerHTML"],
+  "example": "<Markdown citations={{ \"source-1\": { label: \"Source 1: wrenfield.com\", domain: \"wrenfield.com\", title: \"Deploy timings\" } }}>{\"The slowdown started with **the 14:05 deploy**[1](citation:source-1).\"}</Markdown>",
+  "counterExample": "<Markdown>{\"<script>alert(1)</script>\"}</Markdown>（原始 HTML 被忽略，不执行）",
+  "tokens": [
+    "--content-primary",
+    "--content-secondary",
+    "--surface-raised",
+    "--border-default",
+    "--border-strong",
+    "--accent-text",
+    "--accent-container",
+    "--focus-ring",
+    "--font-sans",
+    "--font-mono",
+    "--text-headline-md",
+    "--text-headline-sm",
+    "--text-label-md",
+    "--text-label-sm",
+    "--text-body-md",
+    "--text-body-sm",
+    "--text-code",
+    "--rounded-sm",
+    "--rounded-md",
+    "--rounded-lg",
+    "--motion-stream-in-duration",
+    "--motion-stream-in-timing-function",
+    "--motion-markdown-flash-duration",
+    "--motion-markdown-flash-timing-function",
+    "--motion-caret-blink-duration",
+    "--motion-caret-blink-timing-function"
+  ]
+}

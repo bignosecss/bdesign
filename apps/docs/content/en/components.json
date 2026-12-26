@@ -447,7 +447,7 @@
     ],
     "variants": {},
     "states": {},
-    "example": "<Chat className=\"h-96\"><MessageScroller label=\"Conversation\"><Message from=\"assistant\">…</Message></MessageScroller><PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
+    "example": "<Chat className=\"h-96\"><MessageScroller label=\"Conversation\"><Message from=\"user\"><Bubble>…</Bubble></Message><Message from=\"assistant\"><Markdown>…</Markdown></Message></MessageScroller><PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
     "counterExample": "<div className=\"flex flex-col gap-2\"><PromptInput … /></div> (missing min-h-0; the scroll area cannot shrink)",
     "limits": {
       "layout": "Provides only the flex min-h-0 flex-col gap-3 layout semantics; messages, scrolling, composer and artifact behavior belong to their own components.",
@@ -552,16 +552,16 @@
     }
   },
   "prompt-input": {
-    "description": "Agent conversation input area with a controlled single-line input, removable attachment chips, and a send/stop button that switches with the generating state.",
-    "whenToUse": "Collecting a controlled input at the bottom of an agent conversation, with removable attachments and a stop action while generating.",
+    "description": "Agent conversation input area: a rounded shell holding a controlled auto-growing multiline textarea, removable attachment chips, a bottom toolbar slot, and a send/stop button that switches with the generating state.",
+    "whenToUse": "Collecting a multiline controlled prompt at the bottom of an agent conversation, with removable attachments, toolbar controls such as model or effort, and a stop action while generating.",
     "whenNotToUse": [
       {
-        "case": "Multi-line long text or rich-text editing",
-        "useInstead": "Textarea or the app's own editor"
+        "case": "Only a single-line input with no attachments, toolbar or send state",
+        "useInstead": "Input"
       },
       {
-        "case": "Only a standalone input box with no attachments or send state",
-        "useInstead": "Input"
+        "case": "Rich text, inline mentions or formatted editing",
+        "useInstead": "The app's own editor"
       },
       {
         "case": "Only a one-off allow or deny confirmation",
@@ -570,23 +570,30 @@
     ],
     "variants": {},
     "states": {
-      "idle": "Waiting for input; the send button submits the form, and empty or whitespace-only content does not trigger onSubmit.",
-      "generating": "Generating: the form is marked aria-busy and the send button switches to stop; the button is disabled when onStop is not provided.",
-      "attachments": "With attachments, removable Chips render above the input; each Chip's remove button is separately focusable.",
-      "reduced-motion": "The send and stop icons swap immediately, with no scale or fade."
+      "idle": "Idle: the textarea accepts multiline input; Send is enabled when the text is non-whitespace or an attachment exists, and disabled otherwise so nothing submits.",
+      "generating": "Generating: the form is marked aria-busy and the send button switches to stop; Enter inserts a newline instead of submitting; the button is disabled when onStop is not provided.",
+      "attachments": "With attachments, removable Chips wrap above the textarea inside the shell; attachments alone are sendable, and each remove target is at least 24px on coarse pointers.",
+      "error": "Error: the textarea is marked aria-invalid and described by the message; the shell border becomes border-error-base; the message renders below the shell with role=alert; no default error copy.",
+      "disabled": "Disabled: the textarea and primary action are natively disabled; the shell carries data-disabled and opacity-50; toolbar controls must be disabled by the caller.",
+      "long-text": "Long text: the textarea grows with content without height animation, scrolls internally past 208px, and keeps the footer and Send pinned.",
+      "reduced-motion": "The send and stop icons replace each other immediately and attachment entry drops its translate and fade; height and layout never animate."
     },
-    "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />",
+    "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} error={error} keyboardHint=\"Press Enter to send, Shift+Enter for a new line.\" />",
     "counterExample": "<PromptInput value={value} onValueChange={setValue} onSubmit={send} /> (label is required)",
     "limits": {
-      "input": "Controlled single-line Input; an empty or whitespace-only string does not submit.",
-      "send": "Send and stop share one IconButton; its label switches between submitLabel and stopLabel.",
-      "attachments": "The remove button accessible name is fixed as Remove <label>.",
-      "form": "Enter submits through a native form submit; Enter inside the input can submit."
+      "input": "Controlled native multiline textarea; an empty or whitespace-only string with no attachments does not submit.",
+      "height": "Minimum height 56px on mobile / 48px from sm, maximum 208px; field-sizing-content is used first with a scrollHeight fallback on older browsers.",
+      "keyboard": "Enter submits when idle, not composing, not repeating and sendable; Shift+Enter inserts a newline; Cmd/Ctrl+Enter submits only while idle; IME, touch keyboards whose Enter has an empty code, and Escape are not hijacked.",
+      "send": "Send and stop share one 40px filled IconButton whose label switches between submitLabel and stopLabel; focus returns to the textarea with preventScroll after submit.",
+      "attachments": "The remove button accessible name is fixed as Remove <label>; attachments alone can be sent.",
+      "toolbar": "toolbar renders in the footer row left of the send or stop button; the row scrolls horizontally and the caller disables its controls.",
+      "hint": "keyboardHint is localizable, wired to the textarea through aria-describedby; pass an empty string to omit it.",
+      "error": "The error message comes from the caller and sets aria-invalid and aria-describedby on the textarea."
     }
   },
   "message": {
-    "description": "One conversation message that distinguishes the sender by from and expresses generating or error with state; its action row keeps a fixed height and becomes inert while hidden.",
-    "whenToUse": "Rendering a single user, assistant, or system message in a transcript, with hover/focus actions and inline error retry.",
+    "description": "One conversation turn row that aligns by from and owns delivery state, actions and inline retry; it draws no bubble surface.",
+    "whenToUse": "Rendering a single user, assistant or system turn in a transcript with hover/focus actions and inline error retry; compose Bubble for a user bubble and Markdown for an assistant answer.",
     "whenNotToUse": [
       {
         "case": "A whole conversation needs scrolling and stick-to-bottom following",
@@ -599,23 +606,28 @@
       {
         "case": "Needs an inline approval confirmation",
         "useInstead": "Confirmation"
+      },
+      {
+        "case": "Only a bubble surface without alignment, state or actions",
+        "useInstead": "Bubble"
       }
     ],
     "variants": {
-      "user": "User message: right-aligned, on the raised surface.",
-      "assistant": "Assistant message: left-aligned, on the default surface with a border.",
-      "system": "System notice: centred, with no bubble."
+      "user": "User turn: right-aligned; compose Bubble for the raised bubble surface.",
+      "assistant": "Assistant turn: left-aligned, fills the reading width and renders Markdown directly.",
+      "system": "System notice: centred plain text with no bubble."
     },
     "states": {
-      "complete": "Complete state; the bubble has no status marker.",
-      "streaming": "Generating: the bubble is marked aria-busy.",
-      "error": "Failed: keeps the existing text, shows role=alert with an inline Retry, and applies a slight shake.",
+      "complete": "Complete state; the content body has no status marker.",
+      "streaming": "Generating: the content body is marked aria-busy.",
+      "error": "Failed: keeps existing text, shows role=alert with inline Retry and applies a slight shake.",
       "actionsOpen": "Controlled expansion of message actions; when omitted, hover / focus controls it, and it is inert while hidden.",
       "reduced-motion": "The error shake and the action row fade are removed; all other semantics stay the same."
     },
-    "example": "<Message from=\"assistant\" actions={<Button size=\"xs\">Copy</Button>}>Battery life is the strongest angle.</Message>",
+    "example": "<Message from=\"user\"><Bubble>Why is the checkout deploy so slow?</Bubble></Message>",
     "counterExample": "<Message from=\"assistant\" state=\"error\" onRetry={retry}>…</Message> plus a separate Toast (keep the text and retry inline)",
     "limits": {
+      "surface": "Draws no automatic bubble; compose Bubble when a surface is needed, and never wrap an assistant answer in Bubble.",
       "actions": "The action bar stays mounted within its fixed row height; while hidden it is inert and removed from tab order.",
       "error": "A failure must not clear generated text; Retry must stay inline.",
       "label": "By default the accessible name follows the sender; label can override it."
@@ -748,6 +760,10 @@
       {
         "case": "Splitting an answer into multiple messages",
         "useInstead": "Message + MessageScroller"
+      },
+      {
+        "case": "Long assistant answer with markdown structure",
+        "useInstead": "Markdown"
       }
     ],
     "variants": {
@@ -1053,5 +1069,312 @@
       "Toast.Action": "Optional action button."
     },
     "example": "<Toast.Provider><App /></Toast.Provider>; const toast = Toast.useToast(); toast.add({ title: \"Saved\" })"
+  },
+  "bubble": {
+    "description": "Explicit message surface: a raised fill carries user turns, an outlined surface adds the default border; capped width without wrapping whole message rows.",
+    "whenToUse": "Giving a short message its own surface inside a Message row, typically the user's turn; use when a single clear surface must stand apart from bare text.",
+    "whenNotToUse": [
+      {
+        "case": "Assistant answer markdown needs a reading surface",
+        "useInstead": "Markdown"
+      },
+      {
+        "case": "Alignment, status and actions for the whole turn",
+        "useInstead": "Message"
+      },
+      {
+        "case": "System notices or centred notes",
+        "useInstead": "Text"
+      }
+    ],
+    "variants": {
+      "raised": "Default surface for user turns: surface-raised fill, no border.",
+      "outlined": "Surface that needs a visible boundary: surface-default with border-default."
+    },
+    "states": {
+      "streaming": "Streaming is marked by the outer Message state; Bubble only supplies the surface.",
+      "reduced-motion": "Bubble has no motion of its own; state and retry belong to Message."
+    },
+    "example": "<Message from=\"user\"><Bubble>Why is the checkout deploy so slow?</Bubble></Message>",
+    "counterExample": "<Message from=\"assistant\"><Bubble>Long markdown answer…</Bubble></Message> (render assistant answers with Markdown, not Bubble)",
+    "limits": {
+      "width": "Short-message surface capped at max-w-80 with rounded-lg and px-3 py-2; long answers do not go in Bubble.",
+      "surface": "Only the semantic variant is exposed; no color, padding or radius overrides.",
+      "composition": "The outer Message supplies the sender role, alignment, action row and error retry."
+    }
+  },
+  "code-block": {
+    "description": "Code surface with a language label and copy button: fixed-width feedback, role=status announcement, optional line numbers, all styling from semantic and typography tokens.",
+    "whenToUse": "Showing a fenced code block in an answer or document and letting the reader copy the raw code without line numbers.",
+    "whenNotToUse": [
+      {
+        "case": "Only an inline code fragment",
+        "useInstead": "Markdown inline code"
+      },
+      {
+        "case": "Editing code or text",
+        "useInstead": "Textarea"
+      },
+      {
+        "case": "Only a plain quote or note",
+        "useInstead": "Card or Text"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "idle": "Not copied: the copy button shows the copy icon and label.",
+      "copied": "Copied: the button swaps to a check and copied label and announces through role=status.",
+      "failed": "Copy failed: the button shows the failure label in error color and announces through role=status.",
+      "line-numbers": "Optional non-selectable line-number gutter, aria-hidden and excluded from copied text.",
+      "reduced-motion": "Button color transitions are removed; copy state still updates immediately."
+    },
+    "example": "<CodeBlock language=\"tsx\" lineNumbers code=\"const total = items.length;\" />",
+    "counterExample": "<CodeBlock code=\"…\" lineNumbers /> copying line numbers to the clipboard (line numbers must stay aria-hidden and display-only)",
+    "limits": {
+      "copy": "Copy writes through the Async Clipboard API; failure must show a visible label and announcement, never fail silently.",
+      "line-numbers": "Line numbers never enter copied text and are not read by assistive technology.",
+      "width": "The copy button keeps its width and is not disabled during feedback; repeated clicks restart the timer."
+    }
+  },
+  "markdown": {
+    "description": "Renders assistant answers as GFM: headings, lists, tables, blockquotes, links, inline code and fenced code; raw HTML is ignored, links are validated, and fenced code goes through CodeBlock.",
+    "whenToUse": "Rendering assistant answers, document fragments or any authored Markdown body that needs bdesign typography, safe links and citation pills.",
+    "whenNotToUse": [
+      {
+        "case": "Only one or two plain-text sentences without Markdown structure",
+        "useInstead": "Text"
+      },
+      {
+        "case": "A short typewriter opener or a single streaming fragment",
+        "useInstead": "StreamingText"
+      },
+      {
+        "case": "The code block itself",
+        "useInstead": "CodeBlock"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "static": "Static body: blocks fade in once with stream-in on mount and do not replay.",
+      "streaming": "Streaming answer: root is aria-busy, a blinking caret shows at the end, and committed blocks fade in.",
+      "flash": "Committed bold, links and inline code flash once with markdown-flash.",
+      "reduced-motion": "Block fade and caret blink are removed; flashed tokens keep a static accent-container fill."
+    },
+    "example": "<Markdown citations={{ \"source-1\": { label: \"Source 1: wrenfield.com\", domain: \"wrenfield.com\", title: \"Deploy timings\" } }}>{\"The slowdown started with **the 14:05 deploy**[1](citation:source-1).\"}</Markdown>",
+    "counterExample": "<Markdown>{\"<script>alert(1)</script>\"}</Markdown> (raw HTML is ignored, not executed)",
+    "limits": {
+      "html": "Raw HTML is always ignored; rehype-raw is not loaded. Sanitize HTML separately if needed.",
+      "links": "Links allow only http(s), mailto, tel, relative URLs and citation:; other schemes render as an empty URL.",
+      "citations": "Only citation: links with a matching citations id render InlineCitation; missing ids fall back to plain text.",
+      "streaming": "flash fires only when semantic blocks commit; the component does not parse Markdown incrementally."
+    }
+  },
+  "trace": {
+    "description": "Shared Agent step shell: one card with a status mark, heading, optional meta or action and an optional collapsible detail body; expansion changes layout immediately and animates only opacity and translate.",
+    "whenToUse": "Showing one step of an Agent workflow (reasoning, plan, terminal command) where Reasoning, Plan and Terminal can share the same heading row and disclosure.",
+    "whenNotToUse": [
+      {
+        "case": "Expanding a tool call to its input and output evidence",
+        "useInstead": "ToolCall"
+      },
+      {
+        "case": "Listing several tool calls on a progress rail",
+        "useInstead": "ToolTimeline"
+      },
+      {
+        "case": "A static info card with no status or disclosure",
+        "useInstead": "Card"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "Queued: the status mark is a neutral dot.",
+      "running": "Running: the spinner plays and the title carries a screen-reader Running suffix.",
+      "done": "Done: the spinner crossfades into a check mark.",
+      "error": "Error: the dot switches to the error color.",
+      "collapsed": "Collapsed by default: only the heading row shows; with children the row is the disclosure trigger.",
+      "expanded": "Expanded: the panel shows children and animates only opacity and translate, never height.",
+      "action": "The action renders as a sibling of the trigger and stays outside the trigger's accessible name.",
+      "static": "With collapsible=false or no children only the heading row renders; children still show below a divider.",
+      "reduced-motion": "Chevron rotation and panel fade-translate resolve instantly; the panel simply appears."
+    },
+    "example": "<Trace title=\"Read the sync hook\" status=\"done\" meta=\"12 lines\" defaultOpen><p>Reuses the existing retry callback.</p></Trace>",
+    "counterExample": "<Trace title=\"Read the sync hook\" status=\"done\" action={<button>Copy</button>}>{/* an action never nests inside the trigger */}</Trace>",
+    "limits": {
+      "layout": "Expansion changes layout immediately; never transition height or grid-template.",
+      "heading": "title is required; the title truncates to one line while the full title and status stay readable to assistive technology.",
+      "action": "The action sits outside the trigger so buttons never nest.",
+      "panel": "The panel is clipped with overflow-hidden and leaves the DOM when closed."
+    }
+  },
+  "reasoning": {
+    "description": "Collapsible reasoning copy shown while a model thinks: ordered steps or free-form text, a streaming caret and status, with the Trace disclosure supplying keyboard and screen-reader semantics.",
+    "whenToUse": "While the model is still reasoning and no answer exists yet, keep the thinking steps or reasoning text in a collapsible block and keep a finished duration row afterwards.",
+    "whenNotToUse": [
+      {
+        "case": "Tool or command progress and output",
+        "useInstead": "ToolTimeline or Terminal"
+      },
+      {
+        "case": "A one-line wait status with nothing to expand",
+        "useInstead": "StatusIndicator"
+      },
+      {
+        "case": "A formal step list with a progress summary",
+        "useInstead": "Plan"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "thinking": "Thinking: the status mark spins, the body is open by default, and the streaming caret shows at the end.",
+      "done": "Done: the status mark becomes a check, the caret hides by default, and the title can read “Thought for N seconds”.",
+      "error": "Error: the status mark switches to the error color and the reasoning copy stays.",
+      "collapsed": "Collapsed: only the heading row and status show; panel content is not rendered.",
+      "streaming": "streaming explicitly controls the caret; by default it only shows while status is thinking.",
+      "reduced-motion": "Step entry movement and caret blinking are removed; the caret stays visible but still."
+    },
+    "example": "<Reasoning title=\"Thinking through the fix\" status=\"thinking\" steps={[{ id: \"hook\", text: \"Reuse the retry callback.\" }]} />",
+    "counterExample": "<Reasoning title=\"Thinking\" status=\"thinking\" defaultOpen /> (no steps or children means nothing to expand)",
+    "limits": {
+      "steps": "Steps render in order as an ol; each step id must be unique.",
+      "streaming": "The caret only hangs off the last step or free-form text; it signals streaming and never a duration.",
+      "body": "Provide expandable content; when neither steps nor children exist the panel is omitted."
+    }
+  },
+  "plan": {
+    "description": "Ordered plan of work with a per-step status mark and done-count summary; reuses the Trace shell and collapses from its heading row.",
+    "whenToUse": "When the agent lists a step-by-step plan before or during work and readers need each step's status plus an overall progress summary.",
+    "whenNotToUse": [
+      {
+        "case": "Showing tool calls with input and output evidence",
+        "useInstead": "ToolTimeline or ToolCall"
+      },
+      {
+        "case": "Thinking that has not become a formal step list",
+        "useInstead": "Reasoning"
+      },
+      {
+        "case": "A genuinely measurable completion percentage",
+        "useInstead": "Progress"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "All steps waiting or not started: the heading mark is a neutral dot and the summary shows the done count.",
+      "running": "At least one step runs: the heading spinner plays and that step shows a spinner.",
+      "done": "Every step done: the heading mark becomes a check and the summary shows all done.",
+      "error": "Any step failed: the heading mark switches to the error color and the failed step stays in the list.",
+      "collapsed": "Open by default; the heading row disclosure collapses it or open controls it.",
+      "reduced-motion": "Row entry movement and status crossfades resolve instantly."
+    },
+    "example": "<Plan label=\"Refactor steps\" items={[{ id: \"read\", title: \"Read the sync hook\", status: \"done\" }, { id: \"edit\", title: \"Add a retry button\", status: \"running\" }]} />",
+    "counterExample": "<Plan items={[]} label=\"\" /> (label is required)",
+    "limits": {
+      "order": "The list uses ol semantics; each step id must be unique.",
+      "label": "label is required and becomes the ordered list's accessible name.",
+      "summary": "The default summary copy is English; pass summary to localize it.",
+      "scope": "Plan steps are not tool calls; give tool evidence to ToolTimeline or Terminal."
+    }
+  },
+  "terminal": {
+    "description": "Shell command block with streamed monospace output, a status word and command copy feedback that follows CodeBlock's clipboard contract.",
+    "whenToUse": "When an agent runs one shell command and streams its output line by line, showing the command, status and copyable command text.",
+    "whenNotToUse": [
+      {
+        "case": "A regular code snippet or patch rather than a command",
+        "useInstead": "CodeBlock"
+      },
+      {
+        "case": "Several steps that need ordered status marks",
+        "useInstead": "ToolTimeline"
+      },
+      {
+        "case": "Waiting for output with only a status phrase",
+        "useInstead": "StatusIndicator"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "Queued: the heading status dot is neutral and the state word defaults to Queued.",
+      "running": "Running: the spinner plays, the state word defaults to Running, and streaming may add the caret.",
+      "done": "Done: the mark becomes a check and the state word defaults to Done.",
+      "error": "Error: the dot switches to the error color and the state word defaults to Error.",
+      "copy": "Copy command: success and failure keep a fixed width, update the visible label and announce through role=status.",
+      "reduced-motion": "Caret blinking and status transitions are removed; the command, output and state word stay visible."
+    },
+    "example": "<Terminal label=\"Test run\" command=\"pnpm test src/sync\" status=\"done\" output=\"✓ 3 tests passed\" />",
+    "counterExample": "<Terminal command=\"pnpm build\" /> (label is required)",
+    "limits": {
+      "copy": "Copy writes the command with its trailing newline removed and never includes output; failure keeps the button enabled for retry.",
+      "output": "Output preserves newlines and wraps so long commands and lines never overflow a 320px viewport.",
+      "label": "label is required and names the group; the heading defaults to Terminal and can be localized with title.",
+      "labels": "Default state words and copy labels are English; pass labels to localize them."
+    }
+  },
+  "sources": {
+    "description": "Accessible ordered list of cited sources: each item is a keyboard-reachable link with its title and domain, ordered to match InlineCitation numbers.",
+    "whenToUse": "After an answer cites sources, list each source's title, domain and link below the reply so readers and keyboard users can open them in order.",
+    "whenNotToUse": [
+      {
+        "case": "Only marking one inline citation without a separate list",
+        "useInstead": "InlineCitation"
+      },
+      {
+        "case": "Rich preview cards for several sources",
+        "useInstead": "HoverCard"
+      },
+      {
+        "case": "A plain label or count",
+        "useInstead": "Badge"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "cited": "Lists each source: the number matches the InlineCitation number, the title is the link text, and the domain sits below.",
+      "empty": "Renders nothing when items is empty (when citing).",
+      "reduced-motion": "No animation; link state only changes color and stays usable under reduced motion."
+    },
+    "example": "<Sources heading=\"Sources\" label=\"Cited sources\" items={[{ id: \"wrenfield\", title: \"Battery guide\", domain: \"wrenfield.com\", href: \"https://wrenfield.com/battery-guide\" }]} />",
+    "counterExample": "<Sources items={[]} label=\"\" /> (label is required; an empty list renders nothing)",
+    "limits": {
+      "label": "label is required and names the ordered list; heading is optional visible copy.",
+      "order": "Sources follow citation order in an ol; number markers are aria-hidden and never announced twice.",
+      "href": "The caller supplies href and it renders as a same-tab link; no forced target=_blank.",
+      "trailing": "No dismiss or collapse action; the list stays visible so assistive technology reads it linearly."
+    }
+  },
+  "model-selector": {
+    "description": "Controlled model and effort picker: one combined “Model · Effort” trigger opens grouped radio items in a menu and calls the matching callback without storing selection.",
+    "whenToUse": "Switching model and reasoning effort inside PromptInput's toolbar or a compact toolbar, when both can share one trigger label.",
+    "whenNotToUse": [
+      {
+        "case": "Picking one independent value from a short list",
+        "useInstead": "Select"
+      },
+      {
+        "case": "A set of commands acting on the current object",
+        "useInstead": "Menu"
+      },
+      {
+        "case": "Searching remote options while typing",
+        "useInstead": "The app's own Combobox"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "idle": "Idle: the trigger shows the current model and effort, for example “Wrenfield 2 · Medium”.",
+      "open": "Open: the menu lists model and effort radio groups; the selected item carries aria-checked and a check mark.",
+      "selecting": "Selecting: pointer or keyboard selection only calls onModelChange or onEffortChange and keeps the menu open for further changes.",
+      "disabled": "Disabled: the trigger is disabled and pressing it does not open the menu.",
+      "reduced-motion": "Menu open and close transitions are removed; selection and focus behavior stay the same."
+    },
+    "example": "<ModelSelector label=\"Model and effort\" models={[{ id: \"wrenfield-2\", label: \"Wrenfield 2\" }]} model={model} onModelChange={setModel} efforts={[{ id: \"medium\", label: \"Medium\" }]} effort={effort} onEffortChange={setEffort} />",
+    "counterExample": "<ModelSelector models={[]} label=\"Model and effort\" /> (no options means nothing can be chosen)",
+    "limits": {
+      "controlled": "model and effort are controlled values; the component stores no selection and only calls the matching callback.",
+      "trigger": "When both models and efforts are passed they share one trigger to save toolbar width; with one group only that label shows.",
+      "groups": "Each group needs at least one option; a group without options is not rendered.",
+      "label": "label is required for the trigger and menu names; the visible selection stays inside the accessible name for label-in-name."
+    }
   }
 }

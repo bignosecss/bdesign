@@ -1,0 +1,50 @@
+{
+  "name": "Sources",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.7.0",
+  "description": "可访问的引用来源有序列表：每项是可键盘触达的外部链接，展示标题与域名，并与 InlineCitation 的编号顺序对应。",
+  "whenToUse": "回答中引用了来源后，在正文下方列出每条来源的标题、域名和链接，方便读者与键盘用户逐一打开。",
+  "whenNotToUse": [
+    {
+      "case": "只在正文里标注单条引用，不需要独立列表",
+      "useInstead": "InlineCitation"
+    },
+    {
+      "case": "需要多条摘要卡片的复杂预览",
+      "useInstead": "HoverCard"
+    },
+    {
+      "case": "只是普通的标签或计数",
+      "useInstead": "Badge"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "cited": "列出每条来源：序号与 InlineCitation 编号一致，标题为链接文本，下方显示域名。",
+    "empty": "items 为空时不渲染任何内容（when citing）。",
+    "reduced-motion": "没有动画；链接状态仅做颜色过渡并在 reduced motion 下保持可用。"
+  },
+  "limits": {
+    "label": "label 必填，成为有序列表的无障碍名称；heading 可选，用于可见标题。",
+    "order": "按引用顺序排列，列表使用 ol 语义；序号圆点 aria-hidden，不重复播报。",
+    "href": "href 由调用方提供并直接渲染为同标签页链接，不强制 target=_blank。",
+    "trailing": "不包含关闭或折叠动作；来源列表始终可见，便于辅助技术线性读取。"
+  },
+  "aliases": ["source list", "cited sources", "references"],
+  "replaces": ["手写脚注链接列表"],
+  "example": "<Sources heading=\"Sources\" label=\"Cited sources\" items={[{ id: \"wrenfield\", title: \"Battery guide\", domain: \"wrenfield.com\", href: \"https://wrenfield.com/battery-guide\" }]} />",
+  "counterExample": "<Sources items={[]} label=\"\" />（label 必填；空列表不渲染）",
+  "tokens": [
+    "--surface-muted",
+    "--border-default",
+    "--border-strong",
+    "--content-primary",
+    "--content-secondary",
+    "--accent-text",
+    "--focus-ring",
+    "--text-label-md",
+    "--text-caption",
+    "--text-body-sm"
+  ]
+}

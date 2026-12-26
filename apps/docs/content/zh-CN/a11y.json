@@ -132,8 +132,8 @@
       "Retry 是行内 button，Enter / Space 触发。"
     ],
     "semantics": [
-      "每条消息是带名称的 group，名称默认为 User / Assistant / System message。",
-      "state=streaming 在气泡上标记 aria-busy；错误使用 role=alert 并保留已有文本。"
+      "每个轮次是带名称的 group，名称默认为 User / Assistant / System message；不绘制气泡表面。",
+      "state=streaming 在消息内容体标记 aria-busy；错误使用 role=alert 并保留已有文本。"
     ]
   },
   "InlineCitation": {
@@ -190,12 +190,14 @@
   },
   "PromptInput": {
     "keyboard": [
-      "输入框内 Enter 提交原生 form；生成中按钮切换为停止。",
-      "附件移除按钮与发送/停止按钮都单独可聚焦。"
+      "空闲、非输入法组合、未长按且已有文本或附件时 Enter 提交；Shift+Enter 始终换行。",
+      "输入法组合中与 Enter code 为空的触摸键盘不会提交；Cmd/Ctrl+Enter 仅空闲时提交；不劫持 Escape。",
+      "textarea、附件移除按钮、工具栏控件与发送/停止按钮各自可聚焦；提交后以 preventScroll 将焦点还给 textarea。"
     ],
     "semantics": [
-      "label 通过 sr-only label 与输入框关联；生成中表单标记 aria-busy。",
-      "发送/停止 IconButton 的无障碍名称随状态切换，图标 aria-hidden。"
+      "label 通过 sr-only label 命名 textarea；keyboardHint 与 error 经 aria-describedby 关联，error 带 role=alert，textarea 标记 aria-invalid。",
+      "生成中表单标记 aria-busy；发送/停止 IconButton 在 submitLabel 与 stopLabel 间切换无障碍名称，图标 aria-hidden。",
+      "附件以 Chip 渲染在 textarea 上方，每个移除按钮命名为 Remove <label>；禁用时外壳带 data-disabled 与 opacity-50。"
     ]
   },
   "Questionnaire": {
@@ -237,6 +239,88 @@
       "使用原生 `role=progressbar`，并暴露 `aria-valuenow` / `aria-valuemax`。",
       "`label` 是必需的，通过 `aria-labelledby` 关联。",
       "只支持确定进度；不确定工作用 `StatusIndicator`。"
+    ]
+  },
+  "Bubble": {
+    "keyboard": ["不可聚焦；气泡是 Message 行内的视觉表面。"],
+    "semantics": [
+      "渲染为普通 div；发送者、状态、操作与重试由 Message 负责。",
+      "variant 只切换表面：raised 使用 surface-raised；outlined 增加 border-default。"
+    ]
+  },
+  "CodeBlock": {
+    "keyboard": [
+      "复制按钮是原生 button，Tab 可达，Enter 或 Space 触发。",
+      "重复点击只重置反馈计时，不禁用按钮。"
+    ],
+    "semantics": [
+      "复制反馈同时更新可见标签与 role=status 实时区域；失败不只靠颜色表达。",
+      "行号 aria-hidden 且不进入复制文本；代码保留为真实 pre/code 文本。"
+    ]
+  },
+  "Markdown": {
+    "keyboard": [
+      "链接与引用胶囊可用 Tab 聚焦；围栏代码的复制按钮是各自的原生 button。",
+      "标题保留原生标题层级。"
+    ],
+    "semantics": [
+      "原始 HTML 被忽略，链接 URL 通过协议白名单；外链带 rel=noopener noreferrer。",
+      "引用链接渲染成以 citation label 命名的 InlineCitation 按钮；缺失 id 退化为纯文本。",
+      "流式光标 aria-hidden；流式时根节点标记 aria-busy，减少动态下移除淡入、闪烁与 flash 动效。"
+    ]
+  },
+  "Trace": {
+    "keyboard": [
+      "有 children 时标题行是 disclosure 按钮，Enter 与 Space 切换展开或折叠。",
+      "action 按钮是独立焦点停靠点，永远不嵌套在触发按钮内。"
+    ],
+    "semantics": [
+      "触发按钮暴露 aria-expanded；标题带读屏状态后缀（Queued、Running、Done 或 Error）。",
+      "状态标记与装饰图标为 aria-hidden；折叠时面板离开 DOM。"
+    ]
+  },
+  "Reasoning": {
+    "keyboard": [
+      "标题上的 Enter 与 Space 切换推理正文；焦点留在触发按钮上。",
+      "步骤是面板内的阅读内容，不可聚焦。"
+    ],
+    "semantics": [
+      "沿用 Trace 的 disclosure：触发按钮带 aria-expanded 与读屏状态后缀。",
+      "步骤按有序列表渲染；流式光标 aria-hidden，并在 reduced motion 下静止。"
+    ]
+  },
+  "Plan": {
+    "keyboard": ["标题行上的 Enter 与 Space 折叠或展开有序计划；步骤行本身不可聚焦。"],
+    "semantics": [
+      "有序列表由 label 命名；每一步带读屏状态后缀。",
+      "标题行携带整体状态后缀与进度摘要文本。"
+    ]
+  },
+  "Terminal": {
+    "keyboard": [
+      "复制按钮是标题行里唯一的焦点停靠点；Enter 或 Space 复制命令，重复点击会重置反馈计时。",
+      "命令与输出文本只读、不可聚焦。"
+    ],
+    "semantics": [
+      "外层是带 label 的 group；Trace 标题行显示状态标记与状态词。",
+      "复制成功或失败会更新按钮的无障碍名称，并通过 role=status 播报；光标为 aria-hidden。"
+    ]
+  },
+  "Sources": {
+    "keyboard": ["每条来源按引用顺序是一个链接停靠点；Tab 依次经过列表。"],
+    "semantics": [
+      "渲染由 label 命名的有序列表，可选 h3 标题；序号圆点为 aria-hidden。",
+      "链接文本是来源标题，域名位于链接旁边的正文中。"
+    ]
+  },
+  "ModelSelector": {
+    "keyboard": [
+      "触发按钮是一个按钮停靠点；Enter、Space 或 ArrowDown 打开菜单。",
+      "方向键在单选项间移动，Home 与 End 跳到首尾，Enter 或 Space 选择，Escape 关闭并把焦点还给触发按钮。"
+    ],
+    "semantics": [
+      "触发按钮的无障碍名称是“label：可见选择”，并包含可见选择文本。",
+      "模型与强度是 menuitemradio 的 RadioGroup，带 aria-checked 与勾选标记；选择后保持菜单打开（禁用时除外）。"
     ]
   }
 }

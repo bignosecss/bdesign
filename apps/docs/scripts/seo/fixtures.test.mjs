@@ -54,13 +54,13 @@ test("urls.current.json is the 49-route current production set", () => {
   assert.ok(current.urls.includes("/docs/patterns/forms/"));
 });
 
-test("urls.target.json is the 112-URL en root + /zh mirror set with renamed components", () => {
+test("urls.target.json is the 136-URL en root + /zh mirror set with renamed components", () => {
   assert.equal(validateUrlSet(target).valid, true);
   assert.equal(target.name, "target");
   assert.equal(target.requireHreflang, true);
   assert.equal(target.requireRobotsTxt, true);
-  assert.equal(target.urls.length, 112);
-  assert.equal(new Set(target.urls).size, 112);
+  assert.equal(target.urls.length, 136);
+  assert.equal(new Set(target.urls).size, 136);
   const renamedCurrent = current.urls.map((path) => {
     for (const [oldSlug, newSlug] of Object.entries(RENAMED_COMPONENTS)) {
       if (path === `/docs/components/${oldSlug}/`) return `/docs/components/${newSlug}/`;
@@ -75,14 +75,36 @@ test("urls.target.json is the 112-URL en root + /zh mirror set with renamed comp
     "/docs/patterns/ai/long-task/",
     "/docs/patterns/ai/failure-retry/",
     "/docs/patterns/ai/long-conversation/",
+    "/docs/patterns/ai/basic-answer/",
+    "/docs/patterns/ai/coding-agent/",
+    "/docs/patterns/ai/composer/",
   ];
   const expectedEnglish = [...renamedCurrent];
+  for (const [anchor, added] of [
+    ["/docs/components/dot/", "/docs/components/bubble/"],
+    ["/docs/components/chat/", "/docs/components/code-block/"],
+    ["/docs/components/inline-citation/", "/docs/components/markdown/"],
+  ]) {
+    expectedEnglish.splice(expectedEnglish.indexOf(anchor) + 1, 0, added);
+  }
+  expectedEnglish.splice(
+    expectedEnglish.indexOf("/docs/components/tool-timeline/") + 1,
+    0,
+    ...[
+      "/docs/components/model-selector/",
+      "/docs/components/plan/",
+      "/docs/components/reasoning/",
+      "/docs/components/sources/",
+      "/docs/components/terminal/",
+      "/docs/components/trace/",
+    ],
+  );
   expectedEnglish.splice(expectedEnglish.indexOf("/docs/resources/design-md/"), 0, ...aiPatterns);
-  assert.deepEqual(target.urls.slice(0, 56), expectedEnglish);
-  assert.deepEqual(target.urls.slice(56), mirrorPaths(expectedEnglish, "/zh"));
+  assert.deepEqual(target.urls.slice(0, 68), expectedEnglish);
+  assert.deepEqual(target.urls.slice(68), mirrorPaths(expectedEnglish, "/zh"));
   const count = (pattern) => target.urls.filter((path) => pattern.test(path)).length;
-  assert.equal(count(/^\/docs\/components\/[^/]+\/$/), 33);
-  assert.equal(count(/^\/zh\/docs\/components\/[^/]+\/$/), 33);
+  assert.equal(count(/^\/docs\/components\/[^/]+\/$/), 42);
+  assert.equal(count(/^\/zh\/docs\/components\/[^/]+\/$/), 42);
   for (const [oldSlug, newSlug] of Object.entries(RENAMED_COMPONENTS)) {
     assert.ok(!target.urls.includes(`/docs/components/${oldSlug}/`), oldSlug);
     assert.ok(!target.urls.includes(`/zh/docs/components/${oldSlug}/`), oldSlug);

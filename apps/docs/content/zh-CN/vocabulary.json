@@ -236,7 +236,7 @@
       "aliases": ["hover actions", "message toolbar"],
       "category": "conversation",
       "description": "复制、重试、反馈这些操作，悬停或聚焦时才出现。",
-      "note": "常驻会制造噪音；但出现时不能改变气泡高度，否则会抖。",
+      "note": "常驻会制造噪音；但出现时不能改变消息行高度，否则会抖。",
       "sayThis": "Reveal copy, retry, and feedback actions on message hover and keyboard focus.",
       "impl": "opacity/translate · motion.state-change · hover/focus · fixed row",
       "related": ["citation-chip", "composer-states"],
@@ -261,12 +261,12 @@
       "term": "Composer states",
       "aliases": ["composer morph", "send/stop toggle"],
       "category": "composer",
-      "description": "附件 chip 与发送 / 停止按钮的形变，都要在 150ms 内完成。",
-      "note": "停止按钮必须和发送按钮同位置，用户才能“按住同一个地方”中止。",
-      "sayThis": "Morph the send button into a stop square while generating, and show attachments as removable chips.",
-      "impl": "morph motion.state-change · chip swap-in · Input body-md",
+      "description": "附件 chip 进入圆角外壳并换行排列，发送 / 停止按钮在 150ms 内切换图标与状态。",
+      "note": "停止按钮必须和发送按钮同位置，用户才能“按住同一个地方”中止；Enter 发送、Shift+Enter 换行，高度变化不做动画。",
+      "sayThis": "Grow a native textarea inside one rounded shell, wrap removable chips above it, and morph the send icon into a stop square while generating.",
+      "impl": "morph motion.state-change · row-in chip entry · textarea body-lg/body-md",
       "related": ["message-actions", "stick-to-bottom"],
-      "buildWith": ["PromptInput", "IconButton", "Chip", "Input", "--motion-state-change"]
+      "buildWith": ["PromptInput", "IconButton", "Chip", "Textarea", "--motion-state-change"]
     },
     {
       "id": "error-retry",
@@ -308,6 +308,84 @@
       "related": ["push-drawer", "status-ticker"],
       "buildWith": ["MessageScroller", "Button"],
       "wide": true
+    },
+    {
+      "id": "trace-shell",
+      "component": "Trace",
+      "term": "Trace shell",
+      "aliases": ["agent step shell", "shared trace card"],
+      "category": "agents",
+      "description": "一张卡片外壳，包含状态标记、标题、可选 meta 或尾部动作与可选折叠正文，供推理、计划和终端步骤共用。",
+      "note": "展开即时改变布局，只让 opacity 与 translate 动；action 放在触发按钮旁边避免嵌套按钮，标题通过读屏后缀播报状态。",
+      "sayThis": "Wrap each agent step in one themeable card shell with a status mark and disclosure; animate only opacity and translate.",
+      "impl": "status mark · disclosure trigger · opacity/translate only · action outside trigger",
+      "related": ["reasoning-disclosure", "plan-checklist", "terminal-stream"],
+      "buildWith": ["Trace", "--motion-row-in", "--motion-state-change"]
+    },
+    {
+      "id": "reasoning-disclosure",
+      "component": "Reasoning",
+      "term": "Reasoning disclosure",
+      "aliases": ["chain of thought", "thinking steps"],
+      "category": "agents",
+      "description": "模型思考时展示的可折叠推理内容，包含有序步骤或自由文本、流式光标与完成后的耗时行。",
+      "note": "thinking 状态保持展开，完成后折叠成简短的耗时标题；光标只表示流式，不表示时长，并在 reduced motion 下静止。",
+      "sayThis": "Collapse the chain of thought into one disclosure row and show the streaming caret only while the model is still thinking.",
+      "impl": "collapsed thinking row · streaming caret · done duration label",
+      "related": ["trace-shell", "plan-checklist"],
+      "buildWith": ["Reasoning", "Trace", "--motion-caret-blink"]
+    },
+    {
+      "id": "plan-checklist",
+      "component": "Plan",
+      "term": "Plan checklist",
+      "aliases": ["proposed plan", "task plan list"],
+      "category": "agents",
+      "description": "有序的计划列表，每步带状态标记，标题行给出完成数摘要。",
+      "note": "计划是规划步骤而不是工具调用：复用 Trace 外壳展示每步状态，工具证据交给 ToolTimeline 或 Terminal。",
+      "sayThis": "List the plan as an ordered checklist with per-step status marks and a done-count summary.",
+      "impl": "ordered checklist · per-step status mark · done-count summary · Trace shell",
+      "related": ["trace-shell", "tool-timeline"],
+      "buildWith": ["Plan", "Trace", "--motion-row-in"]
+    },
+    {
+      "id": "terminal-stream",
+      "component": "Terminal",
+      "term": "Terminal stream",
+      "aliases": ["shell command block", "command output panel"],
+      "category": "agents",
+      "description": "带等宽流式输出的 shell 命令块，显示状态词并提供命令复制反馈。",
+      "note": "复制写入去掉末尾换行的命令，不包含输出；成功与失败都保持复制按钮宽度并通过 role=status 播报。",
+      "sayThis": "Stream shell output inside a monospace surface and copy the command with fixed-width feedback.",
+      "impl": "monospace command · streamed output · state word · copy command feedback",
+      "related": ["trace-shell", "error-retry"],
+      "buildWith": ["Terminal", "Trace", "CodeBlock", "--motion-caret-blink"]
+    },
+    {
+      "id": "model-effort-trigger",
+      "component": "ModelSelector",
+      "term": "Model + effort trigger",
+      "aliases": ["model picker", "effort selector"],
+      "category": "composer",
+      "description": "一个合并的触发按钮，显示当前模型与推理强度，并在菜单中打开分组的单选项。",
+      "note": "两者同时出现在工具栏时合并为一个触发按钮；选择单选项只调用回调并保持菜单打开，Escape 把焦点还给触发按钮。",
+      "sayThis": "Combine model and effort into one labelled trigger backed by grouped radio menu items.",
+      "impl": "combined trigger label · RadioGroup · menuitemradio aria-checked · menu stays open",
+      "related": ["composer-states"],
+      "buildWith": ["ModelSelector", "Menu", "PromptInput", "--motion-state-change"]
+    },
+    {
+      "id": "sources-list",
+      "component": "Sources",
+      "term": "Cited sources",
+      "aliases": ["source list", "references"],
+      "category": "conversation",
+      "description": "可访问的引用来源有序列表，序号与回答中的行内引用一致。",
+      "note": "每条来源是可键盘触达的标题加域名链接；没有引用时不渲染，顺序与 InlineCitation 保持一致。",
+      "sayThis": "List cited sources below the answer as keyboard-reachable links paired by number with inline citations.",
+      "impl": "ordered source list · title link + domain · matches InlineCitation numbers",
+      "related": ["citation-chip", "reasoning-disclosure"],
+      "buildWith": ["Sources", "InlineCitation"]
     }
   ]
 }

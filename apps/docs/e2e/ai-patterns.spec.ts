@@ -4,7 +4,7 @@ import zhPatterns from "../content/zh-CN/ai-patterns.json" with { type: "json" }
 import type { AiPatternsContent } from "../content/types";
 import { absoluteLocaleUrl, markdownPathFor } from "../lib/i18n";
 import { registry } from "../lib/registry";
-import { routeContent, routeIn } from "./helpers";
+import { fill, routeContent, routeIn } from "./helpers";
 
 const EN = enPatterns as unknown as AiPatternsContent;
 const ZH = zhPatterns as unknown as AiPatternsContent;
@@ -91,56 +91,311 @@ test.describe("AI pattern routes and information architecture", () => {
     });
   }
 
-  test("hub shows six pattern cards and the 13-element index derived from the manifest", async ({
+  test("hub shows the overview, pattern cards and filter rail derived from the manifest", async ({
     page,
   }) => {
     await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { level: 1, name: "AI Patterns" })).toBeVisible();
+    const meta = routeContent("en", "/docs/patterns/ai");
+    await expect(page.getByRole("main")).toContainText(meta.description);
 
     const toc = page.getByRole("navigation", { name: "On this page navigation" });
-    for (const label of ["Two layers, one element set", "Six scenarios", "All 13 elements"]) {
-      await expect(toc.getByRole("link", { name: label, exact: true })).toBeVisible();
-    }
-
-    const cards = sectionFor(page, "patterns").locator("li");
-    await expect(cards).toHaveCount(PATTERNS.length);
-    for (const pattern of PATTERNS) {
-      const card = sectionFor(page, "patterns").locator("li").filter({ hasText: pattern.title });
-      await expect(card).toBeVisible();
-      await expect(card.getByRole("link")).toHaveAttribute(
+    const expectedToc = meta.toc ?? [];
+    expect(expectedToc).toHaveLength(3);
+    expect(await toc.getByRole("link").allTextContents()).toEqual(
+      expectedToc.map((item) => item.label),
+    );
+    for (const item of expectedToc) {
+      await expect(toc.getByRole("link", { name: item.label, exact: true })).toHaveAttribute(
         "href",
-        `/docs/patterns/ai/${pattern.slug}/`,
+        `#${item.id}`,
       );
-      for (const element of pattern.elements) {
-        await expect(card).toContainText(element.component);
-      }
+      await expect(page.locator(`#${item.id}`)).toBeVisible();
     }
 
-    const elementItems = sectionFor(page, "elements").locator("ul > li");
+    const overview = page.locator("#layers");
+    await expect(
+      overview.getByRole("heading", { level: 2, name: EN.hub.layers.heading }),
+    ).toBeVisible();
+    await expect(overview).toContainText(EN.hub.layers.lead);
+    for (const item of [EN.hub.layers.items.patterns, EN.hub.layers.items.elements]) {
+      await expect(overview).toContainText(item.title);
+      await expect(overview).toContainText(item.body);
+    }
+
+    const patternsSection = page.locator("#patterns");
+    await expect(
+      patternsSection.getByRole("heading", { level: 2, name: EN.hub.patternList.heading }),
+    ).toBeVisible();
+    await expect(patternsSection).toContainText(EN.hub.patternList.lead);
+
+    const elements = page.locator("#elements");
+    await expect(
+      elements.getByRole("heading", { level: 3, name: EN.hub.elementList.heading }),
+    ).toBeVisible();
+    await expect(elements).toContainText(EN.hub.elementList.lead);
+    const group = elements.getByRole("group", { name: EN.labels.filterGroupAria });
+    const chips = group.getByRole("button");
+    const allChip = group.getByRole("button", { name: EN.labels.filterAll, exact: true });
+    await expect(allChip).toHaveAttribute("aria-pressed", "true");
+    await expect(allChip).toHaveAttribute("aria-controls", "lens-results");
+
     const expectedComponents = [
       ...new Set(PATTERNS.flatMap((pattern) => pattern.elements.map((entry) => entry.component))),
     ].sort((a, b) => a.localeCompare(b, "en"));
     expect(expectedComponents).toEqual(conversationNames);
-    await expect(elementItems).toHaveCount(conversationNames.length);
+    await expect(chips).toHaveCount(conversationNames.length + 1);
     for (const component of conversationNames) {
-      const item = elementItems.filter({
-        has: page.locator(`a[href="/docs/components/${componentSlug(component)}/"]`, {
-          hasText: component,
-        }),
-      });
-      await expect(item).toHaveCount(1);
-      const usedSlugs = PATTERNS.filter((pattern) =>
-        pattern.elements.some((element) => element.component === component),
-      ).map((pattern) => pattern.slug);
-      for (const slug of usedSlugs) {
-        await expect(
-          item.getByRole("link", {
-            name: routeContent("en", `/docs/patterns/ai/${slug}`).navLabel,
-            exact: true,
-          }),
-        ).toHaveAttribute("href", `/docs/patterns/ai/${slug}/`);
-      }
+      const chip = group.getByRole("button", { name: component, exact: true });
+      await expect(chip).toBeVisible();
+      await expect(chip).toHaveAttribute("aria-pressed", "false");
+      await expect(chip).toHaveAttribute("aria-controls", "lens-results");
     }
+
+    const status = patternsSection.getByRole("status");
+    await expect(status).toHaveText(fill(EN.labels.showingAll, { count: PATTERNS.length }));
+    await expect(page.locator("#lens-results > li")).toHaveCount(PATTERNS.length);
+    for (const pattern of PATTERNS) {
+      const card = page.locator(`[data-hub-pattern="${pattern.slug}"]`);
+      await expect(card).toBeVisible();
+      const link = card.getByRole("link", {
+        name: fill(EN.labels.openPatternAria, { name: pattern.title }),
+      });
+      await expect(link).toHaveAttribute("href", `/docs/patterns/ai/${pattern.slug}/`);
+      await expect(link).toHaveText(pattern.title);
+      await expect(card).toContainText(pattern.category);
+      await expect(card).toContainText(pattern.summary);
+      const badges = card.getByRole("list", { name: EN.labels.elementsHeading });
+      await expect(badges.getByRole("listitem")).toHaveCount(pattern.elements.length);
+      for (const element of pattern.elements) {
+        await expect(badges).toContainText(element.component);
+      }
+      await expect(card.locator('[role="note"]')).toHaveCount(0);
+    }
+    await expect(patternsSection.getByRole("link", { name: /component page/i })).toHaveCount(0);
+  });
+
+  test("element filter narrows cards, shows the role on matching cards and resets", async ({
+    page,
+  }) => {
+    await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
+    const group = page.locator("#elements").getByRole("group", {
+      name: EN.labels.filterGroupAria,
+    });
+    const allChip = group.getByRole("button", { name: EN.labels.filterAll, exact: true });
+    const patternsSection = page.locator("#patterns");
+    const status = patternsSection.getByRole("status");
+    const results = page.locator("#lens-results > li");
+
+    const element = "StatusIndicator";
+    const chip = group.getByRole("button", { name: element, exact: true });
+    await chip.click();
+    await expect(chip).toHaveAttribute("aria-pressed", "true");
+    await expect(allChip).toHaveAttribute("aria-pressed", "false");
+
+    const matching = PATTERNS.filter((pattern) =>
+      pattern.elements.some((entry) => entry.component === element),
+    );
+    await expect(results).toHaveCount(matching.length);
+    await expect(status).toHaveText(
+      fill(EN.labels.showingFiltered, {
+        shown: matching.length,
+        total: PATTERNS.length,
+        element,
+      }),
+    );
+
+    const componentLink = patternsSection.getByRole("link", {
+      name: fill(EN.labels.openComponentAria, { name: element }),
+    });
+    await expect(componentLink).toBeVisible();
+    await expect(componentLink).toHaveAttribute(
+      "href",
+      `/docs/components/${componentSlug(element)}/`,
+    );
+    await expect(componentLink).toContainText(fill(EN.labels.componentPageLink, { name: element }));
+
+    for (const pattern of PATTERNS) {
+      const card = page.locator(`[data-hub-pattern="${pattern.slug}"]`);
+      const match = matching.find((entry) => entry.slug === pattern.slug);
+      if (!match) {
+        await expect(card).toHaveCount(0);
+        continue;
+      }
+      const role = match.elements.find((entry) => entry.component === element)?.role ?? "";
+      await expect(card).toBeVisible();
+      const note = card.locator('[role="note"]');
+      await expect(note).toHaveCount(1);
+      await expect(note).toHaveAttribute(
+        "aria-label",
+        fill(EN.labels.roleInPattern, { name: element }),
+      );
+      await expect(note).toContainText(role);
+      const badge = card
+        .getByRole("list", { name: EN.labels.elementsHeading })
+        .getByText(element, { exact: true });
+      await expect(badge).toHaveClass(/bg-accent-container/);
+    }
+
+    // A single-match element narrows to one card and reports the count.
+    const single = "ArtifactPanel";
+    await group.getByRole("button", { name: single, exact: true }).click();
+    const singleMatching = PATTERNS.filter((pattern) =>
+      pattern.elements.some((entry) => entry.component === single),
+    );
+    expect(singleMatching).toHaveLength(1);
+    await expect(results).toHaveCount(singleMatching.length);
+    await expect(status).toHaveText(
+      fill(EN.labels.showingFiltered, {
+        shown: singleMatching.length,
+        total: PATTERNS.length,
+        element: single,
+      }),
+    );
+    await expect(page.locator(`[data-hub-pattern="${singleMatching[0]!.slug}"]`)).toBeVisible();
+
+    // Clicking the active chip again returns to all elements.
+    await group.getByRole("button", { name: single, exact: true }).click();
+    await expect(allChip).toHaveAttribute("aria-pressed", "true");
+    await expect(results).toHaveCount(PATTERNS.length);
+    await expect(status).toHaveText(fill(EN.labels.showingAll, { count: PATTERNS.length }));
+    await expect(page.locator('[role="note"]')).toHaveCount(0);
+    await expect(patternsSection.getByRole("link", { name: /component page/i })).toHaveCount(0);
+
+    // The All elements chip also resets an active filter.
+    await chip.click();
+    await expect(results).toHaveCount(matching.length);
+    await allChip.click();
+    await expect(allChip).toHaveAttribute("aria-pressed", "true");
+    await expect(results).toHaveCount(PATTERNS.length);
+    await expect(status).toHaveText(fill(EN.labels.showingAll, { count: PATTERNS.length }));
+  });
+
+  test("every element chip filters to its patterns and links to its component page", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
+    const group = page.locator("#elements").getByRole("group", {
+      name: EN.labels.filterGroupAria,
+    });
+    const patternsSection = page.locator("#patterns");
+    const status = patternsSection.getByRole("status");
+    const results = page.locator("#lens-results > li");
+
+    for (const component of conversationNames) {
+      await group.getByRole("button", { name: component, exact: true }).click();
+      const matching = PATTERNS.filter((pattern) =>
+        pattern.elements.some((entry) => entry.component === component),
+      );
+      expect(matching.length, component).toBeGreaterThan(0);
+      await expect(results).toHaveCount(matching.length);
+      await expect(status).toHaveText(
+        fill(EN.labels.showingFiltered, {
+          shown: matching.length,
+          total: PATTERNS.length,
+          element: component,
+        }),
+      );
+      const slug = componentSlug(component);
+      const link = patternsSection.getByRole("link", {
+        name: fill(EN.labels.openComponentAria, { name: component }),
+      });
+      await expect(link).toHaveAttribute("href", `/docs/components/${slug}/`);
+      expect((await request.get(`/docs/components/${slug}/`)).status(), component).toBe(200);
+
+      const first = matching[0]!;
+      const role = first.elements.find((entry) => entry.component === component)?.role ?? "";
+      const card = page.locator(`[data-hub-pattern="${first.slug}"]`);
+      await expect(card.locator('[role="note"]')).toContainText(role);
+      await expect(card.locator('[role="note"]')).toContainText(component);
+    }
+
+    await group.getByRole("button", { name: EN.labels.filterAll, exact: true }).click();
+    await expect(results).toHaveCount(PATTERNS.length);
+    await expect(status).toHaveText(fill(EN.labels.showingAll, { count: PATTERNS.length }));
+  });
+
+  test("element filter is keyboard operable with a visible focus ring", async ({ page }) => {
+    await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
+    const group = page.locator("#elements").getByRole("group", {
+      name: EN.labels.filterGroupAria,
+    });
+    const allChip = group.getByRole("button", { name: EN.labels.filterAll, exact: true });
+    const status = page.locator("#patterns").getByRole("status");
+    const results = page.locator("#lens-results > li");
+    const firstComponent = conversationNames[0]!;
+    const firstChip = group.getByRole("button", { name: firstComponent, exact: true });
+
+    await allChip.focus();
+    await page.keyboard.press("Tab");
+    await expect(firstChip).toBeFocused();
+    const outline = await firstChip.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return { style: style.outlineStyle, width: style.outlineWidth };
+    });
+    expect(outline).toEqual({ style: "solid", width: "2px" });
+
+    await page.keyboard.press("Enter");
+    await expect(firstChip).toHaveAttribute("aria-pressed", "true");
+    const matching = PATTERNS.filter((pattern) =>
+      pattern.elements.some((entry) => entry.component === firstComponent),
+    );
+    await expect(results).toHaveCount(matching.length);
+    await expect(status).toHaveText(
+      fill(EN.labels.showingFiltered, {
+        shown: matching.length,
+        total: PATTERNS.length,
+        element: firstComponent,
+      }),
+    );
+
+    await page.keyboard.press("Space");
+    await expect(firstChip).toHaveAttribute("aria-pressed", "false");
+    await expect(results).toHaveCount(PATTERNS.length);
+    await expect(status).toHaveText(fill(EN.labels.showingAll, { count: PATTERNS.length }));
+  });
+
+  test("Chinese hub is localized with the manifest-driven filter", async ({ page }) => {
+    await page.goto("/zh/docs/patterns/ai/", { waitUntil: "networkidle" });
+    const meta = routeContent("zh-CN", "/docs/patterns/ai");
+    await expect(
+      page.getByRole("heading", { level: 1, name: meta.heading ?? meta.title }),
+    ).toBeVisible();
+    const toc = page.getByRole("navigation", { name: "本页目录导航" });
+    expect(await toc.getByRole("link").allTextContents()).toEqual(
+      (meta.toc ?? []).map((item) => item.label),
+    );
+    const overview = page.locator("#layers");
+    await expect(
+      overview.getByRole("heading", { level: 2, name: ZH.hub.layers.heading }),
+    ).toBeVisible();
+    const group = page.locator("#elements").getByRole("group", {
+      name: ZH.labels.filterGroupAria,
+    });
+    const allChip = group.getByRole("button", { name: ZH.labels.filterAll, exact: true });
+    await expect(allChip).toHaveAttribute("aria-pressed", "true");
+
+    const element = "Markdown";
+    await group.getByRole("button", { name: element, exact: true }).click();
+    const matching = ZH.patterns.filter((pattern) =>
+      pattern.elements.some((entry) => entry.component === element),
+    );
+    await expect(page.locator("#patterns").getByRole("status")).toHaveText(
+      fill(ZH.labels.showingFiltered, {
+        shown: matching.length,
+        total: ZH.patterns.length,
+        element,
+      }),
+    );
+    await expect(page.locator("#lens-results > li")).toHaveCount(matching.length);
+    const link = page.locator("#patterns").getByRole("link", {
+      name: fill(ZH.labels.openComponentAria, { name: element }),
+    });
+    await expect(link).toHaveAttribute("href", `/zh/docs/components/${componentSlug(element)}/`);
+    const first = matching[0]!;
+    const role = first.elements.find((entry) => entry.component === element)?.role ?? "";
+    await expect(page.locator(`[data-hub-pattern="${first.slug}"]`)).toContainText(role);
   });
 
   test("component pages render Used in patterns backlinks and TOC entries", async ({ page }) => {
@@ -149,7 +404,7 @@ test.describe("AI pattern routes and information architecture", () => {
       for (const element of pattern.elements) covered.add(element.component);
     }
     expect(conversationNames.every((name) => covered.has(name))).toBe(true);
-    expect(covered.size).toBe(13);
+    expect(covered.size).toBe(22);
 
     for (const component of conversationNames) {
       const slug = componentSlug(component);
@@ -522,9 +777,7 @@ test.describe("scripted stages", () => {
     await expect(jump).toHaveAttribute("inert", "");
   });
 
-  test("hub and all six patterns load without console errors or unnamed buttons", async ({
-    page,
-  }) => {
+  test("hub and every pattern load without console errors or unnamed buttons", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
@@ -547,6 +800,33 @@ test.describe("scripted stages", () => {
 });
 
 test.describe("prefers-reduced-motion", () => {
+  test("hub filter works without transitions or motion under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
+    const group = page.locator("#elements").getByRole("group", {
+      name: EN.labels.filterGroupAria,
+    });
+    const chip = group.getByRole("button", { name: "ArtifactPanel", exact: true });
+    await expect(chip).toHaveCSS("transition-property", "none");
+    await chip.click();
+    await expect(page.locator("#lens-results > li")).toHaveCount(1);
+    await expect(page.locator("#patterns").getByRole("status")).toHaveText(
+      fill(EN.labels.showingFiltered, {
+        shown: 1,
+        total: PATTERNS.length,
+        element: "ArtifactPanel",
+      }),
+    );
+    // Scope to the article: the TOC scroll-spy runs its own color transition.
+    const running = await page.evaluate(
+      () =>
+        (document.querySelector("article")?.getAnimations({ subtree: true }) ?? []).filter(
+          (animation) => animation.playState === "running",
+        ).length,
+    );
+    expect(running).toBe(0);
+  });
+
   test("stages do not auto-start and expose a visible Play control", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const pattern of PATTERNS) {
@@ -564,7 +844,7 @@ test.describe("prefers-reduced-motion", () => {
     }
   });
 
-  test("Play and Next step advance instantly with no animations, typewriter, shimmer or row-in", async ({
+  test("Play and Next step advance instantly with no animations or stage loops", async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -636,7 +916,7 @@ test.describe("prefers-reduced-motion", () => {
     await expect(target).toContainText("Nothing changed — your 3 drafts are still private.");
   });
 
-  test("failure and retry keeps the retry gate and disables the typewriter under reduced motion", async ({
+  test("failure and retry keeps the retry gate and omits the streaming caret under reduced motion", async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -667,7 +947,12 @@ test.describe("responsive layout", () => {
           const slug = logical.split("/").pop() ?? "";
           const target = stage(page, slug);
           await target.scrollIntoViewIfNeeded();
-          if (slug === "research-answer" || slug === "long-task" || slug === "long-conversation") {
+          if (
+            slug === "research-answer" ||
+            slug === "long-task" ||
+            slug === "long-conversation" ||
+            slug === "basic-answer"
+          ) {
             await expect(target).toHaveAttribute("data-scenario-phase", "done", {
               timeout: 12_000,
             });
@@ -686,5 +971,355 @@ test.describe("responsive layout", () => {
         expect(overflow, `${logical} (${locale}) @ 320px`).toBeLessThanOrEqual(0);
       }
     }
+  });
+
+  test("hub filter works at 390px and 320px with coarse 44px targets and no overflow", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      deviceScaleFactor: 2,
+      colorScheme: "light",
+    });
+    const page = await context.newPage();
+    try {
+      for (const width of [390, 320]) {
+        await page.setViewportSize({ width, height: 844 });
+        for (const locale of ["en", "zh-CN"] as const) {
+          const copy = locale === "en" ? EN : ZH;
+          await page.goto(routeIn(locale, "/docs/patterns/ai"), { waitUntil: "networkidle" });
+          const group = page.locator("#elements").getByRole("group", {
+            name: copy.labels.filterGroupAria,
+          });
+          const chips = group.getByRole("button");
+          await expect(chips).toHaveCount(conversationNames.length + 1);
+          const heights = await chips.evaluateAll((nodes) =>
+            nodes.map((node) => node.getBoundingClientRect().height),
+          );
+          expect(Math.min(...heights), `${locale} chips @ ${width}px`).toBeGreaterThanOrEqual(44);
+
+          const element = "MessageScroller";
+          await group.getByRole("button", { name: element, exact: true }).click();
+          const matching = copy.patterns.filter((pattern) =>
+            pattern.elements.some((entry) => entry.component === element),
+          );
+          await expect(page.locator("#lens-results > li")).toHaveCount(matching.length);
+          const link = page.locator("#patterns").getByRole("link", {
+            name: fill(copy.labels.openComponentAria, { name: element }),
+          });
+          await expect(link).toBeVisible();
+          const box = await link.boundingBox();
+          expect(box?.height ?? 0, `${locale} component link @ ${width}px`).toBeGreaterThanOrEqual(
+            44,
+          );
+
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, `${locale} hub filtered @ ${width}px`).toBeLessThanOrEqual(0);
+          for (const result of await page.locator("#lens-results > li").all()) {
+            const cardOverflow = await result.evaluate(
+              (node) => node.scrollWidth - node.clientWidth,
+            );
+            expect(cardOverflow, `${locale} card @ ${width}px`).toBeLessThanOrEqual(0);
+          }
+          await group.getByRole("button", { name: copy.labels.filterAll, exact: true }).click();
+          await expect(page.locator("#lens-results > li")).toHaveCount(copy.patterns.length);
+          const allOverflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(allOverflow, `${locale} hub all @ ${width}px`).toBeLessThanOrEqual(0);
+        }
+      }
+    } finally {
+      await context.close();
+    }
+  });
+});
+
+test.describe("wave one patterns", () => {
+  function stageHasNoMotion(target: ReturnType<typeof stage>) {
+    return target.evaluate((node) => {
+      const elements = [node, ...node.querySelectorAll("*")];
+      const running = elements.filter((element) => {
+        const style = getComputedStyle(element);
+        return (
+          (style.animationName !== "none" && style.animationPlayState === "running") ||
+          (style.transitionProperty !== "none" && style.transitionDuration !== "0s")
+        );
+      });
+      return {
+        running: running.length,
+        animations: node.getAnimations({ subtree: true }).length,
+      };
+    });
+  }
+
+  test("basic answer streams a cited Markdown reply with actions, an InlineCitation card and Sources", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const target = await openPattern(page, "basic-answer");
+    await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 12_000 });
+    await expect(target).toContainText("Answered");
+    await expect(target).toContainText("Annual plans can be refunded within 14 days of purchase");
+    await expect(target).toContainText(
+      "After the 14-day window, the plan renews monthly and you can cancel at any time.",
+    );
+
+    const citation = target.getByRole("button", { name: "Source 1: wrenfield.com" });
+    await citation.focus();
+    await expect(page.getByRole("tooltip")).toContainText("Refund policy for annual plans");
+    await page.keyboard.press("Escape");
+
+    const sources = target.getByRole("list", { name: "Cited sources" });
+    await expect(sources.getByRole("listitem")).toHaveCount(1);
+    const sourceLink = sources.getByRole("link", { name: "Refund policy for annual plans" });
+    await expect(sourceLink).toHaveAttribute("href", "https://wrenfield.com/refund-policy");
+    await expect(sources).toContainText("wrenfield.com");
+
+    const assistant = target.getByRole("group", { name: "Assistant message" });
+    await assistant.focus();
+    const copy = assistant.getByRole("button", { name: "Copy answer" });
+    await expect(copy).toBeVisible();
+    await copy.click();
+    await expect(assistant.getByRole("button", { name: "Copied" })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+      "Annual plans can be refunded within 14 days of purchase.",
+    );
+
+    const input = target.getByRole("textbox", { name: "Message" });
+    await input.fill("Any catch?");
+    await input.press("Enter");
+    await expect(input).toHaveValue("");
+
+    await frame(page, "basic-answer")
+      .getByRole("button", { name: "Replay Basic answer demo" })
+      .click();
+    await expect(target).toHaveAttribute("data-scenario-step", "0");
+    await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 12_000 });
+    await expect(target).toContainText("Answered");
+  });
+
+  test("coding agent pauses for plan approval, runs edits and tests, and supports stopping", async ({
+    page,
+  }) => {
+    const target = await openPattern(page, "coding-agent");
+    await expect(target).toHaveAttribute("data-scenario-gate", "approve-plan", {
+      timeout: 12_000,
+    });
+    await expect(target).toContainText("Apply the plan and run the tests?");
+    await expect(target).toContainText("0 of 4 steps done");
+    await expect(target.locator("[data-plan-step]")).toHaveCount(4);
+    await expect(target.locator("[data-terminal]")).toHaveCount(0);
+
+    const reasoning = target.getByRole("button", { name: /Thought for 3 seconds/i });
+    await expect(reasoning).toHaveAttribute("aria-expanded", "false");
+    await expect(reasoning).toHaveAccessibleName(/Done/);
+    await reasoning.focus();
+    await page.keyboard.press("Enter");
+    await expect(reasoning).toHaveAttribute("aria-expanded", "true");
+    await expect(target).toContainText("Reuse the retry callback from the sync hook.");
+    await page.keyboard.press("Enter");
+    await expect(reasoning).toHaveAttribute("aria-expanded", "false");
+
+    const apply = target.getByRole("button", { name: "Apply plan", exact: true });
+    const stop = target.getByRole("button", { name: "Stop", exact: true });
+    const [applyBox, stopBox] = await Promise.all([apply.boundingBox(), stop.boundingBox()]);
+    expect(applyBox && stopBox && Math.abs(applyBox.width - stopBox.width) <= 1).toBe(true);
+
+    await apply.click();
+    await expect(target).toContainText("Plan approved — editing files");
+    await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 12_000 });
+    await expect(target).toContainText("4 of 4 steps done");
+    await expect(target).toContainText("Edited 2 files");
+    await expect(target.locator("[data-terminal]")).toHaveCount(1);
+    await expect(target.locator("[data-trace]")).toHaveCount(3);
+    await expect(target).toContainText(/RUN\s+v3\.2\.4 \/app/);
+    await expect(target).toContainText(/Tests\s+3 passed \(3\)/);
+    await expect(target).toContainText("Added a Retry button to the failed sync banner.");
+    await expect(target.locator("[data-code-block]")).toHaveCount(1);
+    await expect(target).toContainText('IconButton label="Retry sync"');
+
+    await frame(page, "coding-agent")
+      .getByRole("button", { name: "Replay Coding agent demo" })
+      .click();
+    await expect(target).toHaveAttribute("data-scenario-gate", "approve-plan", {
+      timeout: 12_000,
+    });
+    await target.getByRole("button", { name: "Stop", exact: true }).click();
+    await expect(target).toContainText("Stopped — no files changed");
+    await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 12_000 });
+    await expect(target).toContainText("Stopped before editing — no files changed.");
+    await expect(target.locator("[data-terminal]")).toHaveCount(0);
+    await expect(target).toContainText("0 of 4 steps done");
+  });
+
+  test("composer sends an attachment-only draft, handles a failed send, retries with Enter and stops", async ({
+    page,
+  }) => {
+    const target = await openPattern(page, "composer");
+    await expect(target).toHaveAttribute("data-scenario-gate", "send", { timeout: 10_000 });
+    const textarea = target.getByRole("textbox", { name: "Message" });
+    await expect(textarea).toBeEnabled();
+    await expect(target.getByRole("button", { name: "Remove brief.pdf" })).toBeVisible();
+    await expect(target.getByRole("button", { name: "Send" })).toBeEnabled();
+    await expect(target).toContainText("Press Enter or Send to send the attachment-only draft.");
+
+    const trigger = target.getByRole("button", { name: "Model and effort: Wrenfield 2 · Medium" });
+    await trigger.click();
+    const menu = page.getByRole("menu", { name: "Model and effort" });
+    await expect(menu).toBeVisible();
+    await menu.getByRole("menuitemradio", { name: "High", exact: true }).click();
+    await menu.getByRole("menuitemradio", { name: "Wrenfield 1", exact: true }).click();
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(
+      target.getByRole("button", { name: "Model and effort: Wrenfield 1 · High" }),
+    ).toBeVisible();
+
+    await textarea.focus();
+    await page.keyboard.press("Enter");
+    await expect(target).toContainText("Attachment only");
+    const form = target.locator("form");
+    await expect(form).toHaveAttribute("aria-busy", "true");
+    await expect(target.getByRole("button", { name: "Stop generating" })).toBeVisible();
+    await expect(target.getByRole("button", { name: "Remove brief.pdf" })).toHaveCount(0);
+    await expect(
+      target.getByRole("button", { name: "Model and effort: Wrenfield 1 · High" }),
+    ).toBeDisabled();
+
+    await expect(target).toHaveAttribute("data-scenario-gate", "retry", { timeout: 10_000 });
+    await expect(target.getByRole("alert")).toHaveText("The message could not be sent. Try again.");
+    await expect(textarea).toHaveAttribute("aria-invalid", "true");
+    await expect(target.locator('[data-part="shell"]')).toHaveClass(/border-error-base/);
+    await expect(target.getByRole("button", { name: "Remove brief.pdf" })).toBeVisible();
+    await expect(target.getByRole("button", { name: "Send" })).toBeEnabled();
+
+    await textarea.focus();
+    await page.keyboard.press("Enter");
+    await expect(target).not.toHaveAttribute("data-scenario-gate", "retry");
+    await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 10_000 });
+    await expect(target.getByRole("alert")).toHaveCount(0);
+    await expect(target).toContainText("Here is a launch email draft built from brief.pdf:");
+    await expect(target).toContainText("Cold-weather battery life, explained");
+    await expect(target).toContainText("Drafted the launch email");
+    await expect(target.getByRole("button", { name: "Send" })).toBeVisible();
+
+    await frame(page, "composer").getByRole("button", { name: "Replay Composer demo" }).click();
+    await expect(target).toHaveAttribute("data-scenario-gate", "send", { timeout: 10_000 });
+    const replayTextarea = target.getByRole("textbox", { name: "Message" });
+    await replayTextarea.focus();
+    await page.keyboard.press("Enter");
+    await expect(target.getByRole("button", { name: "Stop generating" })).toBeVisible();
+    await target.getByRole("button", { name: "Stop generating" }).click();
+    await expect(target).toContainText("Stopped generating");
+    await expect(target.getByRole("button", { name: "Send" })).toBeVisible();
+    await page.waitForTimeout(1500);
+    await expect(target.getByRole("alert")).toHaveCount(0);
+    await expect(target).toContainText("Stopped generating");
+  });
+
+  test.describe("prefers-reduced-motion", () => {
+    test("basic answer steps through thinking, answer and Sources without animation", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      const target = await openPattern(page, "basic-answer");
+      await expect(target).toHaveAttribute("data-scenario-phase", "idle");
+      await target.getByRole("button", { name: "Play", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-step", "1");
+      await expect(target).toContainText("Thinking about your question…");
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-step", "2");
+      await expect(target).toContainText("Answering…");
+      await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
+      expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-phase", "done");
+      await expect(target).toContainText("Answered");
+      await expect(
+        target.getByRole("link", { name: "Refund policy for annual plans" }),
+      ).toBeVisible();
+    });
+
+    test("coding agent keeps the approve-plan gate and reveals tool work step by step", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      const target = await openPattern(page, "coding-agent");
+      await expect(target).toHaveAttribute("data-scenario-phase", "idle");
+      await target.getByRole("button", { name: "Play", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-step", "1");
+      await expect(target).toContainText("Thinking through the sync banner");
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-step", "2");
+      await expect(target).toContainText("Thought for 3 seconds");
+      await expect(target).toContainText("0 of 4 steps done");
+      expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-gate", "approve-plan");
+      await target.getByRole("button", { name: "Apply plan", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-phase", "stepping");
+      for (let index = 0; index < 4; index += 1) {
+        await target.getByRole("button", { name: "Next step", exact: true }).click();
+      }
+      await expect(target).toHaveAttribute("data-scenario-phase", "done");
+      await expect(target).toContainText("4 of 4 steps done");
+      await expect(target).toContainText("Added a Retry button to the failed sync banner.");
+      await expect(target.locator("[data-trace]")).toHaveCount(3);
+      expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
+    });
+
+    test("composer is disabled while loading and steps through send, error and retry without animation", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      const target = await openPattern(page, "composer");
+      await expect(target).toHaveAttribute("data-scenario-phase", "idle");
+      const textarea = target.getByRole("textbox", { name: "Message" });
+      await expect(textarea).toBeDisabled();
+      await expect(target.locator('[data-part="shell"]')).toHaveAttribute("data-disabled", "true");
+      await expect(target.getByRole("button", { name: "Add attachment" })).toBeDisabled();
+      await expect(target.getByRole("button", { name: /Model and effort:/ })).toBeDisabled();
+
+      await target.getByRole("button", { name: "Play", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-gate", "send");
+      await expect(textarea).toBeEnabled();
+      await expect(target.getByRole("button", { name: "Remove brief.pdf" })).toBeVisible();
+      await expect(target.getByRole("button", { name: "Send" })).toBeEnabled();
+
+      await textarea.focus();
+      await page.keyboard.press("Enter");
+      await expect(target).toHaveAttribute("data-scenario-phase", "stepping");
+      await expect(target).toContainText("Attachment only");
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-step", "2");
+      await expect(target.getByRole("button", { name: "Stop generating" })).toBeVisible();
+      expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
+
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-gate", "retry");
+      await expect(target.getByRole("alert")).toHaveText(
+        "The message could not be sent. Try again.",
+      );
+      await expect(target.getByRole("button", { name: "Remove brief.pdf" })).toBeVisible();
+
+      await textarea.focus();
+      await page.keyboard.press("Enter");
+      await expect(target).toHaveAttribute("data-scenario-phase", "stepping");
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-step", "4");
+      await expect(target).toContainText("Here is a launch email draft built from brief.pdf:");
+      await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-phase", "done");
+      await expect(target).toContainText("Cold-weather battery life, explained");
+      await expect(target).toContainText("Drafted the launch email");
+      expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
+    });
   });
 });

@@ -57,7 +57,7 @@
       {
         "href": "/docs/components/chat",
         "title": "AI Elements",
-        "body": "13 Conversation components and vocabulary live demos spread across component pages."
+        "body": "22 Conversation components and vocabulary live demos spread across component pages."
       },
       {
         "href": "/docs/resources/design-md",
@@ -72,8 +72,20 @@
     ]
   },
   "introDemos": {
-    "field": { "label": "Form", "hint": "Field · Input", "linkLabel": "Field docs →" },
-    "toast": { "label": "Overlay", "hint": "Toast", "linkLabel": "Toast docs →" },
-    "tabs": { "label": "Navigation", "hint": "Tabs", "linkLabel": "Tabs docs →" }
+    "field": {
+      "label": "Form",
+      "hint": "Field · Input",
+      "linkLabel": "Field docs →"
+    },
+    "toast": {
+      "label": "Overlay",
+      "hint": "Toast",
+      "linkLabel": "Toast docs →"
+    },
+    "tabs": {
+      "label": "Navigation",
+      "hint": "Tabs",
+      "linkLabel": "Tabs docs →"
+    }
   }
 }

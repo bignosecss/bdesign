@@ -1,6 +1,8 @@
 "use client";
 
+import { Bubble } from "@bdesign-react/Bubble";
 import { Chat } from "@bdesign-react/Chat";
+import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
@@ -34,9 +36,10 @@ export const ClarifyBeforeActing = () => {
     controller.resolveGate();
   };
 
+  const drafting = step >= 2 || summary !== null;
   const statusLabel = finished
     ? "已起草邮件通讯"
-    : step >= 2 || summary
+    : drafting
       ? "正在起草邮件通讯…"
       : "正在等待你的回答";
 
@@ -49,14 +52,14 @@ export const ClarifyBeforeActing = () => {
             className="min-h-0 flex-1 rounded-lg bg-surface-default"
           >
             <Message from="user" label="用户消息">
-              能帮我准备一下发布的内容吗？
+              <Bubble>能帮我准备一下发布的内容吗？</Bubble>
             </Message>
             {step >= 1 ? (
               <Message from="assistant" label="助手消息">
                 <div className="flex flex-col gap-2">
-                  <span>可以，不过我需要先确认三件事。</span>
+                  <StreamingText variant="typewriter" text="可以，不过我需要先确认三件事。" />
                   <StatusIndicator
-                    variant={step >= 2 || summary ? "phase" : "dots"}
+                    variant={finished ? "phase" : drafting ? "shimmer" : "dots"}
                     label={statusLabel}
                     state={finished ? "done" : "working"}
                   />
@@ -79,12 +82,14 @@ export const ClarifyBeforeActing = () => {
             ) : null}
             {summary ? (
               <Message from="user" label="用户消息">
-                {summary}
+                <Bubble>{summary}</Bubble>
               </Message>
             ) : null}
-            {finished ? (
+            {step >= 3 ? (
               <Message from="assistant" label="助手消息">
-                <StreamingText variant="fade" blocks={RESULT_BLOCKS} />
+                <Markdown streaming={!finished && !controller.reducedMotion} flash>
+                  {finished ? RESULT_MARKDOWN : RESULT_LEAD}
+                </Markdown>
               </Message>
             ) : null}
           </MessageScroller>
@@ -103,7 +108,12 @@ export const ClarifyBeforeActing = () => {
   );
 };
 
-const TRANSITIONS = [{ delay: 450, gate: "clarify" }, { delay: 650 }, { delay: 900 }];
+const TRANSITIONS = [
+  { delay: 450, gate: "clarify" },
+  { delay: 650 },
+  { delay: 900 },
+  { delay: 700 },
+];
 
 const CHANNEL_LABELS: Record<string, string> = {
   newsletter: "邮件通讯",
@@ -147,10 +157,12 @@ const QUESTIONS: QuestionnaireItem[] = [
   },
 ];
 
-const RESULT_BLOCKS = [
-  "主题：20% 发布折扣现已上线。",
+const RESULT_LEAD = "**主题：**20% 发布折扣现已上线。";
+const RESULT_MARKDOWN = [
+  RESULT_LEAD,
+  "",
   "主视觉图和短视频放在开头，后面接两段短文和一个前往商店的按钮。",
-];
+].join("\n");
 
 function summarize(answers: QuestionnaireAnswer[]) {
   const pick = (id: string) => answers.find((answer) => answer.id === id);

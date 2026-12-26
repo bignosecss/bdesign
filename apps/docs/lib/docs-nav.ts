@@ -119,9 +119,6 @@ export function getBreadcrumbs(pathname: string): Crumb[] {
     const slug = parts[2];
     const entry = slug ? registry.find((item) => item.slug === slug) : undefined;
     if (!slug) return [root, { label: routeLabel(locale, "/docs/components", labels.components) }];
-    if (entry?.category === "Conversation") {
-      return [root, { label: labels.aiElements, href: "/docs/patterns/ai" }, { label: entry.name }];
-    }
     return [
       root,
       {
@@ -133,10 +130,16 @@ export function getBreadcrumbs(pathname: string): Crumb[] {
   }
 
   if (parts[1] === "patterns" && parts[2] === "ai") {
-    if (!parts[3]) return [root, { label: labels.aiElements }];
+    const components: Crumb = {
+      label: routeLabel(locale, "/docs/components", labels.components),
+      href: "/docs/components",
+    };
+    const aiPatterns = routeLabel(locale, "/docs/patterns/ai", labels.aiElements);
+    if (!parts[3]) return [root, components, { label: aiPatterns }];
     return [
       root,
-      { label: labels.aiElements, href: "/docs/patterns/ai" },
+      components,
+      { label: aiPatterns, href: "/docs/patterns/ai" },
       { label: routeLabel(locale, path, parts[3]) },
     ];
   }

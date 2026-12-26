@@ -1,7 +1,9 @@
 "use client";
 
+import { Bubble } from "@bdesign-react/Bubble";
 import { Chat } from "@bdesign-react/Chat";
 import { Confirmation } from "@bdesign-react/Confirmation";
+import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
@@ -65,11 +67,13 @@ export const PermissionBeforeAction = () => {
             label="Permission conversation"
             className="min-h-0 flex-1 rounded-lg bg-surface-default"
           >
-            <Message from="user">Publish the three drafts we approved yesterday.</Message>
+            <Message from="user">
+              <Bubble>Publish the three drafts we approved yesterday.</Bubble>
+            </Message>
             {step >= 1 ? (
               <div className="flex flex-col items-start gap-2">
                 <StatusIndicator
-                  variant="phase"
+                  variant={step >= 2 ? "phase" : "dots"}
                   label={statusLabel}
                   state={branch !== null || step >= 3 ? "done" : "working"}
                 />
@@ -104,9 +108,11 @@ export const PermissionBeforeAction = () => {
             ) : null}
             {finished && outcome ? (
               <Message from="assistant">
-                {outcome === "approved"
-                  ? "Published 3 drafts to Wrenfield. They are live on your blog and newsletter."
-                  : "Nothing changed — your 3 drafts are still private."}
+                <Markdown flash>
+                  {outcome === "approved"
+                    ? "Published **3 drafts** to Wrenfield. They are live on your [blog](https://wrenfield.com) and newsletter.\n\n- Cold-weather battery guide\n- How long a charge should last\n- Five habits that drain a battery"
+                    : "Nothing changed — your **3 drafts** are still private."}
+                </Markdown>
               </Message>
             ) : null}
           </MessageScroller>

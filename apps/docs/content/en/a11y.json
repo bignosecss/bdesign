@@ -159,8 +159,8 @@
       "Retry is an inline button triggered by Enter / Space."
     ],
     "semantics": [
-      "Each message is a named group whose name defaults to User / Assistant / System message.",
-      "state=streaming marks the bubble with aria-busy; errors use role=alert and keep the existing text."
+      "Each turn is a named group whose name defaults to User / Assistant / System message; it draws no bubble surface.",
+      "state=streaming marks the message body aria-busy; errors use role=alert and keep the existing text."
     ]
   },
   "InlineCitation": {
@@ -221,12 +221,14 @@
   },
   "PromptInput": {
     "keyboard": [
-      "Enter in the input submits the native form; while generating the button switches to stop.",
-      "The attachment remove button and the send/stop button are both separately focusable."
+      "Enter submits when idle, composition is inactive, the key is not repeating and the draft has text or an attachment; Shift+Enter inserts a newline at any time.",
+      "IME composition and touch keyboards whose Enter has an empty code never submit; Cmd/Ctrl+Enter submits only while idle; Escape is not hijacked.",
+      "The textarea, attachment remove buttons, toolbar controls and the send/stop button are separately focusable; focus returns to the textarea with preventScroll after a submit."
     ],
     "semantics": [
-      "label is associated with the input through an sr-only label; the form is marked aria-busy while generating.",
-      "The send/stop IconButton's accessible name switches with state; the icon is aria-hidden."
+      "label names the textarea through an sr-only label; keyboardHint and error are wired through aria-describedby, and error has role=alert with aria-invalid on the textarea.",
+      "The form is marked aria-busy while generating; the send/stop IconButton switches its accessible name between submitLabel and stopLabel, and its icons are aria-hidden.",
+      "Attachments render as Chips above the textarea inside the shell, each remove button is named Remove <label>, and the shell carries data-disabled with opacity-50 while disabled."
     ]
   },
   "Questionnaire": {
@@ -268,6 +270,92 @@
       "Uses the native `role=progressbar` and exposes `aria-valuenow` / `aria-valuemax`.",
       "`label` is required and associated through `aria-labelledby`.",
       "Only determinate progress is supported; use `StatusIndicator` for indeterminate work."
+    ]
+  },
+  "Bubble": {
+    "keyboard": ["Not focusable; the bubble is a visual surface inside a Message row."],
+    "semantics": [
+      "Renders a plain div; sender, state, actions and retry are owned by Message.",
+      "The variant changes only the surface: raised uses surface-raised; outlined adds border-default."
+    ]
+  },
+  "CodeBlock": {
+    "keyboard": [
+      "The copy button is a native button reached by Tab and activated with Enter or Space.",
+      "Repeated activation restarts the feedback timer without disabling the button."
+    ],
+    "semantics": [
+      "Copy feedback is a visible label change plus a role=status live region; failures are announced, not expressed by color alone.",
+      "Line numbers are aria-hidden and excluded from copied text; code stays real pre/code text."
+    ]
+  },
+  "Markdown": {
+    "keyboard": [
+      "Links and citation pills are focusable by Tab; fenced code copy buttons are their own native buttons.",
+      "Headings keep their native heading level."
+    ],
+    "semantics": [
+      "Raw HTML is ignored and link URLs pass a scheme allowlist; external links open with rel=noopener noreferrer.",
+      "Citation links render as InlineCitation buttons named by the citation label; missing ids fall back to plain text.",
+      "The streaming caret is aria-hidden; the root marks aria-busy while streaming and reduced motion removes fade, blink and flash animation."
+    ]
+  },
+  "Trace": {
+    "keyboard": [
+      "The heading row is a disclosure button when children exist; Enter and Space toggle it.",
+      "Action buttons are separate focus stops and never nest inside the trigger."
+    ],
+    "semantics": [
+      "The trigger exposes aria-expanded; the title includes a screen-reader status suffix (Queued, Running, Done or Error).",
+      "The status mark and decorative icon are aria-hidden; the panel leaves the DOM when collapsed."
+    ]
+  },
+  "Reasoning": {
+    "keyboard": [
+      "Enter and Space on the heading toggle the reasoning body; focus stays on the trigger.",
+      "Steps are reading content inside the panel and are not focusable."
+    ],
+    "semantics": [
+      "Uses the Trace disclosure: aria-expanded on the trigger and a screen-reader status suffix.",
+      "Steps render as an ordered list; the streaming caret is aria-hidden and stays still under reduced motion."
+    ]
+  },
+  "Plan": {
+    "keyboard": [
+      "Enter and Space on the heading row collapse or expand the ordered plan; step rows themselves are not focusable."
+    ],
+    "semantics": [
+      "The ordered list is named by label; each step includes a screen-reader status suffix.",
+      "The heading row carries the overall status suffix and the progress summary text."
+    ]
+  },
+  "Terminal": {
+    "keyboard": [
+      "The copy button is the only focus stop in the header; Enter or Space copies the command, and repeated clicks restart the feedback timer.",
+      "Command and output text are read-only and not focusable."
+    ],
+    "semantics": [
+      "The wrapper is a group named by label; the Trace header shows a status mark and state word.",
+      "Copy success and failure update the button's accessible name and are announced through role=status; the caret is aria-hidden."
+    ]
+  },
+  "Sources": {
+    "keyboard": [
+      "Each source is a single link stop in citation order; Tab moves through the list."
+    ],
+    "semantics": [
+      "Renders an ordered list named by label, with an optional h3 heading; number markers are aria-hidden.",
+      "Link text is the source title and the domain sits beside it outside the link."
+    ]
+  },
+  "ModelSelector": {
+    "keyboard": [
+      "The trigger is one button stop; Enter, Space or ArrowDown opens the menu.",
+      "Arrow keys move between radio items, Home and End jump to the ends, Enter or Space selects, Escape closes and restores focus to the trigger."
+    ],
+    "semantics": [
+      "The trigger's accessible name is “label: visible selection” and contains the visible selection.",
+      "Model and effort are RadioGroups of menuitemradio items with aria-checked and a check indicator; selecting keeps the menu open unless disabled."
     ]
   }
 }

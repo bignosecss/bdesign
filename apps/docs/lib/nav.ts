@@ -9,40 +9,56 @@ export const licenseUrl = "https://github.com/bignosecss/bdesign/blob/main/LICEN
 export type NavMatch = { exact?: string[]; prefixes?: string[]; exclude?: string[] };
 
 export type PrimaryNavItem = NavMatch & {
-  id: "docs" | "components" | "ai-elements" | "foundations";
+  id: "docs" | "components" | "foundations";
   href: string;
   label: string;
 };
 
-/** Conversation components that live under AI 元素 and stay out of 组件. */
+/**
+ * Canonical list of category-"Conversation" components; check-docs keeps these
+ * slugs in sync with lib/registry.ts in both directions.
+ */
 const conversationPaths = [
   "/docs/components/artifact-panel",
+  "/docs/components/bubble",
   "/docs/components/chat",
+  "/docs/components/code-block",
   "/docs/components/confirmation",
   "/docs/components/inline-citation",
+  "/docs/components/markdown",
   "/docs/components/message",
   "/docs/components/message-rail",
   "/docs/components/message-scroller",
+  "/docs/components/model-selector",
+  "/docs/components/plan",
   "/docs/components/prompt-input",
   "/docs/components/questionnaire",
+  "/docs/components/reasoning",
+  "/docs/components/sources",
   "/docs/components/status-indicator",
   "/docs/components/streaming-text",
+  "/docs/components/terminal",
   "/docs/components/tool-call",
   "/docs/components/tool-timeline",
+  "/docs/components/trace",
 ];
 
 export const conversationComponentPaths: readonly string[] = conversationPaths;
 
-/** AI Patterns hub; the AI Elements primary nav item also covers its pattern pages. */
+/** AI Patterns hub and its scenarios, grouped under Components navigation. */
 const aiPatternPaths = ["/docs/patterns/ai"];
 
+/** Path matches per primary-nav id; Components owns the catalog and pattern guides. */
 const NAV_MATCHES: Record<PrimaryNavItem["id"], NavMatch> = {
   docs: { exact: ["/docs", "/docs/getting-started"] },
   components: {
-    prefixes: ["/docs/components", "/docs/patterns/forms", "/docs/patterns/feedback"],
-    exclude: [...conversationPaths, ...aiPatternPaths],
+    prefixes: [
+      ...aiPatternPaths,
+      "/docs/components",
+      "/docs/patterns/forms",
+      "/docs/patterns/feedback",
+    ],
   },
-  "ai-elements": { prefixes: [...aiPatternPaths, ...conversationPaths] },
   foundations: { prefixes: ["/docs/foundations"] },
 };
 

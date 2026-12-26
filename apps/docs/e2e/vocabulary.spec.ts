@@ -22,8 +22,8 @@ const VOCABULARY_PAGES = chatVocabularyComponents.map((component) => ({
 }));
 
 test.describe("AI chat vocabulary on component pages", () => {
-  test("renders all 21 terms with metadata on their owning component pages", async ({ page }) => {
-    expect(chatTerms).toHaveLength(21);
+  test("renders all 27 terms with metadata on their owning component pages", async ({ page }) => {
+    expect(chatTerms).toHaveLength(27);
     let seen = 0;
 
     for (const { slug, terms } of VOCABULARY_PAGES) {
@@ -44,7 +44,7 @@ test.describe("AI chat vocabulary on component pages", () => {
       seen += terms.length;
     }
 
-    expect(seen).toBe(21);
+    expect(seen).toBe(27);
   });
 
   test("pauses and resumes every demo on a vocabulary page", async ({ page }) => {

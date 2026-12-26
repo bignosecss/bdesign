@@ -1,11 +1,12 @@
 "use client";
 
+import { Bubble } from "@bdesign-react/Bubble";
 import { Chat } from "@bdesign-react/Chat";
+import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
 import { StatusIndicator } from "@bdesign-react/StatusIndicator";
-import { StreamingText } from "@bdesign-react/StreamingText";
 import { ToolTimeline, type ToolTimelineItem } from "@bdesign-react/ToolTimeline";
 import { useEffect, useState } from "react";
 import {
@@ -71,12 +72,14 @@ export const FailureAndRetry = () => {
             label="Retry conversation"
             className="min-h-0 flex-1 rounded-lg bg-surface-default"
           >
-            <Message from="user">Sync the changelog and draft the release notes.</Message>
+            <Message from="user">
+              <Bubble>Sync the changelog and draft the release notes.</Bubble>
+            </Message>
             {step >= 1 ? (
               <Message from="assistant" label="Sync progress">
                 <div className="flex w-full flex-col gap-3">
                   <StatusIndicator
-                    variant="phase"
+                    variant={failed || finished ? "phase" : "shimmer"}
                     label={statusLabel}
                     state={failed ? "error" : finished ? "done" : "working"}
                   />
@@ -97,24 +100,19 @@ export const FailureAndRetry = () => {
                 retryLabel="Retry"
                 errorLabel="Response failed"
               >
-                {PARTIAL_TEXT}
+                <Markdown flash>{PARTIAL_TEXT}</Markdown>
               </Message>
             ) : null}
             {retrying ? (
               <Message from="assistant" state="streaming">
-                <div className="flex flex-col gap-1.5">
-                  <span>{PARTIAL_TEXT}</span>
-                  {controller.reducedMotion ? (
-                    <StreamingText variant="fade" blocks={[RESUME_TEXT]} />
-                  ) : (
-                    <StreamingText variant="typewriter" text={RESUME_TEXT} />
-                  )}
-                </div>
+                <Markdown streaming={!controller.reducedMotion} flash>
+                  {RETRY_MARKDOWN}
+                </Markdown>
               </Message>
             ) : null}
             {finished ? (
               <Message from="assistant">
-                <StreamingText variant="fade" blocks={FINAL_BLOCKS} />
+                <Markdown flash>{FINAL_MARKDOWN}</Markdown>
               </Message>
             ) : null}
           </MessageScroller>
@@ -135,9 +133,11 @@ export const FailureAndRetry = () => {
 
 const TRANSITIONS = [{ delay: 600 }, { delay: 900, gate: "retry" }, { delay: 700 }, { delay: 900 }];
 
-const PARTIAL_TEXT = "I found 4 changes since v0.5.2 and started writing the release notes.";
+const PARTIAL_TEXT = "I found **4 changes since v0.5.2** and started writing the release notes.";
 const RESUME_TEXT = "Picking up where it stopped…";
-const FINAL_BLOCKS = [
+const RETRY_MARKDOWN = [PARTIAL_TEXT, "", RESUME_TEXT].join("\n");
+const FINAL_MARKDOWN = [
   "Synced the changelog and drafted the release notes.",
-  "The notes cover 4 fixes and 1 performance improvement since v0.5.2.",
-];
+  "",
+  "The notes cover **4 fixes** and **1 performance improvement** since `v0.5.2`.",
+].join("\n");

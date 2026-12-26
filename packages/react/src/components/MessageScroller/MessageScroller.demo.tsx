@@ -1,5 +1,6 @@
 "use client";
 
+import { Bubble } from "../Bubble/Bubble";
 import { Message } from "../Message/Message";
 import { MessageScroller } from "./MessageScroller";
 
@@ -20,7 +21,7 @@ export const StickToBottom = () => (
       "Commercial queries are a smaller but warmer segment.",
     ].map((line, index) => (
       <Message key={line} from={index % 3 === 0 ? "user" : "assistant"}>
-        {line}
+        {index % 3 === 0 ? <Bubble>{line}</Bubble> : line}
       </Message>
     ))}
   </MessageScroller>

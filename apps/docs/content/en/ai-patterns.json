@@ -1,32 +1,39 @@
 {
   "hub": {
     "layers": {
-      "heading": "Two layers, one element set",
-      "lead": "AI Patterns show how the published Conversation components fit together in real tasks. Every stage runs from local scripted data: no network requests, no real model, and no new package exports.",
+      "heading": "Patterns and elements",
+      "lead": "AI Patterns show how Conversation components work together in real tasks. Each pattern has a scripted demo, and each element page links back to the patterns that use it.",
       "items": {
         "patterns": {
           "title": "AI Patterns",
-          "body": "Six task recipes. Each one fixes the order of steps, the manual decision it must pause for, and the states that copy has to cover."
+          "body": "Task recipes with a scripted demo. Each one sets the order of steps, the manual decision it pauses for, and the states and copy it covers."
         },
         "elements": {
           "title": "AI Elements",
-          "body": "Thirteen Conversation components. They keep their own props, states and accessibility contracts, and each page links back to the patterns that use it."
+          "body": "Conversation components with their own props, states, and accessibility contracts. Each component page links to the patterns that use it."
         }
       }
     },
     "patternList": {
-      "heading": "Six scenarios",
-      "lead": "Each card opens a live stage with Preview and Code, followed by the elements it composes, its states and copy, its manual decision points, and when to reach for it."
+      "heading": "Patterns",
+      "lead": "Open a pattern for its scripted demo, elements, states and copy, decision points, and when to use it."
     },
     "elementList": {
-      "heading": "All 13 elements",
-      "lead": "Every Conversation component appears in at least one scenario. Open a component page for its API, or jump straight to the patterns that use it."
+      "heading": "Elements",
+      "lead": "Choose an element to see which patterns use it and what it does in each one."
     }
   },
   "labels": {
     "usedIn": "Used in",
     "openPattern": "View pattern",
     "openPatternAria": "View {name} pattern",
+    "filterAll": "All elements",
+    "filterGroupAria": "Filter patterns by element",
+    "showingAll": "Showing all {count} patterns",
+    "showingFiltered": "Showing {shown} of {total} patterns that use {element}",
+    "componentPageLink": "{name} component page",
+    "openComponentAria": "Open the {name} component page",
+    "roleInPattern": "What {name} does in this pattern",
     "demoHeading": "Live demo",
     "elementsHeading": "Elements used",
     "statesHeading": "States & copy",
@@ -51,40 +58,48 @@
       "slug": "research-answer",
       "title": "Research and answer",
       "category": "Research",
-      "summary": "Ask why a checkout deploy got slow; the agent runs three ordered research steps, then answers with committed streaming text and an inline citation.",
+      "summary": "Ask why a checkout deploy got slow; the agent runs three ordered research steps, then commits a Markdown answer with a code block and an inline citation.",
       "demoName": "ResearchAnswer",
       "elements": [
         {
-          "component": "StatusIndicator",
-          "role": "Names the current research phase while tools run."
-        },
-        {
-          "component": "ToolTimeline",
-          "role": "Shows the three ordered steps and updates titles in the right tense."
-        },
-        {
-          "component": "StreamingText",
-          "role": "Delivers the composed answer and highlights the committed claim."
-        },
-        {
-          "component": "InlineCitation",
-          "role": "Attaches a source card to the claim inside the answer."
+          "component": "Bubble",
+          "role": "Gives the user question its raised message surface."
         },
         {
           "component": "Chat",
           "role": "Stacks the transcript and composer as the conversation root."
         },
         {
+          "component": "CodeBlock",
+          "role": "Renders the fenced deploy command inside the Markdown answer."
+        },
+        {
+          "component": "InlineCitation",
+          "role": "Attaches a source card to the claim through the Markdown citation link."
+        },
+        {
+          "component": "Markdown",
+          "role": "Delivers the assistant answer in committed blocks with fade, caret, markdown-flash and the citation."
+        },
+        {
+          "component": "Message",
+          "role": "Aligns the user and assistant turns without drawing a bubble."
+        },
+        {
           "component": "MessageScroller",
           "role": "Bounds the transcript and keeps the newest message in view."
         },
         {
-          "component": "Message",
-          "role": "Separates the user question from the assistant answer."
-        },
-        {
           "component": "PromptInput",
           "role": "Frames the question as a real composer below the transcript."
+        },
+        {
+          "component": "StatusIndicator",
+          "role": "Phase swaps the current research step and the finished label."
+        },
+        {
+          "component": "ToolTimeline",
+          "role": "Shows the three ordered steps and updates titles in the right tense."
         }
       ],
       "decisions": [],
@@ -92,7 +107,7 @@
         {
           "state": "Researching",
           "trigger": "Stage enters view, or Play is pressed under reduced motion.",
-          "copy": "StatusIndicator “Researching checkout deploys…” and step 1 of 3 running."
+          "copy": "StatusIndicator phase “Researching checkout deploys…” and step 1 of 3 running."
         },
         {
           "state": "Gathering evidence",
@@ -101,23 +116,18 @@
         },
         {
           "state": "Answering",
-          "trigger": "All three steps finish.",
-          "copy": "StreamingText answer with InlineCitation “1” and emphasis on “the 14:05 deploy”."
+          "trigger": "All three steps finish; the answer commits in two blocks.",
+          "copy": "Markdown answer starts with “the 14:05 deploy” (stream-in fade, caret, markdown-flash) and InlineCitation “1”; the next tick commits the list and CodeBlock “bash” and stops the caret."
         },
         {
           "state": "Done",
           "trigger": "Answer is committed; the stage stops.",
-          "copy": "StatusIndicator done: “Research complete” and timeline heading “Researched in 3 steps”; the final answer stays visible."
-        },
-        {
-          "state": "Error",
-          "trigger": "A tool step fails before the answer starts.",
-          "copy": "ToolTimeline error row “Could not read build logs” and StatusIndicator error: “Research stopped”."
+          "copy": "StatusIndicator done: “Research complete” and timeline heading “Researched in 3 steps”; the final Markdown answer stays visible without a caret."
         },
         {
           "state": "Reduced motion",
           "trigger": "The system prefers reduced motion.",
-          "copy": "Initial state with Play; Next step advances instantly; no shimmer, typing or row-in motion."
+          "copy": "Initial state with Play; Next step advances instantly; no fade, caret or token flash animation; flashed tokens keep a static accent-container fill."
         }
       ],
       "whenToUse": "The answer depends on ordered tool evidence and one or two sources the reader can open without leaving the thread.",
@@ -145,36 +155,44 @@
       "slug": "permission",
       "title": "Permission before action",
       "category": "Permission",
-      "summary": "The user asks to publish three drafts; a tool call shows exactly what will change, and an inline confirmation waits for Allow or Deny before anything happens.",
+      "summary": "The user asks to publish three drafts; a tool call shows exactly what will change, and an inline confirmation waits for Allow or Deny before anything happens; the outcome arrives as Markdown.",
       "demoName": "PermissionBeforeAction",
       "elements": [
         {
-          "component": "ToolCall",
-          "role": "Expands to the concrete drafts and destination before the decision."
-        },
-        {
-          "component": "Confirmation",
-          "role": "Asks for permission inline with equal Allow and Deny actions and announces the result."
-        },
-        {
-          "component": "StatusIndicator",
-          "role": "Moves from preparing to the chosen branch result."
+          "component": "Bubble",
+          "role": "Holds the user's publish request."
         },
         {
           "component": "Chat",
           "role": "Keeps the permission card inside the conversation column."
         },
         {
+          "component": "Confirmation",
+          "role": "Asks for permission inline with equal Allow and Deny actions and announces the result."
+        },
+        {
+          "component": "Markdown",
+          "role": "Delivers the approved or denied outcome with markdown-flash."
+        },
+        {
+          "component": "Message",
+          "role": "Carries the request and branch outcome without a bubble on the assistant reply."
+        },
+        {
           "component": "MessageScroller",
           "role": "Keeps the transcript bounded while the confirmation sits inline."
         },
         {
-          "component": "Message",
-          "role": "Carries the request and the branch outcome as messages."
-        },
-        {
           "component": "PromptInput",
           "role": "Stays usable before and after the decision."
+        },
+        {
+          "component": "StatusIndicator",
+          "role": "Uses dots for the short preparation wait, then phase swaps for the gate and outcome."
+        },
+        {
+          "component": "ToolCall",
+          "role": "Expands to the concrete drafts and destination before the decision."
         }
       ],
       "decisions": [
@@ -191,27 +209,27 @@
         {
           "state": "Preparing",
           "trigger": "Stage enters view.",
-          "copy": "ToolCall running “Checking 3 draft posts”; StatusIndicator “Preparing to publish 3 drafts…”."
+          "copy": "ToolCall running “Checking 3 draft posts”; StatusIndicator dots “Preparing to publish 3 drafts…”."
         },
         {
           "state": "Waiting for approval",
           "trigger": "ToolCall finishes and the stage pauses at its manual gate.",
-          "copy": "Confirmation title “Publish 3 drafts to Wrenfield?” with Allow and Deny side by side; StatusIndicator “Waiting for approval”."
+          "copy": "Confirmation title “Publish 3 drafts to Wrenfield?” with Allow and Deny side by side; StatusIndicator phase “Waiting for approval”."
         },
         {
           "state": "Approved",
           "trigger": "The user chooses Allow.",
-          "copy": "Confirmation role=status “Approved — the action is live”; ToolCall “Published 3 drafts” done; Message “Published 3 drafts to Wrenfield. They are live on your blog and newsletter.”; StatusIndicator done “Published 3 drafts”."
+          "copy": "Confirmation role=status “Approved — the action is live”; ToolCall “Published 3 drafts” done; StatusIndicator done “Published 3 drafts”; Markdown outcome “Published 3 drafts to Wrenfield…” with a linked list and markdown-flash."
         },
         {
           "state": "Denied",
           "trigger": "The user chooses Deny.",
-          "copy": "Confirmation role=status “Denied — nothing happened”; ToolCall “Prepared 3 drafts” with meta “No changes”; Message “Nothing changed — your 3 drafts are still private.”; StatusIndicator done “Nothing was published”."
+          "copy": "Confirmation role=status “Denied — nothing happened”; ToolCall “Prepared 3 drafts” with meta “No changes”; StatusIndicator done “Nothing was published”; Markdown outcome “Nothing changed — your 3 drafts are still private.” with markdown-flash."
         },
         {
           "state": "Reduced motion",
           "trigger": "The system prefers reduced motion.",
-          "copy": "Play and Next step advance instantly; Allow and Deny still branch to their different outcomes."
+          "copy": "Play and Next step advance instantly; Allow and Deny still branch to their different outcomes without motion."
         }
       ],
       "whenToUse": "An action changes public or shared state and the user should see the exact target before approving.",
@@ -239,36 +257,44 @@
       "slug": "clarify",
       "title": "Clarify before acting",
       "category": "Clarification",
-      "summary": "A vague request arrives; a single inline questionnaire collects one choice, several assets, and free-text detail, then turns the answers into a user message and a short answer.",
+      "summary": "A vague request arrives; a single inline questionnaire collects one choice, several assets, and free-text detail, then turns the answers into a Bubble user message and a short Markdown answer.",
       "demoName": "ClarifyBeforeActing",
       "elements": [
+        {
+          "component": "Bubble",
+          "role": "Holds the vague request and the submitted answer summary."
+        },
+        {
+          "component": "Chat",
+          "role": "Hosts the question card and result inside the same conversation."
+        },
+        {
+          "component": "Markdown",
+          "role": "Streams the drafted newsletter result in committed blocks with caret and markdown-flash."
+        },
+        {
+          "component": "Message",
+          "role": "Aligns the request, the typed opening line, the questionnaire and the result."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Keeps the question and summarized answers in one bounded transcript."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Remains below the thread as the composer."
+        },
         {
           "component": "Questionnaire",
           "role": "Asks one single-select, one multi-select and one free-text question with explicit submit."
         },
         {
           "component": "StatusIndicator",
-          "role": "Shows that the agent is waiting for answers, then drafting."
+          "role": "Uses dots while waiting for answers, shimmer while drafting and phase for the done label."
         },
         {
           "component": "StreamingText",
-          "role": "Delivers the short result once the answers are in."
-        },
-        {
-          "component": "Chat",
-          "role": "Hosts the question card inside the same conversation."
-        },
-        {
-          "component": "MessageScroller",
-          "role": "Keeps the question and the summarized answers in one bounded transcript."
-        },
-        {
-          "component": "Message",
-          "role": "Renders the vague request and the submitted summary as user turns."
-        },
-        {
-          "component": "PromptInput",
-          "role": "Remains below the thread as the composer."
+          "role": "Types the short opening line before the questionnaire; the result itself renders as Markdown."
         }
       ],
       "decisions": [
@@ -285,32 +311,32 @@
         {
           "state": "Asking",
           "trigger": "The vague request reaches the agent and the stage pauses at its manual gate.",
-          "copy": "Questionnaire “Launch prep questions” with questions 1 of 3 to 3 of 3; StatusIndicator “Waiting for your answers”."
+          "copy": "Questionnaire “Launch prep questions” with questions 1 of 3 to 3 of 3; StreamingText types the short intro “Sure — I need three details first.”; StatusIndicator dots “Waiting for your answers”."
         },
         {
           "state": "Answered",
           "trigger": "The user answers and presses Send answers.",
-          "copy": "The card is replaced by a user Message: “Channel: Email newsletter · Assets: Hero image, Short video · Extra: Mention the 20% launch discount.”"
+          "copy": "The card is replaced by a user Bubble message: “Channel: Email newsletter · Assets: Hero image, Short video · Extra: Mention the 20% launch discount.”"
         },
         {
           "state": "Skipping",
           "trigger": "The user presses Skip on a question.",
-          "copy": "That answer is recorded as “Skipped” in the summary message; the last question still requires an explicit submit."
+          "copy": "That answer is recorded as “Skipped” in the summary Bubble message; the last question still requires an explicit submit."
         },
         {
           "state": "Drafting",
           "trigger": "Answers are submitted.",
-          "copy": "StatusIndicator working “Drafting the email newsletter…”; the assistant continues with a short StreamingText result."
+          "copy": "StatusIndicator shimmer “Drafting the email newsletter…”; the assistant Markdown result starts streaming with a caret and markdown-flash on “Subject:”."
         },
         {
           "state": "Done",
           "trigger": "The result is visible and the stage stops.",
-          "copy": "StatusIndicator done “Drafted the email newsletter”; summary and result stay in the thread."
+          "copy": "StatusIndicator done “Drafted the email newsletter”; the second Markdown block commits with stream-in fade and the caret stops; summary and result stay in the thread."
         },
         {
           "state": "Reduced motion",
           "trigger": "The system prefers reduced motion.",
-          "copy": "Play and Next step advance instantly; the questionnaire, Skip and Send answers still work."
+          "copy": "Play and Next step advance instantly; the intro appears in full with no caret or animations; the questionnaire, Skip and Send answers still work."
         }
       ],
       "whenToUse": "The request leaves out choices the agent cannot safely guess, and a few structured questions will unblock a much better answer.",
@@ -342,32 +368,40 @@
       "demoName": "LongTaskWithArtifact",
       "elements": [
         {
-          "component": "ToolTimeline",
-          "role": "Runs the three ordered task steps with a heading that summarizes progress."
-        },
-        {
           "component": "ArtifactPanel",
           "role": "Pushes the chat column and opens the checklist beside it; focus moves only on explicit open or close."
         },
         {
-          "component": "StatusIndicator",
-          "role": "Names the active step and the finished result."
+          "component": "Bubble",
+          "role": "Holds the user's task request."
         },
         {
           "component": "Chat",
           "role": "Stays mounted and usable while the artifact is open."
         },
         {
-          "component": "MessageScroller",
-          "role": "Keeps the conversation bounded inside the narrowed column."
+          "component": "Markdown",
+          "role": "Delivers the final handoff sentence with markdown-flash."
         },
         {
           "component": "Message",
           "role": "Carries the request and the handoff to the artifact."
         },
         {
+          "component": "MessageScroller",
+          "role": "Keeps the conversation bounded inside the narrowed column."
+        },
+        {
           "component": "PromptInput",
           "role": "Remains usable after the artifact opens."
+        },
+        {
+          "component": "StatusIndicator",
+          "role": "Phase swaps the named task step and the finished result."
+        },
+        {
+          "component": "ToolTimeline",
+          "role": "Runs the three ordered task steps with a heading that summarizes progress."
         }
       ],
       "decisions": [
@@ -380,17 +414,17 @@
         {
           "state": "Planning",
           "trigger": "Stage enters view.",
-          "copy": "ToolTimeline “Reading source notes” running, “Drafting checklist items” and “Formatting the artifact” queued; StatusIndicator “Planning the checklist…”."
+          "copy": "ToolTimeline “Reading source notes” running, “Drafting checklist items” and “Formatting the artifact” queued; StatusIndicator phase “Planning the checklist…”."
         },
         {
           "state": "Running",
           "trigger": "Each task step completes.",
-          "copy": "Headings “Running step 2 of 3” and “Running step 3 of 3”; StatusIndicator “Drafting checklist items…” then “Formatting the artifact…”."
+          "copy": "Headings “Running step 2 of 3” and “Running step 3 of 3”; StatusIndicator phase “Drafting checklist items…” then “Formatting the artifact…”."
         },
         {
           "state": "Reviewing artifact",
           "trigger": "All steps finish.",
-          "copy": "Heading “Finished in 3 steps”; StatusIndicator done “Drafted the checklist”; ArtifactPanel opens with the “Launch checklist” preview and Message “The launch checklist is ready in the artifact panel.”"
+          "copy": "Heading “Finished in 3 steps”; StatusIndicator done “Drafted the checklist”; ArtifactPanel opens with the “Launch checklist” preview and Markdown “The launch checklist is ready in the artifact panel.” with markdown-flash."
         },
         {
           "state": "Closed",
@@ -433,28 +467,24 @@
       "slug": "failure-retry",
       "title": "Failure and retry",
       "category": "Recovery",
-      "summary": "A changelog sync fails halfway; the timeline summarizes the failure, the answer keeps its partial text in the error state, and an inline Retry resumes the failed step only when the user asks.",
+      "summary": "A changelog sync fails halfway; the timeline summarizes the failure, the Markdown answer keeps its partial text in the error state, and an inline Retry resumes the failed step only when the user asks.",
       "demoName": "FailureAndRetry",
       "elements": [
         {
-          "component": "ToolTimeline",
-          "role": "Shows the failed step and changes its heading to summarize the failure."
-        },
-        {
-          "component": "Message",
-          "role": "Enters state error, keeps partial text and offers inline Retry; becomes streaming again while retrying."
-        },
-        {
-          "component": "StreamingText",
-          "role": "Types the resumed progress, then delivers the completed answer."
-        },
-        {
-          "component": "StatusIndicator",
-          "role": "Moves from working to error and back to done."
+          "component": "Bubble",
+          "role": "Holds the user's sync request."
         },
         {
           "component": "Chat",
           "role": "Keeps the failure and recovery inside the same thread."
+        },
+        {
+          "component": "Markdown",
+          "role": "Keeps the partial text, the resumed streaming answer and the final notes in committed Markdown blocks."
+        },
+        {
+          "component": "Message",
+          "role": "Enters state error, keeps partial Markdown and offers inline Retry; becomes streaming again while retrying."
         },
         {
           "component": "MessageScroller",
@@ -463,39 +493,47 @@
         {
           "component": "PromptInput",
           "role": "Stays available for a different request."
+        },
+        {
+          "component": "StatusIndicator",
+          "role": "Uses shimmer while syncing or retrying and phase swaps for the failed and done labels."
+        },
+        {
+          "component": "ToolTimeline",
+          "role": "Shows the failed step and changes its heading to summarize the failure."
         }
       ],
       "decisions": [
         {
           "title": "Retry is the only way forward",
-          "body": "The error state stays put for as long as the user needs; there is no timer and no automatic retry. Pressing Retry re-runs only the failed step and preserves the partial text."
+          "body": "The error state stays put for as long as the user needs; there is no timer and no automatic retry. Pressing Retry re-runs only the failed step and preserves the partial Markdown text."
         }
       ],
       "states": [
         {
           "state": "Running",
           "trigger": "Stage enters view.",
-          "copy": "ToolTimeline “Read the changelog” done and “Generating release notes” running; StatusIndicator “Syncing the changelog…”."
+          "copy": "ToolTimeline “Read the changelog” done and “Generating release notes” running; StatusIndicator shimmer “Syncing the changelog…”."
         },
         {
           "state": "Failed",
           "trigger": "The second step fails; the stage pauses at its manual gate.",
-          "copy": "Heading “Failed after 2 steps”; error row “Couldn't generate release notes”; StatusIndicator error “Sync failed”; Message state error keeps “I found 4 changes since v0.5.2 and started writing the release notes.” and shows Retry."
+          "copy": "Heading “Failed after 2 steps”; error row “Couldn't generate release notes”; StatusIndicator phase error “Sync failed”; Message state error shows the partial Markdown “I found 4 changes since v0.5.2 and started writing the release notes.” with inline Retry."
         },
         {
           "state": "Retrying",
           "trigger": "The user presses Retry. Nothing retries automatically.",
-          "copy": "The second step runs again; StatusIndicator “Retrying release notes…”; Message state streaming keeps the partial text and types “Picking up where it stopped…”."
+          "copy": "The second step runs again; StatusIndicator shimmer “Retrying release notes…”; Message state streaming renders committed Markdown blocks with caret and markdown-flash: “I found 4 changes since v0.5.2…” plus “Picking up where it stopped…”."
         },
         {
           "state": "Done",
           "trigger": "The retried step completes and the answer streams.",
-          "copy": "Heading “Synced in 2 steps”; StatusIndicator done “Synced the changelog”; complete Message with the release notes summary."
+          "copy": "Heading “Synced in 2 steps”; StatusIndicator phase done “Synced the changelog”; complete Markdown answer “Synced the changelog and drafted the release notes.” with markdown-flash."
         },
         {
           "state": "Reduced motion",
           "trigger": "The system prefers reduced motion.",
-          "copy": "Play and Next step advance instantly; the retry control still gates recovery and the typewriter shows its full text at once."
+          "copy": "Play and Next step advance instantly; the retry control still gates recovery; no caret or fade animation; the full text appears at once."
         }
       ],
       "whenToUse": "A recoverable tool failure interrupts an answer, and the user should decide whether to spend another attempt.",
@@ -523,9 +561,25 @@
       "slug": "long-conversation",
       "title": "Long conversation",
       "category": "Navigation",
-      "summary": "A multi-turn thread grows past the viewport; the message rail previews turns and jumps to any user message while the scroller follows new messages or returns to the latest.",
+      "summary": "A multi-turn thread grows past the viewport; user turns sit in Bubble, assistant turns render as Markdown, and the message rail previews and jumps to any user message while the scroller follows new messages or returns to the latest.",
       "demoName": "LongConversation",
       "elements": [
+        {
+          "component": "Bubble",
+          "role": "Holds each user turn in the long thread."
+        },
+        {
+          "component": "Chat",
+          "role": "Holds the rail, bounded scroller and composer in one column."
+        },
+        {
+          "component": "Markdown",
+          "role": "Delivers each assistant turn with committed-block fade, streaming caret and markdown-flash."
+        },
+        {
+          "component": "Message",
+          "role": "Aligns each user and assistant turn in the thread."
+        },
         {
           "component": "MessageRail",
           "role": "Previews a turn on hover or keyboard focus and jumps to the chosen user message."
@@ -533,14 +587,6 @@
         {
           "component": "MessageScroller",
           "role": "Follows new messages, pauses when the user scrolls away, and offers Jump to latest."
-        },
-        {
-          "component": "Message",
-          "role": "Renders each user and assistant turn in the thread."
-        },
-        {
-          "component": "Chat",
-          "role": "Holds the rail, bounded scroller and composer in one column."
         },
         {
           "component": "PromptInput",
@@ -561,7 +607,7 @@
         {
           "state": "Following",
           "trigger": "Turns arrive while the reader stays at the bottom.",
-          "copy": "MessageScroller sticks to the newest message; Jump to latest stays hidden."
+          "copy": "MessageScroller sticks to the newest message; each assistant Markdown turn arrives with committed-block fade, streaming caret and markdown-flash; Jump to latest stays hidden."
         },
         {
           "state": "Reading back",
@@ -586,7 +632,7 @@
         {
           "state": "Reduced motion",
           "trigger": "The system prefers reduced motion.",
-          "copy": "Play and Next step advance instantly; rail previews and jumps keep working without scale or opacity transitions."
+          "copy": "Play and Next step advance instantly; no caret, fade or markdown-flash motion; rail previews and jumps keep working without scale or opacity transitions."
         }
       ],
       "whenToUse": "A thread has enough turns that the reader needs a minimap and an explicit way back to the newest message.",
@@ -609,6 +655,360 @@
         }
       ],
       "related": ["long-task", "clarify"]
+    },
+    {
+      "slug": "basic-answer",
+      "title": "Basic answer",
+      "category": "Baseline",
+      "summary": "Ask a direct question; the assistant shows a thinking status, streams a short Markdown answer with an inline citation, and lists the source below without any tool work.",
+      "demoName": "BasicAnswer",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "Gives the user question its raised message surface."
+        },
+        {
+          "component": "Chat",
+          "role": "Stacks the transcript and composer as the conversation root."
+        },
+        {
+          "component": "InlineCitation",
+          "role": "Renders the numbered citation inside the Markdown answer and opens the source card on hover or focus."
+        },
+        {
+          "component": "Markdown",
+          "role": "Streams the answer with the citation resolved and flashes committed tokens."
+        },
+        {
+          "component": "Message",
+          "role": "Aligns the user and assistant turns and holds the Copy answer action."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Bounds the transcript so the composer stays pinned below it."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Keeps a real composer under the answer for a follow-up."
+        },
+        {
+          "component": "Sources",
+          "role": "Lists the cited source as a keyboard-reachable link with its title and domain."
+        },
+        {
+          "component": "StatusIndicator",
+          "role": "Swaps from a shimmer while thinking to a phase label when the answer is done."
+        }
+      ],
+      "decisions": [],
+      "states": [
+        {
+          "state": "Thinking",
+          "trigger": "Stage enters view, or Play is pressed under reduced motion.",
+          "copy": "StatusIndicator shimmer “Thinking about your question…” while the composer stays idle."
+        },
+        {
+          "state": "Answering",
+          "trigger": "The first transition finishes; the answer starts streaming.",
+          "copy": "Phase label “Answering…” and a partial Markdown paragraph with InlineCitation “1”; the caret shows until the answer completes."
+        },
+        {
+          "state": "Done",
+          "trigger": "The second transition finishes; the full answer and Sources commit.",
+          "copy": "StatusIndicator done “Answered”; Markdown adds “After the 14-day window, the plan renews monthly and you can cancel at any time.”, Copy answer sits in the Message actions row, and Sources lists “Refund policy for annual plans · wrenfield.com”."
+        },
+        {
+          "state": "Copy answer",
+          "trigger": "The assistant turn is hovered or focused and Copy answer is pressed.",
+          "copy": "The button label changes to “Copied” and the plain answer text is written to the clipboard."
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "No caret or token flash; the status changes instantly; Play and Next step advance through the same copy."
+        }
+      ],
+      "whenToUse": "A direct question needs a short Markdown answer, optionally backed by one or two sources, without tool steps or approvals.",
+      "whenNotToUse": [
+        {
+          "case": "The answer depends on ordered tool work or shell output.",
+          "alternative": "Show reasoning, a plan and tool evidence around the answer.",
+          "target": {
+            "kind": "pattern",
+            "slug": "coding-agent"
+          }
+        },
+        {
+          "case": "The answer cites several sources that need a longer research trail.",
+          "alternative": "Walk through ordered research steps before answering.",
+          "target": {
+            "kind": "pattern",
+            "slug": "research-answer"
+          }
+        },
+        {
+          "case": "Waiting is a real measurable percentage.",
+          "alternative": "Track the measurable work with a progress bar.",
+          "target": {
+            "kind": "component",
+            "name": "Progress"
+          }
+        }
+      ],
+      "related": ["research-answer", "composer"]
+    },
+    {
+      "slug": "coding-agent",
+      "title": "Coding agent",
+      "category": "Coding",
+      "summary": "Ask for a code change; the agent shows its reasoning, writes a plan and pauses for approval, edits files, runs tests in a Terminal, then commits a Markdown summary with a code block.",
+      "demoName": "CodingAgent",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "Gives the user change request its raised message surface."
+        },
+        {
+          "component": "Chat",
+          "role": "Stacks the scripted work transcript and composer as the conversation root."
+        },
+        {
+          "component": "CodeBlock",
+          "role": "Renders the fenced tsx example inside the final Markdown summary."
+        },
+        {
+          "component": "Confirmation",
+          "role": "Pauses at the approve-plan gate with equal Apply plan and Stop actions and reports the branch result."
+        },
+        {
+          "component": "Markdown",
+          "role": "Delivers the final summary in committed blocks with flash and renders the command's fenced example."
+        },
+        {
+          "component": "Message",
+          "role": "Aligns the user turn, the agent work stack and the final summary."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Bounds the transcript and keeps the newest work in view with stick-to-bottom."
+        },
+        {
+          "component": "Plan",
+          "role": "Lists the four ordered planning steps with per-step status and a done-count summary."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Keeps a real composer under the transcript for a follow-up."
+        },
+        {
+          "component": "Reasoning",
+          "role": "Shows the collapsible reasoning steps while thinking, then the collapsed “Thought for 3 seconds” row."
+        },
+        {
+          "component": "Terminal",
+          "role": "Runs pnpm test src/sync with streamed output, a status word and command copy."
+        },
+        {
+          "component": "ToolTimeline",
+          "role": "Lists the file read and edits on a rail while work advances."
+        },
+        {
+          "component": "Trace",
+          "role": "Provides the shared step shell and disclosure behind Reasoning, Plan and Terminal."
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Approve the plan before edits",
+          "body": "The stage pauses at the approve-plan gate after the plan is written. Apply plan runs the edits and tests; Stop leaves every file unchanged and ends with the stopped summary."
+        }
+      ],
+      "states": [
+        {
+          "state": "Thinking",
+          "trigger": "Stage enters view, or Play is pressed under reduced motion.",
+          "copy": "Reasoning opens with “Thinking through the sync banner”, two steps streaming and the caret; the composer stays idle."
+        },
+        {
+          "state": "Plan ready",
+          "trigger": "The first two transitions finish.",
+          "copy": "Reasoning collapses to “Thought for 3 seconds” with three steps; Plan appears as “Plan · 0 of 4 steps done” with four queued steps; Confirmation opens “Apply the plan and run the tests?” with Apply plan and Stop."
+        },
+        {
+          "state": "Approved",
+          "trigger": "Apply plan is pressed and the approve-plan gate releases.",
+          "copy": "Confirmation reports “Plan approved — editing files”; ToolTimeline shows “Editing file 1 of 2”; Plan marks the first step running."
+        },
+        {
+          "state": "Editing and tests",
+          "trigger": "Each transition after approval.",
+          "copy": "Plan advances to “2 of 4 steps done”, then “3 of 4 steps done”; ToolTimeline heading moves from “Editing file 2 of 2” to “Edited 2 files”; Terminal switches from running “RUN  v3.2.4 /app” with a caret to done “Tests  3 passed (3)”."
+        },
+        {
+          "state": "Summary",
+          "trigger": "The last transition completes.",
+          "copy": "Plan shows “4 of 4 steps done”; Terminal is done; Markdown commits “Added a Retry button to the failed sync banner.” and the tsx CodeBlock."
+        },
+        {
+          "state": "Stopped",
+          "trigger": "Stop is pressed at the approve-plan gate.",
+          "copy": "Confirmation reports “Stopped — no files changed”; ToolTimeline and Terminal never render; the final Markdown reads “Stopped before editing — no files changed.”"
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "No caret, row movement or token flash; Play and Next step advance instantly and the approve-plan gate still waits for Apply plan or Stop."
+        }
+      ],
+      "whenToUse": "A change request needs more than one agent step: visible reasoning, an ordered plan with an approval decision, file edits, a shell test run and a summary.",
+      "whenNotToUse": [
+        {
+          "case": "The question only needs a short answer and a source.",
+          "alternative": "Answer directly with a status and a cited Markdown reply.",
+          "target": {
+            "kind": "pattern",
+            "slug": "basic-answer"
+          }
+        },
+        {
+          "case": "The agent only needs a permission prompt with no plan or tool trail.",
+          "alternative": "Pause for a single allow or deny decision.",
+          "target": {
+            "kind": "pattern",
+            "slug": "permission"
+          }
+        },
+        {
+          "case": "Waiting time is a real measurable percentage.",
+          "alternative": "Track measurable work with a progress bar.",
+          "target": {
+            "kind": "component",
+            "name": "Progress"
+          }
+        }
+      ],
+      "related": ["research-answer", "permission", "composer"]
+    },
+    {
+      "slug": "composer",
+      "title": "Composer",
+      "category": "Composer",
+      "summary": "Write in a composer with removable attachments and a combined model and effort trigger in the toolbar; send an attachment-only draft, pause on a failed send, retry with Enter, stop while generating, and read the follow-up answer.",
+      "demoName": "Composer",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "Shows the earlier question, the attachment-only draft and any typed follow-up."
+        },
+        {
+          "component": "Chat",
+          "role": "Stacks the transcript and composer as the conversation root."
+        },
+        {
+          "component": "Markdown",
+          "role": "Delivers the prior answer and the streamed launch-email draft."
+        },
+        {
+          "component": "Message",
+          "role": "Aligns the user, assistant and system hint turns around the composer."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Bounds the transcript and pins the newest turn above the composer."
+        },
+        {
+          "component": "ModelSelector",
+          "role": "Sits in the PromptInput toolbar and combines the model and effort choices into one labelled trigger."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Owns the auto-growing textarea, attachment chips, toolbar slot, generating state, error and disabled shell, and Enter handling."
+        },
+        {
+          "component": "StatusIndicator",
+          "role": "Reports reconnecting, drafting, interrupted, stopped and drafted states with matching variants."
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Send the attachment-only draft",
+          "body": "The stage waits at the send gate after reconnecting until Enter or Send submits the restored brief.pdf attachment, so the draft is sent without text."
+        },
+        {
+          "title": "Retry the failed send",
+          "body": "After the simulated send failure the stage waits at the retry gate with the error and attachment restored; Enter or Send retries, and the draft is not lost."
+        }
+      ],
+      "states": [
+        {
+          "state": "Loading",
+          "trigger": "Stage enters view, or Play is pressed under reduced motion.",
+          "copy": "Composer is disabled with the brief.pdf chip; the dots status reads “Reconnecting to the workspace…”; the attach control and ModelSelector are disabled."
+        },
+        {
+          "state": "Ready to send",
+          "trigger": "The first transition finishes and the send gate waits.",
+          "copy": "Composer enables with the brief.pdf chip and empty text; the system notice reads “Press Enter or Send to send the attachment-only draft.”; the trigger reads “Model and effort: Wrenfield 2 · Medium”."
+        },
+        {
+          "state": "Generating",
+          "trigger": "Enter or Send resolves the send gate.",
+          "copy": "The user bubble shows “brief.pdf · Attachment only”; the composer swaps Send for Stop and marks the form aria-busy; the shimmer status reads “Drafting the launch email…”; model, effort and attach controls disable."
+        },
+        {
+          "state": "Error and retry",
+          "trigger": "The simulated send fails and the retry gate waits.",
+          "copy": "StatusIndicator error reads “Draft interrupted”; PromptInput renders the alert “The message could not be sent. Try again.” with border-error-base, aria-invalid and brief.pdf restored so Enter or Send retries."
+        },
+        {
+          "state": "Answer",
+          "trigger": "Retry resolves the gate and the answer streams.",
+          "copy": "Markdown streams “Here is a launch email draft built from brief.pdf:” with the caret, then completes with “Subject: Cold-weather battery life, explained” and three bullets; the status reads “Drafted the launch email”; the composer returns to idle."
+        },
+        {
+          "state": "Stopped",
+          "trigger": "Stop is pressed while generating.",
+          "copy": "The status reads “Stopped generating”, the answer and error are suppressed, and the composer returns to idle with the attachment cleared."
+        },
+        {
+          "state": "Model and effort",
+          "trigger": "The ModelSelector trigger is opened.",
+          "copy": "The menu lists Model and Effort radio groups; choosing Wrenfield 1 or High updates the trigger and keeps the menu open until Escape."
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "The caret, shimmer and step swaps stay static; Play and Next step advance through loading, send, generating, error, retry and answer instantly."
+        }
+      ],
+      "whenToUse": "A conversation needs a real composer with attachments, model and effort controls, a generating stop action, error and disabled states, and attachment-only sends.",
+      "whenNotToUse": [
+        {
+          "case": "The user only needs to read a finished answer.",
+          "alternative": "Render the question and answer without a composer edit loop.",
+          "target": {
+            "kind": "pattern",
+            "slug": "basic-answer"
+          }
+        },
+        {
+          "case": "Only a one-off allow or deny confirmation is needed.",
+          "alternative": "Keep the context and ask for permission inline.",
+          "target": {
+            "kind": "component",
+            "name": "Confirmation"
+          }
+        },
+        {
+          "case": "Only a single-line value with no attachments or toolbar.",
+          "alternative": "Use a compact text input.",
+          "target": {
+            "kind": "component",
+            "name": "Input"
+          }
+        }
+      ],
+      "related": ["basic-answer", "failure-retry", "coding-agent"]
     }
   ]
 }

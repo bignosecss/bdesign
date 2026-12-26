@@ -447,7 +447,7 @@
     ],
     "variants": {},
     "states": {},
-    "example": "<Chat className=\"h-96\"><MessageScroller label=\"Conversation\"><Message from=\"assistant\">…</Message></MessageScroller><PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
+    "example": "<Chat className=\"h-96\"><MessageScroller label=\"Conversation\"><Message from=\"user\"><Bubble>…</Bubble></Message><Message from=\"assistant\"><Markdown>…</Markdown></Message></MessageScroller><PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
     "counterExample": "<div className=\"flex flex-col gap-2\"><PromptInput … /></div>（漏掉 min-h-0，滚动区无法收缩）",
     "limits": {
       "layout": "仅提供 flex min-h-0 flex-col gap-3 的布局语义；消息、滚动、输入与产物行为由各自组件负责。",
@@ -552,16 +552,16 @@
     }
   },
   "prompt-input": {
-    "description": "Agent 对话的输入区：受控单行输入、可移除附件 Chip，以及随生成态切换的发送/停止按钮。",
-    "whenToUse": "在 agent 对话底部收集一条受控输入，附带可移除附件，并在生成中提供停止动作。",
+    "description": "Agent 对话的输入区：圆角外壳内的受控自适应多行 textarea、可移除附件 Chip、底部工具栏插槽，以及随生成态切换的发送/停止按钮。",
+    "whenToUse": "在 agent 对话底部收集多行受控输入，附带可移除附件与模型/强度等工具控件，并在生成中提供停止动作。",
     "whenNotToUse": [
       {
-        "case": "多行长文本或富文本编辑",
-        "useInstead": "Textarea 或应用自己的编辑器"
+        "case": "只需要单行输入，没有附件、工具栏或发送状态",
+        "useInstead": "Input"
       },
       {
-        "case": "只需要一个独立输入框，没有附件和发送状态",
-        "useInstead": "Input"
+        "case": "需要富文本、行内提及或格式化编辑",
+        "useInstead": "应用自己的编辑器"
       },
       {
         "case": "只需要一次性的允许或拒绝确认",
@@ -570,23 +570,30 @@
     ],
     "variants": {},
     "states": {
-      "idle": "等待输入；发送按钮以 submit 提交表单，空内容或纯空白不会触发 onSubmit。",
-      "generating": "生成中：表单标记 aria-busy，发送按钮切换为停止；没有 onStop 时按钮禁用。",
-      "attachments": "有附件时在输入上方渲染可移除 Chip；每个 Chip 的移除按钮单独可聚焦。",
-      "reduced-motion": "发送与停止图标直接替换，去掉缩放与淡入。"
+      "idle": "空闲：textarea 可多行输入；内容非空白或存在附件时发送按钮可用，否则禁用且不提交。",
+      "generating": "生成中：表单标记 aria-busy，发送按钮切换为停止；Enter 不提交而换行；没有 onStop 时按钮禁用。",
+      "attachments": "有附件时在 textarea 上方换行渲染可移除 Chip；仅附件也可发送；移除按钮在粗指针下至少 24px。",
+      "error": "错误：textarea 标记 aria-invalid 并关联错误文案；外壳边框为 border-error-base；错误以 role=alert 渲染在外壳下方；无默认错误文案。",
+      "disabled": "禁用：textarea 与主按钮原生禁用，外壳带 data-disabled 与 opacity-50；工具栏控件由调用方同步禁用。",
+      "long-text": "长文本：textarea 随内容增长且不做高度动画，最大 208px 后内部滚动，底部工具栏与发送按钮保持固定。",
+      "reduced-motion": "发送与停止图标直接替换，附件入场不做位移或淡入；高度与布局始终不参与动画。"
     },
-    "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />",
+    "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} error={error} keyboardHint=\"Press Enter to send, Shift+Enter for a new line.\" />",
     "counterExample": "<PromptInput value={value} onValueChange={setValue} onSubmit={send} />（label 必填）",
     "limits": {
-      "input": "受控单行 Input；空字符串或纯空白不会提交。",
-      "send": "发送/停止是同一个 IconButton，label 随状态变为 submitLabel 或 stopLabel。",
-      "attachments": "移除按钮的无障碍名称固定为 Remove <label>。",
-      "form": "回车提交走原生 form submit；Enter 在输入框内可提交。"
+      "input": "受控原生多行 textarea；空字符串、纯空白且无附件不会提交。",
+      "height": "最小高度 56px（移动）/ 48px（sm 及以上），最大 208px；优先 field-sizing-content，旧浏览器用 scrollHeight 回退。",
+      "keyboard": "Enter 在空闲、非输入法组合、未长按且可发送时提交；Shift+Enter 换行；Cmd/Ctrl+Enter 仅空闲时提交；IME、Enter code 为空的触摸键盘与 Escape 均不劫持。",
+      "send": "发送/停止共用一个 40px filled IconButton，label 随状态在 submitLabel 与 stopLabel 间切换；提交后以 preventScroll 恢复 textarea 焦点。",
+      "attachments": "移除按钮的无障碍名称固定为 Remove <label>；仅附件也可发送。",
+      "toolbar": "toolbar 渲染在底部工具行的发送按钮左侧；禁用与溢出由调用方与工具行滚动处理。",
+      "hint": "keyboardHint 为本地化文案，经 aria-describedby 关联到 textarea；传空字符串可省略。",
+      "error": "错误文案由调用方提供，同时设置 aria-invalid 与 aria-describedby。"
     }
   },
   "message": {
-    "description": "一条对话消息：按 from 区分发送者、按 state 表达生成或失败，操作栏固定行高并在隐藏时 inert。",
-    "whenToUse": "在对话记录里渲染单条用户、助手或系统消息，并提供悬停/聚焦操作与错误重试。",
+    "description": "一条对话轮次行：按 from 决定对齐，承载 state 的流式/失败语义、操作栏与行内重试；本身不绘制气泡表面。",
+    "whenToUse": "在对话记录里渲染单条用户、助手或系统轮次，并提供悬停/聚焦操作与错误重试；用户气泡用 Bubble 组合，助手回答用 Markdown 组合。",
     "whenNotToUse": [
       {
         "case": "整段对话需要滚动与贴底跟随",
@@ -599,23 +606,28 @@
       {
         "case": "需要内联授权确认",
         "useInstead": "Confirmation"
+      },
+      {
+        "case": "只需要气泡表面，不需要对齐、状态或操作",
+        "useInstead": "Bubble"
       }
     ],
     "variants": {
-      "user": "用户消息：右对齐，raised 表面。",
-      "assistant": "助手消息：左对齐，默认表面与边框。",
-      "system": "系统提示：居中、无气泡。"
+      "user": "用户轮次：右对齐；气泡表面由 Bubble 提供。",
+      "assistant": "助手轮次：左对齐，占满阅读宽度并直接渲染 Markdown。",
+      "system": "系统提示：居中纯文本，无气泡。"
     },
     "states": {
-      "complete": "完成态，气泡无状态标记。",
-      "streaming": "生成中：气泡标记 aria-busy。",
+      "complete": "完成态，内容体无状态标记。",
+      "streaming": "生成中：内容体标记 aria-busy。",
       "error": "失败：保留已有文本，显示 role=alert 与行内 Retry，并轻微 shake。",
       "actionsOpen": "受控展开消息操作；不传时由 hover / focus 控制，隐藏时 inert。",
       "reduced-motion": "错误 shake 与操作栏淡入移除，其余语义不变。"
     },
-    "example": "<Message from=\"assistant\" actions={<Button size=\"xs\">Copy</Button>}>Battery life is the strongest angle.</Message>",
+    "example": "<Message from=\"user\"><Bubble>Why is the checkout deploy so slow?</Bubble></Message>",
     "counterExample": "<Message from=\"assistant\" state=\"error\" onRetry={retry}>…</Message> 之外再弹 Toast（保留正文并在行内重试）",
     "limits": {
+      "surface": "不自动包气泡；需要表面时显式组合 Bubble，助手回答不要套 Bubble。",
       "actions": "操作栏始终挂载在固定行高内；隐藏时 inert 且不进入 Tab 顺序。",
       "error": "失败时不得清空已生成文本；Retry 必须在行内。",
       "label": "默认按发送者给出无障碍名称，可用 label 覆盖。"
@@ -748,6 +760,10 @@
       {
         "case": "需要把回答拆成多条消息",
         "useInstead": "Message + MessageScroller"
+      },
+      {
+        "case": "带 markdown 结构的长回答",
+        "useInstead": "Markdown"
       }
     ],
     "variants": {
@@ -1053,5 +1069,312 @@
       "Toast.Action": "可选的操作按钮。"
     },
     "example": "<Toast.Provider><App /></Toast.Provider>；const toast = Toast.useToast(); toast.add({ title: \"已保存\" })"
+  },
+  "bubble": {
+    "description": "显式的消息表面：raised 填充承载用户发言，outlined 表面带默认边框；宽度封顶但不再自动包住整条消息行。",
+    "whenToUse": "在 Message 行内为短消息提供独立的表面，典型是用户发言；需要单一明确表面对比于裸文本时使用。",
+    "whenNotToUse": [
+      {
+        "case": "需要助手回答的 markdown 阅读面",
+        "useInstead": "Markdown"
+      },
+      {
+        "case": "整条消息行的对齐、状态与操作",
+        "useInstead": "Message"
+      },
+      {
+        "case": "系统提示或居中说明",
+        "useInstead": "Text"
+      }
+    ],
+    "variants": {
+      "raised": "用户发言的默认表面：surface-raised 填充，无边框。",
+      "outlined": "需要可见边界的表面：surface-default 加 border-default。"
+    },
+    "states": {
+      "streaming": "流式标记由外层 Message 的 state 提供；Bubble 只负责表面。",
+      "reduced-motion": "Bubble 自身没有动画；状态与重试由 Message 承载。"
+    },
+    "example": "<Message from=\"user\"><Bubble>Why is the checkout deploy so slow?</Bubble></Message>",
+    "counterExample": "<Message from=\"assistant\"><Bubble>Long markdown answer…</Bubble></Message>（助手回答直接渲染 Markdown，不套 Bubble）",
+    "limits": {
+      "width": "短消息表面，max-w-80、rounded-lg 与 px-3 py-2；长回答不要放进 Bubble。",
+      "surface": "只选择语义 variant，不接受颜色、内边距或圆角等样式覆盖。",
+      "composition": "外层由 Message 提供角色、对齐、操作栏与错误重试。"
+    }
+  },
+  "code-block": {
+    "description": "带语言标签与复制按钮的代码块表面：固定宽度反馈、role=status 播报，可选行号，全部样式来自语义与排版 token。",
+    "whenToUse": "在回答或文档里展示一段围栏代码，并让读者复制原始代码不带上行号。",
+    "whenNotToUse": [
+      {
+        "case": "只需要一个行内代码片段",
+        "useInstead": "Markdown 的行内 code"
+      },
+      {
+        "case": "需要编辑代码或文本",
+        "useInstead": "Textarea"
+      },
+      {
+        "case": "只是一段普通引用或说明",
+        "useInstead": "Card 或 Text"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "idle": "未复制：复制按钮显示复制图标与标签。",
+      "copied": "复制成功：按钮切换为对勾与已复制标签，并通过 role=status 播报。",
+      "failed": "复制失败：按钮显示复制失败与 error 色，并通过 role=status 播报。",
+      "line-numbers": "可选非选中行号列，aria-hidden 且不进入复制文本。",
+      "reduced-motion": "按钮颜色过渡移除，复制状态仍立刻更新。"
+    },
+    "example": "<CodeBlock language=\"tsx\" lineNumbers code=\"const total = items.length;\" />",
+    "counterExample": "<CodeBlock code=\"…\" lineNumbers /> 时把行号也复制进剪贴板（行号必须 aria-hidden 且只展示）",
+    "limits": {
+      "copy": "复制只写入 Async Clipboard API；失败必须同时给出可见标签与播报，不能只静默失败。",
+      "line-numbers": "行号不进入复制文本，也不被辅助技术读取。",
+      "width": "复制按钮在复制反馈期间不改变宽度、不禁用，重复点击会重置计时。"
+    }
+  },
+  "markdown": {
+    "description": "把助手回答渲染为 GFM：标题、列表、表格、引用、链接、行内 code 与围栏代码；默认忽略原始 HTML、校验链接协议，围栏代码交给 CodeBlock。",
+    "whenToUse": "渲染助手回答、文档片段或任何作者编写的 Markdown 正文，需要 bdesign 排版、安全链接与引用胶囊时使用。",
+    "whenNotToUse": [
+      {
+        "case": "只有一两句纯文本、不需要 Markdown 结构",
+        "useInstead": "Text"
+      },
+      {
+        "case": "短句打字机开场或单块流式片段",
+        "useInstead": "StreamingText"
+      },
+      {
+        "case": "代码块本身",
+        "useInstead": "CodeBlock"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "static": "静态正文：块在挂载时按 stream-in 淡入一次，之后不再重播。",
+      "streaming": "流式回答：根节点 aria-busy，末尾显示闪烁光标，提交的块淡入。",
+      "flash": "已提交的 bold、链接与行内 code 用 markdown-flash 闪一次。",
+      "reduced-motion": "块淡入与光标闪烁移除，闪烁 token 保留静态 accent-container 底色。"
+    },
+    "example": "<Markdown citations={{ \"source-1\": { label: \"Source 1: wrenfield.com\", domain: \"wrenfield.com\", title: \"Deploy timings\" } }}>{\"The slowdown started with **the 14:05 deploy**[1](citation:source-1).\"}</Markdown>",
+    "counterExample": "<Markdown>{\"<script>alert(1)</script>\"}</Markdown>（原始 HTML 被忽略，不执行）",
+    "limits": {
+      "html": "原始 HTML 一律忽略，不加载 rehype-raw；需要 HTML 时由调用方另行清洗。",
+      "links": "链接只允许 http(s)、mailto、tel、相对地址与 citation:；其他协议输出为空。",
+      "citations": "只有 citations 中存在对应 id 的 citation: 链接才渲染 InlineCitation，缺失时退化为纯文本。",
+      "streaming": "flash 只在语义块提交时触发；组件不做增量 Markdown 解析。"
+    }
+  },
+  "trace": {
+    "description": "共享的 Agent 步骤外壳：一张卡片承载状态标记、标题、可选 meta 或尾部动作与可折叠详情；展开即时改变布局，仅 opacity 与 translate 过渡。",
+    "whenToUse": "展示 Agent 工作流里的单个步骤（推理、计划、终端命令），并让 Reasoning、Plan、Terminal 共享同一套标题行与折叠交互时。",
+    "whenNotToUse": [
+      {
+        "case": "展开后要展示工具调用的输入输出证据",
+        "useInstead": "ToolCall"
+      },
+      {
+        "case": "多个工具调用需要排在竖轨上展示进度",
+        "useInstead": "ToolTimeline"
+      },
+      {
+        "case": "只是静态信息卡片，没有状态或折叠",
+        "useInstead": "Card"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "等待：状态标记显示中性圆点。",
+      "running": "执行中：旋转弧播放，标题经 sr-only 补全 Running 状态。",
+      "done": "完成：旋转弧交叉淡化为对勾。",
+      "error": "失败：圆点切换为 error 色。",
+      "collapsed": "默认折叠，只显示标题行；有 children 时标题行是 disclosure 触发按钮。",
+      "expanded": "展开面板显示 children；只有 opacity / translate 过渡，不做高度动画。",
+      "action": "action 作为触发按钮的兄弟节点渲染，不进入触发按钮的无障碍名称。",
+      "static": "collapsible=false 或没有 children 时只渲染标题行，children 仍直接显示在分隔线下方。",
+      "reduced-motion": "chevron 旋转与面板淡入位移立即完成，面板直接显示。"
+    },
+    "example": "<Trace title=\"Read the sync hook\" status=\"done\" meta=\"12 lines\" defaultOpen><p>Reuses the existing retry callback.</p></Trace>",
+    "counterExample": "<Trace title=\"Read the sync hook\" status=\"done\" action={<button>复制</button>}>{/* 可折叠时 action 不放进 trigger 内部 */}</Trace>",
+    "limits": {
+      "layout": "展开即时改变布局，不得对 height 或 grid-template 做过渡。",
+      "heading": "title 必填；标题单行省略，完整标题与状态名仍可被辅助技术读取。",
+      "action": "action 放在触发按钮之外，避免按钮内嵌套按钮。",
+      "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除。"
+    }
+  },
+  "reasoning": {
+    "description": "模型思考时展示的可折叠推理内容：有序步骤或自由文本、流式光标与状态，由 Trace 的 disclosure 提供键盘与读屏语义。",
+    "whenToUse": "模型还在推理、回答尚未开始时，把思考步骤或推理文本收成可展开的一段，并在结束后保留“思考了多久”的结论行。",
+    "whenNotToUse": [
+      {
+        "case": "执行工具或命令的进度与输出",
+        "useInstead": "ToolTimeline 或 Terminal"
+      },
+      {
+        "case": "只等待一句话状态、没有可展开内容",
+        "useInstead": "StatusIndicator"
+      },
+      {
+        "case": "正式的步骤清单与进度摘要",
+        "useInstead": "Plan"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "thinking": "思考中：状态标记显示旋转弧，默认展开时末尾显示流式光标。",
+      "done": "已完成：状态标记换成对勾，默认不显示光标，标题可改为“已思考 N 秒”。",
+      "error": "失败：状态标记切换为 error 色，推理内容保留。",
+      "collapsed": "折叠：只显示标题行与状态，不渲染面板内容。",
+      "streaming": "streaming 显式控制末尾光标；缺省时仅在 thinking 状态显示。",
+      "reduced-motion": "步骤入场位移和光标闪烁移除，光标保持可见但静止。"
+    },
+    "example": "<Reasoning title=\"Thinking through the fix\" status=\"thinking\" steps={[{ id: \"hook\", text: \"Reuse the retry callback.\" }]} />",
+    "counterExample": "<Reasoning title=\"Thinking\" status=\"thinking\" defaultOpen />（没有 steps 或 children，没有可展开内容）",
+    "limits": {
+      "steps": "步骤按顺序渲染为 ol；每步 id 必须唯一。",
+      "streaming": "光标只挂在最后一步或自由文本末尾；只做流式指示，不做计时。",
+      "body": "需要可展开内容；steps 与 children 都没有时不渲染面板。"
+    }
+  },
+  "plan": {
+    "description": "有序的计划步骤列表：每步带状态标记与完成数摘要，复用 Trace 外壳并从标题行折叠。",
+    "whenToUse": "Agent 在动手前或执行中列出分步计划，需要让读者看到每步状态和整体进度摘要时。",
+    "whenNotToUse": [
+      {
+        "case": "展示工具调用及其输入输出证据",
+        "useInstead": "ToolTimeline 或 ToolCall"
+      },
+      {
+        "case": "正在思考、还没有正式步骤清单",
+        "useInstead": "Reasoning"
+      },
+      {
+        "case": "展示可以真实测量的完成百分比",
+        "useInstead": "Progress"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "全部等待或尚未开始：标题状态点为中性圆点，摘要显示已完成步数。",
+      "running": "至少一步执行中：标题旋转弧播放，对应步骤显示旋转弧。",
+      "done": "全部步骤完成：标题切换为对勾，摘要显示全部完成。",
+      "error": "任一步骤失败：标题状态点切换为 error 色，失败步骤保留在列表中。",
+      "collapsed": "默认展开；可通过标题行的 disclosure 按钮折叠或由 open 控制。",
+      "reduced-motion": "行入场位移与状态交叉淡化立即完成。"
+    },
+    "example": "<Plan label=\"Refactor steps\" items={[{ id: \"read\", title: \"Read the sync hook\", status: \"done\" }, { id: \"edit\", title: \"Add a retry button\", status: \"running\" }]} />",
+    "counterExample": "<Plan items={[]} label=\"\" />（label 必填）",
+    "limits": {
+      "order": "列表使用 ol 语义；每步 id 必须唯一。",
+      "label": "label 必填，成为有序列表的无障碍名称。",
+      "summary": "默认摘要文案为英文；需要本地化时传入 summary。",
+      "scope": "计划步骤不是工具调用；工具证据交给 ToolTimeline 或 Terminal。"
+    }
+  },
+  "terminal": {
+    "description": "带流式等宽输出、状态词与命令复制反馈的终端命令块，复制行为沿用 CodeBlock 的剪贴板契约。",
+    "whenToUse": "Agent 执行一条 shell 命令并逐行返回输出时，展示命令、状态和可复制的命令文本。",
+    "whenNotToUse": [
+      {
+        "case": "展示普通代码片段或补丁而不是命令",
+        "useInstead": "CodeBlock"
+      },
+      {
+        "case": "多个步骤需要按顺序列出状态",
+        "useInstead": "ToolTimeline"
+      },
+      {
+        "case": "命令还没有输出、只需要等待状态",
+        "useInstead": "StatusIndicator"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "等待执行：标题行状态点为中性圆点，状态词默认 Queued。",
+      "running": "执行中：旋转弧播放，状态词默认 Running；可配合 streaming 显示光标。",
+      "done": "完成：状态标记切换为对勾，状态词默认 Done。",
+      "error": "失败：状态点切换为 error 色，状态词默认 Error。",
+      "copy": "复制命令：复制成功或失败都保持固定宽度并更新可见标签和 role=status 播报。",
+      "reduced-motion": "光标闪烁与状态过渡移除，命令、输出和状态词保持可见。"
+    },
+    "example": "<Terminal label=\"Test run\" command=\"pnpm test src/sync\" status=\"done\" output=\"✓ 3 tests passed\" />",
+    "counterExample": "<Terminal command=\"pnpm build\" />（label 必填）",
+    "limits": {
+      "copy": "复制的是去掉末尾换行的 command 文本，不包含输出；失败时不禁用按钮，可重复点击。",
+      "output": "输出保留换行并自动换行，长命令与长行在 320px 宽度内不会撑破页面。",
+      "label": "label 必填，成为终端分组的无障碍名称；标题默认 Terminal，可传 title 本地化。",
+      "labels": "默认状态词与复制文案为英文；需要本地化时传入 labels。"
+    }
+  },
+  "sources": {
+    "description": "可访问的引用来源有序列表：每项是可键盘触达的标题与域名链接，顺序与 InlineCitation 编号一致。",
+    "whenToUse": "回答中引用了来源后，在正文下方列出每条来源的标题、域名和链接，方便读者与键盘用户逐一打开。",
+    "whenNotToUse": [
+      {
+        "case": "只在正文里标注单条引用，不需要独立列表",
+        "useInstead": "InlineCitation"
+      },
+      {
+        "case": "需要多条摘要卡片的复杂预览",
+        "useInstead": "HoverCard"
+      },
+      {
+        "case": "只是普通的标签或计数",
+        "useInstead": "Badge"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "cited": "列出每条来源：序号与 InlineCitation 编号一致，标题为链接文本，下方显示域名。",
+      "empty": "items 为空时不渲染任何内容（when citing）。",
+      "reduced-motion": "没有动画；链接状态仅做颜色过渡并在 reduced motion 下保持可用。"
+    },
+    "example": "<Sources heading=\"Sources\" label=\"Cited sources\" items={[{ id: \"wrenfield\", title: \"Battery guide\", domain: \"wrenfield.com\", href: \"https://wrenfield.com/battery-guide\" }]} />",
+    "counterExample": "<Sources items={[]} label=\"\" />（label 必填；空列表不渲染）",
+    "limits": {
+      "label": "label 必填，成为有序列表的无障碍名称；heading 可选，用于可见标题。",
+      "order": "按引用顺序排列，列表使用 ol 语义；序号圆点 aria-hidden，不重复播报。",
+      "href": "href 由调用方提供并直接渲染为同标签页链接，不强制 target=_blank。",
+      "trailing": "不包含关闭或折叠动作；来源列表始终可见，便于辅助技术线性读取。"
+    }
+  },
+  "model-selector": {
+    "description": "受控的模型与推理强度选择器：一个合并的“模型 · 强度”触发按钮打开分组单选菜单，调用对应回调且不保存状态。",
+    "whenToUse": "在 PromptInput 的 toolbar 插槽或紧凑工具栏里切换模型与推理强度，且两者可以合并成一个触发标签时。",
+    "whenNotToUse": [
+      {
+        "case": "只需要在少量互斥选项里选一个独立值",
+        "useInstead": "Select"
+      },
+      {
+        "case": "一组针对当前对象的命令动作",
+        "useInstead": "Menu"
+      },
+      {
+        "case": "输入时从远程搜索选项",
+        "useInstead": "应用自己的 Combobox"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "idle": "空闲：触发按钮显示当前模型与强度（例如“Wrenfield 2 · Medium”）。",
+      "open": "打开：Menu 列出模型与推理强度两个单选分组，选中项带 aria-checked 与勾选标记。",
+      "selecting": "选择：点击或键盘选择只触发 onModelChange / onEffortChange，菜单保持打开以便连续调整。",
+      "disabled": "禁用：触发按钮禁用，点击不打开菜单。",
+      "reduced-motion": "菜单开合过渡移除，选择与焦点行为不变。"
+    },
+    "example": "<ModelSelector label=\"Model and effort\" models={[{ id: \"wrenfield-2\", label: \"Wrenfield 2\" }]} model={model} onModelChange={setModel} efforts={[{ id: \"medium\", label: \"Medium\" }]} effort={effort} onEffortChange={setEffort} />",
+    "counterExample": "<ModelSelector models={[]} label=\"Model and effort\" />（没有任何选项时无法选择）",
+    "limits": {
+      "controlled": "model / effort 均为受控值；组件不保存选择状态，选择后只调用对应回调。",
+      "trigger": "同时传入 models 与 efforts 时合并成一个触发按钮，节省 toolbar 宽度；只传一组时只显示对应标签。",
+      "groups": "每个分组至少需要一个选项；未提供选项的分组不会渲染。",
+      "label": "label 必填，用于触发按钮和菜单的无障碍名称；可见文本包含在名称中以满足 label-in-name。"
+    }
   }
 }

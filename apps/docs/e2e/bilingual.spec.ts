@@ -15,6 +15,7 @@ const PARITY_ROUTES = [
   "/docs/components/questionnaire",
   "/docs/components/message",
   "/docs/components/prompt-input",
+  "/docs/components/model-selector",
   "/docs/patterns/forms",
   "/docs/patterns/ai",
   "/docs/patterns/ai/research-answer",
@@ -23,6 +24,9 @@ const PARITY_ROUTES = [
   "/docs/patterns/ai/long-task",
   "/docs/patterns/ai/failure-retry",
   "/docs/patterns/ai/long-conversation",
+  "/docs/patterns/ai/basic-answer",
+  "/docs/patterns/ai/coding-agent",
+  "/docs/patterns/ai/composer",
   "/docs/resources/design-md",
   "/docs/resources/registry",
 ] as const;

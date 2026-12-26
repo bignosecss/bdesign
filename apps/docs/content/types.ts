@@ -57,7 +57,7 @@ export type RoutesContent = {
     resources: string;
   };
   primaryNav: {
-    id: "docs" | "components" | "ai-elements" | "foundations";
+    id: "docs" | "components" | "foundations";
     label: string;
     href: string;
   }[];
@@ -205,6 +205,13 @@ export type AiPatternsContent = {
     usedIn: string;
     openPattern: string;
     openPatternAria: string;
+    filterAll: string;
+    filterGroupAria: string;
+    showingAll: string;
+    showingFiltered: string;
+    componentPageLink: string;
+    openComponentAria: string;
+    roleInPattern: string;
     demoHeading: string;
     elementsHeading: string;
     statesHeading: string;
