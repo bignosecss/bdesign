@@ -1,32 +1,39 @@
 {
   "hub": {
     "layers": {
-      "heading": "两层结构，同一组元素",
-      "lead": "AI 场景展示已发布的对话组件如何组合成真实任务。每个舞台都由本地脚本数据驱动：不发网络请求，不连接真实模型，也不新增包导出。",
+      "heading": "场景与元素",
+      "lead": "AI 场景展示对话组件如何组合成真实任务。每个场景都有脚本化演示，每个元素页也链接回使用它的场景。",
       "items": {
         "patterns": {
           "title": "AI 场景",
-          "body": "六个任务配方。每个场景规定步骤顺序、必须停下来等待的手动决策，以及文案需要覆盖的状态。"
+          "body": "带脚本化演示的任务配方。每个场景规定步骤顺序、必须停下等待的手动决策，以及文案需要覆盖的状态。"
         },
         "elements": {
           "title": "AI 元素",
-          "body": "十六个对话组件。各自保留 props、状态与无障碍约定，每个组件页都链接回使用它的场景。"
+          "body": "对话组件，各自有自己的 props、状态与无障碍约定。每个组件页都链接到使用它的场景。"
         }
       }
     },
     "patternList": {
-      "heading": "六个场景",
-      "lead": "每张卡片打开带预览与代码的实时舞台，下面依次是组合元素、状态与文案、手动决策点，以及适用时机。"
+      "heading": "场景",
+      "lead": "打开场景可查看脚本化演示、使用的元素、状态与文案、决策点，以及什么时候用。"
     },
     "elementList": {
-      "heading": "全部 16 个元素",
-      "lead": "每个对话组件至少出现在一个场景里。打开组件页查看 API，或直接跳到使用它的场景。"
+      "heading": "元素",
+      "lead": "选择一个元素，查看哪些场景使用它，以及它在每个场景里做什么。"
     }
   },
   "labels": {
     "usedIn": "用于",
     "openPattern": "查看场景",
     "openPatternAria": "查看「{name}」场景",
+    "filterAll": "全部元素",
+    "filterGroupAria": "按元素筛选场景",
+    "showingAll": "显示全部 {count} 个场景",
+    "showingFiltered": "共 {total} 个场景，其中 {shown} 个使用 {element}",
+    "componentPageLink": "{name} 组件页",
+    "openComponentAria": "打开 {name} 组件页",
+    "roleInPattern": "{name} 在这个场景里做什么",
     "demoHeading": "实时演示",
     "elementsHeading": "使用的元素",
     "statesHeading": "状态与文案",

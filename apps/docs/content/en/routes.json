@@ -309,20 +309,20 @@
       "kind": "ai-pattern-index",
       "title": "AI Patterns",
       "heading": "AI Patterns",
-      "description": "Six scripted scenarios show the 16 AI Elements working together in real agent tasks: research and answer, permission before action, clarify before acting, long tasks with artifacts, failure and retry, and long conversation navigation.",
+      "description": "Agent patterns built from Conversation components, with scripted demos for research, permission, clarification, artifacts, retry, and long threads.",
       "navLabel": "AI Patterns",
       "toc": [
         {
           "id": "layers",
-          "label": "Two layers, one element set"
+          "label": "Patterns and elements"
         },
         {
           "id": "patterns",
-          "label": "Six scenarios"
+          "label": "Patterns"
         },
         {
           "id": "elements",
-          "label": "All 16 elements"
+          "label": "Elements"
         }
       ]
     },

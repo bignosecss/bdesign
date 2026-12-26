@@ -1,32 +1,39 @@
 {
   "hub": {
     "layers": {
-      "heading": "Two layers, one element set",
-      "lead": "AI Patterns show how the published Conversation components fit together in real tasks. Every stage runs from local scripted data: no network requests, no real model, and no new package exports.",
+      "heading": "Patterns and elements",
+      "lead": "AI Patterns show how Conversation components work together in real tasks. Each pattern has a scripted demo, and each element page links back to the patterns that use it.",
       "items": {
         "patterns": {
           "title": "AI Patterns",
-          "body": "Six task recipes. Each one fixes the order of steps, the manual decision it must pause for, and the states that copy has to cover."
+          "body": "Task recipes with a scripted demo. Each one sets the order of steps, the manual decision it pauses for, and the states and copy it covers."
         },
         "elements": {
           "title": "AI Elements",
-          "body": "Sixteen Conversation components. They keep their own props, states and accessibility contracts, and each page links back to the patterns that use it."
+          "body": "Conversation components with their own props, states, and accessibility contracts. Each component page links to the patterns that use it."
         }
       }
     },
     "patternList": {
-      "heading": "Six scenarios",
-      "lead": "Each card opens a live stage with Preview and Code, followed by the elements it composes, its states and copy, its manual decision points, and when to reach for it."
+      "heading": "Patterns",
+      "lead": "Open a pattern for its scripted demo, elements, states and copy, decision points, and when to use it."
     },
     "elementList": {
-      "heading": "All 16 elements",
-      "lead": "Every Conversation component appears in at least one scenario. Open a component page for its API, or jump straight to the patterns that use it."
+      "heading": "Elements",
+      "lead": "Choose an element to see which patterns use it and what it does in each one."
     }
   },
   "labels": {
     "usedIn": "Used in",
     "openPattern": "View pattern",
     "openPatternAria": "View {name} pattern",
+    "filterAll": "All elements",
+    "filterGroupAria": "Filter patterns by element",
+    "showingAll": "Showing all {count} patterns",
+    "showingFiltered": "Showing {shown} of {total} patterns that use {element}",
+    "componentPageLink": "{name} component page",
+    "openComponentAria": "Open the {name} component page",
+    "roleInPattern": "What {name} does in this pattern",
     "demoHeading": "Live demo",
     "elementsHeading": "Elements used",
     "statesHeading": "States & copy",

@@ -309,20 +309,20 @@
       "kind": "ai-pattern-index",
       "title": "AI 场景",
       "heading": "AI 场景",
-      "description": "六个脚本化场景把 16 个 AI 元素组合成真实的 Agent 任务：研究并回答、执行前授权、先澄清再行动、长任务与产物、失败与重试、长对话导航。",
+      "description": "把对话组件组合成 Agent 场景，并提供研究、授权、澄清、产物、重试与长对话的脚本化演示。",
       "navLabel": "AI 场景",
       "toc": [
         {
           "id": "layers",
-          "label": "两层结构，同一组元素"
+          "label": "场景与元素"
         },
         {
           "id": "patterns",
-          "label": "六个场景"
+          "label": "场景"
         },
         {
           "id": "elements",
-          "label": "全部 16 个元素"
+          "label": "元素"
         }
       ]
     },

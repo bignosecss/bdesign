@@ -4,7 +4,7 @@ import zhPatterns from "../content/zh-CN/ai-patterns.json" with { type: "json" }
 import type { AiPatternsContent } from "../content/types";
 import { absoluteLocaleUrl, markdownPathFor } from "../lib/i18n";
 import { registry } from "../lib/registry";
-import { routeContent, routeIn } from "./helpers";
+import { fill, routeContent, routeIn } from "./helpers";
 
 const EN = enPatterns as unknown as AiPatternsContent;
 const ZH = zhPatterns as unknown as AiPatternsContent;
@@ -91,56 +91,311 @@ test.describe("AI pattern routes and information architecture", () => {
     });
   }
 
-  test("hub shows six pattern cards and the 16-element index derived from the manifest", async ({
+  test("hub shows the overview, pattern cards and filter rail derived from the manifest", async ({
     page,
   }) => {
     await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { level: 1, name: "AI Patterns" })).toBeVisible();
+    const meta = routeContent("en", "/docs/patterns/ai");
+    await expect(page.getByRole("main")).toContainText(meta.description);
 
     const toc = page.getByRole("navigation", { name: "On this page navigation" });
-    for (const label of ["Two layers, one element set", "Six scenarios", "All 16 elements"]) {
-      await expect(toc.getByRole("link", { name: label, exact: true })).toBeVisible();
-    }
-
-    const cards = sectionFor(page, "patterns").locator("li");
-    await expect(cards).toHaveCount(PATTERNS.length);
-    for (const pattern of PATTERNS) {
-      const card = sectionFor(page, "patterns").locator("li").filter({ hasText: pattern.title });
-      await expect(card).toBeVisible();
-      await expect(card.getByRole("link")).toHaveAttribute(
+    const expectedToc = meta.toc ?? [];
+    expect(expectedToc).toHaveLength(3);
+    expect(await toc.getByRole("link").allTextContents()).toEqual(
+      expectedToc.map((item) => item.label),
+    );
+    for (const item of expectedToc) {
+      await expect(toc.getByRole("link", { name: item.label, exact: true })).toHaveAttribute(
         "href",
-        `/docs/patterns/ai/${pattern.slug}/`,
+        `#${item.id}`,
       );
-      for (const element of pattern.elements) {
-        await expect(card).toContainText(element.component);
-      }
+      await expect(page.locator(`#${item.id}`)).toBeVisible();
     }
 
-    const elementItems = sectionFor(page, "elements").locator("ul > li");
+    const overview = page.locator("#layers");
+    await expect(
+      overview.getByRole("heading", { level: 2, name: EN.hub.layers.heading }),
+    ).toBeVisible();
+    await expect(overview).toContainText(EN.hub.layers.lead);
+    for (const item of [EN.hub.layers.items.patterns, EN.hub.layers.items.elements]) {
+      await expect(overview).toContainText(item.title);
+      await expect(overview).toContainText(item.body);
+    }
+
+    const patternsSection = page.locator("#patterns");
+    await expect(
+      patternsSection.getByRole("heading", { level: 2, name: EN.hub.patternList.heading }),
+    ).toBeVisible();
+    await expect(patternsSection).toContainText(EN.hub.patternList.lead);
+
+    const elements = page.locator("#elements");
+    await expect(
+      elements.getByRole("heading", { level: 3, name: EN.hub.elementList.heading }),
+    ).toBeVisible();
+    await expect(elements).toContainText(EN.hub.elementList.lead);
+    const group = elements.getByRole("group", { name: EN.labels.filterGroupAria });
+    const chips = group.getByRole("button");
+    const allChip = group.getByRole("button", { name: EN.labels.filterAll, exact: true });
+    await expect(allChip).toHaveAttribute("aria-pressed", "true");
+    await expect(allChip).toHaveAttribute("aria-controls", "lens-results");
+
     const expectedComponents = [
       ...new Set(PATTERNS.flatMap((pattern) => pattern.elements.map((entry) => entry.component))),
     ].sort((a, b) => a.localeCompare(b, "en"));
     expect(expectedComponents).toEqual(conversationNames);
-    await expect(elementItems).toHaveCount(conversationNames.length);
+    await expect(chips).toHaveCount(conversationNames.length + 1);
     for (const component of conversationNames) {
-      const item = elementItems.filter({
-        has: page.locator(`a[href="/docs/components/${componentSlug(component)}/"]`, {
-          hasText: component,
-        }),
-      });
-      await expect(item).toHaveCount(1);
-      const usedSlugs = PATTERNS.filter((pattern) =>
-        pattern.elements.some((element) => element.component === component),
-      ).map((pattern) => pattern.slug);
-      for (const slug of usedSlugs) {
-        await expect(
-          item.getByRole("link", {
-            name: routeContent("en", `/docs/patterns/ai/${slug}`).navLabel,
-            exact: true,
-          }),
-        ).toHaveAttribute("href", `/docs/patterns/ai/${slug}/`);
-      }
+      const chip = group.getByRole("button", { name: component, exact: true });
+      await expect(chip).toBeVisible();
+      await expect(chip).toHaveAttribute("aria-pressed", "false");
+      await expect(chip).toHaveAttribute("aria-controls", "lens-results");
     }
+
+    const status = patternsSection.getByRole("status");
+    await expect(status).toHaveText(fill(EN.labels.showingAll, { count: PATTERNS.length }));
+    await expect(page.locator("#lens-results > li")).toHaveCount(PATTERNS.length);
+    for (const pattern of PATTERNS) {
+      const card = page.locator(`[data-hub-pattern="${pattern.slug}"]`);
+      await expect(card).toBeVisible();
+      const link = card.getByRole("link", {
+        name: fill(EN.labels.openPatternAria, { name: pattern.title }),
+      });
+      await expect(link).toHaveAttribute("href", `/docs/patterns/ai/${pattern.slug}/`);
+      await expect(link).toHaveText(pattern.title);
+      await expect(card).toContainText(pattern.category);
+      await expect(card).toContainText(pattern.summary);
+      const badges = card.getByRole("list", { name: EN.labels.elementsHeading });
+      await expect(badges.getByRole("listitem")).toHaveCount(pattern.elements.length);
+      for (const element of pattern.elements) {
+        await expect(badges).toContainText(element.component);
+      }
+      await expect(card.locator('[role="note"]')).toHaveCount(0);
+    }
+    await expect(patternsSection.getByRole("link", { name: /component page/i })).toHaveCount(0);
+  });
+
+  test("element filter narrows cards, shows the role on matching cards and resets", async ({
+    page,
+  }) => {
+    await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
+    const group = page.locator("#elements").getByRole("group", {
+      name: EN.labels.filterGroupAria,
+    });
+    const allChip = group.getByRole("button", { name: EN.labels.filterAll, exact: true });
+    const patternsSection = page.locator("#patterns");
+    const status = patternsSection.getByRole("status");
+    const results = page.locator("#lens-results > li");
+
+    const element = "StatusIndicator";
+    const chip = group.getByRole("button", { name: element, exact: true });
+    await chip.click();
+    await expect(chip).toHaveAttribute("aria-pressed", "true");
+    await expect(allChip).toHaveAttribute("aria-pressed", "false");
+
+    const matching = PATTERNS.filter((pattern) =>
+      pattern.elements.some((entry) => entry.component === element),
+    );
+    await expect(results).toHaveCount(matching.length);
+    await expect(status).toHaveText(
+      fill(EN.labels.showingFiltered, {
+        shown: matching.length,
+        total: PATTERNS.length,
+        element,
+      }),
+    );
+
+    const componentLink = patternsSection.getByRole("link", {
+      name: fill(EN.labels.openComponentAria, { name: element }),
+    });
+    await expect(componentLink).toBeVisible();
+    await expect(componentLink).toHaveAttribute(
+      "href",
+      `/docs/components/${componentSlug(element)}/`,
+    );
+    await expect(componentLink).toContainText(fill(EN.labels.componentPageLink, { name: element }));
+
+    for (const pattern of PATTERNS) {
+      const card = page.locator(`[data-hub-pattern="${pattern.slug}"]`);
+      const match = matching.find((entry) => entry.slug === pattern.slug);
+      if (!match) {
+        await expect(card).toHaveCount(0);
+        continue;
+      }
+      const role = match.elements.find((entry) => entry.component === element)?.role ?? "";
+      await expect(card).toBeVisible();
+      const note = card.locator('[role="note"]');
+      await expect(note).toHaveCount(1);
+      await expect(note).toHaveAttribute(
+        "aria-label",
+        fill(EN.labels.roleInPattern, { name: element }),
+      );
+      await expect(note).toContainText(role);
+      const badge = card
+        .getByRole("list", { name: EN.labels.elementsHeading })
+        .getByText(element, { exact: true });
+      await expect(badge).toHaveClass(/bg-accent-container/);
+    }
+
+    // A single-match element narrows to one card and reports the count.
+    const single = "ArtifactPanel";
+    await group.getByRole("button", { name: single, exact: true }).click();
+    const singleMatching = PATTERNS.filter((pattern) =>
+      pattern.elements.some((entry) => entry.component === single),
+    );
+    expect(singleMatching).toHaveLength(1);
+    await expect(results).toHaveCount(singleMatching.length);
+    await expect(status).toHaveText(
+      fill(EN.labels.showingFiltered, {
+        shown: singleMatching.length,
+        total: PATTERNS.length,
+        element: single,
+      }),
+    );
+    await expect(page.locator(`[data-hub-pattern="${singleMatching[0]!.slug}"]`)).toBeVisible();
+
+    // Clicking the active chip again returns to all elements.
+    await group.getByRole("button", { name: single, exact: true }).click();
+    await expect(allChip).toHaveAttribute("aria-pressed", "true");
+    await expect(results).toHaveCount(PATTERNS.length);
+    await expect(status).toHaveText(fill(EN.labels.showingAll, { count: PATTERNS.length }));
+    await expect(page.locator('[role="note"]')).toHaveCount(0);
+    await expect(patternsSection.getByRole("link", { name: /component page/i })).toHaveCount(0);
+
+    // The All elements chip also resets an active filter.
+    await chip.click();
+    await expect(results).toHaveCount(matching.length);
+    await allChip.click();
+    await expect(allChip).toHaveAttribute("aria-pressed", "true");
+    await expect(results).toHaveCount(PATTERNS.length);
+    await expect(status).toHaveText(fill(EN.labels.showingAll, { count: PATTERNS.length }));
+  });
+
+  test("every element chip filters to its patterns and links to its component page", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
+    const group = page.locator("#elements").getByRole("group", {
+      name: EN.labels.filterGroupAria,
+    });
+    const patternsSection = page.locator("#patterns");
+    const status = patternsSection.getByRole("status");
+    const results = page.locator("#lens-results > li");
+
+    for (const component of conversationNames) {
+      await group.getByRole("button", { name: component, exact: true }).click();
+      const matching = PATTERNS.filter((pattern) =>
+        pattern.elements.some((entry) => entry.component === component),
+      );
+      expect(matching.length, component).toBeGreaterThan(0);
+      await expect(results).toHaveCount(matching.length);
+      await expect(status).toHaveText(
+        fill(EN.labels.showingFiltered, {
+          shown: matching.length,
+          total: PATTERNS.length,
+          element: component,
+        }),
+      );
+      const slug = componentSlug(component);
+      const link = patternsSection.getByRole("link", {
+        name: fill(EN.labels.openComponentAria, { name: component }),
+      });
+      await expect(link).toHaveAttribute("href", `/docs/components/${slug}/`);
+      expect((await request.get(`/docs/components/${slug}/`)).status(), component).toBe(200);
+
+      const first = matching[0]!;
+      const role = first.elements.find((entry) => entry.component === component)?.role ?? "";
+      const card = page.locator(`[data-hub-pattern="${first.slug}"]`);
+      await expect(card.locator('[role="note"]')).toContainText(role);
+      await expect(card.locator('[role="note"]')).toContainText(component);
+    }
+
+    await group.getByRole("button", { name: EN.labels.filterAll, exact: true }).click();
+    await expect(results).toHaveCount(PATTERNS.length);
+    await expect(status).toHaveText(fill(EN.labels.showingAll, { count: PATTERNS.length }));
+  });
+
+  test("element filter is keyboard operable with a visible focus ring", async ({ page }) => {
+    await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
+    const group = page.locator("#elements").getByRole("group", {
+      name: EN.labels.filterGroupAria,
+    });
+    const allChip = group.getByRole("button", { name: EN.labels.filterAll, exact: true });
+    const status = page.locator("#patterns").getByRole("status");
+    const results = page.locator("#lens-results > li");
+    const firstComponent = conversationNames[0]!;
+    const firstChip = group.getByRole("button", { name: firstComponent, exact: true });
+
+    await allChip.focus();
+    await page.keyboard.press("Tab");
+    await expect(firstChip).toBeFocused();
+    const outline = await firstChip.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return { style: style.outlineStyle, width: style.outlineWidth };
+    });
+    expect(outline).toEqual({ style: "solid", width: "2px" });
+
+    await page.keyboard.press("Enter");
+    await expect(firstChip).toHaveAttribute("aria-pressed", "true");
+    const matching = PATTERNS.filter((pattern) =>
+      pattern.elements.some((entry) => entry.component === firstComponent),
+    );
+    await expect(results).toHaveCount(matching.length);
+    await expect(status).toHaveText(
+      fill(EN.labels.showingFiltered, {
+        shown: matching.length,
+        total: PATTERNS.length,
+        element: firstComponent,
+      }),
+    );
+
+    await page.keyboard.press("Space");
+    await expect(firstChip).toHaveAttribute("aria-pressed", "false");
+    await expect(results).toHaveCount(PATTERNS.length);
+    await expect(status).toHaveText(fill(EN.labels.showingAll, { count: PATTERNS.length }));
+  });
+
+  test("Chinese hub is localized with the manifest-driven filter", async ({ page }) => {
+    await page.goto("/zh/docs/patterns/ai/", { waitUntil: "networkidle" });
+    const meta = routeContent("zh-CN", "/docs/patterns/ai");
+    await expect(
+      page.getByRole("heading", { level: 1, name: meta.heading ?? meta.title }),
+    ).toBeVisible();
+    const toc = page.getByRole("navigation", { name: "本页目录导航" });
+    expect(await toc.getByRole("link").allTextContents()).toEqual(
+      (meta.toc ?? []).map((item) => item.label),
+    );
+    const overview = page.locator("#layers");
+    await expect(
+      overview.getByRole("heading", { level: 2, name: ZH.hub.layers.heading }),
+    ).toBeVisible();
+    const group = page.locator("#elements").getByRole("group", {
+      name: ZH.labels.filterGroupAria,
+    });
+    const allChip = group.getByRole("button", { name: ZH.labels.filterAll, exact: true });
+    await expect(allChip).toHaveAttribute("aria-pressed", "true");
+
+    const element = "Markdown";
+    await group.getByRole("button", { name: element, exact: true }).click();
+    const matching = ZH.patterns.filter((pattern) =>
+      pattern.elements.some((entry) => entry.component === element),
+    );
+    await expect(page.locator("#patterns").getByRole("status")).toHaveText(
+      fill(ZH.labels.showingFiltered, {
+        shown: matching.length,
+        total: ZH.patterns.length,
+        element,
+      }),
+    );
+    await expect(page.locator("#lens-results > li")).toHaveCount(matching.length);
+    const link = page.locator("#patterns").getByRole("link", {
+      name: fill(ZH.labels.openComponentAria, { name: element }),
+    });
+    await expect(link).toHaveAttribute("href", `/zh/docs/components/${componentSlug(element)}/`);
+    const first = matching[0]!;
+    const role = first.elements.find((entry) => entry.component === element)?.role ?? "";
+    await expect(page.locator(`[data-hub-pattern="${first.slug}"]`)).toContainText(role);
   });
 
   test("component pages render Used in patterns backlinks and TOC entries", async ({ page }) => {
@@ -522,9 +777,7 @@ test.describe("scripted stages", () => {
     await expect(jump).toHaveAttribute("inert", "");
   });
 
-  test("hub and all six patterns load without console errors or unnamed buttons", async ({
-    page,
-  }) => {
+  test("hub and every pattern load without console errors or unnamed buttons", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
@@ -547,6 +800,33 @@ test.describe("scripted stages", () => {
 });
 
 test.describe("prefers-reduced-motion", () => {
+  test("hub filter works without transitions or motion under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
+    const group = page.locator("#elements").getByRole("group", {
+      name: EN.labels.filterGroupAria,
+    });
+    const chip = group.getByRole("button", { name: "ArtifactPanel", exact: true });
+    await expect(chip).toHaveCSS("transition-property", "none");
+    await chip.click();
+    await expect(page.locator("#lens-results > li")).toHaveCount(1);
+    await expect(page.locator("#patterns").getByRole("status")).toHaveText(
+      fill(EN.labels.showingFiltered, {
+        shown: 1,
+        total: PATTERNS.length,
+        element: "ArtifactPanel",
+      }),
+    );
+    // Scope to the article: the TOC scroll-spy runs its own color transition.
+    const running = await page.evaluate(
+      () =>
+        (document.querySelector("article")?.getAnimations({ subtree: true }) ?? []).filter(
+          (animation) => animation.playState === "running",
+        ).length,
+    );
+    expect(running).toBe(0);
+  });
+
   test("stages do not auto-start and expose a visible Play control", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const pattern of PATTERNS) {
@@ -685,6 +965,71 @@ test.describe("responsive layout", () => {
         );
         expect(overflow, `${logical} (${locale}) @ 320px`).toBeLessThanOrEqual(0);
       }
+    }
+  });
+
+  test("hub filter works at 390px and 320px with coarse 44px targets and no overflow", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      deviceScaleFactor: 2,
+      colorScheme: "light",
+    });
+    const page = await context.newPage();
+    try {
+      for (const width of [390, 320]) {
+        await page.setViewportSize({ width, height: 844 });
+        for (const locale of ["en", "zh-CN"] as const) {
+          const copy = locale === "en" ? EN : ZH;
+          await page.goto(routeIn(locale, "/docs/patterns/ai"), { waitUntil: "networkidle" });
+          const group = page.locator("#elements").getByRole("group", {
+            name: copy.labels.filterGroupAria,
+          });
+          const chips = group.getByRole("button");
+          await expect(chips).toHaveCount(conversationNames.length + 1);
+          const heights = await chips.evaluateAll((nodes) =>
+            nodes.map((node) => node.getBoundingClientRect().height),
+          );
+          expect(Math.min(...heights), `${locale} chips @ ${width}px`).toBeGreaterThanOrEqual(44);
+
+          const element = "MessageScroller";
+          await group.getByRole("button", { name: element, exact: true }).click();
+          const matching = copy.patterns.filter((pattern) =>
+            pattern.elements.some((entry) => entry.component === element),
+          );
+          await expect(page.locator("#lens-results > li")).toHaveCount(matching.length);
+          const link = page.locator("#patterns").getByRole("link", {
+            name: fill(copy.labels.openComponentAria, { name: element }),
+          });
+          await expect(link).toBeVisible();
+          const box = await link.boundingBox();
+          expect(box?.height ?? 0, `${locale} component link @ ${width}px`).toBeGreaterThanOrEqual(
+            44,
+          );
+
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, `${locale} hub filtered @ ${width}px`).toBeLessThanOrEqual(0);
+          for (const result of await page.locator("#lens-results > li").all()) {
+            const cardOverflow = await result.evaluate(
+              (node) => node.scrollWidth - node.clientWidth,
+            );
+            expect(cardOverflow, `${locale} card @ ${width}px`).toBeLessThanOrEqual(0);
+          }
+          await group.getByRole("button", { name: copy.labels.filterAll, exact: true }).click();
+          await expect(page.locator("#lens-results > li")).toHaveCount(copy.patterns.length);
+          const allOverflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(allOverflow, `${locale} hub all @ ${width}px`).toBeLessThanOrEqual(0);
+        }
+      }
+    } finally {
+      await context.close();
     }
   });
 });
