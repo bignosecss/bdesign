@@ -218,6 +218,15 @@ describe("StreamingText", () => {
     expect(blurSpans(container).map((span) => span.textContent)).toEqual(["world"]);
   });
 
+  it("omits the blur-in caret when caret is false", () => {
+    const { container } = render(
+      <StreamingText variant="blur-in" text="Hello world" streaming caret={false} />,
+    );
+
+    expect(blurSpans(container).map((span) => span.textContent)).toEqual(["Hello ", "world"]);
+    expect(container.querySelector("[data-chat-caret]")).toBeNull();
+  });
+
   it("shows text immediately without blur under reduced motion", async () => {
     mockReducedMotion(true);
     const { container, rerender } = render(

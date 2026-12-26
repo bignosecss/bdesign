@@ -33,12 +33,12 @@
   "states": {
     "typewriter-playing": "playing=false 时暂停逐字计时，保留已经显示的字符。",
     "typewriter-complete": "整段文本显示后触发一次 onComplete。",
-    "streaming": "caret 变体在 streaming=true 时显示光标；blur-in 只给新到达的单元加模糊浮现并显示光标。",
+    "streaming": "caret 变体在 streaming=true 时显示光标；blur-in 只给新到达的单元加模糊浮现，caret=true（默认）时显示光标，caret=false 可关闭。",
     "reduced-motion": "模糊浮现、淡入与闪烁移除，文字立即满不透明度显示，打字机直接显示完整文本。"
   },
   "limits": {
     "typewriter": "只适合短句或开场白；长回答逐字显示会让人等待。",
-    "blur-in": "按前缀增长识别新单元，整段替换会重置前缀；新单元错开 40ms，调度总时长封顶 320ms。",
+    "blur-in": "按前缀增长识别新单元，整段替换会重置前缀；新单元错开 40ms，调度总时长封顶 320ms。caret=false 只关闭末尾光标，不影响模糊浮现。",
     "markdown": "调用方只在语义边界提交 emphasis 片段，组件不做增量解析。",
     "durations": "节奏只来自 motion token，不接受自定义 duration。"
   },

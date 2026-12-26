@@ -46,7 +46,7 @@ export function InlineCitation({
             variant="text"
             size="xs"
             aria-label={label}
-            className={cn("rounded-sm px-1.5 align-middle", className)}
+            className={cn("px-1.5 align-middle", className)}
           >
             {children}
           </Button>

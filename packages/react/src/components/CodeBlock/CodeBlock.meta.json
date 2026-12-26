@@ -45,7 +45,7 @@
     "--error-base",
     "--focus-ring",
     "--rounded-lg",
-    "--rounded-sm",
+    "--rounded-full",
     "--text-code",
     "--text-caption",
     "--text-label-sm",

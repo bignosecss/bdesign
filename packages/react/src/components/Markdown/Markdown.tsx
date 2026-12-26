@@ -45,8 +45,13 @@ export type MarkdownProps = {
    * text without a link.
    */
   citations?: Record<string, MarkdownCitation>;
-  /** Streaming answer: mark the answer busy and show the trailing caret. */
+  /** Streaming answer: mark the answer busy and blur in newly arrived plain text. */
   streaming?: boolean;
+  /**
+   * Whether streaming shows the trailing caret. Defaults to true; blur-in and
+   * aria-busy are unaffected when false.
+   */
+  caret?: boolean;
   /**
    * Flash committed markdown tokens (bold, links, inline code) once with
    * markdown-flash; under reduced motion they keep an accent container fill.
@@ -492,15 +497,16 @@ function buildComponents(optionsRef: { current: MarkdownOptions }): Components {
  * allowlist; fenced code renders through CodeBlock; links to `citation:<id>`
  * resolve through `citations` to InlineCitation. Newly mounted blocks fade in
  * with the stream-in token, committed tokens flash once with markdown-flash,
- * and `streaming` adds the caret and blur-in for newly arrived plain-text
- * units (code, tables, raw HTML, math and SVG are skipped). Reduced motion
- * removes blur, fades and blink and keeps a static accent container on flashed
- * tokens.
+ * and `streaming` adds blur-in for newly arrived plain-text units (code,
+ * tables, raw HTML, math and SVG are skipped) plus the trailing caret unless
+ * `caret` is false. Reduced motion removes blur, fades and blink and keeps a
+ * static accent container on flashed tokens.
  */
 export function Markdown({
   children,
   citations,
   streaming = false,
+  caret = true,
   flash = false,
   codeLabels,
   className,
@@ -547,7 +553,7 @@ export function Markdown({
       >
         {children}
       </ReactMarkdown>
-      {streaming ? (
+      {streaming && caret ? (
         <span className="-mt-1.5 flex h-4 items-center" aria-hidden="true">
           <span
             data-chat-caret=""

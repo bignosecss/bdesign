@@ -83,6 +83,7 @@ export const ResearchAnswer = () => {
                       failed: "Copy failed",
                       ariaLabel: "Copy code",
                     }}
+                    caret={false}
                   >
                     {answerComplete ? ANSWER_FULL : ANSWER_LEAD}
                   </Markdown>

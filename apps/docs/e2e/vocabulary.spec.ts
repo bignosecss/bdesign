@@ -125,8 +125,7 @@ test.describe("AI chat vocabulary on component pages", () => {
       };
     });
     expect(shape.height).toBeGreaterThan(0);
-    expect(shape.radius).toBeGreaterThan(0);
-    expect(shape.radius).toBeLessThan(shape.height / 2);
+    expect(shape.radius).toBeGreaterThanOrEqual(shape.height / 2);
     expect(shape.borderTopWidth).toBe(0);
     expect(shape.background).toBe("rgba(0, 0, 0, 0)");
   });

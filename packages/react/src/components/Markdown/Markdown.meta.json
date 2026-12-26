@@ -22,7 +22,7 @@
   "variants": {},
   "states": {
     "static": "静态正文：块在挂载时按 stream-in 淡入一次，之后不再重播。",
-    "streaming": "流式回答：根节点 aria-busy，末尾显示闪烁光标，提交的块淡入；新到达的纯文本词或字素按 blur-in 浮现，旧文本不重播。",
+    "streaming": "流式回答：根节点 aria-busy；新到达的纯文本词或字素按 blur-in 浮现，旧文本不重播；caret 为 true（默认）时末尾显示闪烁光标，设为 false 可关闭。",
     "flash": "已提交的 bold、链接与行内 code 用 markdown-flash 闪一次。",
     "reduced-motion": "模糊浮现、块淡入与光标闪烁移除，文字立即完整显示，闪烁 token 保留静态 accent-container 底色。"
   },
@@ -30,7 +30,7 @@
     "html": "原始 HTML 一律忽略，不加载 rehype-raw；需要 HTML 时由调用方另行清洗。",
     "links": "链接只允许 http(s)、mailto、tel、相对地址与 citation:；其他协议输出为空。",
     "citations": "只有 citations 中存在对应 id 的 citation: 链接才渲染 InlineCitation，缺失时退化为纯文本。",
-    "streaming": "flash 只在语义块提交时触发；组件不做增量 Markdown 解析。blur-in 跳过 code、表格、原始 HTML、math 与 svg，整段替换会重置前缀。"
+    "streaming": "flash 只在语义块提交时触发；组件不做增量 Markdown 解析。blur-in 跳过 code、表格、原始 HTML、math 与 svg，整段替换会重置前缀。caret=false 只关闭末尾光标，不影响 blur-in 与 aria-busy。"
   },
   "aliases": ["markdown answer", "assistant markdown", "Markdown 正文", "streaming markdown blur"],
   "replaces": ["手写 markdown 解析与 dangerouslySetInnerHTML"],

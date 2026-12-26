@@ -79,7 +79,7 @@
         },
         {
           "component": "Markdown",
-          "role": "Streams the researched answer with blur-in on newly arrived words and a caret, then commits the list and command with markdown-flash."
+          "role": "Streams the researched answer with blur-in on newly arrived words, then commits the list and command with markdown-flash."
         },
         {
           "component": "Message",
@@ -117,17 +117,17 @@
         {
           "state": "Answering",
           "trigger": "All three steps finish and the answer starts streaming.",
-          "copy": "Markdown streams “The slowdown started with the 14:05 deploy, which rebuilt the checkout cache from scratch.” with blur-in on new words, a caret and InlineCitation “1”; the Sources line is not shown yet."
+          "copy": "Markdown streams “The slowdown started with the 14:05 deploy, which rebuilt the checkout cache from scratch.” with blur-in on new words and InlineCitation “1”; the Sources line is not shown yet."
         },
         {
           "state": "Done",
           "trigger": "The final transition commits the complete answer.",
-          "copy": "Markdown adds the bullets “Cold starts pushed checkout p95 from 2.1 s to 6.8 s” and “The next deploy can skip the rebuild:” plus the bash CodeBlock “npm run deploy -- --warm-cache”; Sources shows “Sources” with meta “1 source” and the caret disappears."
+          "copy": "Markdown adds the bullets “Cold starts pushed checkout p95 from 2.1 s to 6.8 s” and “The next deploy can skip the rebuild:” plus the bash CodeBlock “npm run deploy -- --warm-cache”; Sources shows “Sources” with meta “1 source” and the streaming state ends."
         },
         {
           "state": "Reduced motion",
           "trigger": "The system prefers reduced motion.",
-          "copy": "Play and Next step advance instantly; no ToolTimeline row-in, shimmer, blur-in, caret or markdown-flash; the full rows, answer and Sources line still render at each step."
+          "copy": "Play and Next step advance instantly; no ToolTimeline row-in, shimmer, blur-in or markdown-flash; the full rows, answer and Sources line still render at each step."
         }
       ],
       "whenToUse": "The answer depends on ordered tool evidence and one or two sources the reader can open without leaving the thread.",
@@ -266,7 +266,7 @@
         },
         {
           "component": "Markdown",
-          "role": "Streams the drafted newsletter result with blur-in on newly arrived words, a caret while streaming and markdown-flash."
+          "role": "Streams the drafted newsletter result with blur-in on newly arrived words and markdown-flash."
         },
         {
           "component": "Message",
@@ -322,17 +322,17 @@
         {
           "state": "Drafting",
           "trigger": "Answers are submitted and the stage advances.",
-          "copy": "Trace keeps running “Drafting the email newsletter…”; Markdown streams “Subject: Your 20% launch discount is live.” with blur-in on new words and a caret."
+          "copy": "Trace keeps running “Drafting the email newsletter…”; Markdown streams “Subject: Your 20% launch discount is live.” with blur-in on new words."
         },
         {
           "state": "Done",
           "trigger": "The final transition finishes.",
-          "copy": "Trace reads “Drafted the email newsletter”; Markdown adds “Your hero image and short video go at the top, followed by two short paragraphs and one button to the shop.” and the caret disappears."
+          "copy": "Trace reads “Drafted the email newsletter”; Markdown adds “Your hero image and short video go at the top, followed by two short paragraphs and one button to the shop.” and the streaming state ends."
         },
         {
           "state": "Reduced motion",
           "trigger": "The system prefers reduced motion.",
-          "copy": "Play and Next step advance instantly; the intro and result appear in full with no blur, caret or shimmer; the questionnaire, Skip and Send answers still work."
+          "copy": "Play and Next step advance instantly; the intro and result appear in full with no blur or shimmer; the questionnaire, Skip and Send answers still work."
         }
       ],
       "whenToUse": "The request leaves out choices the agent cannot safely guess, and a few structured questions will unblock a much better answer.",
@@ -511,7 +511,7 @@
         {
           "state": "Retrying",
           "trigger": "The user presses Retry. Nothing retries automatically.",
-          "copy": "Heading reads “Retrying step 2 of 2”; the second row runs “Generating release notes” with shimmer; Message state streaming shows the partial note plus “Picking up where it stopped…” with blur-in on new words and a caret."
+          "copy": "Heading reads “Retrying step 2 of 2”; the second row runs “Generating release notes” with shimmer; Message state streaming shows the partial note plus “Picking up where it stopped…” with blur-in on new words."
         },
         {
           "state": "Done",
@@ -521,7 +521,7 @@
         {
           "state": "Reduced motion",
           "trigger": "The system prefers reduced motion.",
-          "copy": "Play and Next step advance instantly; the retry gate still waits for Retry; shimmer, blur-in, caret and markdown-flash stay off while the full text appears at once."
+          "copy": "Play and Next step advance instantly; the retry gate still waits for Retry; shimmer, blur-in and markdown-flash stay off while the full text appears at once."
         }
       ],
       "whenToUse": "A recoverable tool failure interrupts an answer, and the user should decide whether to spend another attempt.",
@@ -562,7 +562,7 @@
         },
         {
           "component": "Markdown",
-          "role": "Reveals each assistant turn with blur-in on newly arrived words, a caret while streaming and markdown-flash on committed text."
+          "role": "Reveals each assistant turn with blur-in on newly arrived words and markdown-flash on committed text."
         },
         {
           "component": "Message",
@@ -599,7 +599,7 @@
         {
           "state": "Following",
           "trigger": "Turns arrive while the reader stays at the bottom.",
-          "copy": "MessageScroller sticks to the newest message; each assistant turn shows a flat Trace row whose title shimmers while running and Markdown with blur-in on new words, a caret while streaming and markdown-flash on committed text; Jump to latest stays hidden."
+          "copy": "MessageScroller sticks to the newest message; each assistant turn shows a flat Trace row whose title shimmers while running and Markdown with blur-in on new words and markdown-flash on committed text; Jump to latest stays hidden."
         },
         {
           "state": "Reading back",
@@ -624,7 +624,7 @@
         {
           "state": "Reduced motion",
           "trigger": "The system prefers reduced motion.",
-          "copy": "Play and Next step advance instantly; each assistant turn appears with its completed Trace row, and no blur-in, caret, markdown-flash or rail scale transitions run; rail previews and jumps keep working."
+          "copy": "Play and Next step advance instantly; each assistant turn appears with its completed Trace row, and no blur-in, markdown-flash or rail scale transitions run; rail previews and jumps keep working."
         }
       ],
       "whenToUse": "A thread has enough turns that the reader needs a minimap and an explicit way back to the newest message.",
@@ -669,7 +669,7 @@
         },
         {
           "component": "Markdown",
-          "role": "Streams the answer with blur-in on newly arrived words and a caret, then commits the full paragraph with markdown-flash."
+          "role": "Streams the answer with blur-in on newly arrived words, then commits the full paragraph with markdown-flash."
         },
         {
           "component": "Message",
@@ -702,7 +702,7 @@
         {
           "state": "Answering",
           "trigger": "The first transition finishes; the answer starts streaming.",
-          "copy": "Trace title becomes “Answering…”; Markdown streams “Annual plans can be refunded within 14 days of purchase.” with blur-in on new words, a caret and InlineCitation “1”; the Sources line is not shown yet."
+          "copy": "Trace title becomes “Answering…”; Markdown streams “Annual plans can be refunded within 14 days of purchase.” with blur-in on new words and InlineCitation “1”; the Sources line is not shown yet."
         },
         {
           "state": "Done",
@@ -717,7 +717,7 @@
         {
           "state": "Reduced motion",
           "trigger": "The system prefers reduced motion.",
-          "copy": "Play and Next step advance instantly; Trace shimmer, blur-in, caret and markdown-flash stay off while the same copy, actions and Sources expansion remain available."
+          "copy": "Play and Next step advance instantly; Trace shimmer, blur-in and markdown-flash stay off while the same copy, actions and Sources expansion remain available."
         }
       ],
       "whenToUse": "A direct question needs a short Markdown answer, optionally backed by one or two sources, without tool steps or approvals.",
@@ -794,11 +794,11 @@
         },
         {
           "component": "Reasoning",
-          "role": "Opens as a flat Trace while thinking with title shimmer, shows two thinking steps with a caret, then collapses to “Thought for 3 seconds”."
+          "role": "Opens as a flat Trace while thinking with title shimmer, shows two thinking steps, then collapses to “Thought for 3 seconds”."
         },
         {
           "component": "Terminal",
-          "role": "Runs pnpm test src/sync inside a flat Trace with streamed output, a caret while running and command copy."
+          "role": "Runs pnpm test src/sync inside a flat Trace with streamed output while running and command copy."
         },
         {
           "component": "ToolTimeline",
@@ -819,7 +819,7 @@
         {
           "state": "Thinking",
           "trigger": "Stage enters view, or Play is pressed under reduced motion.",
-          "copy": "Reasoning opens with “Thinking through the sync banner”, two thinking steps, a streaming caret and title shimmer; the composer overlays the bottom of the surface."
+          "copy": "Reasoning opens with “Thinking through the sync banner”, two thinking steps and title shimmer; the composer overlays the bottom of the surface."
         },
         {
           "state": "Plan ready",
@@ -849,7 +849,7 @@
         {
           "state": "Reduced motion",
           "trigger": "The system prefers reduced motion.",
-          "copy": "No shimmer, row-in, caret blink, blur, markdown-flash or trace reveal; Play and Next step advance instantly and the approve-plan gate still waits for Apply plan or Stop."
+          "copy": "No shimmer, row-in, blur, markdown-flash or trace reveal; Play and Next step advance instantly and the approve-plan gate still waits for Apply plan or Stop."
         }
       ],
       "whenToUse": "A change request needs more than one agent step: visible reasoning, an ordered plan with an approval decision, file edits, a shell test run and a summary.",
@@ -898,7 +898,7 @@
         },
         {
           "component": "Markdown",
-          "role": "Streams the partial launch-email draft and steered follow-up with blur-in on new words and a caret while streaming."
+          "role": "Streams the partial launch-email draft and steered follow-up with blur-in on new words while streaming."
         },
         {
           "component": "Message",
@@ -967,17 +967,17 @@
         {
           "state": "Partial draft and queued follow-up",
           "trigger": "Retry resolves the gate and the first answer streams.",
-          "copy": "Trace runs “Drafting the launch email…”; Markdown streams “Here is a launch email draft built from brief.pdf:” and “Subject: Cold-weather battery life, explained” with blur-in and a caret; the queued list shows “Tighten the subject line.” with Edit, Steer and Remove."
+          "copy": "Trace runs “Drafting the launch email…”; Markdown streams “Here is a launch email draft built from brief.pdf:” and “Subject: Cold-weather battery life, explained” with blur-in; the queued list shows “Tighten the subject line.” with Edit, Steer and Remove."
         },
         {
           "state": "Steered follow-up",
           "trigger": "The next transition moves the queued follow-up to the front.",
-          "copy": "The queued row moves into a user Bubble; Trace becomes “Kept the partial draft” and the partial draft stops streaming; a second Trace runs “Answering the steered follow-up…”; Markdown streams “Subject: Cold-weather battery life, explained — 20% off this week.” with blur-in and a caret."
+          "copy": "The queued row moves into a user Bubble; Trace becomes “Kept the partial draft” and the partial draft stops streaming; a second Trace runs “Answering the steered follow-up…”; Markdown streams “Subject: Cold-weather battery life, explained — 20% off this week.” with blur-in."
         },
         {
           "state": "Done",
           "trigger": "The final transition finishes.",
-          "copy": "The steered follow-up Trace reads “Answered the steered follow-up” and Markdown adds “The preview text now names the discount and the body stays two short paragraphs.” without a caret; the first draft stays at “Kept the partial draft”. If the queued row is removed or edited before the steer, the first draft instead completes as “Drafted the launch email” with three bullets."
+          "copy": "The steered follow-up Trace reads “Answered the steered follow-up” and Markdown adds “The preview text now names the discount and the body stays two short paragraphs.”; the first draft stays at “Kept the partial draft”. If the queued row is removed or edited before the steer, the first draft instead completes as “Drafted the launch email” with three bullets."
         },
         {
           "state": "Stopped",
@@ -992,7 +992,7 @@
         {
           "state": "Reduced motion",
           "trigger": "The system prefers reduced motion.",
-          "copy": "Shimmer, blur-in, caret and step transitions stay off; the idle stage shows loading, Play opens the send gate, and Next step advances through generating, error, retry, queued follow-up, steer and done instantly."
+          "copy": "Shimmer, blur-in and step transitions stay off; the idle stage shows loading, Play opens the send gate, and Next step advances through generating, error, retry, queued follow-up, steer and done instantly."
         }
       ],
       "whenToUse": "A conversation needs an overlay composer with attachments, model and effort controls, a generating stop action, error and retry, and queue, edit, steer or remove follow-ups while an answer is still generating.",

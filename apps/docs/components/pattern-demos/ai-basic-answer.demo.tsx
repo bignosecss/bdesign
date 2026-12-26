@@ -120,7 +120,7 @@ export const BasicAnswer = () => {
                       label={copied ? "已复制" : "复制回答"}
                       variant="ghost"
                       size="sm"
-                      className="size-7 rounded-md"
+                      className="size-7"
                       onClick={copyAnswer}
                     >
                       <CopyIcon />
@@ -129,7 +129,7 @@ export const BasicAnswer = () => {
                       label="重试"
                       variant="ghost"
                       size="sm"
-                      className="size-7 rounded-md"
+                      className="size-7"
                       onClick={retryAnswer}
                     >
                       <RetryIcon />
@@ -154,6 +154,7 @@ export const BasicAnswer = () => {
                         failed: "复制失败",
                         ariaLabel: "复制代码",
                       }}
+                      caret={false}
                     >
                       {finished ? ANSWER_FULL : ANSWER_LEAD}
                     </Markdown>

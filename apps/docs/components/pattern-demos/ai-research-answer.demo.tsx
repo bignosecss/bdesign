@@ -83,6 +83,7 @@ export const ResearchAnswer = () => {
                       failed: "复制失败",
                       ariaLabel: "复制代码",
                     }}
+                    caret={false}
                   >
                     {answerComplete ? ANSWER_FULL : ANSWER_LEAD}
                   </Markdown>

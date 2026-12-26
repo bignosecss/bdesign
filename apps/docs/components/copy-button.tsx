@@ -56,7 +56,7 @@ export function CopyButton({
         onClick={handleCopy}
         aria-label={currentAriaLabel}
         className={cn(
-          "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-sm px-2 text-label-sm whitespace-nowrap transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+          "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-full px-2 text-label-sm whitespace-nowrap transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
           visibleLabel.length > 2 ? "w-24" : "w-20",
           copied
             ? "text-accent-text"

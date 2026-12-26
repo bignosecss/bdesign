@@ -102,7 +102,7 @@ export const LongConversation = () => {
                             }
                             status={streaming ? "running" : "done"}
                           />
-                          <Markdown flash streaming={streaming}>
+                          <Markdown flash streaming={streaming} caret={false}>
                             {item.assistant}
                           </Markdown>
                         </div>

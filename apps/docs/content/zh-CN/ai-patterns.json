@@ -79,7 +79,7 @@
         },
         {
           "component": "Markdown",
-          "role": "用新到达词的 blur-in 和光标流式输出研究回答，随后以 markdown-flash 提交列表和命令。"
+          "role": "用新到达词的 blur-in 流式输出研究回答，随后以 markdown-flash 提交列表和命令。"
         },
         {
           "component": "Message",
@@ -117,17 +117,17 @@
         {
           "state": "回答中",
           "trigger": "三个步骤全部完成，回答开始流式输出。",
-          "copy": "Markdown 流式显示「变慢是从 14:05 那次部署开始的，它从头重建了结账缓存。」，新词带 blur-in、光标和 InlineCitation「1」；此时尚未显示 Sources 行。"
+          "copy": "Markdown 流式显示「变慢是从 14:05 那次部署开始的，它从头重建了结账缓存。」，新词带 blur-in 和 InlineCitation「1」；此时尚未显示 Sources 行。"
         },
         {
           "state": "完成",
           "trigger": "最后一次过渡提交完整回答。",
-          "copy": "Markdown 补充要点「冷启动把结账 p95 从 2.1 秒推到 6.8 秒」和「下一次部署可以跳过重建：」以及 bash CodeBlock「npm run deploy -- --warm-cache」；Sources 显示「来源」与 meta「1 个来源」，光标消失。"
+          "copy": "Markdown 补充要点「冷启动把结账 p95 从 2.1 秒推到 6.8 秒」和「下一次部署可以跳过重建：」以及 bash CodeBlock「npm run deploy -- --warm-cache」；Sources 显示「来源」与 meta「1 个来源」，流式状态结束。"
         },
         {
           "state": "减少动态效果",
           "trigger": "系统偏好减少动态效果。",
-          "copy": "「播放」与「下一步」即时推进；没有 ToolTimeline 行入场、shimmer、blur-in、光标或 markdown-flash；每一步仍呈现完整行、回答与 Sources 行。"
+          "copy": "「播放」与「下一步」即时推进；没有 ToolTimeline 行入场、shimmer、blur-in 或 markdown-flash；每一步仍呈现完整行、回答与 Sources 行。"
         }
       ],
       "whenToUse": "回答依赖有序的工具证据，以及一到两个读者无需离开对话就能打开的来源时。",
@@ -266,7 +266,7 @@
         },
         {
           "component": "Markdown",
-          "role": "用新到达词的 blur-in、流式输出时的光标和 markdown-flash 输出起草的邮件通讯结果。"
+          "role": "用新到达词的 blur-in 和 markdown-flash 输出起草的邮件通讯结果。"
         },
         {
           "component": "Message",
@@ -322,17 +322,17 @@
         {
           "state": "起草中",
           "trigger": "答案提交，舞台推进。",
-          "copy": "Trace 持续运行「正在起草邮件通讯…」；Markdown 用新词的 blur-in 和光标流式输出「主题：20% 发布折扣现已上线。」。"
+          "copy": "Trace 持续运行「正在起草邮件通讯…」；Markdown 用新词的 blur-in 流式输出「主题：20% 发布折扣现已上线。」。"
         },
         {
           "state": "完成",
           "trigger": "最后一次过渡完成。",
-          "copy": "Trace 显示「已起草邮件通讯」；Markdown 补充「主视觉图和短视频放在开头，后面接两段短文和一个前往商店的按钮。」，光标消失。"
+          "copy": "Trace 显示「已起草邮件通讯」；Markdown 补充「主视觉图和短视频放在开头，后面接两段短文和一个前往商店的按钮。」，流式状态结束。"
         },
         {
           "state": "减少动态效果",
           "trigger": "系统偏好减少动态效果。",
-          "copy": "「播放」与「下一步」即时推进；开场白和结果完整出现，没有 blur、光标或 shimmer；问卷、「跳过」与「发送答案」仍可操作。"
+          "copy": "「播放」与「下一步」即时推进；开场白和结果完整出现，没有 blur 或 shimmer；问卷、「跳过」与「发送答案」仍可操作。"
         }
       ],
       "whenToUse": "请求缺少 Agent 无法安全猜测的关键选择，几个结构化问题就能换来明显更好的回答时。",
@@ -511,7 +511,7 @@
         {
           "state": "重试中",
           "trigger": "用户点击「重试」。不会自动重试。",
-          "copy": "标题显示「正在重试第 2/2 步」；第二行带 shimmer 运行「正在生成发布说明」；Message 流式状态显示部分说明加「从上次中断处继续…」，新词带 blur-in 和光标。"
+          "copy": "标题显示「正在重试第 2/2 步」；第二行带 shimmer 运行「正在生成发布说明」；Message 流式状态显示部分说明加「从上次中断处继续…」，新词带 blur-in。"
         },
         {
           "state": "完成",
@@ -521,7 +521,7 @@
         {
           "state": "减少动态效果",
           "trigger": "系统偏好减少动态效果。",
-          "copy": "「播放」与「下一步」即时推进；重试决策点仍等待点击「重试」；shimmer、blur-in、光标与 markdown-flash 保持关闭，完整文本一次出现。"
+          "copy": "「播放」与「下一步」即时推进；重试决策点仍等待点击「重试」；shimmer、blur-in 与 markdown-flash 保持关闭，完整文本一次出现。"
         }
       ],
       "whenToUse": "可恢复的工具失败打断了回答，用户需要决定是否再尝试一次时。",
@@ -562,7 +562,7 @@
         },
         {
           "component": "Markdown",
-          "role": "用新到达词的 blur-in、流式期间的光标以及已提交文本上的 markdown-flash 展示每个助手轮次。"
+          "role": "用新到达词的 blur-in 以及已提交文本上的 markdown-flash 展示每个助手轮次。"
         },
         {
           "component": "Message",
@@ -599,7 +599,7 @@
         {
           "state": "跟随中",
           "trigger": "读者停留在底部时新轮次到达。",
-          "copy": "MessageScroller 固定在最新消息；每个助手轮次显示一条扁平 Trace 行，运行时标题带 shimmer，Markdown 用新词 blur-in、流式光标与已提交文本上的 markdown-flash 出现；「跳到最新」保持隐藏。"
+          "copy": "MessageScroller 固定在最新消息；每个助手轮次显示一条扁平 Trace 行，运行时标题带 shimmer，Markdown 用新词 blur-in 与已提交文本上的 markdown-flash 出现；「跳到最新」保持隐藏。"
         },
         {
           "state": "回看中",
@@ -624,7 +624,7 @@
         {
           "state": "减少动态效果",
           "trigger": "系统偏好减少动态效果。",
-          "copy": "「播放」与「下一步」即时推进；每个助手轮次直接显示已完成的 Trace 行，没有 blur-in、光标、markdown-flash 或轨道缩放过渡；轨道预览与跳转仍可用。"
+          "copy": "「播放」与「下一步」即时推进；每个助手轮次直接显示已完成的 Trace 行，没有 blur-in、markdown-flash 或轨道缩放过渡；轨道预览与跳转仍可用。"
         }
       ],
       "whenToUse": "对话轮次多到读者需要迷你地图和明确的返回最新消息方式时。",
@@ -669,7 +669,7 @@
         },
         {
           "component": "Markdown",
-          "role": "用新到达词的 blur-in 和光标流式输出回答，随后以 markdown-flash 提交完整段落。"
+          "role": "用新到达词的 blur-in 流式输出回答，随后以 markdown-flash 提交完整段落。"
         },
         {
           "component": "Message",
@@ -702,7 +702,7 @@
         {
           "state": "回答中",
           "trigger": "第一次过渡完成；回答开始流式输出。",
-          "copy": "Trace 标题变为「正在回答…」；Markdown 用新词 blur-in、光标和 InlineCitation「1」流式显示「年度套餐可在购买后 14 天内退款。」；此时尚未显示 Sources 行。"
+          "copy": "Trace 标题变为「正在回答…」；Markdown 用新词 blur-in 和 InlineCitation「1」流式显示「年度套餐可在购买后 14 天内退款。」；此时尚未显示 Sources 行。"
         },
         {
           "state": "完成",
@@ -717,7 +717,7 @@
         {
           "state": "减少动态效果",
           "trigger": "系统偏好减少动态效果。",
-          "copy": "「播放」与「下一步」即时推进；Trace shimmer、blur-in、光标与 markdown-flash 保持关闭，复制、操作和 Sources 展开仍可用。"
+          "copy": "「播放」与「下一步」即时推进；Trace shimmer、blur-in 与 markdown-flash 保持关闭，复制、操作和 Sources 展开仍可用。"
         }
       ],
       "whenToUse": "直接提问需要一段简短的 Markdown 回答，最多附一两条来源，且不涉及工具步骤或授权时。",
@@ -794,11 +794,11 @@
         },
         {
           "component": "Reasoning",
-          "role": "思考时作为扁平 Trace 打开并带标题 shimmer，显示两个思考步骤与光标，随后折叠为「已思考 3 秒」。"
+          "role": "思考时作为扁平 Trace 打开并带标题 shimmer，显示两个思考步骤，随后折叠为「已思考 3 秒」。"
         },
         {
           "component": "Terminal",
-          "role": "在扁平 Trace 中运行 pnpm test src/sync，边运行边输出内容、显示光标并支持复制命令。"
+          "role": "在扁平 Trace 中运行 pnpm test src/sync，边运行边输出内容并支持复制命令。"
         },
         {
           "component": "ToolTimeline",
@@ -819,7 +819,7 @@
         {
           "state": "思考中",
           "trigger": "舞台进入视口，或在减少动态效果下按下「播放」。",
-          "copy": "Reasoning 以「正在思考同步提示条」打开，包含两个思考步骤、流式光标和标题 shimmer；输入区覆盖在表面底部。"
+          "copy": "Reasoning 以「正在思考同步提示条」打开，包含两个思考步骤和标题 shimmer；输入区覆盖在表面底部。"
         },
         {
           "state": "计划就绪",
@@ -849,7 +849,7 @@
         {
           "state": "减少动态效果",
           "trigger": "系统偏好减少动态效果。",
-          "copy": "没有 shimmer、行入场、光标闪烁、blur、markdown-flash 或 Trace 展开动效；「播放」与「下一步」即时推进，「批准计划」决策点仍等待「应用计划」或「停止」。"
+          "copy": "没有 shimmer、行入场、blur、markdown-flash 或 Trace 展开动效；「播放」与「下一步」即时推进，「批准计划」决策点仍等待「应用计划」或「停止」。"
         }
       ],
       "whenToUse": "代码修改请求包含多个 Agent 步骤：可见推理、带批准决策的有序计划、文件修改、shell 测试运行和总结。",
@@ -898,7 +898,7 @@
         },
         {
           "component": "Markdown",
-          "role": "用新到达词的 blur-in 和流式光标输出部分发布邮件草稿与插队追问的回复。"
+          "role": "用新到达词的 blur-in 输出部分发布邮件草稿与插队追问的回复。"
         },
         {
           "component": "Message",
@@ -967,17 +967,17 @@
         {
           "state": "部分草稿与排队追问",
           "trigger": "重试解除决策点，首封回答开始流式输出。",
-          "copy": "Trace 运行「正在起草发布邮件…」；Markdown 用 blur-in 和光标流式显示「根据 brief.pdf 起草的发布邮件如下：」和「主题：寒冷天气续航，一次说清」；排队列表显示「收紧主题行。」，带编辑、插队与移除。"
+          "copy": "Trace 运行「正在起草发布邮件…」；Markdown 用 blur-in 流式显示「根据 brief.pdf 起草的发布邮件如下：」和「主题：寒冷天气续航，一次说清」；排队列表显示「收紧主题行。」，带编辑、插队与移除。"
         },
         {
           "state": "插队追问",
           "trigger": "下一次过渡把排队的追问移到前面。",
-          "copy": "排队行移入一条用户 Bubble；Trace 变为「已保留部分草稿」，部分草稿停止流式输出；第二条 Trace 运行「正在回复插队追问…」；Markdown 用 blur-in 和光标流式显示「主题：寒冷天气续航，一次说清——本周 20% 折扣。」。"
+          "copy": "排队行移入一条用户 Bubble；Trace 变为「已保留部分草稿」，部分草稿停止流式输出；第二条 Trace 运行「正在回复插队追问…」；Markdown 用 blur-in 流式显示「主题：寒冷天气续航，一次说清——本周 20% 折扣。」。"
         },
         {
           "state": "完成",
           "trigger": "最后一次过渡完成。",
-          "copy": "插队回复的 Trace 显示「已回复插队追问」，Markdown 补充「预览文案点出了折扣，正文仍保持两段短文。」且没有光标；首封草稿保持在「已保留部分草稿」。若在插队前移除或编辑排队行，首封草稿会改为以「已起草发布邮件」和三条要点完成。"
+          "copy": "插队回复的 Trace 显示「已回复插队追问」，Markdown 补充「预览文案点出了折扣，正文仍保持两段短文。」；首封草稿保持在「已保留部分草稿」。若在插队前移除或编辑排队行，首封草稿会改为以「已起草发布邮件」和三条要点完成。"
         },
         {
           "state": "已停止",
@@ -992,7 +992,7 @@
         {
           "state": "减少动态效果",
           "trigger": "系统偏好减少动态效果。",
-          "copy": "shimmer、blur-in、光标和步骤过渡保持关闭；空闲舞台显示加载，按下「播放」打开发送决策点，「下一步」即时推进生成、错误、重试、排队追问、插队和完成。"
+          "copy": "shimmer、blur-in 和步骤过渡保持关闭；空闲舞台显示加载，按下「播放」打开发送决策点，「下一步」即时推进生成、错误、重试、排队追问、插队和完成。"
         }
       ],
       "whenToUse": "对话需要一个覆盖式输入区，包含附件、模型与强度控件、生成中的停止动作、错误与重试，以及回答仍在生成时排队、编辑、插队或移除后续消息。",

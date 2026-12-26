@@ -124,6 +124,7 @@ export const CodingAgent = () => {
                   <Reasoning
                     title={thinking ? "正在思考同步提示条" : "已思考 3 秒"}
                     status={thinking ? "thinking" : "done"}
+                    streaming={false}
                     open={reasoningOpen}
                     onOpenChange={setReasoningOpen}
                     steps={
@@ -197,7 +198,6 @@ export const CodingAgent = () => {
                           title="终端"
                           command="pnpm test src/sync"
                           status={tested ? "done" : "running"}
-                          streaming={step === 5}
                           output={tested ? TEST_OUTPUT_FULL : TEST_OUTPUT_PARTIAL}
                           labels={{
                             copy: "复制命令",

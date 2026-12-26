@@ -74,6 +74,7 @@ export const ClarifyBeforeActing = () => {
                     variant="blur-in"
                     text="可以，不过我需要先确认三件事。"
                     streaming={step === 1 && !controller.reducedMotion}
+                    caret={false}
                   />
                   <Trace title={traceTitle} status={finished ? "done" : "running"} />
                 </div>
@@ -100,7 +101,7 @@ export const ClarifyBeforeActing = () => {
             ) : null}
             {step >= 3 ? (
               <Message from="assistant" label="助手消息">
-                <Markdown streaming={!finished && !controller.reducedMotion} flash>
+                <Markdown streaming={!finished && !controller.reducedMotion} flash caret={false}>
                   {finished ? RESULT_MARKDOWN : RESULT_LEAD}
                 </Markdown>
               </Message>

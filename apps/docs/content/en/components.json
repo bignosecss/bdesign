@@ -789,14 +789,14 @@
     "states": {
       "typewriter-playing": "When playing=false, the character timer pauses and already visible characters stay.",
       "typewriter-complete": "Fires onComplete once after the full text is shown.",
-      "streaming": "The caret variant shows the caret when streaming=true; blur-in blurs only newly arrived units and keeps the caret while streaming.",
+      "streaming": "The caret variant shows the caret when streaming=true; blur-in blurs newly arrived units and shows the caret only when caret=true (the default; pass caret={false} to omit it).",
       "reduced-motion": "Blur-in, fades and flashes are removed; text appears at full opacity immediately and the typewriter shows the full text."
     },
     "example": "<StreamingText variant=\"blur-in\" text=\"Battery life is the strongest angle.\" streaming />",
     "counterExample": "<StreamingText variant=\"caret\" text=\"…\" streaming={false} /> while still expecting a caret (the caret is kept only when streaming is true)",
     "limits": {
       "typewriter": "Only for short lines or intros; character-by-character output makes long answers wait.",
-      "blur-in": "New units are detected from prefix growth; replacing the whole string resets the prefix; units stagger 40ms and the schedule is capped at 320ms.",
+      "blur-in": "New units are detected by prefix growth and reset on full replacement; stagger 40ms with a 320ms schedule cap; `caret={false}` hides only the trailing caret.",
       "markdown": "Callers commit emphasis fragments only at semantic boundaries; the component does not parse incrementally.",
       "durations": "Cadence comes only from motion tokens; custom durations are not accepted."
     }
@@ -1172,9 +1172,9 @@
     "variants": {},
     "states": {
       "static": "Static body: blocks fade in once with stream-in on mount and do not replay.",
-      "streaming": "Streaming answer: root is aria-busy, a blinking caret shows at the end, committed blocks fade in, and newly arrived plain-text words or graphemes blur in over 150ms; old text never replays.",
+      "streaming": "Streaming answer: root is aria-busy; committed blocks fade in and newly arrived plain-text words or graphemes blur in over 150ms; old text never replays. `caret` defaults to true and adds the trailing blinking caret; pass `caret={false}` to omit it.",
       "flash": "Committed bold, links and inline code flash once with markdown-flash.",
-      "reduced-motion": "Blur-in, block fade and caret blink are removed; text appears at full opacity immediately while flashed tokens keep a static accent-container fill."
+      "reduced-motion": "Blur-in, block fade and caret blink (when enabled) are removed; text appears at full opacity immediately while flashed tokens keep a static accent-container fill."
     },
     "example": "<Markdown citations={{ \"source-1\": { label: \"Source 1: wrenfield.com\", domain: \"wrenfield.com\", title: \"Deploy timings\" } }}>{\"The slowdown started with **the 14:05 deploy**[1](citation:source-1).\"}</Markdown>",
     "counterExample": "<Markdown>{\"<script>alert(1)</script>\"}</Markdown> (raw HTML is ignored, not executed)",
@@ -1182,7 +1182,7 @@
       "html": "Raw HTML is always ignored; rehype-raw is not loaded. Sanitize HTML separately if needed.",
       "links": "Links allow only http(s), mailto, tel, relative URLs and citation:; other schemes render as an empty URL.",
       "citations": "Only citation: links with a matching citations id render InlineCitation; missing ids fall back to plain text.",
-      "streaming": "flash fires only when semantic blocks commit; blur-in skips code, tables, raw HTML, math and svg, and a whole-string replacement resets the prefix; the component does not parse Markdown incrementally."
+      "streaming": "flash fires only when semantic blocks commit; blur-in skips code, tables, raw HTML, math and svg and resets when a replacement arrives; `caret={false}` hides only the trailing caret and keeps blur-in and aria-busy."
     }
   },
   "trace": {

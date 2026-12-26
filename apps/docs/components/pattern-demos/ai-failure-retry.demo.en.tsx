@@ -108,7 +108,7 @@ export const FailureAndRetry = () => {
             ) : null}
             {retrying ? (
               <Message from="assistant" state="streaming">
-                <Markdown streaming={!controller.reducedMotion} flash>
+                <Markdown streaming={!controller.reducedMotion} flash caret={false}>
                   {RETRY_MARKDOWN}
                 </Markdown>
               </Message>

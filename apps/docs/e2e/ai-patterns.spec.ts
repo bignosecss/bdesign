@@ -686,7 +686,7 @@ test.describe("scripted stages", () => {
     await expect(target).toContainText("Sure — I need three details first.");
     await expect(target.locator('[data-variant="typewriter"]')).toHaveCount(0);
     expect(await target.locator("[data-stream-blur]").count()).toBeGreaterThan(0);
-    await expect(target.locator("[data-chat-caret]")).toHaveCount(1);
+    await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
     const waiting = target.locator('[data-trace][data-status="running"] .bds-chat-shimmer-text');
     await expect(waiting).toContainText("Waiting for your answers");
     await expect
@@ -972,7 +972,7 @@ test.describe("conversation surface and composer overlay", () => {
     if (!toolbar) return;
     expect(toolbar.attach.right).toBeLessThan(toolbar.trigger.left);
     expect(toolbar.trigger.right).toBeLessThan(toolbar.send.left);
-    expect(toolbar.attachRadius).toBeLessThan(32);
+    expect(toolbar.attachRadius).toBeGreaterThan(1000);
     expect(toolbar.triggerRadius).toBeGreaterThan(1000);
     expect(toolbar.sendRadius).toBeGreaterThan(1000);
 
@@ -1314,7 +1314,7 @@ test.describe("wave one patterns", () => {
     const copyRadius = await copy.evaluate((node) =>
       Number.parseFloat(getComputedStyle(node).borderRadius),
     );
-    expect(copyRadius).toBeLessThan(32);
+    expect(copyRadius).toBeGreaterThan(1000);
     await copy.click();
     await expect(assistant.getByRole("button", { name: "Copied" })).toBeVisible();
     expect(
@@ -1342,7 +1342,7 @@ test.describe("wave one patterns", () => {
       .toContain("chat-shimmer");
     await expect(target.locator('[data-markdown][data-streaming="true"]')).toHaveCount(1);
     expect(await target.locator("[data-stream-blur]").count()).toBeGreaterThan(0);
-    await expect(target.locator("[data-chat-caret]")).toHaveCount(1);
+    await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
     await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 12_000 });
     await expect(target).toContainText("Answered");
     await expect(target.locator("[data-stream-blur]")).toHaveCount(0);
@@ -1471,7 +1471,7 @@ test.describe("wave one patterns", () => {
     await expect
       .poll(() => target.locator("[data-stream-blur]").count(), { timeout: 5_000 })
       .toBeGreaterThan(0);
-    await expect(target.locator("[data-chat-caret]")).toHaveCount(1);
+    await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
     await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 10_000 });
     await expect(target.getByRole("alert")).toHaveCount(0);
     await expect(target.locator('[data-part="queue"]')).toHaveCount(0);
@@ -1682,11 +1682,11 @@ test.describe("wave one patterns", () => {
         };
       });
       expect(radii.attach).not.toBeNull();
-      expect(radii.attach ?? 9999).toBeLessThan(32);
+      expect(radii.attach ?? 0).toBeGreaterThan(1000);
       expect(radii.stop ?? 0).toBeGreaterThan(1000);
       expect(radii.trigger ?? 0).toBeGreaterThan(1000);
       expect(radii.queue).toHaveLength(3);
-      expect(radii.queue.every((value) => value < 32)).toBe(true);
+      expect(radii.queue.every((value) => value > 1000)).toBe(true);
 
       await queue.getByRole("button", { name: "Edit queued message" }).click();
       await expect(queue).toHaveCount(0);

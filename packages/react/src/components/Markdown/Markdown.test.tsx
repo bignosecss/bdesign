@@ -127,6 +127,18 @@ describe("Markdown", () => {
     expect(container.querySelector("[data-chat-caret]")).toBeNull();
   });
 
+  it("keeps streaming blur and aria-busy without the caret when caret is false", () => {
+    const { container } = render(
+      <Markdown streaming caret={false}>
+        {"Streaming **answer**"}
+      </Markdown>,
+    );
+
+    expect(container.querySelector("[data-markdown]")).toHaveAttribute("aria-busy", "true");
+    expect(container.querySelector("[data-chat-caret]")).toBeNull();
+    expect(blurSpans(container).map((span) => span.textContent)).toEqual(["Streaming", "answer"]);
+  });
+
   it("blurs only newly arrived plain-text units while streaming", () => {
     const { container, rerender } = render(<Markdown streaming>{"Hello"}</Markdown>);
 

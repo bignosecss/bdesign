@@ -252,7 +252,6 @@ export const Composer = () => {
           composer={
             <div className="bg-surface-default px-2 pb-2 pt-3">
               <PromptInput
-                className="[&_[data-part=queue]_button[aria-label]]:rounded-md"
                 label="消息"
                 placeholder="继续提问…"
                 submitLabel="发送"
@@ -284,7 +283,6 @@ export const Composer = () => {
                     label="添加附件"
                     variant="ghost"
                     size="sm"
-                    className="rounded-md"
                     onClick={addAttachment}
                     disabled={loading || generating || attachments.length >= FILES.length}
                   >
@@ -369,6 +367,7 @@ export const Composer = () => {
                         failed: "复制失败",
                         ariaLabel: "复制代码",
                       }}
+                      caret={false}
                     >
                       {partialText}
                     </Markdown>
@@ -419,6 +418,7 @@ export const Composer = () => {
                             failed: "复制失败",
                             ariaLabel: "复制代码",
                           }}
+                          caret={false}
                         >
                           {itemFull ? followUpFull(item) : followUpLead(item)}
                         </Markdown>

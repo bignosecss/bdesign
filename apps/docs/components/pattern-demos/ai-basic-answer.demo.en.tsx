@@ -118,7 +118,7 @@ export const BasicAnswer = () => {
                       label={copied ? "Copied" : "Copy answer"}
                       variant="ghost"
                       size="sm"
-                      className="size-7 rounded-md"
+                      className="size-7"
                       onClick={copyAnswer}
                     >
                       <CopyIcon />
@@ -127,7 +127,7 @@ export const BasicAnswer = () => {
                       label="Retry"
                       variant="ghost"
                       size="sm"
-                      className="size-7 rounded-md"
+                      className="size-7"
                       onClick={retryAnswer}
                     >
                       <RetryIcon />
@@ -147,7 +147,13 @@ export const BasicAnswer = () => {
                     status={finished ? "done" : "running"}
                   />
                   {step >= 2 ? (
-                    <Markdown key={answerKey} citations={CITATIONS} streaming={streaming} flash>
+                    <Markdown
+                      key={answerKey}
+                      citations={CITATIONS}
+                      streaming={streaming}
+                      flash
+                      caret={false}
+                    >
                       {finished ? ANSWER_FULL : ANSWER_LEAD}
                     </Markdown>
                   ) : null}

@@ -1705,7 +1705,7 @@ export const registry: RegistryEntry[] = [
         "--error-base",
         "--focus-ring",
         "--rounded-lg",
-        "--rounded-sm",
+        "--rounded-full",
         "--text-code",
         "--text-caption",
         "--text-label-sm",
@@ -1946,7 +1946,7 @@ export const registry: RegistryEntry[] = [
         "--accent-text",
         "--focus-ring",
         "--elevation-overlay-shadow",
-        "--rounded-sm",
+        "--rounded-full",
         "--rounded-md",
         "--text-caption",
         "--text-label-sm",
@@ -2036,7 +2036,7 @@ export const registry: RegistryEntry[] = [
       "variants": {},
       "states": {
         "static": "静态正文：块在挂载时按 stream-in 淡入一次，之后不再重播。",
-        "streaming": "流式回答：根节点 aria-busy，末尾显示闪烁光标，提交的块淡入；新到达的纯文本词或字素按 blur-in 浮现，旧文本不重播。",
+        "streaming": "流式回答：根节点 aria-busy；新到达的纯文本词或字素按 blur-in 浮现，旧文本不重播；caret 为 true（默认）时末尾显示闪烁光标，设为 false 可关闭。",
         "flash": "已提交的 bold、链接与行内 code 用 markdown-flash 闪一次。",
         "reduced-motion": "模糊浮现、块淡入与光标闪烁移除，文字立即完整显示，闪烁 token 保留静态 accent-container 底色。"
       },
@@ -2044,7 +2044,7 @@ export const registry: RegistryEntry[] = [
         "html": "原始 HTML 一律忽略，不加载 rehype-raw；需要 HTML 时由调用方另行清洗。",
         "links": "链接只允许 http(s)、mailto、tel、相对地址与 citation:；其他协议输出为空。",
         "citations": "只有 citations 中存在对应 id 的 citation: 链接才渲染 InlineCitation，缺失时退化为纯文本。",
-        "streaming": "flash 只在语义块提交时触发；组件不做增量 Markdown 解析。blur-in 跳过 code、表格、原始 HTML、math 与 svg，整段替换会重置前缀。"
+        "streaming": "flash 只在语义块提交时触发；组件不做增量 Markdown 解析。blur-in 跳过 code、表格、原始 HTML、math 与 svg，整段替换会重置前缀。caret=false 只关闭末尾光标，不影响 blur-in 与 aria-busy。"
       },
       "aliases": [
         "markdown answer",
@@ -2106,7 +2106,14 @@ export const registry: RegistryEntry[] = [
         "type": "boolean",
         "required": false,
         "defaultValue": "false",
-        "description": "Streaming answer: mark the answer busy and show the trailing caret."
+        "description": "Streaming answer: mark the answer busy and blur in newly arrived plain text."
+      },
+      {
+        "name": "caret",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Whether streaming shows the trailing caret. Defaults to true; blur-in and\naria-busy are unaffected when false."
       },
       {
         "name": "flash",
@@ -3779,12 +3786,12 @@ export const registry: RegistryEntry[] = [
       "states": {
         "typewriter-playing": "playing=false 时暂停逐字计时，保留已经显示的字符。",
         "typewriter-complete": "整段文本显示后触发一次 onComplete。",
-        "streaming": "caret 变体在 streaming=true 时显示光标；blur-in 只给新到达的单元加模糊浮现并显示光标。",
+        "streaming": "caret 变体在 streaming=true 时显示光标；blur-in 只给新到达的单元加模糊浮现，caret=true（默认）时显示光标，caret=false 可关闭。",
         "reduced-motion": "模糊浮现、淡入与闪烁移除，文字立即满不透明度显示，打字机直接显示完整文本。"
       },
       "limits": {
         "typewriter": "只适合短句或开场白；长回答逐字显示会让人等待。",
-        "blur-in": "按前缀增长识别新单元，整段替换会重置前缀；新单元错开 40ms，调度总时长封顶 320ms。",
+        "blur-in": "按前缀增长识别新单元，整段替换会重置前缀；新单元错开 40ms，调度总时长封顶 320ms。caret=false 只关闭末尾光标，不影响模糊浮现。",
         "markdown": "调用方只在语义边界提交 emphasis 片段，组件不做增量解析。",
         "durations": "节奏只来自 motion token，不接受自定义 duration。"
       },
@@ -3841,6 +3848,13 @@ export const registry: RegistryEntry[] = [
         "required": false,
         "defaultValue": "false",
         "description": "Blur-in and caret: whether text is still arriving."
+      },
+      {
+        "name": "caret",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Blur-in: whether streaming shows the trailing caret. Defaults to true."
       },
       {
         "name": "initialCharacters",

@@ -312,7 +312,7 @@ export function PromptInput({
                           size="sm"
                           label={editLabel}
                           onClick={() => onQueueEdit(item.id)}
-                          className="size-7 rounded-md text-content-secondary pointer-coarse:size-8"
+                          className="size-7 text-content-secondary pointer-coarse:size-8"
                         >
                           <EditIcon className="size-3.5" />
                         </IconButton>
@@ -322,7 +322,7 @@ export function PromptInput({
                           type="button"
                           variant="text"
                           size="xs"
-                          className="h-7 rounded-md px-2 pointer-coarse:h-8"
+                          className="pointer-coarse:h-8"
                           onClick={() => onQueueSteer(item.id)}
                         >
                           {steerLabel}
@@ -335,7 +335,7 @@ export function PromptInput({
                           size="sm"
                           label={removeLabel}
                           onClick={() => onQueueRemove(item.id)}
-                          className="size-7 rounded-md text-content-secondary pointer-coarse:size-8"
+                          className="size-7 text-content-secondary pointer-coarse:size-8"
                         >
                           <RemoveIcon className="size-3.5" />
                         </IconButton>

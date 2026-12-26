@@ -42,7 +42,7 @@
     "--accent-text",
     "--focus-ring",
     "--elevation-overlay-shadow",
-    "--rounded-sm",
+    "--rounded-full",
     "--rounded-md",
     "--text-caption",
     "--text-label-sm",

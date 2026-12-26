@@ -41,6 +41,8 @@ export type StreamingTextProps = {
   text?: string;
   /** Blur-in and caret: whether text is still arriving. */
   streaming?: boolean;
+  /** Blur-in: whether streaming shows the trailing caret. Defaults to true. */
+  caret?: boolean;
   /** Typewriter: characters visible on mount. */
   initialCharacters?: number;
   /** Typewriter: pause the cadence without losing the revealed text. */
@@ -73,6 +75,7 @@ export function StreamingText({
   blocks = [],
   text = "",
   streaming = false,
+  caret = true,
   initialCharacters = 0,
   playing = true,
   onComplete,
@@ -202,7 +205,7 @@ export function StreamingText({
           }
           return <span key={key}>{unit.text}</span>;
         })}
-        {streaming ? <Caret /> : null}
+        {streaming && caret ? <Caret /> : null}
       </p>
     );
   }

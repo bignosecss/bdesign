@@ -124,6 +124,7 @@ export const CodingAgent = () => {
                   <Reasoning
                     title={thinking ? "Thinking through the sync banner" : "Thought for 3 seconds"}
                     status={thinking ? "thinking" : "done"}
+                    streaming={false}
                     open={reasoningOpen}
                     onOpenChange={setReasoningOpen}
                     steps={
@@ -196,7 +197,6 @@ export const CodingAgent = () => {
                           label="Test run"
                           command="pnpm test src/sync"
                           status={tested ? "done" : "running"}
-                          streaming={step === 5}
                           output={tested ? TEST_OUTPUT_FULL : TEST_OUTPUT_PARTIAL}
                           className="max-w-md"
                         />

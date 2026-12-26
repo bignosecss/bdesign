@@ -255,7 +255,6 @@ export const Composer = () => {
           composer={
             <div className="bg-surface-default px-2 pb-2 pt-3">
               <PromptInput
-                className="[&_[data-part=queue]_button[aria-label]]:rounded-md"
                 label="Message"
                 placeholder="Ask a follow-up…"
                 submitLabel="Send"
@@ -287,7 +286,6 @@ export const Composer = () => {
                     label="Add attachment"
                     variant="ghost"
                     size="sm"
-                    className="rounded-md"
                     onClick={addAttachment}
                     disabled={loading || generating || attachments.length >= FILES.length}
                   >
@@ -380,6 +378,7 @@ export const Composer = () => {
                         failed: "Copy failed",
                         ariaLabel: "Copy code",
                       }}
+                      caret={false}
                     >
                       {partialText}
                     </Markdown>
@@ -434,6 +433,7 @@ export const Composer = () => {
                             failed: "Copy failed",
                             ariaLabel: "Copy code",
                           }}
+                          caret={false}
                         >
                           {itemFull ? followUpFull(item) : followUpLead(item)}
                         </Markdown>
