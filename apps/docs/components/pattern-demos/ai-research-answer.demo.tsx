@@ -119,7 +119,7 @@ const ANSWER_LEAD = [ANSWER_BODY, "", "[source-1]: citation:source-1"].join("\n"
 const ANSWER_FULL = [
   ANSWER_BODY,
   "",
-  "- 冷启动把结账 `p95` 从 2.1 秒推到 6.8 秒",
+  "- 冷启动把结账 `p95` 从 2.1\u00a0秒推到 6.8\u00a0秒",
   "- 下一次部署可以跳过重建：",
   "",
   "```bash",

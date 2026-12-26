@@ -12,7 +12,7 @@ export const NewProjectForm = () => (
       <CardTitle>新建项目</CardTitle>
     </CardHeader>
     <CardContent className="flex flex-col gap-4">
-      <Field label="项目名称" description="用于看板展示，最多 24 个字。" required>
+      <Field label="项目名称" description="用于看板展示，最多 24\u00a0个字。" required>
         <Input placeholder="例如：移动端改版" />
       </Field>
       <Field label="负责人" description="可以稍后修改。">

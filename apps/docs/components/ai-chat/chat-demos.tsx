@@ -988,7 +988,7 @@ function SkeletonShimmer({ playing }: ChatDemoProps) {
   return (
     <Frame term="skeleton shimmer" playing={playing} onReplay={replay}>
       <div className="flex w-full max-w-sm flex-col gap-3">
-        <Text as="p" role="status" size="caption" tone="secondary">
+        <Text as="p" role="status" size="body-sm" tone="secondary">
           {showReal ? "Drafts ready" : "Loading drafts"}
         </Text>
         <div className="relative h-28 w-full">
@@ -1321,7 +1321,7 @@ function MessageMinimap({ playing }: ChatDemoProps) {
             }}
           />
         </div>
-        <Text size="caption" tone="secondary">
+        <Text size="body-sm" tone="secondary">
           Hover a tick, or Tab to the rail and use ↑ ↓ · Home End · Enter · Escape.
         </Text>
       </div>
@@ -1542,7 +1542,7 @@ function PushDrawer({ playing }: ChatDemoProps) {
               <Skeleton variant="text" className="w-11/12" />
               <Skeleton variant="text" className="w-3/4" />
               <Skeleton variant="text" className="w-4/5" />
-              <Text size="caption" tone="secondary">
+              <Text size="body-sm" tone="secondary">
                 Drafts grouped by search intent.
               </Text>
             </div>
@@ -1550,7 +1550,7 @@ function PushDrawer({ playing }: ChatDemoProps) {
         >
           <div className="flex flex-col gap-2 p-3">
             <Text size="label-sm">Battery life and health</Text>
-            <Text size="body-sm" tone="secondary">
+            <Text size="body-md" tone="secondary">
               Battery life is now the strongest angle for Wrenfield. I drafted 25 blog topics from
               the top cited videos.
             </Text>
@@ -1645,7 +1645,7 @@ function StickToBottom({ playing }: ChatDemoProps) {
             </Message>
           ))}
         </MessageScroller>
-        <Text size="caption" tone="secondary">
+        <Text size="body-sm" tone="secondary">
           Scroll up to break the stick
         </Text>
       </div>

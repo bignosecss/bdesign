@@ -12,7 +12,11 @@ export const NewProjectForm = () => (
       <CardTitle>New project</CardTitle>
     </CardHeader>
     <CardContent className="flex flex-col gap-4">
-      <Field label="Project name" description="Shown on the board, 24 characters max." required>
+      <Field
+        label="Project name"
+        description="Shown on the board, 24\u00a0characters max."
+        required
+      >
         <Input placeholder="e.g. Mobile redesign" />
       </Field>
       <Field label="Owner" description="You can change this later.">

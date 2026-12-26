@@ -1088,7 +1088,7 @@ test.describe("wave one patterns", () => {
     await copy.click();
     await expect(assistant.getByRole("button", { name: "Copied" })).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-      "Annual plans can be refunded within 14 days of purchase.",
+      "Annual plans can be refunded within 14\u00a0days of purchase.",
     );
 
     const input = target.getByRole("textbox", { name: "Message" });

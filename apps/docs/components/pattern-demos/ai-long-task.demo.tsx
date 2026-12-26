@@ -134,7 +134,7 @@ function ArtifactPreview() {
         <Text as="h3" size="label-md">
           发布清单
         </Text>
-        <Text as="p" size="caption" tone="secondary">
+        <Text as="p" size="body-sm" tone="secondary">
           根据 4 条发布笔记整理。
         </Text>
       </div>

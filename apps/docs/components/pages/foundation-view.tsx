@@ -441,7 +441,7 @@ export function FoundationView({ locale, slug }: { locale: Locale; slug: string 
               </li>
             ))}
           </ul>
-          <Text as="p" size="body-sm" tone="secondary" className="bd-measure-prose">
+          <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
             <RichText text={content.elevation.note} locale={locale} />
           </Text>
         </>
@@ -479,7 +479,7 @@ export function FoundationView({ locale, slug }: { locale: Locale; slug: string 
               </li>
             ))}
           </ul>
-          <Text as="p" size="body-sm" tone="secondary" className="bd-measure-prose">
+          <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
             <RichText text={content.motion.reducedMotion} locale={locale} />
           </Text>
         </div>

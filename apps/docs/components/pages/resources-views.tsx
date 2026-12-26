@@ -107,7 +107,7 @@ export function DesignMdView({ locale }: { locale: Locale }) {
             </li>
           ))}
         </ol>
-        <Text as="p" size="body-sm" tone="secondary" className="bd-measure-prose">
+        <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
           {content.sectionsNote}
         </Text>
       </section>
@@ -162,7 +162,7 @@ export async function RegistryView({ locale }: { locale: Locale }) {
           <RichText text={content.addLead} locale={locale} />
         </Text>
         <CodeBlock html={addComponentHtml} code={ADD_COMPONENT_CODE} title={content.addTitle} />
-        <Text as="p" size="body-sm" tone="secondary" className="bd-measure-prose break-words">
+        <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose break-words">
           <RichText text={content.catalogLead} locale={locale} values={{ count: entries.length }} />
         </Text>
       </section>
@@ -171,7 +171,7 @@ export async function RegistryView({ locale }: { locale: Locale }) {
         <Heading level={2} size="lg" id="components">
           {content.componentsHeading}
         </Heading>
-        <Text as="p" size="body-sm" tone="secondary" className="bd-measure-prose">
+        <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
           <RichText
             text={content.componentsLead}
             locale={locale}
