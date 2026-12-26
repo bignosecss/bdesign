@@ -48,3 +48,49 @@ export const Conversation = () => {
     </Chat>
   );
 };
+
+export const ConversationOverlay = () => {
+  const [value, setValue] = useState("");
+
+  return (
+    <Chat
+      className="h-72 w-full max-w-md"
+      composerPlacement="overlay"
+      composer={
+        <PromptInput
+          label="消息"
+          value={value}
+          onValueChange={setValue}
+          onSubmit={() => setValue("")}
+        />
+      }
+    >
+      <MessageScroller label="对话" stickToBottom className="min-h-0 flex-1">
+        <Message from="user">
+          <Bubble>Wrenfield 最有力的宣传角度是什么？</Bubble>
+        </Message>
+        <Message
+          from="assistant"
+          actions={
+            <>
+              <Button variant="text" size="xs">
+                复制
+              </Button>
+              <Button variant="text" size="xs">
+                重试
+              </Button>
+              <Button variant="text" size="xs">
+                不错
+              </Button>
+            </>
+          }
+        >
+          电池续航是最有力的角度。我围绕它起草了三条广告。
+        </Message>
+        <Message from="assistant" state="streaming">
+          每周提示量超过 5,000 次
+        </Message>
+      </MessageScroller>
+    </Chat>
+  );
+};
