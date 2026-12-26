@@ -1269,9 +1269,20 @@ test.describe("responsive layout", () => {
 test.describe("wave one patterns", () => {
   test("basic answer streams a cited Markdown reply with actions, an InlineCitation card and Sources", async ({
     page,
-    context,
   }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.addInitScript(() => {
+      const capture = { text: "" };
+      Object.defineProperty(window, "__copiedText", {
+        configurable: true,
+        get: () => capture.text,
+      });
+      Object.defineProperty(navigator.clipboard, "writeText", {
+        configurable: true,
+        value: async (text: string) => {
+          capture.text = text;
+        },
+      });
+    });
     const target = await openPattern(page, "basic-answer");
     await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 12_000 });
     await expect(target).toContainText("Answered");
@@ -1306,9 +1317,11 @@ test.describe("wave one patterns", () => {
     expect(copyRadius).toBeLessThan(32);
     await copy.click();
     await expect(assistant.getByRole("button", { name: "Copied" })).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-      "Annual plans can be refunded within 14 days of purchase.",
-    );
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { __copiedText?: string }).__copiedText ?? "",
+      ),
+    ).toContain("Annual plans can be refunded within 14 days of purchase.");
 
     const input = target.getByRole("textbox", { name: "Message" });
     await input.fill("Any catch?");

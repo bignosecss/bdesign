@@ -18,6 +18,8 @@ export const ToolCalls = () => (
         </li>
       </ul>
     </ToolCall>
-    <ToolCall title="Scrubbing YouTube videos" status="running" meta="3 sources" />
+    <ToolCall title="Scrubbing YouTube videos" status="running" meta="3 sources">
+      <p>Reading titles and captions from 3 videos.</p>
+    </ToolCall>
   </div>
 );

@@ -97,7 +97,7 @@ test.describe("new Conversation components", () => {
     expect(await list.evaluate((node) => node.tagName)).toBe("OL");
     await expect(list.getByRole("listitem")).toHaveCount(3);
     await expect(preview).toContainText("1 of 3 steps done");
-    await expect(list.locator('[data-status="running"]')).toHaveCount(1);
+    await expect(list.locator('li[data-status="running"]')).toHaveCount(1);
     const trigger = preview.getByRole("button", { name: /^Plan\b/ }).first();
     await expect(trigger).toHaveAccessibleName(/Running/);
     await trigger.focus();
@@ -183,11 +183,14 @@ test.describe("new Conversation components", () => {
 
   test("Sources lists cited links in order with titles and domains", async ({ page }) => {
     await page.goto("/docs/components/sources/", { waitUntil: "networkidle" });
+    const pause = page.getByRole("button", { name: "Pause all demos" });
+    if ((await pause.count()) > 0) await pause.click();
+    await expect(page.getByTestId("chat-vocabulary")).toHaveAttribute("data-playing", "false");
     const preview = demo(page, "CitedSources");
     await preview.scrollIntoViewIfNeeded();
-    await expect(
-      preview.getByRole("heading", { level: 3, name: "Sources", exact: true }),
-    ).toBeVisible();
+    const trigger = preview.getByRole("button", { name: /^Sources\b/ });
+    if ((await trigger.getAttribute("aria-expanded")) !== "true") await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
     const list = preview.getByRole("list", { name: "Cited sources" });
     await expect(list).toBeVisible();
     expect(await list.evaluate((node) => node.tagName)).toBe("OL");

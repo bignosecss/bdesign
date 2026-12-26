@@ -939,7 +939,7 @@
       "slug": "chat",
       "title": "Chat 组件",
       "heading": "Chat",
-      "description": "Agent 对话的布局根：子元素保持在一列中，可选 composer 堆叠在下方，或带实测底部预留地覆盖在对话区域底边。",
+      "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列，也可通过 composer 插槽把输入区覆盖在对话底部的同一表面上。",
       "navLabel": "Chat"
     },
     "/docs/components/code-block": {
@@ -971,7 +971,7 @@
       "slug": "inline-citation",
       "title": "InlineCitation 组件",
       "heading": "InlineCitation",
-      "description": "轻量的行内引用胶囊；悬停或聚焦时弹出带 overlay 层级的来源卡。",
+      "description": "安静的行内引用文字触发器；无描边圆形徽章，悬停或聚焦时弹出带 overlay 层级的来源卡。",
       "navLabel": "InlineCitation"
     },
     "/docs/components/markdown": {
@@ -979,7 +979,7 @@
       "slug": "markdown",
       "title": "Markdown 组件",
       "heading": "Markdown",
-      "description": "把助手回答渲染为 GFM：标题、列表、表格、引用、链接、行内 code 与围栏代码；流式时新到达的词会模糊浮现，默认忽略原始 HTML、校验链接协议，围栏代码交给 CodeBlock。",
+      "description": "把助手回答渲染为 GFM：标题、列表、表格、引用、链接、行内 code 与围栏代码；默认忽略原始 HTML、校验链接协议，围栏代码交给 CodeBlock，流式回答中新到达的词会模糊浮现。",
       "navLabel": "Markdown"
     },
     "/docs/components/prompt-input": {
@@ -987,7 +987,7 @@
       "slug": "prompt-input",
       "title": "PromptInput 组件",
       "heading": "PromptInput",
-      "description": "Agent 对话的输入区：单层填充输入面，包含受控自适应多行 textarea、可移除附件 Chip、左右工具栏插槽、带插队/编辑/移除的排队后续消息行，以及发送/停止按钮。",
+      "description": "Agent 对话的单层输入区：圆角外壳内包含队列中的后续消息行、受控自适应多行 textarea、可移除附件 Chip、左右分组的底部工具栏，以及随生成态切换的发送/停止按钮。",
       "navLabel": "PromptInput"
     },
     "/docs/components/message": {
@@ -1003,7 +1003,7 @@
       "slug": "message-scroller",
       "title": "MessageScroller 组件",
       "heading": "MessageScroller",
-      "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest，并为覆盖的 composer 预留实测空间。",
+      "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest；底部会预留 --chat-composer-inset 以避开浮层 composer。",
       "navLabel": "MessageScroller"
     },
     "/docs/components/message-rail": {
@@ -1027,7 +1027,7 @@
       "slug": "streaming-text",
       "title": "StreamingText 组件",
       "heading": "StreamingText",
-      "description": "五种流式文本呈现：新块淡入、新到达词/字素的模糊浮现、末尾方块光标、逐字打字机与已提交的 markdown 片段。",
+      "description": "五种流式文本呈现：新块淡入、末尾方块光标、逐字打字机、流式纯文本逐词模糊浮现，以及已提交的 markdown 片段。",
       "navLabel": "StreamingText"
     },
     "/docs/components/tool-call": {
@@ -1035,7 +1035,7 @@
       "slug": "tool-call",
       "title": "ToolCall 组件",
       "heading": "ToolCall",
-      "description": "共享扁平 Trace 行上的单次工具调用，折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
+      "description": "共享扁平 Trace 行上的单次工具调用：折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
       "navLabel": "ToolCall"
     },
     "/docs/components/tool-timeline": {
@@ -1043,7 +1043,7 @@
       "slug": "tool-timeline",
       "title": "ToolTimeline 组件",
       "heading": "ToolTimeline",
-      "description": "扁平有序工具行，使用裸状态图标；新行用 row-in 进入，运行中的标题带 shimmer 高亮，没有竖轨或圆形底座。",
+      "description": "扁平的有序工具行：每行使用裸状态图标或工具图标，运行中标题展示 shimmer；新行用 row-in 进入，不再使用竖轨或圆底。",
       "navLabel": "ToolTimeline"
     },
     "/docs/components/model-selector": {
@@ -1059,7 +1059,7 @@
       "slug": "plan",
       "title": "Plan 组件",
       "heading": "Plan",
-      "description": "扁平 Trace 摘要行中的有序计划步骤，带进度与运行中 shimmer；展开行使用裸状态图标。",
+      "description": "有序的计划步骤列表：复用扁平 Trace 摘要行展示进度摘要与运行中标题 shimmer，展开后每步使用裸状态图标，不套卡片。",
       "navLabel": "Plan"
     },
     "/docs/components/reasoning": {
@@ -1067,7 +1067,7 @@
       "slug": "reasoning",
       "title": "Reasoning 组件",
       "heading": "Reasoning",
-      "description": "模型思考时展示的可折叠推理内容：扁平 Trace disclosure 内的有序步骤或自由文本，带流式光标与运行中标题 shimmer。",
+      "description": "模型思考时展示的可折叠推理内容：扁平 Trace 行承载状态与运行中标题 shimmer，展开后显示无编号圆点的有序步骤或自由文本、流式光标。",
       "navLabel": "Reasoning"
     },
     "/docs/components/sources": {
@@ -1075,7 +1075,7 @@
       "slug": "sources",
       "title": "Sources 组件",
       "heading": "Sources",
-      "description": "引用来源的可折叠 Trace 行，展开后按引用顺序显示可键盘访问的标题与域名链接。",
+      "description": "折叠为单条扁平 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接，不再使用编号圆底。",
       "navLabel": "Sources"
     },
     "/docs/components/terminal": {
@@ -1091,7 +1091,7 @@
       "slug": "trace",
       "title": "Trace 组件",
       "heading": "Trace",
-      "description": "共享的 Agent 步骤行：裸状态图标或前置图标、标题、可选 meta 或尾部动作，以及缩进在左侧细线下的可折叠详情；展开即时改变布局，仅 opacity 与 translate 过渡。",
+      "description": "共享的扁平 Agent 步骤行：裸状态图标或自定义图标、标题、可选 meta、尾部动作和可折叠详情；展开内容缩进在左侧细线下，仅 opacity / translate 过渡。",
       "navLabel": "Trace"
     },
     "/docs/components/menu": {
