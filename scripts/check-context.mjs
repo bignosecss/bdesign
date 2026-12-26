@@ -12,8 +12,9 @@
  *     utilities, which `transition-colors` does not animate; disabled, aria-disabled and
  *     data-disabled states are exempt
  *   - app or component source uses a `*-primitive-*` utility instead of a semantic token
- *   - app or component source uses a raw typography utility (font weight, leading, tracking,
- *     raw text size or arbitrary length) instead of a bdesign role utility
+ *   - app or component source uses a raw typography utility (named or arbitrary font weight or
+ *     family, leading, tracking, raw text size or arbitrary length, or a raw typography
+ *     arbitrary property) instead of a bdesign role utility
  *   - a component file using data-[starting-style] lacks the reduced-motion neutralisers
  *     (file-level presence check, not per element)
  *   - docs/architecture/index.html is stale against its generator
@@ -512,16 +513,32 @@ function colorTransitionConflicts(code) {
 
 /* Raw typography utilities ------------------------------------------------ *
  * `DESIGN.md` Typography is consumed through role utilities (`text-<role>`)
- * plus `font-sans` / `font-mono` for family choice. Raw weight, leading,
- * tracking, raw font size and arbitrary-length utilities override a role's
- * authored weight, line height and size, so they are rejected. */
-const RAW_TYPOGRAPHY = [
-  /^font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/,
-  /^leading-.+$/,
-  /^tracking-.+$/,
-  /^text-(?:xs|sm|base|lg|xl|[2-9]xl)(?:\/\S+)?$/,
-  /^text-\[(?:length:)?[^\]]*\d(?:px|rem|em|ch|ic)[^\]]*\](?:\/\S+)?$/,
-];
+ * plus `font-sans` / `font-mono` for family choice. Named or arbitrary font
+ * weights/families, leading, tracking, raw font sizes, arbitrary text lengths
+ * and raw typography arbitrary properties are rejected.
+ * Exceptions: `leading-trim` is a text-box CSS property rather than a
+ * line-height utility, and arbitrary text values that are explicitly colors
+ * (`text-[color:...]`, raw color literals) belong to the color contract, not
+ * size. Untyped arbitrary text values such as `text-[var(--size)]` are
+ * rejected as sizes; write colors with an explicit `color:` hint. */
+const RAW_FONT_UTILITY =
+  /^(?:font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)|font-\[.+\]|font-\(.+\))$/;
+const RAW_TEXT_SIZE = /^text-(?:xs|sm|base|lg|xl|[2-9]xl)(?:\/\S+)?$/;
+const ARBITRARY_TEXT_VALUE = /^text-\[([^\]]+)\](?:\/\S+)?$/;
+const ARBITRARY_TEXT_VARIABLE = /^text-\(.+\)(?:\/\S+)?$/;
+const ARBITRARY_COLOR = /^(?:color:|#|(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color|color-mix)\()/i;
+const RAW_TYPOGRAPHY_PROPERTY =
+  /^\[(?:font-weight|font-family|font-size|line-height|letter-spacing):[^\]]+\]$/;
+
+function isRawTypography(base) {
+  if (RAW_FONT_UTILITY.test(base)) return true;
+  if (/^leading-.+$/.test(base) && base !== "leading-trim") return true;
+  if (/^tracking-.+$/.test(base)) return true;
+  if (RAW_TEXT_SIZE.test(base) || ARBITRARY_TEXT_VARIABLE.test(base)) return true;
+  const arbitraryText = base.match(ARBITRARY_TEXT_VALUE);
+  if (arbitraryText && !ARBITRARY_COLOR.test(arbitraryText[1])) return true;
+  return RAW_TYPOGRAPHY_PROPERTY.test(base);
+}
 const stripCommentsKeepingLines = (code) =>
   code
     .replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " "))
@@ -533,10 +550,10 @@ function rawTypographyOffences(rel, code) {
   for (let index = 0; index < lines.length; index += 1) {
     const seen = new Set();
     for (const piece of lines[index].split(/[\s"'`]+/)) {
-      const token = piece.replace(/^[.(]+/, "").replace(/[),;:{}]+$/, "");
+      const token = piece.replace(/^[.(]+/, "").replace(/[,;:{}]+$/, "");
       if (!token || seen.has(token)) continue;
       const base = splitVariants(token).base.replace(/^!|!$/g, "");
-      if (!RAW_TYPOGRAPHY.some((pattern) => pattern.test(base))) continue;
+      if (!isRawTypography(base)) continue;
       seen.add(token);
       offences.push(
         `${rel}:${index + 1}: raw typography utility "${token}" — use a bdesign role utility (text-<role>)`,
