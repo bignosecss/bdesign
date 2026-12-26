@@ -517,8 +517,8 @@ function colorTransitionConflicts(code) {
  * authored weight, line height and size, so they are rejected. */
 const RAW_TYPOGRAPHY = [
   /^font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/,
-  /^leading-(?:tighter|tight|snug|normal|relaxed|loose|\d+(?:\.\d+)?|\[[^\]]+\])$/,
-  /^tracking-(?:tighter|tight|normal|wide|wider|widest|\[[^\]]+\])$/,
+  /^leading-.+$/,
+  /^tracking-.+$/,
   /^text-(?:xs|sm|base|lg|xl|[2-9]xl)(?:\/\S+)?$/,
   /^text-\[(?:length:)?[^\]]*\d(?:px|rem|em|ch|ic)[^\]]*\](?:\/\S+)?$/,
 ];
