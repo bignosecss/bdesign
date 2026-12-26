@@ -104,6 +104,8 @@ export type Token =
   | "--spacing-content-max-width"
   | "--spacing-lg"
   | "--spacing-md"
+  | "--spacing-measure-prose"
+  | "--spacing-measure-prose-cjk"
   | "--spacing-page-block"
   | "--spacing-page-gutter"
   | "--spacing-sm"
