@@ -11,7 +11,7 @@ export type ToolTimelineItem = {
   title: string;
   /** Tool status shown by the status mark. Defaults to "queued". */
   status?: ToolStatus;
-  /** Optional decorative leading icon. */
+  /** Optional decorative leading icon; replaces the default status mark when provided. */
   icon?: ReactNode;
   /** Optional trailing metadata. */
   meta?: ReactNode;
@@ -20,7 +20,7 @@ export type ToolTimelineItem = {
 export type ToolTimelineProps = {
   /** Accessible name for the ordered tool list. Required. */
   label: string;
-  /** Optional live status heading shown above the rail. */
+  /** Optional live status caption shown above the list. */
   heading?: ReactNode;
   /** Ordered tool calls rendered from top to bottom. */
   items: ToolTimelineItem[];
@@ -28,46 +28,66 @@ export type ToolTimelineProps = {
   className?: string;
 };
 
-/** An ordered tool-call rail. New rows use the row-in token; status marks crossfade. */
+function titleTone(status: ToolStatus) {
+  if (status === "running") {
+    return "bds-chat-shimmer-text motion-safe:animate-chat-shimmer motion-reduce:animate-none";
+  }
+  return status === "error" ? "text-error-base" : "text-content-primary";
+}
+
+function iconTone(status: ToolStatus) {
+  if (status === "error") return "text-error-base";
+  return status === "running" ? "text-content-secondary" : "text-content-tertiary";
+}
+
+/**
+ * A flat ordered tool log: each row pairs a bare status mark or optional tool
+ * icon with its label. New rows use the row-in token, and the running row
+ * carries the title shimmer.
+ */
 export function ToolTimeline({ label, heading, items, className }: ToolTimelineProps) {
   return (
-    <div className={cn("flex w-full flex-col gap-2", className)}>
+    <div className={cn("flex w-full min-w-0 flex-col gap-1.5", className)}>
       {heading ? (
         <p aria-live="polite" className="text-caption text-content-secondary tabular-nums">
           {heading}
         </p>
       ) : null}
-      <div className="relative">
-        <span aria-hidden="true" className="absolute inset-y-1 left-2 w-px bg-border-strong" />
-        <ol role="list" aria-label={label} className="flex flex-col gap-2">
-          {items.map((item) => (
+      <ol role="list" aria-label={label} className="flex flex-col gap-1">
+        {items.map((item) => {
+          const itemStatus = item.status ?? "queued";
+          return (
             <li
               key={item.id}
-              data-status={item.status ?? "queued"}
-              className="relative flex items-center gap-2 pl-5 text-body-sm text-content-primary motion-safe:animate-chat-row-in"
+              data-status={itemStatus}
+              className="flex min-h-7 min-w-0 items-center gap-2 rounded-md px-2 py-1 text-body-sm motion-safe:animate-chat-row-in"
             >
-              <span className="absolute left-0 flex size-4 items-center justify-center rounded-full bg-surface-muted">
-                <ToolStatusMark status={item.status ?? "queued"} />
-              </span>
               {item.icon ? (
                 <span
                   aria-hidden="true"
-                  className="flex size-3 shrink-0 items-center justify-center text-content-secondary"
+                  className={cn(
+                    "flex size-4 shrink-0 items-center justify-center",
+                    iconTone(itemStatus),
+                  )}
                 >
                   {item.icon}
                 </span>
-              ) : null}
-              <span className="min-w-0 flex-1 truncate">
+              ) : (
+                <ToolStatusMark status={itemStatus} />
+              )}
+              <span className={cn("min-w-0 flex-1 truncate", titleTone(itemStatus))}>
                 {item.title}
-                <span className="sr-only"> — {TOOL_STATUS_LABEL[item.status ?? "queued"]}</span>
+                <span className="sr-only"> — {TOOL_STATUS_LABEL[itemStatus]}</span>
               </span>
               {item.meta ? (
-                <span className="shrink-0 text-caption text-content-secondary">{item.meta}</span>
+                <span className="shrink-0 whitespace-nowrap text-caption text-content-secondary">
+                  {item.meta}
+                </span>
               ) : null}
             </li>
-          ))}
-        </ol>
-      </div>
+          );
+        })}
+      </ol>
     </div>
   );
 }

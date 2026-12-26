@@ -18,13 +18,13 @@ export type InlineCitationProps = {
   open?: boolean;
   /** Called when hover or focus requests the source card to open or close. */
   onOpenChange?: (open: boolean) => void;
-  /** Extra classes merged onto the citation pill. */
+  /** Extra classes merged onto the inline citation trigger. */
   className?: string;
 };
 
 /**
- * An inline, full-radius citation pill. Hover or focus opens a source card
- * with the overlay elevation. The enter/exit motion uses the state-change token.
+ * A quiet inline citation trigger. Hover or focus opens a source card with the
+ * overlay elevation; the enter/exit motion uses the state-change token.
  */
 export function InlineCitation({
   label,
@@ -43,10 +43,10 @@ export function InlineCitation({
       <PreviewCardPrimitive.Trigger
         render={
           <Button
-            variant="outlined"
+            variant="text"
             size="xs"
             aria-label={label}
-            className={cn("align-middle", className)}
+            className={cn("rounded-sm px-1.5 align-middle", className)}
           >
             {children}
           </Button>

@@ -3,7 +3,7 @@
   "category": "Conversation",
   "status": "stable",
   "since": "0.7.0",
-  "description": "模型思考时展示的可折叠推理内容：有序步骤或自由文本、流式光标与状态，折叠交互由 Trace 提供无障碍 disclosure。",
+  "description": "模型思考时展示的可折叠推理内容：扁平 Trace 行承载状态与运行中标题 shimmer，展开后显示无编号圆点的有序步骤或自由文本、流式光标。",
   "whenToUse": "模型还在推理、回答尚未开始时，把思考步骤或推理文本收成可展开的一段，并在结束后保留“思考了多久”的结论行。",
   "whenNotToUse": [
     {
@@ -21,24 +21,24 @@
   ],
   "variants": {},
   "states": {
-    "thinking": "思考中：状态标记显示旋转弧，默认展开时末尾显示流式光标。",
-    "done": "已完成：状态标记换成对勾，默认不显示光标，标题可改为“已思考 N 秒”。",
-    "error": "失败：状态标记切换为 error 色，推理内容保留。",
-    "collapsed": "折叠：只显示标题行与状态，不渲染面板内容。",
+    "thinking": "思考中：Trace 行显示裸旋转弧与标题 shimmer，默认展开时末尾显示流式光标。",
+    "done": "已完成：裸对勾替代旋转弧，默认不显示光标，标题可改为“已思考 N 秒”。",
+    "error": "失败：裸三角感叹号与 error 色标题替代运行状态，推理内容保留。",
+    "collapsed": "折叠：只显示扁平标题行与状态，不渲染面板内容。",
     "streaming": "streaming 显式控制末尾光标；缺省时仅在 thinking 状态显示。",
-    "reduced-motion": "步骤入场位移和光标闪烁移除，光标保持可见但静止。"
+    "reduced-motion": "步骤入场位移、标题 shimmer、状态弧与光标闪烁全部静止，内容与状态词保持可读。"
   },
   "limits": {
-    "steps": "步骤按顺序渲染为 ol；每步 id 必须唯一。",
+    "steps": "步骤按顺序渲染为 ol 并保留 list 语义；不绘制编号圆点或嵌套卡片，每步 id 必须唯一。",
     "streaming": "光标只挂在最后一步或自由文本末尾；只做流式指示，不做计时。",
     "body": "需要可展开内容；steps 与 children 都没有时不渲染面板。"
   },
-  "aliases": ["chain of thought", "reasoning steps", "thinking disclosure", "work log"],
-  "replaces": ["手写 details/summary 思考过程"],
+  "aliases": ["chain of thought", "flat reasoning", "thinking disclosure", "work log"],
+  "replaces": ["手写 details/summary 思考卡片"],
   "example": "<Reasoning title=\"Thinking through the fix\" status=\"thinking\" steps={[{ id: \"hook\", text: \"Reuse the retry callback.\" }]} />",
   "counterExample": "<Reasoning title=\"Thinking\" status=\"thinking\" defaultOpen />（没有 steps 或 children，没有可展开内容）",
   "tokens": [
-    "--surface-default",
+    "--surface-muted",
     "--border-default",
     "--content-primary",
     "--content-secondary",
@@ -46,17 +46,19 @@
     "--success-base",
     "--error-base",
     "--focus-ring",
+    "--rounded-md",
+    "--text-caption",
+    "--text-label-sm",
+    "--text-body-sm",
     "--motion-row-in-duration",
     "--motion-row-in-timing-function",
+    "--motion-shimmer-duration",
+    "--motion-shimmer-timing-function",
+    "--motion-spin-duration",
+    "--motion-spin-timing-function",
     "--motion-caret-blink-duration",
     "--motion-caret-blink-timing-function",
     "--motion-state-change-duration",
-    "--motion-state-change-timing-function",
-    "--motion-swap-out-duration",
-    "--motion-swap-out-timing-function",
-    "--motion-swap-in-duration",
-    "--motion-swap-in-timing-function",
-    "--motion-spin-duration",
-    "--motion-spin-timing-function"
+    "--motion-state-change-timing-function"
   ]
 }

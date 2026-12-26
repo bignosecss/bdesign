@@ -3,15 +3,15 @@
   "category": "Conversation",
   "status": "stable",
   "since": "0.7.0",
-  "description": "共享的 Agent 步骤外壳：一张卡片承载状态标记、标题、可选 meta、尾部动作和可折叠详情；展开即时改变布局，仅 opacity / translate 过渡。",
-  "whenToUse": "展示 Agent 工作流里的单个步骤（推理、计划、终端命令等），并让 Reasoning、Plan、Terminal 共享同一套标题行与折叠交互时。",
+  "description": "共享的扁平 Agent 步骤行：裸状态图标或自定义图标、标题、可选 meta、尾部动作和可折叠详情；展开内容缩进在左侧细线下，仅 opacity / translate 过渡。",
+  "whenToUse": "展示 Agent 工作流里的单个步骤（推理、计划、终端命令等），并让 Reasoning、Plan、Terminal 共享同一套扁平行、运行中标题 shimmer 与折叠交互时。",
   "whenNotToUse": [
     {
       "case": "展开后要展示工具调用的输入输出证据",
       "useInstead": "ToolCall"
     },
     {
-      "case": "多个工具调用需要排在竖轨上展示进度",
+      "case": "多个工具调用需要按顺序展示进度",
       "useInstead": "ToolTimeline"
     },
     {
@@ -21,28 +21,29 @@
   ],
   "variants": {},
   "states": {
-    "queued": "等待：状态标记显示中性圆点。",
-    "running": "执行中：旋转弧播放，标题经 sr-only 补全 Running 状态。",
-    "done": "完成：旋转弧交叉淡化为对勾。",
-    "error": "失败：圆点切换为 error 色。",
+    "queued": "等待：显示裸时钟图标，标题用次要色，状态词经 sr-only 补全 Queued。",
+    "running": "执行中：显示裸旋转弧，标题走 bds-chat-shimmer-text 扫光，sr-only 补全 Running；reduced motion 下弧静止、标题可读。",
+    "done": "完成：显示裸对勾图标，标题用次要色，sr-only 补全 Done。",
+    "error": "失败：显示裸三角感叹号，图标与标题使用 error 色，sr-only 补全 Error。",
+    "icon": "传入 icon 时替代默认状态图标；状态仍保留在 data-status 与 sr-only 文本中。",
     "collapsed": "默认折叠，只显示标题行；有 children 时标题行是 disclosure 触发按钮。",
-    "expanded": "展开面板显示 children；只有 opacity / translate 过渡，不做高度动画。",
+    "expanded": "展开内容缩进在标题下方并带左侧 border 细线；只有 opacity / translate 过渡，不做高度动画。",
     "action": "action 作为触发按钮的兄弟节点渲染，不进入触发按钮的无障碍名称。",
-    "static": "collapsible=false 或没有 children 时只渲染标题行，children 仍直接显示在分隔线下方。",
-    "reduced-motion": "chevron 旋转与面板淡入位移立即完成，面板直接显示。"
+    "static": "collapsible=false 或没有 children 时只渲染静态标题行；children 仍显示在左侧细线下方。",
+    "reduced-motion": "chevron 旋转与面板淡入位移立即完成，标题 shimmer 与状态弧保持静止且文本可读。"
   },
   "limits": {
-    "layout": "展开即时改变布局，不得对 height 或 grid-template 做过渡。",
+    "layout": "展开即时改变布局，不得对 height 或 grid-template 做过渡；扁平行不套 Card。",
     "heading": "title 必填；标题单行省略，完整标题与状态名仍可被辅助技术读取。",
     "action": "action 放在触发按钮之外，避免按钮内嵌套按钮。",
-    "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除。"
+    "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除；左侧细线与正文一起缩进。",
+    "row": "行使用 min-h-7 / py-1 的紧凑扁平行，hover 与 focus 背景为 surface.muted 圆角。"
   },
-  "aliases": ["agent step shell", "trace step", "step card"],
-  "replaces": ["手写步骤行 + 折叠面板"],
+  "aliases": ["flat trace", "trace line", "agent step row"],
+  "replaces": ["手写步骤行 + 卡片外壳"],
   "example": "<Trace title=\"Read the sync hook\" status=\"done\" meta=\"12 lines\" defaultOpen><p>Reuses the existing retry callback.</p></Trace>",
   "counterExample": "<Trace title=\"Read the sync hook\" status=\"done\" action={<button>复制</button>}>{/* 可折叠时 action 不放进 trigger 内部 */}</Trace>",
   "tokens": [
-    "--surface-default",
     "--surface-muted",
     "--border-default",
     "--content-primary",
@@ -51,7 +52,7 @@
     "--success-base",
     "--error-base",
     "--focus-ring",
-    "--rounded-lg",
+    "--rounded-md",
     "--text-caption",
     "--text-label-sm",
     "--text-body-sm",
@@ -59,11 +60,9 @@
     "--motion-state-change-timing-function",
     "--motion-row-in-duration",
     "--motion-row-in-timing-function",
+    "--motion-shimmer-duration",
+    "--motion-shimmer-timing-function",
     "--motion-spin-duration",
-    "--motion-spin-timing-function",
-    "--motion-swap-out-duration",
-    "--motion-swap-out-timing-function",
-    "--motion-swap-in-duration",
-    "--motion-swap-in-timing-function"
+    "--motion-spin-timing-function"
   ]
 }

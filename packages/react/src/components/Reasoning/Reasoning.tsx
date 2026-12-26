@@ -40,7 +40,7 @@ export type ReasoningProps = {
   open?: boolean;
   /** Called when the disclosure requests an expand or collapse. */
   onOpenChange?: (open: boolean) => void;
-  /** Extra classes merged onto the trace shell. */
+  /** Extra classes merged onto the trace root. */
   className?: string;
   ref?: Ref<HTMLDivElement>;
 };
@@ -54,7 +54,8 @@ const TRACE_STATUS: Record<ReasoningStatus, "running" | "done" | "error"> = {
 /**
  * Collapsible reasoning copy shown while a model thinks. The body reveals
  * ordered steps or free-form text with a trailing caret while streaming; the
- * Trace trigger supplies the accessible disclosure and status mark.
+ * flat Trace row supplies the accessible disclosure, running shimmer and
+ * status glyph.
  */
 export function Reasoning({
   title,
@@ -74,12 +75,12 @@ export function Reasoning({
     stepList !== null || (children !== undefined && children !== null && children !== false);
 
   const body = stepList ? (
-    <ol className="flex list-decimal flex-col gap-1.5 pl-4 marker:text-content-tertiary">
+    <ol role="list" className="flex list-none flex-col gap-2 p-0">
       {stepList.map((step, index) => (
         <li
           key={step.id}
           data-reasoning-step=""
-          className="min-w-0 pl-0.5 text-body-sm motion-safe:animate-chat-row-in"
+          className="min-w-0 wrap-anywhere motion-safe:animate-chat-row-in"
         >
           {step.text}
           {showCaret && index === stepList.length - 1 ? <Caret /> : null}

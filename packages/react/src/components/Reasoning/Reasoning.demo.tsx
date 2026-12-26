@@ -6,7 +6,7 @@ import { Reasoning } from "./Reasoning";
 export const ReasoningSteps = () => {
   const [open, setOpen] = useState(true);
   return (
-    <div className="flex w-full max-w-md flex-col gap-2">
+    <div className="flex w-full max-w-md flex-col gap-1">
       <Reasoning
         title="正在思考修复方案"
         status="thinking"

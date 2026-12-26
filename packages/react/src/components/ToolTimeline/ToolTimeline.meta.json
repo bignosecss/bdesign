@@ -3,7 +3,7 @@
   "category": "Conversation",
   "status": "stable",
   "since": "0.4.0",
-  "description": "带竖轨的有序工具行；新行用 row-in 进入，状态点从旋转弧交叉淡化为对勾。",
+  "description": "扁平的有序工具行：每行使用裸状态图标或工具图标，运行中标题展示 shimmer；新行用 row-in 进入，不再使用竖轨或圆底。",
   "whenToUse": "一次回答包含多个工具调用，需要按顺序展示进度与结果，并给出计数标题时。",
   "whenNotToUse": [
     {
@@ -21,36 +21,37 @@
   ],
   "variants": {},
   "states": {
-    "queued": "等待执行：显示中性圆点。",
-    "running": "执行中：显示旋转弧。",
-    "done": "完成：旋转弧交叉淡化为对勾。",
-    "error": "失败：圆点切换为 error 色。",
-    "heading": "传入 heading 时作为 aria-live=polite 的计数标签显示。",
-    "reduced-motion": "新行 row-in 与状态交叉淡化立即完成。"
+    "queued": "等待执行：显示裸时钟图标，状态词经 sr-only 补全 Queued。",
+    "running": "执行中：显示裸旋转弧，标题走 bds-chat-shimmer-text 扫光，sr-only 补全 Running。",
+    "done": "完成：显示裸对勾图标，状态词经 sr-only 补全 Done。",
+    "error": "失败：显示裸三角感叹号与 error 色标题，状态词经 sr-only 补全 Error。",
+    "icon": "传入 icon 时替代默认状态图标；状态仍保留在 data-status 与 sr-only 文本中。",
+    "heading": "传入 heading 时作为 aria-live=polite 的计数标签显示在列表上方。",
+    "reduced-motion": "新行 row-in、标题 shimmer 与状态弧立即静止，标题和状态词保持可读。"
   },
   "limits": {
-    "order": "列表使用 ol；每条 item 的 id 必须唯一。",
+    "order": "列表使用 ol；每条 item 的 id 必须唯一，顺序即展示顺序。",
     "label": "label 必填，成为列表的无障碍名称。",
-    "rail": "竖轨是纯装饰（1px border-strong），不承载交互。"
+    "row": "行不套卡片、竖轨或圆形底座；图标固定为 16px，只有可选的 tool icon 可覆盖默认状态图标。"
   },
-  "aliases": ["tool-timeline", "activity rail", "agent timeline"],
-  "replaces": ["手写时间轴列表与状态圆点"],
+  "aliases": ["tool log", "flat tool timeline", "tool activity rows"],
+  "replaces": ["手写带竖轨的时间轴列表与状态圆点"],
   "example": "<ToolTimeline label=\"Tool activity\" heading=\"Running 2 tools\" items={[{ id: \"search\", title: \"Searching\", status: \"running\" }]} />",
   "counterExample": "<ToolTimeline items={items} label=\"\" />（label 必填）",
   "tokens": [
-    "--surface-muted",
-    "--border-strong",
     "--content-primary",
     "--content-secondary",
     "--content-tertiary",
     "--success-base",
     "--error-base",
+    "--rounded-md",
+    "--text-caption",
+    "--text-body-sm",
     "--motion-row-in-duration",
     "--motion-row-in-timing-function",
-    "--motion-swap-out-duration",
-    "--motion-swap-out-timing-function",
-    "--motion-swap-in-duration",
-    "--motion-swap-in-timing-function",
-    "--motion-spin-duration"
+    "--motion-shimmer-duration",
+    "--motion-shimmer-timing-function",
+    "--motion-spin-duration",
+    "--motion-spin-timing-function"
   ]
 }

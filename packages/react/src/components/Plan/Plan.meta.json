@@ -3,7 +3,7 @@
   "category": "Conversation",
   "status": "stable",
   "since": "0.7.0",
-  "description": "有序的计划步骤列表：每步带状态标记，标题行给出进度摘要，并复用 Trace 的折叠外壳；用于规划步骤，不展示工具调用。",
+  "description": "有序的计划步骤列表：复用扁平 Trace 行展示进度摘要与运行中标题 shimmer，展开后每步使用裸状态图标，不套卡片。",
   "whenToUse": "Agent 在动手前或执行中列出分步计划，需要让读者看到每步状态和整体进度摘要时。",
   "whenNotToUse": [
     {
@@ -21,25 +21,25 @@
   ],
   "variants": {},
   "states": {
-    "queued": "全部等待或尚未开始：标题状态点为中性圆点，摘要显示已完成步数。",
-    "running": "至少一步执行中：标题旋转弧播放，对应步骤显示旋转弧。",
-    "done": "全部步骤完成：标题切换为对勾，摘要显示全部完成。",
-    "error": "任一步骤失败：标题状态点切换为 error 色，失败步骤保留在列表中。",
-    "collapsed": "默认展开；可通过标题行的 disclosure 按钮折叠或由 open 控制。",
-    "reduced-motion": "行入场位移与状态交叉淡化立即完成。"
+    "queued": "全部等待或尚未开始：摘要行显示裸时钟图标，摘要显示已完成步数。",
+    "running": "至少一步执行中：摘要行显示裸旋转弧与标题 shimmer，对应步骤显示裸旋转弧。",
+    "done": "全部步骤完成：摘要行切换为裸对勾图标，摘要显示全部完成。",
+    "error": "任一步骤失败：摘要行与失败步骤使用裸三角感叹号及 error 色，失败步骤保留在列表中。",
+    "collapsed": "默认展开；可通过摘要行的 disclosure 按钮折叠或由 open 控制。",
+    "reduced-motion": "行入场位移、标题 shimmer 与状态弧立即静止，步骤与状态词保持可读。"
   },
   "limits": {
-    "order": "列表使用 ol 语义；每步 id 必须唯一。",
+    "order": "列表使用 ol 语义；每步 id 必须唯一，不使用编号圆点底座。",
     "label": "label 必填，成为有序列表的无障碍名称。",
     "summary": "默认摘要文案为英文；需要本地化时传入 summary。",
     "scope": "计划步骤不是工具调用；工具证据交给 ToolTimeline 或 Terminal。"
   },
-  "aliases": ["plan list", "task plan", "proposed plan"],
-  "replaces": ["手写计划列表与步骤状态点"],
+  "aliases": ["plan list", "flat plan", "task plan", "proposed plan"],
+  "replaces": ["手写计划卡片与步骤状态点"],
   "example": "<Plan label=\"Refactor steps\" items={[{ id: \"read\", title: \"Read the sync hook\", status: \"done\" }, { id: \"edit\", title: \"Add a retry button\", status: \"running\" }]} />",
   "counterExample": "<Plan items={[]} label=\"\" />（label 必填）",
   "tokens": [
-    "--surface-default",
+    "--surface-muted",
     "--border-default",
     "--content-primary",
     "--content-secondary",
@@ -47,17 +47,17 @@
     "--success-base",
     "--error-base",
     "--focus-ring",
+    "--rounded-md",
     "--text-body-sm",
+    "--text-label-sm",
     "--text-caption",
     "--motion-row-in-duration",
     "--motion-row-in-timing-function",
-    "--motion-state-change-duration",
-    "--motion-state-change-timing-function",
-    "--motion-swap-out-duration",
-    "--motion-swap-out-timing-function",
-    "--motion-swap-in-duration",
-    "--motion-swap-in-timing-function",
+    "--motion-shimmer-duration",
+    "--motion-shimmer-timing-function",
     "--motion-spin-duration",
-    "--motion-spin-timing-function"
+    "--motion-spin-timing-function",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function"
   ]
 }
