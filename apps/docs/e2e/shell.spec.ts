@@ -26,16 +26,19 @@ test.describe("site shell", () => {
 
     const nav = header.getByRole("navigation", { name: EN.header.navAria });
     const primaryNav = EN_ROUTES.primaryNav;
+    expect(primaryNav.map((item) => item.label)).toEqual([
+      "Documentation",
+      "Components",
+      "Foundations",
+    ]);
+    await expect(nav.getByRole("link")).toHaveCount(primaryNav.length);
     for (const item of primaryNav) {
       await expect(nav.getByRole("link", { name: item.label, exact: true })).toHaveAttribute(
         "href",
         item.href,
       );
     }
-    await expect(header.getByRole("link", { name: "AI Elements", exact: true })).toHaveAttribute(
-      "href",
-      "/docs/patterns/ai/",
-    );
+    await expect(header.getByRole("link", { name: "AI Elements", exact: true })).toHaveCount(0);
 
     await expect(header.getByRole("button", { name: EN.search.triggerLabel })).toBeVisible();
     await expect(header.getByRole("link", { name: EN.header.githubAria })).toHaveAttribute(
@@ -73,12 +76,15 @@ test.describe("site shell", () => {
     );
 
     const nav = header.getByRole("navigation", { name: ZH.header.navAria });
+    expect(ZH_ROUTES.primaryNav.map((item) => item.label)).toEqual(["文档", "组件", "基础"]);
+    await expect(nav.getByRole("link")).toHaveCount(ZH_ROUTES.primaryNav.length);
     for (const item of ZH_ROUTES.primaryNav) {
       await expect(nav.getByRole("link", { name: item.label, exact: true })).toHaveAttribute(
         "href",
         `/zh${item.href === "/" ? "/" : item.href}`,
       );
     }
+    await expect(header.getByRole("link", { name: "AI 元素", exact: true })).toHaveCount(0);
     await expect(header.getByRole("button", { name: ZH.search.triggerLabel })).toBeVisible();
     await expect(header.getByRole("link", { name: ZH.header.githubAria })).toHaveAttribute(
       "href",

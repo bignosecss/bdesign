@@ -177,8 +177,8 @@ for (const logical of HEAD_ROUTES) {
         const label = logical.split("/").pop();
         const expectedLabel =
           label === "button" ? "Button" : label === "message" ? "Message" : "Questionnaire";
-        const section = logical === "/docs/components/button" ? ["Components"] : ["AI Elements"];
-        const zhSection = logical === "/docs/components/button" ? ["组件"] : ["AI 元素"];
+        const section = ["Components"];
+        const zhSection = ["组件"];
         expect(names).toEqual(
           locale === "en"
             ? ["Documentation", ...section, expectedLabel]

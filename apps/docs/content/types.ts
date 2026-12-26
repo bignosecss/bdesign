@@ -57,7 +57,7 @@ export type RoutesContent = {
     resources: string;
   };
   primaryNav: {
-    id: "docs" | "components" | "ai-elements" | "foundations";
+    id: "docs" | "components" | "foundations";
     label: string;
     href: string;
   }[];
