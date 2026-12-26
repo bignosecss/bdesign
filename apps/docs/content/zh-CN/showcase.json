@@ -66,8 +66,8 @@
       "detail": "选择一个方向，或输入自己的问题。",
       "options": [
         { "label": "快速开始", "description": "两种安装方式与使用示例。" },
-        { "label": "组件目录", "description": "用法、props 与 live demo。" },
-        { "label": "DESIGN.md", "description": "token、prose 与校验规则。" }
+        { "label": "组件目录", "description": "用法、props 与在线演示。" },
+        { "label": "DESIGN.md", "description": "token、文案与校验规则。" }
       ],
       "customPlaceholder": "输入其他方向…"
     },
@@ -110,7 +110,7 @@
     "copiedStatus": "已复制 {token}",
     "failedStatus": "复制失败，请手动复制",
     "viewAll": "查看全部 token →",
-    "footerNote": "每个值由 DESIGN.md 编译，check.mjs 校验明暗 parity 与对比度。",
+    "footerNote": "每个值由 DESIGN.md 编译，check.mjs 校验明暗一致性与对比度。",
     "typeSamples": {
       "display": "设计",
       "headline": "标题",

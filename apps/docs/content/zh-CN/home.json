@@ -56,16 +56,14 @@
     "aiTitle": "AI 元素组件",
     "aiLead": "{terms} 个对话动效术语分布在 Conversation 组件文档中，覆盖 {categories} 类状态；每页收录术语、实现参数与在线演示。",
     "aiMoments": [
-      { "title": "Think", "gloss": "思考", "body": "用状态词与阶段名说明模型在做什么。" },
+      { "title": "Think · 思考", "body": "用状态词与阶段名说明模型在做什么。" },
       {
-        "title": "Write",
-        "gloss": "书写",
+        "title": "Write · 书写",
         "body": "把流式返回的分块渲染为渐显、光标与渐进 Markdown。"
       },
-      { "title": "Act", "gloss": "调用", "body": "工具行、时间轴与审批卡追踪智能体的行动。" },
+      { "title": "Act · 调用", "body": "工具行、时间轴与审批卡追踪智能体的行动。" },
       {
-        "title": "Deliver",
-        "gloss": "交付",
+        "title": "Deliver · 交付",
         "body": "完成态以交叉淡化收束，产物在抽屉中打开。"
       }
     ],

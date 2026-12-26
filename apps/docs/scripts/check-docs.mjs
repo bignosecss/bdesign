@@ -24,8 +24,9 @@
  *     mirror and every resources entry has a page
  *   - every `pnpm <name>` command in the AGENTS.md Commands table exists in root package.json
  *     scripts
- *   - each locale's getting-started quick start has its chooser and next-steps sections, and
- *     next-steps links the matching README and the AGENTS.md command table
+ *   - each locale's getting-started quick start has its chooser, cli, npm, tailwind and
+ *     next-steps sections, and next-steps links the component catalog, CLI registry and
+ *     foundations
  *   - Pagefind scope markers stay on the docs shell and chrome and out of the home route groups
  *   - the tracked nginx redirect snippet matches the generated 301 manifest and covers every
  *     legacy alias, removed ai-chat case and renamed component case from seo/redirects.json
@@ -597,11 +598,8 @@ if (!existsSync(agentsFile)) {
   }
 }
 
-/* 4d. Getting-started quick start structure and locale README links ------- */
-for (const [locale, readme] of [
-  ["en", "README.md"],
-  ["zh-CN", "README.zh-CN.md"],
-]) {
+/* 4d. Getting-started quick start structure --------------------------------- */
+for (const locale of ["en", "zh-CN"]) {
   const file = join(APP_DIR, "content", locale, "getting-started.json");
   if (!existsSync(file)) {
     errors.push(`content/${locale}/getting-started.json is missing`);
@@ -621,18 +619,11 @@ for (const [locale, readme] of [
       );
     }
   }
-  const repoNote = data?.nextSteps?.repoNote;
-  const expectedReadme = `https://github.com/bignosecss/bdesign/blob/main/${readme}`;
-  const agentsLink = "https://github.com/bignosecss/bdesign/blob/main/AGENTS.md";
-  if (typeof repoNote !== "string" || !repoNote.includes(expectedReadme)) {
-    errors.push(
-      `content/${locale}/getting-started.json nextSteps.repoNote must link ${expectedReadme}`,
-    );
-  }
-  if (typeof repoNote !== "string" || !repoNote.includes(agentsLink)) {
-    errors.push(
-      `content/${locale}/getting-started.json nextSteps.repoNote must link ${agentsLink}`,
-    );
+  const nextLead = data?.nextSteps?.lead;
+  for (const href of ["/docs/components", "/docs/resources/registry", "/docs/foundations"]) {
+    if (typeof nextLead !== "string" || !nextLead.includes(`(${href})`)) {
+      errors.push(`content/${locale}/getting-started.json nextSteps.lead must link ${href}`);
+    }
   }
 }
 

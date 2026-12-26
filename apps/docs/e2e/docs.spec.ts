@@ -173,10 +173,8 @@ test.describe("docs information architecture", () => {
       "href",
       "#install",
     );
-    await expect(chooser).toContainText(
-      "The CLI copies editable component source into your project.",
-    );
-    await expect(chooser).toContainText("Compiled components and CSS; Tailwind is not required.");
+    await expect(chooser).toContainText("Editable component source copied into your project.");
+    await expect(chooser).toContainText("Compiled components and CSS; no Tailwind required.");
 
     await expect(
       page.getByRole("heading", {
@@ -194,6 +192,7 @@ test.describe("docs information architecture", () => {
     await expect(cliSection).toContainText("@bdesign/<slug>");
     await expect(cliSection).toContainText("React 19");
     await expect(cliSection).toContainText("Tailwind v4");
+    await expect(cliSection).toContainText("initialized shadcn project");
     await expect(cliSection).toContainText(
       '"@bdesign": "https://bdesign.bignose.xyz/r/{name}.json"',
     );
@@ -202,17 +201,16 @@ test.describe("docs information architecture", () => {
     );
     await expect(cliSection).toContainText("pnpm dlx shadcn@latest add @bdesign/button");
     await expect(cliSection).toContainText("https://bdesign.bignose.xyz/r/registry.json");
-    await expect(cliSection).toContainText("@pterosaurscannotfly/bdesign/styles.css");
-    await expect(cliSection).toContainText("@pterosaurscannotfly/bdesign/tailwind.css");
     await expect(cliSection).toContainText("@/components/ui/");
-    await expect(cliSection).toContainText("@/lib/*");
-    await expect(cliSection).toContainText("md-state");
-    await expect(cliSection).toContainText("Chat shared styles");
-    await expect(cliSection).toContainText("Tokens always come from the npm package");
+    await expect(cliSection).toContainText("Import from the copied file.");
     await expect(cliSection.getByRole("link", { name: "CLI registry" })).toHaveAttribute(
       "href",
       "/docs/resources/registry/",
     );
+    await expect(cliSection).not.toContainText("@/lib/*");
+    await expect(cliSection).not.toContainText("md-state");
+    await expect(cliSection).not.toContainText("Chat shared styles");
+    await expect(cliSection).not.toContainText("Tokens always come from the npm package");
     await expect(cliSection).not.toContainText("each component page");
     await expect(cliSection).not.toContainText("two channels can be mixed");
     await expect(cliSection).not.toContainText("token CSS snapshot");
@@ -247,13 +245,10 @@ test.describe("docs information architecture", () => {
         href,
       );
     }
-    await expect(nextSteps.getByRole("link", { name: "README", exact: true })).toHaveAttribute(
-      "href",
-      "https://github.com/bignosecss/bdesign/blob/main/README.md",
-    );
+    await expect(nextSteps.getByRole("link", { name: "README", exact: true })).toHaveCount(0);
     await expect(
       nextSteps.getByRole("link", { name: "AGENTS.md command table", exact: true }),
-    ).toHaveAttribute("href", "https://github.com/bignosecss/bdesign/blob/main/AGENTS.md");
+    ).toHaveCount(0);
 
     const main = page.locator("main");
     await expect(main).not.toContainText("Node.js ≥ 22");
@@ -568,6 +563,12 @@ test.describe("docs information architecture", () => {
       "pnpm dlx shadcn@latest registry add @bdesign=https://bdesign.bignose.xyz/r/{name}.json",
     );
     await expect(main).toContainText("pnpm dlx shadcn@latest add @bdesign/button");
+    await expect(main).toContainText("@/lib/*");
+    await expect(main).toContainText("@pterosaurscannotfly/bdesign/styles.css");
+    await expect(main).toContainText("@pterosaurscannotfly/bdesign/tailwind.css");
+    await expect(main).toContainText("md-state");
+    await expect(main).toContainText("Chat shared styles");
+    await expect(main).toContainText("Tokens always come from the npm package");
 
     const gettingStarted = main.getByRole("link", {
       name: "Getting started · Install with the shadcn CLI",
@@ -1421,6 +1422,7 @@ test.describe("Chinese docs structure", () => {
     await expect(cliSection).toContainText("@bdesign/<slug>");
     await expect(cliSection).toContainText("React 19");
     await expect(cliSection).toContainText("Tailwind v4");
+    await expect(cliSection).toContainText("已初始化的 shadcn 项目");
     await expect(cliSection).toContainText(
       '"@bdesign": "https://bdesign.bignose.xyz/r/{name}.json"',
     );
@@ -1429,17 +1431,16 @@ test.describe("Chinese docs structure", () => {
     );
     await expect(cliSection).toContainText("pnpm dlx shadcn@latest add @bdesign/button");
     await expect(cliSection).toContainText("https://bdesign.bignose.xyz/r/registry.json");
-    await expect(cliSection).toContainText("@pterosaurscannotfly/bdesign/styles.css");
-    await expect(cliSection).toContainText("@pterosaurscannotfly/bdesign/tailwind.css");
     await expect(cliSection).toContainText("@/components/ui/");
-    await expect(cliSection).toContainText("@/lib/*");
-    await expect(cliSection).toContainText("md-state");
-    await expect(cliSection).toContainText("Chat 共享样式");
-    await expect(cliSection).toContainText("token 始终来自 npm 包");
+    await expect(cliSection).toContainText("从复制后的文件导入组件。");
     await expect(cliSection.getByRole("link", { name: "CLI 注册表" })).toHaveAttribute(
       "href",
       "/zh/docs/resources/registry/",
     );
+    await expect(cliSection).not.toContainText("@/lib/*");
+    await expect(cliSection).not.toContainText("md-state");
+    await expect(cliSection).not.toContainText("Chat 共享样式");
+    await expect(cliSection).not.toContainText("token 始终来自 npm 包");
     await expect(cliSection).not.toContainText("每个组件页");
     await expect(cliSection).not.toContainText("两条渠道可以混用");
     await expect(cliSection).not.toContainText("token CSS 快照");
@@ -1471,13 +1472,10 @@ test.describe("Chinese docs structure", () => {
         href,
       );
     }
-    await expect(nextSteps.getByRole("link", { name: "README", exact: true })).toHaveAttribute(
-      "href",
-      "https://github.com/bignosecss/bdesign/blob/main/README.zh-CN.md",
-    );
+    await expect(nextSteps.getByRole("link", { name: "README", exact: true })).toHaveCount(0);
     await expect(
       nextSteps.getByRole("link", { name: "AGENTS.md 命令表", exact: true }),
-    ).toHaveAttribute("href", "https://github.com/bignosecss/bdesign/blob/main/AGENTS.md");
+    ).toHaveCount(0);
 
     const main = page.getByRole("main");
     await expect(main).not.toContainText("Node.js ≥ 22");
@@ -1516,6 +1514,17 @@ test.describe("Chinese docs structure", () => {
     await toc.getByRole("link", { name: "下一步" }).click();
     await expect(page).toHaveURL(/#next-steps$/);
     await expect(page.locator("#next-steps")).toBeInViewport();
+  });
+
+  test("Chinese CLI registry carries the CLI install details", async ({ page }) => {
+    await page.goto(routeIn("zh-CN", "/docs/resources/registry"), { waitUntil: "networkidle" });
+    const main = page.getByRole("main");
+    await expect(main).toContainText("@/lib/*");
+    await expect(main).toContainText("@pterosaurscannotfly/bdesign/styles.css");
+    await expect(main).toContainText("@pterosaurscannotfly/bdesign/tailwind.css");
+    await expect(main).toContainText("md-state");
+    await expect(main).toContainText("Chat 共享样式");
+    await expect(main).toContainText("token 始终来自 npm 包");
   });
 
   test("Chinese component page mirrors the English docs shell", async ({ page }) => {

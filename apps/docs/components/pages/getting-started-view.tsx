@@ -56,35 +56,30 @@ export async function GettingStartedView({ locale }: { locale: Locale }) {
           title={meta.heading}
           description={meta.description}
         />
-        <div className="flex flex-col gap-3">
-          <Text as="p" tone="secondary" className="bd-measure-prose">
-            {content.chooser.lead}
-          </Text>
-          <nav aria-label={content.chooser.aria}>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              <li className="min-w-0">
-                <a href="#cli-install" className={channelLinkClasses}>
-                  <span className="text-label-md text-content-primary group-hover:underline group-hover:underline-offset-4">
-                    {content.chooser.cli.title}
-                  </span>
-                  <span className="text-body-sm text-content-secondary">
-                    {content.chooser.cli.description}
-                  </span>
-                </a>
-              </li>
-              <li className="min-w-0">
-                <a href="#install" className={channelLinkClasses}>
-                  <span className="text-label-md text-content-primary group-hover:underline group-hover:underline-offset-4">
-                    {content.chooser.npm.title}
-                  </span>
-                  <span className="text-body-sm text-content-secondary">
-                    {content.chooser.npm.description}
-                  </span>
-                </a>
-              </li>
-            </ul>
-          </nav>
-        </div>
+        <nav aria-label={content.chooser.aria}>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            <li className="min-w-0">
+              <a href="#cli-install" className={channelLinkClasses}>
+                <span className="text-label-md text-content-primary group-hover:underline group-hover:underline-offset-4">
+                  {content.chooser.cli.title}
+                </span>
+                <span className="text-body-sm text-content-secondary">
+                  {content.chooser.cli.description}
+                </span>
+              </a>
+            </li>
+            <li className="min-w-0">
+              <a href="#install" className={channelLinkClasses}>
+                <span className="text-label-md text-content-primary group-hover:underline group-hover:underline-offset-4">
+                  {content.chooser.npm.title}
+                </span>
+                <span className="text-body-sm text-content-secondary">
+                  {content.chooser.npm.description}
+                </span>
+              </a>
+            </li>
+          </ul>
+        </nav>
       </div>
 
       <section className="flex flex-col gap-4">
@@ -120,9 +115,6 @@ export async function GettingStartedView({ locale }: { locale: Locale }) {
           <RichText text={content.cli.addLead} locale={locale} />
         </Text>
         <CodeBlock html={addComponentHtml} code={ADD_COMPONENT_CODE} title={content.cli.addTitle} />
-        <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose break-words">
-          <RichText text={content.cli.rewriteNote} locale={locale} />
-        </Text>
         <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
           <RichText text={content.cli.importNote} locale={locale} />
         </Text>
@@ -141,9 +133,6 @@ export async function GettingStartedView({ locale }: { locale: Locale }) {
           <RichText text={content.npm.body} locale={locale} values={values} />
         </Text>
         <CodeBlock html={installNpmHtml} code={INSTALL_NPM_CODE} title={content.npm.installTitle} />
-        <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose break-words">
-          <RichText text={content.npm.importNote} locale={locale} />
-        </Text>
         <CodeBlock html={usageHtml} code={content.usage.usageCode} title={content.npm.npmTitle} />
       </section>
 
@@ -163,9 +152,6 @@ export async function GettingStartedView({ locale }: { locale: Locale }) {
         </Heading>
         <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose break-words">
           <RichText text={content.nextSteps.lead} locale={locale} />
-        </Text>
-        <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose break-words">
-          <RichText text={content.nextSteps.repoNote} locale={locale} />
         </Text>
       </section>
     </article>
