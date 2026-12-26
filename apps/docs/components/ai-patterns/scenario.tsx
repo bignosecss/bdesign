@@ -263,12 +263,12 @@ export function ScenarioStage({
   );
 }
 
-/** Bounded chat surface shared by the scripted stages. */
+/** Single conversation surface shared by the scripted stages. */
 export function StageSurface({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       className={cn(
-        "flex h-[34rem] w-full min-w-0 flex-col rounded-lg bg-surface-muted p-3 sm:h-[36rem]",
+        "flex h-[34rem] w-full min-w-0 flex-col overflow-hidden rounded-lg border border-border-default bg-surface-default sm:h-[36rem]",
         className,
       )}
     >

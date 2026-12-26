@@ -7,8 +7,7 @@ import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
-import { StatusIndicator } from "@bdesign-react/StatusIndicator";
-import { ToolCall } from "@bdesign-react/ToolCall";
+import { Trace } from "@bdesign-react/Trace";
 import { useEffect, useState } from "react";
 import {
   ScenarioStage,
@@ -20,17 +19,20 @@ export const PermissionBeforeAction = () => {
   const controller = useScriptedScenario(TRANSITIONS);
   const [value, setValue] = useState("");
   const [branch, setBranch] = useState<"approved" | "denied" | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(true);
   const step = controller.step;
   const finished = step >= TRANSITIONS.length;
   const outcome = finished ? branch : null;
 
   useEffect(() => {
     setBranch(null);
+    setDetailsOpen(true);
   }, [controller.run]);
 
   const decide = (next: "approved" | "denied") => {
     if (controller.gate !== "permission") return;
     setBranch(next);
+    setDetailsOpen(false);
     controller.resolveGate();
   };
 
@@ -50,64 +52,73 @@ export const PermissionBeforeAction = () => {
         : step >= 2
           ? "wrenfield.com"
           : "3 drafts";
-  const statusLabel =
-    branch === "approved"
-      ? "Published 3 drafts"
-      : branch === "denied"
-        ? "Nothing was published"
-        : step >= 2
-          ? "Waiting for approval"
-          : "Preparing to publish 3 drafts…";
+  const toolStatus = branch === null && step < 2 ? "running" : "done";
 
   return (
     <ScenarioStage slug="permission" title="Permission before action" controller={controller}>
       <StageSurface>
-        <Chat className="min-h-0 flex-1">
+        <Chat
+          className="h-full min-h-0 flex-1"
+          composerPlacement="overlay"
+          composer={
+            <div className="bg-surface-default px-2 pb-2 pt-3">
+              <PromptInput
+                label="Message"
+                placeholder="Ask a follow-up…"
+                submitLabel="Send"
+                stopLabel="Stop generating"
+                value={value}
+                onValueChange={setValue}
+                onSubmit={() => setValue("")}
+              />
+            </div>
+          }
+        >
           <MessageScroller
             label="Permission conversation"
-            className="min-h-0 flex-1 rounded-lg bg-surface-default"
+            stickToBottom
+            jumpLabel="Jump to latest"
+            className="min-h-0 flex-1"
           >
             <Message from="user">
               <Bubble>Publish the three drafts we approved yesterday.</Bubble>
             </Message>
             {step >= 1 ? (
-              <div className="flex flex-col items-start gap-2">
-                <StatusIndicator
-                  variant={step >= 2 ? "phase" : "dots"}
-                  label={statusLabel}
-                  state={branch !== null || step >= 3 ? "done" : "working"}
-                />
-                <ToolCall
-                  key={controller.run}
-                  title={toolTitle}
-                  status={step >= 2 ? "done" : "running"}
-                  meta={toolMeta}
-                  defaultOpen
-                >
-                  <ul className="flex flex-col gap-1.5">
-                    <li>Cold-weather battery guide</li>
-                    <li>How long a charge should last</li>
-                    <li>Five habits that drain a battery</li>
-                    <li className="text-content-primary">Destination: wrenfield.com blog</li>
-                  </ul>
-                </ToolCall>
-                {step >= 2 ? (
-                  <Confirmation
-                    title="Publish 3 drafts to Wrenfield?"
-                    description="This makes them public on your blog and newsletter."
-                    result={branch ?? "idle"}
-                    onAllow={() => decide("approved")}
-                    onDeny={() => decide("denied")}
-                    allowLabel="Allow"
-                    denyLabel="Deny"
-                    approvedText="Approved — the action is live"
-                    deniedText="Denied — nothing happened"
-                  />
-                ) : null}
-              </div>
+              <Message from="assistant" label="Permission check">
+                <div className="flex w-full flex-col gap-2">
+                  <Trace
+                    title={toolTitle}
+                    status={toolStatus}
+                    meta={toolMeta}
+                    open={detailsOpen}
+                    onOpenChange={setDetailsOpen}
+                    className="max-w-md"
+                  >
+                    <ul className="flex flex-col gap-1.5">
+                      <li>Cold-weather battery guide</li>
+                      <li>How long a charge should last</li>
+                      <li>Five habits that drain a battery</li>
+                      <li className="text-content-primary">Destination: wrenfield.com blog</li>
+                    </ul>
+                  </Trace>
+                  {step >= 2 ? (
+                    <Confirmation
+                      title="Publish 3 drafts to Wrenfield?"
+                      description="This makes them public on your blog and newsletter."
+                      result={branch ?? "idle"}
+                      onAllow={() => decide("approved")}
+                      onDeny={() => decide("denied")}
+                      allowLabel="Allow"
+                      denyLabel="Deny"
+                      approvedText="Approved — the action is live"
+                      deniedText="Denied — nothing happened"
+                    />
+                  ) : null}
+                </div>
+              </Message>
             ) : null}
             {finished && outcome ? (
-              <Message from="assistant">
+              <Message from="assistant" label="Permission outcome">
                 <Markdown flash>
                   {outcome === "approved"
                     ? "Published **3 drafts** to Wrenfield. They are live on your [blog](https://wrenfield.com) and newsletter.\n\n- Cold-weather battery guide\n- How long a charge should last\n- Five habits that drain a battery"
@@ -116,15 +127,6 @@ export const PermissionBeforeAction = () => {
               </Message>
             ) : null}
           </MessageScroller>
-          <PromptInput
-            label="Message"
-            placeholder="Ask a follow-up…"
-            submitLabel="Send"
-            stopLabel="Stop generating"
-            value={value}
-            onValueChange={setValue}
-            onSubmit={() => setValue("")}
-          />
         </Chat>
       </StageSurface>
     </ScenarioStage>

@@ -6,7 +6,7 @@ import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
-import { StatusIndicator } from "@bdesign-react/StatusIndicator";
+import { Sources } from "@bdesign-react/Sources";
 import { ToolTimeline, type ToolTimelineItem } from "@bdesign-react/ToolTimeline";
 import { useState } from "react";
 import {
@@ -30,69 +30,81 @@ export const ResearchAnswer = () => {
   const heading = stepsDone
     ? "Researched in 3 steps"
     : `Running step ${Math.min(Math.max(step, 1), TOTAL_STEPS)} of 3`;
-  const statusLabel = stepsDone
-    ? "Research complete"
-    : step === 1
-      ? "Researching checkout deploys…"
-      : step === 2
-        ? "Reading deploy history…"
-        : "Checking recent changes…";
 
   return (
     <ScenarioStage slug="research-answer" title="Research and answer" controller={controller}>
       <StageSurface>
-        <Chat className="min-h-0 flex-1">
+        <Chat
+          className="h-full min-h-0 flex-1"
+          composerPlacement="overlay"
+          composer={
+            <div className="bg-surface-default px-2 pb-2 pt-3">
+              <PromptInput
+                label="Message"
+                placeholder="Ask a follow-up…"
+                submitLabel="Send"
+                stopLabel="Stop generating"
+                value={value}
+                onValueChange={setValue}
+                onSubmit={() => setValue("")}
+              />
+            </div>
+          }
+        >
           <MessageScroller
             label="Research conversation"
-            className="min-h-0 flex-1 rounded-lg bg-surface-default"
+            stickToBottom
+            jumpLabel="Jump to latest"
+            className="min-h-0 flex-1"
           >
             <Message from="user">
               <Bubble>Why is the checkout deploy so slow?</Bubble>
             </Message>
             {step >= 1 ? (
               <Message from="assistant" label="Research activity">
-                <div className="flex w-full flex-col gap-3">
-                  <StatusIndicator
-                    variant="phase"
-                    label={statusLabel}
-                    state={stepsDone ? "done" : "working"}
-                  />
-                  <ToolTimeline
-                    label="Research steps"
-                    heading={heading}
-                    className="max-w-72"
-                    items={items}
-                  />
-                </div>
+                <ToolTimeline
+                  label="Research steps"
+                  heading={heading}
+                  className="max-w-md"
+                  items={items}
+                />
               </Message>
             ) : null}
             {step >= 4 ? (
               <Message from="assistant" label="Assistant answer">
-                <Markdown
-                  citations={CITATIONS}
-                  streaming={!answerComplete && !controller.reducedMotion}
-                  flash
-                  codeLabels={{
-                    copy: "Copy",
-                    copied: "Copied",
-                    failed: "Copy failed",
-                    ariaLabel: "Copy code",
-                  }}
-                >
-                  {answerComplete ? ANSWER_FULL : ANSWER_LEAD}
-                </Markdown>
+                <div className="flex w-full flex-col gap-2">
+                  <Markdown
+                    citations={CITATIONS}
+                    streaming={!answerComplete && !controller.reducedMotion}
+                    flash
+                    codeLabels={{
+                      copy: "Copy",
+                      copied: "Copied",
+                      failed: "Copy failed",
+                      ariaLabel: "Copy code",
+                    }}
+                  >
+                    {answerComplete ? ANSWER_FULL : ANSWER_LEAD}
+                  </Markdown>
+                  {answerComplete ? (
+                    <Sources
+                      heading="Sources"
+                      summary="1 source"
+                      label="Cited sources"
+                      items={[
+                        {
+                          id: "deploy-timings",
+                          title: "Checkout deploy timings, November 2026",
+                          domain: "wrenfield.com",
+                          href: "https://wrenfield.com/engineering/checkout-deploy-timings",
+                        },
+                      ]}
+                    />
+                  ) : null}
+                </div>
               </Message>
             ) : null}
           </MessageScroller>
-          <PromptInput
-            label="Message"
-            placeholder="Ask a follow-up…"
-            submitLabel="Send"
-            stopLabel="Stop generating"
-            value={value}
-            onValueChange={setValue}
-            onSubmit={() => setValue("")}
-          />
         </Chat>
       </StageSurface>
     </ScenarioStage>

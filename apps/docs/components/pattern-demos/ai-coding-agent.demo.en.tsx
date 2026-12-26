@@ -92,12 +92,28 @@ export const CodingAgent = () => {
   return (
     <ScenarioStage slug="coding-agent" title="Coding agent" controller={controller}>
       <StageSurface>
-        <Chat className="min-h-0 flex-1">
+        <Chat
+          className="h-full min-h-0 flex-1"
+          composerPlacement="overlay"
+          composer={
+            <div className="bg-surface-default px-2 pb-2 pt-3">
+              <PromptInput
+                label="Message"
+                placeholder="Ask a follow-up…"
+                submitLabel="Send"
+                stopLabel="Stop generating"
+                value={value}
+                onValueChange={setValue}
+                onSubmit={() => setValue("")}
+              />
+            </div>
+          }
+        >
           <MessageScroller
             label="Coding task conversation"
             stickToBottom
             jumpLabel="Jump to latest"
-            className="min-h-0 flex-1 rounded-lg bg-surface-default"
+            className="min-h-0 flex-1"
           >
             <Message from="user">
               <Bubble>Add a retry button to the failed sync banner.</Bubble>
@@ -198,15 +214,6 @@ export const CodingAgent = () => {
               </Message>
             ) : null}
           </MessageScroller>
-          <PromptInput
-            label="Message"
-            placeholder="Ask a follow-up…"
-            submitLabel="Send"
-            stopLabel="Stop generating"
-            value={value}
-            onValueChange={setValue}
-            onSubmit={() => setValue("")}
-          />
         </Chat>
       </StageSurface>
     </ScenarioStage>

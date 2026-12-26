@@ -11,8 +11,8 @@ import {
   type QuestionnaireAnswer,
   type QuestionnaireItem,
 } from "@bdesign-react/Questionnaire";
-import { StatusIndicator } from "@bdesign-react/StatusIndicator";
 import { StreamingText } from "@bdesign-react/StreamingText";
+import { Trace } from "@bdesign-react/Trace";
 import { useEffect, useState } from "react";
 import {
   ScenarioStage,
@@ -37,7 +37,7 @@ export const ClarifyBeforeActing = () => {
   };
 
   const drafting = step >= 2 || summary !== null;
-  const statusLabel = finished
+  const traceTitle = finished
     ? "已起草邮件通讯"
     : drafting
       ? "正在起草邮件通讯…"
@@ -46,23 +46,36 @@ export const ClarifyBeforeActing = () => {
   return (
     <ScenarioStage slug="clarify" title="先澄清再行动" controller={controller}>
       <StageSurface>
-        <Chat className="min-h-0 flex-1">
-          <MessageScroller
-            label="澄清对话"
-            className="min-h-0 flex-1 rounded-lg bg-surface-default"
-          >
+        <Chat
+          className="h-full min-h-0 flex-1"
+          composerPlacement="overlay"
+          composer={
+            <div className="bg-surface-default px-2 pb-2 pt-3">
+              <PromptInput
+                label="消息"
+                placeholder="继续提问…"
+                submitLabel="发送"
+                stopLabel="停止生成"
+                value={value}
+                onValueChange={setValue}
+                onSubmit={() => setValue("")}
+              />
+            </div>
+          }
+        >
+          <MessageScroller label="澄清对话" className="min-h-0 flex-1">
             <Message from="user" label="用户消息">
               <Bubble>能帮我准备一下发布的内容吗？</Bubble>
             </Message>
             {step >= 1 ? (
               <Message from="assistant" label="助手消息">
                 <div className="flex flex-col gap-2">
-                  <StreamingText variant="typewriter" text="可以，不过我需要先确认三件事。" />
-                  <StatusIndicator
-                    variant={finished ? "phase" : drafting ? "shimmer" : "dots"}
-                    label={statusLabel}
-                    state={finished ? "done" : "working"}
+                  <StreamingText
+                    variant="blur-in"
+                    text="可以，不过我需要先确认三件事。"
+                    streaming={step === 1 && !controller.reducedMotion}
                   />
+                  <Trace title={traceTitle} status={finished ? "done" : "running"} />
                 </div>
               </Message>
             ) : null}
@@ -93,15 +106,6 @@ export const ClarifyBeforeActing = () => {
               </Message>
             ) : null}
           </MessageScroller>
-          <PromptInput
-            label="消息"
-            placeholder="继续提问…"
-            submitLabel="发送"
-            stopLabel="停止生成"
-            value={value}
-            onValueChange={setValue}
-            onSubmit={() => setValue("")}
-          />
         </Chat>
       </StageSurface>
     </ScenarioStage>

@@ -6,7 +6,6 @@ import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
-import { StatusIndicator } from "@bdesign-react/StatusIndicator";
 import { ToolTimeline, type ToolTimelineItem } from "@bdesign-react/ToolTimeline";
 import { useEffect, useState } from "react";
 import {
@@ -50,13 +49,6 @@ export const FailureAndRetry = () => {
       : finished
         ? "Synced in 2 steps"
         : "Running step 2 of 2";
-  const statusLabel = failed
-    ? "Sync failed"
-    : retrying
-      ? "Retrying release notes…"
-      : finished
-        ? "Synced the changelog"
-        : "Syncing the changelog…";
 
   const retry = () => {
     if (controller.gate !== "retry") return;
@@ -67,29 +59,40 @@ export const FailureAndRetry = () => {
   return (
     <ScenarioStage slug="failure-retry" title="Failure and retry" controller={controller}>
       <StageSurface>
-        <Chat className="min-h-0 flex-1">
+        <Chat
+          className="h-full min-h-0 flex-1"
+          composerPlacement="overlay"
+          composer={
+            <div className="bg-surface-default px-2 pb-2 pt-3">
+              <PromptInput
+                label="Message"
+                placeholder="Ask a follow-up…"
+                submitLabel="Send"
+                stopLabel="Stop generating"
+                value={value}
+                onValueChange={setValue}
+                onSubmit={() => setValue("")}
+              />
+            </div>
+          }
+        >
           <MessageScroller
             label="Retry conversation"
-            className="min-h-0 flex-1 rounded-lg bg-surface-default"
+            stickToBottom
+            jumpLabel="Jump to latest"
+            className="min-h-0 flex-1"
           >
             <Message from="user">
               <Bubble>Sync the changelog and draft the release notes.</Bubble>
             </Message>
             {step >= 1 ? (
               <Message from="assistant" label="Sync progress">
-                <div className="flex w-full flex-col gap-3">
-                  <StatusIndicator
-                    variant={failed || finished ? "phase" : "shimmer"}
-                    label={statusLabel}
-                    state={failed ? "error" : finished ? "done" : "working"}
-                  />
-                  <ToolTimeline
-                    label="Sync steps"
-                    heading={heading}
-                    className="max-w-72"
-                    items={items}
-                  />
-                </div>
+                <ToolTimeline
+                  label="Sync steps"
+                  heading={heading}
+                  className="max-w-md"
+                  items={items}
+                />
               </Message>
             ) : null}
             {failed ? (
@@ -116,15 +119,6 @@ export const FailureAndRetry = () => {
               </Message>
             ) : null}
           </MessageScroller>
-          <PromptInput
-            label="Message"
-            placeholder="Ask a follow-up…"
-            submitLabel="Send"
-            stopLabel="Stop generating"
-            value={value}
-            onValueChange={setValue}
-            onSubmit={() => setValue("")}
-          />
         </Chat>
       </StageSurface>
     </ScenarioStage>
