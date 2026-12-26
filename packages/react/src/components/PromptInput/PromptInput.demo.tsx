@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
 import { Menu } from "../Menu/Menu";
 import { Text } from "../Text/Text";
-import { PromptInput, type PromptInputAttachment } from "./PromptInput";
+import { PromptInput, type PromptInputAttachment, type PromptInputQueuedItem } from "./PromptInput";
 
 function PaperclipIcon() {
   return (
@@ -130,16 +130,18 @@ export const ComposerToolbar = () => {
           setAttachments((current) => current.filter((item) => item.id !== id))
         }
         toolbar={
+          <IconButton
+            label="添加附件"
+            variant="ghost"
+            size="sm"
+            onClick={attach}
+            disabled={attachments.length >= FILES.length}
+          >
+            <PaperclipIcon />
+          </IconButton>
+        }
+        toolbarEnd={
           <>
-            <IconButton
-              label="添加附件"
-              variant="ghost"
-              size="sm"
-              onClick={attach}
-              disabled={attachments.length >= FILES.length}
-            >
-              <PaperclipIcon />
-            </IconButton>
             <Menu>
               <Menu.Trigger render={<Button variant="ghost" size="sm" />}>
                 {`模型：${model} · 强度：${effortLabel}`}
@@ -168,7 +170,118 @@ export const ComposerToolbar = () => {
         }
       />
       <Text as="p" size="body-sm" tone="secondary" role="status">
-        {sent ? `已发送：${sent}` : "工具栏控件在发送按钮左侧，仅附件也可以发送。"}
+        {sent ? `已发送：${sent}` : "附件位于左侧 toolbar，模型控件位于发送按钮前。"}
+      </Text>
+    </div>
+  );
+};
+
+export const ComposerQueue = () => {
+  const [value, setValue] = useState("");
+  const [attachments, setAttachments] = useState<PromptInputAttachment[]>([]);
+  const [generating, setGenerating] = useState(true);
+  const [queued, setQueued] = useState<PromptInputQueuedItem[]>([
+    {
+      id: "queued-brief",
+      text: "对照发布简报核对电池续航说法",
+      attachments: [{ id: "brief", label: "brief.pdf" }],
+    },
+  ]);
+  const [status, setStatus] = useState<string | null>(null);
+  const nextId = useRef(1);
+
+  const attach = () => {
+    const next = FILES.find((file) => !attachments.some((item) => item.id === file.id));
+    if (next) setAttachments((current) => [...current, next]);
+  };
+
+  const queue = () => {
+    const text = value.trim();
+    if (!text && attachments.length === 0) return;
+    const item: PromptInputQueuedItem = {
+      id: `queued-${nextId.current++}`,
+      text,
+      attachments: attachments.length > 0 ? attachments : undefined,
+    };
+    setQueued((current) => [...current, item]);
+    setValue("");
+    setAttachments([]);
+    setStatus(`已排队：${text || "仅附件"}`);
+  };
+
+  const edit = (id: string) => {
+    const item = queued.find((entry) => entry.id === id);
+    if (!item) return;
+    setValue(item.text);
+    setAttachments(item.attachments ?? []);
+    setQueued((current) => current.filter((entry) => entry.id !== id));
+    setStatus(`正在编辑：${item.text || "仅附件"}`);
+  };
+
+  const steer = (id: string) => {
+    const item = queued.find((entry) => entry.id === id);
+    if (!item) return;
+    setQueued((current) => current.filter((entry) => entry.id !== id));
+    setStatus(`已插队：${item.text || "仅附件"}`);
+  };
+
+  const remove = (id: string) => {
+    setQueued((current) => current.filter((entry) => entry.id !== id));
+    setStatus("已移除排队消息。");
+  };
+
+  return (
+    <div className="flex w-full max-w-md flex-col gap-2">
+      <PromptInput
+        label="消息"
+        placeholder="生成中继续输入要排队的追问…"
+        submitLabel="发送"
+        stopLabel="停止生成"
+        keyboardHint="按 Enter 发送，Shift+Enter 换行。"
+        value={value}
+        onValueChange={setValue}
+        onSubmit={() => {
+          setStatus(`已发送：${value.trim() || "仅附件"}`);
+          setValue("");
+          setAttachments([]);
+          setGenerating(true);
+        }}
+        onStop={() => {
+          setGenerating(false);
+          setStatus("已停止生成。");
+        }}
+        state={generating ? "generating" : "idle"}
+        attachments={attachments}
+        onRemoveAttachment={(id) =>
+          setAttachments((current) => current.filter((item) => item.id !== id))
+        }
+        queued={queued}
+        onQueueAdd={queue}
+        onQueueEdit={edit}
+        onQueueSteer={steer}
+        onQueueRemove={remove}
+        queueLabel="待发送消息"
+        steerLabel="插队"
+        editLabel="编辑排队消息"
+        removeLabel="移除排队消息"
+        queuedAddLabel="生成中按 Enter 将下一条消息加入队列。"
+        toolbar={
+          <IconButton
+            label="添加附件"
+            variant="ghost"
+            size="sm"
+            onClick={attach}
+            disabled={attachments.length >= FILES.length}
+          >
+            <PaperclipIcon />
+          </IconButton>
+        }
+      />
+      <Text as="p" size="body-sm" tone="secondary" role="status">
+        {status ??
+          (generating
+            ? "输入追问并按 Enter，可在生成中将它加入队列。"
+            : "已停止：发送按钮已恢复。")}
       </Text>
     </div>
   );
