@@ -77,7 +77,7 @@ test("Button sizes use label-role computed weights and sizes", async ({ page }) 
   }
 });
 
-test("Markdown and StreamingText emphasis inherits surrounding type and weight 600", async ({
+test("Markdown and StreamingText emphasis inherits size and keeps heading weight", async ({
   page,
 }) => {
   await page.goto("/docs/components/markdown/", { waitUntil: "networkidle" });
@@ -95,6 +95,7 @@ test("Markdown and StreamingText emphasis inherits surrounding type and weight 6
         fontWeight: style.fontWeight,
         parentFontSize: parentStyle.fontSize,
         parentLineHeight: parentStyle.lineHeight,
+        parentFontWeight: parentStyle.fontWeight,
       };
     };
     return { h2: read("h2 strong"), td: read("td strong"), body: read("p strong") };
@@ -104,7 +105,13 @@ test("Markdown and StreamingText emphasis inherits surrounding type and weight 6
     if (!sample) continue;
     expect(sample.fontSize, name).toBe(sample.parentFontSize);
     expect(sample.lineHeight, name).toBe(sample.parentLineHeight);
-    expect(sample.fontWeight, name).toBe("600");
+    if (name === "h2") {
+      expect(sample.parentFontWeight, name).toBe("700");
+      expect(sample.fontWeight, name).toBe(sample.parentFontWeight);
+    } else {
+      expect(sample.parentFontWeight, name).toBe("400");
+      expect(sample.fontWeight, name).toBe("600");
+    }
   }
 
   await page.goto("/docs/components/streaming-text/", { waitUntil: "networkidle" });

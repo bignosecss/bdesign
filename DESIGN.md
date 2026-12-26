@@ -541,7 +541,7 @@ motion:
   action that creates it. Error messages say what failed and what to do next; they never blame the
   user. Loading states name the work ("正在同步项目…"), not a bare spinner.
 - **Numbers, dates and units:** Dates in tables use `YYYY-MM-DD`. Activity feeds use relative time
-  ("3 分钟前") up to seven days, then an absolute date. Value–unit pairs in rendered UI copy use a
+  ("3&nbsp;分钟前") up to seven days, then an absolute date. Value–unit pairs in rendered UI copy use a
   non-breaking space (U+00A0, e.g. `128&nbsp;GB` in HTML or JSX, `\u00a0` in JSON and strings) for
   time and duration (`3&nbsp;minutes`, `12&nbsp;seconds`), rate (`60&nbsp;fps`), data
   (`128&nbsp;GB`) and character limits (`24&nbsp;characters`) so the pair never wraps. Counts of

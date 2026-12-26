@@ -178,12 +178,6 @@
    * points; moving from 100% to -50% returns to the same flat raised slice at
    * the loop seam.
    */
-  /* Inline emphasis inherits its parent's font size and line height; only the
-     600 label weight changes, so `strong` works in h2, td and body alike. */
-  .bd-emphasis {
-    font-weight: var(--text-label-sm--font-weight);
-  }
-
   .bds-chat-skeleton-surface {
     background-image: linear-gradient(
       90deg,
@@ -192,6 +186,18 @@
       var(--surface-raised) 58%
     );
     background-size: 300% 100%;
+  }
+
+  /*
+   * Inline emphasis inherits font size and line height everywhere. In body and
+   * table context it takes the 600 label weight; inside a heading it inherits
+   * the heading's authored weight (700) so emphasis never lowers a headline.
+   */
+  .bd-emphasis {
+    font-weight: var(--text-label-sm--font-weight);
+  }
+  :where(h1, h2, h3, h4, h5, h6) .bd-emphasis {
+    font-weight: inherit;
   }
 }
 
