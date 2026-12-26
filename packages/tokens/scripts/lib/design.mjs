@@ -410,8 +410,11 @@ export function validateTypography(tokens) {
       errors.push(`typography.${name}.fontWeight must be 700 (display and headline roles are 700)`);
     } else if (/^body-/.test(name) && fontWeight !== 400) {
       errors.push(`typography.${name}.fontWeight must be 400 (body roles are 400)`);
-    } else if (/^label-/.test(name) && fontWeight !== 500 && fontWeight !== 600) {
-      errors.push(`typography.${name}.fontWeight must be 500 or 600 (label roles are 500-600)`);
+    } else if (/^label-/.test(name)) {
+      const expected = name === "label-sm" ? 600 : 500;
+      if (fontWeight !== expected) {
+        errors.push(`typography.${name}.fontWeight must be ${expected} (${name} is ${expected})`);
+      }
     } else if (name === "caption" && fontWeight !== 600) {
       errors.push(`typography.${name}.fontWeight must be 600 (caption is 600)`);
     } else if (name === "code" && fontWeight !== 400) {

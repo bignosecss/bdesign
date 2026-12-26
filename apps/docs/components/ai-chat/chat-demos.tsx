@@ -887,17 +887,17 @@ function ToolCallCard({ playing }: ChatDemoProps) {
       >
         <ul className="flex flex-col gap-2">
           <li className="flex gap-2 border-b border-border-default pb-2">
-            <b className="text-label-sm text-content-primary">wrenfield.com</b>
+            <b className="text-label-md text-content-primary">wrenfield.com</b>
             <span className="min-w-0 flex-1">Battery life guide</span>
             <span className="text-content-tertiary">1</span>
           </li>
           <li className="flex gap-2 border-b border-border-default pb-2">
-            <b className="text-label-sm text-content-primary">ebike-review.com</b>
+            <b className="text-label-md text-content-primary">ebike-review.com</b>
             <span className="min-w-0 flex-1">Range in cold weather</span>
             <span className="text-content-tertiary">2</span>
           </li>
           <li className="flex gap-2">
-            <b className="text-label-sm text-content-primary">reddit.com</b>
+            <b className="text-label-md text-content-primary">reddit.com</b>
             <span className="min-w-0 flex-1">r/ebikes battery thread</span>
             <span className="text-content-tertiary">3</span>
           </li>

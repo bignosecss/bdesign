@@ -117,15 +117,27 @@ test("typography validation rejects invalid values and unstable roles", () => {
 
   tokens = clone();
   tokens.typography["label-md"].fontWeight = 400;
-  assert.match(validateTypography(tokens).join("\n"), /label-md\.fontWeight must be 500 or 600/);
+  assert.match(validateTypography(tokens).join("\n"), /label-md\.fontWeight must be 500/);
+
+  tokens = clone();
+  tokens.typography["label-md"].fontWeight = 600;
+  assert.match(validateTypography(tokens).join("\n"), /label-md\.fontWeight must be 500/);
 
   tokens = clone();
   tokens.typography["label-lg"].fontWeight = 700;
-  assert.match(validateTypography(tokens).join("\n"), /label-lg\.fontWeight must be 500 or 600/);
+  assert.match(validateTypography(tokens).join("\n"), /label-lg\.fontWeight must be 500/);
 
   tokens = clone();
   tokens.typography["label-lg"].fontWeight = 600;
-  assert.deepEqual(validateTypography(tokens), []);
+  assert.match(validateTypography(tokens).join("\n"), /label-lg\.fontWeight must be 500/);
+
+  tokens = clone();
+  tokens.typography["label-sm"].fontWeight = 500;
+  assert.match(validateTypography(tokens).join("\n"), /label-sm\.fontWeight must be 600/);
+
+  tokens = clone();
+  tokens.typography["label-sm"].fontWeight = 400;
+  assert.match(validateTypography(tokens).join("\n"), /label-sm\.fontWeight must be 600/);
 
   tokens = clone();
   tokens.typography.caption.fontWeight = 500;
