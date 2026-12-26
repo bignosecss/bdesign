@@ -1,5 +1,77 @@
 # @pterosaurscannotfly/bdesign
 
+## 0.7.0
+
+### Minor Changes
+
+- 7c9098b: Add the first wave of common AI Patterns components: `Trace` (shared Agent step shell
+  with status, heading, meta, action slot and optional disclosure body), `Reasoning`
+  (collapsible reasoning steps or copy with streaming caret and status), `Plan` (ordered
+  plan list with per-step status and done-count summary), `Terminal` (shell command block
+  with streamed monospace output, status word and fixed-width command copy matching
+  CodeBlock's clipboard contract), `ModelSelector` (controlled model and effort picker
+  with one combined trigger and grouped radio menu items in `Menu`, which now exposes
+  `RadioGroup`, `RadioItem` and `RadioItemIndicator`) and `Sources` (accessible ordered
+  cited-source list with title links and domains). `Reasoning`, `Plan` and `Terminal`
+  compose `Trace`; `ToolCall` and `ToolTimeline` keep their existing props, metadata,
+  visuals and tests.
+
+  The docs site adds three bilingual scripted AI Pattern pages and demos: `basic-answer`
+  (bubble, thinking status, streamed cited Markdown with actions, Sources), `coding-agent`
+  (reasoning, plan, approve-plan gate, ToolTimeline, Terminal, CodeBlock summary) and
+  `composer` (PromptInput attachments, ModelSelector in the toolbar, attachment-only
+  send, generating/stop, error retry, disabled state and follow-up answer). Docs overlays,
+  accessibility notes, vocabulary terms and demos, routes, nav, catalog counts, SEO target
+  URLs, redirects and e2e coverage move to 42 components (22 Conversation, 9 AI Patterns,
+  68 routes per locale).
+
+- 41c3152: Split `Message` into a turn row and an explicit `Bubble` surface: `Message` keeps `from`, alignment,
+  `state`, actions and inline Retry but no longer draws a bubble, so user turns compose
+  `Message` + `Bubble` while assistant replies render bare `Markdown` at reading width.
+
+  Add `Markdown` (GFM via `react-markdown` + `remark-gfm`: headings, lists, tables, blockquotes,
+  links, inline code and fenced code; raw HTML ignored; link schemes allowlisted; `citation:<id>`
+  links resolved through a `citations` map to `InlineCitation`; committed blocks fade, tokens flash
+  and `streaming` adds the caret), `CodeBlock` (language label, copy button with visible and
+  `role=status` feedback, optional line numbers) and `Bubble` (`raised` / `outlined`). The six AI
+  Pattern demos and their bilingual manifests move to `Message` + `Bubble` + `Markdown`, remove the
+  long-answer typewriter, and standardize waiting motion on `StatusIndicator` shimmer, phase swaps
+  and short-wait dots. Docs routes, catalog counts, shadcn registry items and both locales add the
+  three Conversation components.
+
+- 1dd11ae: Redesign `PromptInput` as a single rounded composer shell (`rounded-2xl`, `border-border-control`,
+  `surface-default`) around a native auto-growing `<textarea>`: text is 16/24 below `sm` and 14/20
+  from `sm`, height is 56px on mobile / 48px on desktop up to a 208px cap with internal scroll,
+  `field-sizing-content` grows the field with a `scrollHeight` fallback for older browsers, and the
+  focus ring sits on the shell. Attachments stay as compact removable Chips inside the shell above
+  the textarea, and attachments alone are now sendable; the remove target reaches 24px on coarse
+  pointers. The footer pins one 40px filled `IconButton` on the right and swaps Send for Stop while
+  generating; the button disables on empty drafts, keeps textarea focus after pointer activation,
+  and restores focus with `preventScroll` after submit. Enter submits sendable drafts when idle and
+  not composing, Shift+Enter inserts a newline, Cmd/Ctrl+Enter submits only while idle, and IME,
+  touch keyboards and Escape are not hijacked.
+
+  Add optional `toolbar`, `error`, `disabled` and `keyboardHint` props (with an English default
+  hint wired through `aria-describedby`); errors render below the shell with `role="alert"` and set
+  `aria-invalid` and `border-error-base`, while disabled marks the shell `data-disabled` and fades
+  it to `opacity-50`. Docs metadata, en/zh overlays, accessibility notes, composer vocabulary,
+  demos, e2e coverage and the Chat visual baselines follow the new shell.
+
+- aa60aa9: Rename the Conversation (AI Elements) components from `Chat*` and `AskUserQuestion` to generic role
+  names: `ChatApproval` → `Confirmation`, `ChatArtifactPanel` → `ArtifactPanel`, `ChatCitation` →
+  `InlineCitation`, `ChatComposer` → `PromptInput`, `ChatMessage` → `Message`, `ChatMessageList` →
+  `MessageScroller`, `ChatMessageRail` → `MessageRail`, `ChatStatus` → `StatusIndicator`,
+  `ChatStreamingText` → `StreamingText`, `ChatToolCall` → `ToolCall`, `ChatToolTimeline` →
+  `ToolTimeline`, and `AskUserQuestion` → `Questionnaire`. `Chat` keeps its name.
+
+  Public types follow the component names (`ChatApprovalProps` → `ConfirmationProps`, and so on),
+  with `ChatAttachment` → `PromptInputAttachment`, `ChatArtifactPanelHandle` → `ArtifactPanelHandle`,
+  `ChatStreamingSegment` → `StreamingTextSegment`, `ChatMessageRailItem` → `MessageRailItem`,
+  `ChatToolTimelineItem` → `ToolTimelineItem`, and `AskUserQuestion*` → `Questionnaire*`. Docs slugs,
+  shadcn registry item names, README links and both locales move to the new names; old page URLs
+  redirect in one hop within their locale, and old legacy `/components/...` aliases point at the new
+  Chinese pages. The docs site also selects text with `accent.base` pink and `accent.foreground` ink.
+
 ## 0.6.0
 
 ### Minor Changes
