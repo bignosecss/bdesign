@@ -215,6 +215,9 @@ colors:
 
 The stack leads with the system UI font and names Chinese fallbacks before the generic families,
 so CJK text renders with PingFang on macOS and YaHei on Windows instead of a serif default.
+Consume type through role utilities (`text-display-lg` through `text-code`); raw weight
+(`font-semibold`), `leading-*`, `tracking-*` and raw size (`text-sm`) utilities are rejected by
+`pnpm check`.
 
 **Choreography**
 
