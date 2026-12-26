@@ -1572,5 +1572,143 @@
       "failure": "failure 只在其行下方用等宽 error 文本显示，不塞入标题。",
       "action": "action 位于标题行尾部，例如重跑 Button；组件不执行测试也不读取结果文件。"
     }
+  },
+  "suggestion": {
+    "description": "起始提示或后续建议列表：把建议渲染为可换行的全圆角 outlined Button，点击后把选中项交给调用方。",
+    "whenToUse": "空白对话需要几个可点击的起始提示，或回答后提供简短后续建议时。",
+    "whenNotToUse": [
+      {
+        "case": "在多个互斥值中选择一个。",
+        "useInstead": "Select"
+      },
+      {
+        "case": "过滤列表或切换视图的标签。",
+        "useInstead": "Chip"
+      },
+      {
+        "case": "一组命令或菜单动作。",
+        "useInstead": "Menu"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "idle": "每条建议是具名列表中的 outlined Button，可选 title 显示在上方。",
+      "picked": "点击建议只调用 onSelect(item)，填入或发送由调用方负责。",
+      "disabled": "disabled 时所有建议按钮禁用并降低透明度。",
+      "empty": "items 为空时不渲染任何内容。",
+      "reduced-motion": "按钮只保留颜色过渡，减少动态下立即完成。"
+    },
+    "example": "<Suggestion label=\"建议提示词\" title=\"试试这些提示\" items={[{ id: \"deploy\", label: \"为什么部署这么慢？\" }]} onSelect={pick} />",
+    "counterExample": "<Suggestion label=\"\" items={[]} onSelect={pick} />（label 必填；空列表不渲染）",
+    "limits": {
+      "label": "label 必填，成为建议列表的无障碍名称。",
+      "items": "每项 id 必须唯一；label 保持简短，过长会在按钮内省略。",
+      "action": "组件不发送消息也不修改输入框，只通过 onSelect 返回被选项。",
+      "shape": "使用 Button outlined 默认全圆角，不传 rounded-* 覆盖。"
+    }
+  },
+  "stack-trace": {
+    "description": "可折叠的错误行与有序堆栈帧：复用 Trace 的扁平错误行、error 色调与展开动效，每帧以裸序号加等宽函数名、文件与行列号展示。",
+    "whenToUse": "工具或测试抛出异常时，在对话里保留错误摘要和可展开调用帧。",
+    "whenNotToUse": [
+      {
+        "case": "显示命令输出或日志而不是调用帧。",
+        "useInstead": "Terminal"
+      },
+      {
+        "case": "列出通过 / 失败 / 跳过的测试。",
+        "useInstead": "TestResults"
+      },
+      {
+        "case": "普通表单错误提示。",
+        "useInstead": "Field"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "expanded": "默认展开：错误色标题与帧数在上，帧按调用顺序列出，序号 aria-hidden。",
+      "collapsed": "折叠后只保留错误行与帧数，触发按钮保留 Error 状态词。",
+      "controlled": "支持 defaultOpen 或 open / onOpenChange 受控。",
+      "action": "action 在折叠触发之外渲染，例如复制堆栈 Button。",
+      "reduced-motion": "chevron 旋转与面板淡入位移立即完成，错误摘要与帧仍可读。"
+    },
+    "example": "<StackTrace label=\"retrySync 的堆栈\" error=\"TypeError: 无法读取 undefined 的 sync 属性\" frames={[{ function: \"retrySync\", file: \"src/lib/sync.ts\", line: 42, column: 18 }]} />",
+    "counterExample": "<StackTrace label=\"\" error=\"Failed\" frames={[]} />（label 必填）",
+    "limits": {
+      "label": "label 必填，成为堆栈组的无障碍名称。",
+      "error": "error 必填，作为错误行标题；过长时视觉省略但完整文本仍在 DOM。",
+      "frames": "frames 按调用顺序传入；组件不解析异常也不计算行号。",
+      "row": "使用等宽 caption 文本；帧周围不加圆点或嵌套卡片。"
+    }
+  },
+  "checkpoint": {
+    "description": "扁平对话检查点行：旗帜图标、标题、可选 meta 与恢复前 Restore Button；恢复后显示成功色图标与已恢复文字。",
+    "whenToUse": "Agent 改动文件或进入有风险分支前保存可回退点，并让读者一键恢复。",
+    "whenNotToUse": [
+      {
+        "case": "把工作步骤折叠成摘要。",
+        "useInstead": "Trace"
+      },
+      {
+        "case": "不可逆操作前需要确认对话框。",
+        "useInstead": "Dialog"
+      },
+      {
+        "case": "普通状态标签。",
+        "useInstead": "Badge"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "saved": "已保存：中性旗帜图标与标题，传入 onRestore 时显示 text Button。",
+      "restored": "已恢复：图标切换为 success 色，尾部只显示已恢复文字，不再显示 Restore。",
+      "no-action": "未传 onRestore 时只显示只读检查点行。",
+      "disabled": "恢复进行中时 Restore 按钮禁用。",
+      "reduced-motion": "组件没有动画，减少动态下外观与交互一致。"
+    },
+    "example": "<Checkpoint title=\"改动文件前的检查点\" meta=\"3 个文件\" onRestore={restore} />",
+    "counterExample": "<Checkpoint title=\"\" onRestore={restore} />（title 必填）",
+    "limits": {
+      "title": "title 必填；单行省略但完整标题仍在 DOM 中。",
+      "action": "onRestore 是唯一动作入口；恢复后的消息裁剪与状态切换由调用方负责。",
+      "shape": "行使用 rounded-md 扁平布局，Restore 使用 Button text xs 全圆角，不嵌套 Card。",
+      "labels": "需要本地化时传入 restoreLabel 与 restoredLabel。"
+    }
+  },
+  "task": {
+    "description": "可折叠的具体任务清单：复用 Trace 扁平行显示进度摘要与 shimmer，清单项以裸状态图标、可选文件 chip 与 meta 列出。",
+    "whenToUse": "Agent 执行与文件关联的具体工作清单，读者需要逐项状态与整体进度摘要时。",
+    "whenNotToUse": [
+      {
+        "case": "展示改动前后的文件内容。",
+        "useInstead": "Diff 或 FileTree"
+      },
+      {
+        "case": "工具调用及输入输出证据。",
+        "useInstead": "ToolTimeline 或 ToolCall"
+      },
+      {
+        "case": "尚未执行的有序计划步骤。",
+        "useInstead": "Plan"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "全部等待：摘要行显示裸时钟图标与已完成数。",
+      "running": "至少一项运行：摘要行显示旋转弧与标题 shimmer，当前项也旋转。",
+      "done": "全部完成：摘要行切换为裸对勾图标并显示全部完成。",
+      "error": "任一项失败：摘要行与失败项使用 error 色与三角感叹号。",
+      "collapsed": "默认展开；点击摘要行可折叠或通过 open / onOpenChange 控制。",
+      "file": "传入 file 时在标题旁显示等宽文件 chip，不改变任务语义。",
+      "reduced-motion": "行入场位移、标题 shimmer 与旋转弧立即静止，任务与状态词保持可读。"
+    },
+    "example": "<Task label=\"重构任务\" heading=\"重构同步管线\" items={[{ id: \"read\", title: \"阅读同步 helper\", status: \"done\", file: \"src/lib/sync.ts\" }]} />",
+    "counterExample": "<Task label=\"\" heading=\"\" items={[]} />（label 与 heading 必填）",
+    "limits": {
+      "label": "label 必填，成为任务列表的无障碍名称。",
+      "heading": "heading 必填，作为 Trace 行的可见标题。",
+      "items": "每项 id 必须唯一；file 只标示相关文件，不读取内容。",
+      "scope": "Task 是工作清单，不是工具时间线或计划步骤；工具证据交给 ToolTimeline。"
+    }
   }
 }

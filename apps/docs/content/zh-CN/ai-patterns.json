@@ -1527,6 +1527,394 @@
         }
       ],
       "related": ["coding-agent", "file-changes"]
+    },
+    {
+      "slug": "suggestion",
+      "title": "建议",
+      "category": "入门",
+      "summary": "空白对话用 Suggestion 按钮给出三个起始提示；选择后作为用户消息进入对话并流式返回脚本回答，覆盖式输入区仍可自由输入。",
+      "demoName": "SuggestionPrompts",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "承载选中的起始提示或自由输入。"
+        },
+        {
+          "component": "Chat",
+          "role": "承载对话并把输入区覆盖在底部。"
+        },
+        {
+          "component": "Markdown",
+          "role": "用 blur-in 流式显示脚本回答，不带尾随光标。"
+        },
+        {
+          "component": "Message",
+          "role": "对齐选中的用户提示与助手回答。"
+        },
+        {
+          "component": "MessageScroller",
+          "role": "让最新回合保持在 composer 预留区上方。"
+        },
+        {
+          "component": "PromptInput",
+          "role": "接受自由输入；提交后同样产生脚本回答。"
+        },
+        {
+          "component": "Suggestion",
+          "role": "以全圆角 outlined 按钮列起始提示，并把选中项交给调用方。"
+        },
+        {
+          "component": "Trace",
+          "role": "从思考中推进到已回答。"
+        }
+      ],
+      "decisions": [
+        {
+          "title": "原语只负责选择",
+          "body": "Suggestion 只通过 onSelect 返回选中项；由外层场景决定是要填入输入框还是立即发送。"
+        },
+        {
+          "title": "选中后隐藏起始提示",
+          "body": "有输入或回答显示时起始提示列表消失，把空间让给对话与输入区；重置后重新出现。"
+        }
+      ],
+      "states": [
+        {
+          "state": "起始",
+          "trigger": "场景显示空白对话。",
+          "copy": "对话区域显示「从哪里开始？」与「建议提示词」列表，三个 outlined 按钮：「为什么结账部署这么慢？」「运行同步测试并总结失败项。」「根据 brief 起草发布邮件。」"
+        },
+        {
+          "state": "已选择",
+          "trigger": "第一次过渡或点击某条建议。",
+          "copy": "建议列表隐藏；选中的提示显示为用户 Bubble，Trace 标题「正在思考你的提示…」播放 shimmer。"
+        },
+        {
+          "state": "已回答",
+          "trigger": "最后一次过渡完成脚本回答。",
+          "copy": "Trace 落定为「已回答」Done，Markdown 流式显示对应回答，带 blur-in 且无光标。"
+        },
+        {
+          "state": "自由输入",
+          "trigger": "用户在输入区输入并按 Enter。",
+          "copy": "自定义提示作为用户回合出现，脚本演示回答：这是脚本化演示，请选择建议提示查看完整回答。"
+        },
+        {
+          "state": "减少动态",
+          "trigger": "系统偏好减少动态效果。",
+          "copy": "Play 与 Next step 立即推进；点击建议仍可进入对话，不播放 shimmer、blur-in 或行位移。"
+        }
+      ],
+      "whenToUse": "空白或新对话需要给用户几个可直接点击填写或发送的起始提示时。",
+      "whenNotToUse": [
+        {
+          "case": "需要 Agent 在行动前收集结构化选择与细节。",
+          "alternative": "使用带 Questionnaire 的 clarify 场景。",
+          "target": {
+            "kind": "pattern",
+            "slug": "clarify"
+          }
+        },
+        {
+          "case": "展示命令或动作列表而不是提示词。",
+          "alternative": "使用 Menu。",
+          "target": {
+            "kind": "component",
+            "name": "Menu"
+          }
+        }
+      ],
+      "related": ["basic-answer", "clarify"]
+    },
+    {
+      "slug": "stack-trace",
+      "title": "堆栈",
+      "category": "调试",
+      "summary": "同步测试失败以扁平 StackTrace 行打开，显示 TypeError 与三个调用帧；复制堆栈随时可用，同时 Agent 修补空值检查并返回简短 Markdown 摘要。",
+      "demoName": "StackTraceFlow",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "承载用户修复同步测试失败的请求。"
+        },
+        {
+          "component": "Chat",
+          "role": "承载对话并把输入区覆盖在底部。"
+        },
+        {
+          "component": "Markdown",
+          "role": "修复完成后流式显示简短摘要，无光标。"
+        },
+        {
+          "component": "Message",
+          "role": "在同一列对齐调试回合。"
+        },
+        {
+          "component": "MessageScroller",
+          "role": "让堆栈与修复步骤保持在 composer 预留区上方。"
+        },
+        {
+          "component": "PromptInput",
+          "role": "在覆盖式输入区收集后续消息。"
+        },
+        {
+          "component": "StackTrace",
+          "role": "显示错误行、帧计数、有序调用帧与位于折叠触发之外的复制堆栈动作。"
+        },
+        {
+          "component": "Trace",
+          "role": "用扁平行显示复现与修补步骤。"
+        }
+      ],
+      "decisions": [
+        {
+          "title": "错误行加有序帧",
+          "body": "StackTrace 复用 Trace 的扁平错误行并在下方列出调用帧；复制堆栈动作放在折叠触发之外，展开不会误触复制。"
+        },
+        {
+          "title": "修补期间保留堆栈",
+          "body": "开始修补后错误堆栈仍然可见，方便读者对照失败帧与最终修复摘要。"
+        }
+      ],
+      "states": [
+        {
+          "state": "复现",
+          "trigger": "演示进入视区并发送请求。",
+          "copy": "Trace「正在复现同步失败」带标题 shimmer 运行；尚未显示调用帧。"
+        },
+        {
+          "state": "已捕获",
+          "trigger": "第一次过渡捕获异常。",
+          "copy": "StackTrace 显示错误「TypeError: 无法读取 undefined 的 sync 属性」、meta「3 帧」、展开的 retrySync、runSync 与 main 帧，以及「复制堆栈」动作。"
+        },
+        {
+          "state": "已复制",
+          "trigger": "用户点击复制堆栈。",
+          "copy": "按钮文案变为「已复制」两秒，并通过 polite 状态消息播报「堆栈已复制」。"
+        },
+        {
+          "state": "修补中",
+          "trigger": "第二次过渡开始修补。",
+          "copy": "仍然展开的堆栈下方出现 Trace「已修改 src/lib/sync.ts」并播放 shimmer。"
+        },
+        {
+          "state": "已修复",
+          "trigger": "最后一次过渡完成。",
+          "copy": "Trace 显示「已修复同步失败」Done 并带 meta「1 个文件」；Markdown 流式显示空值保护摘要，带 blur-in 且无光标。"
+        },
+        {
+          "state": "减少动态",
+          "trigger": "系统偏好减少动态效果。",
+          "copy": "Play 与 Next step 立即推进；堆栈展开、复制、Trace 状态词与 Markdown 仍可用，无 shimmer 或 blur。"
+        }
+      ],
+      "whenToUse": "工具、工作进程或测试抛出异常，读者需要在对话里看到错误信息、调用帧并复制堆栈时。",
+      "whenNotToUse": [
+        {
+          "case": "流式显示原始命令输出而不是调用帧。",
+          "alternative": "使用 Terminal。",
+          "target": {
+            "kind": "component",
+            "name": "Terminal"
+          }
+        },
+        {
+          "case": "列出测试的通过 / 失败、跳过与耗时。",
+          "alternative": "使用 TestResults 或 test-results 场景。",
+          "target": {
+            "kind": "pattern",
+            "slug": "test-results"
+          }
+        }
+      ],
+      "related": ["test-results", "failure-retry"]
+    },
+    {
+      "slug": "checkpoint",
+      "title": "检查点",
+      "category": "恢复",
+      "summary": "改动文件前 Agent 保存带恢复操作的 Checkpoint 行；恢复后撤销三个文件改动，只保留之前的重命名计划并显示系统提示。",
+      "demoName": "CheckpointFlow",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "承载用户的重命名请求。"
+        },
+        {
+          "component": "Chat",
+          "role": "承载对话并把输入区覆盖在底部。"
+        },
+        {
+          "component": "Checkpoint",
+          "role": "显示带 Restore 的已保存检查点行，并切换到已恢复状态。"
+        },
+        {
+          "component": "Markdown",
+          "role": "说明检查点可以撤销的三个文件改动。"
+        },
+        {
+          "component": "Message",
+          "role": "在同一列对齐计划、改动与恢复提示。"
+        },
+        {
+          "component": "MessageScroller",
+          "role": "让最新回合保持在 composer 预留区上方。"
+        },
+        {
+          "component": "PromptInput",
+          "role": "在覆盖式输入区收集后续消息。"
+        },
+        {
+          "component": "Trace",
+          "role": "用扁平行概括规划与三个文件的改动。"
+        }
+      ],
+      "decisions": [
+        {
+          "title": "恢复操作放在检查点行上",
+          "body": "已保存的 Checkpoint 行是唯一的恢复入口；恢复后切换为成功色图标与「已恢复」文字，操作按钮消失。"
+        },
+        {
+          "title": "回退移除检查点之后的工作",
+          "body": "恢复时检查点之后的改动消失，之前的规划保留，并用系统消息说明撤销了什么。"
+        }
+      ],
+      "states": [
+        {
+          "state": "规划中",
+          "trigger": "演示进入视区并发送重命名请求。",
+          "copy": "Trace「正在规划重命名」播放 shimmer；检查点行尚未出现。"
+        },
+        {
+          "state": "已保存",
+          "trigger": "第一次过渡完成规划。",
+          "copy": "Trace 落定为「已规划重命名」Done；Checkpoint「改动文件前的检查点」显示 meta「3 个文件」与恢复操作；Trace「已编辑 3 个文件」带 meta「+12 −8」与重命名摘要。"
+        },
+        {
+          "state": "已恢复",
+          "trigger": "用户点击恢复或第二次过渡自动恢复。",
+          "copy": "Checkpoint 切换为成功色图标与「已恢复」文字且不再有按钮；改动 Trace 与 Markdown 消失，系统提示「已恢复到检查点并撤销 3 个文件改动。」"
+        },
+        {
+          "state": "减少动态",
+          "trigger": "系统偏好减少动态效果。",
+          "copy": "Play 与 Next step 立即推进；恢复在任意步骤都可用，不播放 row-in 或 shimmer。"
+        }
+      ],
+      "whenToUse": "Agent 即将改动文件或进入有风险的分支，读者需要一键回退到该时间点时。",
+      "whenNotToUse": [
+        {
+          "case": "把已完成步骤折叠成摘要行。",
+          "alternative": "使用 Trace。",
+          "target": {
+            "kind": "component",
+            "name": "Trace"
+          }
+        },
+        {
+          "case": "不可逆操作前暂停等待明确授权。",
+          "alternative": "使用 Confirmation。",
+          "target": {
+            "kind": "component",
+            "name": "Confirmation"
+          }
+        }
+      ],
+      "related": ["file-changes", "coding-agent"]
+    },
+    {
+      "slug": "task",
+      "title": "任务",
+      "category": "任务",
+      "summary": "四项同步重构作为一份 Task 清单运行，带文件 chip 与进度摘要；每一项从等待推进到运行再到完成，完成后在 Markdown 摘要上方收束。",
+      "demoName": "TaskFlow",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "承载用户完成同步管线重构的请求。"
+        },
+        {
+          "component": "Chat",
+          "role": "承载对话并把输入区覆盖在底部。"
+        },
+        {
+          "component": "Markdown",
+          "role": "用 blur-in 流式显示最终重构摘要，无光标。"
+        },
+        {
+          "component": "Message",
+          "role": "对齐请求与任务清单回合。"
+        },
+        {
+          "component": "MessageScroller",
+          "role": "让清单与摘要保持在 composer 预留区上方。"
+        },
+        {
+          "component": "PromptInput",
+          "role": "在覆盖式输入区收集后续消息。"
+        },
+        {
+          "component": "Task",
+          "role": "列出具体工作项，带裸状态标记、文件 chip、进度摘要与折叠控制。"
+        }
+      ],
+      "decisions": [
+        {
+          "title": "工作清单，不是工具日志",
+          "body": "Task 跟踪具体工作项与涉及文件；逐工具证据仍交给 ToolTimeline 或 ToolCall。"
+        },
+        {
+          "title": "一个可折叠摘要",
+          "body": "Task 标题可折叠成单行进度，每项仍保留裸状态标记与可访问状态词。"
+        }
+      ],
+      "states": [
+        {
+          "state": "等待",
+          "trigger": "演示进入视区并开始任务清单。",
+          "copy": "Task 标题「重构同步管线」播放 shimmer，摘要「已完成 0 / 4 项」；第一项运行中，其余三项等待并带文件 chip。"
+        },
+        {
+          "state": "进行中",
+          "trigger": "每次过渡推进一项。",
+          "copy": "清单项依次变为 Done，摘要依次显示已完成 1、2、3 / 4 项，当前项为运行中。"
+        },
+        {
+          "state": "已完成",
+          "trigger": "最后一次过渡完成第四项。",
+          "copy": "Task 标题落定为 Done 与「已完成 4 / 4 项」，四项全部 Done；Markdown 流式显示重构摘要且无光标。"
+        },
+        {
+          "state": "已折叠",
+          "trigger": "用户激活 Task 标题。",
+          "copy": "清单在标题行下折叠；摘要与 Done 状态保持可见，chevron 旋转。"
+        },
+        {
+          "state": "减少动态",
+          "trigger": "系统偏好减少动态效果。",
+          "copy": "Play 与 Next step 立即推进；row-in、shimmer、旋转弧与 blur-in 停止，Task 状态与折叠仍可用。"
+        }
+      ],
+      "whenToUse": "Agent 执行与文件关联的具体工作清单，读者需要逐项状态与紧凑进度摘要时。",
+      "whenNotToUse": [
+        {
+          "case": "开始工作前的有序计划步骤。",
+          "alternative": "使用 Plan。",
+          "target": {
+            "kind": "component",
+            "name": "Plan"
+          }
+        },
+        {
+          "case": "带输入输出证据的工具调用时间线。",
+          "alternative": "使用 ToolTimeline。",
+          "target": {
+            "kind": "component",
+            "name": "ToolTimeline"
+          }
+        }
+      ],
+      "related": ["coding-agent", "file-changes"]
     }
   ]
 }

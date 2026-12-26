@@ -1,0 +1,58 @@
+{
+  "name": "StackTrace",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.8.0",
+  "description": "可折叠的错误行与有序堆栈帧：复用 Trace 扁平错误行、error 色调与展开动效，每帧以裸序号加等宽函数名、文件与行列号展示。",
+  "whenToUse": "工具或测试抛出异常时，在对话里保留错误摘要和可展开的调用栈帧，让读者定位失败位置而不用翻终端输出。",
+  "whenNotToUse": [
+    {
+      "case": "展示命令输出或日志而不是调用栈",
+      "useInstead": "Terminal"
+    },
+    {
+      "case": "列出多个测试的通过 / 失败结果",
+      "useInstead": "TestResults"
+    },
+    {
+      "case": "只是一句普通错误提示",
+      "useInstead": "Field"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "expanded": "默认展开：头部显示 error 色错误摘要与帧数，下方按调用顺序列出帧，序号 aria-hidden。",
+    "collapsed": "折叠后只显示错误行与帧数；触发按钮保留 error 状态词。",
+    "controlled": "支持 defaultOpen 或 open / onOpenChange 受控展开。",
+    "action": "action 渲染在触发按钮之外，例如复制堆栈按钮，不进入触发按钮的无障碍名称。",
+    "reduced-motion": "chevron 旋转与面板淡入位移立即完成，错误摘要与帧仍可读。"
+  },
+  "limits": {
+    "label": "label 必填，成为堆栈组的无障碍名称。",
+    "error": "error 必填，显示为错误行标题；过长时单行省略，完整文本仍在 DOM 中。",
+    "frames": "frames 按调用顺序传入；组件不做异常解析或行号计算。",
+    "row": "行使用等宽 text-caption；序号和分隔符之外不添加圆点或卡片嵌套。"
+  },
+  "aliases": ["stack trace", "error frames", "call stack"],
+  "replaces": ["手写红字堆栈输出"],
+  "example": "<StackTrace label=\"Stack trace for sync\" error=\"TypeError: Cannot read properties of undefined (reading 'sync')\" frames={[{ function: \"retrySync\", file: \"src/lib/sync.ts\", line: 42, column: 18 }, { function: \"runSync\", file: \"src/app.ts\", line: 12 }]} />",
+  "counterExample": "<StackTrace label=\"\" error=\"Failed\" frames={[]} />（label 必填）",
+  "tokens": [
+    "--surface-muted",
+    "--border-default",
+    "--content-primary",
+    "--content-secondary",
+    "--content-tertiary",
+    "--error-base",
+    "--focus-ring",
+    "--rounded-md",
+    "--font-mono",
+    "--text-caption",
+    "--text-label-sm",
+    "--text-body-sm",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function",
+    "--motion-row-in-duration",
+    "--motion-row-in-timing-function"
+  ]
+}

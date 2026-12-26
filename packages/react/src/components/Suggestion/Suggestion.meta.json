@@ -1,0 +1,53 @@
+{
+  "name": "Suggestion",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.8.0",
+  "description": "起始提示或后续建议列表：把建议渲染为可换行的全圆角 outlined Button，点击后把选中项交给调用方。",
+  "whenToUse": "空白对话需要给用户几个可直接选取的起始 prompt，或回答后提供简短后续建议时。",
+  "whenNotToUse": [
+    {
+      "case": "在多个互斥值中选择一个",
+      "useInstead": "Select"
+    },
+    {
+      "case": "过滤列表或切换视图的标签",
+      "useInstead": "Chip"
+    },
+    {
+      "case": "一组命令或菜单动作",
+      "useInstead": "Menu"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "idle": "每条建议渲染为 outlined Button，列表有可访问名称；可选 title 显示在列表上方。",
+    "picked": "点击建议只调用 onSelect(item)；填入输入框或发送由调用方处理。",
+    "disabled": "disabled 时所有建议按钮禁用并降低透明度。",
+    "empty": "items 为空时不渲染任何内容。",
+    "reduced-motion": "按钮只保留颜色过渡，reduced motion 下没有过渡；建议立即可用。"
+  },
+  "limits": {
+    "label": "label 必填，成为建议列表的无障碍名称。",
+    "items": "每条建议的 id 必须唯一；label 保持简短，超过一行会在按钮内省略。",
+    "action": "组件不发送消息也不修改输入框，只通过 onSelect 返回被选项。",
+    "shape": "使用 Button outlined 默认全圆角，不传 rounded-* 覆盖。"
+  },
+  "aliases": ["starter prompts", "prompt suggestions", "suggestion chips"],
+  "replaces": ["手写起始提示按钮组"],
+  "example": "<Suggestion label=\"Suggested prompts\" title=\"Try a prompt\" items={[{ id: \"deploy\", label: \"Why is the deploy slow?\" }]} onSelect={pick} />",
+  "counterExample": "<Suggestion label=\"\" items={[]} onSelect={pick} />（label 必填；空列表不渲染）",
+  "tokens": [
+    "--surface-default",
+    "--border-strong",
+    "--content-secondary",
+    "--accent-text",
+    "--focus-ring",
+    "--rounded-full",
+    "--font-sans",
+    "--text-label-sm",
+    "--text-label-md",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function"
+  ]
+}
