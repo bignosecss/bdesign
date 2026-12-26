@@ -253,11 +253,6 @@ export async function HomeView({ locale }: { locale: Locale }) {
                   <div key={moment.title} className="flex flex-col gap-0.5">
                     <dt>
                       <span className="text-label-sm text-content-primary">{moment.title}</span>
-                      {locale === "zh-CN" ? (
-                        <span lang="zh-CN" className="ml-1.5 text-label-sm text-content-tertiary">
-                          {moment.gloss}
-                        </span>
-                      ) : null}
                     </dt>
                     <dd className="bd-measure-prose text-body-md text-content-secondary">
                       {moment.body}

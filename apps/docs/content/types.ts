@@ -363,7 +363,7 @@ export type HomeContent = {
     title: string;
     aiTitle: string;
     aiLead: string;
-    aiMoments: { title: string; gloss: string; body: string }[];
+    aiMoments: { title: string; body: string }[];
     aiLinkLabel: string;
     categoriesTitle: string;
     categoriesLead: string;
@@ -387,7 +387,6 @@ export type DocsIntroContent = {
 
 export type GettingStartedContent = {
   chooser: {
-    lead: string;
     aria: string;
     cli: { title: string; description: string };
     npm: { title: string; description: string };
@@ -403,7 +402,6 @@ export type GettingStartedContent = {
     addHeading: string;
     addLead: string;
     addTitle: string;
-    rewriteNote: string;
     importNote: string;
     cliTitle: string;
   };
@@ -411,12 +409,11 @@ export type GettingStartedContent = {
     heading: string;
     body: string;
     installTitle: string;
-    importNote: string;
     npmTitle: string;
   };
   usage: { usageSourceCode: string; usageCode: string };
   tailwind: { heading: string; body: string; title: string };
-  nextSteps: { heading: string; lead: string; repoNote: string };
+  nextSteps: { heading: string; lead: string };
 };
 
 export type FoundationsContent = {
@@ -485,6 +482,7 @@ export type ResourcesContent = {
     addLead: string;
     addTitle: string;
     catalogLead: string;
+    installNote: string;
     componentsHeading: string;
     componentsLead: string;
     copyCommandAria: string;

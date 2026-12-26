@@ -64,22 +64,18 @@
     "aiMoments": [
       {
         "title": "Think",
-        "gloss": "Thinking",
         "body": "Status words and phase names explain what the model is doing."
       },
       {
         "title": "Write",
-        "gloss": "Writing",
         "body": "Renders network chunks as blur-in, a caret, and progressive markdown."
       },
       {
         "title": "Act",
-        "gloss": "Tool calls",
         "body": "Tool rows, timelines, and approval cards track the agent's actions."
       },
       {
         "title": "Deliver",
-        "gloss": "Delivery",
         "body": "Completion ends with a crossfade; artifacts open in a drawer."
       }
     ],
