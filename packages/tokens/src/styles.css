@@ -138,6 +138,9 @@
   --motion-stream-in-duration: 600ms;
   --motion-stream-in-delay: 0ms;
   --motion-stream-in-timing-function: ease-out;
+  --motion-blur-in-duration: 150ms;
+  --motion-blur-in-delay: 0ms;
+  --motion-blur-in-timing-function: ease-out;
   --motion-swap-out-duration: 280ms;
   --motion-swap-out-delay: 0ms;
   --motion-swap-out-timing-function: ease-out;
