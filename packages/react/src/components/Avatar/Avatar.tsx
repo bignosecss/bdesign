@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 
 export const avatarVariants = cva(
-  "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-container font-sans font-medium text-accent-container-foreground",
+  "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-container font-sans text-accent-container-foreground",
   {
     variants: {
       size: {

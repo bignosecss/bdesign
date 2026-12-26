@@ -588,14 +588,12 @@ export function Questionnaire({
               ref={legendRef}
               tabIndex={-1}
               data-questionnaire-title=""
-              className="w-full max-w-full rounded-sm p-0 text-body-lg font-medium leading-6 text-content-primary outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              className="w-full max-w-full rounded-sm p-0 text-headline-sm text-content-primary outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
               {activeQuestion.question}
             </legend>
             {activeQuestion.detail ? (
-              <p className="mt-1 text-body-sm leading-5 text-content-secondary">
-                {activeQuestion.detail}
-              </p>
+              <p className="mt-1 text-body-md text-content-secondary">{activeQuestion.detail}</p>
             ) : null}
 
             <div className="mt-3 flex flex-col gap-1">
@@ -667,7 +665,7 @@ export function Questionnaire({
                       <span
                         id={optionLabelId}
                         className={cn(
-                          "flex flex-wrap items-center gap-x-2 gap-y-1 text-label-md leading-5",
+                          "flex flex-wrap items-center gap-x-2 gap-y-1 text-label-md",
                           selected ? "text-accent-container-foreground" : "text-content-primary",
                         )}
                       >
@@ -682,7 +680,7 @@ export function Questionnaire({
                       {showDescription ? (
                         <span
                           id={descriptionId}
-                          className="break-words text-body-sm leading-4 text-content-secondary"
+                          className="break-words text-body-sm text-content-secondary"
                         >
                           {option.description}
                         </span>
@@ -691,7 +689,7 @@ export function Questionnaire({
                     {optionIndex < 9 ? (
                       <kbd
                         aria-hidden="true"
-                        className="mt-0.5 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm border border-border-default bg-surface-default px-1 font-mono text-caption font-normal text-content-secondary"
+                        className="mt-0.5 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm border border-border-default bg-surface-default px-1 font-mono text-code text-content-secondary"
                       >
                         {optionIndex + 1}
                       </kbd>

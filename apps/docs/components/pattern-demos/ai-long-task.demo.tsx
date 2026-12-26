@@ -131,7 +131,7 @@ function ArtifactPreview() {
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <Text as="h3" size="label-md" className="font-semibold text-content-primary">
+        <Text as="h3" size="label-md">
           发布清单
         </Text>
         <Text as="p" size="caption" tone="secondary">

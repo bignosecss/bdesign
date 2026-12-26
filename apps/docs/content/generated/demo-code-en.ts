@@ -218,7 +218,7 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
   "InlineCitation": [
     {
       "name": "Citations",
-      "code": "export const Citations = () => (\n  <p className=\"max-w-md text-body-sm leading-6 text-content-primary\">\n    Battery life{\" \"}\n    <InlineCitation\n      label=\"Source 1: wrenfield.com\"\n      domain=\"wrenfield.com\"\n      title=\"E-bike battery life and health: the 2026 buyer guide\"\n    >\n      1\n    </InlineCitation>{\" \"}\n    is the strongest angle for Wrenfield.\n  </p>\n);"
+      "code": "export const Citations = () => (\n  <p className=\"max-w-md text-body-md text-content-primary\">\n    Battery life{\" \"}\n    <InlineCitation\n      label=\"Source 1: wrenfield.com\"\n      domain=\"wrenfield.com\"\n      title=\"E-bike battery life and health: the 2026 buyer guide\"\n    >\n      1\n    </InlineCitation>{\" \"}\n    is the strongest angle for Wrenfield.\n  </p>\n);"
     }
   ],
   "Markdown": [
@@ -318,7 +318,7 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
   "Sources": [
     {
       "name": "CitedSources",
-      "code": "export const CitedSources = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-4\">\n    <p className=\"text-body-sm leading-6 text-content-primary\">\n      Cold-weather range{\" \"}\n      <InlineCitation\n        label=\"Source 1: wrenfield.com\"\n        domain=\"wrenfield.com\"\n        title=\"E-bike battery life and health\"\n      >\n        1\n      </InlineCitation>{\" \"}\n      is the strongest angle;{\" \"}\n      <InlineCitation\n        label=\"Source 2: ebike-review.com\"\n        domain=\"ebike-review.com\"\n        title=\"Cold-weather range test\"\n      >\n        2\n      </InlineCitation>{\" \"}\n      covers winter riding.\n    </p>\n    <Sources\n      heading=\"Sources\"\n      label=\"Cited sources\"\n      items={[\n        {\n          id: \"wrenfield\",\n          title: \"E-bike battery life and health: the 2026 buyer guide\",\n          domain: \"wrenfield.com\",\n          href: \"https://wrenfield.com/battery-guide\",\n        },\n        {\n          id: \"review\",\n          title: \"Cold-weather range test\",\n          domain: \"ebike-review.com\",\n          href: \"https://ebike-review.com/cold-weather-range\",\n        },\n      ]}\n    />\n  </div>\n);"
+      "code": "export const CitedSources = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-4\">\n    <p className=\"text-body-md text-content-primary\">\n      Cold-weather range{\" \"}\n      <InlineCitation\n        label=\"Source 1: wrenfield.com\"\n        domain=\"wrenfield.com\"\n        title=\"E-bike battery life and health\"\n      >\n        1\n      </InlineCitation>{\" \"}\n      is the strongest angle;{\" \"}\n      <InlineCitation\n        label=\"Source 2: ebike-review.com\"\n        domain=\"ebike-review.com\"\n        title=\"Cold-weather range test\"\n      >\n        2\n      </InlineCitation>{\" \"}\n      covers winter riding.\n    </p>\n    <Sources\n      heading=\"Sources\"\n      label=\"Cited sources\"\n      items={[\n        {\n          id: \"wrenfield\",\n          title: \"E-bike battery life and health: the 2026 buyer guide\",\n          domain: \"wrenfield.com\",\n          href: \"https://wrenfield.com/battery-guide\",\n        },\n        {\n          id: \"review\",\n          title: \"Cold-weather range test\",\n          domain: \"ebike-review.com\",\n          href: \"https://ebike-review.com/cold-weather-range\",\n        },\n      ]}\n    />\n  </div>\n);"
     }
   ],
   "StatusIndicator": [
@@ -342,7 +342,7 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
   "ToolCall": [
     {
       "name": "ToolCalls",
-      "code": "export const ToolCalls = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-2\">\n    <ToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>\n      <ul className=\"flex flex-col gap-2\">\n        <li>\n          <b className=\"font-medium text-content-primary\">wrenfield.com</b> — Battery life guide\n        </li>\n        <li>\n          <b className=\"font-medium text-content-primary\">ebike-review.com</b> — Range in cold\n          weather\n        </li>\n        <li>\n          <b className=\"font-medium text-content-primary\">reddit.com</b> — r/ebikes battery thread\n        </li>\n      </ul>\n    </ToolCall>\n    <ToolCall title=\"Scrubbing YouTube videos\" status=\"running\" meta=\"3 sources\" />\n  </div>\n);"
+      "code": "export const ToolCalls = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-2\">\n    <ToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>\n      <ul className=\"flex flex-col gap-2\">\n        <li>\n          <b className=\"text-label-sm text-content-primary\">wrenfield.com</b> — Battery life guide\n        </li>\n        <li>\n          <b className=\"text-label-sm text-content-primary\">ebike-review.com</b> — Range in cold\n          weather\n        </li>\n        <li>\n          <b className=\"text-label-sm text-content-primary\">reddit.com</b> — r/ebikes battery thread\n        </li>\n      </ul>\n    </ToolCall>\n    <ToolCall title=\"Scrubbing YouTube videos\" status=\"running\" meta=\"3 sources\" />\n  </div>\n);"
     }
   ],
   "ToolTimeline": [

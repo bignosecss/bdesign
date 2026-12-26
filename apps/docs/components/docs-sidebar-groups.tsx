@@ -50,8 +50,8 @@ function NavLink({
       >
         <span
           className={cn(
-            "inline-flex items-center rounded-md px-3 font-medium",
-            touch ? "min-h-11 text-body-md" : "h-7 text-body-sm",
+            "inline-flex items-center rounded-md px-3",
+            touch ? "min-h-11 text-label-md" : "h-7 text-label-sm",
             stateTransition,
             active
               ? "bg-surface-raised text-content-primary"

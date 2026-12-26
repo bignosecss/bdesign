@@ -193,7 +193,7 @@ function CodeCard({ file, kind }: { file: InstallCodeFile; kind: "file" | "style
         >
           <pre
             className={cn(
-              "m-0 min-w-0 overflow-x-auto p-4 font-mono text-code leading-relaxed text-content-primary",
+              "m-0 min-w-0 overflow-x-auto p-4 font-mono text-code text-content-primary",
               showFade && "pb-12",
             )}
           >
@@ -207,7 +207,7 @@ function CodeCard({ file, kind }: { file: InstallCodeFile; kind: "file" | "style
               data-expand-all
               onClick={() => setExpanded(true)}
               className={cn(
-                "pointer-events-auto inline-flex h-7 items-center gap-1 rounded-full bg-surface-default px-3 text-label-sm font-semibold whitespace-nowrap text-content-primary shadow-sm hover:bg-surface-raised",
+                "pointer-events-auto inline-flex h-7 items-center gap-1 rounded-full bg-surface-default px-3 text-label-sm whitespace-nowrap text-content-primary shadow-sm hover:bg-surface-raised",
                 stateTransition,
                 focusRing,
               )}

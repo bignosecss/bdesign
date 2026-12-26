@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps, ElementType } from "react";
 import { cn } from "../../lib/cn";
 
-const headingVariants = cva("font-sans font-bold text-content-primary", {
+const headingVariants = cva("font-sans text-content-primary", {
   variants: {
     size: {
       display: "text-display-lg",

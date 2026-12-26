@@ -29,7 +29,7 @@ export function DocsPager({
       {prev ? (
         <Link href={prev.href} className={pagerClasses}>
           <span className="text-label-sm text-content-tertiary">{ui.pager.previous}</span>
-          <span className="truncate text-body-lg font-semibold text-content-primary group-hover:underline group-hover:underline-offset-4">
+          <span className="truncate text-label-md text-content-primary group-hover:underline group-hover:underline-offset-4">
             {prev.title}
           </span>
         </Link>
@@ -42,7 +42,7 @@ export function DocsPager({
           className={cn(pagerClasses, "sm:col-start-2 sm:items-end sm:text-right")}
         >
           <span className="text-label-sm text-content-tertiary">{ui.pager.next}</span>
-          <span className="truncate text-body-lg font-semibold text-content-primary group-hover:underline group-hover:underline-offset-4">
+          <span className="truncate text-label-md text-content-primary group-hover:underline group-hover:underline-offset-4">
             {next.title}
           </span>
         </Link>

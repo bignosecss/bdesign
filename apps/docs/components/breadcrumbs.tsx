@@ -43,7 +43,7 @@ export function Breadcrumbs({
                 <Link
                   href={currentHref}
                   aria-current="page"
-                  className="inline-flex min-h-6 items-center rounded-sm text-body-sm font-medium text-content-primary no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  className="inline-flex min-h-6 items-center rounded-sm text-label-sm text-content-primary no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                 >
                   {crumb.label}
                 </Link>

@@ -57,7 +57,7 @@ export function Confirmation({
       aria-labelledby={titleId}
       className={cn("w-full max-w-80 p-3 motion-safe:animate-chat-row-in", className)}
     >
-      <Text as="h3" id={titleId} size="body-sm" className="font-semibold text-content-primary">
+      <Text as="h3" id={titleId} size="label-sm">
         {title}
       </Text>
       {description ? (

@@ -356,7 +356,7 @@ function StreamingBlurIn({ playing }: ChatDemoProps) {
           className="w-full max-w-md"
         />
       ) : (
-        <div className="flex w-full max-w-md flex-col gap-3 text-body-md leading-5 text-content-primary">
+        <div className="flex w-full max-w-md flex-col gap-3 text-body-md text-content-primary">
           {blocks.map((block, index) => (
             <p key={index}>{block}</p>
           ))}
@@ -887,17 +887,17 @@ function ToolCallCard({ playing }: ChatDemoProps) {
       >
         <ul className="flex flex-col gap-2">
           <li className="flex gap-2 border-b border-border-default pb-2">
-            <b className="font-medium text-content-primary">wrenfield.com</b>
+            <b className="text-label-sm text-content-primary">wrenfield.com</b>
             <span className="min-w-0 flex-1">Battery life guide</span>
             <span className="text-content-tertiary">1</span>
           </li>
           <li className="flex gap-2 border-b border-border-default pb-2">
-            <b className="font-medium text-content-primary">ebike-review.com</b>
+            <b className="text-label-sm text-content-primary">ebike-review.com</b>
             <span className="min-w-0 flex-1">Range in cold weather</span>
             <span className="text-content-tertiary">2</span>
           </li>
           <li className="flex gap-2">
-            <b className="font-medium text-content-primary">reddit.com</b>
+            <b className="text-label-sm text-content-primary">reddit.com</b>
             <span className="min-w-0 flex-1">r/ebikes battery thread</span>
             <span className="text-content-tertiary">3</span>
           </li>
@@ -1013,7 +1013,7 @@ function SkeletonShimmer({ playing }: ChatDemoProps) {
               showReal ? "opacity-100" : "opacity-0",
             )}
           >
-            <Text as="p" size="body-sm" className="leading-6 text-content-primary">
+            <Text as="p" size="body-md">
               Battery life is the strongest angle for Wrenfield right now. Three drafts are ready
               for review.
             </Text>
@@ -1140,7 +1140,7 @@ function CitationChip({ playing }: ChatDemoProps) {
 
   return (
     <Frame term="citation chip" playing={playing} onReplay={handleReplay} align="start">
-      <p className="w-full max-w-md text-body-sm leading-6 text-content-primary">
+      <p className="w-full max-w-md text-body-md text-content-primary">
         Battery life{" "}
         <InlineCitation
           label="Source 1: wrenfield.com"
