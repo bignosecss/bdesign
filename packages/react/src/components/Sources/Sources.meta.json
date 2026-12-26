@@ -46,6 +46,7 @@
     "--content-secondary",
     "--content-tertiary",
     "--accent-text",
+    "--font-mono",
     "--focus-ring",
     "--rounded-md",
     "--rounded-sm",

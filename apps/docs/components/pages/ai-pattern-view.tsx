@@ -74,7 +74,7 @@ export async function AiPatternView({ locale, slug }: { locale: Locale; slug: st
                   href={localePath(locale, `/docs/components/${entry?.slug ?? ""}`)}
                   className={cardLinkClass}
                 >
-                  <span className="text-label-md font-semibold text-content-primary group-hover:underline group-hover:underline-offset-4">
+                  <span className="text-label-md text-content-primary group-hover:underline group-hover:underline-offset-4">
                     {element.component}
                   </span>
                 </Link>
@@ -102,7 +102,7 @@ export async function AiPatternView({ locale, slug }: { locale: Locale; slug: st
                   <th
                     key={label}
                     scope="col"
-                    className="border-b border-border-default pr-3 pb-2 text-label-sm font-medium text-content-tertiary"
+                    className="border-b border-border-default pr-3 pb-2 text-label-sm text-content-tertiary"
                   >
                     {label}
                   </th>
@@ -114,7 +114,7 @@ export async function AiPatternView({ locale, slug }: { locale: Locale; slug: st
                 <tr key={row.state} className="align-top">
                   <th
                     scope="row"
-                    className="border-b border-border-default py-3 pr-3 text-label-sm font-semibold whitespace-nowrap text-content-primary"
+                    className="border-b border-border-default py-3 pr-3 text-label-sm whitespace-nowrap text-content-primary"
                   >
                     {row.state}
                   </th>
@@ -142,10 +142,10 @@ export async function AiPatternView({ locale, slug }: { locale: Locale; slug: st
                 key={decision.title}
                 className="flex min-w-0 flex-col gap-1 border-t border-border-default pt-3"
               >
-                <dt className="text-label-md font-semibold text-content-primary">
-                  {decision.title}
-                </dt>
-                <dd className="text-body-sm text-content-secondary">{decision.body}</dd>
+                <dt className="text-label-md text-content-primary">{decision.title}</dt>
+                <dd className="bd-measure-prose text-body-sm text-content-secondary">
+                  {decision.body}
+                </dd>
               </div>
             ))}
           </dl>
@@ -157,7 +157,7 @@ export async function AiPatternView({ locale, slug }: { locale: Locale; slug: st
           <Heading level={2} size="lg" id="when-to-use">
             {labels.whenToUseHeading}
           </Heading>
-          <Text as="p" size="body-md" tone="secondary">
+          <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
             {pattern.whenToUse}
           </Text>
         </div>
@@ -170,7 +170,7 @@ export async function AiPatternView({ locale, slug }: { locale: Locale; slug: st
               const target = resolveAiPatternTarget(locale, item.target);
               return (
                 <li key={item.case} className="min-w-0">
-                  <Text as="p" size="body-md" className="text-content-primary">
+                  <Text as="p" size="body-md" className="bd-measure-prose text-content-primary">
                     {item.case}
                   </Text>
                   <Text as="p" size="body-sm" tone="secondary" className="mt-0.5">
@@ -199,7 +199,7 @@ export async function AiPatternView({ locale, slug }: { locale: Locale; slug: st
               key={item.slug}
               className="group relative flex min-w-0 flex-col gap-1 border-t border-border-default pt-3"
             >
-              <span className="text-label-md font-semibold text-content-primary">
+              <span className="text-label-md text-content-primary">
                 <Link
                   href={localePath(locale, `/docs/patterns/ai/${item.slug}`)}
                   aria-label={formatMessage(labels.openPatternAria, { name: item.title })}

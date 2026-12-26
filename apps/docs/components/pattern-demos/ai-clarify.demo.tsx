@@ -150,7 +150,7 @@ const QUESTIONS: QuestionnaireItem[] = [
     multiSelect: true,
     options: [
       { value: "hero", label: "主视觉图", description: "页头 1200×630" },
-      { value: "video", label: "短视频", description: "15 秒竖版" },
+      { value: "video", label: "短视频", description: "15\u00a0秒竖版" },
     ],
     customPlaceholder: "其他素材…",
   },

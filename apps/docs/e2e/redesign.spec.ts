@@ -465,9 +465,12 @@ test.describe("Markdown endpoints and llms.txt", () => {
     expect(text).not.toContain("On this page");
 
     const intro = await (await request.get("/docs.md")).text();
-    expect(intro).toContain("# bdesign design system");
-    expect(intro).toContain("## Four principles");
-    expect(intro).not.toContain("Three tasks today");
+    expect(intro).toContain("# Introduction");
+    expect(intro).toContain("## Live components");
+    expect(intro).toContain("## Where to start");
+    expect(intro).not.toContain("Four principles");
+    expect(intro).not.toContain("How it works");
+    expect(intro).not.toContain("Where quality comes from");
     expect(intro).not.toContain("data-demo");
 
     const gettingStarted = await (await request.get("/docs/getting-started.md")).text();
@@ -484,7 +487,8 @@ test.describe("Markdown endpoints and llms.txt", () => {
     expect(zhButton).toContain("### 1. 安装依赖");
     expect(zhButton).toContain("## 使用");
     const zhIntro = await (await request.get("/zh/docs.md")).text();
-    expect(zhIntro).toContain("# bdesign 设计系统");
-    expect(zhIntro).toContain("## 四个原则");
+    expect(zhIntro).toContain("# 介绍");
+    expect(zhIntro).toContain("## 正在运行的组件");
+    expect(zhIntro).not.toContain("四个原则");
   });
 });

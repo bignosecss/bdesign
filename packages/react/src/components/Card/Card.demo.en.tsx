@@ -5,7 +5,7 @@ export const Basic = () => (
   <Card className="max-w-sm">
     <CardHeader>
       <CardTitle>Mobile redesign</CardTitle>
-      <CardDescription>Updated 3 minutes ago</CardDescription>
+      <CardDescription>Updated 3&nbsp;minutes ago</CardDescription>
     </CardHeader>
     <CardContent>Three tasks in progress, due this Friday.</CardContent>
   </Card>

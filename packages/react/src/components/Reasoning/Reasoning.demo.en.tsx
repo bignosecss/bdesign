@@ -24,7 +24,7 @@ export const ReasoningSteps = () => {
         ]}
       />
       <Reasoning
-        title="Thought for 3 seconds"
+        title={"Thought for 3\u00a0seconds"}
         status="done"
         defaultOpen
         steps={[

@@ -131,7 +131,7 @@ export function StreamingText({
         {blocks.map((block, index) => (
           <p
             key={index}
-            className="text-body-md leading-5 text-content-primary transition-opacity duration-[var(--motion-stream-in-duration)] ease-[var(--motion-stream-in-timing-function)] starting:opacity-0 motion-reduce:transition-none motion-reduce:starting:opacity-100 motion-reduce:opacity-100"
+            className="text-body-md text-content-primary transition-opacity duration-[var(--motion-stream-in-duration)] ease-[var(--motion-stream-in-timing-function)] starting:opacity-0 motion-reduce:transition-none motion-reduce:starting:opacity-100 motion-reduce:opacity-100"
           >
             {block}
           </p>
@@ -144,7 +144,7 @@ export function StreamingText({
     return (
       <p
         className={cn(
-          "text-body-sm leading-5 text-content-primary",
+          "text-body-md text-content-primary",
           STREAMING_VARIANT_CLASSES.caret,
           className,
         )}
@@ -161,7 +161,7 @@ export function StreamingText({
         ref={nodeRef}
         data-variant="typewriter"
         className={cn(
-          "text-body-sm leading-5 text-content-primary",
+          "text-body-md text-content-primary",
           STREAMING_VARIANT_CLASSES.typewriter,
           className,
         )}
@@ -184,7 +184,7 @@ export function StreamingText({
       <p
         ref={nodeRef}
         className={cn(
-          "text-body-sm leading-5 text-content-primary",
+          "text-body-md text-content-primary",
           STREAMING_VARIANT_CLASSES["blur-in"],
           className,
         )}
@@ -213,7 +213,7 @@ export function StreamingText({
   return (
     <p
       className={cn(
-        "text-body-sm leading-5 text-content-primary",
+        "text-body-md text-content-primary",
         STREAMING_VARIANT_CLASSES.markdown,
         className,
       )}
@@ -222,7 +222,7 @@ export function StreamingText({
         segment.emphasis ? (
           <strong
             key={segment.id}
-            className="rounded-sm font-semibold motion-safe:animate-chat-markdown-flash motion-reduce:bg-accent-container"
+            className="bd-emphasis rounded-sm motion-safe:animate-chat-markdown-flash motion-reduce:bg-accent-container"
           >
             {segment.content}
           </strong>

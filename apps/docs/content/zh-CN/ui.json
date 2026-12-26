@@ -216,6 +216,6 @@
   },
   "architecture": {
     "alt": "bdesign 架构循环：DESIGN.md 经 tokens build.mjs 编译为 styles.css、tailwind.css、tokens.json 与 tokens.d.ts；check.mjs 校验 lint、对比度、parity 与新鲜度；组件在 bdesign-react 中就位；文档站由这些组件构建。",
-    "caption": "10 秒循环；减少动态时显示静态终帧。"
+    "caption": "10\u00a0秒循环；减少动态时显示静态终帧。"
   }
 }

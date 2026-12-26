@@ -8,6 +8,7 @@ import { useFieldControl } from "../Field/Field";
 export const inputVariants = cva(
   [
     "w-full rounded-md border border-border-control bg-input-bg text-input-fg transition-colors",
+    "pointer-coarse:text-body-lg",
     "placeholder:text-content-secondary",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
     "aria-[invalid=true]:border-error-base",

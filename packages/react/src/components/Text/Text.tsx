@@ -7,9 +7,9 @@ import { cn } from "../../lib/cn";
 const textVariants = cva("font-sans", {
   variants: {
     size: {
-      "body-lg": "text-body-lg",
-      "body-md": "text-body-md",
-      "body-sm": "text-body-sm",
+      "body-lg": "text-body-lg text-pretty",
+      "body-md": "text-body-md text-pretty",
+      "body-sm": "text-body-sm text-pretty",
       "label-md": "text-label-md",
       "label-sm": "text-label-sm",
       caption: "text-caption",
@@ -30,7 +30,11 @@ export type TextProps = Omit<ComponentProps<"span">, "ref"> &
     ref?: Ref<HTMLElement>;
   };
 
-/** Body text. Use `tone` for hierarchy, never a raw color. */
+/**
+ * Body text. Use `tone` for hierarchy, never a raw color. Body sizes
+ * (`body-lg`, `body-md`, `body-sm`) wrap with `text-pretty`; label and caption
+ * sizes stay unwrapped so short inline labels are not affected.
+ */
 export function Text({ as, size, tone, className, ref, ...props }: TextProps) {
   const Component: ElementType = as ?? "span";
   return <Component ref={ref} className={cn(textVariants({ size, tone }), className)} {...props} />;

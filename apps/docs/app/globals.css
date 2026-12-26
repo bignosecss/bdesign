@@ -22,6 +22,8 @@
     background-color: var(--surface-page);
     color: var(--content-primary);
     font-family: var(--font-sans);
+    /* Progressive enhancement: browser-managed CJK/Latin spacing; ignored without support. */
+    text-autospace: normal;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -89,6 +91,16 @@ html.dark .shiki span {
 }
 .bd-no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Per-block prose measure from the measure-prose tokens: 65ch for Latin text and
+   40ic for Chinese text (inherited :lang(zh) covers zh-CN). The 48rem reading
+   column remains the layout bound for code, tables, cards, demos and media. */
+.bd-measure-prose {
+  max-width: var(--spacing-measure-prose);
+}
+.bd-measure-prose:lang(zh) {
+  max-width: var(--spacing-measure-prose-cjk);
 }
 
 /* Pagefind UI, mapped onto bdesign tokens. */

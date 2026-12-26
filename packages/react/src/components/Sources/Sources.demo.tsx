@@ -5,7 +5,7 @@ import { Sources } from "./Sources";
 
 export const CitedSources = () => (
   <div className="flex w-full max-w-md flex-col gap-4">
-    <p className="text-body-sm leading-6 text-content-primary">
+    <p className="text-body-md text-content-primary">
       寒冷天气续航{" "}
       <InlineCitation
         label="来源 1：wrenfield.com"

@@ -250,7 +250,7 @@ export function ScenarioStage({
     >
       {reduced ? (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-muted px-3 py-2">
-          <p className="min-w-0 text-caption text-content-secondary">{labels.reducedMotionNote}</p>
+          <p className="min-w-0 text-body-sm text-content-secondary">{labels.reducedMotionNote}</p>
           {showAction ? (
             <Button type="button" variant="outlined" size="sm" onClick={action}>
               {actionLabel}

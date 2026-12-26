@@ -3,7 +3,7 @@
 import { InlineCitation } from "./InlineCitation";
 
 export const Citations = () => (
-  <p className="max-w-md text-body-sm leading-6 text-content-primary">
+  <p className="max-w-md text-body-md text-content-primary">
     Battery life{" "}
     <InlineCitation
       label="Source 1: wrenfield.com"

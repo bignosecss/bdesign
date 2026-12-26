@@ -148,7 +148,7 @@ const QUESTIONS: QuestionnaireItem[] = [
     multiSelect: true,
     options: [
       { value: "hero", label: "Hero image", description: "1200×630 for the header" },
-      { value: "video", label: "Short video", description: "15 seconds, vertical" },
+      { value: "video", label: "Short video", description: "15\u00a0seconds, vertical" },
     ],
     customPlaceholder: "Another asset…",
   },

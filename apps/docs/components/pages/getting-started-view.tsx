@@ -57,7 +57,7 @@ export async function GettingStartedView({ locale }: { locale: Locale }) {
           description={meta.description}
         />
         <div className="flex flex-col gap-3">
-          <Text as="p" tone="secondary" className="max-w-[42rem]">
+          <Text as="p" tone="secondary" className="bd-measure-prose">
             {content.chooser.lead}
           </Text>
           <nav aria-label={content.chooser.aria}>
@@ -91,16 +91,16 @@ export async function GettingStartedView({ locale }: { locale: Locale }) {
         <Heading level={2} size="lg" id="cli-install">
           {content.cli.heading}
         </Heading>
-        <Text as="p" tone="secondary" className="max-w-[42rem]">
+        <Text as="p" tone="secondary" className="bd-measure-prose">
           <RichText text={content.cli.intro} locale={locale} />
         </Text>
-        <Text as="p" size="body-sm" tone="secondary" className="max-w-[42rem]">
+        <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
           <RichText text={content.cli.prereq} locale={locale} />
         </Text>
         <Heading level={3} size="sm" id="cli-registry">
           {content.cli.registryHeading}
         </Heading>
-        <Text as="p" size="body-sm" tone="secondary" className="max-w-[42rem]">
+        <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
           <RichText text={content.cli.registryLead} locale={locale} />
         </Text>
         <CodeBlock
@@ -116,14 +116,14 @@ export async function GettingStartedView({ locale }: { locale: Locale }) {
         <Heading level={3} size="sm" id="cli-add">
           {content.cli.addHeading}
         </Heading>
-        <Text as="p" size="body-sm" tone="secondary" className="max-w-[42rem] break-words">
+        <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose break-words">
           <RichText text={content.cli.addLead} locale={locale} />
         </Text>
         <CodeBlock html={addComponentHtml} code={ADD_COMPONENT_CODE} title={content.cli.addTitle} />
-        <Text as="p" size="body-sm" tone="secondary" className="max-w-[42rem] break-words">
+        <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose break-words">
           <RichText text={content.cli.rewriteNote} locale={locale} />
         </Text>
-        <Text as="p" size="body-sm" tone="secondary" className="max-w-[42rem]">
+        <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
           <RichText text={content.cli.importNote} locale={locale} />
         </Text>
         <CodeBlock
@@ -137,11 +137,11 @@ export async function GettingStartedView({ locale }: { locale: Locale }) {
         <Heading level={2} size="lg" id="install">
           {content.npm.heading}
         </Heading>
-        <Text as="p" tone="secondary" className="max-w-[42rem] break-words">
+        <Text as="p" tone="secondary" className="bd-measure-prose break-words">
           <RichText text={content.npm.body} locale={locale} values={values} />
         </Text>
         <CodeBlock html={installNpmHtml} code={INSTALL_NPM_CODE} title={content.npm.installTitle} />
-        <Text as="p" size="body-sm" tone="secondary" className="max-w-[42rem] break-words">
+        <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose break-words">
           <RichText text={content.npm.importNote} locale={locale} />
         </Text>
         <CodeBlock html={usageHtml} code={content.usage.usageCode} title={content.npm.npmTitle} />
@@ -151,7 +151,7 @@ export async function GettingStartedView({ locale }: { locale: Locale }) {
         <Heading level={2} size="lg" id="tailwind">
           {content.tailwind.heading}
         </Heading>
-        <Text as="p" size="body-sm" tone="secondary" className="max-w-[42rem] break-words">
+        <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose break-words">
           <RichText text={content.tailwind.body} locale={locale} />
         </Text>
         <CodeBlock html={tailwindHtml} code={TAILWIND_CODE} title={content.tailwind.title} />
@@ -161,10 +161,10 @@ export async function GettingStartedView({ locale }: { locale: Locale }) {
         <Heading level={2} size="lg" id="next-steps">
           {content.nextSteps.heading}
         </Heading>
-        <Text as="p" size="body-sm" tone="secondary" className="max-w-[42rem] break-words">
+        <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose break-words">
           <RichText text={content.nextSteps.lead} locale={locale} />
         </Text>
-        <Text as="p" size="body-sm" tone="secondary" className="max-w-[42rem] break-words">
+        <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose break-words">
           <RichText text={content.nextSteps.repoNote} locale={locale} />
         </Text>
       </section>

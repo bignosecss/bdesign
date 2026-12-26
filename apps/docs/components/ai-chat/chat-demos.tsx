@@ -392,7 +392,7 @@ function StreamingBlurIn({ playing }: ChatDemoProps) {
           className="w-full max-w-md"
         />
       ) : (
-        <p className="w-full max-w-md text-body-sm leading-5 text-content-primary">{shownText}</p>
+        <p className="w-full max-w-md text-body-md text-content-primary">{shownText}</p>
       )}
     </Frame>
   );
@@ -919,17 +919,17 @@ function ToolCallCard({ playing }: ChatDemoProps) {
       >
         <ul className="flex flex-col gap-2">
           <li className="flex gap-2 border-b border-border-default pb-2">
-            <b className="font-medium text-content-primary">wrenfield.com</b>
+            <b className="text-label-sm text-content-primary">wrenfield.com</b>
             <span className="min-w-0 flex-1">Battery life guide</span>
             <span className="text-content-tertiary">1</span>
           </li>
           <li className="flex gap-2 border-b border-border-default pb-2">
-            <b className="font-medium text-content-primary">ebike-review.com</b>
+            <b className="text-label-sm text-content-primary">ebike-review.com</b>
             <span className="min-w-0 flex-1">Range in cold weather</span>
             <span className="text-content-tertiary">2</span>
           </li>
           <li className="flex gap-2">
-            <b className="font-medium text-content-primary">reddit.com</b>
+            <b className="text-label-sm text-content-primary">reddit.com</b>
             <span className="min-w-0 flex-1">r/ebikes battery thread</span>
             <span className="text-content-tertiary">3</span>
           </li>
@@ -1020,7 +1020,7 @@ function SkeletonShimmer({ playing }: ChatDemoProps) {
   return (
     <Frame term="skeleton shimmer" playing={playing} onReplay={replay}>
       <div className="flex w-full max-w-sm flex-col gap-3">
-        <Text as="p" role="status" size="caption" tone="secondary">
+        <Text as="p" role="status" size="body-sm" tone="secondary">
           {showReal ? "Drafts ready" : "Loading drafts"}
         </Text>
         <div className="relative h-28 w-full">
@@ -1045,7 +1045,7 @@ function SkeletonShimmer({ playing }: ChatDemoProps) {
               showReal ? "opacity-100" : "opacity-0",
             )}
           >
-            <Text as="p" size="body-sm" className="leading-6 text-content-primary">
+            <Text as="p" size="body-md">
               Battery life is the strongest angle for Wrenfield right now. Three drafts are ready
               for review.
             </Text>
@@ -1172,7 +1172,7 @@ function CitationChip({ playing }: ChatDemoProps) {
 
   return (
     <Frame term="citation chip" playing={playing} onReplay={handleReplay} align="start">
-      <p className="w-full max-w-md text-body-sm leading-6 text-content-primary">
+      <p className="w-full max-w-md text-body-md text-content-primary">
         Battery life{" "}
         <InlineCitation
           label="Source 1: wrenfield.com"
@@ -1353,7 +1353,7 @@ function MessageMinimap({ playing }: ChatDemoProps) {
             }}
           />
         </div>
-        <Text size="caption" tone="secondary">
+        <Text size="body-sm" tone="secondary">
           Hover a tick, or Tab to the rail and use ↑ ↓ · Home End · Enter · Escape.
         </Text>
       </div>
@@ -1574,7 +1574,7 @@ function PushDrawer({ playing }: ChatDemoProps) {
               <Skeleton variant="text" className="w-11/12" />
               <Skeleton variant="text" className="w-3/4" />
               <Skeleton variant="text" className="w-4/5" />
-              <Text size="caption" tone="secondary">
+              <Text size="body-sm" tone="secondary">
                 Drafts grouped by search intent.
               </Text>
             </div>
@@ -1582,7 +1582,7 @@ function PushDrawer({ playing }: ChatDemoProps) {
         >
           <div className="flex flex-col gap-2 p-3">
             <Text size="label-sm">Battery life and health</Text>
-            <Text size="body-sm" tone="secondary">
+            <Text size="body-md" tone="secondary">
               Battery life is now the strongest angle for Wrenfield. I drafted 25 blog topics from
               the top cited videos.
             </Text>
@@ -1677,7 +1677,7 @@ function StickToBottom({ playing }: ChatDemoProps) {
             </Message>
           ))}
         </MessageScroller>
-        <Text size="caption" tone="secondary">
+        <Text size="body-sm" tone="secondary">
           Scroll up to break the stick
         </Text>
       </div>

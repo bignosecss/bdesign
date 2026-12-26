@@ -177,6 +177,8 @@ describe("PromptInput", () => {
     expect(input.tagName).toBe("TEXTAREA");
     expect(input).toHaveClass(
       "field-sizing-content",
+      "text-body-lg",
+      "pointer-fine:text-body-md",
       "min-h-14",
       "sm:min-h-12",
       "max-h-52",
@@ -184,6 +186,8 @@ describe("PromptInput", () => {
       "resize-none",
       "overflow-y-auto",
     );
+    expect(input.className).not.toContain("sm:text-body-md");
+    expect(input.className).not.toMatch(/(?:^|\s)sm:text-/);
     expect(input.className).not.toContain("border");
 
     const remove = screen.getByRole("button", { name: "Remove brief.pdf" });

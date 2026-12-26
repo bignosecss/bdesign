@@ -7,18 +7,12 @@
     "primaryAction": "Get started",
     "secondaryAction": "Browse components"
   },
-  "facts": {
-    "components": "Semantic components",
-    "demos": "Live demos",
-    "foundations": "Foundation pages",
-    "roles": "Semantic roles (one set per theme)"
-  },
   "showcase": {
     "title": "Live components",
     "lead": "Input, validation, overlays, conversation, and copying all run on this page; light and dark themes and reduced motion follow system settings."
   },
   "principles": {
-    "title": "Four principles",
+    "title": "Principles",
     "lead": "The system does not rely on convention to stay consistent; drift fails the command.",
     "linkLabel": "Read the DESIGN.md guide →",
     "items": [
@@ -42,8 +36,7 @@
   },
   "howItWorks": {
     "title": "From one spec to a site",
-    "lead": "DESIGN.md is the single source of truth. build.mjs compiles it into CSS, the Tailwind bridge, JSON, and types; check.mjs regenerates them and compares against disk; components consume semantic tokens, and the docs site builds itself from those components.",
-    "linkLabel": "Read the DESIGN.md docs →",
+    "lead": "DESIGN.md generates the tokens, components, and this site; the check fails when anything drifts.",
     "steps": [
       { "name": "DESIGN.md", "body": "Single source of truth: tokens and prose" },
       {
@@ -91,7 +84,7 @@
       }
     ],
     "aiLinkLabel": "Browse AI elements →",
-    "categoriesTitle": "Component categories overview",
+    "categoriesTitle": "Component categories",
     "categoriesLead": "{categories} categories · {components} components",
     "categoriesLinkLabel": "Browse all components →"
   }

@@ -224,31 +224,19 @@
     "/": {
       "kind": "home",
       "title": "bdesign — a design system that verifies itself",
-      "description": "Bring color, type, spacing, layout, radius, shadow, and motion into one DESIGN.md source of truth; components expose only semantic roles, and a single pnpm check verifies that nothing drifts.",
+      "description": "A small design system for product interfaces, verified from one DESIGN.md spec by one command.",
       "navLabel": "Home"
     },
     "/docs": {
       "kind": "docs",
       "title": "Introduction",
-      "heading": "bdesign design system",
-      "description": "Bring color, type, spacing, layout, radius, shadow, and motion into one DESIGN.md source of truth, wrap components in a semantic API, and prove with one command that nothing drifts.",
+      "heading": "Introduction",
+      "description": "Explore the bdesign design system: live components, token foundations, and the DESIGN.md specification.",
       "navLabel": "Introduction",
       "toc": [
         {
-          "id": "principles",
-          "label": "Four principles"
-        },
-        {
           "id": "live-demo",
           "label": "Live components"
-        },
-        {
-          "id": "how-it-works",
-          "label": "How it works"
-        },
-        {
-          "id": "quality",
-          "label": "Where quality comes from"
         },
         {
           "id": "start",

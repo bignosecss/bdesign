@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 
 export const bubbleVariants = cva(
-  "max-w-80 rounded-lg px-3 py-2 font-sans text-body-md leading-5 text-content-primary",
+  "max-w-80 rounded-lg px-3 py-2 font-sans text-body-md text-content-primary",
   {
     variants: {
       variant: {

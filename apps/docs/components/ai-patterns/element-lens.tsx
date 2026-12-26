@@ -15,7 +15,7 @@ const focusRing =
 
 const chipClass = `h-9 justify-start rounded-full px-3 hover:border-border-strong pointer-coarse:h-11 md:w-full md:rounded-md motion-reduce:transition-none ${focusRing}`;
 
-const componentLinkClass = `inline-flex min-h-7 max-w-full flex-wrap items-center rounded-sm text-label-sm font-medium text-accent-text underline decoration-border-strong underline-offset-2 hover:decoration-accent-text pointer-coarse:min-h-11 ${focusRing}`;
+const componentLinkClass = `inline-flex min-h-7 max-w-full flex-wrap items-center rounded-sm text-label-sm text-accent-text underline decoration-border-strong underline-offset-2 hover:decoration-accent-text pointer-coarse:min-h-11 ${focusRing}`;
 
 const headingLinkClass = `rounded-sm text-inherit no-underline after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring group-hover:underline group-hover:underline-offset-4`;
 
@@ -161,7 +161,7 @@ export function ElementLens({ data }: { data: AiPatternHubData }) {
                           })}
                           className="border-l-2 border-accent-base pl-3"
                         >
-                          <p className="text-label-sm font-semibold text-accent-text">
+                          <p className="text-label-sm text-accent-text">
                             {selectedElement.component}
                           </p>
                           <p className="mt-0.5 text-body-sm text-content-primary text-pretty">

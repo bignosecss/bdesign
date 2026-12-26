@@ -222,6 +222,18 @@
     );
     background-size: 300% 100%;
   }
+
+  /*
+   * Inline emphasis inherits font size and line height everywhere. In body and
+   * table context it takes the 600 label weight; inside a heading it inherits
+   * the heading's authored weight (700) so emphasis never lowers a headline.
+   */
+  .bd-emphasis {
+    font-weight: var(--text-label-sm--font-weight);
+  }
+  :where(h1, h2, h3, h4, h5, h6) .bd-emphasis {
+    font-weight: inherit;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

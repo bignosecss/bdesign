@@ -794,7 +794,7 @@
         },
         {
           "component": "Reasoning",
-          "role": "Opens as a flat Trace while thinking with title shimmer, shows two thinking steps, then collapses to “Thought for 3 seconds”."
+          "role": "Opens as a flat Trace while thinking with title shimmer, shows two thinking steps, then collapses to “Thought for 3\u00a0seconds”."
         },
         {
           "component": "Terminal",
@@ -824,7 +824,7 @@
         {
           "state": "Plan ready",
           "trigger": "The first two transitions finish.",
-          "copy": "Reasoning collapses to “Thought for 3 seconds” with three steps; Plan appears as a flat Trace row “Plan” with meta “0 of 4 steps done” and four queued steps; Confirmation shows “Apply the plan and run the tests?” and “Edits SyncStatus and its test, then runs pnpm test src/sync.” with Apply plan and Stop."
+          "copy": "Reasoning collapses to “Thought for 3\u00a0seconds” with three steps; Plan appears as a flat Trace row “Plan” with meta “0 of 4 steps done” and four queued steps; Confirmation shows “Apply the plan and run the tests?” and “Edits SyncStatus and its test, then runs pnpm test src/sync.” with Apply plan and Stop."
         },
         {
           "state": "Approved",

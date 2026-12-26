@@ -58,7 +58,7 @@ export function ArchitectureFigure({ locale }: { locale: Locale }) {
         />
       </div>
       <figcaption>
-        <p className="font-sans text-body-sm text-content-secondary">{ui.architecture.caption}</p>
+        <p className="font-sans text-body-md text-content-secondary">{ui.architecture.caption}</p>
       </figcaption>
     </figure>
   );

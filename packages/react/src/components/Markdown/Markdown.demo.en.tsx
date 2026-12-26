@@ -3,7 +3,7 @@
 import { Markdown } from "./Markdown";
 
 const ANSWER = [
-  "## Strongest angle",
+  "## **Strongest angle**",
   "",
   "Battery life[1](citation:battery) is the **strongest angle**; about 40% of buyer questions are about it.",
   "",
@@ -14,7 +14,7 @@ const ANSWER = [
   "",
   "| Metric | Value |",
   "| --- | --- |",
-  "| Buyer questions | 40% |",
+  "| **Buyer questions** | 40% |",
   "",
   "See the [buyer guide](https://wrenfield.com/battery-guide) or run `pnpm research`.",
   "",

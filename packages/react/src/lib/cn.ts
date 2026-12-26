@@ -16,6 +16,7 @@ const FONT_SIZE_UTILITIES = [
   "body-lg",
   "body-md",
   "body-sm",
+  "label-lg",
   "label-md",
   "label-sm",
   "caption",
@@ -26,6 +27,11 @@ const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
       "font-size": [{ text: FONT_SIZE_UTILITIES }],
+    },
+    // A caller's `truncate` must win over a component's default `text-pretty`;
+    // declare the conflict group so tailwind-merge keeps only the caller's class.
+    conflictingClassGroups: {
+      truncate: ["text-wrap"],
     },
   },
 });

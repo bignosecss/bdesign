@@ -1321,7 +1321,7 @@ test.describe("wave one patterns", () => {
       await page.evaluate(
         () => (window as unknown as { __copiedText?: string }).__copiedText ?? "",
       ),
-    ).toContain("Annual plans can be refunded within 14 days of purchase.");
+    ).toContain("Annual plans can be refunded within 14\u00a0days of purchase.");
 
     const input = target.getByRole("textbox", { name: "Message" });
     await input.fill("Any catch?");

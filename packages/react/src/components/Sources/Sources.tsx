@@ -101,7 +101,7 @@ export function Sources({
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <a
                   href={item.href}
-                  className="min-w-0 rounded-sm text-label-md font-medium text-content-primary underline decoration-border-strong underline-offset-2 wrap-anywhere hover:decoration-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  className="min-w-0 rounded-sm text-label-md text-content-primary underline decoration-border-strong underline-offset-2 wrap-anywhere hover:decoration-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                 >
                   {item.title}
                 </a>

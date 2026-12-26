@@ -276,11 +276,11 @@ export function MessageRail({
               "motion-reduce:scale-100",
             )}
           >
-            <span className="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-body-md font-medium leading-5">
+            <span className="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-label-md">
               {previewItem?.user ?? "User message"}
             </span>
             {previewItem?.assistant ? (
-              <span className="mt-1 line-clamp-3 max-h-[60px] overflow-hidden text-body-md leading-5 text-content-secondary">
+              <span className="mt-1 line-clamp-3 max-h-[60px] overflow-hidden text-body-md text-content-secondary">
                 {previewItem.assistant}
               </span>
             ) : null}

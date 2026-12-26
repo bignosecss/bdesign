@@ -12,6 +12,9 @@
  *     utilities, which `transition-colors` does not animate; disabled, aria-disabled and
  *     data-disabled states are exempt
  *   - app or component source uses a `*-primitive-*` utility instead of a semantic token
+ *   - app or component source uses a raw typography utility (named or arbitrary font weight or
+ *     family, leading, tracking, raw text size or arbitrary length, or a raw typography
+ *     arbitrary property) instead of a bdesign role utility
  *   - a component file using data-[starting-style] lacks the reduced-motion neutralisers
  *     (file-level presence check, not per element)
  *   - docs/architecture/index.html is stale against its generator
@@ -508,11 +511,64 @@ function colorTransitionConflicts(code) {
   return groups.map(transitionColorConflict).filter(Boolean);
 }
 
+/* Raw typography utilities ------------------------------------------------ *
+ * `DESIGN.md` Typography is consumed through role utilities (`text-<role>`)
+ * plus `font-sans` / `font-mono` for family choice. Named or arbitrary font
+ * weights/families, leading, tracking, raw font sizes, arbitrary text lengths
+ * and raw typography arbitrary properties are rejected.
+ * Exceptions: `leading-trim` is a text-box CSS property rather than a
+ * line-height utility, and arbitrary text values that are explicitly colors
+ * (`text-[color:...]`, raw color literals) belong to the color contract, not
+ * size. Untyped arbitrary text values such as `text-[var(--size)]` are
+ * rejected as sizes; write colors with an explicit `color:` hint. */
+const RAW_FONT_UTILITY =
+  /^(?:font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)|font-\[.+\]|font-\(.+\))$/;
+const RAW_TEXT_SIZE = /^text-(?:xs|sm|base|lg|xl|[2-9]xl)(?:\/\S+)?$/;
+const ARBITRARY_TEXT_VALUE = /^text-\[([^\]]+)\](?:\/\S+)?$/;
+const ARBITRARY_TEXT_VARIABLE = /^text-\(.+\)(?:\/\S+)?$/;
+const ARBITRARY_COLOR = /^(?:color:|#|(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color|color-mix)\()/i;
+const RAW_TYPOGRAPHY_PROPERTY =
+  /^\[(?:font-weight|font-family|font-size|line-height|letter-spacing):[^\]]+\]$/;
+
+function isRawTypography(base) {
+  if (RAW_FONT_UTILITY.test(base)) return true;
+  if (/^leading-.+$/.test(base) && base !== "leading-trim") return true;
+  if (/^tracking-.+$/.test(base)) return true;
+  if (RAW_TEXT_SIZE.test(base) || ARBITRARY_TEXT_VARIABLE.test(base)) return true;
+  const arbitraryText = base.match(ARBITRARY_TEXT_VALUE);
+  if (arbitraryText && !ARBITRARY_COLOR.test(arbitraryText[1])) return true;
+  return RAW_TYPOGRAPHY_PROPERTY.test(base);
+}
+const stripCommentsKeepingLines = (code) =>
+  code
+    .replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " "))
+    .replace(/(^|[^:])\/\/.*$/gm, "$1");
+
+function rawTypographyOffences(rel, code) {
+  const offences = [];
+  const lines = stripCommentsKeepingLines(code).split("\n");
+  for (let index = 0; index < lines.length; index += 1) {
+    const seen = new Set();
+    for (const piece of lines[index].split(/[\s"'`]+/)) {
+      const token = piece.replace(/^[.(]+/, "").replace(/[,;:{}]+$/, "");
+      if (!token || seen.has(token)) continue;
+      const base = splitVariants(token).base.replace(/^!|!$/g, "");
+      if (!isRawTypography(base)) continue;
+      seen.add(token);
+      offences.push(
+        `${rel}:${index + 1}: raw typography utility "${token}" — use a bdesign role utility (text-<role>)`,
+      );
+    }
+  }
+  return offences;
+}
+
 for (const file of files) {
   const rel = toRel(file);
   if (GENERATED.has(rel) || !SOURCE_ROOTS.some((root) => rel.startsWith(root))) continue;
   if (!/\.(?:tsx?|css)$/.test(rel)) continue;
-  const code = stripComments(readFileSync(file, "utf8"));
+  const source = readFileSync(file, "utf8");
+  const code = stripComments(source);
   const bad = [...code.matchAll(TRANSITION_ARBITRARY)].find((m) =>
     m[1].split(/[\s,_]+/).includes("transform"),
   );
@@ -530,6 +586,7 @@ for (const file of files) {
       `${rel}: transition-colors combined with state utility "${offending}" — transition colors only; use the property-specific transition`,
     );
   }
+  errors.push(...rawTypographyOffences(rel, source));
 }
 
 for (const file of files) {
@@ -574,5 +631,5 @@ if (errors.length > 0) {
 
 console.log(
   `context check passed: AGENTS.md ${agentsBytes}/${AGENTS_BUDGET} bytes, ${mdFiles.length} markdown files linked, ` +
-    `${scripts.length} scripts referenced, motion rules and architecture page fresh`,
+    `${scripts.length} scripts referenced, motion, typography and architecture rules fresh`,
 );

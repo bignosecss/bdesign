@@ -122,7 +122,9 @@ export const CodingAgent = () => {
               <Message from="assistant" label="Agent work">
                 <div className="flex w-full flex-col gap-3">
                   <Reasoning
-                    title={thinking ? "Thinking through the sync banner" : "Thought for 3 seconds"}
+                    title={
+                      thinking ? "Thinking through the sync banner" : "Thought for 3\u00a0seconds"
+                    }
                     status={thinking ? "thinking" : "done"}
                     streaming={false}
                     open={reasoningOpen}

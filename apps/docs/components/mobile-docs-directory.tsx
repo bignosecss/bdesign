@@ -26,7 +26,7 @@ export function MobileDocsDirectory({
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 bg-surface-raised px-2.5 text-label-sm font-medium hover:bg-surface-raised-high lg:hidden"
+            className="h-8 bg-surface-raised px-2.5 hover:bg-surface-raised-high lg:hidden"
           />
         }
       >

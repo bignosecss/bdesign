@@ -76,7 +76,7 @@ const INLINE_CODE_CLASSES =
   "rounded-sm bg-surface-raised px-1 py-0.5 font-mono text-code text-content-primary";
 
 const INLINE_TOKEN_CLASSES =
-  "rounded-sm font-semibold text-content-primary motion-safe:animate-chat-markdown-flash motion-reduce:bg-accent-container";
+  "rounded-sm text-content-primary motion-safe:animate-chat-markdown-flash motion-reduce:bg-accent-container";
 
 const SCHEME_RE = /^[a-z][a-z0-9+.-]*:/i;
 const ALLOWED_SCHEME_RE = /^(?:https?:|mailto:|tel:)/i;
@@ -291,7 +291,7 @@ function buildComponents(optionsRef: { current: MarkdownOptions }): Components {
     h1: ({ children: content, ...props }) => (
       <h1
         {...cleanProps(props)}
-        className={cn(BLOCK_FADE, "text-headline-md text-content-primary")}
+        className={cn(BLOCK_FADE, "text-headline-lg text-content-primary")}
       >
         {content}
       </h1>
@@ -299,7 +299,7 @@ function buildComponents(optionsRef: { current: MarkdownOptions }): Components {
     h2: ({ children: content, ...props }) => (
       <h2
         {...cleanProps(props)}
-        className={cn(BLOCK_FADE, "text-headline-sm text-content-primary")}
+        className={cn(BLOCK_FADE, "text-headline-md text-content-primary")}
       >
         {content}
       </h2>
@@ -307,32 +307,23 @@ function buildComponents(optionsRef: { current: MarkdownOptions }): Components {
     h3: ({ children: content, ...props }) => (
       <h3
         {...cleanProps(props)}
-        className={cn(BLOCK_FADE, "text-label-md font-bold text-content-primary")}
+        className={cn(BLOCK_FADE, "text-headline-sm text-content-primary")}
       >
         {content}
       </h3>
     ),
     h4: ({ children: content, ...props }) => (
-      <h4
-        {...cleanProps(props)}
-        className={cn(BLOCK_FADE, "text-label-sm font-bold text-content-primary")}
-      >
+      <h4 {...cleanProps(props)} className={cn(BLOCK_FADE, "text-label-sm text-content-primary")}>
         {content}
       </h4>
     ),
     h5: ({ children: content, ...props }) => (
-      <h5
-        {...cleanProps(props)}
-        className={cn(BLOCK_FADE, "text-label-sm font-bold text-content-primary")}
-      >
+      <h5 {...cleanProps(props)} className={cn(BLOCK_FADE, "text-label-sm text-content-primary")}>
         {content}
       </h5>
     ),
     h6: ({ children: content, ...props }) => (
-      <h6
-        {...cleanProps(props)}
-        className={cn(BLOCK_FADE, "text-label-sm font-bold text-content-secondary")}
-      >
+      <h6 {...cleanProps(props)} className={cn(BLOCK_FADE, "text-label-sm text-content-secondary")}>
         {content}
       </h6>
     ),
@@ -432,7 +423,7 @@ function buildComponents(optionsRef: { current: MarkdownOptions }): Components {
       <strong
         {...cleanProps(props)}
         className={cn(
-          "font-semibold text-content-primary",
+          "bd-emphasis text-content-primary",
           optionsRef.current.flash && INLINE_TOKEN_CLASSES,
         )}
       >

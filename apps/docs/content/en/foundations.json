@@ -1,5 +1,5 @@
 {
-  "layoutRule": "The site shell fills the viewport with no maximum width and uses {pageGutter} (spacing.page-gutter) for left and right padding; doc page shells use {pageBlock} (spacing.page-block) for top and bottom padding. All content, including doc prose, code blocks, tables, card grids, and diagrams, aligns to a centered reading column whose maximum width is {contentMaxWidth} (spacing.content-max-width); code and tables wider than the column scroll horizontally inside their container.",
+  "layoutRule": "The site shell fills the viewport with no maximum width and uses {pageGutter} (spacing.page-gutter) for left and right padding; doc page shells use {pageBlock} (spacing.page-block) for top and bottom padding. All content, including doc prose, code blocks, tables, card grids, and diagrams, aligns to a centered reading column whose maximum width is {contentMaxWidth} (spacing.content-max-width); code and tables wider than the column scroll horizontally inside their container. Running prose is capped per block by the language-aware measure: {measureProse} (spacing.measure-prose) for Latin text and {measureProseCjk} (spacing.measure-prose-cjk) for Chinese text.",
   "color": {
     "paletteHeading": "Palette",
     "lightColumnTitle": "Semantic roles · light",
@@ -15,6 +15,7 @@
   },
   "typography": {
     "scaleHeading": "Type scale",
+    "ratioNote": "Line heights are unitless ratios: ratio × font size = rendered px line height.",
     "sampleText": "A design system lets each decision be written once",
     "stackHeading": "Font stack",
     "sansSample": "bdesign design system · The quick brown fox"
@@ -25,7 +26,9 @@
     "layoutDescriptions": {
       "page-gutter": "Left and right padding of the site shell; the shell fills the viewport with no maximum width.",
       "page-block": "Top and bottom padding of doc page shells.",
-      "content-max-width": "Maximum width of the centered reading column; all docs content aligns to this column."
+      "content-max-width": "Maximum width of the centered reading column; all docs content aligns to this column.",
+      "measure-prose": "Per-block maximum width for Latin running prose inside the reading column.",
+      "measure-prose-cjk": "Per-block maximum width for Chinese running prose; selected under :lang(zh)."
     }
   },
   "motion": {
