@@ -552,16 +552,16 @@
     }
   },
   "prompt-input": {
-    "description": "Agent conversation input area with a controlled single-line input, removable attachment chips, and a send/stop button that switches with the generating state.",
-    "whenToUse": "Collecting a controlled input at the bottom of an agent conversation, with removable attachments and a stop action while generating.",
+    "description": "Agent conversation input area: a rounded shell holding a controlled auto-growing multiline textarea, removable attachment chips, a bottom toolbar slot, and a send/stop button that switches with the generating state.",
+    "whenToUse": "Collecting a multiline controlled prompt at the bottom of an agent conversation, with removable attachments, toolbar controls such as model or effort, and a stop action while generating.",
     "whenNotToUse": [
       {
-        "case": "Multi-line long text or rich-text editing",
-        "useInstead": "Textarea or the app's own editor"
+        "case": "Only a single-line input with no attachments, toolbar or send state",
+        "useInstead": "Input"
       },
       {
-        "case": "Only a standalone input box with no attachments or send state",
-        "useInstead": "Input"
+        "case": "Rich text, inline mentions or formatted editing",
+        "useInstead": "The app's own editor"
       },
       {
         "case": "Only a one-off allow or deny confirmation",
@@ -570,18 +570,25 @@
     ],
     "variants": {},
     "states": {
-      "idle": "Waiting for input; the send button submits the form, and empty or whitespace-only content does not trigger onSubmit.",
-      "generating": "Generating: the form is marked aria-busy and the send button switches to stop; the button is disabled when onStop is not provided.",
-      "attachments": "With attachments, removable Chips render above the input; each Chip's remove button is separately focusable.",
-      "reduced-motion": "The send and stop icons swap immediately, with no scale or fade."
+      "idle": "Idle: the textarea accepts multiline input; Send is enabled when the text is non-whitespace or an attachment exists, and disabled otherwise so nothing submits.",
+      "generating": "Generating: the form is marked aria-busy and the send button switches to stop; Enter inserts a newline instead of submitting; the button is disabled when onStop is not provided.",
+      "attachments": "With attachments, removable Chips wrap above the textarea inside the shell; attachments alone are sendable, and each remove target is at least 24px on coarse pointers.",
+      "error": "Error: the textarea is marked aria-invalid and described by the message; the shell border becomes border-error-base; the message renders below the shell with role=alert; no default error copy.",
+      "disabled": "Disabled: the textarea and primary action are natively disabled; the shell carries data-disabled and opacity-50; toolbar controls must be disabled by the caller.",
+      "long-text": "Long text: the textarea grows with content without height animation, scrolls internally past 208px, and keeps the footer and Send pinned.",
+      "reduced-motion": "The send and stop icons replace each other immediately and attachment entry drops its translate and fade; height and layout never animate."
     },
-    "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />",
+    "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} error={error} keyboardHint=\"Press Enter to send, Shift+Enter for a new line.\" />",
     "counterExample": "<PromptInput value={value} onValueChange={setValue} onSubmit={send} /> (label is required)",
     "limits": {
-      "input": "Controlled single-line Input; an empty or whitespace-only string does not submit.",
-      "send": "Send and stop share one IconButton; its label switches between submitLabel and stopLabel.",
-      "attachments": "The remove button accessible name is fixed as Remove <label>.",
-      "form": "Enter submits through a native form submit; Enter inside the input can submit."
+      "input": "Controlled native multiline textarea; an empty or whitespace-only string with no attachments does not submit.",
+      "height": "Minimum height 56px on mobile / 48px from sm, maximum 208px; field-sizing-content is used first with a scrollHeight fallback on older browsers.",
+      "keyboard": "Enter submits when idle, not composing, not repeating and sendable; Shift+Enter inserts a newline; Cmd/Ctrl+Enter submits only while idle; IME, touch keyboards whose Enter has an empty code, and Escape are not hijacked.",
+      "send": "Send and stop share one 40px filled IconButton whose label switches between submitLabel and stopLabel; focus returns to the textarea with preventScroll after submit.",
+      "attachments": "The remove button accessible name is fixed as Remove <label>; attachments alone can be sent.",
+      "toolbar": "toolbar renders in the footer row left of the send or stop button; the row scrolls horizontally and the caller disables its controls.",
+      "hint": "keyboardHint is localizable, wired to the textarea through aria-describedby; pass an empty string to omit it.",
+      "error": "The error message comes from the caller and sets aria-invalid and aria-describedby on the textarea."
     }
   },
   "message": {

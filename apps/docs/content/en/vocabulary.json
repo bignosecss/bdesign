@@ -261,12 +261,12 @@
       "term": "Composer states",
       "aliases": ["composer morph", "send/stop toggle"],
       "category": "composer",
-      "description": "Attachment chip swaps and the send / stop button morph both complete within 150ms.",
-      "note": "The stop button must sit in the same position as the send button so users can “hold the same spot” to stop.",
-      "sayThis": "Morph the send button into a stop square while generating, and show attachments as removable chips.",
-      "impl": "morph motion.state-change · chip swap-in · Input body-md",
+      "description": "Attachments enter the composer shell as wrapping chips, and the send / stop button swaps both icon and state within 150ms.",
+      "note": "The stop button must sit in the same position as the send button so users can “hold the same spot” to stop; Enter sends, Shift+Enter adds a line, and height changes stay instant.",
+      "sayThis": "Grow a native textarea inside one rounded shell, wrap removable chips above it, and morph the send icon into a stop square while generating.",
+      "impl": "morph motion.state-change · row-in chip entry · textarea body-lg/body-md",
       "related": ["message-actions", "stick-to-bottom"],
-      "buildWith": ["PromptInput", "IconButton", "Chip", "Input", "--motion-state-change"]
+      "buildWith": ["PromptInput", "IconButton", "Chip", "Textarea", "--motion-state-change"]
     },
     {
       "id": "error-retry",

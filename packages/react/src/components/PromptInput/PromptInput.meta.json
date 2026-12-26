@@ -3,16 +3,16 @@
   "category": "Conversation",
   "status": "stable",
   "since": "0.4.0",
-  "description": "Agent 对话的输入区：受控单行输入、可移除附件 Chip，以及随生成态切换的发送/停止按钮。",
-  "whenToUse": "在 agent 对话底部收集一条受控输入，附带可移除附件，并在生成中提供停止动作。",
+  "description": "Agent 对话的输入区：圆角外壳内的受控自适应多行 textarea、可移除附件 Chip、底部工具栏插槽，以及随生成态切换的发送/停止按钮。",
+  "whenToUse": "在 agent 对话底部收集多行受控输入，附带可移除附件与模型/强度等工具控件，并在生成中提供停止动作。",
   "whenNotToUse": [
     {
-      "case": "多行长文本或富文本编辑",
-      "useInstead": "Textarea 或应用自己的编辑器"
+      "case": "只需要单行输入，没有附件、工具栏或发送状态",
+      "useInstead": "Input"
     },
     {
-      "case": "只需要一个独立输入框，没有附件和发送状态",
-      "useInstead": "Input"
+      "case": "需要富文本、行内提及或格式化编辑",
+      "useInstead": "应用自己的编辑器"
     },
     {
       "case": "只需要一次性的允许或拒绝确认",
@@ -21,36 +21,50 @@
   ],
   "variants": {},
   "states": {
-    "idle": "等待输入；发送按钮以 submit 提交表单，空内容或纯空白不会触发 onSubmit。",
-    "generating": "生成中：表单标记 aria-busy，发送按钮切换为停止；没有 onStop 时按钮禁用。",
-    "attachments": "有附件时在输入上方渲染可移除 Chip；每个 Chip 的移除按钮单独可聚焦。",
-    "reduced-motion": "发送与停止图标直接替换，去掉缩放与淡入。"
+    "idle": "空闲：textarea 可多行输入；内容非空白或存在附件时发送按钮可用，否则禁用且不提交。",
+    "generating": "生成中：表单标记 aria-busy，发送按钮切换为停止；Enter 不提交而换行；没有 onStop 时按钮禁用。",
+    "attachments": "有附件时在 textarea 上方换行渲染可移除 Chip；仅附件也可发送；移除按钮在粗指针下至少 24px。",
+    "error": "错误：textarea 标记 aria-invalid 并关联错误文案；外壳边框为 border-error-base；错误以 role=alert 渲染在外壳下方；无默认错误文案。",
+    "disabled": "禁用：textarea 与主按钮原生禁用，外壳带 data-disabled 与 opacity-50；工具栏控件由调用方同步禁用。",
+    "long-text": "长文本：textarea 随内容增长且不做高度动画，最大 208px 后内部滚动，底部工具栏与发送按钮保持固定。",
+    "reduced-motion": "发送与停止图标直接替换，附件入场不做位移或淡入；高度与布局始终不参与动画。"
   },
   "limits": {
-    "input": "受控单行 Input；空字符串或纯空白不会提交。",
-    "send": "发送/停止是同一个 IconButton，label 随状态变为 submitLabel 或 stopLabel。",
-    "attachments": "移除按钮的无障碍名称固定为 Remove <label>。",
-    "form": "回车提交走原生 form submit；Enter 在输入框内可提交。"
+    "input": "受控原生多行 textarea；空字符串、纯空白且无附件不会提交。",
+    "height": "最小高度 56px（移动）/ 48px（sm 及以上），最大 208px；优先 field-sizing-content，旧浏览器用 scrollHeight 回退。",
+    "keyboard": "Enter 在空闲、非输入法组合、未长按且可发送时提交；Shift+Enter 换行；Cmd/Ctrl+Enter 仅空闲时提交；IME、Enter code 为空的触摸键盘与 Escape 均不劫持。",
+    "send": "发送/停止共用一个 40px filled IconButton，label 随状态在 submitLabel 与 stopLabel 间切换；提交后以 preventScroll 恢复 textarea 焦点。",
+    "attachments": "移除按钮的无障碍名称固定为 Remove <label>；仅附件也可发送。",
+    "toolbar": "toolbar 渲染在底部工具行的发送按钮左侧；禁用与溢出由调用方与工具行滚动处理。",
+    "hint": "keyboardHint 为本地化文案，经 aria-describedby 关联到 textarea；传空字符串可省略。",
+    "error": "错误文案由调用方提供，同时设置 aria-invalid 与 aria-describedby。"
   },
-  "aliases": ["composer", "prompt input", "chat input", "message composer"],
-  "replaces": ["手写表单 + 发送图标按钮", "手写附件 chip 移除按钮"],
-  "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />",
+  "aliases": ["composer", "prompt input", "chat input", "message composer", "multiline composer"],
+  "replaces": ["手写自适应 textarea 输入区 + 发送图标按钮", "手写附件 chip 移除按钮"],
+  "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} error={error} keyboardHint=\"Press Enter to send, Shift+Enter for a new line.\" />",
   "counterExample": "<PromptInput value={value} onValueChange={setValue} onSubmit={send} />（label 必填）",
   "tokens": [
     "--surface-default",
-    "--surface-raised",
-    "--surface-muted",
+    "--border-control",
     "--border-default",
-    "--border-strong",
     "--content-primary",
     "--content-secondary",
-    "--accent-base",
+    "--focus-ring",
+    "--error-base",
+    "--button-primary-bg",
+    "--button-primary-fg",
     "--accent-container",
     "--accent-container-foreground",
-    "--focus-ring",
+    "--accent-muted-container",
+    "--rounded-2xl",
     "--rounded-full",
+    "--text-body-lg",
+    "--text-body-md",
+    "--text-body-sm",
+    "--text-label-sm",
     "--motion-state-change-duration",
     "--motion-state-change-timing-function",
-    "--motion-row-in-duration"
+    "--motion-row-in-duration",
+    "--motion-row-in-timing-function"
   ]
 }

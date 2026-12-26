@@ -221,12 +221,14 @@
   },
   "PromptInput": {
     "keyboard": [
-      "Enter in the input submits the native form; while generating the button switches to stop.",
-      "The attachment remove button and the send/stop button are both separately focusable."
+      "Enter submits when idle, composition is inactive, the key is not repeating and the draft has text or an attachment; Shift+Enter inserts a newline at any time.",
+      "IME composition and touch keyboards whose Enter has an empty code never submit; Cmd/Ctrl+Enter submits only while idle; Escape is not hijacked.",
+      "The textarea, attachment remove buttons, toolbar controls and the send/stop button are separately focusable; focus returns to the textarea with preventScroll after a submit."
     ],
     "semantics": [
-      "label is associated with the input through an sr-only label; the form is marked aria-busy while generating.",
-      "The send/stop IconButton's accessible name switches with state; the icon is aria-hidden."
+      "label names the textarea through an sr-only label; keyboardHint and error are wired through aria-describedby, and error has role=alert with aria-invalid on the textarea.",
+      "The form is marked aria-busy while generating; the send/stop IconButton switches its accessible name between submitLabel and stopLabel, and its icons are aria-hidden.",
+      "Attachments render as Chips above the textarea inside the shell, each remove button is named Remove <label>, and the shell carries data-disabled with opacity-50 while disabled."
     ]
   },
   "Questionnaire": {

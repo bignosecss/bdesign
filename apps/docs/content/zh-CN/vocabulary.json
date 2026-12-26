@@ -261,12 +261,12 @@
       "term": "Composer states",
       "aliases": ["composer morph", "send/stop toggle"],
       "category": "composer",
-      "description": "附件 chip 与发送 / 停止按钮的形变，都要在 150ms 内完成。",
-      "note": "停止按钮必须和发送按钮同位置，用户才能“按住同一个地方”中止。",
-      "sayThis": "Morph the send button into a stop square while generating, and show attachments as removable chips.",
-      "impl": "morph motion.state-change · chip swap-in · Input body-md",
+      "description": "附件 chip 进入圆角外壳并换行排列，发送 / 停止按钮在 150ms 内切换图标与状态。",
+      "note": "停止按钮必须和发送按钮同位置，用户才能“按住同一个地方”中止；Enter 发送、Shift+Enter 换行，高度变化不做动画。",
+      "sayThis": "Grow a native textarea inside one rounded shell, wrap removable chips above it, and morph the send icon into a stop square while generating.",
+      "impl": "morph motion.state-change · row-in chip entry · textarea body-lg/body-md",
       "related": ["message-actions", "stick-to-bottom"],
-      "buildWith": ["PromptInput", "IconButton", "Chip", "Input", "--motion-state-change"]
+      "buildWith": ["PromptInput", "IconButton", "Chip", "Textarea", "--motion-state-change"]
     },
     {
       "id": "error-retry",
