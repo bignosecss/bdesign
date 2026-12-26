@@ -1,6 +1,5 @@
 {
   "chooser": {
-    "lead": "选择适合项目的安装方式。",
     "aria": "安装方式",
     "cli": {
       "title": "源码分发（shadcn CLI）",
@@ -13,24 +12,22 @@
   },
   "cli": {
     "heading": "通过 shadcn CLI 安装（源码分发）",
-    "intro": "shadcn CLI 把 @bdesign/<slug> 对应的组件源码复制进项目，文件归你所有，可以直接阅读和修改。@bdesign 是 components.json 里的 registry 命名空间，与 npm 包名无关。",
-    "prereq": "需要 React 19、Tailwind v4，以及已初始化的 shadcn 项目（components.json 与 tsconfig/jsconfig 中的 @/* 路径别名）。",
+    "intro": "CLI 把 @bdesign/<slug> 源码复制进项目，归你所有并可修改。",
+    "prereq": "需要 React 19、Tailwind v4 与已初始化的 shadcn 项目（components.json、`@/*` 路径别名）。",
     "registryHeading": "配置 @bdesign 命名空间",
-    "registryLead": "在 components.json 的 registries 中加入 @bdesign，也可以用 CLI 命令添加同一项。",
+    "registryLead": "在 components.json 的 registries 中加入 @bdesign，或用 CLI：",
     "registriesTitle": "components.json",
     "registryAddTitle": "bash · 添加命名空间",
     "addHeading": "添加组件",
-    "addLead": "把 button 换成任意组件 slug。完整列表见 [CLI 注册表](/docs/resources/registry)，catalog 地址为 `https://bdesign.bignose.xyz/r/registry.json`。",
+    "addLead": "把 button 换成任意 slug；完整列表见 [CLI 注册表](/docs/resources/registry)，目录地址：`https://bdesign.bignose.xyz/r/registry.json`。",
     "addTitle": "bash · 添加组件",
-    "rewriteNote": "CLI 按 components.json 的 aliases（默认 @/components/ui/<slug>.tsx 与 @/lib/*）写入源码，并安装 @pterosaurscannotfly/bdesign。它把 `@import \"@pterosaurscannotfly/bdesign/tailwind.css\"`、`@import \"@pterosaurscannotfly/bdesign/styles.css\"`、md-state 与 Chat 共享样式注入 components.json 指定的 CSS 文件。token 始终来自 npm 包，不会复制进项目。",
     "importNote": "从复制后的文件导入组件。",
     "cliTitle": "SaveButton.tsx · 源码复制"
   },
   "npm": {
     "heading": "通过 npm 安装",
-    "body": "应用需要 React 与 React DOM 19 或更高版本。如果项目不使用 Tailwind，或需要版本化的编译 CSS，安装 @pterosaurscannotfly/bdesign-react。它依赖 @pterosaurscannotfly/bdesign，两个包共享同一版本 v{version}。styles.css 已包含 token 与组件用到的工具类，因此不需要 Tailwind。",
+    "body": "不使用 Tailwind 或需要版本化编译 CSS 的应用，可安装 @pterosaurscannotfly/bdesign-react（需要 React 与 React DOM 19 或更高版本）；它依赖 @pterosaurscannotfly/bdesign，两者共享版本 v{version}。styles.css 已包含 token，不需要 Tailwind。",
     "installTitle": "bash · 安装 npm 包",
-    "importNote": "导入编译后的样式与组件。",
     "npmTitle": "SaveForm.tsx · 编译包"
   },
   "usage": {
@@ -39,12 +36,11 @@
   },
   "tailwind": {
     "heading": "Tailwind（可选）",
-    "body": "在自己的代码里使用 token 工具类时，在 @import \"tailwindcss\" 之后导入 @pterosaurscannotfly/bdesign/tailwind.css。它把 DESIGN.md 的语义色、圆角、字阶、阴影与缓动映射到 Tailwind v4。shadcn CLI 会自动注入，用 CLI 安装时可以跳过这一节。",
+    "body": "在 `@import \"tailwindcss\"` 之后导入 `@pterosaurscannotfly/bdesign/tailwind.css`，把 DESIGN.md 的 token 映射到 Tailwind v4。shadcn CLI 会自动注入。",
     "title": "app.css"
   },
   "nextSteps": {
     "heading": "下一步",
-    "lead": "在应用里渲染上面的片段，看到按钮即表示安装成功。接下来查看[组件目录](/docs/components)、[CLI 注册表](/docs/resources/registry)与[基础](/docs/foundations)。",
-    "repoNote": "在仓库中开发或运行校验命令时，见 [README](https://github.com/bignosecss/bdesign/blob/main/README.zh-CN.md) 与 [AGENTS.md 命令表](https://github.com/bignosecss/bdesign/blob/main/AGENTS.md)。"
+    "lead": "在应用里渲染上面的片段，看到按钮即表示安装成功。接下来查看[组件目录](/docs/components)、[CLI 注册表](/docs/resources/registry)与[基础](/docs/foundations)。"
   }
 }
