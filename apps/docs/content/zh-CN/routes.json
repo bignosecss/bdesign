@@ -224,31 +224,19 @@
     "/": {
       "kind": "home",
       "title": "bdesign — 一套能自我验证的设计系统",
-      "description": "把颜色、字体、间距、布局、圆角、阴影和动效收进 DESIGN.md 一个事实源；组件只暴露语义角色，一条 pnpm check 验证生成物没有漂移。",
+      "description": "面向产品界面的小型设计系统：由一份 DESIGN.md 规范定义，用一条命令验证没有漂移。",
       "navLabel": "首页"
     },
     "/docs": {
       "kind": "docs",
       "title": "介绍",
-      "heading": "bdesign 设计系统",
-      "description": "把颜色、字体、间距、布局、圆角、阴影和动效收进 DESIGN.md 一个事实源，把组件收成语义 API，再用一条命令证明它们没有漂移。",
+      "heading": "介绍",
+      "description": "查看在线组件，再按正在构建的内容选择下一页。",
       "navLabel": "介绍",
       "toc": [
         {
-          "id": "principles",
-          "label": "四个原则"
-        },
-        {
           "id": "live-demo",
           "label": "正在运行的组件"
-        },
-        {
-          "id": "how-it-works",
-          "label": "运作方式"
-        },
-        {
-          "id": "quality",
-          "label": "质量从哪里来"
         },
         {
           "id": "start",

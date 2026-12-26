@@ -1,39 +1,7 @@
 {
-  "principlesHeading": "Four principles",
-  "principles": [
-    {
-      "title": "Single source of truth",
-      "body": "DESIGN.md holds values, usage, and rationale together; CSS, JSON, and types are generated from it, and drift fails."
-    },
-    {
-      "title": "Semantic components",
-      "body": "Components expose only variant, size, tone, and state; there is no style API such as color, padding, or fontSize."
-    },
-    {
-      "title": "Verifiable",
-      "body": "A single pnpm check verifies structure, light/dark parity, WCAG contrast, prose coverage, component contracts, and the registry dependency graph."
-    },
-    {
-      "title": "Self-documenting",
-      "body": "The docs site itself is built with bdesign."
-    }
-  ],
   "liveDemo": {
     "heading": "Live components",
-    "lead": "The first page renders the real Field, Toast, and Tabs components directly."
-  },
-  "howItWorks": {
-    "heading": "How it works",
-    "lead": "build.mjs compiles DESIGN.md into CSS, the Tailwind bridge, JSON, and types; check.mjs regenerates everything and compares it against disk; components consume semantic tokens, and the docs site builds itself from those components and exports the @bdesign source registry at /r/*.json. Doc pages use a full-bleed shell and a centered {contentMaxWidth} reading column."
-  },
-  "quality": {
-    "heading": "Where quality comes from",
-    "items": [
-      "build.mjs converts every color to OKLCH and asserts it round-trips exactly to the original hex.",
-      "check.mjs regenerates artifacts in memory and fails when disk is stale.",
-      "Every semantic role states Use / Avoid / Why.",
-      "Every component's meta.json states when not to use it and names the alternative component."
-    ]
+    "lead": "Field, Toast, and Tabs run live below."
   },
   "start": {
     "heading": "Where to start",

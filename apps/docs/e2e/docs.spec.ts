@@ -629,31 +629,30 @@ test.describe("docs information architecture", () => {
     await expect(page).not.toHaveURL(/#/);
   });
 
-  test("docs introduction keeps live demos and start links", async ({ page }) => {
+  test("docs introduction keeps live components and start links", async ({ page }) => {
     await page.goto("/docs/", { waitUntil: "networkidle" });
 
-    await expect(
-      page.getByRole("heading", { level: 1, name: "bdesign design system" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Introduction" })).toBeVisible();
     const toc = page.getByRole("navigation", { name: en.toc.navAria });
-    for (const label of [
-      "Four principles",
-      "Live components",
-      "How it works",
-      "Where quality comes from",
-      "Where to start",
-    ]) {
+    await expect(toc.getByRole("link")).toHaveCount(2);
+    for (const label of ["Live components", "Where to start"]) {
       await expect(toc.getByRole("link", { name: label })).toBeVisible();
     }
 
     const main = page.getByRole("main");
     await expect(main).toContainText(
-      "Bring color, type, spacing, layout, radius, shadow, and motion into one DESIGN.md source of truth",
+      "See live components and pick the next page for what you are building.",
     );
-    await expect(main).toContainText("full-bleed shell");
-    await expect(main).toContainText("reading column");
-    await expect(main).toContainText("48rem");
-    await expect(main).not.toContainText("breakout");
+    for (const removed of [
+      "Four principles",
+      "How it works",
+      "Where quality comes from",
+      "full-bleed shell",
+      "breakout",
+    ]) {
+      await expect(main).not.toContainText(removed);
+    }
+    await expect(main.locator("[data-arch-media]")).toHaveCount(0);
     for (const href of [
       "/docs/getting-started/",
       "/docs/foundations/",

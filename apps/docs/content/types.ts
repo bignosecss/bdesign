@@ -340,7 +340,6 @@ export type HomeContent = {
     primaryAction: string;
     secondaryAction: string;
   };
-  facts: { components: string; demos: string; foundations: string; roles: string };
   showcase: { title: string; lead: string };
   principles: {
     title: string;
@@ -351,7 +350,6 @@ export type HomeContent = {
   howItWorks: {
     title: string;
     lead: string;
-    linkLabel: string;
     steps: { name: string; body: string }[];
   };
   quickStart: {
@@ -374,11 +372,7 @@ export type HomeContent = {
 };
 
 export type DocsIntroContent = {
-  principlesHeading: string;
-  principles: { title: string; body: string }[];
   liveDemo: { heading: string; lead: string };
-  howItWorks: { heading: string; lead: string };
-  quality: { heading: string; items: string[] };
   start: {
     heading: string;
     lead: string;

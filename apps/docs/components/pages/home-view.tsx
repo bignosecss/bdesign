@@ -14,7 +14,7 @@ import { getChatCategories, getChatTerms } from "@/lib/chat-vocabulary";
 import { getHome, getShowcase } from "@/lib/content/pages";
 import { highlight } from "@/lib/highlight";
 import { localePath, type Locale } from "@/lib/i18n";
-import { foundations, quickStartHref } from "@/lib/nav";
+import { quickStartHref } from "@/lib/nav";
 import { categories, registry } from "@/lib/registry";
 import { releaseVersion } from "@/lib/release";
 import { buildJsonLdGraph, routeMetaFor } from "@/lib/seo";
@@ -69,8 +69,6 @@ export async function HomeView({ locale }: { locale: Locale }) {
   const showcase = getShowcase(locale);
   const meta = routeMetaFor(locale, "/");
   const usageHtml = await highlight(content.quickStart.code);
-  const demoCount = registry.reduce((total, entry) => total + entry.demos.length, 0);
-  const roleCount = Object.keys(tokens.colors.light).length;
   const chatTerms = getChatTerms(locale);
   const chatCategories = getChatCategories(locale);
 
@@ -92,12 +90,6 @@ export async function HomeView({ locale }: { locale: Locale }) {
       sample: item.sample,
     }));
 
-  const facts = [
-    { value: registry.length, label: content.facts.components },
-    { value: demoCount, label: content.facts.demos },
-    { value: foundations.length, label: content.facts.foundations },
-    { value: roleCount, label: content.facts.roles },
-  ];
   const exploreValues = {
     terms: chatTerms.length,
     categories: chatCategories.length,
@@ -155,15 +147,6 @@ export async function HomeView({ locale }: { locale: Locale }) {
               </Button>
             </div>
           </div>
-
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-4">
-            {facts.map((fact) => (
-              <div key={fact.label} className="flex flex-col gap-0.5">
-                <dt className="text-label-sm text-content-secondary">{fact.label}</dt>
-                <dd className="font-mono text-headline-md text-content-primary">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
         </section>
 
         <section id="showcase" aria-labelledby="showcase-title" className="flex flex-col gap-8">
@@ -215,14 +198,10 @@ export async function HomeView({ locale }: { locale: Locale }) {
               {content.howItWorks.steps.map((step) => (
                 <li key={step.name} className="flex min-w-0 flex-col gap-0.5">
                   <span className="font-mono text-label-sm text-content-primary">{step.name}</span>
-                  <span className="text-body-sm text-content-secondary">{step.body}</span>
+                  <span className="text-body-md text-content-secondary">{step.body}</span>
                 </li>
               ))}
             </ol>
-
-            <Link href={localePath(locale, "/docs/resources/design-md")} className={linkClasses}>
-              {content.howItWorks.linkLabel}
-            </Link>
           </div>
 
           <ArchitectureFigure locale={locale} />
@@ -262,10 +241,10 @@ export async function HomeView({ locale }: { locale: Locale }) {
           <div className="grid gap-10 lg:grid-cols-2">
             <article className="flex min-w-0 flex-col gap-4">
               <div className="flex flex-col gap-1">
-                <Heading level={3} size="lg">
+                <Heading level={3} size="md">
                   {content.explore.aiTitle}
                 </Heading>
-                <Text as="p" size="body-sm" tone="secondary">
+                <Text as="p" size="body-md" tone="secondary">
                   <RichText text={content.explore.aiLead} locale={locale} values={exploreValues} />
                 </Text>
               </div>
@@ -274,24 +253,16 @@ export async function HomeView({ locale }: { locale: Locale }) {
                   <div key={moment.title} className="flex flex-col gap-0.5">
                     <dt>
                       <span className="text-label-sm text-content-primary">{moment.title}</span>
-                      <span
-                        lang={locale === "zh-CN" ? "zh-CN" : "en"}
-                        className="ml-1.5 text-caption text-content-tertiary"
-                      >
-                        {moment.gloss}
-                      </span>
+                      {locale === "zh-CN" ? (
+                        <span lang="zh-CN" className="ml-1.5 text-label-sm text-content-tertiary">
+                          {moment.gloss}
+                        </span>
+                      ) : null}
                     </dt>
-                    <dd className="text-body-sm text-content-secondary">{moment.body}</dd>
+                    <dd className="text-body-md text-content-secondary">{moment.body}</dd>
                   </div>
                 ))}
               </dl>
-              <ul className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-caption text-content-secondary">
-                {chatTerms.slice(0, 12).map((term) => (
-                  <li key={term.id} lang="en">
-                    {term.term}
-                  </li>
-                ))}
-              </ul>
               <Link
                 href={localePath(locale, "/docs/components/chat")}
                 className={`mt-auto ${linkClasses}`}
@@ -302,10 +273,10 @@ export async function HomeView({ locale }: { locale: Locale }) {
 
             <article className="flex min-w-0 flex-col gap-4">
               <div className="flex flex-col gap-1">
-                <Heading level={3} size="lg">
+                <Heading level={3} size="md">
                   {content.explore.categoriesTitle}
                 </Heading>
-                <Text as="p" size="body-sm" tone="secondary">
+                <Text as="p" size="body-md" tone="secondary">
                   <RichText
                     text={content.explore.categoriesLead}
                     locale={locale}
@@ -326,7 +297,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
                     >
                       <span className="flex items-baseline justify-between gap-3">
                         <span className="text-label-md text-content-primary">{category.name}</span>
-                        <span className="font-mono text-caption text-content-tertiary">
+                        <span className="text-label-sm text-content-tertiary tabular-nums">
                           {String(category.components.length).padStart(2, "0")}
                         </span>
                       </span>
