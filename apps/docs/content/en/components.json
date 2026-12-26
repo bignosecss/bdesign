@@ -802,7 +802,7 @@
     }
   },
   "tool-call": {
-    "description": "One-line tool-call card that gives the conclusion collapsed and the evidence expanded; expansion changes layout instantly and animates only opacity and translate.",
+    "description": "One tool call on a flat Trace line: the conclusion collapsed and the evidence expanded; expansion changes layout instantly and animates only opacity and translate.",
     "whenToUse": "Collapsing a tool call into one expandable line that keeps input / output evidence in the conversation without dumping raw JSON.",
     "whenNotToUse": [
       {
@@ -820,13 +820,13 @@
     ],
     "variants": {},
     "states": {
-      "queued": "Waiting to run: shows a neutral dot on the left.",
-      "running": "Running: the spinning arc plays and the status name is supplied through sr-only.",
-      "done": "Done: the spinning arc crossfades into a checkmark.",
-      "error": "Failed: the left dot switches to the error colour.",
+      "queued": "Waiting to run: shows a bare clock icon; the status name is supplied through sr-only.",
+      "running": "Running: the spinning arc plays, the title carries shimmer, and the status name is supplied through sr-only.",
+      "done": "Done: shows a bare check icon.",
+      "error": "Failed: shows a bare alert triangle and the title uses the error colour.",
       "collapsed": "Collapsed by default; shows only the title, status, meta, and chevron.",
-      "expanded": "The expanded panel shows children; only opacity / translate transition.",
-      "reduced-motion": "The chevron rotation and panel fade and translation complete immediately."
+      "expanded": "The expanded content is indented under a left hairline; only opacity / translate transition.",
+      "reduced-motion": "The chevron rotation and panel fade and translation complete immediately; shimmer is static."
     },
     "example": "<ToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>…</ToolCall>",
     "counterExample": "<ToolCall title=\"Searched the web\" status=\"running\">…</ToolCall> nested in ToolTimeline (choose one or the other)",

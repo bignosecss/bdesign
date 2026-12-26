@@ -1035,7 +1035,7 @@
       "slug": "tool-call",
       "title": "ToolCall 组件",
       "heading": "ToolCall",
-      "description": "一行工具调用卡片，折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
+      "description": "共享扁平 Trace 行上的单次工具调用，折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
       "navLabel": "ToolCall"
     },
     "/docs/components/tool-timeline": {

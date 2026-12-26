@@ -1035,7 +1035,7 @@
       "slug": "tool-call",
       "title": "ToolCall",
       "heading": "ToolCall",
-      "description": "One-line tool-call card that gives the conclusion collapsed and the evidence expanded; expansion changes layout instantly and animates only opacity and translate.",
+      "description": "One tool call on a flat Trace line that gives the conclusion collapsed and the evidence expanded; expansion changes layout instantly and animates only opacity and translate.",
       "navLabel": "ToolCall"
     },
     "/docs/components/tool-timeline": {
