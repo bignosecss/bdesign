@@ -927,7 +927,7 @@
       "slug": "chat",
       "title": "Chat",
       "heading": "Chat",
-      "description": "Layout root for an agent conversation that stacks the message list, composer, and artifact panel in one column.",
+      "description": "Layout root for an agent conversation: stacks the message list, composer and artifact panel in one column, or overlays the composer on the bottom edge of the transcript through the composer slot.",
       "navLabel": "Chat"
     },
     "/docs/components/code-block": {
@@ -959,7 +959,7 @@
       "slug": "inline-citation",
       "title": "InlineCitation",
       "heading": "InlineCitation",
-      "description": "Inline full-radius citation pill that opens an overlay-level source card on hover or focus.",
+      "description": "Quiet inline citation text trigger with no outlined circular badge; hover or focus opens a source card at overlay elevation.",
       "navLabel": "InlineCitation"
     },
     "/docs/components/markdown": {
@@ -967,7 +967,7 @@
       "slug": "markdown",
       "title": "Markdown",
       "heading": "Markdown",
-      "description": "Renders assistant answers as GFM: headings, lists, tables, blockquotes, links, inline code and fenced code; raw HTML is ignored, links are validated, and fenced code goes through CodeBlock.",
+      "description": "Renders assistant answers as GFM: headings, lists, tables, blockquotes, links, inline code and fenced code; raw HTML is ignored, links are validated, fenced code goes through CodeBlock, and streaming answers blur in newly arrived words.",
       "navLabel": "Markdown"
     },
     "/docs/components/prompt-input": {
@@ -975,7 +975,7 @@
       "slug": "prompt-input",
       "title": "PromptInput",
       "heading": "PromptInput",
-      "description": "Agent conversation input area: a rounded shell holding a controlled auto-growing multiline textarea, removable attachment chips, a bottom toolbar slot, and a send/stop button that switches with the generating state.",
+      "description": "Single-layer agent composer: a rounded shell holding queued follow-up rows, removable attachment chips, a controlled auto-growing multiline textarea, a split footer toolbar, and a send/stop button that switches with the generating state.",
       "navLabel": "PromptInput"
     },
     "/docs/components/message": {
@@ -991,7 +991,7 @@
       "slug": "message-scroller",
       "title": "MessageScroller",
       "heading": "MessageScroller",
-      "description": "Focusable scroll region for messages; stickToBottom keeps the newest message in view and offers Jump to latest after the user scrolls away.",
+      "description": "Focusable scroll region for messages; stickToBottom keeps the newest message in view and offers Jump to latest after the user scrolls away, and the bottom reserves --chat-composer-inset for an overlay composer.",
       "navLabel": "MessageScroller"
     },
     "/docs/components/message-rail": {
@@ -1015,7 +1015,7 @@
       "slug": "streaming-text",
       "title": "StreamingText",
       "heading": "StreamingText",
-      "description": "Four streaming text presentations: new-block fade-in, trailing block caret, typewriter, and committed markdown fragments.",
+      "description": "Five streaming text presentations: new-block fade-in, trailing block caret, typewriter, per-word blur-in for streamed plain text, and committed markdown fragments.",
       "navLabel": "StreamingText"
     },
     "/docs/components/tool-call": {
@@ -1023,7 +1023,7 @@
       "slug": "tool-call",
       "title": "ToolCall",
       "heading": "ToolCall",
-      "description": "One-line tool-call card that gives the conclusion collapsed and the evidence expanded; expansion changes layout instantly and animates only opacity and translate.",
+      "description": "One tool call on a flat Trace line: the conclusion collapsed and the evidence expanded; expansion changes layout instantly and animates only opacity and translate.",
       "navLabel": "ToolCall"
     },
     "/docs/components/tool-timeline": {
@@ -1031,7 +1031,7 @@
       "slug": "tool-timeline",
       "title": "ToolTimeline",
       "heading": "ToolTimeline",
-      "description": "Ordered tool rows on a vertical rail; new rows enter with row-in and state dots crossfade from a spinning arc to a checkmark.",
+      "description": "Flat ordered tool rows: each row pairs a bare status icon or tool icon with its label, the running title carries shimmer, new rows enter with row-in, and there is no vertical rail or circular base.",
       "navLabel": "ToolTimeline"
     },
     "/docs/components/model-selector": {
@@ -1047,7 +1047,7 @@
       "slug": "plan",
       "title": "Plan",
       "heading": "Plan",
-      "description": "Ordered plan of work with a per-step status mark and done-count summary; reuses the Trace shell and collapses from its heading row.",
+      "description": "Ordered plan of work shown through a flat Trace summary row with the running-title shimmer and a done-count summary; expanded steps use bare status icons and no cards.",
       "navLabel": "Plan"
     },
     "/docs/components/reasoning": {
@@ -1055,7 +1055,7 @@
       "slug": "reasoning",
       "title": "Reasoning",
       "heading": "Reasoning",
-      "description": "Collapsible reasoning copy shown while a model thinks: ordered steps or free-form text, a streaming caret and status, with the Trace disclosure supplying keyboard and screen-reader semantics.",
+      "description": "Collapsible reasoning content shown while a model thinks: a flat Trace row carries status and the running-title shimmer, expanded content shows ordered steps or free text without numbered circles, plus a streaming caret.",
       "navLabel": "Reasoning"
     },
     "/docs/components/sources": {
@@ -1063,7 +1063,7 @@
       "slug": "sources",
       "title": "Sources",
       "heading": "Sources",
-      "description": "Accessible ordered list of cited sources: each item is a keyboard-reachable link with its title and domain, ordered to match InlineCitation numbers.",
+      "description": "Collapsible cited sources: a single flat Trace row collapsed by default, expanding to keyboard-reachable title and domain links in citation order, with no numbered circle bases.",
       "navLabel": "Sources"
     },
     "/docs/components/terminal": {
@@ -1079,7 +1079,7 @@
       "slug": "trace",
       "title": "Trace",
       "heading": "Trace",
-      "description": "Shared Agent step shell: one card with a status mark, heading, optional meta or action and an optional collapsible detail body; expansion changes layout immediately and animates only opacity and translate.",
+      "description": "Shared flat Agent step row: a bare status icon or custom icon, title, optional meta, trailing action and collapsible detail; expanded content is indented under a left hairline and only opacity and translate animate.",
       "navLabel": "Trace"
     },
     "/docs/components/menu": {

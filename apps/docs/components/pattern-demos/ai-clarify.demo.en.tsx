@@ -11,8 +11,8 @@ import {
   type QuestionnaireAnswer,
   type QuestionnaireItem,
 } from "@bdesign-react/Questionnaire";
-import { StatusIndicator } from "@bdesign-react/StatusIndicator";
 import { StreamingText } from "@bdesign-react/StreamingText";
+import { Trace } from "@bdesign-react/Trace";
 import { useEffect, useState } from "react";
 import {
   ScenarioStage,
@@ -37,7 +37,7 @@ export const ClarifyBeforeActing = () => {
   };
 
   const drafting = step >= 2 || summary !== null;
-  const statusLabel = finished
+  const traceTitle = finished
     ? "Drafted the email newsletter"
     : drafting
       ? "Drafting the email newsletter…"
@@ -46,23 +46,37 @@ export const ClarifyBeforeActing = () => {
   return (
     <ScenarioStage slug="clarify" title="Clarify before acting" controller={controller}>
       <StageSurface>
-        <Chat className="min-h-0 flex-1">
-          <MessageScroller
-            label="Clarify conversation"
-            className="min-h-0 flex-1 rounded-lg bg-surface-default"
-          >
+        <Chat
+          className="h-full min-h-0 flex-1"
+          composerPlacement="overlay"
+          composer={
+            <div className="bg-surface-default px-2 pb-2 pt-3">
+              <PromptInput
+                label="Message"
+                placeholder="Ask a follow-up…"
+                submitLabel="Send"
+                stopLabel="Stop generating"
+                value={value}
+                onValueChange={setValue}
+                onSubmit={() => setValue("")}
+              />
+            </div>
+          }
+        >
+          <MessageScroller label="Clarify conversation" className="min-h-0 flex-1">
             <Message from="user">
               <Bubble>Can you prep something for the launch?</Bubble>
             </Message>
             {step >= 1 ? (
               <Message from="assistant">
                 <div className="flex flex-col gap-2">
-                  <StreamingText variant="typewriter" text="Sure — I need three details first." />
-                  <StatusIndicator
-                    variant={finished ? "phase" : drafting ? "shimmer" : "dots"}
-                    label={statusLabel}
-                    state={finished ? "done" : "working"}
+                  <StreamingText
+                    variant="blur-in"
+                    text="Sure — I need three details first."
+                    streaming={step === 1 && !controller.reducedMotion}
+                    caret={false}
                   />
+                  <Trace title={traceTitle} status={finished ? "done" : "running"} />
                 </div>
               </Message>
             ) : null}
@@ -87,21 +101,12 @@ export const ClarifyBeforeActing = () => {
             ) : null}
             {step >= 3 ? (
               <Message from="assistant">
-                <Markdown streaming={!finished && !controller.reducedMotion} flash>
+                <Markdown streaming={!finished && !controller.reducedMotion} flash caret={false}>
                   {finished ? RESULT_MARKDOWN : RESULT_LEAD}
                 </Markdown>
               </Message>
             ) : null}
           </MessageScroller>
-          <PromptInput
-            label="Message"
-            placeholder="Ask a follow-up…"
-            submitLabel="Send"
-            stopLabel="Stop generating"
-            value={value}
-            onValueChange={setValue}
-            onSubmit={() => setValue("")}
-          />
         </Chat>
       </StageSurface>
     </ScenarioStage>

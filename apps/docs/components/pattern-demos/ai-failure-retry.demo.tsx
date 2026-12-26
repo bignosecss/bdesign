@@ -6,7 +6,6 @@ import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
-import { StatusIndicator } from "@bdesign-react/StatusIndicator";
 import { ToolTimeline, type ToolTimelineItem } from "@bdesign-react/ToolTimeline";
 import { useEffect, useState } from "react";
 import {
@@ -46,13 +45,6 @@ export const FailureAndRetry = () => {
       : finished
         ? "2 步完成"
         : "正在执行第 2/2 步";
-  const statusLabel = failed
-    ? "同步失败"
-    : retrying
-      ? "正在重试发布说明…"
-      : finished
-        ? "已同步更新日志"
-        : "正在同步更新日志…";
 
   const retry = () => {
     if (controller.gate !== "retry") return;
@@ -63,29 +55,40 @@ export const FailureAndRetry = () => {
   return (
     <ScenarioStage slug="failure-retry" title="失败与重试" controller={controller}>
       <StageSurface>
-        <Chat className="min-h-0 flex-1">
+        <Chat
+          className="h-full min-h-0 flex-1"
+          composerPlacement="overlay"
+          composer={
+            <div className="bg-surface-default px-2 pb-2 pt-3">
+              <PromptInput
+                label="消息"
+                placeholder="继续提问…"
+                submitLabel="发送"
+                stopLabel="停止生成"
+                value={value}
+                onValueChange={setValue}
+                onSubmit={() => setValue("")}
+              />
+            </div>
+          }
+        >
           <MessageScroller
             label="重试对话"
-            className="min-h-0 flex-1 rounded-lg bg-surface-default"
+            stickToBottom
+            jumpLabel="跳到最新"
+            className="min-h-0 flex-1"
           >
             <Message from="user" label="用户消息">
               <Bubble>同步更新日志并起草发布说明。</Bubble>
             </Message>
             {step >= 1 ? (
               <Message from="assistant" label="同步进度">
-                <div className="flex w-full flex-col gap-3">
-                  <StatusIndicator
-                    variant={failed || finished ? "phase" : "shimmer"}
-                    label={statusLabel}
-                    state={failed ? "error" : finished ? "done" : "working"}
-                  />
-                  <ToolTimeline
-                    label="同步步骤"
-                    heading={heading}
-                    className="max-w-72"
-                    items={items}
-                  />
-                </div>
+                <ToolTimeline
+                  label="同步步骤"
+                  heading={heading}
+                  className="max-w-md"
+                  items={items}
+                />
               </Message>
             ) : null}
             {failed ? (
@@ -102,7 +105,7 @@ export const FailureAndRetry = () => {
             ) : null}
             {retrying ? (
               <Message from="assistant" label="助手消息" state="streaming">
-                <Markdown streaming={!controller.reducedMotion} flash>
+                <Markdown streaming={!controller.reducedMotion} flash caret={false}>
                   {RETRY_MARKDOWN}
                 </Markdown>
               </Message>
@@ -113,15 +116,6 @@ export const FailureAndRetry = () => {
               </Message>
             ) : null}
           </MessageScroller>
-          <PromptInput
-            label="消息"
-            placeholder="继续提问…"
-            submitLabel="发送"
-            stopLabel="停止生成"
-            value={value}
-            onValueChange={setValue}
-            onSubmit={() => setValue("")}
-          />
         </Chat>
       </StageSurface>
     </ScenarioStage>

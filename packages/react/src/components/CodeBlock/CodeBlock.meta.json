@@ -30,7 +30,7 @@
   "limits": {
     "copy": "复制只写入 Async Clipboard API；失败必须同时给出可见标签与播报，不能只静默失败。",
     "line-numbers": "行号不进入复制文本，也不被辅助技术读取。",
-    "width": "复制按钮在复制反馈期间不改变宽度、不禁用，重复点击会重置计时。"
+    "width": "复制按钮按 copy / copied / failed 三条文案中最宽的一条固定宽度，反馈期间不改变宽度、不禁用，重复点击会重置计时；传入自定义或本地化文案时让三条长度接近，避免空闲态残留空白。"
   },
   "aliases": ["code surface", "code snippet", "代码块"],
   "replaces": ["手写 pre + 复制按钮"],
@@ -45,7 +45,7 @@
     "--error-base",
     "--focus-ring",
     "--rounded-lg",
-    "--rounded-sm",
+    "--rounded-full",
     "--text-code",
     "--text-caption",
     "--text-label-sm",

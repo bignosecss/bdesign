@@ -58,7 +58,11 @@ export const ConversationRail = () => {
 
   return (
     <div className="relative h-72 w-full max-w-md rounded-lg border border-border-default bg-surface-default">
-      <MessageScroller ref={listRef} label="Demo conversation" className="h-full rounded-lg ps-20">
+      <MessageScroller
+        ref={listRef}
+        label="Demo conversation"
+        className="h-full rounded-lg ps-12 pe-2 sm:pe-12"
+      >
         {RAIL_ITEMS.map((item, index) => (
           <div key={item.id} className="flex flex-col gap-3">
             <Message from="user" data-rail-message={index}>

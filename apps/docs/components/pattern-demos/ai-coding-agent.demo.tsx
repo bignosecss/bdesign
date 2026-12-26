@@ -92,12 +92,28 @@ export const CodingAgent = () => {
   return (
     <ScenarioStage slug="coding-agent" title="编码 Agent" controller={controller}>
       <StageSurface>
-        <Chat className="min-h-0 flex-1">
+        <Chat
+          className="h-full min-h-0 flex-1"
+          composerPlacement="overlay"
+          composer={
+            <div className="bg-surface-default px-2 pb-2 pt-3">
+              <PromptInput
+                label="消息"
+                placeholder="继续提问…"
+                submitLabel="发送"
+                stopLabel="停止生成"
+                value={value}
+                onValueChange={setValue}
+                onSubmit={() => setValue("")}
+              />
+            </div>
+          }
+        >
           <MessageScroller
             label="编码任务对话"
             stickToBottom
             jumpLabel="跳到最新"
-            className="min-h-0 flex-1 rounded-lg bg-surface-default"
+            className="min-h-0 flex-1"
           >
             <Message from="user" label="用户消息">
               <Bubble>给同步失败提示条加一个重试按钮。</Bubble>
@@ -108,6 +124,7 @@ export const CodingAgent = () => {
                   <Reasoning
                     title={thinking ? "正在思考同步提示条" : "已思考 3\u00a0秒"}
                     status={thinking ? "thinking" : "done"}
+                    streaming={false}
                     open={reasoningOpen}
                     onOpenChange={setReasoningOpen}
                     steps={
@@ -181,7 +198,6 @@ export const CodingAgent = () => {
                           title="终端"
                           command="pnpm test src/sync"
                           status={tested ? "done" : "running"}
-                          streaming={step === 5}
                           output={tested ? TEST_OUTPUT_FULL : TEST_OUTPUT_PARTIAL}
                           labels={{
                             copy: "复制命令",
@@ -211,15 +227,6 @@ export const CodingAgent = () => {
               </Message>
             ) : null}
           </MessageScroller>
-          <PromptInput
-            label="消息"
-            placeholder="继续提问…"
-            submitLabel="发送"
-            stopLabel="停止生成"
-            value={value}
-            onValueChange={setValue}
-            onSubmit={() => setValue("")}
-          />
         </Chat>
       </StageSurface>
     </ScenarioStage>

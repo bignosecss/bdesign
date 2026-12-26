@@ -1,9 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/axe";
-import { PromptInput, type PromptInputAttachment } from "./PromptInput";
+import { PromptInput, type PromptInputAttachment, type PromptInputQueuedItem } from "./PromptInput";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -16,6 +16,7 @@ function ComposerHarness({
   initialAttachments = [{ id: "brief", label: "brief.pdf" }],
   state,
   toolbar,
+  toolbarEnd,
   error,
   disabled,
   keyboardHint,
@@ -25,6 +26,7 @@ function ComposerHarness({
   initialAttachments?: PromptInputAttachment[];
   state?: "idle" | "generating";
   toolbar?: ReactNode;
+  toolbarEnd?: ReactNode;
   error?: string;
   disabled?: boolean;
   keyboardHint?: string;
@@ -48,6 +50,7 @@ function ComposerHarness({
         setAttachments((current) => current.filter((item) => item.id !== id))
       }
       toolbar={toolbar}
+      toolbarEnd={toolbarEnd}
       error={error}
       disabled={disabled}
       keyboardHint={keyboardHint}
@@ -83,6 +86,66 @@ function DraftHarness({
   );
 }
 
+function QueueHarness({
+  onSubmit = () => {},
+  onStop = () => {},
+  onQueueAdd,
+  onQueueEdit,
+  onQueueSteer,
+  onQueueRemove,
+  initialValue = "Follow up",
+  initialAttachments = [],
+  queued,
+  queueLabel,
+  steerLabel,
+  editLabel,
+  removeLabel,
+  queuedAddLabel,
+}: {
+  onSubmit?: () => void;
+  onStop?: () => void;
+  onQueueAdd?: () => void;
+  onQueueEdit?: (id: string) => void;
+  onQueueSteer?: (id: string) => void;
+  onQueueRemove?: (id: string) => void;
+  initialValue?: string;
+  initialAttachments?: PromptInputAttachment[];
+  queued?: readonly PromptInputQueuedItem[];
+  queueLabel?: string;
+  steerLabel?: string;
+  editLabel?: string;
+  removeLabel?: string;
+  queuedAddLabel?: string;
+}) {
+  const [value, setValue] = useState(initialValue);
+  const [attachments, setAttachments] = useState(initialAttachments);
+
+  return (
+    <PromptInput
+      label="Message"
+      value={value}
+      onValueChange={setValue}
+      onSubmit={onSubmit}
+      onStop={onStop}
+      state="generating"
+      attachments={attachments}
+      onRemoveAttachment={(id) =>
+        setAttachments((current) => current.filter((item) => item.id !== id))
+      }
+      queued={queued}
+      onQueueAdd={onQueueAdd}
+      onQueueEdit={onQueueEdit}
+      onQueueSteer={onQueueSteer}
+      onQueueRemove={onQueueRemove}
+      queueLabel={queueLabel}
+      steerLabel={steerLabel}
+      editLabel={editLabel}
+      removeLabel={removeLabel}
+      queuedAddLabel={queuedAddLabel}
+    />
+  );
+}
+
 describe("PromptInput", () => {
   it("submits the composer with Enter, clears the textarea and keeps focus", async () => {
     const onSubmit = vi.fn();
@@ -103,7 +166,13 @@ describe("PromptInput", () => {
     const shell = form?.querySelector('[data-part="shell"]');
     const input = screen.getByRole("textbox", { name: "Message" });
 
-    expect(shell).toHaveClass("rounded-2xl", "border-border-control", "bg-surface-default", "p-2");
+    expect(shell).toHaveClass(
+      "rounded-2xl",
+      "border-border-control",
+      "bg-surface-raised",
+      "shadow-sm",
+      "p-2",
+    );
     expect(shell?.className).toContain("has-[textarea:focus-visible]:outline-2");
     expect(input.tagName).toBe("TEXTAREA");
     expect(input).toHaveClass(
@@ -226,6 +295,192 @@ describe("PromptInput", () => {
     expect(onStop).toHaveBeenCalledOnce();
   });
 
+  it("queues the draft on Enter while generating and leaves clearing to the caller", async () => {
+    const onSubmit = vi.fn();
+    const onStop = vi.fn();
+    const onQueueAdd = vi.fn();
+    render(
+      <QueueHarness
+        initialValue="Follow up"
+        onSubmit={onSubmit}
+        onStop={onStop}
+        onQueueAdd={onQueueAdd}
+      />,
+    );
+
+    const input = screen.getByRole("textbox", { name: "Message" });
+    await userEvent.type(input, "{enter}");
+
+    expect(onQueueAdd).toHaveBeenCalledOnce();
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(onStop).not.toHaveBeenCalled();
+    expect(input).toHaveValue("Follow up");
+    expect(screen.getByRole("button", { name: "Stop generating" })).toBeEnabled();
+    const queueHint = screen.getByText("Press Enter to queue the next message while generating.");
+    expect(input.getAttribute("aria-describedby")).toContain(queueHint.id);
+  });
+
+  it("queues an attachment-only draft on Enter while generating", () => {
+    const onQueueAdd = vi.fn();
+    render(
+      <QueueHarness
+        initialValue=""
+        initialAttachments={[{ id: "brief", label: "brief.pdf" }]}
+        onQueueAdd={onQueueAdd}
+      />,
+    );
+
+    const input = screen.getByRole("textbox", { name: "Message" });
+    input.focus();
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+
+    expect(onQueueAdd).toHaveBeenCalledOnce();
+  });
+
+  it("does not queue an empty or disabled draft while generating", () => {
+    const onQueueAdd = vi.fn();
+    const { rerender } = render(<QueueHarness initialValue="   " onQueueAdd={onQueueAdd} />);
+    const input = screen.getByRole("textbox", { name: "Message" });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+    expect(onQueueAdd).not.toHaveBeenCalled();
+
+    rerender(
+      <PromptInput
+        label="Message"
+        value="Draft"
+        onValueChange={() => {}}
+        onSubmit={() => {}}
+        state="generating"
+        onStop={() => {}}
+        onQueueAdd={onQueueAdd}
+        disabled
+      />,
+    );
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "Message" }), {
+      key: "Enter",
+      code: "Enter",
+    });
+    expect(onQueueAdd).not.toHaveBeenCalled();
+  });
+
+  it("ignores Shift+Enter, IME, repeated and touch-keyboard Enter when queueing", () => {
+    const onQueueAdd = vi.fn();
+    render(<QueueHarness initialValue="Follow up" onQueueAdd={onQueueAdd} />);
+    const input = screen.getByRole("textbox", { name: "Message" });
+
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter", shiftKey: true });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter", isComposing: true });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter", keyCode: 229 });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter", repeat: true });
+    fireEvent.keyDown(input, { key: "Enter" });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter", altKey: true });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter", ctrlKey: true });
+    expect(onQueueAdd).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+    expect(onQueueAdd).toHaveBeenCalledOnce();
+  });
+
+  it("renders queued rows above the textarea with callback actions while generating", async () => {
+    const onQueueEdit = vi.fn();
+    const onQueueSteer = vi.fn();
+    const onQueueRemove = vi.fn();
+    render(
+      <QueueHarness
+        initialValue=""
+        queued={[
+          {
+            id: "q1",
+            text: "Check the battery numbers",
+            attachments: [
+              { id: "brief", label: "brief.pdf" },
+              { id: "notes", label: "notes.md" },
+            ],
+          },
+          { id: "q2", text: "Then draft the summary" },
+        ]}
+        onQueueEdit={onQueueEdit}
+        onQueueSteer={onQueueSteer}
+        onQueueRemove={onQueueRemove}
+      />,
+    );
+
+    const list = screen.getByRole("list", { name: "Queued messages" });
+    const input = screen.getByRole("textbox", { name: "Message" });
+    expect(list.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(list).getByText("Check the battery numbers")).toHaveClass("truncate");
+    expect(within(list).getByText("brief.pdf · notes.md")).toBeInTheDocument();
+    expect(within(list).getByText("Then draft the summary")).toBeInTheDocument();
+
+    const editButtons = within(list).getAllByRole("button", { name: "Edit queued message" });
+    const steerButtons = within(list).getAllByRole("button", { name: "Steer" });
+    const removeButtons = within(list).getAllByRole("button", { name: "Remove queued message" });
+    expect(editButtons).toHaveLength(2);
+    expect(steerButtons).toHaveLength(2);
+    expect(removeButtons).toHaveLength(2);
+
+    await userEvent.click(editButtons[0]!);
+    expect(onQueueEdit).toHaveBeenCalledWith("q1");
+    await userEvent.click(steerButtons[1]!);
+    expect(onQueueSteer).toHaveBeenCalledWith("q2");
+    await userEvent.click(removeButtons[0]!);
+    expect(onQueueRemove).toHaveBeenCalledWith("q1");
+    expect(screen.getByRole("button", { name: "Stop generating" })).toBeEnabled();
+  });
+
+  it("keeps queued row actions keyboard reachable without submitting the form", async () => {
+    const onSubmit = vi.fn();
+    const onQueueEdit = vi.fn();
+    const onQueueSteer = vi.fn();
+    const onQueueRemove = vi.fn();
+    render(
+      <QueueHarness
+        onSubmit={onSubmit}
+        queued={[{ id: "q1", text: "Check the battery numbers" }]}
+        onQueueEdit={onQueueEdit}
+        onQueueSteer={onQueueSteer}
+        onQueueRemove={onQueueRemove}
+      />,
+    );
+
+    const edit = screen.getByRole("button", { name: "Edit queued message" });
+    edit.focus();
+    expect(edit).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    expect(onQueueEdit).toHaveBeenCalledWith("q1");
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    screen.getByRole("button", { name: "Edit queued message" }).focus();
+    await userEvent.tab();
+    expect(screen.getByRole("button", { name: "Steer" })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole("button", { name: "Remove queued message" })).toHaveFocus();
+  });
+
+  it("localizes queue labels and renders no list when empty", () => {
+    const { rerender } = render(
+      <QueueHarness
+        initialValue=""
+        queued={[{ id: "q1", text: "检查电池数据" }]}
+        queueLabel="待发送消息"
+        steerLabel="插队"
+        editLabel="编辑排队消息"
+        removeLabel="移除排队消息"
+        onQueueEdit={() => {}}
+        onQueueSteer={() => {}}
+        onQueueRemove={() => {}}
+      />,
+    );
+
+    expect(screen.getByRole("list", { name: "待发送消息" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "编辑排队消息" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "插队" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "移除排队消息" })).toBeInTheDocument();
+
+    rerender(<QueueHarness initialValue="" queued={[]} />);
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  });
+
   it("disables the stop action while generating without onStop", () => {
     render(
       <PromptInput
@@ -256,6 +511,25 @@ describe("PromptInput", () => {
     const send = screen.getByRole("button", { name: "Send" });
     expect(form).toContainElement(toolbar);
     expect(toolbar.compareDocumentPosition(send) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("renders toolbarEnd between the flexible toolbar and the primary action", () => {
+    render(
+      <PromptInput
+        label="Message"
+        value="Draft"
+        onValueChange={() => {}}
+        onSubmit={() => {}}
+        toolbar={<button type="button">Attach files</button>}
+        toolbarEnd={<button type="button">Model</button>}
+      />,
+    );
+
+    const attach = screen.getByRole("button", { name: "Attach files" });
+    const model = screen.getByRole("button", { name: "Model" });
+    const send = screen.getByRole("button", { name: "Send" });
+    expect(attach.compareDocumentPosition(model) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(model.compareDocumentPosition(send) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("wires the keyboard hint and error through aria-describedby and role=alert", () => {
@@ -368,9 +642,25 @@ describe("PromptInput", () => {
   it("has no serious accessibility violations", async () => {
     const { container } = render(
       <div>
-        <ComposerHarness toolbar={<button type="button">Attach files</button>} />
+        <ComposerHarness
+          toolbar={<button type="button">Attach files</button>}
+          toolbarEnd={<button type="button">Model</button>}
+        />
         <ComposerHarness error="Could not send the message." />
         <ComposerHarness state="generating" onStop={() => {}} />
+        <QueueHarness
+          queued={[
+            {
+              id: "q1",
+              text: "Check the battery numbers",
+              attachments: [{ id: "brief", label: "brief.pdf" }],
+            },
+          ]}
+          onQueueAdd={() => {}}
+          onQueueEdit={() => {}}
+          onQueueSteer={() => {}}
+          onQueueRemove={() => {}}
+        />
         <ComposerHarness disabled />
       </div>,
     );

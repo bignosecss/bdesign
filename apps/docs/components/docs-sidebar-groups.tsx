@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { useSidebarScrollMemory } from "./sidebar-scroll";
 
 export type SidebarLink = { href: string; title: string };
 export type SidebarGroup = { id: string; title: string; items: SidebarLink[] };
@@ -77,14 +78,25 @@ export function DocsSidebarGroups({
   pathname,
   onNavigate,
   touch,
+  persistScroll = false,
 }: {
   groups: SidebarGroup[];
   pathname: string;
   onNavigate?: () => void;
   touch?: boolean;
+  persistScroll?: boolean;
 }) {
+  const { containerRef, flush } = useSidebarScrollMemory({
+    enabled: persistScroll,
+    pathname,
+  });
+  const handleNavigate = () => {
+    if (persistScroll) flush();
+    onNavigate?.();
+  };
+
   return (
-    <div className="flex flex-col gap-5">
+    <div ref={containerRef} className="flex flex-col gap-5">
       {groups.map((group) => (
         <section key={group.id}>
           <p className="px-3 pb-1.5 text-label-sm text-content-tertiary">{group.title}</p>
@@ -94,7 +106,7 @@ export function DocsSidebarGroups({
                 key={link.href}
                 link={link}
                 pathname={pathname}
-                onNavigate={onNavigate}
+                onNavigate={handleNavigate}
                 touch={touch}
               />
             ))}

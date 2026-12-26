@@ -12,7 +12,7 @@ const ITEMS = [
 
 describe("Plan", () => {
   it("renders an ordered plan with per-step status and a progress summary", () => {
-    render(<Plan label="Refactor steps" items={ITEMS} />);
+    const { container } = render(<Plan label="Refactor steps" items={ITEMS} />);
 
     expect(screen.getByText("1 of 3 steps done")).toBeInTheDocument();
     const list = screen.getByRole("list", { name: "Refactor steps" });
@@ -20,7 +20,14 @@ describe("Plan", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
     const edit = screen.getByText("Add a retry button").closest("li");
     expect(edit).toHaveAttribute("data-status", "running");
-    expect(screen.getByRole("button", { name: /Plan/i })).toHaveAccessibleName(/Running/);
+    const trigger = screen.getByRole("button", { name: /Plan/i });
+    expect(trigger).toHaveAccessibleName(/Running/);
+    expect(trigger.querySelector(".bds-chat-shimmer-text")).toHaveClass(
+      "motion-safe:animate-chat-shimmer",
+      "motion-reduce:animate-none",
+    );
+    expect(container.querySelector(".rounded-full")).toBeNull();
+    expect(container.querySelectorAll("[data-plan-step] [data-tool-status-mark]")).toHaveLength(3);
   });
 
   it("derives an error state, accepts a localized summary, and collapses from the keyboard", async () => {

@@ -5,7 +5,7 @@ import { Card } from "@bdesign-react/Card";
 import { Confirmation } from "@bdesign-react/Confirmation";
 import { ArtifactPanel, type ArtifactPanelHandle } from "@bdesign-react/ArtifactPanel";
 import { InlineCitation } from "@bdesign-react/InlineCitation";
-import { PromptInput } from "@bdesign-react/PromptInput";
+import { PromptInput, type PromptInputQueuedItem } from "@bdesign-react/PromptInput";
 import { Bubble } from "@bdesign-react/Bubble";
 import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
@@ -277,90 +277,122 @@ function ToolIcon({ name }: { name: "search" | "video" | "pen" | "doc" }) {
 /* 1. Streaming blur-in                                                        */
 /* -------------------------------------------------------------------------- */
 
-const BLUR_FIRST_WORDS =
-  "Based on your marketing meeting, I noticed that battery life is a major focus for the SEO team.".split(
-    " ",
-  );
-const BLUR_SECOND_WORDS =
-  "Prompt volumes exceed 5,000 a week, so it is a good one to focus on.".split(" ");
-const BLUR_WORD_COUNT = BLUR_FIRST_WORDS.length + BLUR_SECOND_WORDS.length;
+const BLUR_TEXT =
+  "Based on your marketing meeting, I noticed that battery life is a major focus for the SEO team. Prompt volumes exceed 5,000 a week, so it is a good one to focus on.";
+const BLUR_WORDS = BLUR_TEXT.split(" ");
+const BLUR_SEED_WORDS = 5;
+const BLUR_LOOP_DELAY_MS = 1800;
+
+/** Deterministic irregular schedule: 2–4 word chunks, 160–240ms apart. */
+const BLUR_CHUNKS = [
+  { words: 3, delay: 200 },
+  { words: 2, delay: 160 },
+  { words: 4, delay: 240 },
+  { words: 3, delay: 180 },
+  { words: 2, delay: 220 },
+  { words: 3, delay: 160 },
+  { words: 4, delay: 240 },
+  { words: 2, delay: 200 },
+  { words: 3, delay: 180 },
+  { words: 2, delay: 230 },
+  { words: 4, delay: 240 },
+  { words: 3, delay: 170 },
+] as const;
 
 function StreamingBlurIn({ playing }: ChatDemoProps) {
-  const [mode, setMode] = useState<"smooth" | "raw">("smooth");
-  const [visible, setVisible] = useState(8);
-  const countRef = useRef(8);
+  const [mode, setMode] = useState<"blur" | "instant">("blur");
+  const [visible, setVisible] = useState(BLUR_SEED_WORDS);
+  const visibleRef = useRef(BLUR_SEED_WORDS);
+  const stepRef = useRef(0);
   const { replayKey, replay } = useReplayKey();
+  const { reducedMotion } = usePlayback();
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || reducedMotion) return;
 
-    let current = countRef.current;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let cancelled = false;
 
-    setVisible(current);
+    const schedule = () => {
+      if (cancelled) return;
 
-    const step = () => {
-      if (cancelled || current >= BLUR_WORD_COUNT) return;
-      current += 1;
-      countRef.current = current;
-      setVisible(current);
-      timer = setTimeout(step, 60);
+      if (visibleRef.current >= BLUR_WORDS.length) {
+        timer = setTimeout(() => {
+          if (cancelled) return;
+          visibleRef.current = 0;
+          stepRef.current = 0;
+          setVisible(0);
+          schedule();
+        }, BLUR_LOOP_DELAY_MS);
+        return;
+      }
+
+      const step = stepRef.current;
+      const chunk = BLUR_CHUNKS[step % BLUR_CHUNKS.length] ?? BLUR_CHUNKS[0];
+      stepRef.current = step + 1;
+
+      timer = setTimeout(
+        () => {
+          if (cancelled) return;
+          visibleRef.current = Math.min(visibleRef.current + chunk.words, BLUR_WORDS.length);
+          setVisible(visibleRef.current);
+          schedule();
+        },
+        step === 0 ? 0 : chunk.delay,
+      );
     };
 
-    timer = setTimeout(step, 0);
+    schedule();
 
     return () => {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [playing, replayKey, mode]);
+  }, [playing, replayKey, reducedMotion]);
 
-  const restart = (nextMode: "smooth" | "raw") => {
-    countRef.current = 0;
-    setVisible(0);
+  const restart = (nextMode: "blur" | "instant" = mode) => {
     setMode(nextMode);
+    if (playing) {
+      visibleRef.current = 0;
+      stepRef.current = 0;
+      setVisible(0);
+    }
     replay();
   };
 
-  const blocks = [
-    BLUR_FIRST_WORDS.slice(0, Math.min(visible, BLUR_FIRST_WORDS.length)).join(" "),
-    visible > BLUR_FIRST_WORDS.length
-      ? BLUR_SECOND_WORDS.slice(0, visible - BLUR_FIRST_WORDS.length).join(" ")
-      : "",
-  ].filter(Boolean);
+  const shownText = reducedMotion
+    ? BLUR_TEXT
+    : BLUR_WORDS.slice(0, Math.min(visible, BLUR_WORDS.length)).join(" ");
+  const streaming = playing && !reducedMotion;
 
   return (
     <Frame
       term="streaming blur-in"
       playing={playing}
-      onReplay={() => restart(mode)}
+      onReplay={() => restart()}
       align="start"
       segments={
         <Segmented
           label="Streaming mode"
           value={mode}
           options={[
-            { value: "smooth", label: "Smooth" },
-            { value: "raw", label: "Raw" },
+            { value: "blur", label: "Blur-in" },
+            { value: "instant", label: "Instant" },
           ]}
           onChange={restart}
         />
       }
     >
-      {mode === "smooth" ? (
+      {mode === "blur" ? (
         <StreamingText
-          key={`smooth-${replayKey}`}
-          variant="fade"
-          blocks={blocks}
+          key={`blur-${replayKey}`}
+          variant="blur-in"
+          text={shownText}
+          streaming={streaming}
           className="w-full max-w-md"
         />
       ) : (
-        <div className="flex w-full max-w-md flex-col gap-3 text-body-md text-content-primary">
-          {blocks.map((block, index) => (
-            <p key={index}>{block}</p>
-          ))}
-        </div>
+        <p className="w-full max-w-md text-body-md text-content-primary">{shownText}</p>
       )}
     </Frame>
   );
@@ -1298,7 +1330,7 @@ function MessageMinimap({ playing }: ChatDemoProps) {
           <MessageScroller
             ref={listRef}
             label="Minimap demo conversation"
-            className="h-full rounded-lg ps-20"
+            className="h-full rounded-lg ps-12 pe-2 sm:pe-12"
           >
             {MINIMAP_ITEMS.map((item, index) => (
               <div key={item.id} className="flex flex-col gap-3">
@@ -1783,30 +1815,233 @@ function ModelEffortTrigger({ playing }: ChatDemoProps) {
 /* 27. Cited sources                                                            */
 /* -------------------------------------------------------------------------- */
 
+const CITED_SOURCE_ITEMS = [
+  {
+    id: "wrenfield",
+    title: "E-bike battery life and health",
+    domain: "wrenfield.com",
+    href: "https://wrenfield.com/battery-guide",
+  },
+  {
+    id: "review",
+    title: "Cold-weather range test",
+    domain: "ebike-review.com",
+    href: "https://ebike-review.com/cold-weather-range",
+  },
+];
+
 function CitedSources({ playing }: ChatDemoProps) {
+  const [open, setOpen] = useState(true);
+  const [touched, setTouched] = useState(false);
   const { replayKey, replay } = useReplayKey();
+  const { reducedMotion } = usePlayback();
+
+  useEffect(() => {
+    if (!playing || touched || reducedMotion) return;
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let cancelled = false;
+
+    setOpen(true);
+
+    const cycle = () => {
+      if (cancelled) return;
+      setOpen(true);
+      timer = setTimeout(() => {
+        if (cancelled) return;
+        setOpen(false);
+        timer = setTimeout(cycle, 2200);
+      }, 3000);
+    };
+
+    timer = setTimeout(cycle, 0);
+
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [playing, replayKey, touched, reducedMotion]);
+
+  const handleReplay = () => {
+    setTouched(false);
+    setOpen(true);
+    replay();
+  };
+
   return (
-    <Frame term="cited sources" playing={playing} onReplay={replay} align="start" wide>
+    <Frame term="cited sources" playing={playing} onReplay={handleReplay} align="start" wide>
       <Sources
         key={replayKey}
         heading="Sources"
         label="Cited sources"
-        className="max-w-sm rounded-lg border border-border-default bg-surface-default p-3"
-        items={[
-          {
-            id: "wrenfield",
-            title: "E-bike battery life and health",
-            domain: "wrenfield.com",
-            href: "https://wrenfield.com/battery-guide",
-          },
-          {
-            id: "review",
-            title: "Cold-weather range test",
-            domain: "ebike-review.com",
-            href: "https://ebike-review.com/cold-weather-range",
-          },
-        ]}
+        open={open}
+        onOpenChange={(next) => {
+          setTouched(true);
+          setOpen(next);
+        }}
+        className="w-full max-w-sm"
+        items={CITED_SOURCE_ITEMS}
       />
+    </Frame>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 28. Queue + steer                                                           */
+/* -------------------------------------------------------------------------- */
+
+const QUEUE_SEED_ITEM: PromptInputQueuedItem = {
+  id: "queued-intro",
+  text: "Tighten the intro to 80 words",
+};
+const QUEUE_FOLLOW_UP = "Compare the battery claim with the launch brief";
+
+function QueueSteer({ playing }: ChatDemoProps) {
+  const [value, setValue] = useState(QUEUE_FOLLOW_UP);
+  const [queued, setQueued] = useState<PromptInputQueuedItem[]>([QUEUE_SEED_ITEM]);
+  const [generating, setGenerating] = useState(true);
+  const [status, setStatus] = useState("Press Enter to queue the next message while generating.");
+  const [touched, setTouched] = useState(false);
+  const nextIdRef = useRef(2);
+  const { replayKey, replay } = useReplayKey();
+
+  useEffect(() => {
+    if (!playing || touched) return;
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let cancelled = false;
+
+    const reset = () => {
+      nextIdRef.current = 2;
+      setGenerating(true);
+      setQueued([QUEUE_SEED_ITEM]);
+      setValue(QUEUE_FOLLOW_UP);
+      setStatus("Press Enter to queue the next message while generating.");
+    };
+
+    reset();
+
+    const run = () => {
+      // 1. Enter queues the draft while the answer is still generating.
+      timer = setTimeout(() => {
+        if (cancelled) return;
+        const queuedId = `queued-${nextIdRef.current++}`;
+        setQueued((current) => [...current, { id: queuedId, text: QUEUE_FOLLOW_UP }]);
+        setValue("");
+        setStatus(`Queued: ${QUEUE_FOLLOW_UP}`);
+
+        // 2. Steer the earlier item so it goes next.
+        timer = setTimeout(() => {
+          if (cancelled) return;
+          setQueued((current) => current.filter((item) => item.id !== QUEUE_SEED_ITEM.id));
+          setStatus(`Steered next: ${QUEUE_SEED_ITEM.text}`);
+
+          // 3. Edit the remaining item back into the draft.
+          timer = setTimeout(() => {
+            if (cancelled) return;
+            setQueued((current) => current.filter((item) => item.id !== queuedId));
+            setValue(`${QUEUE_FOLLOW_UP}.`);
+            setStatus("Editing a queued message");
+
+            // 4. Queue the edited draft, then remove it.
+            timer = setTimeout(() => {
+              if (cancelled) return;
+              setQueued([{ id: `queued-${nextIdRef.current++}`, text: `${QUEUE_FOLLOW_UP}.` }]);
+              setValue("");
+              setStatus("Queued the edited message");
+
+              timer = setTimeout(() => {
+                if (cancelled) return;
+                setQueued([]);
+                setStatus("Removed the queued message");
+
+                timer = setTimeout(() => {
+                  if (cancelled) return;
+                  reset();
+                  run();
+                }, 2200);
+              }, 1400);
+            }, 1100);
+          }, 1300);
+        }, 1300);
+      }, 1000);
+    };
+
+    run();
+
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [playing, replayKey, touched]);
+
+  const addQueued = () => {
+    const text = value.trim();
+    if (!text) return;
+    setQueued((current) => [...current, { id: `queued-${nextIdRef.current++}`, text }]);
+    setValue("");
+    setStatus(`Queued: ${text}`);
+  };
+
+  const handleReplay = () => {
+    setTouched(false);
+    replay();
+  };
+
+  return (
+    <Frame term="queue + steer" playing={playing} onReplay={handleReplay} align="start">
+      <div className="flex w-full max-w-sm flex-col gap-2">
+        <PromptInput
+          label="Message"
+          placeholder="Queue a follow-up while generating…"
+          value={value}
+          onValueChange={(next) => {
+            setTouched(true);
+            setValue(next);
+          }}
+          onSubmit={() => {
+            setTouched(true);
+            setGenerating(true);
+            setValue("");
+            setStatus(`Sent: ${value.trim() || "attachment only"}`);
+          }}
+          onStop={() => {
+            setTouched(true);
+            setGenerating(false);
+            setStatus("Stopped generating — queued messages stay queued");
+          }}
+          state={generating ? "generating" : "idle"}
+          queued={queued}
+          onQueueAdd={() => {
+            setTouched(true);
+            addQueued();
+          }}
+          onQueueEdit={(id) => {
+            setTouched(true);
+            const item = queued.find((entry) => entry.id === id);
+            if (!item) return;
+            setQueued((current) => current.filter((entry) => entry.id !== id));
+            setValue(item.text);
+            setStatus("Editing a queued message");
+          }}
+          onQueueSteer={(id) => {
+            setTouched(true);
+            const item = queued.find((entry) => entry.id === id);
+            if (!item) return;
+            setQueued((current) => current.filter((entry) => entry.id !== id));
+            setStatus(`Steered next: ${item.text}`);
+          }}
+          onQueueRemove={(id) => {
+            setTouched(true);
+            setQueued((current) => current.filter((entry) => entry.id !== id));
+            setStatus("Removed a queued message");
+          }}
+          className="w-full"
+        />
+        <Text as="p" size="caption" tone="secondary" role="status">
+          {status}
+        </Text>
+      </div>
     </Frame>
   );
 }
@@ -1843,4 +2078,5 @@ export const chatDemos: Record<string, ComponentType<ChatDemoProps>> = {
   "terminal-stream": TerminalStream,
   "model-effort-trigger": ModelEffortTrigger,
   "sources-list": CitedSources,
+  "queue-steer": QueueSteer,
 };

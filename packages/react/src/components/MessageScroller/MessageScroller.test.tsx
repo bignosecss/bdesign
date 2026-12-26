@@ -140,6 +140,30 @@ describe("MessageScroller", () => {
     expect(jump).toHaveAttribute("inert");
   });
 
+  it("reserves the composer inset at the end of non-sticky content", () => {
+    render(
+      <MessageScroller label="Conversation messages">
+        <Message from="assistant">Hello</Message>
+      </MessageScroller>,
+    );
+
+    const region = screen.getByRole("region", { name: "Conversation messages" });
+    expect(region.firstElementChild).toHaveClass("pb-[var(--chat-composer-inset,0px)]");
+  });
+
+  it("reserves the composer inset for sticky content and lifts Jump to latest above it", () => {
+    render(
+      <MessageScroller label="Conversation messages" stickToBottom>
+        <Message from="assistant">Hello</Message>
+      </MessageScroller>,
+    );
+
+    const region = screen.getByRole("region", { name: "Conversation messages" });
+    expect(region.firstElementChild).toHaveClass("pb-[calc(var(--chat-composer-inset,0px)+3rem)]");
+    const jump = screen.getByRole("button", { name: /jump to latest/i });
+    expect(jump.parentElement).toHaveClass("bottom-[calc(var(--chat-composer-inset,0px)+0.5rem)]");
+  });
+
   it("has no serious accessibility violations", async () => {
     const { container } = render(
       <MessageScroller label="Conversation messages" stickToBottom className="h-48">

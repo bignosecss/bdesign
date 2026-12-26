@@ -19,7 +19,7 @@ export type PlanStep = {
 export type PlanProps = {
   /** Accessible name of the ordered plan list. Required. */
   label: string;
-  /** Visible heading shown in the trace shell. Defaults to "Plan". */
+  /** Visible heading shown in the trace row. Defaults to "Plan". */
   heading?: string;
   /** Ordered planning steps rendered from top to bottom. */
   items: PlanStep[];
@@ -31,7 +31,7 @@ export type PlanProps = {
   open?: boolean;
   /** Called when the disclosure requests an expand or collapse. */
   onOpenChange?: (open: boolean) => void;
-  /** Extra classes merged onto the trace shell. */
+  /** Extra classes merged onto the trace root. */
   className?: string;
   ref?: Ref<HTMLDivElement>;
 };
@@ -44,9 +44,9 @@ function planStatus(items: PlanStep[]): ToolStatus {
 }
 
 /**
- * An ordered plan of work with a per-step status mark and a progress summary.
- * It shares the Trace shell with Reasoning and Terminal; steps are planning
- * items, not tool calls.
+ * An ordered plan of work with bare per-step status marks and a progress
+ * summary. It shares the flat Trace row with Reasoning and Terminal; steps
+ * are planning items, not tool calls.
  */
 export function Plan({
   label,
@@ -73,7 +73,7 @@ export function Plan({
       onOpenChange={onOpenChange}
       className={cn("w-full", className)}
     >
-      <ol aria-label={label} className="flex flex-col gap-2.5">
+      <ol aria-label={label} className="flex flex-col gap-2">
         {items.map((item) => {
           const itemStatus = item.status ?? "queued";
           return (
@@ -83,11 +83,14 @@ export function Plan({
               data-status={itemStatus}
               className="flex min-w-0 items-start gap-2 motion-safe:animate-chat-row-in"
             >
-              <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
-                <ToolStatusMark status={itemStatus} />
-              </span>
+              <ToolStatusMark status={itemStatus} />
               <span className="min-w-0 flex-1">
-                <span className="block text-body-sm text-content-primary">
+                <span
+                  className={cn(
+                    "block text-body-sm",
+                    itemStatus === "error" ? "text-error-base" : "text-content-primary",
+                  )}
+                >
                   {item.title}
                   <span className="sr-only"> — {TOOL_STATUS_LABEL[itemStatus]}</span>
                 </span>

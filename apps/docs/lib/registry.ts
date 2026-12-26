@@ -1570,14 +1570,14 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.3.0",
-    "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列。",
+    "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列，也可通过 composer 插槽把输入区覆盖在对话底部的同一表面上。",
     "meta": {
       "name": "Chat",
       "category": "Conversation",
       "status": "stable",
       "since": "0.3.0",
-      "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列。",
-      "whenToUse": "组装 agent 对话界面时作为外层容器，内部放 MessageScroller、PromptInput 等独立组件。",
+      "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列，也可通过 composer 插槽把输入区覆盖在对话底部的同一表面上。",
+      "whenToUse": "组装 agent 对话界面时作为外层容器，内部放 MessageScroller、PromptInput 等独立组件；需要 composer 浮在 transcript 上方时使用 composer 与 composerPlacement=\"overlay\"。",
       "whenNotToUse": [
         {
           "case": "只需要一条消息气泡或一个滚动区",
@@ -1593,19 +1593,25 @@ export const registry: RegistryEntry[] = [
         }
       ],
       "variants": {},
-      "states": {},
+      "states": {
+        "stacked": "默认：children 与 composer 都在正常流中，按顺序排列并沿用 gap-3；不给 composerPlacement 时保持原有用法。",
+        "overlay": "覆盖：根元素为 relative，children 留在正常流中，composer 位于底部 inset-x-0 bottom-0 z-20 的绝对定位通道；通道 pointer-events-none，只有 composer 容器接收指针事件。"
+      },
       "limits": {
-        "layout": "仅提供 flex min-h-0 flex-col gap-3 的布局语义；消息、滚动、输入与产物行为由各自组件负责。",
+        "layout": "默认 stacked 仅提供 flex min-h-0 flex-col gap-3 的布局语义；overlay 时增加 relative 并把 composer 移出正常流；消息、滚动、输入与产物行为由各自组件负责。",
+        "inset": "overlay 模式用 ResizeObserver 测量 composer 通道高度并写入根元素的 --chat-composer-inset（px）；缺少 ResizeObserver 时立即测量一次；服务端与未测量时默认为 0px；卸载时断开 observer。",
+        "accessibility": "overlay 的 composer 仍位于 children 之后的 DOM 中，键盘焦点顺序从对话区域到 composer；不额外创建 landmark。",
         "type": "继承 font-sans、text-body-md 与 text-content-primary；不渲染额外容器。"
       },
       "aliases": [
         "conversation layout",
-        "agent chat layout"
+        "agent chat layout",
+        "overlay composer"
       ],
       "replaces": [
         "手写 flex flex-col 对话容器"
       ],
-      "example": "<Chat className=\"h-96\"><MessageScroller label=\"Conversation\"><Message from=\"assistant\">…</Message></MessageScroller><PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
+      "example": "<Chat className=\"h-96\" composer={<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />} composerPlacement=\"overlay\"><MessageScroller label=\"Conversation\" stickToBottom>…</MessageScroller></Chat>",
       "counterExample": "<div className=\"flex flex-col gap-2\"><PromptInput … /></div>（漏掉 min-h-0，滚动区无法收缩）",
       "tokens": [
         "--font-sans",
@@ -1613,11 +1619,29 @@ export const registry: RegistryEntry[] = [
         "--content-primary"
       ]
     },
-    "props": [],
+    "props": [
+      {
+        "name": "composer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Composer rendered by `Chat`. With the default `\"stacked\"` placement it follows the\nchildren in the column; with `\"overlay\"` it sits above the transcript at the bottom edge."
+      },
+      {
+        "name": "composerPlacement",
+        "type": "undefined | \"stacked\" | \"overlay\"",
+        "required": false,
+        "defaultValue": "stacked",
+        "description": "How `composer` is placed. `\"stacked\"` keeps the original column layout; `\"overlay\"`\nanchors the composer above the transcript and publishes its height as\n`--chat-composer-inset` on the root. Defaults to `\"stacked\"`."
+      }
+    ],
     "demos": [
       {
         "name": "Conversation",
         "code": "export const Conversation = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n\n  return (\n    <Chat className=\"w-full max-w-md\">\n      <MessageScroller label=\"Conversation\" className=\"h-64\">\n        <Message from=\"user\">\n          <Bubble>What is the strongest angle for Wrenfield?</Bubble>\n        </Message>\n        <Message\n          from=\"assistant\"\n          actions={\n            <>\n              <Button variant=\"text\" size=\"xs\">\n                Copy\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Retry\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Good\n              </Button>\n            </>\n          }\n        >\n          Battery life is the strongest angle. I drafted three ads around it.\n        </Message>\n        <Message from=\"assistant\" state=\"streaming\">\n          Prompt volumes exceed 5,000 a week\n        </Message>\n      </MessageScroller>\n      <PromptInput\n        label=\"Message\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => setValue(\"\")}\n      />\n    </Chat>\n  );\n};"
+      },
+      {
+        "name": "ConversationOverlay",
+        "code": "export const ConversationOverlay = () => {\n  const [value, setValue] = useState(\"\");\n\n  return (\n    <Chat\n      className=\"h-72 w-full max-w-md\"\n      composerPlacement=\"overlay\"\n      composer={\n        <PromptInput\n          label=\"消息\"\n          value={value}\n          onValueChange={setValue}\n          onSubmit={() => setValue(\"\")}\n        />\n      }\n    >\n      <MessageScroller label=\"对话\" stickToBottom className=\"min-h-0 flex-1\">\n        <Message from=\"user\">\n          <Bubble>Wrenfield 最有力的宣传角度是什么？</Bubble>\n        </Message>\n        <Message\n          from=\"assistant\"\n          actions={\n            <>\n              <Button variant=\"text\" size=\"xs\">\n                复制\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                重试\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                不错\n              </Button>\n            </>\n          }\n        >\n          电池续航是最有力的角度。我围绕它起草了三条广告。\n        </Message>\n        <Message from=\"assistant\" state=\"streaming\">\n          每周提示量超过 5,000 次\n        </Message>\n      </MessageScroller>\n    </Chat>\n  );\n};"
       }
     ]
   },
@@ -1660,7 +1684,7 @@ export const registry: RegistryEntry[] = [
       "limits": {
         "copy": "复制只写入 Async Clipboard API；失败必须同时给出可见标签与播报，不能只静默失败。",
         "line-numbers": "行号不进入复制文本，也不被辅助技术读取。",
-        "width": "复制按钮在复制反馈期间不改变宽度、不禁用，重复点击会重置计时。"
+        "width": "复制按钮按 copy / copied / failed 三条文案中最宽的一条固定宽度，反馈期间不改变宽度、不禁用，重复点击会重置计时；传入自定义或本地化文案时让三条长度接近，避免空闲态残留空白。"
       },
       "aliases": [
         "code surface",
@@ -1681,7 +1705,7 @@ export const registry: RegistryEntry[] = [
         "--error-base",
         "--focus-ring",
         "--rounded-lg",
-        "--rounded-sm",
+        "--rounded-full",
         "--text-code",
         "--text-caption",
         "--text-label-sm",
@@ -1871,18 +1895,18 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
-    "description": "行内全圆角引用胶囊；悬停或聚焦时弹出带 overlay 层级的来源卡。",
+    "description": "安静的行内引用文字触发器；无描边圆形徽章，悬停或聚焦时弹出带 overlay 层级的来源卡。",
     "meta": {
       "name": "InlineCitation",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
-      "description": "行内全圆角引用胶囊；悬停或聚焦时弹出带 overlay 层级的来源卡。",
-      "whenToUse": "在回答正文里标注来源，并让读者就地从胶囊查看来源标题与域名。",
+      "description": "安静的行内引用文字触发器；无描边圆形徽章，悬停或聚焦时弹出带 overlay 层级的来源卡。",
+      "whenToUse": "在回答正文里标注来源，并让读者就地从简短引用查看来源标题与域名。",
       "whenNotToUse": [
         {
           "case": "来源需要独立阅读全文或长列表",
-          "useInstead": "普通链接或页面脚注区域"
+          "useInstead": "Sources 或页面脚注区域"
         },
         {
           "case": "需要在多个来源之间切换的复杂弹层",
@@ -1895,18 +1919,19 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "open": "悬停或聚焦胶囊时来源卡打开；受控时由 open / onOpenChange 驱动。",
+        "closed": "默认：触发器以 accent 文字的紧凑圆角行内按钮显示。",
+        "open": "悬停或聚焦触发器时来源卡打开；受控时由 open / onOpenChange 驱动。",
         "reduced-motion": "来源卡直接显示或隐藏，去掉位移、缩放与淡入淡出。"
       },
       "limits": {
-        "label": "label 必填，成为引用胶囊的无障碍名称，例如 Source 1: wrenfield.com。",
-        "pill": "全圆角胶囊，标签尽量不超过 12 字符；来源卡不是第二个可聚焦动作。",
-        "elevation": "来源卡使用 elevation-overlay 阴影，不额外叠加边框层级。"
+        "label": "label 必填，成为引用触发器的无障碍名称，例如 Source 1: wrenfield.com。",
+        "trigger": "使用 Button text / xs 的紧凑行内样式，不套圆形描边徽章；标签保持简短。",
+        "elevation": "来源卡使用 elevation-overlay 阴影与 surface.default，不是第二个可聚焦动作。"
       },
       "aliases": [
-        "citation chip",
-        "source chip",
-        "citation pill"
+        "citation trigger",
+        "source pill",
+        "inline reference"
       ],
       "replaces": [
         "手写 sup 脚注 + 自建 popover"
@@ -1918,9 +1943,13 @@ export const registry: RegistryEntry[] = [
         "--border-default",
         "--content-primary",
         "--content-secondary",
+        "--accent-text",
         "--focus-ring",
         "--elevation-overlay-shadow",
         "--rounded-full",
+        "--rounded-md",
+        "--text-caption",
+        "--text-label-sm",
         "--motion-state-change-duration",
         "--motion-state-change-timing-function"
       ]
@@ -1966,7 +1995,7 @@ export const registry: RegistryEntry[] = [
         "name": "className",
         "type": "string",
         "required": false,
-        "description": "Extra classes merged onto the citation pill."
+        "description": "Extra classes merged onto the inline citation trigger."
       }
     ],
     "demos": [
@@ -2007,20 +2036,21 @@ export const registry: RegistryEntry[] = [
       "variants": {},
       "states": {
         "static": "静态正文：块在挂载时按 stream-in 淡入一次，之后不再重播。",
-        "streaming": "流式回答：根节点 aria-busy，末尾显示闪烁光标，提交的块淡入。",
+        "streaming": "流式回答：根节点 aria-busy；新到达的纯文本词或字素按 blur-in 浮现，旧文本不重播；caret 为 true（默认）时末尾显示闪烁光标，设为 false 可关闭。",
         "flash": "已提交的 bold、链接与行内 code 用 markdown-flash 闪一次。",
-        "reduced-motion": "块淡入与光标闪烁移除，闪烁 token 保留静态 accent-container 底色。"
+        "reduced-motion": "模糊浮现、块淡入与光标闪烁移除，文字立即完整显示，闪烁 token 保留静态 accent-container 底色。"
       },
       "limits": {
         "html": "原始 HTML 一律忽略，不加载 rehype-raw；需要 HTML 时由调用方另行清洗。",
         "links": "链接只允许 http(s)、mailto、tel、相对地址与 citation:；其他协议输出为空。",
         "citations": "只有 citations 中存在对应 id 的 citation: 链接才渲染 InlineCitation，缺失时退化为纯文本。",
-        "streaming": "flash 只在语义块提交时触发；组件不做增量 Markdown 解析。"
+        "streaming": "flash 只在语义块提交时触发；组件不做增量 Markdown 解析。blur-in 跳过 code、表格、原始 HTML、math 与 svg，整段替换会重置前缀。caret=false 只关闭末尾光标，不影响 blur-in 与 aria-busy。"
       },
       "aliases": [
         "markdown answer",
         "assistant markdown",
-        "Markdown 正文"
+        "Markdown 正文",
+        "streaming markdown blur"
       ],
       "replaces": [
         "手写 markdown 解析与 dangerouslySetInnerHTML"
@@ -2051,6 +2081,8 @@ export const registry: RegistryEntry[] = [
         "--rounded-lg",
         "--motion-stream-in-duration",
         "--motion-stream-in-timing-function",
+        "--motion-blur-in-duration",
+        "--motion-blur-in-timing-function",
         "--motion-markdown-flash-duration",
         "--motion-markdown-flash-timing-function",
         "--motion-caret-blink-duration",
@@ -2075,7 +2107,14 @@ export const registry: RegistryEntry[] = [
         "type": "boolean",
         "required": false,
         "defaultValue": "false",
-        "description": "Streaming answer: mark the answer busy and show the trailing caret."
+        "description": "Streaming answer: mark the answer busy and blur in newly arrived plain text."
+      },
+      {
+        "name": "caret",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Whether streaming shows the trailing caret. Defaults to true; blur-in and\naria-busy are unaffected when false."
       },
       {
         "name": "flash",
@@ -2100,7 +2139,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Answer",
-        "code": "export const Answer = () => (\n  <div className=\"w-full max-w-lg\">\n    <Markdown\n      citations={CITATIONS}\n      codeLabels={{ copy: \"复制\", copied: \"已复制\", failed: \"复制失败\", ariaLabel: \"复制代码\" }}\n    >\n      {ANSWER}\n    </Markdown>\n  </div>\n);"
+        "code": "export const Answer = () => (\n  <div className=\"w-full max-w-lg\">\n    <Markdown\n      citations={CITATIONS}\n      codeLabels={{ copy: \"复制代码\", copied: \"已复制\", failed: \"复制失败\", ariaLabel: \"复制代码\" }}\n    >\n      {ANSWER}\n    </Markdown>\n  </div>\n);"
       },
       {
         "name": "StreamingAnswer",
@@ -2297,7 +2336,7 @@ export const registry: RegistryEntry[] = [
       },
       "limits": {
         "itemCount": "少于两条消息时返回 null。",
-        "railWidth": "固定 72px；命中 strip 在 start-8、宽 40px；刻度 24×2px 从 strip 左缘开始。",
+        "railWidth": "固定 48px；命中 strip 在 start-3、宽 32px；刻度 24×2px 从 strip 左缘开始。",
         "previewWidth": "320px；user 单行省略，assistant 最多 3 行、60px。",
         "focus": "整条 rail 是一个原生 button；预览卡不抢焦点、不进入 tab 顺序。",
         "motion": "只使用 motion.state-change；只动 scale / translate / opacity。"
@@ -2367,7 +2406,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "ConversationRail",
-        "code": "export const ConversationRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n  const [previewIndex, setPreviewIndex] = useState<number | null>(null);\n  const listRef = useRef<HTMLDivElement>(null);\n\n  const jumpToMessage = (index: number) => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const target = root?.querySelector<HTMLElement>(`[data-rail-message=\"${index}\"]`);\n    if (!region || !target) return;\n\n    const top =\n      target.getBoundingClientRect().top -\n      region.getBoundingClientRect().top +\n      region.scrollTop -\n      8;\n    region.scrollTo({ top, behavior: \"auto\" });\n  };\n\n  return (\n    <div className=\"relative h-72 w-full max-w-md rounded-lg border border-border-default bg-surface-default\">\n      <MessageScroller ref={listRef} label=\"Demo conversation\" className=\"h-full rounded-lg ps-20\">\n        {RAIL_ITEMS.map((item, index) => (\n          <div key={item.id} className=\"flex flex-col gap-3\">\n            <Message from=\"user\" data-rail-message={index}>\n              <Bubble>{item.user}</Bubble>\n            </Message>\n            {item.assistant ? <Message from=\"assistant\">{item.assistant}</Message> : null}\n          </div>\n        ))}\n      </MessageScroller>\n      <MessageRail\n        label=\"Conversation message minimap\"\n        items={RAIL_ITEMS}\n        activeIndex={activeIndex}\n        previewIndex={previewIndex}\n        onPreviewIndexChange={setPreviewIndex}\n        onJump={(item, index) => {\n          setActiveIndex(RAIL_ITEMS.indexOf(item));\n          jumpToMessage(index);\n        }}\n      />\n    </div>\n  );\n};"
+        "code": "export const ConversationRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n  const [previewIndex, setPreviewIndex] = useState<number | null>(null);\n  const listRef = useRef<HTMLDivElement>(null);\n\n  const jumpToMessage = (index: number) => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const target = root?.querySelector<HTMLElement>(`[data-rail-message=\"${index}\"]`);\n    if (!region || !target) return;\n\n    const top =\n      target.getBoundingClientRect().top -\n      region.getBoundingClientRect().top +\n      region.scrollTop -\n      8;\n    region.scrollTo({ top, behavior: \"auto\" });\n  };\n\n  return (\n    <div className=\"relative h-72 w-full max-w-md rounded-lg border border-border-default bg-surface-default\">\n      <MessageScroller\n        ref={listRef}\n        label=\"Demo conversation\"\n        className=\"h-full rounded-lg ps-12 pe-2 sm:pe-12\"\n      >\n        {RAIL_ITEMS.map((item, index) => (\n          <div key={item.id} className=\"flex flex-col gap-3\">\n            <Message from=\"user\" data-rail-message={index}>\n              <Bubble>{item.user}</Bubble>\n            </Message>\n            {item.assistant ? <Message from=\"assistant\">{item.assistant}</Message> : null}\n          </div>\n        ))}\n      </MessageScroller>\n      <MessageRail\n        label=\"Conversation message minimap\"\n        items={RAIL_ITEMS}\n        activeIndex={activeIndex}\n        previewIndex={previewIndex}\n        onPreviewIndexChange={setPreviewIndex}\n        onJump={(item, index) => {\n          setActiveIndex(RAIL_ITEMS.indexOf(item));\n          jumpToMessage(index);\n        }}\n      />\n    </div>\n  );\n};"
       }
     ]
   },
@@ -2377,13 +2416,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
-    "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest。",
+    "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest；底部会预留 --chat-composer-inset 以避开浮层 composer。",
     "meta": {
       "name": "MessageScroller",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
-      "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest。",
+      "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest；底部会预留 --chat-composer-inset 以避开浮层 composer。",
       "whenToUse": "承载一条对话的多条消息，需要键盘可滚动的命名区域与可选的新消息跟随。",
       "whenNotToUse": [
         {
@@ -2403,12 +2442,14 @@ export const registry: RegistryEntry[] = [
       "states": {
         "stickToBottom": "新消息到达或重渲染后自动滚到底部；用户向上滚轮、触摸上滑或滚出 40px 阈值时立即放手。",
         "jump": "离开底部后 Jump to latest 按钮可聚焦并可点击操作；回到阈值内时重新 inert 并淡出。",
+        "composer-inset": "内容底部使用 var(--chat-composer-inset, 0px) 预留浮层 composer 高度；stickToBottom 时叠加 Jump to latest 的 3rem，按钮 bottom 同步上移。",
         "reduced-motion": "Jump to latest 的滚动使用 instant，按钮淡入淡出过渡移除。"
       },
       "limits": {
         "label": "label 必填，成为 role=region 的无障碍名称。",
         "threshold": "距底部 40px 内视为贴底；向上滚动后停止自动跟随。",
-        "scrollbar": "保留原生滚动条；滚动区域可 Tab 聚焦并带 focus-visible 焦点环。"
+        "scrollbar": "保留原生滚动条；滚动区域可 Tab 聚焦并带 focus-visible 焦点环。",
+        "inset": "未设置 --chat-composer-inset 时按 0px 处理，原有间距不变；该变量由 Chat 的 overlay composer 测量并写入。"
       },
       "aliases": [
         "message list",
@@ -2617,13 +2658,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.7.0",
-    "description": "有序的计划步骤列表：每步带状态标记，标题行给出进度摘要，并复用 Trace 的折叠外壳；用于规划步骤，不展示工具调用。",
+    "description": "有序的计划步骤列表：复用扁平 Trace 行展示进度摘要与运行中标题 shimmer，展开后每步使用裸状态图标，不套卡片。",
     "meta": {
       "name": "Plan",
       "category": "Conversation",
       "status": "stable",
       "since": "0.7.0",
-      "description": "有序的计划步骤列表：每步带状态标记，标题行给出进度摘要，并复用 Trace 的折叠外壳；用于规划步骤，不展示工具调用。",
+      "description": "有序的计划步骤列表：复用扁平 Trace 行展示进度摘要与运行中标题 shimmer，展开后每步使用裸状态图标，不套卡片。",
       "whenToUse": "Agent 在动手前或执行中列出分步计划，需要让读者看到每步状态和整体进度摘要时。",
       "whenNotToUse": [
         {
@@ -2641,31 +2682,32 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "全部等待或尚未开始：标题状态点为中性圆点，摘要显示已完成步数。",
-        "running": "至少一步执行中：标题旋转弧播放，对应步骤显示旋转弧。",
-        "done": "全部步骤完成：标题切换为对勾，摘要显示全部完成。",
-        "error": "任一步骤失败：标题状态点切换为 error 色，失败步骤保留在列表中。",
-        "collapsed": "默认展开；可通过标题行的 disclosure 按钮折叠或由 open 控制。",
-        "reduced-motion": "行入场位移与状态交叉淡化立即完成。"
+        "queued": "全部等待或尚未开始：摘要行显示裸时钟图标，摘要显示已完成步数。",
+        "running": "至少一步执行中：摘要行显示裸旋转弧与标题 shimmer，对应步骤显示裸旋转弧。",
+        "done": "全部步骤完成：摘要行切换为裸对勾图标，摘要显示全部完成。",
+        "error": "任一步骤失败：摘要行与失败步骤使用裸三角感叹号及 error 色，失败步骤保留在列表中。",
+        "collapsed": "默认展开；可通过摘要行的 disclosure 按钮折叠或由 open 控制。",
+        "reduced-motion": "行入场位移、标题 shimmer 与状态弧立即静止，步骤与状态词保持可读。"
       },
       "limits": {
-        "order": "列表使用 ol 语义；每步 id 必须唯一。",
+        "order": "列表使用 ol 语义；每步 id 必须唯一，不使用编号圆点底座。",
         "label": "label 必填，成为有序列表的无障碍名称。",
         "summary": "默认摘要文案为英文；需要本地化时传入 summary。",
         "scope": "计划步骤不是工具调用；工具证据交给 ToolTimeline 或 Terminal。"
       },
       "aliases": [
         "plan list",
+        "flat plan",
         "task plan",
         "proposed plan"
       ],
       "replaces": [
-        "手写计划列表与步骤状态点"
+        "手写计划卡片与步骤状态点"
       ],
       "example": "<Plan label=\"Refactor steps\" items={[{ id: \"read\", title: \"Read the sync hook\", status: \"done\" }, { id: \"edit\", title: \"Add a retry button\", status: \"running\" }]} />",
       "counterExample": "<Plan items={[]} label=\"\" />（label 必填）",
       "tokens": [
-        "--surface-default",
+        "--surface-muted",
         "--border-default",
         "--content-primary",
         "--content-secondary",
@@ -2673,18 +2715,18 @@ export const registry: RegistryEntry[] = [
         "--success-base",
         "--error-base",
         "--focus-ring",
+        "--rounded-md",
         "--text-body-sm",
+        "--text-label-sm",
         "--text-caption",
         "--motion-row-in-duration",
         "--motion-row-in-timing-function",
-        "--motion-state-change-duration",
-        "--motion-state-change-timing-function",
-        "--motion-swap-out-duration",
-        "--motion-swap-out-timing-function",
-        "--motion-swap-in-duration",
-        "--motion-swap-in-timing-function",
+        "--motion-shimmer-duration",
+        "--motion-shimmer-timing-function",
         "--motion-spin-duration",
-        "--motion-spin-timing-function"
+        "--motion-spin-timing-function",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function"
       ]
     },
     "props": [
@@ -2699,7 +2741,7 @@ export const registry: RegistryEntry[] = [
         "type": "string",
         "required": false,
         "defaultValue": "Plan",
-        "description": "Visible heading shown in the trace shell. Defaults to \"Plan\"."
+        "description": "Visible heading shown in the trace row. Defaults to \"Plan\"."
       },
       {
         "name": "items",
@@ -2736,7 +2778,7 @@ export const registry: RegistryEntry[] = [
         "name": "className",
         "type": "string",
         "required": false,
-        "description": "Extra classes merged onto the trace shell."
+        "description": "Extra classes merged onto the trace root."
       },
       {
         "name": "ref",
@@ -2748,7 +2790,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "PlanSteps",
-        "code": "export const PlanSteps = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-2\">\n    <Plan\n      label=\"重构步骤\"\n      heading=\"计划\"\n      summary=\"已完成 1/3 步\"\n      items={[\n        { id: \"read\", title: \"读取同步 Hook\", status: \"done\" },\n        {\n          id: \"edit\",\n          title: \"在失败提示条上添加重试按钮\",\n          description: \"复用现有的重试回调。\",\n          status: \"running\",\n        },\n        { id: \"test\", title: \"运行同步测试\", status: \"queued\" },\n      ]}\n    />\n    <Plan\n      label=\"失败的计划\"\n      heading=\"计划\"\n      summary=\"已完成 1/2 步 · 1 步失败\"\n      defaultOpen\n      items={[\n        { id: \"read\", title: \"读取结账配置\", status: \"done\" },\n        { id: \"test\", title: \"运行部署检查\", status: \"error\" },\n      ]}\n    />\n  </div>\n);"
+        "code": "export const PlanSteps = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-1\">\n    <Plan\n      label=\"重构步骤\"\n      heading=\"计划\"\n      summary=\"已完成 1/3 步\"\n      items={[\n        { id: \"read\", title: \"读取同步 Hook\", status: \"done\" },\n        {\n          id: \"edit\",\n          title: \"在失败提示条上添加重试按钮\",\n          description: \"复用现有的重试回调。\",\n          status: \"running\",\n        },\n        { id: \"test\", title: \"运行同步测试\", status: \"queued\" },\n      ]}\n    />\n    <Plan\n      label=\"失败的计划\"\n      heading=\"计划\"\n      summary=\"已完成 1/2 步 · 1 步失败\"\n      defaultOpen\n      items={[\n        { id: \"read\", title: \"读取结账配置\", status: \"done\" },\n        { id: \"test\", title: \"运行部署检查\", status: \"error\" },\n      ]}\n    />\n  </div>\n);"
       }
     ]
   },
@@ -2758,14 +2800,14 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
-    "description": "Agent 对话的输入区：圆角外壳内的受控自适应多行 textarea、可移除附件 Chip、底部工具栏插槽，以及随生成态切换的发送/停止按钮。",
+    "description": "Agent 对话的单层输入区：受控自适应多行 textarea、队列中的后续消息、可移除附件 Chip、左右分组的底部工具栏，以及随生成态切换的发送/停止按钮。",
     "meta": {
       "name": "PromptInput",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
-      "description": "Agent 对话的输入区：圆角外壳内的受控自适应多行 textarea、可移除附件 Chip、底部工具栏插槽，以及随生成态切换的发送/停止按钮。",
-      "whenToUse": "在 agent 对话底部收集多行受控输入，附带可移除附件与模型/强度等工具控件，并在生成中提供停止动作。",
+      "description": "Agent 对话的单层输入区：受控自适应多行 textarea、队列中的后续消息、可移除附件 Chip、左右分组的底部工具栏，以及随生成态切换的发送/停止按钮。",
+      "whenToUse": "在 agent 对话底部收集多行受控输入，附带可移除附件、排队/插队后续消息与模型等工具控件，并在生成中提供停止动作。",
       "whenNotToUse": [
         {
           "case": "只需要单行输入，没有附件、工具栏或发送状态",
@@ -2783,7 +2825,8 @@ export const registry: RegistryEntry[] = [
       "variants": {},
       "states": {
         "idle": "空闲：textarea 可多行输入；内容非空白或存在附件时发送按钮可用，否则禁用且不提交。",
-        "generating": "生成中：表单标记 aria-busy，发送按钮切换为停止；Enter 不提交而换行；没有 onStop 时按钮禁用。",
+        "generating": "生成中：表单标记 aria-busy，发送按钮切换为停止；提供 onQueueAdd 且草稿非空/有附件时 Enter 调用 onQueueAdd 且不换行、不清空输入；未提供 onQueueAdd 时 Enter 保持原有换行行为且不提交；没有 onStop 时停止按钮禁用。",
+        "queue": "排队：queued 在 textarea 上方以带 queueLabel 的列表渲染为紧凑行，显示截断文本与附件标签；提供对应回调时才渲染 Edit、Steer、Remove 动作，Steer 为文字按钮，Edit/Remove 为带 label 的图标按钮，均可用键盘到达。",
         "attachments": "有附件时在 textarea 上方换行渲染可移除 Chip；仅附件也可发送；移除按钮在粗指针下至少 24px。",
         "error": "错误：textarea 标记 aria-invalid 并关联错误文案；外壳边框为 border-error-base；错误以 role=alert 渲染在外壳下方；无默认错误文案。",
         "disabled": "禁用：textarea 与主按钮原生禁用，外壳带 data-disabled 与 opacity-50；工具栏控件由调用方同步禁用。",
@@ -2793,10 +2836,13 @@ export const registry: RegistryEntry[] = [
       "limits": {
         "input": "受控原生多行 textarea；空字符串、纯空白且无附件不会提交。",
         "height": "最小高度 56px（移动）/ 48px（sm 及以上），最大 208px；优先 field-sizing-content，旧浏览器用 scrollHeight 回退。",
-        "keyboard": "Enter 在空闲、非输入法组合、未长按且可发送时提交；Shift+Enter 换行；Cmd/Ctrl+Enter 仅空闲时提交；IME、Enter code 为空的触摸键盘与 Escape 均不劫持。",
+        "keyboard": "Enter 在空闲、非输入法组合、未长按且可发送时提交；生成中且提供 onQueueAdd 时，同样的 Enter 触发排队；Shift+Enter 换行；Cmd/Ctrl+Enter 仅空闲时提交；IME、Enter code 为空的触摸键盘、Alt 与 Escape 均不劫持。",
+        "queue": "PromptInput 不拥有队列或草稿状态：onQueueAdd 只通知调用方，value 与 attachments 由调用方清空；onQueueEdit / onQueueSteer / onQueueRemove 以 item.id 回调；队列行不改变发送/停止按钮的可用性。",
+        "queue-labels": "queueLabel、steerLabel、editLabel、removeLabel 与 queuedAddLabel 均可本地化；queuedAddLabel 仅在生成中且提供 onQueueAdd 时作为 sr-only 文本经 aria-describedby 关联到 textarea，传空字符串可省略。",
         "send": "发送/停止共用一个 40px filled IconButton，label 随状态在 submitLabel 与 stopLabel 间切换；提交后以 preventScroll 恢复 textarea 焦点。",
         "attachments": "移除按钮的无障碍名称固定为 Remove <label>；仅附件也可发送。",
-        "toolbar": "toolbar 渲染在底部工具行的发送按钮左侧；禁用与溢出由调用方与工具行滚动处理。",
+        "shell": "单层外壳为 rounded-2xl、bg-surface-raised、border-border-control 与 shadow-sm；聚焦 textarea 时显示 focus ring，错误时外壳边框改为 border-error-base。",
+        "toolbar": "toolbar 渲染在底部工具行左侧的 min-w-0 flex-1 overflow-x-auto 容器；toolbarEnd 在同一行紧邻发送/停止按钮左侧；未提供 toolbarEnd 时保持原有布局；禁用与溢出由调用方同步处理。",
         "hint": "keyboardHint 为本地化文案，经 aria-describedby 关联到 textarea；传空字符串可省略。",
         "error": "错误文案由调用方提供，同时设置 aria-invalid 与 aria-describedby。"
       },
@@ -2805,22 +2851,28 @@ export const registry: RegistryEntry[] = [
         "prompt input",
         "chat input",
         "message composer",
-        "multiline composer"
+        "multiline composer",
+        "queue",
+        "steer",
+        "queued message"
       ],
       "replaces": [
         "手写自适应 textarea 输入区 + 发送图标按钮",
         "手写附件 chip 移除按钮"
       ],
-      "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} error={error} keyboardHint=\"Press Enter to send, Shift+Enter for a new line.\" />",
+      "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} state=\"generating\" onStop={stop} queued={queued} onQueueAdd={queue} onQueueEdit={edit} onQueueSteer={steer} onQueueRemove={remove} toolbar={attach} toolbarEnd={<ModelSelector … />} />",
       "counterExample": "<PromptInput value={value} onValueChange={setValue} onSubmit={send} />（label 必填）",
       "tokens": [
         "--surface-default",
+        "--surface-raised",
         "--border-control",
         "--border-default",
         "--content-primary",
         "--content-secondary",
         "--focus-ring",
         "--error-base",
+        "--elevation-sm-shadow",
+        "--accent-text",
         "--button-primary-bg",
         "--button-primary-fg",
         "--accent-container",
@@ -2832,6 +2884,7 @@ export const registry: RegistryEntry[] = [
         "--text-body-md",
         "--text-body-sm",
         "--text-label-sm",
+        "--text-caption",
         "--motion-state-change-duration",
         "--motion-state-change-timing-function",
         "--motion-row-in-duration",
@@ -2868,6 +2921,37 @@ export const registry: RegistryEntry[] = [
         "type": "(() => void)",
         "required": false,
         "description": "Called when the stop button is pressed while generating."
+      },
+      {
+        "name": "queued",
+        "type": "readonly PromptInputQueuedItem[]",
+        "required": false,
+        "defaultValue": "[]",
+        "description": "Controlled follow-up drafts shown as compact rows above the textarea."
+      },
+      {
+        "name": "onQueueAdd",
+        "type": "(() => void)",
+        "required": false,
+        "description": "Called when Enter is pressed while generating with a non-empty draft or an attachment.\nThe component does not clear value or attachments; the caller owns that state."
+      },
+      {
+        "name": "onQueueEdit",
+        "type": "((id: string) => void)",
+        "required": false,
+        "description": "Called with the queued item id when its edit action is pressed."
+      },
+      {
+        "name": "onQueueSteer",
+        "type": "((id: string) => void)",
+        "required": false,
+        "description": "Called with the queued item id when its steer action is pressed."
+      },
+      {
+        "name": "onQueueRemove",
+        "type": "((id: string) => void)",
+        "required": false,
+        "description": "Called with the queued item id when its remove action is pressed."
       },
       {
         "name": "state",
@@ -2921,7 +3005,48 @@ export const registry: RegistryEntry[] = [
         "name": "toolbar",
         "type": "ReactNode",
         "required": false,
-        "description": "Toolbar controls rendered in the footer row before the send or stop button."
+        "description": "Toolbar controls rendered in the flexible footer area before the primary action."
+      },
+      {
+        "name": "toolbarEnd",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Toolbar controls rendered to the right of `toolbar`, immediately before send or stop."
+      },
+      {
+        "name": "queueLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Queued messages",
+        "description": "Accessible name of the queued items list. Defaults to \"Queued messages\"."
+      },
+      {
+        "name": "steerLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Steer",
+        "description": "Visible label of the steer action on a queued row. Defaults to \"Steer\"."
+      },
+      {
+        "name": "editLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Edit queued message",
+        "description": "Accessible name of the edit action on a queued row. Defaults to \"Edit queued message\"."
+      },
+      {
+        "name": "removeLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Remove queued message",
+        "description": "Accessible name of the remove action on a queued row. Defaults to \"Remove queued message\"."
+      },
+      {
+        "name": "queuedAddLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Press Enter to queue the next message while generating.",
+        "description": "Screen-reader hint wired to the textarea while Enter queues. Pass \"\" to omit it."
       },
       {
         "name": "error",
@@ -2954,7 +3079,11 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "ComposerToolbar",
-        "code": "export const ComposerToolbar = () => {\n  const [value, setValue] = useState(\"\");\n  const [model, setModel] = useState(MODELS[0]);\n  const [effort, setEffort] = useState(\"medium\");\n  const [attachments, setAttachments] = useState<PromptInputAttachment[]>([]);\n  const [sent, setSent] = useState<string | null>(null);\n  const effortLabel = EFFORTS.find((item) => item.id === effort)?.zh ?? effort;\n\n  const attach = () => {\n    const next = FILES.find((file) => !attachments.some((item) => item.id === file.id));\n    if (next) setAttachments((current) => [...current, next]);\n  };\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <PromptInput\n        label=\"消息\"\n        placeholder=\"输入问题或描述修改…\"\n        submitLabel=\"发送\"\n        stopLabel=\"停止生成\"\n        keyboardHint=\"按 Enter 发送，Shift+Enter 换行。\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => {\n          setSent(`${value.trim() || \"仅附件\"}（${model} · ${effortLabel}）`);\n          setValue(\"\");\n          setAttachments([]);\n        }}\n        attachments={attachments}\n        onRemoveAttachment={(id) =>\n          setAttachments((current) => current.filter((item) => item.id !== id))\n        }\n        toolbar={\n          <>\n            <IconButton\n              label=\"添加附件\"\n              variant=\"ghost\"\n              size=\"sm\"\n              onClick={attach}\n              disabled={attachments.length >= FILES.length}\n            >\n              <PaperclipIcon />\n            </IconButton>\n            <Menu>\n              <Menu.Trigger render={<Button variant=\"ghost\" size=\"sm\" />}>\n                {`模型：${model} · 强度：${effortLabel}`}\n              </Menu.Trigger>\n              <Menu.Content aria-label=\"模型与强度\">\n                <Menu.Group>\n                  <Menu.GroupLabel>模型</Menu.GroupLabel>\n                  {MODELS.map((item) => (\n                    <Menu.Item key={item} onClick={() => setModel(item)}>\n                      {item}\n                    </Menu.Item>\n                  ))}\n                </Menu.Group>\n                <Menu.Separator />\n                <Menu.Group>\n                  <Menu.GroupLabel>推理强度</Menu.GroupLabel>\n                  {EFFORTS.map((item) => (\n                    <Menu.Item key={item.id} onClick={() => setEffort(item.id)}>\n                      {item.zh}\n                    </Menu.Item>\n                  ))}\n                </Menu.Group>\n              </Menu.Content>\n            </Menu>\n          </>\n        }\n      />\n      <Text as=\"p\" size=\"body-sm\" tone=\"secondary\" role=\"status\">\n        {sent ? `已发送：${sent}` : \"工具栏控件在发送按钮左侧，仅附件也可以发送。\"}\n      </Text>\n    </div>\n  );\n};"
+        "code": "export const ComposerToolbar = () => {\n  const [value, setValue] = useState(\"\");\n  const [model, setModel] = useState(MODELS[0]);\n  const [effort, setEffort] = useState(\"medium\");\n  const [attachments, setAttachments] = useState<PromptInputAttachment[]>([]);\n  const [sent, setSent] = useState<string | null>(null);\n  const effortLabel = EFFORTS.find((item) => item.id === effort)?.zh ?? effort;\n\n  const attach = () => {\n    const next = FILES.find((file) => !attachments.some((item) => item.id === file.id));\n    if (next) setAttachments((current) => [...current, next]);\n  };\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <PromptInput\n        label=\"消息\"\n        placeholder=\"输入问题或描述修改…\"\n        submitLabel=\"发送\"\n        stopLabel=\"停止生成\"\n        keyboardHint=\"按 Enter 发送，Shift+Enter 换行。\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => {\n          setSent(`${value.trim() || \"仅附件\"}（${model} · ${effortLabel}）`);\n          setValue(\"\");\n          setAttachments([]);\n        }}\n        attachments={attachments}\n        onRemoveAttachment={(id) =>\n          setAttachments((current) => current.filter((item) => item.id !== id))\n        }\n        toolbar={\n          <IconButton\n            label=\"添加附件\"\n            variant=\"ghost\"\n            size=\"sm\"\n            onClick={attach}\n            disabled={attachments.length >= FILES.length}\n          >\n            <PaperclipIcon />\n          </IconButton>\n        }\n        toolbarEnd={\n          <>\n            <Menu>\n              <Menu.Trigger render={<Button variant=\"ghost\" size=\"sm\" />}>\n                {`模型：${model} · 强度：${effortLabel}`}\n              </Menu.Trigger>\n              <Menu.Content aria-label=\"模型与强度\">\n                <Menu.Group>\n                  <Menu.GroupLabel>模型</Menu.GroupLabel>\n                  {MODELS.map((item) => (\n                    <Menu.Item key={item} onClick={() => setModel(item)}>\n                      {item}\n                    </Menu.Item>\n                  ))}\n                </Menu.Group>\n                <Menu.Separator />\n                <Menu.Group>\n                  <Menu.GroupLabel>推理强度</Menu.GroupLabel>\n                  {EFFORTS.map((item) => (\n                    <Menu.Item key={item.id} onClick={() => setEffort(item.id)}>\n                      {item.zh}\n                    </Menu.Item>\n                  ))}\n                </Menu.Group>\n              </Menu.Content>\n            </Menu>\n          </>\n        }\n      />\n      <Text as=\"p\" size=\"body-sm\" tone=\"secondary\" role=\"status\">\n        {sent ? `已发送：${sent}` : \"附件位于左侧 toolbar，模型控件位于发送按钮前。\"}\n      </Text>\n    </div>\n  );\n};"
+      },
+      {
+        "name": "ComposerQueue",
+        "code": "export const ComposerQueue = () => {\n  const [value, setValue] = useState(\"\");\n  const [attachments, setAttachments] = useState<PromptInputAttachment[]>([]);\n  const [generating, setGenerating] = useState(true);\n  const [queued, setQueued] = useState<PromptInputQueuedItem[]>([\n    {\n      id: \"queued-brief\",\n      text: \"对照发布简报核对电池续航说法\",\n      attachments: [{ id: \"brief\", label: \"brief.pdf\" }],\n    },\n  ]);\n  const [status, setStatus] = useState<string | null>(null);\n  const nextId = useRef(1);\n\n  const attach = () => {\n    const next = FILES.find((file) => !attachments.some((item) => item.id === file.id));\n    if (next) setAttachments((current) => [...current, next]);\n  };\n\n  const queue = () => {\n    const text = value.trim();\n    if (!text && attachments.length === 0) return;\n    const item: PromptInputQueuedItem = {\n      id: `queued-${nextId.current++}`,\n      text,\n      attachments: attachments.length > 0 ? attachments : undefined,\n    };\n    setQueued((current) => [...current, item]);\n    setValue(\"\");\n    setAttachments([]);\n    setStatus(`已排队：${text || \"仅附件\"}`);\n  };\n\n  const edit = (id: string) => {\n    const item = queued.find((entry) => entry.id === id);\n    if (!item) return;\n    setValue(item.text);\n    setAttachments(item.attachments ?? []);\n    setQueued((current) => current.filter((entry) => entry.id !== id));\n    setStatus(`正在编辑：${item.text || \"仅附件\"}`);\n  };\n\n  const steer = (id: string) => {\n    const item = queued.find((entry) => entry.id === id);\n    if (!item) return;\n    setQueued((current) => current.filter((entry) => entry.id !== id));\n    setStatus(`已插队：${item.text || \"仅附件\"}`);\n  };\n\n  const remove = (id: string) => {\n    setQueued((current) => current.filter((entry) => entry.id !== id));\n    setStatus(\"已移除排队消息。\");\n  };\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <PromptInput\n        label=\"消息\"\n        placeholder=\"生成中继续输入要排队的追问…\"\n        submitLabel=\"发送\"\n        stopLabel=\"停止生成\"\n        keyboardHint=\"按 Enter 发送，Shift+Enter 换行。\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => {\n          setStatus(`已发送：${value.trim() || \"仅附件\"}`);\n          setValue(\"\");\n          setAttachments([]);\n          setGenerating(true);\n        }}\n        onStop={() => {\n          setGenerating(false);\n          setStatus(\"已停止生成。\");\n        }}\n        state={generating ? \"generating\" : \"idle\"}\n        attachments={attachments}\n        onRemoveAttachment={(id) =>\n          setAttachments((current) => current.filter((item) => item.id !== id))\n        }\n        queued={queued}\n        onQueueAdd={queue}\n        onQueueEdit={edit}\n        onQueueSteer={steer}\n        onQueueRemove={remove}\n        queueLabel=\"待发送消息\"\n        steerLabel=\"插队\"\n        editLabel=\"编辑排队消息\"\n        removeLabel=\"移除排队消息\"\n        queuedAddLabel=\"生成中按 Enter 将下一条消息加入队列。\"\n        toolbar={\n          <IconButton\n            label=\"添加附件\"\n            variant=\"ghost\"\n            size=\"sm\"\n            onClick={attach}\n            disabled={attachments.length >= FILES.length}\n          >\n            <PaperclipIcon />\n          </IconButton>\n        }\n      />\n      <Text as=\"p\" size=\"body-sm\" tone=\"secondary\" role=\"status\">\n        {status ??\n          (generating\n            ? \"输入追问并按 Enter，可在生成中将它加入队列。\"\n            : \"已停止：发送按钮已恢复。\")}\n      </Text>\n    </div>\n  );\n};"
       },
       {
         "name": "ComposerError",
@@ -3228,13 +3357,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.7.0",
-    "description": "模型思考时展示的可折叠推理内容：有序步骤或自由文本、流式光标与状态，折叠交互由 Trace 提供无障碍 disclosure。",
+    "description": "模型思考时展示的可折叠推理内容：扁平 Trace 行承载状态与运行中标题 shimmer，展开后显示无编号圆点的有序步骤或自由文本、流式光标。",
     "meta": {
       "name": "Reasoning",
       "category": "Conversation",
       "status": "stable",
       "since": "0.7.0",
-      "description": "模型思考时展示的可折叠推理内容：有序步骤或自由文本、流式光标与状态，折叠交互由 Trace 提供无障碍 disclosure。",
+      "description": "模型思考时展示的可折叠推理内容：扁平 Trace 行承载状态与运行中标题 shimmer，展开后显示无编号圆点的有序步骤或自由文本、流式光标。",
       "whenToUse": "模型还在推理、回答尚未开始时，把思考步骤或推理文本收成可展开的一段，并在结束后保留“思考了多久”的结论行。",
       "whenNotToUse": [
         {
@@ -3252,31 +3381,31 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "thinking": "思考中：状态标记显示旋转弧，默认展开时末尾显示流式光标。",
-        "done": "已完成：状态标记换成对勾，默认不显示光标，标题可改为“已思考 N 秒”。",
-        "error": "失败：状态标记切换为 error 色，推理内容保留。",
-        "collapsed": "折叠：只显示标题行与状态，不渲染面板内容。",
+        "thinking": "思考中：Trace 行显示裸旋转弧与标题 shimmer，默认展开时末尾显示流式光标。",
+        "done": "已完成：裸对勾替代旋转弧，默认不显示光标，标题可改为“已思考 N 秒”。",
+        "error": "失败：裸三角感叹号与 error 色标题替代运行状态，推理内容保留。",
+        "collapsed": "折叠：只显示扁平标题行与状态，不渲染面板内容。",
         "streaming": "streaming 显式控制末尾光标；缺省时仅在 thinking 状态显示。",
-        "reduced-motion": "步骤入场位移和光标闪烁移除，光标保持可见但静止。"
+        "reduced-motion": "步骤入场位移、标题 shimmer、状态弧与光标闪烁全部静止，内容与状态词保持可读。"
       },
       "limits": {
-        "steps": "步骤按顺序渲染为 ol；每步 id 必须唯一。",
+        "steps": "步骤按顺序渲染为 ol 并保留 list 语义；不绘制编号圆点或嵌套卡片，每步 id 必须唯一。",
         "streaming": "光标只挂在最后一步或自由文本末尾；只做流式指示，不做计时。",
         "body": "需要可展开内容；steps 与 children 都没有时不渲染面板。"
       },
       "aliases": [
         "chain of thought",
-        "reasoning steps",
+        "flat reasoning",
         "thinking disclosure",
         "work log"
       ],
       "replaces": [
-        "手写 details/summary 思考过程"
+        "手写 details/summary 思考卡片"
       ],
       "example": "<Reasoning title=\"Thinking through the fix\" status=\"thinking\" steps={[{ id: \"hook\", text: \"Reuse the retry callback.\" }]} />",
       "counterExample": "<Reasoning title=\"Thinking\" status=\"thinking\" defaultOpen />（没有 steps 或 children，没有可展开内容）",
       "tokens": [
-        "--surface-default",
+        "--surface-muted",
         "--border-default",
         "--content-primary",
         "--content-secondary",
@@ -3284,18 +3413,20 @@ export const registry: RegistryEntry[] = [
         "--success-base",
         "--error-base",
         "--focus-ring",
+        "--rounded-md",
+        "--text-caption",
+        "--text-label-sm",
+        "--text-body-sm",
         "--motion-row-in-duration",
         "--motion-row-in-timing-function",
+        "--motion-shimmer-duration",
+        "--motion-shimmer-timing-function",
+        "--motion-spin-duration",
+        "--motion-spin-timing-function",
         "--motion-caret-blink-duration",
         "--motion-caret-blink-timing-function",
         "--motion-state-change-duration",
-        "--motion-state-change-timing-function",
-        "--motion-swap-out-duration",
-        "--motion-swap-out-timing-function",
-        "--motion-swap-in-duration",
-        "--motion-swap-in-timing-function",
-        "--motion-spin-duration",
-        "--motion-spin-timing-function"
+        "--motion-state-change-timing-function"
       ]
     },
     "props": [
@@ -3352,7 +3483,7 @@ export const registry: RegistryEntry[] = [
         "name": "className",
         "type": "string",
         "required": false,
-        "description": "Extra classes merged onto the trace shell."
+        "description": "Extra classes merged onto the trace root."
       },
       {
         "name": "ref",
@@ -3364,7 +3495,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "ReasoningSteps",
-        "code": "export const ReasoningSteps = () => {\n  const [open, setOpen] = useState(true);\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <Reasoning\n        title=\"正在思考修复方案\"\n        status=\"thinking\"\n        open={open}\n        onOpenChange={setOpen}\n        steps={[\n          { id: \"hook\", text: \"失败提示条已经拿到同步失败状态。\" },\n          { id: \"retry\", text: \"Hook 已经暴露重试回调，可以直接复用。\" },\n        ]}\n      />\n      <Reasoning\n        title={\"已思考 3\\u00a0秒\"}\n        status=\"done\"\n        defaultOpen\n        steps={[\n          { id: \"reuse\", text: \"复用现有的重试回调，不新增请求状态。\" },\n          { id: \"test\", text: \"补一条点击路径测试。\" },\n        ]}\n      />\n    </div>\n  );\n};"
+        "code": "export const ReasoningSteps = () => {\n  const [open, setOpen] = useState(true);\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-1\">\n      <Reasoning\n        title=\"正在思考修复方案\"\n        status=\"thinking\"\n        open={open}\n        onOpenChange={setOpen}\n        steps={[\n          { id: \"hook\", text: \"失败提示条已经拿到同步失败状态。\" },\n          { id: \"retry\", text: \"Hook 已经暴露重试回调，可以直接复用。\" },\n        ]}\n      />\n      <Reasoning\n        title={\"已思考 3\\u00a0秒\"}\n        status=\"done\"\n        defaultOpen\n        steps={[\n          { id: \"reuse\", text: \"复用现有的重试回调，不新增请求状态。\" },\n          { id: \"test\", text: \"补一条点击路径测试。\" },\n        ]}\n      />\n    </div>\n  );\n};"
       }
     ]
   },
@@ -3374,14 +3505,14 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.7.0",
-    "description": "可访问的引用来源有序列表：每项是可键盘触达的外部链接，展示标题与域名，并与 InlineCitation 的编号顺序对应。",
+    "description": "折叠为单条扁平 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接，不再使用编号圆底。",
     "meta": {
       "name": "Sources",
       "category": "Conversation",
       "status": "stable",
       "since": "0.7.0",
-      "description": "可访问的引用来源有序列表：每项是可键盘触达的外部链接，展示标题与域名，并与 InlineCitation 的编号顺序对应。",
-      "whenToUse": "回答中引用了来源后，在正文下方列出每条来源的标题、域名和链接，方便读者与键盘用户逐一打开。",
+      "description": "折叠为单条扁平 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接，不再使用编号圆底。",
+      "whenToUse": "回答中引用了来源后，在正文下方以“Used N sources”或自定义标题收成一行，需要时再展开逐条打开。",
       "whenNotToUse": [
         {
           "case": "只在正文里标注单条引用，不需要独立列表",
@@ -3398,25 +3529,29 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "cited": "列出每条来源：序号与 InlineCitation 编号一致，标题为链接文本，下方显示域名。",
-        "empty": "items 为空时不渲染任何内容（when citing）。",
-        "reduced-motion": "没有动画；链接状态仅做颜色过渡并在 reduced motion 下保持可用。"
+        "collapsed": "默认折叠：单行显示地球图标、heading（缺省为 Used N sources）、数量标签与 chevron。",
+        "expanded": "展开后按引用顺序显示有序来源行：裸序号、标题链接与域名。",
+        "empty": "items 为空时不渲染任何内容。",
+        "controlled": "可通过 defaultOpen 非受控展开，或通过 open / onOpenChange 受控展开。",
+        "reduced-motion": "行悬停颜色变化保留，面板位移与淡入立即完成，chevron 不旋转。"
       },
       "limits": {
-        "label": "label 必填，成为有序列表的无障碍名称；heading 可选，用于可见标题。",
-        "order": "按引用顺序排列，列表使用 ol 语义；序号圆点 aria-hidden，不重复播报。",
-        "href": "href 由调用方提供并直接渲染为同标签页链接，不强制 target=_blank。",
-        "trailing": "不包含关闭或折叠动作；来源列表始终可见，便于辅助技术线性读取。"
+        "label": "label 必填，成为展开后有序列表的无障碍名称；heading 可选，作为折叠行标题。",
+        "summary": "summary 可本地化自定义标题旁的数量标签；缺省显示 N source(s)。",
+        "order": "按引用顺序排列，列表使用 ol 语义；裸序号 aria-hidden，不重复播报。",
+        "href": "href 由调用方提供并直接渲染为同标签页链接，不强制 target=_blank，也不附加新标签页提示。",
+        "trailing": "没有关闭动作；折叠由 Trace 的 disclosure 按钮承担，空列表直接不渲染。"
       },
       "aliases": [
         "source list",
+        "collapsed sources",
         "cited sources",
         "references"
       ],
       "replaces": [
-        "手写脚注链接列表"
+        "手写脚注卡片与编号圆点列表"
       ],
-      "example": "<Sources heading=\"Sources\" label=\"Cited sources\" items={[{ id: \"wrenfield\", title: \"Battery guide\", domain: \"wrenfield.com\", href: \"https://wrenfield.com/battery-guide\" }]} />",
+      "example": "<Sources heading=\"Sources\" summary=\"2 sources\" label=\"Cited sources\" items={[{ id: \"wrenfield\", title: \"Battery guide\", domain: \"wrenfield.com\", href: \"https://wrenfield.com/battery-guide\" }]} />",
       "counterExample": "<Sources items={[]} label=\"\" />（label 必填；空列表不渲染）",
       "tokens": [
         "--surface-muted",
@@ -3424,12 +3559,20 @@ export const registry: RegistryEntry[] = [
         "--border-strong",
         "--content-primary",
         "--content-secondary",
+        "--content-tertiary",
         "--accent-text",
-        "--focus-ring",
         "--font-mono",
-        "--text-headline-sm",
+        "--focus-ring",
+        "--rounded-md",
+        "--rounded-sm",
         "--text-label-md",
-        "--text-caption"
+        "--text-label-sm",
+        "--text-caption",
+        "--text-body-sm",
+        "--motion-row-in-duration",
+        "--motion-row-in-timing-function",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function"
       ]
     },
     "props": [
@@ -3443,7 +3586,13 @@ export const registry: RegistryEntry[] = [
         "name": "heading",
         "type": "string",
         "required": false,
-        "description": "Optional visible heading above the list."
+        "description": "Visible heading for the collapsible Trace line. Defaults to \"Used N sources\"."
+      },
+      {
+        "name": "summary",
+        "type": "string",
+        "required": false,
+        "description": "Visible count label shown beside a custom heading. Defaults to \"N source(s)\"."
       },
       {
         "name": "items",
@@ -3452,10 +3601,28 @@ export const registry: RegistryEntry[] = [
         "description": "Cited sources in citation order; the rendered list is empty when items is empty."
       },
       {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Start expanded when uncontrolled. Defaults to false."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled expanded state."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean) => void)",
+        "required": false,
+        "description": "Called when the Trace trigger requests an expand or collapse."
+      },
+      {
         "name": "className",
         "type": "string",
         "required": false,
-        "description": "Extra classes merged onto the wrapper."
+        "description": "Extra classes merged onto the Sources wrapper."
       },
       {
         "name": "ref",
@@ -3586,13 +3753,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
-    "description": "四种流式文本呈现：新块淡入、末尾方块光标、逐字打字机与已提交的 markdown 片段。",
+    "description": "五种流式文本呈现：新块淡入、末尾方块光标、逐字打字机、逐词模糊浮现与已提交的 markdown 片段。",
     "meta": {
       "name": "StreamingText",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
-      "description": "四种流式文本呈现：新块淡入、末尾方块光标、逐字打字机与已提交的 markdown 片段。",
+      "description": "五种流式文本呈现：新块淡入、末尾方块光标、逐字打字机、逐词模糊浮现与已提交的 markdown 片段。",
       "whenToUse": "回答正在流式到达时，用与出现方式匹配的变体把 token 变成可读的文本。",
       "whenNotToUse": [
         {
@@ -3616,16 +3783,18 @@ export const registry: RegistryEntry[] = [
         "fade": "已提交的 markdown 块按 stream-in token 淡入；块内继续增长的文字不重播动画。",
         "caret": "流式文本末尾的方块光标，streaming=false 时移除。",
         "typewriter": "短句按 45ms 或 motion.typewriter token 逐字显示，节奏在播放中可暂停。",
+        "blur-in": "纯文本按词或 CJK 字素分段；只有新到达的单元按 blur-in token 从透明模糊浮现到清晰，旧单元保持稳定不重播。",
         "markdown": "已提交片段；emphasis 片段闪一次 markdown-flash。"
       },
       "states": {
         "typewriter-playing": "playing=false 时暂停逐字计时，保留已经显示的字符。",
         "typewriter-complete": "整段文本显示后触发一次 onComplete。",
-        "streaming": "caret 变体在 streaming=true 时显示光标。",
-        "reduced-motion": "淡入与闪烁移除，打字机直接显示完整文本。"
+        "streaming": "caret 变体在 streaming=true 时显示光标；blur-in 只给新到达的单元加模糊浮现，caret=true（默认）时显示光标，caret=false 可关闭。",
+        "reduced-motion": "模糊浮现、淡入与闪烁移除，文字立即满不透明度显示，打字机直接显示完整文本。"
       },
       "limits": {
         "typewriter": "只适合短句或开场白；长回答逐字显示会让人等待。",
+        "blur-in": "按前缀增长识别新单元，整段替换会重置前缀；新单元错开 40ms，调度总时长封顶 320ms。caret=false 只关闭末尾光标，不影响模糊浮现。",
         "markdown": "调用方只在语义边界提交 emphasis 片段，组件不做增量解析。",
         "durations": "节奏只来自 motion token，不接受自定义 duration。"
       },
@@ -3633,7 +3802,8 @@ export const registry: RegistryEntry[] = [
         "streaming text",
         "typewriter",
         "caret",
-        "progressive markdown"
+        "progressive markdown",
+        "streaming blur-in"
       ],
       "replaces": [
         "手写 setInterval 打字机与闪烁光标"
@@ -3647,6 +3817,8 @@ export const registry: RegistryEntry[] = [
         "--text-label-sm--font-weight",
         "--motion-stream-in-duration",
         "--motion-stream-in-timing-function",
+        "--motion-blur-in-duration",
+        "--motion-blur-in-timing-function",
         "--motion-caret-blink-duration",
         "--motion-caret-blink-timing-function",
         "--motion-typewriter-duration",
@@ -3657,9 +3829,9 @@ export const registry: RegistryEntry[] = [
     "props": [
       {
         "name": "variant",
-        "type": "\"fade\" | \"caret\" | \"typewriter\" | \"markdown\"",
+        "type": "\"fade\" | \"caret\" | \"typewriter\" | \"blur-in\" | \"markdown\"",
         "required": true,
-        "description": "Presentation mode: fade, caret, typewriter or markdown."
+        "description": "Presentation mode: fade, caret, typewriter, blur-in or markdown."
       },
       {
         "name": "blocks",
@@ -3673,14 +3845,21 @@ export const registry: RegistryEntry[] = [
         "type": "string",
         "required": false,
         "defaultValue": "",
-        "description": "Caret and typewriter: the text to reveal."
+        "description": "Blur-in, caret and typewriter: the text to reveal."
       },
       {
         "name": "streaming",
         "type": "boolean",
         "required": false,
         "defaultValue": "false",
-        "description": "Caret: whether text is still arriving."
+        "description": "Blur-in and caret: whether text is still arriving."
+      },
+      {
+        "name": "caret",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Blur-in: whether streaming shows the trailing caret. Defaults to true."
       },
       {
         "name": "initialCharacters",
@@ -3719,7 +3898,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Streaming",
-        "code": "export const Streaming = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-4\">\n    <StreamingText\n      variant=\"fade\"\n      blocks={[\n        \"Based on your marketing meeting, I noticed that battery life is a major focus for the SEO team.\",\n        \"Prompt volumes exceed 5,000 a week, so it is a good one to focus on.\",\n      ]}\n    />\n    <StreamingText variant=\"caret\" text=\"I pulled the top 25 videos\" streaming />\n    <StreamingText variant=\"typewriter\" text=\"I can help with that. Let me pull the numbers.\" />\n    <StreamingText\n      variant=\"markdown\"\n      segments={[\n        { id: \"lead\", content: \"The strongest angle is \" },\n        { id: \"commit\", content: \"battery life\", emphasis: true },\n        { id: \"tail\", content: \" — it drives 40% of buyer questions.\" },\n      ]}\n    />\n  </div>\n);"
+        "code": "export const Streaming = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-4\">\n    <StreamingText\n      variant=\"fade\"\n      blocks={[\n        \"Based on your marketing meeting, I noticed that battery life is a major focus for the SEO team.\",\n        \"Prompt volumes exceed 5,000 a week, so it is a good one to focus on.\",\n      ]}\n    />\n    <StreamingText variant=\"caret\" text=\"I pulled the top 25 videos\" streaming />\n    <StreamingText variant=\"typewriter\" text=\"I can help with that. Let me pull the numbers.\" />\n    <StreamingText\n      variant=\"blur-in\"\n      text=\"Battery life is the strongest angle, and it drives 40% of buyer questions.\"\n      streaming\n    />\n    <StreamingText\n      variant=\"markdown\"\n      segments={[\n        { id: \"lead\", content: \"The strongest angle is \" },\n        { id: \"commit\", content: \"battery life\", emphasis: true },\n        { id: \"tail\", content: \" — it drives 40% of buyer questions.\" },\n      ]}\n    />\n  </div>\n);"
       }
     ]
   },
@@ -3764,7 +3943,7 @@ export const registry: RegistryEntry[] = [
         "copy": "复制的是去掉末尾换行的 command 文本，不包含输出；失败时不禁用按钮，可重复点击。",
         "output": "输出保留换行并自动换行，长命令与长行在 320px 宽度内不会撑破页面。",
         "label": "label 必填，成为终端分组的无障碍名称；标题默认 Terminal，可传 title 本地化。",
-        "labels": "默认状态词与复制文案为英文；需要本地化时传入 labels。"
+        "labels": "默认状态词与复制文案为英文；需要本地化时传入 labels。复制按钮按 copy / copied / failed 中最宽的一条固定宽度，三条文案长度应接近。"
       },
       "aliases": [
         "shell block",
@@ -3878,13 +4057,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
-    "description": "一行工具调用卡片，折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
+    "description": "共享扁平 Trace 行上的单次工具调用：折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
     "meta": {
       "name": "ToolCall",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
-      "description": "一行工具调用卡片，折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
+      "description": "共享扁平 Trace 行上的单次工具调用：折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
       "whenToUse": "把一次工具调用收成可展开的一行，在对话里保留 input / output 证据而不倾倒原始 JSON。",
       "whenNotToUse": [
         {
@@ -3902,13 +4081,13 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "等待执行：左侧显示中性圆点。",
-        "running": "执行中：旋转弧播放，状态名经 sr-only 补全。",
-        "done": "完成：旋转弧交叉淡化为对勾。",
-        "error": "失败：左侧圆点切换为 error 色。",
+        "queued": "等待执行：裸时钟图标，状态名经 sr-only 补全。",
+        "running": "执行中：旋转弧播放且标题带 shimmer，状态名经 sr-only 补全。",
+        "done": "完成：裸对勾图标。",
+        "error": "失败：裸警示三角与 error 色标题。",
         "collapsed": "默认折叠，只显示标题、状态、meta 与 chevron。",
-        "expanded": "展开面板显示 children；只有 opacity / translate 过渡。",
-        "reduced-motion": "chevron 旋转与面板淡入位移立即完成。"
+        "expanded": "展开内容缩进在左侧细线下，只有 opacity / translate 过渡。",
+        "reduced-motion": "chevron 旋转与面板淡入位移立即完成，shimmer 静止。"
       },
       "limits": {
         "layout": "展开即时改变布局，不得对 height / grid-template 做过渡。",
@@ -3916,9 +4095,9 @@ export const registry: RegistryEntry[] = [
         "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除。"
       },
       "aliases": [
-        "tool-call card",
-        "function-call card",
-        "tool card"
+        "tool-call line",
+        "function-call line",
+        "tool line"
       ],
       "replaces": [
         "手写 details/summary 工具调用"
@@ -3926,24 +4105,24 @@ export const registry: RegistryEntry[] = [
       "example": "<ToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>…</ToolCall>",
       "counterExample": "<ToolCall title=\"Searched the web\" status=\"running\">…</ToolCall> 嵌套在 ToolTimeline 中（两者只选其一）",
       "tokens": [
-        "--surface-default",
         "--surface-muted",
         "--border-default",
-        "--border-strong",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
         "--success-base",
         "--error-base",
         "--focus-ring",
+        "--rounded-md",
+        "--text-caption",
+        "--text-label-sm",
+        "--text-body-sm",
         "--motion-state-change-duration",
         "--motion-state-change-timing-function",
-        "--motion-swap-out-duration",
-        "--motion-swap-out-timing-function",
-        "--motion-swap-in-duration",
-        "--motion-swap-in-timing-function",
         "--motion-row-in-duration",
         "--motion-row-in-timing-function",
+        "--motion-shimmer-duration",
+        "--motion-shimmer-timing-function",
         "--motion-spin-duration",
         "--motion-spin-timing-function"
       ]
@@ -3972,13 +4151,13 @@ export const registry: RegistryEntry[] = [
         "name": "icon",
         "type": "ReactNode",
         "required": false,
-        "description": "Optional decorative leading icon shown next to the status mark."
+        "description": "Optional decorative leading icon; replaces the default status mark when provided."
       },
       {
         "name": "children",
         "type": "ReactNode",
         "required": false,
-        "description": "Expandable evidence shown in the panel."
+        "description": "Expandable evidence shown in the flat detail body."
       },
       {
         "name": "defaultOpen",
@@ -4002,7 +4181,7 @@ export const registry: RegistryEntry[] = [
         "name": "className",
         "type": "string",
         "required": false,
-        "description": "Extra classes merged onto the card."
+        "description": "Extra classes merged onto the tool-call line."
       },
       {
         "name": "ref",
@@ -4014,7 +4193,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "ToolCalls",
-        "code": "export const ToolCalls = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-2\">\n    <ToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>\n      <ul className=\"flex flex-col gap-2\">\n        <li>\n          <b className=\"text-label-md text-content-primary\">wrenfield.com</b> — Battery life guide\n        </li>\n        <li>\n          <b className=\"text-label-md text-content-primary\">ebike-review.com</b> — Range in cold\n          weather\n        </li>\n        <li>\n          <b className=\"text-label-md text-content-primary\">reddit.com</b> — r/ebikes battery thread\n        </li>\n      </ul>\n    </ToolCall>\n    <ToolCall title=\"Scrubbing YouTube videos\" status=\"running\" meta=\"3 sources\" />\n  </div>\n);"
+        "code": "export const ToolCalls = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-2\">\n    <ToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>\n      <ul className=\"flex flex-col gap-2\">\n        <li>\n          <b className=\"text-label-md text-content-primary\">wrenfield.com</b> — Battery life guide\n        </li>\n        <li>\n          <b className=\"text-label-md text-content-primary\">ebike-review.com</b> — Range in cold\n          weather\n        </li>\n        <li>\n          <b className=\"text-label-md text-content-primary\">reddit.com</b> — r/ebikes battery thread\n        </li>\n      </ul>\n    </ToolCall>\n    <ToolCall title=\"Scrubbing YouTube videos\" status=\"running\" meta=\"3 sources\">\n      <p>Reading titles and captions from 3 videos.</p>\n    </ToolCall>\n  </div>\n);"
       }
     ]
   },
@@ -4024,13 +4203,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
-    "description": "带竖轨的有序工具行；新行用 row-in 进入，状态点从旋转弧交叉淡化为对勾。",
+    "description": "扁平的有序工具行：每行使用裸状态图标或工具图标，运行中标题展示 shimmer；新行用 row-in 进入，不再使用竖轨或圆底。",
     "meta": {
       "name": "ToolTimeline",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
-      "description": "带竖轨的有序工具行；新行用 row-in 进入，状态点从旋转弧交叉淡化为对勾。",
+      "description": "扁平的有序工具行：每行使用裸状态图标或工具图标，运行中标题展示 shimmer；新行用 row-in 进入，不再使用竖轨或圆底。",
       "whenToUse": "一次回答包含多个工具调用，需要按顺序展示进度与结果，并给出计数标题时。",
       "whenNotToUse": [
         {
@@ -4048,43 +4227,44 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "等待执行：显示中性圆点。",
-        "running": "执行中：显示旋转弧。",
-        "done": "完成：旋转弧交叉淡化为对勾。",
-        "error": "失败：圆点切换为 error 色。",
-        "heading": "传入 heading 时作为 aria-live=polite 的计数标签显示。",
-        "reduced-motion": "新行 row-in 与状态交叉淡化立即完成。"
+        "queued": "等待执行：显示裸时钟图标，状态词经 sr-only 补全 Queued。",
+        "running": "执行中：显示裸旋转弧，标题走 bds-chat-shimmer-text 扫光，sr-only 补全 Running。",
+        "done": "完成：显示裸对勾图标，状态词经 sr-only 补全 Done。",
+        "error": "失败：显示裸三角感叹号与 error 色标题，状态词经 sr-only 补全 Error。",
+        "icon": "传入 icon 时替代默认状态图标；状态仍保留在 data-status 与 sr-only 文本中。",
+        "heading": "传入 heading 时作为 aria-live=polite 的计数标签显示在列表上方。",
+        "reduced-motion": "新行 row-in、标题 shimmer 与状态弧立即静止，标题和状态词保持可读。"
       },
       "limits": {
-        "order": "列表使用 ol；每条 item 的 id 必须唯一。",
+        "order": "列表使用 ol；每条 item 的 id 必须唯一，顺序即展示顺序。",
         "label": "label 必填，成为列表的无障碍名称。",
-        "rail": "竖轨是纯装饰（1px border-strong），不承载交互。"
+        "row": "行不套卡片、竖轨或圆形底座；图标固定为 16px，只有可选的 tool icon 可覆盖默认状态图标。"
       },
       "aliases": [
-        "tool-timeline",
-        "activity rail",
-        "agent timeline"
+        "tool log",
+        "flat tool timeline",
+        "tool activity rows"
       ],
       "replaces": [
-        "手写时间轴列表与状态圆点"
+        "手写带竖轨的时间轴列表与状态圆点"
       ],
       "example": "<ToolTimeline label=\"Tool activity\" heading=\"Running 2 tools\" items={[{ id: \"search\", title: \"Searching\", status: \"running\" }]} />",
       "counterExample": "<ToolTimeline items={items} label=\"\" />（label 必填）",
       "tokens": [
-        "--surface-muted",
-        "--border-strong",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
         "--success-base",
         "--error-base",
+        "--rounded-md",
+        "--text-caption",
+        "--text-body-sm",
         "--motion-row-in-duration",
         "--motion-row-in-timing-function",
-        "--motion-swap-out-duration",
-        "--motion-swap-out-timing-function",
-        "--motion-swap-in-duration",
-        "--motion-swap-in-timing-function",
-        "--motion-spin-duration"
+        "--motion-shimmer-duration",
+        "--motion-shimmer-timing-function",
+        "--motion-spin-duration",
+        "--motion-spin-timing-function"
       ]
     },
     "props": [
@@ -4098,7 +4278,7 @@ export const registry: RegistryEntry[] = [
         "name": "heading",
         "type": "ReactNode",
         "required": false,
-        "description": "Optional live status heading shown above the rail."
+        "description": "Optional live status caption shown above the list."
       },
       {
         "name": "items",
@@ -4116,7 +4296,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "ToolTimeline",
-        "code": "export const ToolTimeline = () => (\n  <DemoPlayback>\n    <ToolTimelineRoot\n      label=\"Tool activity\"\n      heading=\"Running 2 tools\"\n      className=\"max-w-md\"\n      items={[\n        { id: \"brainstorm\", title: \"Brainstorm capabilities\", status: \"done\" },\n        { id: \"youtube\", title: \"Scrubbing YouTube videos\", status: \"running\" },\n        { id: \"draft\", title: \"Writing capabilities\", status: \"queued\" },\n      ]}\n    />\n  </DemoPlayback>\n);"
+        "code": "export const ToolTimeline = () => (\n  <DemoPlayback>\n    <ToolTimelineRoot\n      label=\"Tool activity\"\n      heading=\"Running 2 tools\"\n      className=\"max-w-md\"\n      items={[\n        { id: \"brainstorm\", title: \"Brainstorm capabilities\", status: \"done\" },\n        {\n          id: \"youtube\",\n          title: \"Scrubbing YouTube videos\",\n          status: \"running\",\n          meta: \"3 files\",\n        },\n        { id: \"draft\", title: \"Writing capabilities\", status: \"queued\" },\n      ]}\n    />\n  </DemoPlayback>\n);"
       }
     ]
   },
@@ -4126,21 +4306,21 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.7.0",
-    "description": "共享的 Agent 步骤外壳：一张卡片承载状态标记、标题、可选 meta、尾部动作和可折叠详情；展开即时改变布局，仅 opacity / translate 过渡。",
+    "description": "共享的扁平 Agent 步骤行：裸状态图标或自定义图标、标题、可选 meta、尾部动作和可折叠详情；展开内容缩进在左侧细线下，仅 opacity / translate 过渡。",
     "meta": {
       "name": "Trace",
       "category": "Conversation",
       "status": "stable",
       "since": "0.7.0",
-      "description": "共享的 Agent 步骤外壳：一张卡片承载状态标记、标题、可选 meta、尾部动作和可折叠详情；展开即时改变布局，仅 opacity / translate 过渡。",
-      "whenToUse": "展示 Agent 工作流里的单个步骤（推理、计划、终端命令等），并让 Reasoning、Plan、Terminal 共享同一套标题行与折叠交互时。",
+      "description": "共享的扁平 Agent 步骤行：裸状态图标或自定义图标、标题、可选 meta、尾部动作和可折叠详情；展开内容缩进在左侧细线下，仅 opacity / translate 过渡。",
+      "whenToUse": "展示 Agent 工作流里的单个步骤（推理、计划、终端命令等），并让 Reasoning、Plan、Terminal 共享同一套扁平行、运行中标题 shimmer 与折叠交互时。",
       "whenNotToUse": [
         {
           "case": "展开后要展示工具调用的输入输出证据",
           "useInstead": "ToolCall"
         },
         {
-          "case": "多个工具调用需要排在竖轨上展示进度",
+          "case": "多个工具调用需要按顺序展示进度",
           "useInstead": "ToolTimeline"
         },
         {
@@ -4150,34 +4330,35 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "等待：状态标记显示中性圆点。",
-        "running": "执行中：旋转弧播放，标题经 sr-only 补全 Running 状态。",
-        "done": "完成：旋转弧交叉淡化为对勾。",
-        "error": "失败：圆点切换为 error 色。",
+        "queued": "等待：显示裸时钟图标，标题用次要色，状态词经 sr-only 补全 Queued。",
+        "running": "执行中：显示裸旋转弧，标题走 bds-chat-shimmer-text 扫光，sr-only 补全 Running；reduced motion 下弧静止、标题可读。",
+        "done": "完成：显示裸对勾图标，标题用次要色，sr-only 补全 Done。",
+        "error": "失败：显示裸三角感叹号，图标与标题使用 error 色，sr-only 补全 Error。",
+        "icon": "传入 icon 时替代默认状态图标；状态仍保留在 data-status 与 sr-only 文本中。",
         "collapsed": "默认折叠，只显示标题行；有 children 时标题行是 disclosure 触发按钮。",
-        "expanded": "展开面板显示 children；只有 opacity / translate 过渡，不做高度动画。",
+        "expanded": "展开内容缩进在标题下方并带左侧 border 细线；只有 opacity / translate 过渡，不做高度动画。",
         "action": "action 作为触发按钮的兄弟节点渲染，不进入触发按钮的无障碍名称。",
-        "static": "collapsible=false 或没有 children 时只渲染标题行，children 仍直接显示在分隔线下方。",
-        "reduced-motion": "chevron 旋转与面板淡入位移立即完成，面板直接显示。"
+        "static": "collapsible=false 或没有 children 时只渲染静态标题行；children 仍显示在左侧细线下方。",
+        "reduced-motion": "chevron 旋转与面板淡入位移立即完成，标题 shimmer 与状态弧保持静止且文本可读。"
       },
       "limits": {
-        "layout": "展开即时改变布局，不得对 height 或 grid-template 做过渡。",
+        "layout": "展开即时改变布局，不得对 height 或 grid-template 做过渡；扁平行不套 Card。",
         "heading": "title 必填；标题单行省略，完整标题与状态名仍可被辅助技术读取。",
         "action": "action 放在触发按钮之外，避免按钮内嵌套按钮。",
-        "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除。"
+        "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除；左侧细线与正文一起缩进。",
+        "row": "行使用 min-h-7 / py-1 的紧凑扁平行，hover 与 focus 背景为 surface.muted 圆角。"
       },
       "aliases": [
-        "agent step shell",
-        "trace step",
-        "step card"
+        "flat trace",
+        "trace line",
+        "agent step row"
       ],
       "replaces": [
-        "手写步骤行 + 折叠面板"
+        "手写步骤行 + 卡片外壳"
       ],
       "example": "<Trace title=\"Read the sync hook\" status=\"done\" meta=\"12 lines\" defaultOpen><p>Reuses the existing retry callback.</p></Trace>",
       "counterExample": "<Trace title=\"Read the sync hook\" status=\"done\" action={<button>复制</button>}>{/* 可折叠时 action 不放进 trigger 内部 */}</Trace>",
       "tokens": [
-        "--surface-default",
         "--surface-muted",
         "--border-default",
         "--content-primary",
@@ -4186,7 +4367,7 @@ export const registry: RegistryEntry[] = [
         "--success-base",
         "--error-base",
         "--focus-ring",
-        "--rounded-lg",
+        "--rounded-md",
         "--text-caption",
         "--text-label-sm",
         "--text-body-sm",
@@ -4194,12 +4375,10 @@ export const registry: RegistryEntry[] = [
         "--motion-state-change-timing-function",
         "--motion-row-in-duration",
         "--motion-row-in-timing-function",
+        "--motion-shimmer-duration",
+        "--motion-shimmer-timing-function",
         "--motion-spin-duration",
-        "--motion-spin-timing-function",
-        "--motion-swap-out-duration",
-        "--motion-swap-out-timing-function",
-        "--motion-swap-in-duration",
-        "--motion-swap-in-timing-function"
+        "--motion-spin-timing-function"
       ]
     },
     "props": [
@@ -4226,7 +4405,7 @@ export const registry: RegistryEntry[] = [
         "name": "icon",
         "type": "ReactNode",
         "required": false,
-        "description": "Optional decorative leading icon shown next to the status mark."
+        "description": "Optional decorative leading icon; replaces the default status mark when provided."
       },
       {
         "name": "action",
@@ -4269,7 +4448,7 @@ export const registry: RegistryEntry[] = [
         "name": "className",
         "type": "string",
         "required": false,
-        "description": "Extra classes merged onto the card shell."
+        "description": "Extra classes merged onto the flat trace root."
       },
       {
         "name": "ref",
@@ -4281,7 +4460,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "TraceSteps",
-        "code": "export const TraceSteps = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-2\">\n    <Trace title=\"已读取同步 Hook\" status=\"done\" meta=\"12 行\" defaultOpen>\n      <p>Hook 已经维护 pending 与 failed 状态，失败提示条可以直接调用重试回调。</p>\n    </Trace>\n    <Trace title=\"正在运行同步测试\" status=\"running\" meta=\"2 个套件\" />\n    <Trace title=\"等待更新更新日志\" status=\"queued\" />\n  </div>\n);"
+        "code": "export const TraceSteps = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-1\">\n    <Trace title=\"已读取同步 Hook\" status=\"done\" meta=\"12 行\" defaultOpen>\n      <p>Hook 已经维护 pending 与 failed 状态，失败提示条可以直接调用重试回调。</p>\n    </Trace>\n    <Trace title=\"正在运行同步测试\" status=\"running\" meta=\"2 个套件\" />\n    <Trace title=\"等待更新更新日志\" status=\"queued\" />\n  </div>\n);"
       }
     ]
   },

@@ -222,16 +222,24 @@ test("md-state.css converts via PostCSS into the base style CSS object", () => {
 
 test("chat.css converts via PostCSS into theme variables and registry CSS", () => {
   const converted = convertChatCss(chatCss);
-  assert.equal(Object.keys(converted.theme).length, 11);
+  assert.equal(Object.keys(converted.theme).length, 12);
   assert.equal(
     converted.theme["animate-chat-shimmer"],
     "chat-shimmer var(--motion-shimmer-duration) var(--motion-shimmer-timing-function) infinite",
   );
+  assert.equal(
+    converted.theme["animate-chat-blur-in"],
+    "chat-blur-in var(--motion-blur-in-duration) var(--motion-blur-in-timing-function) both",
+  );
   assert.ok(!Object.keys(converted.theme).some((key) => key.startsWith("--")));
 
   assert.deepEqual(converted.css["@keyframes chat-shimmer"], {
-    from: { "background-position": "160% 0" },
-    to: { "background-position": "-60% 0" },
+    from: { "background-position": "calc(-1 * var(--bds-chat-shimmer-band, 4.5rem)) 0, 0 0" },
+    to: { "background-position": "calc(100% + var(--bds-chat-shimmer-band, 4.5rem)) 0, 0 0" },
+  });
+  assert.deepEqual(converted.css["@keyframes chat-blur-in"], {
+    from: { opacity: "0", filter: "blur(4px)" },
+    to: { opacity: "1", filter: "blur(0)" },
   });
   assert.ok(converted.css["@keyframes chat-spin"]);
   const layer = converted.css["@layer components"];
@@ -258,13 +266,13 @@ test("generateRegistry is deterministic, schema-valid, and passes all invariants
   const second = generateRegistry();
   assert.deepEqual(validateRegistry(first), []);
   assert.equal(fingerprintRegistry(first), fingerprintRegistry(second));
-  assert.equal(first.files.size, 47);
+  assert.equal(first.files.size, 48);
   assert.ok(first.files.has("registry.json"));
   for (const [name, content] of first.files) {
     assert.ok(content.endsWith("\n"), `${name} must end with a newline`);
   }
 
-  assert.equal(first.items.length, 46);
+  assert.equal(first.items.length, 47);
   assert.equal(first.items.filter((item) => item.type === "registry:ui").length, EXPECTED_UI_COUNT);
   assert.equal(
     first.items.filter((item) => item.type === "registry:lib").length,
@@ -275,7 +283,7 @@ test("generateRegistry is deterministic, schema-valid, and passes all invariants
       .filter((item) => item.type === "registry:lib")
       .map((item) => item.name)
       .sort(),
-    ["chat-shared", "cn"],
+    ["chat-shared", "cn", "streaming-blur"],
   );
   assert.deepEqual(
     first.items
@@ -285,7 +293,7 @@ test("generateRegistry is deterministic, schema-valid, and passes all invariants
     [...EXPECTED_STYLE_NAMES].sort(),
   );
   assert.equal(first.catalog.homepage, "https://bdesign.bignose.xyz");
-  assert.equal(first.catalog.items.length, 46);
+  assert.equal(first.catalog.items.length, 47);
   assert.ok(registrySchema.safeParse(first.catalog).success);
   for (const item of first.items) {
     assert.ok(registryItemSchema.safeParse(item).success, item.name);
@@ -325,11 +333,7 @@ test("generateRegistry is deterministic, schema-valid, and passes all invariants
   assert.ok(byName.get("skeleton").registryDependencies.includes("@bdesign/chat-styles"));
 
   const chatShared = byName.get("chat-shared");
-  assert.deepEqual(chatShared.registryDependencies, [
-    "@bdesign/chat-styles",
-    "@bdesign/cn",
-    "@bdesign/dot",
-  ]);
+  assert.deepEqual(chatShared.registryDependencies, ["@bdesign/chat-styles", "@bdesign/cn"]);
   assert.equal(chatShared.files[0].target, "@lib/chat-shared.tsx");
   assert.ok(chatShared.files[0].content.startsWith('"use client";'));
 

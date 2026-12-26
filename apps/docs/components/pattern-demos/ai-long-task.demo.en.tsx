@@ -8,7 +8,6 @@ import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
-import { StatusIndicator } from "@bdesign-react/StatusIndicator";
 import { Text } from "@bdesign-react/Text";
 import { ToolTimeline, type ToolTimelineItem } from "@bdesign-react/ToolTimeline";
 import { useEffect, useRef, useState } from "react";
@@ -38,84 +37,77 @@ export const LongTaskWithArtifact = () => {
     else setOpen(true);
   }, [finished]);
 
-  const statusLabel = finished
-    ? "Drafted the checklist"
-    : step === 3
-      ? "Formatting the artifact…"
-      : step === 2
-        ? "Drafting checklist items…"
-        : "Planning the checklist…";
   const heading = finished
     ? "Finished in 3 steps"
-    : `Running step ${Math.min(Math.max(step, 1), TOTAL_STEPS)} of 3`;
+    : `Working for ${Math.min(Math.max(step, 1), TOTAL_STEPS)}s`;
 
   return (
     <ScenarioStage slug="long-task" title="Long task with artifact" controller={controller}>
-      <div className="flex h-[34rem] w-full min-w-0 flex-col gap-2 sm:h-[36rem]">
-        <ArtifactPanel
-          ref={panelRef}
-          open={open}
-          onOpenChange={setOpen}
-          label="Checklist artifact"
-          mode="push"
-          className="min-h-0 flex-1"
-          panel={<ArtifactPreview />}
+      <ArtifactPanel
+        ref={panelRef}
+        open={open}
+        onOpenChange={setOpen}
+        label="Checklist artifact"
+        mode="push"
+        className="h-[34rem] w-full min-w-0 sm:h-[36rem]"
+        panel={<ArtifactPreview />}
+      >
+        <Chat
+          className="h-full min-h-0 flex-1"
+          composerPlacement="overlay"
+          composer={
+            <div className="bg-surface-default px-2 pb-2 pt-3">
+              <PromptInput
+                label="Message"
+                placeholder="Ask a follow-up…"
+                submitLabel="Send"
+                stopLabel="Stop generating"
+                value={value}
+                onValueChange={setValue}
+                onSubmit={() => setValue("")}
+              />
+            </div>
+          }
         >
-          <Chat className="h-full min-h-0 gap-2 p-2 sm:p-3">
-            <MessageScroller
-              label="Task conversation"
-              className="min-h-0 flex-1 rounded-lg bg-surface-muted"
+          <div className="flex shrink-0 justify-end px-2 pt-2">
+            <Button
+              type="button"
+              variant="outlined"
+              size="sm"
+              onClick={() => panelRef.current?.requestOpen(!open, { focus: true })}
             >
-              <Message from="user">
-                <Bubble>Turn my launch notes into a checklist document.</Bubble>
-              </Message>
-              {step >= 1 ? (
-                <Message from="assistant" label="Task progress">
-                  <div className="flex w-full flex-col gap-3">
-                    <StatusIndicator
-                      variant="phase"
-                      label={statusLabel}
-                      state={finished ? "done" : "working"}
-                    />
-                    <ToolTimeline
-                      label="Task steps"
-                      heading={heading}
-                      className="max-w-72"
-                      items={items}
-                    />
-                  </div>
-                </Message>
-              ) : null}
-              {finished ? (
-                <Message from="assistant">
-                  <Markdown flash>
-                    {"The **launch checklist** is ready in the artifact panel."}
-                  </Markdown>
-                </Message>
-              ) : null}
-            </MessageScroller>
-            <PromptInput
-              label="Message"
-              placeholder="Ask a follow-up…"
-              submitLabel="Send"
-              stopLabel="Stop generating"
-              value={value}
-              onValueChange={setValue}
-              onSubmit={() => setValue("")}
-            />
-          </Chat>
-        </ArtifactPanel>
-        <div className="flex justify-end">
-          <Button
-            type="button"
-            variant="outlined"
-            size="sm"
-            onClick={() => panelRef.current?.requestOpen(!open, { focus: true })}
+              {open ? "Close panel" : "Open artifact"}
+            </Button>
+          </div>
+          <MessageScroller
+            label="Task conversation"
+            stickToBottom
+            jumpLabel="Jump to latest"
+            className="min-h-0 flex-1"
           >
-            {open ? "Close panel" : "Open artifact"}
-          </Button>
-        </div>
-      </div>
+            <Message from="user">
+              <Bubble>Turn my launch notes into a checklist document.</Bubble>
+            </Message>
+            {step >= 1 ? (
+              <Message from="assistant" label="Task progress">
+                <ToolTimeline
+                  label="Task steps"
+                  heading={heading}
+                  className="max-w-md"
+                  items={items}
+                />
+              </Message>
+            ) : null}
+            {finished ? (
+              <Message from="assistant">
+                <Markdown flash>
+                  {"The **launch checklist** is ready in the artifact panel."}
+                </Markdown>
+              </Message>
+            ) : null}
+          </MessageScroller>
+        </Chat>
+      </ArtifactPanel>
     </ScenarioStage>
   );
 };

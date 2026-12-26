@@ -5,8 +5,52 @@ import { expectNoA11yViolations } from "../../test/axe";
 import { Trace } from "./Trace";
 
 describe("Trace", () => {
-  it("expands and collapses its body from the keyboard", async () => {
+  it("renders flat rows with bare marks and shimmers only the running title", () => {
+    const { container } = render(
+      <div>
+        <Trace title="Read the sync hook" status="done" meta="12 lines" />
+        <Trace title="Running the sync tests" status="running" meta="2 suites" />
+        <Trace title="Update the changelog" status="queued" />
+        <Trace title="Failed step" status="error" />
+      </div>,
+    );
+
+    expect(container.querySelectorAll("[data-tool-status-mark]")).toHaveLength(4);
+    expect(container.querySelector(".rounded-full")).toBeNull();
+    expect(container.querySelector("[data-trace]")).not.toHaveClass("rounded-lg");
+
+    const running = container.querySelector('[data-trace][data-status="running"]');
+    const runningTitle = running?.querySelector(".bds-chat-shimmer-text");
+    expect(runningTitle).not.toBeNull();
+    expect(runningTitle).toHaveClass(
+      "motion-safe:animate-chat-shimmer",
+      "motion-reduce:animate-none",
+    );
+    expect(running?.querySelector("svg")).toHaveClass(
+      "motion-safe:animate-chat-spin",
+      "motion-reduce:animate-none",
+    );
+
+    const done = container.querySelector('[data-trace][data-status="done"]');
+    expect(done?.querySelector(".bds-chat-shimmer-text")).toBeNull();
+    expect(done?.querySelector("[data-tool-status-mark] svg")).not.toBeNull();
+  });
+
+  it("uses a provided icon in place of the default status glyph", () => {
     render(
+      <Trace
+        title="Used 2 sources"
+        status="done"
+        icon={<svg data-testid="source-globe" viewBox="0 0 16 16" aria-hidden="true" />}
+      />,
+    );
+
+    expect(screen.getByTestId("source-globe")).toBeInTheDocument();
+    expect(document.querySelector("[data-tool-status-mark]")).toBeNull();
+  });
+
+  it("expands and collapses its body from the keyboard", async () => {
+    const { container } = render(
       <Trace title="Read the sync hook" status="done" meta="12 lines">
         <p>Reuses the retry callback.</p>
       </Trace>,
@@ -20,6 +64,9 @@ describe("Trace", () => {
     await userEvent.keyboard("{Enter}");
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Reuses the retry callback.")).toBeInTheDocument();
+    const body = container.querySelector("[data-trace-panel] > div");
+    expect(body).toHaveClass("border-l", "border-border-default", "pl-3");
+    expect(body).not.toHaveClass("border-t");
 
     await userEvent.keyboard(" ");
     expect(trigger).toHaveAttribute("aria-expanded", "false");

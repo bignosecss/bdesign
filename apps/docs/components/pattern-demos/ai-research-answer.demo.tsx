@@ -6,7 +6,7 @@ import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
-import { StatusIndicator } from "@bdesign-react/StatusIndicator";
+import { Sources } from "@bdesign-react/Sources";
 import { ToolTimeline, type ToolTimelineItem } from "@bdesign-react/ToolTimeline";
 import { useState } from "react";
 import {
@@ -30,69 +30,82 @@ export const ResearchAnswer = () => {
   const heading = stepsDone
     ? "已完成 3 步研究"
     : `正在执行第 ${Math.min(Math.max(step, 1), TOTAL_STEPS)}/3 步`;
-  const statusLabel = stepsDone
-    ? "研究完成"
-    : step === 1
-      ? "正在研究结账部署…"
-      : step === 2
-        ? "正在读取部署历史…"
-        : "正在检查最近变更…";
 
   return (
     <ScenarioStage slug="research-answer" title="研究并回答" controller={controller}>
       <StageSurface>
-        <Chat className="min-h-0 flex-1">
+        <Chat
+          className="h-full min-h-0 flex-1"
+          composerPlacement="overlay"
+          composer={
+            <div className="bg-surface-default px-2 pb-2 pt-3">
+              <PromptInput
+                label="消息"
+                placeholder="继续提问…"
+                submitLabel="发送"
+                stopLabel="停止生成"
+                value={value}
+                onValueChange={setValue}
+                onSubmit={() => setValue("")}
+              />
+            </div>
+          }
+        >
           <MessageScroller
             label="研究对话"
-            className="min-h-0 flex-1 rounded-lg bg-surface-default"
+            stickToBottom
+            jumpLabel="跳到最新"
+            className="min-h-0 flex-1"
           >
             <Message from="user" label="用户消息">
               <Bubble>结账部署为什么这么慢？</Bubble>
             </Message>
             {step >= 1 ? (
               <Message from="assistant" label="研究进度">
-                <div className="flex w-full flex-col gap-3">
-                  <StatusIndicator
-                    variant="phase"
-                    label={statusLabel}
-                    state={stepsDone ? "done" : "working"}
-                  />
-                  <ToolTimeline
-                    label="研究步骤"
-                    heading={heading}
-                    className="max-w-72"
-                    items={items}
-                  />
-                </div>
+                <ToolTimeline
+                  label="研究步骤"
+                  heading={heading}
+                  className="max-w-md"
+                  items={items}
+                />
               </Message>
             ) : null}
             {step >= 4 ? (
               <Message from="assistant" label="助手回答">
-                <Markdown
-                  citations={CITATIONS}
-                  streaming={!answerComplete && !controller.reducedMotion}
-                  flash
-                  codeLabels={{
-                    copy: "复制",
-                    copied: "已复制",
-                    failed: "复制失败",
-                    ariaLabel: "复制代码",
-                  }}
-                >
-                  {answerComplete ? ANSWER_FULL : ANSWER_LEAD}
-                </Markdown>
+                <div className="flex w-full flex-col gap-2">
+                  <Markdown
+                    citations={CITATIONS}
+                    streaming={!answerComplete && !controller.reducedMotion}
+                    flash
+                    codeLabels={{
+                      copy: "复制代码",
+                      copied: "已复制",
+                      failed: "复制失败",
+                      ariaLabel: "复制代码",
+                    }}
+                    caret={false}
+                  >
+                    {answerComplete ? ANSWER_FULL : ANSWER_LEAD}
+                  </Markdown>
+                  {answerComplete ? (
+                    <Sources
+                      heading="来源"
+                      summary="1 个来源"
+                      label="引用来源"
+                      items={[
+                        {
+                          id: "deploy-timings",
+                          title: "2026 年 11 月结账部署耗时记录",
+                          domain: "wrenfield.com",
+                          href: "https://wrenfield.com/engineering/checkout-deploy-timings",
+                        },
+                      ]}
+                    />
+                  ) : null}
+                </div>
               </Message>
             ) : null}
           </MessageScroller>
-          <PromptInput
-            label="消息"
-            placeholder="继续提问…"
-            submitLabel="发送"
-            stopLabel="停止生成"
-            value={value}
-            onValueChange={setValue}
-            onSubmit={() => setValue("")}
-          />
         </Chat>
       </StageSurface>
     </ScenarioStage>

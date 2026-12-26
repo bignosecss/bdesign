@@ -18,6 +18,8 @@
     var(--motion-caret-blink-timing-function) infinite;
   --animate-chat-markdown-flash: chat-markdown-flash var(--motion-markdown-flash-duration)
     var(--motion-markdown-flash-timing-function) both;
+  --animate-chat-blur-in: chat-blur-in var(--motion-blur-in-duration)
+    var(--motion-blur-in-timing-function) both;
   --animate-chat-row-in: chat-row-in var(--motion-row-in-duration)
     var(--motion-row-in-timing-function) both;
   --animate-chat-shake: chat-shake var(--motion-shake-duration) var(--motion-shake-timing-function);
@@ -30,11 +32,27 @@
 
   @keyframes chat-shimmer {
     from {
-      background-position: 160% 0;
+      background-position:
+        calc(-1 * var(--bds-chat-shimmer-band, 4.5rem)) 0,
+        0 0;
     }
 
     to {
-      background-position: -60% 0;
+      background-position:
+        calc(100% + var(--bds-chat-shimmer-band, 4.5rem)) 0,
+        0 0;
+    }
+  }
+
+  @keyframes chat-blur-in {
+    from {
+      opacity: 0;
+      filter: blur(4px);
+    }
+
+    to {
+      opacity: 1;
+      filter: blur(0);
     }
   }
 
@@ -149,26 +167,43 @@
 
 @layer components {
   /*
-   * The dim stop is content.secondary mixed toward transparent, never
-   * content.tertiary: at 85% it stays above 4.5:1 on surface.muted, the
-   * quietest surface the label sits on. The highlight is a narrow
-   * content.primary band over a 200% image so the sweep reads in both themes
-   * and is on the label for roughly two-thirds of the loop.
+   * The base layer is a constant content.secondary mix toward transparent
+   * (never content.tertiary): at 85% it stays above 4.5:1 on surface.muted,
+   * the quietest surface the label sits on. One fixed-width content.primary
+   * band is the only moving layer. It travels from one band width left of the
+   * text to one band width right of it, so it is on the word for almost the
+   * whole loop instead of hiding off-screen for half of it.
    */
   .bds-chat-shimmer-text {
-    background-image: linear-gradient(
-      90deg,
-      color-mix(in oklab, var(--content-secondary) 85%, transparent) 0%,
-      color-mix(in oklab, var(--content-secondary) 85%, transparent) 40%,
-      var(--content-primary) 48%,
-      var(--content-primary) 52%,
-      color-mix(in oklab, var(--content-secondary) 85%, transparent) 60%,
-      color-mix(in oklab, var(--content-secondary) 85%, transparent) 100%
-    );
-    background-size: 200% 100%;
+    --bds-chat-shimmer-band: 4.5rem;
+    background-image:
+      linear-gradient(to right, transparent, var(--content-primary), transparent),
+      linear-gradient(
+        color-mix(in oklab, var(--content-secondary) 85%, transparent),
+        color-mix(in oklab, var(--content-secondary) 85%, transparent)
+      );
+    background-size:
+      var(--bds-chat-shimmer-band) 100%,
+      100% 100%;
+    background-repeat: no-repeat;
     background-clip: text;
     color: transparent;
     -webkit-text-fill-color: transparent;
+  }
+
+  /*
+   * Newly arrived streamed units. --bds-chat-blur-delay is set per unit by
+   * StreamingText and Markdown after the 40ms stagger and 320ms backlog
+   * calculation; without it the motion token delay applies. The animation is
+   * opt-in so reduced motion and forced colors keep the text at full opacity
+   * without a filter.
+   */
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .bds-chat-blur-in {
+      animation: chat-blur-in var(--motion-blur-in-duration) var(--motion-blur-in-timing-function)
+        both;
+      animation-delay: var(--bds-chat-blur-delay, var(--motion-blur-in-delay, 0ms));
+    }
   }
 
   /*
@@ -213,6 +248,12 @@
     background-color: var(--surface-muted);
   }
 
+  .bds-chat-blur-in {
+    animation: none;
+    opacity: 1;
+    filter: none;
+  }
+
   /* Belt and braces: the component also skips startViewTransition entirely. */
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -228,5 +269,11 @@
     color: CanvasText;
     -webkit-text-fill-color: CanvasText;
     animation: none;
+  }
+
+  .bds-chat-blur-in {
+    animation: none;
+    opacity: 1;
+    filter: none;
   }
 }

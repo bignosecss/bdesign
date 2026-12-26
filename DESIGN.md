@@ -398,6 +398,11 @@ padding: a media block inside a card with 8px padding uses `sm`.
 `lg` and `xl` share 12px intentionally; they are different names for the same visual step so that
 component code can talk about "large" and "extra large" without introducing a fourth size.
 
+`Button` and `IconButton` own their radius: callers never pass `rounded-*` overrides. Raw
+`<button>` action controls use `rounded-full`; only clickable surface tiles (for example swatch
+tiles) may use container or nested radius and mark themselves `data-shape="surface"`. `pnpm check`
+enforces both.
+
 ### Design Tokens
 
 ```yaml
@@ -419,20 +424,30 @@ Motion carries state, not decoration.
   feels broken.
 - **Arrival** is the one-shot "this just landed" highlight. It fires once, never loops, and is
   the only non-looping motion allowed to last longer than a second.
-- **Stream-in** is for content that arrives in chunks from a network. New blocks start at opacity
-  0 and resolve in 600ms with `ease-out`; apply it to the inserted block, not to every token.
-  It may repeat for as long as the stream lasts, but only on content that just arrived.
+- **Stream-in** is for content that arrives in chunks from a network. It is block-level: new blocks
+  start at opacity 0 and resolve in 600ms with `ease-out`; apply it to the inserted block, never to
+  every token. It may repeat for as long as the stream lasts, but only on content that just
+  arrived.
+- **Blur-in** is for streamed plain text at word or grapheme granularity, layered on block-level
+  stream-in: only newly arrived words or graphemes start at `opacity: 0; filter: blur(4px)` and
+  resolve to `opacity: 1; filter: blur(0)` over the `blur-in` duration (150ms, `ease-out`).
+  Previously arrived words never replay. Stagger newly arrived units 40ms apart, with a schedule
+  backlog cap of 320ms so fast streams stay caught up instead of queueing unbounded delays. CJK text
+  splits per grapheme (`Intl.Segmenter` when available); `pre`, fenced code, tables, `svg` and
+  `math` are skipped and keep block-level stream-in. Under reduced motion there is no blur and no
+  fade: text appears at full opacity.
 - **Phase swap** replaces one state with another: the old state exits in 280ms and the new one
   enters in 320ms with a short overlap. Exit faster than enter, or the change feels stuck.
 - **Panel** is a surface that changes the layout beside it. Move the panel with `translate` and
   use FLIP or View Transitions for the reflow; never animate `width`, `height`, `top` or `left`.
 - **Activity loops** (`spin`) mark work with no known duration. A loop may run only while the
   work is real, and it must be paired with a status word; a bare spinner is not a status.
-- **Shimmer** is a slow linear highlight over a status word: a narrow `content.primary` band
-  sweeps across a dim stop mixed from `content.secondary` toward transparent (never
-  `content.tertiary`), and the dim stop stays at or above 4.5:1 on `surface.muted`. It may loop
-  only while the work is real. Under reduced motion the word is a static `content.secondary`
-  label.
+- **Shimmer** is a slow linear highlight over a status word: a constant dim base stays visible for
+  the whole loop, and one fixed-width `content.primary` highlight band sweeps across the full word
+  (never a 200% background that leaves the text most of the cycle). The dim stop is mixed from
+  `content.secondary` toward transparent (never `content.tertiary`) and stays at or above 4.5:1 on
+  `surface.muted`. It uses `motion.shimmer` (1800ms, linear) and may loop only while the work is
+  real. Under reduced motion the word is a static `content.secondary` label.
 - **Skeleton** is a placeholder sweep for a structure whose shape is already known: a narrow
   band moves linearly across a repeating gradient tile so each loop ends where the next begins.
   It is decorative (`aria-hidden`) and becomes a static `surface.muted` block under reduced
@@ -441,8 +456,12 @@ Motion carries state, not decoration.
   loop drives the single status dot. Under reduced motion the dots are static.
 - **Caret blink** marks the end of streamed text. It uses a stepped blink, appears only while
   text is streaming, and stays visible but still under reduced motion.
+  AI Patterns keep blur-in and omit the caret: `Markdown` and `StreamingText` accept
+  `caret={false}`, and `pnpm check` rejects pattern demos that stream without it, use
+  `typewriter`/`caret` variants, or stream `Reasoning` and `Terminal`.
 - **Typewriter** reveals short copy one character at a time at a fixed cadence. It is an aesthetic
-  choice for intros, never for long answers; under reduced motion the full text appears at once.
+  choice for short non-AI intros, never for long answers and never for AI or assistant answers;
+  under reduced motion the full text appears at once.
 - **Markdown flash** is a one-shot highlight when a markdown token (bold, link, code) commits at a
   safe boundary. It never loops; under reduced motion the committed token keeps a static
   `accent.container` background instead.
@@ -453,10 +472,10 @@ Motion carries state, not decoration.
 - **What does not move:** page layout, lists reordering without a clear cause, and layout
   properties animated directly. Animate `transform` and `opacity`; animate color or border-color
   when the color change is the point.
-- **Reduced motion:** under `prefers-reduced-motion: reduce`, remove transforms, fades and loops
-  but keep the information. Streamed text appears at full opacity, the phase swap becomes an
-  instant replacement, and the activity loop becomes a static status word. Markdown commits keep
-  a static highlight, and the caret stays still.
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, remove transforms, filters, fades and
+  loops but keep the information. Streamed text appears at full opacity, the phase swap becomes an
+  instant replacement, and the activity loop becomes a static status word. Markdown commits keep a
+  static highlight, and the caret stays still.
 
 ### Design Tokens
 
@@ -472,6 +491,10 @@ motion:
     timingFunction: ease-out
   stream-in:
     duration: 600ms
+    delay: 0ms
+    timingFunction: ease-out
+  blur-in:
+    duration: 150ms
     delay: 0ms
     timingFunction: ease-out
   swap-out:
@@ -662,18 +685,18 @@ components:
 Canonical names are the only names. There is no alias layer: a consumer that wants a role uses the
 role name, and a token that no component uses is not part of the system.
 
-| Group      | Tokens                                                                                                                                                                                 |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Palette    | `brand.primary`, `brand.on-primary`, `brand.plum`, `brand.plum-light`                                                                                                                  |
-| Surface    | `surface.page`, `surface.default`, `surface.raised`, `surface.raised-high`, `surface.raised-highest`, `surface.muted`                                                                  |
-| Content    | `content.primary`, `content.secondary`, `content.navigation`, `content.tertiary`                                                                                                       |
-| Border     | `border.default`, `border.strong`, `border.control`                                                                                                                                    |
-| Decoration | `decoration.grid`                                                                                                                                                                      |
-| Accent     | `accent.base`, `accent.foreground`, `accent.container`, `accent.container-foreground`, `accent.muted-container`, `accent.muted-container-foreground`, `accent.text`                    |
-| Focus      | `focus.ring`, `scrim`                                                                                                                                                                  |
-| Feedback   | `success.*`, `warning.*`, `info.*`, `error.*` (`base`, `foreground`, `container`, `container-foreground`)                                                                              |
-| Typography | `display-lg`, `headline-xl`, `headline-lg`, `headline-md`, `headline-sm`, `body-lg`, `body-md`, `body-sm`, `label-lg`, `label-md`, `label-sm`, `caption`, `code`                       |
-| Spacing    | `unit`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `page-gutter`, `page-block`, `content-max-width`, `measure-prose`, `measure-prose-cjk`                                                    |
-| Rounded    | `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `full`                                                                                                                                           |
-| Motion     | `state-change`, `arrival`, `stream-in`, `swap-out`, `swap-in`, `panel`, `spin`, `shimmer`, `skeleton`, `typing-dots`, `caret-blink`, `typewriter`, `markdown-flash`, `row-in`, `shake` |
-| Components | `button-primary`, `button-secondary`, `card`, `input`, `elevation-sm`, `elevation-overlay`                                                                                             |
+| Group      | Tokens                                                                                                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Palette    | `brand.primary`, `brand.on-primary`, `brand.plum`, `brand.plum-light`                                                                                                                             |
+| Surface    | `surface.page`, `surface.default`, `surface.raised`, `surface.raised-high`, `surface.raised-highest`, `surface.muted`                                                                             |
+| Content    | `content.primary`, `content.secondary`, `content.navigation`, `content.tertiary`                                                                                                                  |
+| Border     | `border.default`, `border.strong`, `border.control`                                                                                                                                               |
+| Decoration | `decoration.grid`                                                                                                                                                                                 |
+| Accent     | `accent.base`, `accent.foreground`, `accent.container`, `accent.container-foreground`, `accent.muted-container`, `accent.muted-container-foreground`, `accent.text`                               |
+| Focus      | `focus.ring`, `scrim`                                                                                                                                                                             |
+| Feedback   | `success.*`, `warning.*`, `info.*`, `error.*` (`base`, `foreground`, `container`, `container-foreground`)                                                                                         |
+| Typography | `display-lg`, `headline-xl`, `headline-lg`, `headline-md`, `headline-sm`, `body-lg`, `body-md`, `body-sm`, `label-lg`, `label-md`, `label-sm`, `caption`, `code`                                  |
+| Spacing    | `unit`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `page-gutter`, `page-block`, `content-max-width`, `measure-prose`, `measure-prose-cjk`                                                               |
+| Rounded    | `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `full`                                                                                                                                                      |
+| Motion     | `state-change`, `arrival`, `stream-in`, `blur-in`, `swap-out`, `swap-in`, `panel`, `spin`, `shimmer`, `skeleton`, `typing-dots`, `caret-blink`, `typewriter`, `markdown-flash`, `row-in`, `shake` |
+| Components | `button-primary`, `button-secondary`, `card`, `input`, `elevation-sm`, `elevation-overlay`                                                                                                        |

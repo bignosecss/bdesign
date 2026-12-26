@@ -92,12 +92,28 @@ export const CodingAgent = () => {
   return (
     <ScenarioStage slug="coding-agent" title="Coding agent" controller={controller}>
       <StageSurface>
-        <Chat className="min-h-0 flex-1">
+        <Chat
+          className="h-full min-h-0 flex-1"
+          composerPlacement="overlay"
+          composer={
+            <div className="bg-surface-default px-2 pb-2 pt-3">
+              <PromptInput
+                label="Message"
+                placeholder="Ask a follow-up…"
+                submitLabel="Send"
+                stopLabel="Stop generating"
+                value={value}
+                onValueChange={setValue}
+                onSubmit={() => setValue("")}
+              />
+            </div>
+          }
+        >
           <MessageScroller
             label="Coding task conversation"
             stickToBottom
             jumpLabel="Jump to latest"
-            className="min-h-0 flex-1 rounded-lg bg-surface-default"
+            className="min-h-0 flex-1"
           >
             <Message from="user">
               <Bubble>Add a retry button to the failed sync banner.</Bubble>
@@ -110,6 +126,7 @@ export const CodingAgent = () => {
                       thinking ? "Thinking through the sync banner" : "Thought for 3\u00a0seconds"
                     }
                     status={thinking ? "thinking" : "done"}
+                    streaming={false}
                     open={reasoningOpen}
                     onOpenChange={setReasoningOpen}
                     steps={
@@ -182,7 +199,6 @@ export const CodingAgent = () => {
                           label="Test run"
                           command="pnpm test src/sync"
                           status={tested ? "done" : "running"}
-                          streaming={step === 5}
                           output={tested ? TEST_OUTPUT_FULL : TEST_OUTPUT_PARTIAL}
                           className="max-w-md"
                         />
@@ -200,15 +216,6 @@ export const CodingAgent = () => {
               </Message>
             ) : null}
           </MessageScroller>
-          <PromptInput
-            label="Message"
-            placeholder="Ask a follow-up…"
-            submitLabel="Send"
-            stopLabel="Stop generating"
-            value={value}
-            onValueChange={setValue}
-            onSubmit={() => setValue("")}
-          />
         </Chat>
       </StageSurface>
     </ScenarioStage>

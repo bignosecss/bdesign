@@ -3,12 +3,12 @@
   "category": "Conversation",
   "status": "stable",
   "since": "0.4.0",
-  "description": "行内全圆角引用胶囊；悬停或聚焦时弹出带 overlay 层级的来源卡。",
-  "whenToUse": "在回答正文里标注来源，并让读者就地从胶囊查看来源标题与域名。",
+  "description": "安静的行内引用文字触发器；无描边圆形徽章，悬停或聚焦时弹出带 overlay 层级的来源卡。",
+  "whenToUse": "在回答正文里标注来源，并让读者就地从简短引用查看来源标题与域名。",
   "whenNotToUse": [
     {
       "case": "来源需要独立阅读全文或长列表",
-      "useInstead": "普通链接或页面脚注区域"
+      "useInstead": "Sources 或页面脚注区域"
     },
     {
       "case": "需要在多个来源之间切换的复杂弹层",
@@ -21,15 +21,16 @@
   ],
   "variants": {},
   "states": {
-    "open": "悬停或聚焦胶囊时来源卡打开；受控时由 open / onOpenChange 驱动。",
+    "closed": "默认：触发器以 accent 文字的紧凑圆角行内按钮显示。",
+    "open": "悬停或聚焦触发器时来源卡打开；受控时由 open / onOpenChange 驱动。",
     "reduced-motion": "来源卡直接显示或隐藏，去掉位移、缩放与淡入淡出。"
   },
   "limits": {
-    "label": "label 必填，成为引用胶囊的无障碍名称，例如 Source 1: wrenfield.com。",
-    "pill": "全圆角胶囊，标签尽量不超过 12\u00a0字符；来源卡不是第二个可聚焦动作。",
-    "elevation": "来源卡使用 elevation-overlay 阴影，不额外叠加边框层级。"
+    "label": "label 必填，成为引用触发器的无障碍名称，例如 Source 1: wrenfield.com。",
+    "trigger": "使用 Button text / xs 的紧凑行内样式，不套圆形描边徽章；标签保持简短。",
+    "elevation": "来源卡使用 elevation-overlay 阴影与 surface.default，不是第二个可聚焦动作。"
   },
-  "aliases": ["citation chip", "source chip", "citation pill"],
+  "aliases": ["citation trigger", "source pill", "inline reference"],
   "replaces": ["手写 sup 脚注 + 自建 popover"],
   "example": "<InlineCitation label=\"Source 1: wrenfield.com\" domain=\"wrenfield.com\" title=\"E-bike battery guide\">1</InlineCitation>",
   "counterExample": "<InlineCitation domain=\"wrenfield.com\" title=\"…\">1</InlineCitation>（label 必填）",
@@ -38,9 +39,13 @@
     "--border-default",
     "--content-primary",
     "--content-secondary",
+    "--accent-text",
     "--focus-ring",
     "--elevation-overlay-shadow",
     "--rounded-full",
+    "--rounded-md",
+    "--text-caption",
+    "--text-label-sm",
     "--motion-state-change-duration",
     "--motion-state-change-timing-function"
   ]

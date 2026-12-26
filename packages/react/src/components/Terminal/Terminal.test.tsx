@@ -36,6 +36,7 @@ describe("Terminal", () => {
     );
 
     const button = screen.getByRole("button", { name: "Copy command" });
+    expect(button.querySelector(":scope > span")).toHaveClass("justify-items-center");
     await userEvent.click(button);
     expect(writeText).toHaveBeenCalledWith("pnpm test src/sync");
     await waitFor(() => expect(button).toHaveAccessibleName("Copied"));

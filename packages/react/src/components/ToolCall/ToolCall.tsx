@@ -1,27 +1,9 @@
 "use client";
 
-import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
 import type { ReactNode, Ref } from "react";
 import { cn } from "../../lib/cn";
-import { TOOL_STATUS_LABEL, ToolStatusMark, type ToolStatus } from "../../lib/chat-shared";
-import { Card } from "../Card/Card";
-
-function ChevronIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="m4 6 4 4 4-4" />
-    </svg>
-  );
-}
+import type { ToolStatus } from "../../lib/chat-shared";
+import { Trace } from "../Trace/Trace";
 
 export type ToolCallProps = {
   /** One-line tool call label shown in the trigger row. Required. */
@@ -30,9 +12,9 @@ export type ToolCallProps = {
   status?: ToolStatus;
   /** Optional trailing metadata rendered at the end of the trigger row. */
   meta?: ReactNode;
-  /** Optional decorative leading icon shown next to the status mark. */
+  /** Optional decorative leading icon; replaces the default status mark when provided. */
   icon?: ReactNode;
-  /** Expandable evidence shown in the panel. */
+  /** Expandable evidence shown in the flat detail body. */
   children?: ReactNode;
   /** Start expanded when uncontrolled. */
   defaultOpen?: boolean;
@@ -40,14 +22,15 @@ export type ToolCallProps = {
   open?: boolean;
   /** Called when the trigger requests an expand or collapse. */
   onOpenChange?: (open: boolean) => void;
-  /** Extra classes merged onto the card. */
+  /** Extra classes merged onto the tool-call line. */
   className?: string;
   ref?: Ref<HTMLDivElement>;
 };
 
 /**
- * A one-line tool call that expands to its evidence. Expansion changes layout
- * immediately; only opacity and translate animate, never height or grid rows.
+ * A single tool call that expands to its evidence on the shared flat Trace
+ * line. Expansion changes layout immediately; only opacity and translate
+ * animate, never height or grid rows.
  */
 export function ToolCall({
   title,
@@ -62,52 +45,18 @@ export function ToolCall({
   ref,
 }: ToolCallProps) {
   return (
-    <CollapsiblePrimitive.Root
-      open={open}
+    <Trace
+      ref={ref}
+      title={title}
+      status={status}
+      meta={meta}
+      icon={icon}
       defaultOpen={defaultOpen}
-      onOpenChange={onOpenChange ? (next: boolean) => onOpenChange(next) : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
+      className={cn("w-full max-w-80", className)}
     >
-      <Card
-        ref={ref}
-        data-status={status}
-        className={cn("w-full max-w-80 overflow-hidden", className)}
-      >
-        <CollapsiblePrimitive.Trigger
-          className={cn(
-            "group flex w-full items-center gap-2 p-3 text-left text-label-sm text-content-primary outline-none",
-            "transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring",
-          )}
-        >
-          <ToolStatusMark status={status} />
-          {icon ? (
-            <span
-              aria-hidden="true"
-              className="flex size-4 shrink-0 items-center justify-center text-content-secondary"
-            >
-              {icon}
-            </span>
-          ) : null}
-          <span className="min-w-0 flex-1 truncate">
-            {title}
-            <span className="sr-only"> — {TOOL_STATUS_LABEL[status]}</span>
-          </span>
-          {meta ? (
-            <span className="shrink-0 text-caption text-content-secondary">{meta}</span>
-          ) : null}
-          <ChevronIcon className="size-3 shrink-0 text-content-tertiary transition-[rotate] duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none group-data-[panel-open]:rotate-180" />
-        </CollapsiblePrimitive.Trigger>
-        <CollapsiblePrimitive.Panel
-          data-tool-call-panel=""
-          className={cn(
-            "overflow-hidden border-t border-border-default",
-            "transition-[opacity,translate] duration-[var(--motion-row-in-duration)] ease-[var(--motion-row-in-timing-function)] motion-reduce:transition-none",
-            "data-[starting-style]:-translate-y-1 data-[starting-style]:opacity-0",
-            "motion-reduce:data-[starting-style]:translate-y-0 motion-reduce:data-[starting-style]:opacity-100",
-          )}
-        >
-          <div className="p-3 text-body-sm text-content-secondary">{children}</div>
-        </CollapsiblePrimitive.Panel>
-      </Card>
-    </CollapsiblePrimitive.Root>
+      {children}
+    </Trace>
   );
 }

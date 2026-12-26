@@ -29,7 +29,7 @@
   },
   "limits": {
     "itemCount": "少于两条消息时返回 null。",
-    "railWidth": "固定 72px；命中 strip 在 start-8、宽 40px；刻度 24×2px 从 strip 左缘开始。",
+    "railWidth": "固定 48px；命中 strip 在 start-3、宽 32px；刻度 24×2px 从 strip 左缘开始。",
     "previewWidth": "320px；user 单行省略，assistant 最多 3 行、60px。",
     "focus": "整条 rail 是一个原生 button；预览卡不抢焦点、不进入 tab 顺序。",
     "motion": "只使用 motion.state-change；只动 scale / translate / opacity。"

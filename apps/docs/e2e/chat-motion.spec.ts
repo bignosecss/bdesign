@@ -311,7 +311,7 @@ test.describe("ToolCall expansion", () => {
     await trigger.scrollIntoViewIfNeeded();
     await trigger.click();
 
-    const panel = preview.locator("[data-tool-call-panel]").last();
+    const panel = preview.locator("[data-trace-panel]").last();
     await expect(panel).toBeVisible();
 
     const result = await panel.evaluate((node) => {
@@ -339,7 +339,7 @@ test.describe("ToolCall expansion", () => {
     await trigger.scrollIntoViewIfNeeded();
     await trigger.click();
 
-    const panel = preview.locator("[data-tool-call-panel]").last();
+    const panel = preview.locator("[data-trace-panel]").last();
     await expect(panel).toBeVisible();
     await expect
       .poll(() => panel.evaluate((node) => getComputedStyle(node).transitionProperty))

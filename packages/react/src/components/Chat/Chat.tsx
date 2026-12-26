@@ -1,24 +1,108 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { cn } from "../../lib/cn";
+
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /* -------------------------------------------------------------------------- */
 /* Chat                                                                       */
 /* -------------------------------------------------------------------------- */
 
-export type ChatProps = ComponentProps<"div">;
+export type ChatProps = ComponentProps<"div"> & {
+  /**
+   * Composer rendered by `Chat`. With the default `"stacked"` placement it follows the
+   * children in the column; with `"overlay"` it sits above the transcript at the bottom edge.
+   */
+  composer?: ReactNode;
+  /**
+   * How `composer` is placed. `"stacked"` keeps the original column layout; `"overlay"`
+   * anchors the composer above the transcript and publishes its height as
+   * `--chat-composer-inset` on the root. Defaults to `"stacked"`.
+   */
+  composerPlacement?: "stacked" | "overlay";
+};
 
-/** Layout root for a conversation: a column with a message list and composer. */
-export function Chat({ className, ref, ...props }: ChatProps) {
+/**
+ * Layout root for a conversation. Children stay in normal flow; an optional composer can be
+ * stacked after them or overlaid at the bottom edge. In overlay placement the composer lane is
+ * measured with `ResizeObserver` (with an immediate fallback measure) and its height is exposed
+ * as `--chat-composer-inset` for message scrollers.
+ */
+export function Chat({
+  className,
+  composer,
+  composerPlacement = "stacked",
+  style,
+  children,
+  ref,
+  ...props
+}: ChatProps) {
+  const laneRef = useRef<HTMLDivElement>(null);
+  const [composerInset, setComposerInset] = useState(0);
+  const hasComposer = composer !== undefined && composer !== null;
+  const overlay = composerPlacement === "overlay";
+
+  useIsomorphicLayoutEffect(() => {
+    if (!overlay || !hasComposer) {
+      setComposerInset(0);
+      return;
+    }
+
+    const lane = laneRef.current;
+    if (!lane) return;
+
+    const measure = () => {
+      const height = lane.getBoundingClientRect().height;
+      const next = Number.isFinite(height) ? Math.max(0, Math.round(height)) : 0;
+      setComposerInset((current) => (current === next ? current : next));
+    };
+
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(lane);
+    return () => observer.disconnect();
+  }, [overlay, hasComposer]);
+
+  const rootStyle = overlay
+    ? ({ ...style, "--chat-composer-inset": `${composerInset}px` } as CSSProperties)
+    : style;
+
   return (
     <div
       ref={ref}
+      style={rootStyle}
       className={cn(
         "flex min-h-0 flex-col gap-3 font-sans text-body-md text-content-primary",
+        overlay && "relative",
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      {hasComposer ? (
+        overlay ? (
+          <div
+            ref={laneRef}
+            data-part="composer-lane"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-20"
+          >
+            <div className="pointer-events-auto">{composer}</div>
+          </div>
+        ) : (
+          composer
+        )
+      ) : null}
+    </div>
   );
 }

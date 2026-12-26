@@ -20,6 +20,10 @@ describe("Reasoning", () => {
     const trigger = screen.getByRole("button", { name: /Thinking through the fix/i });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     expect(trigger).toHaveAccessibleName(/Running/);
+    expect(trigger.querySelector(".bds-chat-shimmer-text")).toHaveClass(
+      "motion-safe:animate-chat-shimmer",
+      "motion-reduce:animate-none",
+    );
     expect(screen.queryByText("Read the sync hook.")).not.toBeInTheDocument();
 
     trigger.focus();
@@ -27,6 +31,10 @@ describe("Reasoning", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Read the sync hook.")).toBeInTheDocument();
     expect(screen.getByText("Reuse the retry callback.")).toBeInTheDocument();
+    const list = screen.getByRole("list");
+    expect(list).toHaveClass("list-none");
+    expect(list).not.toHaveClass("list-decimal");
+    expect(list.querySelectorAll("[data-reasoning-step]")).toHaveLength(2);
     expect(document.querySelector("[data-chat-caret]")).not.toBeNull();
 
     await userEvent.keyboard(" ");

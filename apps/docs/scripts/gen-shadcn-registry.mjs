@@ -29,7 +29,7 @@ export const ITEM_SCHEMA_URL = "https://ui.shadcn.com/schema/registry-item.json"
 export const REGISTRY_NAMESPACE = "@bdesign";
 export const TOKENS_PACKAGE = "@pterosaurscannotfly/bdesign";
 export const EXPECTED_UI_COUNT = 42;
-export const EXPECTED_LIB_COUNT = 2;
+export const EXPECTED_LIB_COUNT = 3;
 export const EXPECTED_STYLE_NAMES = ["base", "chat-styles"];
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -52,7 +52,9 @@ const ITEM_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const REGISTRY_DEPENDENCY_RE = /^@bdesign\/[a-z0-9-]+$/;
 const FORBIDDEN_FILE_RE = /(?:\.(?:test|spec|demo)\.|\.meta\.json$|\/index\.tsx?$)/;
 const MD_STATE_RE = /\bmd-state\b/;
-const CHAT_SELECTOR_RE = /\bbds-chat-[\w-]+\b/g;
+// Custom properties such as `--bds-chat-blur-delay` share the prefix but are not
+// class selectors; only bare `bds-chat-*` class utilities need a chat-styles rule.
+const CHAT_SELECTOR_RE = /(?<!-)\bbds-chat-[\w-]+\b/g;
 const CHAT_ANIMATE_RE = /\banimate-chat-[\w-]+\b/g;
 
 function sorted(values) {

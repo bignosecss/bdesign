@@ -139,7 +139,7 @@ export function DemoPreview({
                 type="button"
                 aria-label={resetAriaLabel ?? formatMessage(ui.demo.resetAria, { name })}
                 onClick={() => setReplayKey((key) => key + 1)}
-                className={`inline-flex h-7 items-center gap-1 rounded-sm px-2 text-label-sm text-content-secondary hover:bg-surface-raised hover:text-content-primary ${stateTransition} ${focusRing}`}
+                className={`inline-flex h-7 items-center gap-1 rounded-full px-2 text-label-sm text-content-secondary hover:bg-surface-raised hover:text-content-primary ${stateTransition} ${focusRing}`}
               >
                 <ResetIcon />
                 {resetLabel ?? ui.demo.reset}

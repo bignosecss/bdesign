@@ -57,8 +57,8 @@ describe("MessageRail", () => {
 
     expect(strip?.style.height).toContain("32px");
     expect(strip?.className).toContain("top-1/2");
-    expect(strip?.className).toContain("start-8");
-    expect(strip?.className).toContain("w-10");
+    expect(strip?.className).toContain("start-3");
+    expect(strip?.className).toContain("w-8");
     expect(strip?.className).toContain("-translate-y-1/2");
     expect(tick).toHaveClass("scale-x-[0.333]");
 

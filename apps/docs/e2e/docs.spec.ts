@@ -519,7 +519,6 @@ test.describe("docs information architecture", () => {
     ).toEqual([
       "lib/cn.ts",
       "components/ui/button.tsx",
-      "components/ui/dot.tsx",
       "lib/chat-shared.tsx",
       "components/ui/text.tsx",
       "components/ui/message.tsx",
@@ -1212,6 +1211,79 @@ test.describe("docs information architecture", () => {
     await expect(inline.locator('[aria-hidden="true"]')).toHaveCount(1);
     await expect(inline.getByText("Waiting for review", { exact: true })).toHaveCount(1);
     await expect(previews.getByRole("img", { name: "Online" })).toBeVisible();
+  });
+});
+
+test.describe("docs sidebar scroll persistence", () => {
+  test.use({ viewport: { width: 1440, height: 1000 } });
+
+  async function readSidebarState(nav: Element): Promise<{
+    scrollTop: number;
+    navTop: number;
+    navBottom: number;
+    activeTop: number;
+    activeBottom: number;
+  } | null> {
+    const active = nav.querySelector<HTMLElement>('a[aria-current="page"], a[aria-current="true"]');
+    if (!active) return null;
+    const navRect = nav.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    return {
+      scrollTop: nav.scrollTop,
+      navTop: navRect.top,
+      navBottom: navRect.bottom,
+      activeTop: activeRect.top,
+      activeBottom: activeRect.bottom,
+    };
+  }
+
+  test("scrolled sidebar keeps its position and reveals the active link after navigation", async ({
+    page,
+  }) => {
+    await page.goto("/docs/patterns/ai/composer/", { waitUntil: "networkidle" });
+    const sidebar = page.getByRole("navigation", { name: en.sidebar.navAria, exact: true });
+    const codingAgent = sidebar.getByRole("link", { name: "Coding agent", exact: true });
+
+    const beforeTop = await sidebar.evaluate((nav) => {
+      nav.scrollTop = 1092;
+      return nav.scrollTop;
+    });
+    expect(beforeTop).toBeGreaterThan(0);
+    await expect
+      .poll(() => page.evaluate(() => window.sessionStorage.getItem("bds:docs-sidebar-scroll:en")))
+      .toBe(String(beforeTop));
+
+    await codingAgent.click();
+    await expect(page).toHaveURL(/\/docs\/patterns\/ai\/coding-agent\/$/);
+
+    const active = sidebar.getByRole("link", { name: "Coding agent", exact: true });
+    await expect(active).toHaveAttribute("aria-current", "page");
+
+    const after = await sidebar.evaluate(readSidebarState);
+    expect(after).not.toBeNull();
+    expect(after!.scrollTop).toBeGreaterThan(0);
+    // Restoring keeps the saved offset; only the 8px nearest-reveal margin can shift it.
+    expect(Math.abs(after!.scrollTop - beforeTop)).toBeLessThanOrEqual(8);
+    expect(after!.activeTop).toBeGreaterThanOrEqual(after!.navTop + 8 - 1);
+    expect(after!.activeBottom).toBeLessThanOrEqual(after!.navBottom - 8 + 1);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  test("cold deep link scrolls the sidebar just enough to show the active link", async ({
+    page,
+  }) => {
+    await page.goto("/docs/patterns/ai/composer/", { waitUntil: "networkidle" });
+    const sidebar = page.getByRole("navigation", { name: en.sidebar.navAria, exact: true });
+    const active = sidebar.getByRole("link", { name: "Composer", exact: true });
+    await expect(active).toHaveAttribute("aria-current", "page");
+
+    const after = await sidebar.evaluate(readSidebarState);
+    expect(after).not.toBeNull();
+    expect(after!.scrollTop).toBeGreaterThan(0);
+    // Composer starts below the nav viewport, so the nearest reveal aligns its bottom 8px inside.
+    expect(Math.abs(after!.activeBottom - (after!.navBottom - 8))).toBeLessThanOrEqual(1);
+    expect(after!.activeTop).toBeGreaterThanOrEqual(after!.navTop + 8 - 1);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 });
 

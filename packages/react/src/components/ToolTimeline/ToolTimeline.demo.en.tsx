@@ -29,7 +29,12 @@ export const ToolTimeline = () => (
       className="max-w-md"
       items={[
         { id: "brainstorm", title: "Brainstorm capabilities", status: "done" },
-        { id: "youtube", title: "Scrubbing YouTube videos", status: "running" },
+        {
+          id: "youtube",
+          title: "Scrubbing YouTube videos",
+          status: "running",
+          meta: "3 files",
+        },
         { id: "draft", title: "Writing capabilities", status: "queued" },
       ]}
     />

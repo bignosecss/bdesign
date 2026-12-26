@@ -20,9 +20,10 @@ export function DocsSidebar({
     >
       <nav
         aria-label={ui.sidebar.navAria}
+        data-docs-sidebar-scroll=""
         className="bd-scroll sticky top-20 -mx-1 flex max-h-[calc(100dvh-6rem)] flex-col overflow-y-auto px-1 pb-8"
       >
-        <DocsSidebarGroups groups={groups} pathname={pathname} />
+        <DocsSidebarGroups groups={groups} pathname={pathname} persistScroll />
       </nav>
     </aside>
   );

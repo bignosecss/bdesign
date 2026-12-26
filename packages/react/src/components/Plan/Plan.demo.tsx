@@ -3,7 +3,7 @@
 import { Plan } from "./Plan";
 
 export const PlanSteps = () => (
-  <div className="flex w-full max-w-md flex-col gap-2">
+  <div className="flex w-full max-w-md flex-col gap-1">
     <Plan
       label="重构步骤"
       heading="计划"

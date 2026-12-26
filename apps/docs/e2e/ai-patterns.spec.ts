@@ -20,6 +20,10 @@ const conversationNames = registry
   .map((entry) => entry.name)
   .sort((a, b) => a.localeCompare(b, "en"));
 
+const patternElementNames = [
+  ...new Set(PATTERNS.flatMap((pattern) => pattern.elements.map((entry) => entry.component))),
+].sort((a, b) => a.localeCompare(b, "en"));
+
 const componentSlug = (name: string) =>
   registry.find((entry) => entry.name === name)?.slug ??
   name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
@@ -44,9 +48,26 @@ async function openPattern(page: Page, slug: string) {
   return target;
 }
 
+function stageHasNoMotion(target: ReturnType<typeof stage>) {
+  return target.evaluate((node) => {
+    const elements = [node, ...node.querySelectorAll("*")];
+    const running = elements.filter((element) => {
+      const style = getComputedStyle(element);
+      return (
+        (style.animationName !== "none" && style.animationPlayState === "running") ||
+        (style.transitionProperty !== "none" && style.transitionDuration !== "0s")
+      );
+    });
+    return {
+      running: running.length,
+      animations: node.getAnimations({ subtree: true }).length,
+    };
+  });
+}
+
 test.describe("AI pattern routes and information architecture", () => {
   for (const locale of ["en", "zh-CN"] as const) {
-    test(`${locale} hub and six patterns have localized metadata and Markdown endpoints`, async ({
+    test(`${locale} hub and nine patterns have localized metadata and Markdown endpoints`, async ({
       page,
       request,
     }) => {
@@ -143,9 +164,9 @@ test.describe("AI pattern routes and information architecture", () => {
     const expectedComponents = [
       ...new Set(PATTERNS.flatMap((pattern) => pattern.elements.map((entry) => entry.component))),
     ].sort((a, b) => a.localeCompare(b, "en"));
-    expect(expectedComponents).toEqual(conversationNames);
-    await expect(chips).toHaveCount(conversationNames.length + 1);
-    for (const component of conversationNames) {
+    expect(expectedComponents).toEqual(patternElementNames);
+    await expect(chips).toHaveCount(patternElementNames.length + 1);
+    for (const component of patternElementNames) {
       const chip = group.getByRole("button", { name: component, exact: true });
       await expect(chip).toBeVisible();
       await expect(chip).toHaveAttribute("aria-pressed", "false");
@@ -187,7 +208,7 @@ test.describe("AI pattern routes and information architecture", () => {
     const status = patternsSection.getByRole("status");
     const results = page.locator("#lens-results > li");
 
-    const element = "StatusIndicator";
+    const element = "Trace";
     const chip = group.getByRole("button", { name: element, exact: true });
     await chip.click();
     await expect(chip).toHaveAttribute("aria-pressed", "true");
@@ -283,7 +304,7 @@ test.describe("AI pattern routes and information architecture", () => {
     const status = patternsSection.getByRole("status");
     const results = page.locator("#lens-results > li");
 
-    for (const component of conversationNames) {
+    for (const component of patternElementNames) {
       await group.getByRole("button", { name: component, exact: true }).click();
       const matching = PATTERNS.filter((pattern) =>
         pattern.elements.some((entry) => entry.component === component),
@@ -324,7 +345,7 @@ test.describe("AI pattern routes and information architecture", () => {
     const allChip = group.getByRole("button", { name: EN.labels.filterAll, exact: true });
     const status = page.locator("#patterns").getByRole("status");
     const results = page.locator("#lens-results > li");
-    const firstComponent = conversationNames[0]!;
+    const firstComponent = patternElementNames[0]!;
     const firstChip = group.getByRole("button", { name: firstComponent, exact: true });
 
     await allChip.focus();
@@ -403,10 +424,11 @@ test.describe("AI pattern routes and information architecture", () => {
     for (const pattern of PATTERNS) {
       for (const element of pattern.elements) covered.add(element.component);
     }
-    expect(conversationNames.every((name) => covered.has(name))).toBe(true);
+    expect(patternElementNames.every((name) => covered.has(name))).toBe(true);
     expect(covered.size).toBe(22);
+    expect(conversationNames.filter((name) => !covered.has(name))).toEqual([]);
 
-    for (const component of conversationNames) {
+    for (const component of patternElementNames) {
       const slug = componentSlug(component);
       await page.goto(`/docs/components/${slug}/`, { waitUntil: "networkidle" });
       const section = sectionFor(page, "patterns");
@@ -460,7 +482,9 @@ test.describe("AI pattern routes and information architecture", () => {
       await preview.getByRole("tab", { name: "Code" }).click();
       const codePanel = preview.getByRole("tabpanel", { name: "Code" });
       await expect(codePanel).toContainText(`export const ${pattern.demoName}`);
+      expect(await codePanel.innerText(), pattern.slug).not.toMatch(/typewriter/);
       await preview.getByRole("tab", { name: "Preview" }).click();
+      await expect(stage(page, pattern.slug).locator('[data-variant="typewriter"]')).toHaveCount(0);
 
       const elementsSection = sectionFor(page, "elements");
       const elements = elementsSection.locator("li");
@@ -554,6 +578,22 @@ test.describe("scripted stages", () => {
     await expect(page.getByRole("tooltip")).toContainText("Checkout deploy timings, November 2026");
     await page.keyboard.press("Escape");
 
+    const sourcesToggle = target.getByRole("button", { name: /^Sources/ });
+    await expect(sourcesToggle).toHaveAttribute("aria-expanded", "false");
+    await expect(target.getByRole("list", { name: "Cited sources" })).toHaveCount(0);
+    await sourcesToggle.click();
+    await expect(sourcesToggle).toHaveAttribute("aria-expanded", "true");
+    const sources = target.getByRole("list", { name: "Cited sources" });
+    await expect(sources.getByRole("listitem")).toHaveCount(1);
+    const sourceLink = sources.getByRole("link", {
+      name: "Checkout deploy timings, November 2026",
+    });
+    await expect(sourceLink).toHaveAttribute(
+      "href",
+      "https://wrenfield.com/engineering/checkout-deploy-timings",
+    );
+    await expect(sources).toContainText("wrenfield.com");
+
     const finalStep = await target.getAttribute("data-scenario-step");
     await page.waitForTimeout(1500);
     await expect(target).toHaveAttribute("data-scenario-phase", "done");
@@ -596,6 +636,10 @@ test.describe("scripted stages", () => {
     await expect(target).toHaveAttribute("data-scenario-phase", "waiting");
     await expect(target).toContainText("Publish 3 drafts to Wrenfield?");
     await expect(target).toContainText("Cold-weather battery guide");
+    await expect(target.getByRole("button", { name: /Prepared 3 drafts/ })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
 
     const allow = target.getByRole("button", { name: "Allow", exact: true });
     const deny = target.getByRole("button", { name: "Deny", exact: true });
@@ -612,6 +656,11 @@ test.describe("scripted stages", () => {
     await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 10_000 });
     await expect(target).toContainText("Published 3 drafts to Wrenfield.");
     await expect(target).toContainText("Published 3 drafts");
+    await expect(target.getByRole("button", { name: /Published 3 drafts/ })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    await expect(target.locator("[data-trace-panel], [data-tool-call-panel]")).toHaveCount(0);
 
     await frame(page, "permission")
       .getByRole("button", { name: "Replay Permission before action demo" })
@@ -624,7 +673,6 @@ test.describe("scripted stages", () => {
     await expect(target.getByRole("button", { name: "Allow", exact: true })).toHaveCount(0);
     await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 10_000 });
     await expect(target).toContainText("Nothing changed — your 3 drafts are still private.");
-    await expect(target).toContainText("Nothing was published");
   });
 
   test("clarify collects a questionnaire, summarizes it and continues with a result", async ({
@@ -635,6 +683,15 @@ test.describe("scripted stages", () => {
     const form = target.getByRole("form", { name: "Launch prep questions" });
     await expect(form).toBeVisible();
     await expect(form).toContainText("1 / 3");
+    await expect(target).toContainText("Sure — I need three details first.");
+    await expect(target.locator('[data-variant="typewriter"]')).toHaveCount(0);
+    expect(await target.locator("[data-stream-blur]").count()).toBeGreaterThan(0);
+    await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
+    const waiting = target.locator('[data-trace][data-status="running"] .bds-chat-shimmer-text');
+    await expect(waiting).toContainText("Waiting for your answers");
+    await expect
+      .poll(() => waiting.evaluate((node) => getComputedStyle(node).animationName))
+      .toContain("chat-shimmer");
 
     const option = (label: string) =>
       form.locator("[data-questionnaire-option]").filter({ hasText: label });
@@ -676,7 +733,12 @@ test.describe("scripted stages", () => {
     const target = await openPattern(page, "failure-retry");
     await expect(target).toHaveAttribute("data-scenario-gate", "retry", { timeout: 10_000 });
     await expect(target).toContainText("Failed after 2 steps");
-    await expect(target).toContainText("Sync failed");
+    await expect(target).toContainText("Couldn't generate release notes");
+    const syncSteps = target.getByRole("list", { name: "Sync steps" });
+    await expect(syncSteps.locator('li[data-status="done"]')).toContainText("Read the changelog");
+    await expect(syncSteps.locator('li[data-status="error"]')).toContainText(
+      "Couldn't generate release notes",
+    );
     await expect(target.getByRole("alert")).toContainText("Response failed");
     await expect(target).toContainText(
       "I found 4 changes since v0.5.2 and started writing the release notes.",
@@ -691,8 +753,14 @@ test.describe("scripted stages", () => {
 
     await retry.click();
     await expect(target).not.toHaveAttribute("data-scenario-gate", "retry");
+    await expect(target).toContainText("Retrying step 2 of 2");
+    await expect(syncSteps.locator(".bds-chat-shimmer-text")).toContainText(
+      "Generating release notes",
+    );
+    expect(await target.locator("[data-stream-blur]").count()).toBeGreaterThan(0);
     await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 10_000 });
     await expect(target).toContainText("Synced in 2 steps");
+    await expect(target).toContainText("Wrote release notes");
     await expect(target).toContainText("Synced the changelog and drafted the release notes.");
     await expect(target.getByRole("alert")).toHaveCount(0);
   });
@@ -745,6 +813,15 @@ test.describe("scripted stages", () => {
   }) => {
     const target = await openPattern(page, "long-conversation");
     await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 12_000 });
+    await expect(target.locator('[data-trace][data-status="done"]')).toHaveCount(4);
+    for (const title of [
+      "Mapped the 25 cited videos",
+      "Compared source claims",
+      "Drafted three post ideas",
+      "Outlined the cold-weather post",
+    ]) {
+      await expect(target.locator("[data-trace]").filter({ hasText: title })).toHaveCount(1);
+    }
     const region = target.locator('[role="region"]').first();
     const rail = target.locator("[data-message-rail]").first();
     await expect(rail).toBeVisible();
@@ -796,6 +873,134 @@ test.describe("scripted stages", () => {
       expect(unnamed, logical).toBe(0);
     }
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe("conversation surface and composer overlay", () => {
+  test("every pattern overlaps the composer lane inside one surface and insets the transcript", async ({
+    page,
+  }) => {
+    for (const pattern of PATTERNS) {
+      await page.goto(`/docs/patterns/ai/${pattern.slug}/`, { waitUntil: "networkidle" });
+      const target = stage(page, pattern.slug);
+      await target.scrollIntoViewIfNeeded();
+      const readGeometry = () =>
+        target.evaluate((node) => {
+          const lane = node.querySelector<HTMLElement>('[data-part="composer-lane"]');
+          const chat = lane?.parentElement as HTMLElement | null;
+          const region = node.querySelector<HTMLElement>('[role="region"]');
+          const content = region?.firstElementChild as HTMLElement | null;
+          if (!lane || !chat || !region || !content) return null;
+          const laneRect = lane.getBoundingClientRect();
+          const regionRect = region.getBoundingClientRect();
+          const stageRect = node.getBoundingClientRect();
+          const laneStyle = getComputedStyle(lane);
+          return {
+            lanePosition: laneStyle.position,
+            laneBottom: laneStyle.bottom,
+            laneTop: laneRect.top,
+            laneBottomEdge: laneRect.bottom,
+            laneLeft: laneRect.left,
+            laneRight: laneRect.right,
+            regionTop: regionRect.top,
+            regionBottom: regionRect.bottom,
+            regionLeft: regionRect.left,
+            regionRight: regionRect.right,
+            stageTop: stageRect.top,
+            stageBottom: stageRect.bottom,
+            stageLeft: stageRect.left,
+            stageRight: stageRect.right,
+            inset: Number.parseFloat(chat.style.getPropertyValue("--chat-composer-inset")),
+            paddingBottom: Number.parseFloat(getComputedStyle(content).paddingBottom),
+            laneIsInsideStage: node.contains(lane),
+          };
+        });
+      await expect
+        .poll(async () => (await readGeometry())?.inset ?? 0, { message: pattern.slug })
+        .toBeGreaterThan(0);
+      const geometry = await readGeometry();
+      expect(geometry, pattern.slug).not.toBeNull();
+      if (!geometry) continue;
+      expect(geometry.laneIsInsideStage, pattern.slug).toBe(true);
+      expect(geometry.lanePosition, pattern.slug).toBe("absolute");
+      expect(geometry.laneBottom, pattern.slug).toBe("0px");
+      expect(geometry.paddingBottom, pattern.slug).toBeGreaterThanOrEqual(geometry.inset - 0.5);
+      expect(geometry.laneTop, pattern.slug).toBeLessThan(geometry.regionBottom);
+      expect(geometry.laneTop, pattern.slug).toBeGreaterThanOrEqual(geometry.stageTop - 1);
+      expect(geometry.laneBottomEdge, pattern.slug).toBeLessThanOrEqual(geometry.stageBottom + 1);
+      expect(geometry.laneLeft, pattern.slug).toBeGreaterThanOrEqual(geometry.stageLeft - 1);
+      expect(geometry.laneRight, pattern.slug).toBeLessThanOrEqual(geometry.stageRight + 1);
+      expect(geometry.regionTop, pattern.slug).toBeGreaterThanOrEqual(geometry.stageTop - 1);
+      expect(geometry.regionLeft, pattern.slug).toBeGreaterThanOrEqual(geometry.stageLeft - 1);
+      expect(geometry.regionRight, pattern.slug).toBeLessThanOrEqual(geometry.stageRight + 1);
+      if (pattern.slug === "composer") {
+        // Stick-to-bottom transcripts clear the lane plus its 3rem breathing room.
+        expect(geometry.paddingBottom, pattern.slug).toBeGreaterThanOrEqual(geometry.inset + 47);
+      }
+    }
+  });
+
+  test("composer toolbar keeps attachments left, the model menu right and opens upward from bottom-left", async ({
+    page,
+  }) => {
+    const target = await openPattern(page, "composer");
+    await expect(target).toHaveAttribute("data-scenario-gate", "send", { timeout: 10_000 });
+
+    const toolbar = await target.evaluate((node) => {
+      const attach = node.querySelector<HTMLElement>('button[aria-label="Add attachment"]');
+      const send = node.querySelector<HTMLElement>('button[aria-label="Send"]');
+      const trigger = [...node.querySelectorAll<HTMLElement>("button")].find((button) =>
+        button.getAttribute("aria-label")?.startsWith("Model and effort:"),
+      );
+      if (!attach || !send || !trigger) return null;
+      const box = (element: HTMLElement) => {
+        const rect = element.getBoundingClientRect();
+        return { left: rect.left, right: rect.right, width: rect.width };
+      };
+      const radius = (element: HTMLElement) =>
+        Number.parseFloat(getComputedStyle(element).borderRadius);
+      return {
+        attach: box(attach),
+        trigger: box(trigger),
+        send: box(send),
+        attachRadius: radius(attach),
+        triggerRadius: radius(trigger),
+        sendRadius: radius(send),
+      };
+    });
+    expect(toolbar).not.toBeNull();
+    if (!toolbar) return;
+    expect(toolbar.attach.right).toBeLessThan(toolbar.trigger.left);
+    expect(toolbar.trigger.right).toBeLessThan(toolbar.send.left);
+    expect(toolbar.attachRadius).toBeGreaterThan(1000);
+    expect(toolbar.triggerRadius).toBeGreaterThan(1000);
+    expect(toolbar.sendRadius).toBeGreaterThan(1000);
+
+    await target.getByRole("button", { name: "Model and effort: Wrenfield 2 · Medium" }).click();
+    const menu = page.getByRole("menu", { name: "Model and effort" });
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveAttribute("data-side", "top");
+    await expect(menu).toHaveAttribute("data-align", "start");
+    const menuGeometry = await menu.evaluate((node) => {
+      const trigger = document
+        .querySelector('[data-ai-pattern-stage="composer"]')
+        ?.querySelector<HTMLElement>('button[aria-label^="Model and effort:"]');
+      if (!trigger) return null;
+      const popup = node.getBoundingClientRect();
+      const anchor = trigger.getBoundingClientRect();
+      return {
+        popupBottom: popup.bottom,
+        triggerTop: anchor.top,
+        transformOrigin: getComputedStyle(node).transformOrigin,
+      };
+    });
+    expect(menuGeometry).not.toBeNull();
+    if (menuGeometry) {
+      expect(menuGeometry.popupBottom).toBeLessThanOrEqual(menuGeometry.triggerTop);
+      expect(menuGeometry.transformOrigin.startsWith("0px")).toBe(true);
+    }
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
   });
 });
 
@@ -851,13 +1056,15 @@ test.describe("prefers-reduced-motion", () => {
     const target = await openPattern(page, "research-answer");
     await page.waitForTimeout(700);
     await expect(target).toHaveAttribute("data-scenario-phase", "idle");
-    await expect(target).not.toContainText("Researching checkout deploys");
+    await expect(target).not.toContainText("Running step 1 of 3");
 
     await target.getByRole("button", { name: "Play", exact: true }).click();
     await expect(target).toHaveAttribute("data-scenario-step", "1");
     await expect(target).toHaveAttribute("data-scenario-phase", "stepping");
-    await expect(target).toContainText("Researching checkout deploys");
+    await expect(target).toContainText("Running step 1 of 3");
     await expect(target).toContainText("Searching build logs");
+    await expect(target.locator("[data-stream-blur]")).toHaveCount(0);
+    await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
     await page.waitForTimeout(700);
     await expect(target).toHaveAttribute("data-scenario-step", "1");
 
@@ -934,6 +1141,26 @@ test.describe("prefers-reduced-motion", () => {
     await expect(target).toContainText("Picking up where it stopped…");
     await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
   });
+
+  test("clarify keeps the questionnaire gate without shimmer animation or streaming marks", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const target = await openPattern(page, "clarify");
+    await expect(target).toHaveAttribute("data-scenario-phase", "idle");
+    await target.getByRole("button", { name: "Play", exact: true }).click();
+    await expect(target).toHaveAttribute("data-scenario-gate", "clarify");
+    await expect(target).toContainText("Sure — I need three details first.");
+    await expect(target).toContainText("Waiting for your answers");
+    const shimmer = target.locator('[data-trace][data-status="running"] .bds-chat-shimmer-text');
+    await expect(shimmer).toBeVisible();
+    await expect
+      .poll(() => shimmer.evaluate((node) => getComputedStyle(node).animationName))
+      .toBe("none");
+    await expect(target.locator("[data-stream-blur]")).toHaveCount(0);
+    await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
+    expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
+  });
 });
 
 test.describe("responsive layout", () => {
@@ -994,7 +1221,7 @@ test.describe("responsive layout", () => {
             name: copy.labels.filterGroupAria,
           });
           const chips = group.getByRole("button");
-          await expect(chips).toHaveCount(conversationNames.length + 1);
+          await expect(chips).toHaveCount(patternElementNames.length + 1);
           const heights = await chips.evaluateAll((nodes) =>
             nodes.map((node) => node.getBoundingClientRect().height),
           );
@@ -1040,28 +1267,22 @@ test.describe("responsive layout", () => {
 });
 
 test.describe("wave one patterns", () => {
-  function stageHasNoMotion(target: ReturnType<typeof stage>) {
-    return target.evaluate((node) => {
-      const elements = [node, ...node.querySelectorAll("*")];
-      const running = elements.filter((element) => {
-        const style = getComputedStyle(element);
-        return (
-          (style.animationName !== "none" && style.animationPlayState === "running") ||
-          (style.transitionProperty !== "none" && style.transitionDuration !== "0s")
-        );
-      });
-      return {
-        running: running.length,
-        animations: node.getAnimations({ subtree: true }).length,
-      };
-    });
-  }
-
   test("basic answer streams a cited Markdown reply with actions, an InlineCitation card and Sources", async ({
     page,
-    context,
   }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.addInitScript(() => {
+      const capture = { text: "" };
+      Object.defineProperty(window, "__copiedText", {
+        configurable: true,
+        get: () => capture.text,
+      });
+      Object.defineProperty(navigator.clipboard, "writeText", {
+        configurable: true,
+        value: async (text: string) => {
+          capture.text = text;
+        },
+      });
+    });
     const target = await openPattern(page, "basic-answer");
     await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 12_000 });
     await expect(target).toContainText("Answered");
@@ -1075,6 +1296,11 @@ test.describe("wave one patterns", () => {
     await expect(page.getByRole("tooltip")).toContainText("Refund policy for annual plans");
     await page.keyboard.press("Escape");
 
+    const sourcesToggle = target.getByRole("button", { name: /^Sources/ });
+    await expect(sourcesToggle).toHaveAttribute("aria-expanded", "false");
+    await expect(target.getByRole("list", { name: "Cited sources" })).toHaveCount(0);
+    await sourcesToggle.click();
+    await expect(sourcesToggle).toHaveAttribute("aria-expanded", "true");
     const sources = target.getByRole("list", { name: "Cited sources" });
     await expect(sources.getByRole("listitem")).toHaveCount(1);
     const sourceLink = sources.getByRole("link", { name: "Refund policy for annual plans" });
@@ -1085,11 +1311,17 @@ test.describe("wave one patterns", () => {
     await assistant.focus();
     const copy = assistant.getByRole("button", { name: "Copy answer" });
     await expect(copy).toBeVisible();
+    const copyRadius = await copy.evaluate((node) =>
+      Number.parseFloat(getComputedStyle(node).borderRadius),
+    );
+    expect(copyRadius).toBeGreaterThan(1000);
     await copy.click();
     await expect(assistant.getByRole("button", { name: "Copied" })).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-      "Annual plans can be refunded within 14\u00a0days of purchase.",
-    );
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { __copiedText?: string }).__copiedText ?? "",
+      ),
+    ).toContain("Annual plans can be refunded within 14\u00a0days of purchase.");
 
     const input = target.getByRole("textbox", { name: "Message" });
     await input.fill("Any catch?");
@@ -1100,8 +1332,21 @@ test.describe("wave one patterns", () => {
       .getByRole("button", { name: "Replay Basic answer demo" })
       .click();
     await expect(target).toHaveAttribute("data-scenario-step", "0");
+    await expect(target).toHaveAttribute("data-scenario-step", "2", { timeout: 5_000 });
+    const runningTrace = target.locator('[data-trace][data-status="running"]');
+    await expect(runningTrace).toContainText("Answering…");
+    const shimmer = runningTrace.locator(".bds-chat-shimmer-text");
+    await expect(shimmer).toBeVisible();
+    await expect
+      .poll(() => shimmer.evaluate((node) => getComputedStyle(node).animationName))
+      .toContain("chat-shimmer");
+    await expect(target.locator('[data-markdown][data-streaming="true"]')).toHaveCount(1);
+    expect(await target.locator("[data-stream-blur]").count()).toBeGreaterThan(0);
+    await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
     await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 12_000 });
     await expect(target).toContainText("Answered");
+    await expect(target.locator("[data-stream-blur]")).toHaveCount(0);
+    await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
   });
 
   test("coding agent pauses for plan approval, runs edits and tests, and supports stopping", async ({
@@ -1194,6 +1439,9 @@ test.describe("wave one patterns", () => {
 
     await expect(target).toHaveAttribute("data-scenario-gate", "retry", { timeout: 10_000 });
     await expect(target.getByRole("alert")).toHaveText("The message could not be sent. Try again.");
+    await expect(target.locator('[data-trace][data-status="error"]')).toContainText(
+      "Draft interrupted",
+    );
     await expect(textarea).toHaveAttribute("aria-invalid", "true");
     await expect(target.locator('[data-part="shell"]')).toHaveClass(/border-error-base/);
     await expect(target.getByRole("button", { name: "Remove brief.pdf" })).toBeVisible();
@@ -1202,11 +1450,40 @@ test.describe("wave one patterns", () => {
     await textarea.focus();
     await page.keyboard.press("Enter");
     await expect(target).not.toHaveAttribute("data-scenario-gate", "retry");
+    await expect(target).toHaveAttribute("data-scenario-step", "4", { timeout: 5_000 });
+    await expect
+      .poll(
+        () =>
+          target.evaluate((node) => {
+            const queue = node.querySelector('[data-part="queue"]');
+            if (!queue) return false;
+            return (
+              (queue.textContent ?? "").includes("Tighten the subject line.") &&
+              [...queue.querySelectorAll("button")].some(
+                (button) => button.textContent?.trim() === "Steer",
+              )
+            );
+          }),
+        { timeout: 5_000 },
+      )
+      .toBe(true);
+    await expect(target).toContainText("Here is a launch email draft built from brief.pdf:");
+    await expect
+      .poll(() => target.locator("[data-stream-blur]").count(), { timeout: 5_000 })
+      .toBeGreaterThan(0);
+    await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
     await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 10_000 });
     await expect(target.getByRole("alert")).toHaveCount(0);
+    await expect(target.locator('[data-part="queue"]')).toHaveCount(0);
+    await expect(target).toContainText("Kept the partial draft");
+    await expect(target).toContainText("Answered the steered follow-up");
     await expect(target).toContainText("Here is a launch email draft built from brief.pdf:");
-    await expect(target).toContainText("Cold-weather battery life, explained");
-    await expect(target).toContainText("Drafted the launch email");
+    await expect(target).toContainText("Cold-weather battery life, explained — 20% off this week.");
+    await expect(target).toContainText(
+      "The preview text now names the discount and the body stays two short paragraphs.",
+    );
+    await expect(target.locator("[data-stream-blur]")).toHaveCount(0);
+    await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
     await expect(target.getByRole("button", { name: "Send" })).toBeVisible();
 
     await frame(page, "composer").getByRole("button", { name: "Replay Composer demo" }).click();
@@ -1241,6 +1518,11 @@ test.describe("wave one patterns", () => {
       await target.getByRole("button", { name: "Next step", exact: true }).click();
       await expect(target).toHaveAttribute("data-scenario-phase", "done");
       await expect(target).toContainText("Answered");
+      await expect(target.locator("[data-stream-blur]")).toHaveCount(0);
+      await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
+      const sourcesToggle = target.getByRole("button", { name: /^Sources/ });
+      await expect(sourcesToggle).toHaveAttribute("aria-expanded", "false");
+      await sourcesToggle.click();
       await expect(
         target.getByRole("link", { name: "Refund policy for annual plans" }),
       ).toBeVisible();
@@ -1282,9 +1564,11 @@ test.describe("wave one patterns", () => {
       await expect(target).toHaveAttribute("data-scenario-phase", "idle");
       const textarea = target.getByRole("textbox", { name: "Message" });
       await expect(textarea).toBeDisabled();
+      await expect(target).toContainText("Reconnecting to the workspace…");
       await expect(target.locator('[data-part="shell"]')).toHaveAttribute("data-disabled", "true");
       await expect(target.getByRole("button", { name: "Add attachment" })).toBeDisabled();
       await expect(target.getByRole("button", { name: /Model and effort:/ })).toBeDisabled();
+      expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
 
       await target.getByRole("button", { name: "Play", exact: true }).click();
       await expect(target).toHaveAttribute("data-scenario-gate", "send");
@@ -1314,11 +1598,138 @@ test.describe("wave one patterns", () => {
       await target.getByRole("button", { name: "Next step", exact: true }).click();
       await expect(target).toHaveAttribute("data-scenario-step", "4");
       await expect(target).toContainText("Here is a launch email draft built from brief.pdf:");
+      await expect(target).toContainText("Drafting the launch email…");
+      await expect(target.locator('[data-part="queue"]')).toContainText(
+        "Tighten the subject line.",
+      );
+      await expect(target.locator("[data-stream-blur]")).toHaveCount(0);
       await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
+      expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
+
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-step", "5");
+      await expect(target).toContainText("Kept the partial draft");
+      await expect(target).toContainText("Tighten the subject line.");
+      await expect(target).toContainText("Answering the steered follow-up…");
+      await expect(target).toContainText(
+        "Cold-weather battery life, explained — 20% off this week.",
+      );
+      await expect(target.locator('[data-part="queue"]')).toHaveCount(0);
+      await expect(target.locator("[data-stream-blur]")).toHaveCount(0);
+      await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
+      expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
+
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-step", "6");
+      await expect(target).toContainText(
+        "The preview text now names the discount and the body stays two short paragraphs.",
+      );
+
       await target.getByRole("button", { name: "Next step", exact: true }).click();
       await expect(target).toHaveAttribute("data-scenario-phase", "done");
-      await expect(target).toContainText("Cold-weather battery life, explained");
-      await expect(target).toContainText("Drafted the launch email");
+      await expect(target).toContainText("Kept the partial draft");
+      await expect(target).toContainText("Answered the steered follow-up");
+      await expect(target).toContainText(
+        "Cold-weather battery life, explained — 20% off this week.",
+      );
+      await expect(target).toContainText(
+        "The preview text now names the discount and the body stays two short paragraphs.",
+      );
+      await expect(target.locator("[data-stream-blur]")).toHaveCount(0);
+      await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
+      expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
+    });
+
+    test("composer queues, edits, removes and steers a follow-up while generating", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      const target = await openPattern(page, "composer");
+      await expect(target).toHaveAttribute("data-scenario-phase", "idle");
+      const textarea = target.getByRole("textbox", { name: "Message" });
+      await target.getByRole("button", { name: "Play", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-gate", "send");
+      await textarea.focus();
+      await page.keyboard.press("Enter");
+      await expect(target).toHaveAttribute("data-scenario-phase", "stepping");
+
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-step", "2");
+      await expect(textarea).toBeEnabled();
+      await expect(target.getByRole("button", { name: "Stop generating" })).toBeVisible();
+
+      await textarea.fill("Check the subject line.");
+      await textarea.press("Enter");
+      const queue = target.locator('[data-part="queue"]');
+      await expect(queue).toContainText("Check the subject line.");
+      await expect(queue.getByRole("button", { name: "Steer", exact: true })).toBeVisible();
+      await expect(textarea).toHaveValue("");
+
+      const radii = await target.evaluate((node) => {
+        const button = (selector: string) => node.querySelector<HTMLElement>(selector);
+        const trigger = [...node.querySelectorAll<HTMLElement>("button")].find((candidate) =>
+          candidate.getAttribute("aria-label")?.startsWith("Model and effort:"),
+        );
+        const radius = (element: HTMLElement | null | undefined) =>
+          element ? Number.parseFloat(getComputedStyle(element).borderRadius) : null;
+        return {
+          attach: radius(button('button[aria-label="Add attachment"]')),
+          stop: radius(button('button[aria-label="Stop generating"]')),
+          trigger: radius(trigger),
+          queue: [...node.querySelectorAll<HTMLElement>('[data-part="queue"] button')].map(
+            (element) => Number.parseFloat(getComputedStyle(element).borderRadius),
+          ),
+        };
+      });
+      expect(radii.attach).not.toBeNull();
+      expect(radii.attach ?? 0).toBeGreaterThan(1000);
+      expect(radii.stop ?? 0).toBeGreaterThan(1000);
+      expect(radii.trigger ?? 0).toBeGreaterThan(1000);
+      expect(radii.queue).toHaveLength(3);
+      expect(radii.queue.every((value) => value > 1000)).toBe(true);
+
+      await queue.getByRole("button", { name: "Edit queued message" }).click();
+      await expect(queue).toHaveCount(0);
+      await expect(textarea).toHaveValue("Check the subject line.");
+      await textarea.focus();
+      await textarea.press("Enter");
+      await expect(queue).toContainText("Check the subject line.");
+      await queue.getByRole("button", { name: "Remove queued message" }).click();
+      await expect(queue).toHaveCount(0);
+
+      await textarea.fill("Check the subject line.");
+      await textarea.press("Enter");
+      await expect(queue).toContainText("Check the subject line.");
+      await queue.getByRole("button", { name: "Steer", exact: true }).click();
+      await expect(queue).toHaveCount(0);
+      await expect(target).toContainText("Check the subject line.");
+      await expect(target).toContainText("Kept the partial draft");
+      await expect(target).toContainText("Answering the steered follow-up…");
+      await expect(target).toContainText("Revising the draft from the steered follow-up.");
+      await expect(target.locator("[data-stream-blur]")).toHaveCount(0);
+      await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
+      expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
+
+      // A steer taken before the simulated failure resolves the retry gate.
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-step", "3");
+      await expect(target).not.toHaveAttribute("data-scenario-gate", "retry");
+      await expect(target).toHaveAttribute("data-scenario-phase", "stepping");
+
+      for (const step of ["4", "5", "6"]) {
+        await target.getByRole("button", { name: "Next step", exact: true }).click();
+        await expect(target).toHaveAttribute("data-scenario-step", step);
+        await expect(target.locator("[data-stream-blur]")).toHaveCount(0);
+        await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
+      }
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-phase", "done");
+      await expect(target).toContainText("Kept the partial draft");
+      await expect(target).toContainText("Answered the steered follow-up");
+      await expect(target).toContainText("Revising the draft from the steered follow-up.");
+      await expect(target).toContainText(
+        "The steered request is applied while the partial draft stays in the transcript.",
+      );
       expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
     });
   });

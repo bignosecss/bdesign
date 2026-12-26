@@ -5,12 +5,25 @@ import {
   isValidElement,
   useMemo,
   useRef,
+  type ComponentProps,
   type ReactElement,
   type ReactNode,
 } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { cn } from "../../lib/cn";
+import { usePrefersReducedMotion } from "../../lib/chat-shared";
+import {
+  BLUR_IN_DELAY_PROPERTY,
+  BLUR_IN_FALLBACK_DURATION_MS,
+  BLUR_IN_UNIT_ATTRIBUTE,
+  BLUR_IN_UNIT_CLASS,
+  blurInDelays,
+  segmentStreamingUnits,
+  useMotionMilliseconds,
+  useStreamingBlurTracker,
+  type StreamingBlurUnit,
+} from "../../lib/streaming-blur";
 import { CodeBlock, type CodeBlockLabels } from "../CodeBlock/CodeBlock";
 import { InlineCitation } from "../InlineCitation/InlineCitation";
 
@@ -32,8 +45,13 @@ export type MarkdownProps = {
    * text without a link.
    */
   citations?: Record<string, MarkdownCitation>;
-  /** Streaming answer: mark the answer busy and show the trailing caret. */
+  /** Streaming answer: mark the answer busy and blur in newly arrived plain text. */
   streaming?: boolean;
+  /**
+   * Whether streaming shows the trailing caret. Defaults to true; blur-in and
+   * aria-busy are unaffected when false.
+   */
+  caret?: boolean;
   /**
    * Flash committed markdown tokens (bold, links, inline code) once with
    * markdown-flash; under reduced motion they keep an accent container fill.
@@ -110,6 +128,161 @@ type MarkdownOptions = {
   flash: boolean;
   codeLabels?: CodeBlockLabels;
 };
+
+/* Streaming blur-in -------------------------------------------------------- */
+
+type MarkdownNode = {
+  type: string;
+  value?: string;
+  children?: MarkdownNode[];
+  position?: {
+    start?: { offset?: number };
+    end?: { offset?: number };
+  };
+  data?: Record<string, unknown>;
+};
+
+type BlurrableText = {
+  node: MarkdownNode;
+  units: StreamingBlurUnit[];
+  firstNewIndex: number;
+};
+
+/** Code, tables, raw HTML, math and SVG keep block-level stream-in only. */
+const SKIP_BLUR_TYPES = new Set([
+  "code",
+  "inlineCode",
+  "table",
+  "html",
+  "math",
+  "inlineMath",
+  "svg",
+  "yaml",
+  "toml",
+  "definition",
+]);
+
+function collectBlurrableText(parent: MarkdownNode, out: MarkdownNode[]) {
+  if (!parent.children) return;
+  for (const child of parent.children) {
+    if (SKIP_BLUR_TYPES.has(child.type)) continue;
+    if (child.type === "text" && typeof child.value === "string") {
+      out.push(child);
+    } else if (child.children) {
+      collectBlurrableText(child, out);
+    }
+  }
+}
+
+function stableCharsInNode(node: MarkdownNode, prefixLength: number): number {
+  const value = node.value ?? "";
+  const start = node.position?.start?.offset;
+  const end = node.position?.end?.offset;
+  if (start === undefined || end === undefined) {
+    return Math.min(value.length, prefixLength);
+  }
+  if (end <= prefixLength) return value.length;
+  if (start >= prefixLength) return 0;
+  return Math.max(0, Math.min(value.length, prefixLength - start));
+}
+
+function applyStreamingBlur(tree: MarkdownNode, prefixLength: number, duration: number) {
+  const targets: MarkdownNode[] = [];
+  collectBlurrableText(tree, targets);
+  if (targets.length === 0) return;
+
+  const entries: BlurrableText[] = [];
+  let newUnitCount = 0;
+  for (const node of targets) {
+    const value = node.value ?? "";
+    const stable = stableCharsInNode(node, prefixLength);
+    const units = segmentStreamingUnits(value);
+    if (units.length === 0) continue;
+    const firstNewIndex = units.findIndex((unit) => unit.start >= stable);
+    if (firstNewIndex !== -1) {
+      newUnitCount += units.length - firstNewIndex;
+    }
+    entries.push({ node, units, firstNewIndex });
+  }
+  if (entries.length === 0) return;
+
+  const delays = blurInDelays(newUnitCount, duration);
+  const byNode = new Map(entries.map((entry) => [entry.node, entry]));
+  let cursor = 0;
+
+  const rewrite = (parent: MarkdownNode) => {
+    if (!parent.children) return;
+    const nextChildren: MarkdownNode[] = [];
+    for (const child of parent.children) {
+      if (SKIP_BLUR_TYPES.has(child.type)) {
+        nextChildren.push(child);
+        continue;
+      }
+      const entry = byNode.get(child);
+      if (entry) {
+        // Render every unit of this text node as a span so earlier units keep
+        // the same sibling position, and newly arrived units get fresh nodes
+        // (and fresh CSS animations) after the plain spans already committed.
+        for (let index = 0; index < entry.units.length; index += 1) {
+          const unit = entry.units[index];
+          if (!unit) continue;
+          const isNew = entry.firstNewIndex !== -1 && index >= entry.firstNewIndex;
+          let delay = 0;
+          if (isNew) {
+            delay = delays[cursor] ?? 0;
+            cursor += 1;
+          }
+          // Keep trailing whitespace as a sibling text node so accessible
+          // names of links and buttons still read "link text", not "linktext".
+          const trailing = /(\s+)$/u.exec(unit.text);
+          const trailingSpace = trailing?.[1] ?? "";
+          const word = trailingSpace
+            ? unit.text.slice(0, unit.text.length - trailingSpace.length)
+            : unit.text;
+          if (word) {
+            nextChildren.push({
+              type: "streamingBlurUnit",
+              data: {
+                hName: "span",
+                ...(isNew
+                  ? {
+                      hProperties: {
+                        className: [BLUR_IN_UNIT_CLASS],
+                        [BLUR_IN_UNIT_ATTRIBUTE]: "",
+                        style: `${BLUR_IN_DELAY_PROPERTY}: ${delay}ms`,
+                      },
+                    }
+                  : {}),
+              },
+              children: [{ type: "text", value: word }],
+            });
+          }
+          if (trailingSpace) {
+            nextChildren.push({ type: "text", value: trailingSpace });
+          }
+        }
+      } else if (child.children) {
+        rewrite(child);
+        nextChildren.push(child);
+      } else {
+        nextChildren.push(child);
+      }
+    }
+    parent.children = nextChildren;
+  };
+
+  rewrite(tree);
+}
+
+function streamingBlurPlugin(prefixLength: number, duration: number) {
+  return () => (tree: MarkdownNode) => {
+    applyStreamingBlur(tree, prefixLength, duration);
+  };
+}
+
+type MarkdownRemarkPlugins = NonNullable<ComponentProps<typeof ReactMarkdown>["remarkPlugins"]>;
+
+const BASE_REMARK_PLUGINS: MarkdownRemarkPlugins = [remarkGfm];
 
 function buildComponents(optionsRef: { current: MarkdownOptions }): Components {
   const tokenFlashClass = () => (optionsRef.current.flash ? TOKEN_FLASH : "");
@@ -315,23 +488,45 @@ function buildComponents(optionsRef: { current: MarkdownOptions }): Components {
  * allowlist; fenced code renders through CodeBlock; links to `citation:<id>`
  * resolve through `citations` to InlineCitation. Newly mounted blocks fade in
  * with the stream-in token, committed tokens flash once with markdown-flash,
- * and `streaming` adds the caret. Reduced motion removes the fade and blink
- * and keeps a static accent container on flashed tokens.
+ * and `streaming` adds blur-in for newly arrived plain-text units (code,
+ * tables, raw HTML, math and SVG are skipped) plus the trailing caret unless
+ * `caret` is false. Reduced motion removes blur, fades and blink and keeps a
+ * static accent container on flashed tokens.
  */
 export function Markdown({
   children,
   citations,
   streaming = false,
+  caret = true,
   flash = false,
   codeLabels,
   className,
 }: MarkdownProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = usePrefersReducedMotion();
+  const blurDuration = useMotionMilliseconds("blur-in", BLUR_IN_FALLBACK_DURATION_MS, rootRef);
+  const blurActive = streaming && !reducedMotion;
+  const blurTracker = useStreamingBlurTracker(children, blurActive);
+  const remarkPlugins = useMemo<MarkdownRemarkPlugins>(
+    () =>
+      blurActive
+        ? [
+            remarkGfm,
+            streamingBlurPlugin(
+              blurTracker.prefixLength,
+              blurDuration,
+            ) as MarkdownRemarkPlugins[number],
+          ]
+        : BASE_REMARK_PLUGINS,
+    [blurActive, blurTracker.prefixLength, blurDuration],
+  );
   const optionsRef = useRef<MarkdownOptions>({ citations, flash, codeLabels });
   optionsRef.current = { citations, flash, codeLabels };
   const components = useMemo(() => buildComponents(optionsRef), []);
 
   return (
     <div
+      ref={rootRef}
       data-markdown=""
       data-streaming={streaming ? "true" : undefined}
       aria-busy={streaming ? true : undefined}
@@ -341,14 +536,15 @@ export function Markdown({
       )}
     >
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        key={blurTracker.generation}
+        remarkPlugins={remarkPlugins}
         skipHtml
         urlTransform={safeMarkdownUrl}
         components={components}
       >
         {children}
       </ReactMarkdown>
-      {streaming ? (
+      {streaming && caret ? (
         <span className="-mt-1.5 flex h-4 items-center" aria-hidden="true">
           <span
             data-chat-caret=""
