@@ -67,7 +67,7 @@ function stageHasNoMotion(target: ReturnType<typeof stage>) {
 
 test.describe("AI pattern routes and information architecture", () => {
   for (const locale of ["en", "zh-CN"] as const) {
-    test(`${locale} hub and nine patterns have localized metadata and Markdown endpoints`, async ({
+    test(`${locale} hub and every pattern has localized metadata and Markdown endpoints`, async ({
       page,
       request,
     }) => {
@@ -425,7 +425,7 @@ test.describe("AI pattern routes and information architecture", () => {
       for (const element of pattern.elements) covered.add(element.component);
     }
     expect(patternElementNames.every((name) => covered.has(name))).toBe(true);
-    expect(covered.size).toBe(22);
+    expect(covered.size).toBe(27);
     expect(conversationNames.filter((name) => !covered.has(name))).toEqual([]);
 
     for (const component of patternElementNames) {
@@ -1178,7 +1178,12 @@ test.describe("responsive layout", () => {
             slug === "research-answer" ||
             slug === "long-task" ||
             slug === "long-conversation" ||
-            slug === "basic-answer"
+            slug === "basic-answer" ||
+            slug === "queue" ||
+            slug === "subagent" ||
+            slug === "context" ||
+            slug === "file-changes" ||
+            slug === "test-results"
           ) {
             await expect(target).toHaveAttribute("data-scenario-phase", "done", {
               timeout: 12_000,

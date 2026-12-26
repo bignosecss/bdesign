@@ -219,6 +219,24 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
       "code": "export const Approval = () => {\n  const [result, setResult] = useState<\"idle\" | \"approved\" | \"denied\">(\"idle\");\n\n  return (\n    <Confirmation\n      title=\"Publish 3 drafts to Wrenfield?\"\n      description=\"This makes them public on your blog and newsletter.\"\n      result={result}\n      onAllow={() => setResult(\"approved\")}\n      onDeny={() => setResult(\"denied\")}\n    />\n  );\n};"
     }
   ],
+  "Context": [
+    {
+      "name": "ContextUsage",
+      "code": "export const ContextUsage = () => (\n  <div className=\"flex w-full max-w-lg items-center justify-between gap-3\">\n    <p className=\"min-w-0 text-body-sm text-content-secondary\">\n      Context usage sits at the end of the composer toolbar.\n    </p>\n    <Context\n      label=\"Context usage\"\n      used={42000}\n      limit={128000}\n      items={[\n        { id: \"system\", label: \"System prompt\", tokens: 4200 },\n        { id: \"tools\", label: \"Tools\", tokens: 6800 },\n        { id: \"messages\", label: \"Messages\", tokens: 25100 },\n        { id: \"attachments\", label: \"Attachments\", tokens: 5900 },\n      ]}\n    />\n  </div>\n);"
+    }
+  ],
+  "Diff": [
+    {
+      "name": "UnifiedDiff",
+      "code": "export const UnifiedDiff = () => (\n  <div className=\"w-full max-w-lg\">\n    <Diff label=\"Change in src/sync.ts\" path=\"src/sync.ts\" meta=\"+1 −1\" lines={LINES} />\n  </div>\n);"
+    }
+  ],
+  "FileTree": [
+    {
+      "name": "ChangedFiles",
+      "code": "export const ChangedFiles = () => {\n  const [selected, setSelected] = useState(\"chat\");\n  return (\n    <div className=\"w-full max-w-md\">\n      <FileTree label=\"Changed files\" items={FILES} selectedId={selected} onSelect={setSelected} />\n    </div>\n  );\n};"
+    }
+  ],
   "InlineCitation": [
     {
       "name": "Citations",
@@ -341,10 +359,22 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
       "code": "export const Streaming = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-4\">\n    <StreamingText\n      variant=\"fade\"\n      blocks={[\n        \"Based on your marketing meeting, I noticed that battery life is a major focus for the SEO team.\",\n        \"Prompt volumes exceed 5,000 a week, so it is a good one to focus on.\",\n      ]}\n    />\n    <StreamingText variant=\"caret\" text=\"I pulled the top 25 videos\" streaming />\n    <StreamingText variant=\"typewriter\" text=\"I can help with that. Let me pull the numbers.\" />\n    <StreamingText\n      variant=\"blur-in\"\n      text=\"Battery life is the strongest angle, and it drives 40% of buyer questions.\"\n      streaming\n    />\n    <StreamingText\n      variant=\"markdown\"\n      segments={[\n        { id: \"lead\", content: \"The strongest angle is \" },\n        { id: \"commit\", content: \"battery life\", emphasis: true },\n        { id: \"tail\", content: \" — it drives 40% of buyer questions.\" },\n      ]}\n    />\n  </div>\n);"
     }
   ],
+  "Subagent": [
+    {
+      "name": "DelegatedWork",
+      "code": "export const DelegatedWork = () => (\n  <div className=\"flex w-full max-w-lg flex-col gap-1\">\n    <Subagent\n      title=\"Audit the auth middleware\"\n      status=\"running\"\n      meta=\"Explore agent · 4 tool calls\"\n      defaultOpen\n    >\n      <p className=\"text-body-sm text-content-secondary\">\n        Found two unchecked redirect handlers; checking the session cookie rotation next.\n      </p>\n    </Subagent>\n    <Subagent\n      title=\"Review retry classification\"\n      status=\"done\"\n      meta=\"Reviewer agent · 2 tool calls\"\n    >\n      <p className=\"text-body-sm text-content-secondary\">\n        Retries only idempotent requests; the classification matches the existing helper.\n      </p>\n    </Subagent>\n    <Subagent title=\"Draft the changelog entry\" status=\"queued\" meta=\"Docs agent\" />\n  </div>\n);"
+    }
+  ],
   "Terminal": [
     {
       "name": "TerminalRuns",
       "code": "export const TerminalRuns = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Terminal\n      label=\"Test run\"\n      command=\"pnpm test src/sync\"\n      status=\"running\"\n      streaming\n      output={\"RUN  v3.2.4 /app\\n✓ retries a failed sync\"}\n    />\n    <Terminal label=\"Build command\" command=\"pnpm build\" status=\"done\" output={\"✓ built in 1.2s\"} />\n  </div>\n);"
+    }
+  ],
+  "TestResults": [
+    {
+      "name": "TestRun",
+      "code": "export const TestRun = () => (\n  <div className=\"w-full max-w-lg\">\n    <TestResults\n      label=\"Sync test suite\"\n      heading=\"Sync tests\"\n      summary=\"2 passed · 1 failed · 1 skipped\"\n      items={[\n        { id: \"retry\", name: \"retries a failed sync\", status: \"passed\", duration: \"8ms\" },\n        {\n          id: \"banner\",\n          name: \"renders a sync banner\",\n          status: \"failed\",\n          duration: \"14ms\",\n          failure: \"Expected the retry button to say “Saved”\\nReceived “Sync failed”\",\n        },\n        { id: \"empty\", name: \"hides the banner when idle\", status: \"skipped\" },\n        { id: \"queue\", name: \"queues a follow-up\", status: \"running\" },\n      ]}\n    />\n  </div>\n);"
     }
   ],
   "ToolCall": [

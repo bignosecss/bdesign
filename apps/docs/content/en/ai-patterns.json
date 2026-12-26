@@ -794,7 +794,7 @@
         },
         {
           "component": "Reasoning",
-          "role": "Opens as a flat Trace while thinking with title shimmer, shows two thinking steps, then collapses to “Thought for 3\u00a0seconds”."
+          "role": "Opens as a flat Trace while thinking with title shimmer, shows two thinking steps, then collapses to “Thought for 3 seconds”."
         },
         {
           "component": "Terminal",
@@ -824,7 +824,7 @@
         {
           "state": "Plan ready",
           "trigger": "The first two transitions finish.",
-          "copy": "Reasoning collapses to “Thought for 3\u00a0seconds” with three steps; Plan appears as a flat Trace row “Plan” with meta “0 of 4 steps done” and four queued steps; Confirmation shows “Apply the plan and run the tests?” and “Edits SyncStatus and its test, then runs pnpm test src/sync.” with Apply plan and Stop."
+          "copy": "Reasoning collapses to “Thought for 3 seconds” with three steps; Plan appears as a flat Trace row “Plan” with meta “0 of 4 steps done” and four queued steps; Confirmation shows “Apply the plan and run the tests?” and “Edits SyncStatus and its test, then runs pnpm test src/sync.” with Apply plan and Stop."
         },
         {
           "state": "Approved",
@@ -1023,6 +1023,510 @@
         }
       ],
       "related": ["basic-answer", "failure-retry", "coding-agent"]
+    },
+    {
+      "slug": "queue",
+      "title": "Queue",
+      "category": "Queue",
+      "summary": "While the agent drafts an answer, follow-ups collect as compact rows above the composer; each can be edited back into the input, steered ahead of the current run or removed while the overlay composer stays anchored over the transcript.",
+      "demoName": "QueueFlow",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "Holds the user's draft request and any steered or submitted follow-ups."
+        },
+        {
+          "component": "Chat",
+          "role": "Hosts the transcript and keeps the composer overlaid at the bottom."
+        },
+        {
+          "component": "Markdown",
+          "role": "Reveals the draft answer with blur-in and commits the full email once generation ends."
+        },
+        {
+          "component": "Message",
+          "role": "Aligns the user messages and the assistant draft in one transcript column."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Follows the stream and reserves bottom padding for the overlay composer."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Owns the composer, queue rows, edit/steer/remove controls and Enter-to-queue behavior."
+        },
+        {
+          "component": "Trace",
+          "role": "Shows the drafting step with a shimmering title while the run is active."
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Queue while generating",
+          "body": "Enter in the composer adds a follow-up to the queue instead of ignoring it or interrupting the current draft. Each queued row stays editable until sent."
+        },
+        {
+          "title": "Edit, steer or remove",
+          "body": "Edit returns a queued follow-up to the composer, Steer moves it ahead as the next turn and Remove drops it without touching the active draft."
+        }
+      ],
+      "states": [
+        {
+          "state": "Drafting",
+          "trigger": "The stage enters view and the request is sent.",
+          "copy": "Trace title “Drafting the launch email…” shimmers; the queue is empty and the composer shows the queue hint while generating."
+        },
+        {
+          "state": "Queued",
+          "trigger": "The first transition queues two follow-ups.",
+          "copy": "“Make the subject line shorter.” and “Lead with the 20% launch discount.” appear above the textarea with Edit, Steer and Remove controls; the partial Markdown draft streams without a caret."
+        },
+        {
+          "state": "Edited",
+          "trigger": "The user presses Edit on a queued row.",
+          "copy": "The row leaves the queue and its text fills the composer so the user can change it before queuing again."
+        },
+        {
+          "state": "Steered",
+          "trigger": "The user presses Steer on a queued row.",
+          "copy": "The row leaves the queue and appears as a user Bubble labelled steered follow-up while generation continues."
+        },
+        {
+          "state": "Removed",
+          "trigger": "The user presses Remove on a queued row.",
+          "copy": "The row disappears without changing the active draft; the other queued rows stay in place."
+        },
+        {
+          "state": "Finished",
+          "trigger": "The final transition completes the draft.",
+          "copy": "Trace settles to “Drafted the launch email” with Done; Markdown shows the full email; any remaining queued rows can still be steered, edited or removed and the composer accepts idle sends."
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "Play and Next step advance instantly; no shimmer, blur-in or row-in motion runs, while editing, steering and removing queued rows keep working."
+        }
+      ],
+      "whenToUse": "One agent answer is still streaming and the user wants to line up multiple follow-ups without interrupting the run.",
+      "whenNotToUse": [
+        {
+          "case": "One follow-up after the answer has already finished.",
+          "alternative": "Send it as a normal message from PromptInput.",
+          "target": {
+            "kind": "component",
+            "name": "PromptInput"
+          }
+        },
+        {
+          "case": "The flow must pause for approval before continuing.",
+          "alternative": "Use the permission pattern with Confirmation.",
+          "target": {
+            "kind": "pattern",
+            "slug": "permission"
+          }
+        }
+      ],
+      "related": ["composer", "long-conversation"]
+    },
+    {
+      "slug": "subagent",
+      "title": "Subagent",
+      "category": "Delegation",
+      "summary": "A parent agent splits one request into two delegated tasks; each runs on its own flat Subagent row with a live child log and returned result while the orchestrator coordinates both and a Markdown summary joins the outcomes.",
+      "demoName": "SubagentDelegation",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "Holds the user's request to audit auth and update the migration guide."
+        },
+        {
+          "component": "Chat",
+          "role": "Hosts the transcript and overlays the composer at the bottom."
+        },
+        {
+          "component": "Markdown",
+          "role": "Streams the final combined summary once both delegated tasks finish."
+        },
+        {
+          "component": "Message",
+          "role": "Aligns the request and the assistant turn containing the orchestrator and subagents."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Keeps the newest subagent activity in view above the composer inset."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Collects the follow-up message in the overlay composer."
+        },
+        {
+          "component": "Subagent",
+          "role": "Renders each delegated task as a flat row with a fork icon, status, meta and collapsible child log."
+        },
+        {
+          "component": "ToolTimeline",
+          "role": "Lists the Explore and Docs child-agent steps inside each Subagent body."
+        },
+        {
+          "component": "Trace",
+          "role": "Coordinates the parent turn with a running shimmer title and a count of two subagents."
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Delegate independent tasks",
+          "body": "The parent creates one Subagent row per task; the audit can finish while the documentation update is still queued, then both settle to Done."
+        },
+        {
+          "title": "Collapse each child log",
+          "body": "Each Subagent body can collapse on its own, so a multi-agent turn keeps the two task rows scannable instead of dumping every child tool call."
+        }
+      ],
+      "states": [
+        {
+          "state": "Coordinating",
+          "trigger": "The stage enters view and the parent starts both tasks.",
+          "copy": "Trace “Coordinating the auth audit” runs with meta “2 subagents”; the Explore Subagent is Running and its ToolTimeline shows one running and two queued steps while the Docs Subagent is Queued."
+        },
+        {
+          "state": "Audit finishes",
+          "trigger": "The audit steps complete while the docs task starts.",
+          "copy": "The Explore Subagent settles to “Audited the auth middleware” with Done and three done tool rows; the Docs Subagent switches to Running and its row reads “Updated docs/migration.md”."
+        },
+        {
+          "state": "Returned",
+          "trigger": "Both delegated tasks finish.",
+          "copy": "Trace reads “Coordinated the auth audit” with Done; both Subagent rows are Done and the Markdown summary streams the combined outcome without a caret."
+        },
+        {
+          "state": "Expanded or collapsed",
+          "trigger": "The user activates a Subagent row.",
+          "copy": "Its child ToolTimeline expands or collapses under the left hairline; the row chevron follows the state."
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "Play and Next step advance instantly; no row-in, shimmer, blur-in or panel translate plays while the statuses and disclosures still work."
+        }
+      ],
+      "whenToUse": "A request splits into two or more independent investigations or edits that can run under child agents and return short results to one parent turn.",
+      "whenNotToUse": [
+        {
+          "case": "A single linear sequence of tool calls.",
+          "alternative": "Use one assistant Message with Trace and ToolTimeline.",
+          "target": {
+            "kind": "component",
+            "name": "ToolTimeline"
+          }
+        },
+        {
+          "case": "One agent loop with reasoning, edits and tests.",
+          "alternative": "Use the coding agent pattern for a single-agent task.",
+          "target": {
+            "kind": "pattern",
+            "slug": "coding-agent"
+          }
+        }
+      ],
+      "related": ["long-task", "coding-agent"]
+    },
+    {
+      "slug": "context",
+      "title": "Context",
+      "category": "Context",
+      "summary": "As a conversation grows, the Context meter in the composer toolbar tracks token usage; the reader opens its card to inspect the breakdown, watches the percentage rise with a second turn and sees it drop after older turns are compacted.",
+      "demoName": "ContextBudget",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "Holds the user's deploy question and second comparison request."
+        },
+        {
+          "component": "Chat",
+          "role": "Hosts the transcript and overlays the composer carrying the Context meter."
+        },
+        {
+          "component": "Context",
+          "role": "Shows the context-window percentage in the composer toolbar and opens the usage card with a determinate bar and token breakdown."
+        },
+        {
+          "component": "Markdown",
+          "role": "Streams the deploy explanation and the compacted follow-up answer without a caret."
+        },
+        {
+          "component": "Message",
+          "role": "Aligns user turns, assistant answers and the compaction notice in one column."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Follows the transcript and reserves bottom space for the overlay composer."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Places Context in its toolbarEnd slot and accepts the next question."
+        },
+        {
+          "component": "Trace",
+          "role": "Shows the comparison step and then the compaction step as flat rows."
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Real meter, no ring",
+          "body": "The toolbar trigger shows a compact percentage; hovering or focusing opens one determinate Progress bar plus optional breakdown rows instead of a decorative ring or dots."
+        },
+        {
+          "title": "Compaction frees room",
+          "body": "When usage nears the window, older turns are replaced by a compacted summary and the meter drops from 76% to 24% while the card reflects the new breakdown."
+        }
+      ],
+      "states": [
+        {
+          "state": "Starting",
+          "trigger": "The stage enters view with the first answer pending.",
+          "copy": "Context trigger reads “Context 33%”; the usage card holds System prompt 4,200, Tools 6,800, Messages 25,100 and Attachments 5,900 for 42,000 / 128,000 tokens."
+        },
+        {
+          "state": "Growing",
+          "trigger": "The comparison request adds a long turn.",
+          "copy": "Context rises to 76% (97,000 / 128,000 tokens); the breakdown updates to Messages 74,200 and Attachments 11,800 while the Markdown answer streams."
+        },
+        {
+          "state": "Compacted",
+          "trigger": "Older turns are summarized.",
+          "copy": "Context drops to 24% (31,000 / 128,000 tokens); the breakdown swaps to Compacted summary 14,200 and Recent turns 5,800 and a system notice explains the compaction."
+        },
+        {
+          "state": "Breakdown card",
+          "trigger": "The user hovers, focuses or clicks the Context trigger.",
+          "copy": "The card shows title, used / limit, a determinate Progress bar and the token breakdown list; Escape or pointer leave closes it."
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "Play and Next step advance instantly; the card appears and disappears without scale or fade and the progress bar updates without transition."
+        }
+      ],
+      "whenToUse": "A conversation grows long enough that readers need to see context-window usage and what occupies it, especially from the composer toolbar.",
+      "whenNotToUse": [
+        {
+          "case": "Progress toward a task deliverable.",
+          "alternative": "Use Progress inside the task surface.",
+          "target": {
+            "kind": "component",
+            "name": "Progress"
+          }
+        },
+        {
+          "case": "Waiting with no known amount.",
+          "alternative": "Use StatusIndicator with a concrete status word.",
+          "target": {
+            "kind": "component",
+            "name": "StatusIndicator"
+          }
+        }
+      ],
+      "related": ["composer", "queue", "long-conversation"]
+    },
+    {
+      "slug": "file-changes",
+      "title": "File changes",
+      "category": "Workspace",
+      "summary": "After an edit request the agent lists four changed files in a FileTree and shows the selected file's unified Diff beside it; choosing another file swaps the diff in place without leaving the conversation.",
+      "demoName": "FileChanges",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "Holds the user's request to move sync retries into the shared helper."
+        },
+        {
+          "component": "Chat",
+          "role": "Hosts the transcript and overlays the composer at the bottom."
+        },
+        {
+          "component": "Diff",
+          "role": "Shows the selected file's header and unified diff lines with added and removed tones."
+        },
+        {
+          "component": "FileTree",
+          "role": "Groups the four changed files by folder with status letters and selects the active file."
+        },
+        {
+          "component": "Markdown",
+          "role": "Adds the short summary after the diff grid."
+        },
+        {
+          "component": "Message",
+          "role": "Aligns the request and the edit summary in one transcript column."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Follows the transcript and reserves the composer inset."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Collects follow-up instructions in the overlay composer."
+        },
+        {
+          "component": "Trace",
+          "role": "Plans and settles the edit as a flat row with file count and diff stats."
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Tree plus one diff",
+          "body": "The FileTree keeps every changed path and status visible while one selected Diff sits beside it on wide surfaces and stacks below the tree on narrow ones."
+        },
+        {
+          "title": "Selection stays local",
+          "body": "Selecting a file updates aria-current and swaps the Diff header, stats and lines in place; no dialog or route change interrupts the thread."
+        }
+      ],
+      "states": [
+        {
+          "state": "Planning",
+          "trigger": "The stage enters view and the edit request is sent.",
+          "copy": "Trace “Planning file edits” runs with title shimmer; the changed-files tree is not shown yet."
+        },
+        {
+          "state": "Edited",
+          "trigger": "The files are written.",
+          "copy": "Trace settles to “Edited 4 files” with meta “+28 −36”; FileTree shows sync.ts, useSync.ts, sync.test.ts and removed legacy-sync.ts; Diff shows src/lib/sync.ts selected with one removed and two added lines."
+        },
+        {
+          "state": "Switched file",
+          "trigger": "The user selects another file in FileTree.",
+          "copy": "The selected row gets aria-current; Diff switches to that file's path, stats and lines, for example the added sync.test.ts lines."
+        },
+        {
+          "state": "Summarized",
+          "trigger": "The final transition completes.",
+          "copy": "Trace reads “Updated 4 files”; Markdown adds “The shared retry helper now wraps fetch, and the legacy sync path is removed.”"
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "Play and Next step advance instantly; row-in and shimmer stop while folder toggles and file selection remain operable."
+        }
+      ],
+      "whenToUse": "An agent edits several files and the reader needs to scan the changed paths and inspect each diff without leaving the conversation.",
+      "whenNotToUse": [
+        {
+          "case": "Display one static code snippet.",
+          "alternative": "Use CodeBlock.",
+          "target": {
+            "kind": "component",
+            "name": "CodeBlock"
+          }
+        },
+        {
+          "case": "Only list references with links.",
+          "alternative": "Use Sources.",
+          "target": {
+            "kind": "component",
+            "name": "Sources"
+          }
+        }
+      ],
+      "related": ["coding-agent", "test-results"]
+    },
+    {
+      "slug": "test-results",
+      "title": "Test results",
+      "category": "Testing",
+      "summary": "A test run reports through TestResults while the agent works: one test is running, then the banner test fails with its assertion output, and Rerun failed reruns to a passing summary with a short Markdown confirmation.",
+      "demoName": "TestResultsFlow",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "Holds the user's request to add the retry guard and run the sync tests."
+        },
+        {
+          "component": "Chat",
+          "role": "Hosts the transcript and overlays the composer at the bottom."
+        },
+        {
+          "component": "Markdown",
+          "role": "Adds the short confirmation after the rerun passes."
+        },
+        {
+          "component": "Message",
+          "role": "Aligns the request and the test run in one transcript column."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Keeps the test run above the composer inset."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Collects follow-up messages in the overlay composer."
+        },
+        {
+          "component": "TestResults",
+          "role": "Lists each test with a status icon, screen-reader status word, duration, failure output and the rerun action."
+        },
+        {
+          "component": "Trace",
+          "role": "Summarizes the run as a flat row moving from running to failed to passed."
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Failure lives on its row",
+          "body": "The assertion output stays under the failed test row in monospace error text; the TestResults summary and Trace meta carry the result without hiding which test failed."
+        },
+        {
+          "title": "Rerun in place",
+          "body": "The Rerun failed action reruns in place, flipping the failed row to passed and the summary to 3 passed · 1 skipped without navigating away."
+        }
+      ],
+      "states": [
+        {
+          "state": "Running",
+          "trigger": "The stage enters view and the test command starts.",
+          "copy": "Trace “Running sync tests” shimmers; TestResults lists retries as Running, the banner test as Running with its spinner, one skipped test and one queued test."
+        },
+        {
+          "state": "Failed",
+          "trigger": "The first run completes with one failed assertion.",
+          "copy": "Trace reads “Ran 4 tests” with Error and meta “1 failed”; TestResults summary reads “2 passed · 1 failed · 1 skipped”; the banner row shows its failure output and the “Rerun failed” action appears."
+        },
+        {
+          "state": "Rerun",
+          "trigger": "The user presses Rerun failed.",
+          "copy": "The failed row flips to Passed, the summary becomes “3 passed · 1 skipped” and Trace settles to “Tests passed” with Done."
+        },
+        {
+          "state": "Passed",
+          "trigger": "The final transition completes.",
+          "copy": "TestResults shows three passed and one skipped; Markdown streams “Added a retry guard around the sync request and reran the suite.” without a caret."
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "Play and Next step advance instantly; spinner, shimmer and blur-in stop while rerun and status words keep working."
+        }
+      ],
+      "whenToUse": "An agent runs a test suite and the reader needs per-test status, durations and the failing assertion with an in-place rerun.",
+      "whenNotToUse": [
+        {
+          "case": "Stream raw shell output.",
+          "alternative": "Use Terminal.",
+          "target": {
+            "kind": "component",
+            "name": "Terminal"
+          }
+        },
+        {
+          "case": "Show ordered tool steps.",
+          "alternative": "Use ToolTimeline.",
+          "target": {
+            "kind": "component",
+            "name": "ToolTimeline"
+          }
+        }
+      ],
+      "related": ["coding-agent", "file-changes"]
     }
   ]
 }

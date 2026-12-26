@@ -1,0 +1,64 @@
+{
+  "name": "Subagent",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.8.0",
+  "description": "子 Agent 任务的扁平 Trace 行：分叉图标、状态、标题、agent meta、尾部动作与可折叠的返回工作或结果。",
+  "whenToUse": "主线程把一项独立任务委派给子 Agent 时，用一行显示委派任务、运行状态、角色或工具计数，展开查看子线程的工作或返回结果。",
+  "whenNotToUse": [
+    {
+      "case": "主线程自己的单步工作",
+      "useInstead": "Trace"
+    },
+    {
+      "case": "ordered 工具调用列表",
+      "useInstead": "ToolTimeline"
+    },
+    {
+      "case": "静态说明卡片",
+      "useInstead": "Card"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "queued": "等待：分叉图标，标题用次要色，sr-only 补全 Queued。",
+    "running": "执行中：标题带 shimmer，分叉图标用次要色；reduced motion 下 shimmer 静止。",
+    "done": "完成：分叉图标回到次要色，标题为次要色。",
+    "error": "失败：分叉图标与标题使用 error 色。",
+    "collapsed": "默认折叠，只显示一行任务标题、meta 与可选动作。",
+    "expanded": "展开内容缩进在左侧细线下，只有 opacity / translate 过渡。",
+    "reduced-motion": "chevron、面板与 shimmer 全部静止但状态文字仍可读。"
+  },
+  "limits": {
+    "title": "title 必填；任务标题单行省略，完整内容仍可被辅助技术读取。",
+    "meta": "meta 用于 agent 角色、工具数或简短进度；不要把结果放进 meta。",
+    "children": "展开内容承载子线程日志或返回结果；不要嵌套第二个 Card。",
+    "action": "action 渲染在 disclosure trigger 之外，避免按钮嵌套。"
+  },
+  "aliases": ["delegated agent", "child agent", "sub-agent row"],
+  "replaces": ["手写子 Agent 任务卡片"],
+  "example": "<Subagent title=\"Audit the auth middleware\" status=\"running\" meta=\"Explore agent · 4 tool calls\" defaultOpen>…</Subagent>",
+  "counterExample": "<Subagent title=\"Audit auth\" status=\"running\" action={<button>Open</button>}>{/* action 不能放在 trigger 内 */}</Subagent>",
+  "tokens": [
+    "--surface-muted",
+    "--border-default",
+    "--content-primary",
+    "--content-secondary",
+    "--content-tertiary",
+    "--success-base",
+    "--error-base",
+    "--focus-ring",
+    "--rounded-md",
+    "--text-caption",
+    "--text-label-sm",
+    "--text-body-sm",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function",
+    "--motion-row-in-duration",
+    "--motion-row-in-timing-function",
+    "--motion-shimmer-duration",
+    "--motion-shimmer-timing-function",
+    "--motion-spin-duration",
+    "--motion-spin-timing-function"
+  ]
+}
