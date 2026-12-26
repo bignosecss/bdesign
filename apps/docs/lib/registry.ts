@@ -1646,6 +1646,140 @@ export const registry: RegistryEntry[] = [
     ]
   },
   {
+    "name": "Checkpoint",
+    "slug": "checkpoint",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.8.0",
+    "description": "扁平对话检查点行：旗帜图标、标题、可选 meta 与恢复前的 Restore Button；恢复后显示成功色图标与已恢复文案。",
+    "meta": {
+      "name": "Checkpoint",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.8.0",
+      "description": "扁平对话检查点行：旗帜图标、标题、可选 meta 与恢复前的 Restore Button；恢复后显示成功色图标与已恢复文案。",
+      "whenToUse": "Agent 即将改动文件或进入关键分支前保存可回退点，并让用户一键恢复到该检查点、丢弃之后的对话与改动时。",
+      "whenNotToUse": [
+        {
+          "case": "把一次工作步骤折叠成摘要",
+          "useInstead": "Trace"
+        },
+        {
+          "case": "需要确认对话框再执行不可逆操作",
+          "useInstead": "Dialog"
+        },
+        {
+          "case": "普通状态标签",
+          "useInstead": "Badge"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "saved": "已保存：中性旗帜图标与标题，传入 onRestore 时尾部显示 text Button。",
+        "restored": "已恢复：图标切换为 success 色，尾部只显示已恢复文字，不再显示 Restore。",
+        "no-action": "未传 onRestore 时只显示只读检查点行。",
+        "disabled": "恢复进行中时 Restore 按钮禁用并降低透明度。",
+        "reduced-motion": "组件没有动画；reduced motion 下外观与交互一致。"
+      },
+      "limits": {
+        "title": "title 必填；单行省略但完整标题仍在 DOM 中。",
+        "action": "onRestore 是唯一动作入口；恢复后的消息裁剪与状态切换由调用方负责。",
+        "shape": "行使用 rounded-md 扁平布局，Restore 使用 Button text xs 全圆角，不嵌套卡片。",
+        "labels": "需要本地化时传入 restoreLabel 与 restoredLabel。"
+      },
+      "aliases": [
+        "checkpoint row",
+        "restore point",
+        "revert checkpoint"
+      ],
+      "replaces": [
+        "手写恢复点卡片与回退按钮"
+      ],
+      "example": "<Checkpoint title=\"Checkpoint before editing files\" meta=\"3 files\" onRestore={restore} />",
+      "counterExample": "<Checkpoint title=\"\" onRestore={restore} />（title 必填）",
+      "tokens": [
+        "--content-secondary",
+        "--content-tertiary",
+        "--success-base",
+        "--error-base",
+        "--focus-ring",
+        "--rounded-md",
+        "--font-sans",
+        "--text-caption",
+        "--text-label-sm",
+        "--text-label-md",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Visible checkpoint title, e.g. \"Checkpoint before editing files\". Required."
+      },
+      {
+        "name": "meta",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Optional trailing metadata, such as file count or time."
+      },
+      {
+        "name": "state",
+        "type": "undefined | \"saved\" | \"restored\"",
+        "required": false,
+        "defaultValue": "saved",
+        "description": "Whether the checkpoint is saved or has been restored. Defaults to \"saved\"."
+      },
+      {
+        "name": "onRestore",
+        "type": "(() => void)",
+        "required": false,
+        "description": "Called when the Restore action is pressed. The action is hidden without it."
+      },
+      {
+        "name": "restoreLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Restore",
+        "description": "Visible Restore button label. Defaults to \"Restore\"."
+      },
+      {
+        "name": "restoredLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Restored",
+        "description": "Visible word shown after the checkpoint has been restored. Defaults to \"Restored\"."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Disable the Restore action while a restore is already in flight."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the row."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "RestorableCheckpoint",
+        "code": "export const RestorableCheckpoint = () => {\n  const [restored, setRestored] = useState(false);\n  return (\n    <div className=\"w-full max-w-lg\">\n      <Checkpoint\n        title=\"改动文件前的检查点\"\n        meta=\"3 个文件\"\n        restoreLabel=\"恢复\"\n        restoredLabel=\"已恢复\"\n        state={restored ? \"restored\" : \"saved\"}\n        onRestore={() => setRestored(true)}\n      />\n    </div>\n  );\n};"
+      }
+    ]
+  },
+  {
     "name": "CodeBlock",
     "slug": "code-block",
     "category": "Conversation",
@@ -4031,6 +4165,154 @@ export const registry: RegistryEntry[] = [
     ]
   },
   {
+    "name": "StackTrace",
+    "slug": "stack-trace",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.8.0",
+    "description": "可折叠的错误行与有序堆栈帧：复用 Trace 扁平错误行、error 色调与展开动效，每帧以裸序号加等宽函数名、文件与行列号展示。",
+    "meta": {
+      "name": "StackTrace",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.8.0",
+      "description": "可折叠的错误行与有序堆栈帧：复用 Trace 扁平错误行、error 色调与展开动效，每帧以裸序号加等宽函数名、文件与行列号展示。",
+      "whenToUse": "工具或测试抛出异常时，在对话里保留错误摘要和可展开的调用栈帧，让读者定位失败位置而不用翻终端输出。",
+      "whenNotToUse": [
+        {
+          "case": "展示命令输出或日志而不是调用栈",
+          "useInstead": "Terminal"
+        },
+        {
+          "case": "列出多个测试的通过 / 失败结果",
+          "useInstead": "TestResults"
+        },
+        {
+          "case": "只是一句普通错误提示",
+          "useInstead": "Field"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "expanded": "默认展开：头部显示 error 色错误摘要与帧数，下方按调用顺序列出帧，序号 aria-hidden。",
+        "collapsed": "折叠后只显示错误行与帧数；触发按钮保留 error 状态词。",
+        "controlled": "支持 defaultOpen 或 open / onOpenChange 受控展开。",
+        "action": "action 渲染在触发按钮之外，例如复制堆栈按钮，不进入触发按钮的无障碍名称。",
+        "reduced-motion": "chevron 旋转与面板淡入位移立即完成，错误摘要与帧仍可读。"
+      },
+      "limits": {
+        "label": "label 必填，成为堆栈组的无障碍名称。",
+        "error": "error 必填，显示为错误行标题；过长时单行省略，完整文本仍在 DOM 中。",
+        "frames": "frames 按调用顺序传入；组件不做异常解析或行号计算。",
+        "row": "行使用等宽 text-caption；序号和分隔符之外不添加圆点或卡片嵌套。"
+      },
+      "aliases": [
+        "stack trace",
+        "error frames",
+        "call stack"
+      ],
+      "replaces": [
+        "手写红字堆栈输出"
+      ],
+      "example": "<StackTrace label=\"Stack trace for sync\" error=\"TypeError: Cannot read properties of undefined (reading 'sync')\" frames={[{ function: \"retrySync\", file: \"src/lib/sync.ts\", line: 42, column: 18 }, { function: \"runSync\", file: \"src/app.ts\", line: 12 }]} />",
+      "counterExample": "<StackTrace label=\"\" error=\"Failed\" frames={[]} />（label 必填）",
+      "tokens": [
+        "--surface-muted",
+        "--border-default",
+        "--content-primary",
+        "--content-secondary",
+        "--content-tertiary",
+        "--error-base",
+        "--focus-ring",
+        "--rounded-md",
+        "--font-mono",
+        "--text-caption",
+        "--text-label-sm",
+        "--text-body-sm",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function",
+        "--motion-row-in-duration",
+        "--motion-row-in-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name of the stack trace group. Required."
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "required": true,
+        "description": "Error headline shown in the error-colored Trace row. Required."
+      },
+      {
+        "name": "frames",
+        "type": "StackFrame[]",
+        "required": true,
+        "description": "Stack frames in call order, top frame first."
+      },
+      {
+        "name": "meta",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Optional trailing row metadata; defaults to the frame count."
+      },
+      {
+        "name": "action",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Optional trailing action rendered outside the disclosure trigger."
+      },
+      {
+        "name": "collapsible",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Wrap the row in a disclosure trigger. Defaults to true."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Start expanded when uncontrolled. Defaults to true."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled expanded state."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean) => void)",
+        "required": false,
+        "description": "Called when the disclosure requests an expand or collapse."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the wrapper."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "ErrorFrames",
+        "code": "export const ErrorFrames = () => (\n  <div className=\"w-full max-w-lg\">\n    <StackTrace\n      label=\"同步调用的堆栈\"\n      error=\"TypeError: 无法读取 undefined 的 sync 属性\"\n      frames={FRAMES}\n      meta=\"3 帧\"\n    />\n  </div>\n);"
+      }
+    ]
+  },
+  {
     "name": "StatusIndicator",
     "slug": "status-indicator",
     "category": "Conversation",
@@ -4445,6 +4727,267 @@ export const registry: RegistryEntry[] = [
       {
         "name": "DelegatedWork",
         "code": "export const DelegatedWork = () => (\n  <div className=\"flex w-full max-w-lg flex-col gap-1\">\n    <Subagent\n      title=\"审查鉴权中间件\"\n      status=\"running\"\n      meta=\"Explore 子 Agent · 4 次工具调用\"\n      defaultOpen\n    >\n      <p className=\"text-body-sm text-content-secondary\">\n        发现两处未校验的重定向处理器；下一步检查会话 cookie 轮换。\n      </p>\n    </Subagent>\n    <Subagent title=\"复核重试分类\" status=\"done\" meta=\"Reviewer 子 Agent · 2 次工具调用\">\n      <p className=\"text-body-sm text-content-secondary\">\n        仅幂等请求会重试；分类与现有 helper 一致。\n      </p>\n    </Subagent>\n    <Subagent title=\"起草更新日志条目\" status=\"queued\" meta=\"Docs 子 Agent\" />\n  </div>\n);"
+      }
+    ]
+  },
+  {
+    "name": "Suggestion",
+    "slug": "suggestion",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.8.0",
+    "description": "起始提示或后续建议列表：把建议渲染为可换行的全圆角 outlined Button，点击后把选中项交给调用方。",
+    "meta": {
+      "name": "Suggestion",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.8.0",
+      "description": "起始提示或后续建议列表：把建议渲染为可换行的全圆角 outlined Button，点击后把选中项交给调用方。",
+      "whenToUse": "空白对话需要给用户几个可直接选取的起始 prompt，或回答后提供简短后续建议时。",
+      "whenNotToUse": [
+        {
+          "case": "在多个互斥值中选择一个",
+          "useInstead": "Select"
+        },
+        {
+          "case": "过滤列表或切换视图的标签",
+          "useInstead": "Chip"
+        },
+        {
+          "case": "一组命令或菜单动作",
+          "useInstead": "Menu"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "idle": "每条建议渲染为 outlined Button，列表有可访问名称；可选 title 显示在列表上方。",
+        "picked": "点击建议只调用 onSelect(item)；填入输入框或发送由调用方处理。",
+        "disabled": "disabled 时所有建议按钮禁用并降低透明度。",
+        "empty": "items 为空时不渲染任何内容。",
+        "reduced-motion": "按钮只保留颜色过渡，reduced motion 下没有过渡；建议立即可用。"
+      },
+      "limits": {
+        "label": "label 必填，成为建议列表的无障碍名称。",
+        "items": "每条建议的 id 必须唯一；label 保持简短，超过一行会在按钮内省略。",
+        "action": "组件不发送消息也不修改输入框，只通过 onSelect 返回被选项。",
+        "shape": "使用 Button outlined 默认全圆角，不传 rounded-* 覆盖。"
+      },
+      "aliases": [
+        "starter prompts",
+        "prompt suggestions",
+        "suggestion chips"
+      ],
+      "replaces": [
+        "手写起始提示按钮组"
+      ],
+      "example": "<Suggestion label=\"Suggested prompts\" title=\"Try a prompt\" items={[{ id: \"deploy\", label: \"Why is the deploy slow?\" }]} onSelect={pick} />",
+      "counterExample": "<Suggestion label=\"\" items={[]} onSelect={pick} />（label 必填；空列表不渲染）",
+      "tokens": [
+        "--surface-default",
+        "--border-strong",
+        "--content-secondary",
+        "--accent-text",
+        "--focus-ring",
+        "--rounded-full",
+        "--font-sans",
+        "--text-label-sm",
+        "--text-label-md",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name of the suggestion list. Required."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "description": "Optional visible heading above the suggestions."
+      },
+      {
+        "name": "items",
+        "type": "SuggestionItem[]",
+        "required": true,
+        "description": "Suggestions rendered as full-radius outlined buttons."
+      },
+      {
+        "name": "onSelect",
+        "type": "(item: SuggestionItem) => void",
+        "required": true,
+        "description": "Called with the picked item when a suggestion is activated."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Disable every suggestion while the composer is unavailable."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the wrapper."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "StarterPrompts",
+        "code": "export const StarterPrompts = () => {\n  const [picked, setPicked] = useState<string | null>(null);\n  return (\n    <div className=\"flex w-full max-w-lg flex-col gap-3\">\n      <Suggestion\n        label=\"建议提示词\"\n        title=\"试试这些提示\"\n        items={ITEMS}\n        onSelect={(item) => setPicked(item.label)}\n      />\n      <p role=\"status\" className=\"min-h-5 text-body-sm text-content-secondary\">\n        {picked ? `已选择：${picked}` : \"选择一条建议开始。\"}\n      </p>\n    </div>\n  );\n};"
+      }
+    ]
+  },
+  {
+    "name": "Task",
+    "slug": "task",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.8.0",
+    "description": "可折叠的具体任务清单：复用 Trace 扁平行显示进度摘要与运行中 shimmer，清单项以裸状态图标、可选文件 chip 与 meta 列出。",
+    "meta": {
+      "name": "Task",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.8.0",
+      "description": "可折叠的具体任务清单：复用 Trace 扁平行显示进度摘要与运行中 shimmer，清单项以裸状态图标、可选文件 chip 与 meta 列出。",
+      "whenToUse": "Agent 执行一组具体工作项（例如重构清单中的多个条目，并关联改动文件）时，用 Task 展示每项状态、涉及文件和整体进度。",
+      "whenNotToUse": [
+        {
+          "case": "只展示改动前后的文件内容",
+          "useInstead": "Diff 或 FileTree"
+        },
+        {
+          "case": "工具调用及其输入输出证据",
+          "useInstead": "ToolTimeline 或 ToolCall"
+        },
+        {
+          "case": "按顺序排列但尚未执行的计划步骤",
+          "useInstead": "Plan"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "queued": "全部未开始：摘要行显示裸时钟图标，摘要显示已完成任务数。",
+        "running": "至少一项进行中：摘要行显示旋转弧与标题 shimmer，对应项也显示旋转弧。",
+        "done": "全部完成：摘要行切换为裸对勾图标并显示全部完成。",
+        "error": "任一项失败：摘要行与失败项使用 error 色和三角感叹号。",
+        "collapsed": "默认展开；点击摘要行可折叠或通过 open / onOpenChange 控制。",
+        "file": "传入 file 时在任务标题旁显示等宽文件 chip；不改变任务语义。",
+        "reduced-motion": "行入场位移、标题 shimmer 与旋转弧立即静止，任务与状态词保持可读。"
+      },
+      "limits": {
+        "label": "label 必填，成为任务列表的无障碍名称。",
+        "heading": "heading 必填，作为 Trace 行的可见标题。",
+        "items": "每项 id 必须唯一；file 只用于标示相关文件，不读取文件内容。",
+        "scope": "Task 是工作清单，不是工具调用时间线也不是计划步骤；工具证据交给 ToolTimeline。"
+      },
+      "aliases": [
+        "task list",
+        "task checklist",
+        "work items"
+      ],
+      "replaces": [
+        "手写任务清单卡片与状态圆点"
+      ],
+      "example": "<Task label=\"Refactor tasks\" heading=\"Refactor sync pipeline\" items={[{ id: \"read\", title: \"Read the sync helper\", status: \"done\", file: \"src/lib/sync.ts\" }, { id: \"test\", title: \"Add a regression test\", status: \"running\", file: \"src/lib/sync.test.ts\" }]} />",
+      "counterExample": "<Task label=\"\" heading=\"\" items={[]} />（label 与 heading 必填）",
+      "tokens": [
+        "--surface-muted",
+        "--border-default",
+        "--content-primary",
+        "--content-secondary",
+        "--content-tertiary",
+        "--success-base",
+        "--error-base",
+        "--focus-ring",
+        "--rounded-md",
+        "--rounded-sm",
+        "--font-mono",
+        "--text-label-sm",
+        "--text-body-sm",
+        "--text-caption",
+        "--motion-row-in-duration",
+        "--motion-row-in-timing-function",
+        "--motion-shimmer-duration",
+        "--motion-shimmer-timing-function",
+        "--motion-spin-duration",
+        "--motion-spin-timing-function",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name of the task list. Required."
+      },
+      {
+        "name": "heading",
+        "type": "string",
+        "required": true,
+        "description": "Visible heading shown in the Trace row. Required."
+      },
+      {
+        "name": "items",
+        "type": "TaskItem[]",
+        "required": true,
+        "description": "Checklist items rendered from top to bottom."
+      },
+      {
+        "name": "summary",
+        "type": "string",
+        "required": false,
+        "description": "Localized progress summary shown in the heading row. Defaults to \"{done} of {total} tasks done\"."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Expand the checklist on mount when uncontrolled. Defaults to true."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled expanded state."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean) => void)",
+        "required": false,
+        "description": "Called when the disclosure requests an expand or collapse."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the trace root."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "RefactorChecklist",
+        "code": "export const RefactorChecklist = () => (\n  <div className=\"w-full max-w-lg\">\n    <Task\n      label=\"重构任务\"\n      heading=\"重构同步管线\"\n      summary=\"已完成 2 / 4 项\"\n      items={[\n        { id: \"read\", title: \"阅读同步 helper\", status: \"done\", file: \"src/lib/sync.ts\" },\n        { id: \"retry\", title: \"让请求走重试 helper\", status: \"done\", file: \"src/lib/sync.ts\" },\n        {\n          id: \"hook\",\n          title: \"更新同步 hook\",\n          status: \"running\",\n          file: \"src/hooks/useSync.ts\",\n          meta: \"1 个文件\",\n        },\n        { id: \"test\", title: \"补充回归测试\", status: \"queued\", file: \"src/lib/sync.test.ts\" },\n      ]}\n    />\n  </div>\n);"
       }
     ]
   },
@@ -6035,6 +6578,7 @@ export const categories: { name: string; components: string[] }[] = [
       "artifact-panel",
       "bubble",
       "chat",
+      "checkpoint",
       "code-block",
       "confirmation",
       "context",
@@ -6051,9 +6595,12 @@ export const categories: { name: string; components: string[] }[] = [
       "questionnaire",
       "reasoning",
       "sources",
+      "stack-trace",
       "status-indicator",
       "streaming-text",
       "subagent",
+      "suggestion",
+      "task",
       "terminal",
       "test-results",
       "tool-call",

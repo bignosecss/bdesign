@@ -203,6 +203,12 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
       "code": "export const ConversationOverlay = () => {\n  const [value, setValue] = useState(\"\");\n\n  return (\n    <Chat\n      className=\"h-72 w-full max-w-md\"\n      composerPlacement=\"overlay\"\n      composer={\n        <PromptInput\n          label=\"Message\"\n          value={value}\n          onValueChange={setValue}\n          onSubmit={() => setValue(\"\")}\n        />\n      }\n    >\n      <MessageScroller label=\"Conversation\" stickToBottom className=\"min-h-0 flex-1\">\n        <Message from=\"user\">\n          <Bubble>What is the strongest angle for Wrenfield?</Bubble>\n        </Message>\n        <Message\n          from=\"assistant\"\n          actions={\n            <>\n              <Button variant=\"text\" size=\"xs\">\n                Copy\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Retry\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Good\n              </Button>\n            </>\n          }\n        >\n          Battery life is the strongest angle. I drafted three ads around it.\n        </Message>\n        <Message from=\"assistant\" state=\"streaming\">\n          Prompt volumes exceed 5,000 a week\n        </Message>\n      </MessageScroller>\n    </Chat>\n  );\n};"
     }
   ],
+  "Checkpoint": [
+    {
+      "name": "RestorableCheckpoint",
+      "code": "export const RestorableCheckpoint = () => {\n  const [restored, setRestored] = useState(false);\n  return (\n    <div className=\"w-full max-w-lg\">\n      <Checkpoint\n        title=\"Checkpoint before editing files\"\n        meta=\"3 files\"\n        state={restored ? \"restored\" : \"saved\"}\n        onRestore={() => setRestored(true)}\n      />\n    </div>\n  );\n};"
+    }
+  ],
   "CodeBlock": [
     {
       "name": "LanguageAndCopy",
@@ -347,6 +353,12 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
       "code": "export const CitedSources = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-4\">\n    <p className=\"text-body-md text-content-primary\">\n      Cold-weather range{\" \"}\n      <InlineCitation\n        label=\"Source 1: wrenfield.com\"\n        domain=\"wrenfield.com\"\n        title=\"E-bike battery life and health\"\n      >\n        1\n      </InlineCitation>{\" \"}\n      is the strongest angle;{\" \"}\n      <InlineCitation\n        label=\"Source 2: ebike-review.com\"\n        domain=\"ebike-review.com\"\n        title=\"Cold-weather range test\"\n      >\n        2\n      </InlineCitation>{\" \"}\n      covers winter riding.\n    </p>\n    <Sources\n      heading=\"Sources\"\n      label=\"Cited sources\"\n      items={[\n        {\n          id: \"wrenfield\",\n          title: \"E-bike battery life and health: the 2026 buyer guide\",\n          domain: \"wrenfield.com\",\n          href: \"https://wrenfield.com/battery-guide\",\n        },\n        {\n          id: \"review\",\n          title: \"Cold-weather range test\",\n          domain: \"ebike-review.com\",\n          href: \"https://ebike-review.com/cold-weather-range\",\n        },\n      ]}\n    />\n  </div>\n);"
     }
   ],
+  "StackTrace": [
+    {
+      "name": "ErrorFrames",
+      "code": "export const ErrorFrames = () => (\n  <div className=\"w-full max-w-lg\">\n    <StackTrace\n      label=\"Stack trace for sync\"\n      error=\"TypeError: Cannot read properties of undefined (reading 'sync')\"\n      frames={FRAMES}\n    />\n  </div>\n);"
+    }
+  ],
   "StatusIndicator": [
     {
       "name": "Status",
@@ -363,6 +375,18 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
     {
       "name": "DelegatedWork",
       "code": "export const DelegatedWork = () => (\n  <div className=\"flex w-full max-w-lg flex-col gap-1\">\n    <Subagent\n      title=\"Audit the auth middleware\"\n      status=\"running\"\n      meta=\"Explore agent · 4 tool calls\"\n      defaultOpen\n    >\n      <p className=\"text-body-sm text-content-secondary\">\n        Found two unchecked redirect handlers; checking the session cookie rotation next.\n      </p>\n    </Subagent>\n    <Subagent\n      title=\"Review retry classification\"\n      status=\"done\"\n      meta=\"Reviewer agent · 2 tool calls\"\n    >\n      <p className=\"text-body-sm text-content-secondary\">\n        Retries only idempotent requests; the classification matches the existing helper.\n      </p>\n    </Subagent>\n    <Subagent title=\"Draft the changelog entry\" status=\"queued\" meta=\"Docs agent\" />\n  </div>\n);"
+    }
+  ],
+  "Suggestion": [
+    {
+      "name": "StarterPrompts",
+      "code": "export const StarterPrompts = () => {\n  const [picked, setPicked] = useState<string | null>(null);\n  return (\n    <div className=\"flex w-full max-w-lg flex-col gap-3\">\n      <Suggestion\n        label=\"Suggested prompts\"\n        title=\"Try a prompt\"\n        items={ITEMS}\n        onSelect={(item) => setPicked(item.label)}\n      />\n      <p role=\"status\" className=\"min-h-5 text-body-sm text-content-secondary\">\n        {picked ? `Picked: ${picked}` : \"Pick a suggestion to start.\"}\n      </p>\n    </div>\n  );\n};"
+    }
+  ],
+  "Task": [
+    {
+      "name": "RefactorChecklist",
+      "code": "export const RefactorChecklist = () => (\n  <div className=\"w-full max-w-lg\">\n    <Task\n      label=\"Refactor tasks\"\n      heading=\"Refactor sync pipeline\"\n      items={[\n        { id: \"read\", title: \"Read the sync helper\", status: \"done\", file: \"src/lib/sync.ts\" },\n        {\n          id: \"retry\",\n          title: \"Route fetches through retry\",\n          status: \"done\",\n          file: \"src/lib/sync.ts\",\n        },\n        {\n          id: \"hook\",\n          title: \"Update the sync hook\",\n          status: \"running\",\n          file: \"src/hooks/useSync.ts\",\n          meta: \"1 file\",\n        },\n        {\n          id: \"test\",\n          title: \"Add a regression test\",\n          status: \"queued\",\n          file: \"src/lib/sync.test.ts\",\n        },\n      ]}\n    />\n  </div>\n);"
     }
   ],
   "Terminal": [

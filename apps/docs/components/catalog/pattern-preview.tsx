@@ -19,7 +19,11 @@ type PatternSlug =
   | "subagent"
   | "context"
   | "file-changes"
-  | "test-results";
+  | "test-results"
+  | "suggestion"
+  | "stack-trace"
+  | "checkpoint"
+  | "task";
 type PatternDemo = ComponentType<Record<string, never>>;
 
 function PatternLoading() {
@@ -131,6 +135,34 @@ const PATTERN_DEMOS: Record<Locale, Record<PatternSlug, PatternDemo>> = {
         })),
       { ssr: false, loading: PatternLoading },
     ),
+    suggestion: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-suggestion.demo.en").then((module) => ({
+          default: module.SuggestionPrompts,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    "stack-trace": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-stack-trace.demo.en").then((module) => ({
+          default: module.StackTraceFlow,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    checkpoint: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-checkpoint.demo.en").then((module) => ({
+          default: module.CheckpointFlow,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    task: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-task.demo.en").then((module) => ({
+          default: module.TaskFlow,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
   },
   "zh-CN": {
     "research-answer": dynamic(
@@ -228,6 +260,34 @@ const PATTERN_DEMOS: Record<Locale, Record<PatternSlug, PatternDemo>> = {
       () =>
         import("@/components/pattern-demos/ai-test-results.demo").then((module) => ({
           default: module.TestResultsFlow,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    suggestion: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-suggestion.demo").then((module) => ({
+          default: module.SuggestionPrompts,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    "stack-trace": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-stack-trace.demo").then((module) => ({
+          default: module.StackTraceFlow,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    checkpoint: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-checkpoint.demo").then((module) => ({
+          default: module.CheckpointFlow,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    task: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-task.demo").then((module) => ({
+          default: module.TaskFlow,
         })),
       { ssr: false, loading: PatternLoading },
     ),

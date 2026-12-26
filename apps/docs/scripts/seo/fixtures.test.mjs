@@ -54,13 +54,13 @@ test("urls.current.json is the 49-route current production set", () => {
   assert.ok(current.urls.includes("/docs/patterns/forms/"));
 });
 
-test("urls.target.json is the 156-URL en root + /zh mirror set with renamed components", () => {
+test("urls.target.json is the 172-URL en root + /zh mirror set with renamed components", () => {
   assert.equal(validateUrlSet(target).valid, true);
   assert.equal(target.name, "target");
   assert.equal(target.requireHreflang, true);
   assert.equal(target.requireRobotsTxt, true);
-  assert.equal(target.urls.length, 156);
-  assert.equal(new Set(target.urls).size, 156);
+  assert.equal(target.urls.length, 172);
+  assert.equal(new Set(target.urls).size, 172);
   const renamedCurrent = current.urls.map((path) => {
     for (const [oldSlug, newSlug] of Object.entries(RENAMED_COMPONENTS)) {
       if (path === `/docs/components/${oldSlug}/`) return `/docs/components/${newSlug}/`;
@@ -83,6 +83,10 @@ test("urls.target.json is the 156-URL en root + /zh mirror set with renamed comp
     "/docs/patterns/ai/context/",
     "/docs/patterns/ai/file-changes/",
     "/docs/patterns/ai/test-results/",
+    "/docs/patterns/ai/suggestion/",
+    "/docs/patterns/ai/stack-trace/",
+    "/docs/patterns/ai/checkpoint/",
+    "/docs/patterns/ai/task/",
   ];
   const expectedEnglish = [...renamedCurrent];
   for (const [anchor, added] of [
@@ -107,14 +111,18 @@ test("urls.target.json is the 156-URL en root + /zh mirror set with renamed comp
       "/docs/components/file-tree/",
       "/docs/components/subagent/",
       "/docs/components/test-results/",
+      "/docs/components/checkpoint/",
+      "/docs/components/stack-trace/",
+      "/docs/components/suggestion/",
+      "/docs/components/task/",
     ],
   );
   expectedEnglish.splice(expectedEnglish.indexOf("/docs/resources/design-md/"), 0, ...aiPatterns);
-  assert.deepEqual(target.urls.slice(0, 78), expectedEnglish);
-  assert.deepEqual(target.urls.slice(78), mirrorPaths(expectedEnglish, "/zh"));
+  assert.deepEqual(target.urls.slice(0, 86), expectedEnglish);
+  assert.deepEqual(target.urls.slice(86), mirrorPaths(expectedEnglish, "/zh"));
   const count = (pattern) => target.urls.filter((path) => pattern.test(path)).length;
-  assert.equal(count(/^\/docs\/components\/[^/]+\/$/), 47);
-  assert.equal(count(/^\/zh\/docs\/components\/[^/]+\/$/), 47);
+  assert.equal(count(/^\/docs\/components\/[^/]+\/$/), 51);
+  assert.equal(count(/^\/zh\/docs\/components\/[^/]+\/$/), 51);
   for (const [oldSlug, newSlug] of Object.entries(RENAMED_COMPONENTS)) {
     assert.ok(!target.urls.includes(`/docs/components/${oldSlug}/`), oldSlug);
     assert.ok(!target.urls.includes(`/zh/docs/components/${oldSlug}/`), oldSlug);
