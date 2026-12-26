@@ -12,7 +12,7 @@ export type ToolCallProps = {
   status?: ToolStatus;
   /** Optional trailing metadata rendered at the end of the trigger row. */
   meta?: ReactNode;
-  /** Optional decorative leading icon shown next to the status mark. */
+  /** Optional decorative leading icon; replaces the default status mark when provided. */
   icon?: ReactNode;
   /** Expandable evidence shown in the flat detail body. */
   children?: ReactNode;

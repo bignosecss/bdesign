@@ -322,6 +322,7 @@ export function PromptInput({
                           type="button"
                           variant="text"
                           size="xs"
+                          className="h-7 rounded-md px-2 pointer-coarse:h-8"
                           onClick={() => onQueueSteer(item.id)}
                         >
                           {steerLabel}

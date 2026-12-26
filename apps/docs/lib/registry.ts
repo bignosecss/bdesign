@@ -4132,7 +4132,7 @@ export const registry: RegistryEntry[] = [
         "name": "icon",
         "type": "ReactNode",
         "required": false,
-        "description": "Optional decorative leading icon shown next to the status mark."
+        "description": "Optional decorative leading icon; replaces the default status mark when provided."
       },
       {
         "name": "children",

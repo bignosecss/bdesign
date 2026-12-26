@@ -4,10 +4,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 /** Stagger between newly arrived blur-in units, capped by the schedule backlog. */
 export const BLUR_IN_STAGGER_MS = 40;
-/** Latest time at which a pass of newly arrived units should finish animating. */
+/** Latest time by which a pass of newly arrived units should finish animating. */
 export const BLUR_IN_BACKLOG_MS = 320;
-/** Compressed stagger floor so very large passes keep moving. */
-export const BLUR_IN_MIN_STEP_MS = 4;
 /** Fallback when the blur-in motion token is not compiled into the page. */
 export const BLUR_IN_FALLBACK_DURATION_MS = 150;
 
@@ -103,15 +101,15 @@ export function segmentStreamingUnits(text: string): StreamingBlurUnit[] {
 
 /**
  * Computes the per-unit animation delays for one streaming pass: 40ms apart,
- * compressed so the last unit finishes by `BLUR_IN_BACKLOG_MS`, with a 4ms
- * minimum step. Deterministic so tests can assert the schedule directly.
+ * compressed without a step floor so every pass finishes by `BLUR_IN_BACKLOG_MS`.
+ * Deterministic so tests can assert the schedule directly.
  */
 export function blurInDelays(count: number, duration = BLUR_IN_FALLBACK_DURATION_MS): number[] {
   if (count <= 0) return [];
   if (count === 1) return [0];
   const maxDelay = Math.max(0, BLUR_IN_BACKLOG_MS - duration);
-  const step = Math.min(BLUR_IN_STAGGER_MS, Math.max(BLUR_IN_MIN_STEP_MS, maxDelay / (count - 1)));
-  return Array.from({ length: count }, (_, index) => Math.round(index * step));
+  const step = Math.min(BLUR_IN_STAGGER_MS, maxDelay / (count - 1));
+  return Array.from({ length: count }, (_, index) => Math.min(maxDelay, Math.round(index * step)));
 }
 
 /** Inline style carrying one unit's blur-in delay to chat.css. */

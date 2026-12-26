@@ -198,11 +198,6 @@
    * opt-in so reduced motion and forced colors keep the text at full opacity
    * without a filter.
    */
-  .bds-chat-blur-in {
-    --bds-chat-blur-stagger: 40ms;
-    --bds-chat-blur-backlog: 320ms;
-  }
-
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     .bds-chat-blur-in {
       animation: chat-blur-in var(--motion-blur-in-duration) var(--motion-blur-in-timing-function)

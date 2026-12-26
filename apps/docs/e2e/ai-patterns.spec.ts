@@ -1676,16 +1676,16 @@ test.describe("wave one patterns", () => {
           attach: radius(button('button[aria-label="Add attachment"]')),
           stop: radius(button('button[aria-label="Stop generating"]')),
           trigger: radius(trigger),
-          queue: [
-            ...node.querySelectorAll<HTMLElement>('[data-part="queue"] button[aria-label]'),
-          ].map((element) => Number.parseFloat(getComputedStyle(element).borderRadius)),
+          queue: [...node.querySelectorAll<HTMLElement>('[data-part="queue"] button')].map(
+            (element) => Number.parseFloat(getComputedStyle(element).borderRadius),
+          ),
         };
       });
       expect(radii.attach).not.toBeNull();
       expect(radii.attach ?? 9999).toBeLessThan(32);
       expect(radii.stop ?? 0).toBeGreaterThan(1000);
       expect(radii.trigger ?? 0).toBeGreaterThan(1000);
-      expect(radii.queue).toHaveLength(2);
+      expect(radii.queue).toHaveLength(3);
       expect(radii.queue.every((value) => value < 32)).toBe(true);
 
       await queue.getByRole("button", { name: "Edit queued message" }).click();

@@ -148,9 +148,11 @@ describe("StreamingText", () => {
     expect(capped).toHaveLength(8);
     expect(capped[capped.length - 1]).toBeLessThanOrEqual(320 - 150);
     expect(capped[1]! - capped[0]!).toBeLessThan(40);
-    expect(capped[1]! - capped[0]!).toBeGreaterThanOrEqual(4);
-    const huge = blurInDelays(100);
-    expect(huge[1]! - huge[0]!).toBe(4);
+    for (const count of [100, 500]) {
+      const huge = blurInDelays(count);
+      expect(huge).toHaveLength(count);
+      expect(huge[huge.length - 1]).toBeLessThanOrEqual(320 - 150);
+    }
   });
 
   it("segments Latin words and CJK graphemes", () => {
