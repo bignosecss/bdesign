@@ -308,6 +308,84 @@
       "related": ["push-drawer", "status-ticker"],
       "buildWith": ["MessageScroller", "Button"],
       "wide": true
+    },
+    {
+      "id": "trace-shell",
+      "component": "Trace",
+      "term": "Trace shell",
+      "aliases": ["agent step shell", "shared trace card"],
+      "category": "agents",
+      "description": "One card shell with a status mark, heading, optional meta or action and an optional disclosure body shared by reasoning, plan and terminal steps.",
+      "note": "Expansion changes layout instantly and animates only opacity and translate; the action sits beside the trigger so buttons never nest, and the title carries a screen-reader status suffix.",
+      "sayThis": "Wrap each agent step in one themeable card shell with a status mark and disclosure; animate only opacity and translate.",
+      "impl": "status mark · disclosure trigger · opacity/translate only · action outside trigger",
+      "related": ["reasoning-disclosure", "plan-checklist", "terminal-stream"],
+      "buildWith": ["Trace", "--motion-row-in", "--motion-state-change"]
+    },
+    {
+      "id": "reasoning-disclosure",
+      "component": "Reasoning",
+      "term": "Reasoning disclosure",
+      "aliases": ["chain of thought", "thinking steps"],
+      "category": "agents",
+      "description": "Collapsible reasoning copy shown while a model thinks, with ordered steps or free text, a streaming caret and a finished duration row.",
+      "note": "Keep the thinking block open while status is thinking and collapse it to a short duration label when done; the caret only signals streaming, never a duration, and stays still under reduced motion.",
+      "sayThis": "Collapse the chain of thought into one disclosure row and show the streaming caret only while the model is still thinking.",
+      "impl": "collapsed thinking row · streaming caret · done duration label",
+      "related": ["trace-shell", "plan-checklist"],
+      "buildWith": ["Reasoning", "Trace", "--motion-caret-blink"]
+    },
+    {
+      "id": "plan-checklist",
+      "component": "Plan",
+      "term": "Plan checklist",
+      "aliases": ["proposed plan", "task plan list"],
+      "category": "agents",
+      "description": "An ordered plan list with a status mark per step and a done-count summary in the header row.",
+      "note": "A plan is planning work, not tool calls: reuse the Trace shell, show each step's status, and hand tool evidence to ToolTimeline or Terminal.",
+      "sayThis": "List the plan as an ordered checklist with per-step status marks and a done-count summary.",
+      "impl": "ordered checklist · per-step status mark · done-count summary · Trace shell",
+      "related": ["trace-shell", "tool-timeline"],
+      "buildWith": ["Plan", "Trace", "--motion-row-in"]
+    },
+    {
+      "id": "terminal-stream",
+      "component": "Terminal",
+      "term": "Terminal stream",
+      "aliases": ["shell command block", "command output panel"],
+      "category": "agents",
+      "description": "A shell command with monospace streamed output, a visible state word and command copy feedback.",
+      "note": "Copy writes the command without a trailing newline and never includes output; success and failure keep the copy button width and announce through role=status.",
+      "sayThis": "Stream shell output inside a monospace surface and copy the command with fixed-width feedback.",
+      "impl": "monospace command · streamed output · state word · copy command feedback",
+      "related": ["trace-shell", "error-retry"],
+      "buildWith": ["Terminal", "Trace", "CodeBlock", "--motion-caret-blink"]
+    },
+    {
+      "id": "model-effort-trigger",
+      "component": "ModelSelector",
+      "term": "Model + effort trigger",
+      "aliases": ["model picker", "effort selector"],
+      "category": "composer",
+      "description": "One combined trigger that shows the selected model and reasoning effort, opening grouped radio items in a menu.",
+      "note": "Combine model and effort into one trigger when both show in a toolbar; selecting a radio item calls the callback, keeps the menu open so both can change, and Escape restores focus.",
+      "sayThis": "Combine model and effort into one labelled trigger backed by grouped radio menu items.",
+      "impl": "combined trigger label · RadioGroup · menuitemradio aria-checked · menu stays open",
+      "related": ["composer-states"],
+      "buildWith": ["ModelSelector", "Menu", "PromptInput", "--motion-state-change"]
+    },
+    {
+      "id": "sources-list",
+      "component": "Sources",
+      "term": "Cited sources",
+      "aliases": ["source list", "references"],
+      "category": "conversation",
+      "description": "An accessible ordered list of cited sources whose numbers match the inline citations in the answer.",
+      "note": "Each source is a keyboard-reachable link with its title and domain; render nothing when there are no citations, and keep the order aligned with InlineCitation.",
+      "sayThis": "List cited sources below the answer as keyboard-reachable links paired by number with inline citations.",
+      "impl": "ordered source list · title link + domain · matches InlineCitation numbers",
+      "related": ["citation-chip", "reasoning-disclosure"],
+      "buildWith": ["Sources", "InlineCitation"]
     }
   ]
 }

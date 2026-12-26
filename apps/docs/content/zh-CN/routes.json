@@ -67,7 +67,10 @@
         "/docs/patterns/ai/clarify",
         "/docs/patterns/ai/long-task",
         "/docs/patterns/ai/failure-retry",
-        "/docs/patterns/ai/long-conversation"
+        "/docs/patterns/ai/long-conversation",
+        "/docs/patterns/ai/basic-answer",
+        "/docs/patterns/ai/coding-agent",
+        "/docs/patterns/ai/composer"
       ]
     },
     {
@@ -84,12 +87,18 @@
         "/docs/components/message",
         "/docs/components/message-rail",
         "/docs/components/message-scroller",
+        "/docs/components/model-selector",
+        "/docs/components/plan",
         "/docs/components/prompt-input",
         "/docs/components/questionnaire",
+        "/docs/components/reasoning",
+        "/docs/components/sources",
         "/docs/components/status-indicator",
         "/docs/components/streaming-text",
+        "/docs/components/terminal",
         "/docs/components/tool-call",
-        "/docs/components/tool-timeline"
+        "/docs/components/tool-timeline",
+        "/docs/components/trace"
       ]
     },
     {
@@ -156,12 +165,18 @@
     "/docs/components/message",
     "/docs/components/message-rail",
     "/docs/components/message-scroller",
+    "/docs/components/model-selector",
+    "/docs/components/plan",
     "/docs/components/prompt-input",
     "/docs/components/questionnaire",
+    "/docs/components/reasoning",
+    "/docs/components/sources",
     "/docs/components/status-indicator",
     "/docs/components/streaming-text",
+    "/docs/components/terminal",
     "/docs/components/tool-call",
     "/docs/components/tool-timeline",
+    "/docs/components/trace",
     "/docs/components/menu",
     "/docs/components/tabs",
     "/docs/components/dialog",
@@ -178,6 +193,9 @@
     "/docs/patterns/ai/long-task",
     "/docs/patterns/ai/failure-retry",
     "/docs/patterns/ai/long-conversation",
+    "/docs/patterns/ai/basic-answer",
+    "/docs/patterns/ai/coding-agent",
+    "/docs/patterns/ai/composer",
     "/docs/resources/design-md",
     "/docs/resources/registry",
     "/docs/resources/changelog"
@@ -274,7 +292,7 @@
       "kind": "component-index",
       "title": "组件",
       "heading": "组件",
-      "description": "浏览全部 20 个组件、16 个 AI 元素，以及组合它们的 6 个 AI 场景：每个都有用法规则、live demo 与无障碍说明。",
+      "description": "浏览全部 20 个组件、22 个 AI 元素，以及组合它们的 9 个 AI 场景：每个都有用法规则、live demo 与无障碍说明。",
       "navLabel": "组件",
       "toc": [
         {
@@ -309,7 +327,7 @@
       "kind": "ai-pattern-index",
       "title": "AI 场景",
       "heading": "AI 场景",
-      "description": "把对话组件组合成 Agent 场景，并提供研究、授权、澄清、产物、重试与长对话的脚本化演示。",
+      "description": "把对话组件组合成 Agent 场景，并提供基础回答、研究、编码、授权、澄清、产物、输入区、重试与长对话的脚本化演示。",
       "navLabel": "AI 场景",
       "toc": [
         {
@@ -519,6 +537,116 @@
       "heading": "长对话导航",
       "description": "多轮对话超出视口；用户轮次用 Bubble，助手轮次用 Markdown，消息轨道可预览并跳到任意用户消息，消息滚动区跟随新消息或回到最新。",
       "navLabel": "长对话导航",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "decisions",
+          "label": "决策点"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
+    },
+    "/docs/patterns/ai/basic-answer": {
+      "kind": "ai-pattern",
+      "slug": "basic-answer",
+      "title": "基础回答",
+      "heading": "基础回答",
+      "description": "直接提问；助手先显示思考状态，再流式输出带行内引用的简短 Markdown 回答，并在下方列出来源，不涉及任何工具步骤。",
+      "navLabel": "基础回答",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
+    },
+    "/docs/patterns/ai/coding-agent": {
+      "kind": "ai-pattern",
+      "slug": "coding-agent",
+      "title": "编码 Agent",
+      "heading": "编码 Agent",
+      "description": "提出代码修改请求；Agent 展示推理、写出计划并暂停等待批准，随后修改文件、在终端运行测试，最后提交带代码块的 Markdown 总结。",
+      "navLabel": "编码 Agent",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "decisions",
+          "label": "决策点"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
+    },
+    "/docs/patterns/ai/composer": {
+      "kind": "ai-pattern",
+      "slug": "composer",
+      "title": "输入区",
+      "heading": "输入区",
+      "description": "在带可移除附件和工具栏模型 / 强度合并触发的输入区里写作；仅附件发送草稿、发送失败时暂停重试、按 Enter 重试、生成中可停止，并阅读后续回答。",
+      "navLabel": "输入区",
       "toc": [
         {
           "id": "demo",
@@ -917,6 +1045,54 @@
       "heading": "ToolTimeline",
       "description": "带竖轨的有序工具行；新行用 row-in 进入，状态点从旋转弧交叉淡化为对勾。",
       "navLabel": "ToolTimeline"
+    },
+    "/docs/components/model-selector": {
+      "kind": "component",
+      "slug": "model-selector",
+      "title": "ModelSelector 组件",
+      "heading": "ModelSelector",
+      "description": "受控的模型与推理强度选择器：一个合并的“模型 · 强度”触发按钮打开分组单选菜单，调用对应回调且不保存状态。",
+      "navLabel": "ModelSelector"
+    },
+    "/docs/components/plan": {
+      "kind": "component",
+      "slug": "plan",
+      "title": "Plan 组件",
+      "heading": "Plan",
+      "description": "有序的计划步骤列表：每步带状态标记与完成数摘要，复用 Trace 外壳并从标题行折叠。",
+      "navLabel": "Plan"
+    },
+    "/docs/components/reasoning": {
+      "kind": "component",
+      "slug": "reasoning",
+      "title": "Reasoning 组件",
+      "heading": "Reasoning",
+      "description": "模型思考时展示的可折叠推理内容：有序步骤或自由文本、流式光标与状态，由 Trace 的 disclosure 提供键盘与读屏语义。",
+      "navLabel": "Reasoning"
+    },
+    "/docs/components/sources": {
+      "kind": "component",
+      "slug": "sources",
+      "title": "Sources 组件",
+      "heading": "Sources",
+      "description": "可访问的引用来源有序列表：每项是可键盘触达的标题与域名链接，顺序与 InlineCitation 编号一致。",
+      "navLabel": "Sources"
+    },
+    "/docs/components/terminal": {
+      "kind": "component",
+      "slug": "terminal",
+      "title": "Terminal 组件",
+      "heading": "Terminal",
+      "description": "带流式等宽输出、状态词与命令复制反馈的终端命令块，复制行为沿用 CodeBlock 的剪贴板契约。",
+      "navLabel": "Terminal"
+    },
+    "/docs/components/trace": {
+      "kind": "component",
+      "slug": "trace",
+      "title": "Trace 组件",
+      "heading": "Trace",
+      "description": "共享的 Agent 步骤外壳：一张卡片承载状态标记、标题、可选 meta 或尾部动作与可折叠详情；展开即时改变布局，仅 opacity 与 translate 过渡。",
+      "navLabel": "Trace"
     },
     "/docs/components/menu": {
       "kind": "component",

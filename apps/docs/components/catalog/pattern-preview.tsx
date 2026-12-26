@@ -11,7 +11,10 @@ type PatternSlug =
   | "clarify"
   | "long-task"
   | "failure-retry"
-  | "long-conversation";
+  | "long-conversation"
+  | "basic-answer"
+  | "coding-agent"
+  | "composer";
 type PatternDemo = ComponentType<Record<string, never>>;
 
 function PatternLoading() {
@@ -67,6 +70,27 @@ const PATTERN_DEMOS: Record<Locale, Record<PatternSlug, PatternDemo>> = {
         })),
       { ssr: false, loading: PatternLoading },
     ),
+    "basic-answer": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-basic-answer.demo.en").then((module) => ({
+          default: module.BasicAnswer,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    "coding-agent": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-coding-agent.demo.en").then((module) => ({
+          default: module.CodingAgent,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    composer: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-composer.demo.en").then((module) => ({
+          default: module.Composer,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
   },
   "zh-CN": {
     "research-answer": dynamic(
@@ -108,6 +132,27 @@ const PATTERN_DEMOS: Record<Locale, Record<PatternSlug, PatternDemo>> = {
       () =>
         import("@/components/pattern-demos/ai-long-conversation.demo").then((module) => ({
           default: module.LongConversation,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    "basic-answer": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-basic-answer.demo").then((module) => ({
+          default: module.BasicAnswer,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    "coding-agent": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-coding-agent.demo").then((module) => ({
+          default: module.CodingAgent,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    composer: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-composer.demo").then((module) => ({
+          default: module.Composer,
         })),
       { ssr: false, loading: PatternLoading },
     ),

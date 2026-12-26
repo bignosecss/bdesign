@@ -12,8 +12,14 @@ import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { MessageRail, type MessageRailItem } from "@bdesign-react/MessageRail";
 import { StatusIndicator } from "@bdesign-react/StatusIndicator";
 import { StreamingText } from "@bdesign-react/StreamingText";
+import { ModelSelector } from "@bdesign-react/ModelSelector";
+import { Plan } from "@bdesign-react/Plan";
+import { Reasoning } from "@bdesign-react/Reasoning";
+import { Sources } from "@bdesign-react/Sources";
+import { Terminal } from "@bdesign-react/Terminal";
 import { ToolCall } from "@bdesign-react/ToolCall";
 import { ToolTimeline } from "@bdesign-react/ToolTimeline";
+import { Trace } from "@bdesign-react/Trace";
 import { Chip } from "@bdesign-react/Chip";
 import { Progress } from "@bdesign-react/Progress";
 import { Skeleton } from "@bdesign-react/Skeleton";
@@ -1648,6 +1654,164 @@ function StickToBottom({ playing }: ChatDemoProps) {
 }
 
 /* -------------------------------------------------------------------------- */
+/* 22. Trace shell                                                              */
+/* -------------------------------------------------------------------------- */
+
+function TraceShell({ playing }: ChatDemoProps) {
+  const { replayKey, replay } = useReplayKey();
+  return (
+    <Frame term="trace shell" playing={playing} onReplay={replay} align="start">
+      <div key={replayKey} className="flex w-full max-w-sm flex-col gap-2">
+        <Trace title="Read the sync hook" status="done" meta="12 lines" defaultOpen>
+          <p>Reuses the existing retry callback.</p>
+        </Trace>
+        <Trace title="Running the sync tests" status="running" meta="2 suites" />
+      </div>
+    </Frame>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 23. Reasoning disclosure                                                     */
+/* -------------------------------------------------------------------------- */
+
+function ReasoningDisclosure({ playing }: ChatDemoProps) {
+  const { replayKey, replay } = useReplayKey();
+  return (
+    <Frame term="reasoning disclosure" playing={playing} onReplay={replay} align="start">
+      <Reasoning
+        key={replayKey}
+        title="Thinking through the fix"
+        status="thinking"
+        defaultOpen
+        steps={[
+          { id: "hook", text: "The failure banner already receives the error state." },
+          { id: "retry", text: "The hook exposes one retry callback." },
+        ]}
+        className="max-w-sm"
+      />
+    </Frame>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 24. Plan checklist                                                           */
+/* -------------------------------------------------------------------------- */
+
+function PlanChecklist({ playing }: ChatDemoProps) {
+  const { replayKey, replay } = useReplayKey();
+  return (
+    <Frame term="plan checklist" playing={playing} onReplay={replay} align="start">
+      <Plan
+        key={replayKey}
+        label="Plan steps"
+        heading="Plan"
+        summary="1 of 3 steps done"
+        className="max-w-sm"
+        items={[
+          { id: "read", title: "Read the sync hook", status: "done" },
+          { id: "edit", title: "Add a retry button", status: "running" },
+          { id: "test", title: "Run the sync tests", status: "queued" },
+        ]}
+      />
+    </Frame>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 25. Terminal stream                                                          */
+/* -------------------------------------------------------------------------- */
+
+function TerminalStream({ playing }: ChatDemoProps) {
+  const { replayKey, replay } = useReplayKey();
+  return (
+    <Frame term="terminal stream" playing={playing} onReplay={replay} align="start" wide>
+      <Terminal
+        key={replayKey}
+        label="Test run"
+        command="pnpm test src/sync"
+        status="running"
+        streaming
+        output={"RUN  v3.2.4 /app\n✓ retries a failed sync"}
+        className="max-w-sm"
+      />
+    </Frame>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 26. Model + effort trigger                                                   */
+/* -------------------------------------------------------------------------- */
+
+const VOCAB_MODELS = [
+  { id: "wrenfield-2", label: "Wrenfield 2" },
+  { id: "wrenfield-1", label: "Wrenfield 1" },
+];
+
+const VOCAB_EFFORTS = [
+  { id: "low", label: "Low" },
+  { id: "medium", label: "Medium" },
+  { id: "high", label: "High" },
+];
+
+function ModelEffortTrigger({ playing }: ChatDemoProps) {
+  const [model, setModel] = useState("wrenfield-2");
+  const [effort, setEffort] = useState("medium");
+  const { replayKey, replay } = useReplayKey();
+  const handleReplay = () => {
+    setModel("wrenfield-2");
+    setEffort("medium");
+    replay();
+  };
+  return (
+    <Frame term="model + effort trigger" playing={playing} onReplay={handleReplay}>
+      <ModelSelector
+        key={replayKey}
+        label="Model and effort"
+        models={VOCAB_MODELS}
+        model={model}
+        onModelChange={setModel}
+        efforts={VOCAB_EFFORTS}
+        effort={effort}
+        onEffortChange={setEffort}
+      />
+    </Frame>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 27. Cited sources                                                            */
+/* -------------------------------------------------------------------------- */
+
+function CitedSources({ playing }: ChatDemoProps) {
+  const { replayKey, replay } = useReplayKey();
+  return (
+    <Frame term="cited sources" playing={playing} onReplay={replay} align="start" wide>
+      <Sources
+        key={replayKey}
+        heading="Sources"
+        label="Cited sources"
+        className="max-w-sm rounded-lg border border-border-default bg-surface-default p-3"
+        items={[
+          {
+            id: "wrenfield",
+            title: "E-bike battery life and health",
+            domain: "wrenfield.com",
+            href: "https://wrenfield.com/battery-guide",
+          },
+          {
+            id: "review",
+            title: "Cold-weather range test",
+            domain: "ebike-review.com",
+            href: "https://ebike-review.com/cold-weather-range",
+          },
+        ]}
+      />
+    </Frame>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
 /* Registry                                                                    */
 /* -------------------------------------------------------------------------- */
 
@@ -1673,4 +1837,10 @@ export const chatDemos: Record<string, ComponentType<ChatDemoProps>> = {
   "error-retry": ErrorRetry,
   "push-drawer": PushDrawer,
   "stick-to-bottom": StickToBottom,
+  "trace-shell": TraceShell,
+  "reasoning-disclosure": ReasoningDisclosure,
+  "plan-checklist": PlanChecklist,
+  "terminal-stream": TerminalStream,
+  "model-effort-trigger": ModelEffortTrigger,
+  "sources-list": CitedSources,
 };

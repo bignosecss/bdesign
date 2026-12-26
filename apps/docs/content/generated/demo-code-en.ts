@@ -257,6 +257,18 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
       "code": "export const StickToBottom = () => (\n  <MessageScroller\n    label=\"Conversation messages\"\n    stickToBottom\n    className=\"h-56 w-full max-w-md rounded-lg border border-border-default bg-surface-default\"\n  >\n    {[\n      \"I pulled the top 25 videos cited for this topic.\",\n      \"Three of them are from the same channel.\",\n      \"Draft 1: Do e-bike batteries lose range in cold weather?\",\n      \"Draft 2: How long should a charge really last?\",\n      \"Draft 3: Five habits that quietly drain your battery.\",\n      \"I grouped them by search intent.\",\n      \"Informational queries dominate the set.\",\n      \"Commercial queries are a smaller but warmer segment.\",\n    ].map((line, index) => (\n      <Message key={line} from={index % 3 === 0 ? \"user\" : \"assistant\"}>\n        {index % 3 === 0 ? <Bubble>{line}</Bubble> : line}\n      </Message>\n    ))}\n  </MessageScroller>\n);"
     }
   ],
+  "ModelSelector": [
+    {
+      "name": "ModelAndEffort",
+      "code": "export const ModelAndEffort = () => {\n  const [model, setModel] = useState(\"wrenfield-2\");\n  const [effort, setEffort] = useState(\"medium\");\n  const modelName = MODELS.find((option) => option.id === model)?.label ?? model;\n  const effortName = EFFORTS.find((option) => option.id === effort)?.label ?? effort;\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col items-start gap-2\">\n      <ModelSelector\n        label=\"Model and effort\"\n        models={MODELS}\n        model={model}\n        onModelChange={setModel}\n        efforts={EFFORTS}\n        effort={effort}\n        onEffortChange={setEffort}\n      />\n      <p role=\"status\" className=\"text-body-sm text-content-secondary\">\n        Selected: {modelName} · {effortName}\n      </p>\n    </div>\n  );\n};"
+    }
+  ],
+  "Plan": [
+    {
+      "name": "PlanSteps",
+      "code": "export const PlanSteps = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-2\">\n    <Plan\n      label=\"Refactor steps\"\n      heading=\"Plan\"\n      summary=\"1 of 3 steps done\"\n      items={[\n        { id: \"read\", title: \"Read the sync hook\", status: \"done\" },\n        {\n          id: \"edit\",\n          title: \"Add a retry button to the failure banner\",\n          description: \"Reuse the existing retry callback.\",\n          status: \"running\",\n        },\n        { id: \"test\", title: \"Run the sync tests\", status: \"queued\" },\n      ]}\n    />\n    <Plan\n      label=\"Failed plan\"\n      heading=\"Plan\"\n      summary=\"1 of 2 steps done · 1 failed\"\n      defaultOpen\n      items={[\n        { id: \"read\", title: \"Read the checkout settings\", status: \"done\" },\n        { id: \"test\", title: \"Run the deploy check\", status: \"error\" },\n      ]}\n    />\n  </div>\n);"
+    }
+  ],
   "PromptInput": [
     {
       "name": "Composer",
@@ -297,6 +309,18 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
       "code": "export const QuestionPromptDemo = () => {\n  const questions: QuestionnaireItem[] = [\n    {\n      id: \"direction\",\n      header: \"Direction\",\n      question: \"Which direction should the launch post lead with?\",\n      detail: \"I compared the top cited videos with the questions buyers ask.\",\n      options: [\n        {\n          label: \"Battery life in cold weather\",\n          description: \"About 40% of buyer questions; every source agrees on the mechanism.\",\n          recommended: true,\n        },\n        {\n          label: \"Charging speed and habits\",\n          description: \"High search volume, but the evidence is thinner.\",\n        },\n        {\n          label: \"Repair cost and longevity\",\n          description: \"A smaller audience that stays loyal.\",\n        },\n      ],\n      customPlaceholder: \"Other direction…\",\n    },\n    {\n      id: \"proof\",\n      header: \"Proof\",\n      question: \"Which proof points should the post include?\",\n      detail: \"Select all that apply, or add one of your own.\",\n      multiSelect: true,\n      options: [\n        { label: \"Cold-weather range test\", description: \"One chart with the measured drop.\" },\n        { label: \"Buyer checklist\", description: \"Five questions to ask before buying.\" },\n        { label: \"Charging habits\", description: \"When and how often to top up.\" },\n      ],\n      customPlaceholder: \"Other proof point…\",\n    },\n  ];\n  const [answers, setAnswers] = useState<QuestionnaireAnswer[] | null>(null);\n\n  const formatAnswer = (answer: QuestionnaireAnswer) => {\n    if (answer.skipped) return \"Skipped\";\n    const parts = [...answer.selected, ...(answer.custom ? [`Other: ${answer.custom}`] : [])];\n    return parts.length > 0 ? parts.join(\", \") : \"No answer\";\n  };\n\n  if (answers) {\n    return (\n      <Card className=\"flex w-full max-w-md flex-col gap-3 p-4\">\n        <div className=\"flex flex-col gap-0.5\">\n          <Text as=\"p\" size=\"label-md\">\n            Answers sent\n          </Text>\n          <Text as=\"p\" size=\"body-sm\" tone=\"secondary\">\n            The agent receives one batch with both questions.\n          </Text>\n        </div>\n        <ul className=\"flex flex-col gap-1.5\">\n          {answers.map((answer) => (\n            <li key={answer.id} className=\"flex gap-2 text-body-sm\">\n              <span className=\"w-16 shrink-0 font-mono text-caption text-content-secondary\">\n                {answer.id}\n              </span>\n              <span className=\"min-w-0 text-content-primary\">{formatAnswer(answer)}</span>\n            </li>\n          ))}\n        </ul>\n        <Button\n          variant=\"outlined\"\n          size=\"sm\"\n          className=\"self-start\"\n          onClick={() => setAnswers(null)}\n        >\n          Ask again\n        </Button>\n      </Card>\n    );\n  }\n\n  return (\n    <Questionnaire label=\"Launch post questions\" questions={questions} onSubmit={setAnswers} />\n  );\n};"
     }
   ],
+  "Reasoning": [
+    {
+      "name": "ReasoningSteps",
+      "code": "export const ReasoningSteps = () => {\n  const [open, setOpen] = useState(true);\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <Reasoning\n        title=\"Thinking through the fix\"\n        status=\"thinking\"\n        open={open}\n        onOpenChange={setOpen}\n        steps={[\n          {\n            id: \"hook\",\n            text: \"The failure banner already receives the failed sync state.\",\n          },\n          {\n            id: \"retry\",\n            text: \"The hook exposes a retry callback, so the banner can reuse it.\",\n          },\n        ]}\n      />\n      <Reasoning\n        title=\"Thought for 3 seconds\"\n        status=\"done\"\n        defaultOpen\n        steps={[\n          { id: \"reuse\", text: \"Reuse the existing retry callback without new request state.\" },\n          { id: \"test\", text: \"Add one test for the click path.\" },\n        ]}\n      />\n    </div>\n  );\n};"
+    }
+  ],
+  "Sources": [
+    {
+      "name": "CitedSources",
+      "code": "export const CitedSources = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-4\">\n    <p className=\"text-body-sm leading-6 text-content-primary\">\n      Cold-weather range{\" \"}\n      <InlineCitation\n        label=\"Source 1: wrenfield.com\"\n        domain=\"wrenfield.com\"\n        title=\"E-bike battery life and health\"\n      >\n        1\n      </InlineCitation>{\" \"}\n      is the strongest angle;{\" \"}\n      <InlineCitation\n        label=\"Source 2: ebike-review.com\"\n        domain=\"ebike-review.com\"\n        title=\"Cold-weather range test\"\n      >\n        2\n      </InlineCitation>{\" \"}\n      covers winter riding.\n    </p>\n    <Sources\n      heading=\"Sources\"\n      label=\"Cited sources\"\n      items={[\n        {\n          id: \"wrenfield\",\n          title: \"E-bike battery life and health: the 2026 buyer guide\",\n          domain: \"wrenfield.com\",\n          href: \"https://wrenfield.com/battery-guide\",\n        },\n        {\n          id: \"review\",\n          title: \"Cold-weather range test\",\n          domain: \"ebike-review.com\",\n          href: \"https://ebike-review.com/cold-weather-range\",\n        },\n      ]}\n    />\n  </div>\n);"
+    }
+  ],
   "StatusIndicator": [
     {
       "name": "Status",
@@ -309,6 +333,12 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
       "code": "export const Streaming = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-4\">\n    <StreamingText\n      variant=\"fade\"\n      blocks={[\n        \"Based on your marketing meeting, I noticed that battery life is a major focus for the SEO team.\",\n        \"Prompt volumes exceed 5,000 a week, so it is a good one to focus on.\",\n      ]}\n    />\n    <StreamingText variant=\"caret\" text=\"I pulled the top 25 videos\" streaming />\n    <StreamingText variant=\"typewriter\" text=\"I can help with that. Let me pull the numbers.\" />\n    <StreamingText\n      variant=\"markdown\"\n      segments={[\n        { id: \"lead\", content: \"The strongest angle is \" },\n        { id: \"commit\", content: \"battery life\", emphasis: true },\n        { id: \"tail\", content: \" — it drives 40% of buyer questions.\" },\n      ]}\n    />\n  </div>\n);"
     }
   ],
+  "Terminal": [
+    {
+      "name": "TerminalRuns",
+      "code": "export const TerminalRuns = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Terminal\n      label=\"Test run\"\n      command=\"pnpm test src/sync\"\n      status=\"running\"\n      streaming\n      output={\"RUN  v3.2.4 /app\\n✓ retries a failed sync\"}\n    />\n    <Terminal label=\"Build command\" command=\"pnpm build\" status=\"done\" output={\"✓ built in 1.2s\"} />\n  </div>\n);"
+    }
+  ],
   "ToolCall": [
     {
       "name": "ToolCalls",
@@ -319,6 +349,12 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
     {
       "name": "ToolTimeline",
       "code": "export const ToolTimeline = () => (\n  <DemoPlayback>\n    <ToolTimelineRoot\n      label=\"Tool activity\"\n      heading=\"Running 2 tools\"\n      className=\"max-w-md\"\n      items={[\n        { id: \"brainstorm\", title: \"Brainstorm capabilities\", status: \"done\" },\n        { id: \"youtube\", title: \"Scrubbing YouTube videos\", status: \"running\" },\n        { id: \"draft\", title: \"Writing capabilities\", status: \"queued\" },\n      ]}\n    />\n  </DemoPlayback>\n);"
+    }
+  ],
+  "Trace": [
+    {
+      "name": "TraceSteps",
+      "code": "export const TraceSteps = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-2\">\n    <Trace title=\"Read the sync hook\" status=\"done\" meta=\"12 lines\" defaultOpen>\n      <p>\n        The hook already tracks pending and failed states, so the failure banner can call its retry\n        callback directly.\n      </p>\n    </Trace>\n    <Trace title=\"Running the sync tests\" status=\"running\" meta=\"2 suites\" />\n    <Trace title=\"Waiting to update the changelog\" status=\"queued\" />\n  </div>\n);"
     }
   ],
   "Menu": [

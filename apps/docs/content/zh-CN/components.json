@@ -1168,5 +1168,213 @@
       "citations": "只有 citations 中存在对应 id 的 citation: 链接才渲染 InlineCitation，缺失时退化为纯文本。",
       "streaming": "flash 只在语义块提交时触发；组件不做增量 Markdown 解析。"
     }
+  },
+  "trace": {
+    "description": "共享的 Agent 步骤外壳：一张卡片承载状态标记、标题、可选 meta 或尾部动作与可折叠详情；展开即时改变布局，仅 opacity 与 translate 过渡。",
+    "whenToUse": "展示 Agent 工作流里的单个步骤（推理、计划、终端命令），并让 Reasoning、Plan、Terminal 共享同一套标题行与折叠交互时。",
+    "whenNotToUse": [
+      {
+        "case": "展开后要展示工具调用的输入输出证据",
+        "useInstead": "ToolCall"
+      },
+      {
+        "case": "多个工具调用需要排在竖轨上展示进度",
+        "useInstead": "ToolTimeline"
+      },
+      {
+        "case": "只是静态信息卡片，没有状态或折叠",
+        "useInstead": "Card"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "等待：状态标记显示中性圆点。",
+      "running": "执行中：旋转弧播放，标题经 sr-only 补全 Running 状态。",
+      "done": "完成：旋转弧交叉淡化为对勾。",
+      "error": "失败：圆点切换为 error 色。",
+      "collapsed": "默认折叠，只显示标题行；有 children 时标题行是 disclosure 触发按钮。",
+      "expanded": "展开面板显示 children；只有 opacity / translate 过渡，不做高度动画。",
+      "action": "action 作为触发按钮的兄弟节点渲染，不进入触发按钮的无障碍名称。",
+      "static": "collapsible=false 或没有 children 时只渲染标题行，children 仍直接显示在分隔线下方。",
+      "reduced-motion": "chevron 旋转与面板淡入位移立即完成，面板直接显示。"
+    },
+    "example": "<Trace title=\"Read the sync hook\" status=\"done\" meta=\"12 lines\" defaultOpen><p>Reuses the existing retry callback.</p></Trace>",
+    "counterExample": "<Trace title=\"Read the sync hook\" status=\"done\" action={<button>复制</button>}>{/* 可折叠时 action 不放进 trigger 内部 */}</Trace>",
+    "limits": {
+      "layout": "展开即时改变布局，不得对 height 或 grid-template 做过渡。",
+      "heading": "title 必填；标题单行省略，完整标题与状态名仍可被辅助技术读取。",
+      "action": "action 放在触发按钮之外，避免按钮内嵌套按钮。",
+      "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除。"
+    }
+  },
+  "reasoning": {
+    "description": "模型思考时展示的可折叠推理内容：有序步骤或自由文本、流式光标与状态，由 Trace 的 disclosure 提供键盘与读屏语义。",
+    "whenToUse": "模型还在推理、回答尚未开始时，把思考步骤或推理文本收成可展开的一段，并在结束后保留“思考了多久”的结论行。",
+    "whenNotToUse": [
+      {
+        "case": "执行工具或命令的进度与输出",
+        "useInstead": "ToolTimeline 或 Terminal"
+      },
+      {
+        "case": "只等待一句话状态、没有可展开内容",
+        "useInstead": "StatusIndicator"
+      },
+      {
+        "case": "正式的步骤清单与进度摘要",
+        "useInstead": "Plan"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "thinking": "思考中：状态标记显示旋转弧，默认展开时末尾显示流式光标。",
+      "done": "已完成：状态标记换成对勾，默认不显示光标，标题可改为“已思考 N 秒”。",
+      "error": "失败：状态标记切换为 error 色，推理内容保留。",
+      "collapsed": "折叠：只显示标题行与状态，不渲染面板内容。",
+      "streaming": "streaming 显式控制末尾光标；缺省时仅在 thinking 状态显示。",
+      "reduced-motion": "步骤入场位移和光标闪烁移除，光标保持可见但静止。"
+    },
+    "example": "<Reasoning title=\"Thinking through the fix\" status=\"thinking\" steps={[{ id: \"hook\", text: \"Reuse the retry callback.\" }]} />",
+    "counterExample": "<Reasoning title=\"Thinking\" status=\"thinking\" defaultOpen />（没有 steps 或 children，没有可展开内容）",
+    "limits": {
+      "steps": "步骤按顺序渲染为 ol；每步 id 必须唯一。",
+      "streaming": "光标只挂在最后一步或自由文本末尾；只做流式指示，不做计时。",
+      "body": "需要可展开内容；steps 与 children 都没有时不渲染面板。"
+    }
+  },
+  "plan": {
+    "description": "有序的计划步骤列表：每步带状态标记与完成数摘要，复用 Trace 外壳并从标题行折叠。",
+    "whenToUse": "Agent 在动手前或执行中列出分步计划，需要让读者看到每步状态和整体进度摘要时。",
+    "whenNotToUse": [
+      {
+        "case": "展示工具调用及其输入输出证据",
+        "useInstead": "ToolTimeline 或 ToolCall"
+      },
+      {
+        "case": "正在思考、还没有正式步骤清单",
+        "useInstead": "Reasoning"
+      },
+      {
+        "case": "展示可以真实测量的完成百分比",
+        "useInstead": "Progress"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "全部等待或尚未开始：标题状态点为中性圆点，摘要显示已完成步数。",
+      "running": "至少一步执行中：标题旋转弧播放，对应步骤显示旋转弧。",
+      "done": "全部步骤完成：标题切换为对勾，摘要显示全部完成。",
+      "error": "任一步骤失败：标题状态点切换为 error 色，失败步骤保留在列表中。",
+      "collapsed": "默认展开；可通过标题行的 disclosure 按钮折叠或由 open 控制。",
+      "reduced-motion": "行入场位移与状态交叉淡化立即完成。"
+    },
+    "example": "<Plan label=\"Refactor steps\" items={[{ id: \"read\", title: \"Read the sync hook\", status: \"done\" }, { id: \"edit\", title: \"Add a retry button\", status: \"running\" }]} />",
+    "counterExample": "<Plan items={[]} label=\"\" />（label 必填）",
+    "limits": {
+      "order": "列表使用 ol 语义；每步 id 必须唯一。",
+      "label": "label 必填，成为有序列表的无障碍名称。",
+      "summary": "默认摘要文案为英文；需要本地化时传入 summary。",
+      "scope": "计划步骤不是工具调用；工具证据交给 ToolTimeline 或 Terminal。"
+    }
+  },
+  "terminal": {
+    "description": "带流式等宽输出、状态词与命令复制反馈的终端命令块，复制行为沿用 CodeBlock 的剪贴板契约。",
+    "whenToUse": "Agent 执行一条 shell 命令并逐行返回输出时，展示命令、状态和可复制的命令文本。",
+    "whenNotToUse": [
+      {
+        "case": "展示普通代码片段或补丁而不是命令",
+        "useInstead": "CodeBlock"
+      },
+      {
+        "case": "多个步骤需要按顺序列出状态",
+        "useInstead": "ToolTimeline"
+      },
+      {
+        "case": "命令还没有输出、只需要等待状态",
+        "useInstead": "StatusIndicator"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "等待执行：标题行状态点为中性圆点，状态词默认 Queued。",
+      "running": "执行中：旋转弧播放，状态词默认 Running；可配合 streaming 显示光标。",
+      "done": "完成：状态标记切换为对勾，状态词默认 Done。",
+      "error": "失败：状态点切换为 error 色，状态词默认 Error。",
+      "copy": "复制命令：复制成功或失败都保持固定宽度并更新可见标签和 role=status 播报。",
+      "reduced-motion": "光标闪烁与状态过渡移除，命令、输出和状态词保持可见。"
+    },
+    "example": "<Terminal label=\"Test run\" command=\"pnpm test src/sync\" status=\"done\" output=\"✓ 3 tests passed\" />",
+    "counterExample": "<Terminal command=\"pnpm build\" />（label 必填）",
+    "limits": {
+      "copy": "复制的是去掉末尾换行的 command 文本，不包含输出；失败时不禁用按钮，可重复点击。",
+      "output": "输出保留换行并自动换行，长命令与长行在 320px 宽度内不会撑破页面。",
+      "label": "label 必填，成为终端分组的无障碍名称；标题默认 Terminal，可传 title 本地化。",
+      "labels": "默认状态词与复制文案为英文；需要本地化时传入 labels。"
+    }
+  },
+  "sources": {
+    "description": "可访问的引用来源有序列表：每项是可键盘触达的标题与域名链接，顺序与 InlineCitation 编号一致。",
+    "whenToUse": "回答中引用了来源后，在正文下方列出每条来源的标题、域名和链接，方便读者与键盘用户逐一打开。",
+    "whenNotToUse": [
+      {
+        "case": "只在正文里标注单条引用，不需要独立列表",
+        "useInstead": "InlineCitation"
+      },
+      {
+        "case": "需要多条摘要卡片的复杂预览",
+        "useInstead": "HoverCard"
+      },
+      {
+        "case": "只是普通的标签或计数",
+        "useInstead": "Badge"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "cited": "列出每条来源：序号与 InlineCitation 编号一致，标题为链接文本，下方显示域名。",
+      "empty": "items 为空时不渲染任何内容（when citing）。",
+      "reduced-motion": "没有动画；链接状态仅做颜色过渡并在 reduced motion 下保持可用。"
+    },
+    "example": "<Sources heading=\"Sources\" label=\"Cited sources\" items={[{ id: \"wrenfield\", title: \"Battery guide\", domain: \"wrenfield.com\", href: \"https://wrenfield.com/battery-guide\" }]} />",
+    "counterExample": "<Sources items={[]} label=\"\" />（label 必填；空列表不渲染）",
+    "limits": {
+      "label": "label 必填，成为有序列表的无障碍名称；heading 可选，用于可见标题。",
+      "order": "按引用顺序排列，列表使用 ol 语义；序号圆点 aria-hidden，不重复播报。",
+      "href": "href 由调用方提供并直接渲染为同标签页链接，不强制 target=_blank。",
+      "trailing": "不包含关闭或折叠动作；来源列表始终可见，便于辅助技术线性读取。"
+    }
+  },
+  "model-selector": {
+    "description": "受控的模型与推理强度选择器：一个合并的“模型 · 强度”触发按钮打开分组单选菜单，调用对应回调且不保存状态。",
+    "whenToUse": "在 PromptInput 的 toolbar 插槽或紧凑工具栏里切换模型与推理强度，且两者可以合并成一个触发标签时。",
+    "whenNotToUse": [
+      {
+        "case": "只需要在少量互斥选项里选一个独立值",
+        "useInstead": "Select"
+      },
+      {
+        "case": "一组针对当前对象的命令动作",
+        "useInstead": "Menu"
+      },
+      {
+        "case": "输入时从远程搜索选项",
+        "useInstead": "应用自己的 Combobox"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "idle": "空闲：触发按钮显示当前模型与强度（例如“Wrenfield 2 · Medium”）。",
+      "open": "打开：Menu 列出模型与推理强度两个单选分组，选中项带 aria-checked 与勾选标记。",
+      "selecting": "选择：点击或键盘选择只触发 onModelChange / onEffortChange，菜单保持打开以便连续调整。",
+      "disabled": "禁用：触发按钮禁用，点击不打开菜单。",
+      "reduced-motion": "菜单开合过渡移除，选择与焦点行为不变。"
+    },
+    "example": "<ModelSelector label=\"Model and effort\" models={[{ id: \"wrenfield-2\", label: \"Wrenfield 2\" }]} model={model} onModelChange={setModel} efforts={[{ id: \"medium\", label: \"Medium\" }]} effort={effort} onEffortChange={setEffort} />",
+    "counterExample": "<ModelSelector models={[]} label=\"Model and effort\" />（没有任何选项时无法选择）",
+    "limits": {
+      "controlled": "model / effort 均为受控值；组件不保存选择状态，选择后只调用对应回调。",
+      "trigger": "同时传入 models 与 efforts 时合并成一个触发按钮，节省 toolbar 宽度；只传一组时只显示对应标签。",
+      "groups": "每个分组至少需要一个选项；未提供选项的分组不会渲染。",
+      "label": "label 必填，用于触发按钮和菜单的无障碍名称；可见文本包含在名称中以满足 label-in-name。"
+    }
   }
 }

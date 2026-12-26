@@ -299,5 +299,63 @@
       "Citation links render as InlineCitation buttons named by the citation label; missing ids fall back to plain text.",
       "The streaming caret is aria-hidden; the root marks aria-busy while streaming and reduced motion removes fade, blink and flash animation."
     ]
+  },
+  "Trace": {
+    "keyboard": [
+      "The heading row is a disclosure button when children exist; Enter and Space toggle it.",
+      "Action buttons are separate focus stops and never nest inside the trigger."
+    ],
+    "semantics": [
+      "The trigger exposes aria-expanded; the title includes a screen-reader status suffix (Queued, Running, Done or Error).",
+      "The status mark and decorative icon are aria-hidden; the panel leaves the DOM when collapsed."
+    ]
+  },
+  "Reasoning": {
+    "keyboard": [
+      "Enter and Space on the heading toggle the reasoning body; focus stays on the trigger.",
+      "Steps are reading content inside the panel and are not focusable."
+    ],
+    "semantics": [
+      "Uses the Trace disclosure: aria-expanded on the trigger and a screen-reader status suffix.",
+      "Steps render as an ordered list; the streaming caret is aria-hidden and stays still under reduced motion."
+    ]
+  },
+  "Plan": {
+    "keyboard": [
+      "Enter and Space on the heading row collapse or expand the ordered plan; step rows themselves are not focusable."
+    ],
+    "semantics": [
+      "The ordered list is named by label; each step includes a screen-reader status suffix.",
+      "The heading row carries the overall status suffix and the progress summary text."
+    ]
+  },
+  "Terminal": {
+    "keyboard": [
+      "The copy button is the only focus stop in the header; Enter or Space copies the command, and repeated clicks restart the feedback timer.",
+      "Command and output text are read-only and not focusable."
+    ],
+    "semantics": [
+      "The wrapper is a group named by label; the Trace header shows a status mark and state word.",
+      "Copy success and failure update the button's accessible name and are announced through role=status; the caret is aria-hidden."
+    ]
+  },
+  "Sources": {
+    "keyboard": [
+      "Each source is a single link stop in citation order; Tab moves through the list."
+    ],
+    "semantics": [
+      "Renders an ordered list named by label, with an optional h3 heading; number markers are aria-hidden.",
+      "Link text is the source title and the domain sits beside it outside the link."
+    ]
+  },
+  "ModelSelector": {
+    "keyboard": [
+      "The trigger is one button stop; Enter, Space or ArrowDown opens the menu.",
+      "Arrow keys move between radio items, Home and End jump to the ends, Enter or Space selects, Escape closes and restores focus to the trigger."
+    ],
+    "semantics": [
+      "The trigger's accessible name is “label: visible selection” and contains the visible selection.",
+      "Model and effort are RadioGroups of menuitemradio items with aria-checked and a check indicator; selecting keeps the menu open unless disabled."
+    ]
   }
 }

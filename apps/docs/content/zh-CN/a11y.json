@@ -268,5 +268,59 @@
       "引用链接渲染成以 citation label 命名的 InlineCitation 按钮；缺失 id 退化为纯文本。",
       "流式光标 aria-hidden；流式时根节点标记 aria-busy，减少动态下移除淡入、闪烁与 flash 动效。"
     ]
+  },
+  "Trace": {
+    "keyboard": [
+      "有 children 时标题行是 disclosure 按钮，Enter 与 Space 切换展开或折叠。",
+      "action 按钮是独立焦点停靠点，永远不嵌套在触发按钮内。"
+    ],
+    "semantics": [
+      "触发按钮暴露 aria-expanded；标题带读屏状态后缀（Queued、Running、Done 或 Error）。",
+      "状态标记与装饰图标为 aria-hidden；折叠时面板离开 DOM。"
+    ]
+  },
+  "Reasoning": {
+    "keyboard": [
+      "标题上的 Enter 与 Space 切换推理正文；焦点留在触发按钮上。",
+      "步骤是面板内的阅读内容，不可聚焦。"
+    ],
+    "semantics": [
+      "沿用 Trace 的 disclosure：触发按钮带 aria-expanded 与读屏状态后缀。",
+      "步骤按有序列表渲染；流式光标 aria-hidden，并在 reduced motion 下静止。"
+    ]
+  },
+  "Plan": {
+    "keyboard": ["标题行上的 Enter 与 Space 折叠或展开有序计划；步骤行本身不可聚焦。"],
+    "semantics": [
+      "有序列表由 label 命名；每一步带读屏状态后缀。",
+      "标题行携带整体状态后缀与进度摘要文本。"
+    ]
+  },
+  "Terminal": {
+    "keyboard": [
+      "复制按钮是标题行里唯一的焦点停靠点；Enter 或 Space 复制命令，重复点击会重置反馈计时。",
+      "命令与输出文本只读、不可聚焦。"
+    ],
+    "semantics": [
+      "外层是带 label 的 group；Trace 标题行显示状态标记与状态词。",
+      "复制成功或失败会更新按钮的无障碍名称，并通过 role=status 播报；光标为 aria-hidden。"
+    ]
+  },
+  "Sources": {
+    "keyboard": ["每条来源按引用顺序是一个链接停靠点；Tab 依次经过列表。"],
+    "semantics": [
+      "渲染由 label 命名的有序列表，可选 h3 标题；序号圆点为 aria-hidden。",
+      "链接文本是来源标题，域名位于链接旁边的正文中。"
+    ]
+  },
+  "ModelSelector": {
+    "keyboard": [
+      "触发按钮是一个按钮停靠点；Enter、Space 或 ArrowDown 打开菜单。",
+      "方向键在单选项间移动，Home 与 End 跳到首尾，Enter 或 Space 选择，Escape 关闭并把焦点还给触发按钮。"
+    ],
+    "semantics": [
+      "触发按钮的无障碍名称是“label：可见选择”，并包含可见选择文本。",
+      "模型与强度是 menuitemradio 的 RadioGroup，带 aria-checked 与勾选标记；选择后保持菜单打开（禁用时除外）。"
+    ]
   }
 }

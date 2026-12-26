@@ -2458,6 +2458,300 @@ export const registry: RegistryEntry[] = [
     ]
   },
   {
+    "name": "ModelSelector",
+    "slug": "model-selector",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.7.0",
+    "description": "受控的模型与推理强度选择器：同时展示两者时合并为一个触发按钮，用 Menu 的单选分组呈现，选中后保持菜单打开并只调用回调。",
+    "meta": {
+      "name": "ModelSelector",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.7.0",
+      "description": "受控的模型与推理强度选择器：同时展示两者时合并为一个触发按钮，用 Menu 的单选分组呈现，选中后保持菜单打开并只调用回调。",
+      "whenToUse": "在 PromptInput 的 toolbar 插槽或紧凑工具栏里切换模型与推理强度，且两者可以合并成一个触发标签时。",
+      "whenNotToUse": [
+        {
+          "case": "只需要在少量互斥选项里选一个独立值",
+          "useInstead": "Select"
+        },
+        {
+          "case": "一组针对当前对象的命令动作",
+          "useInstead": "Menu"
+        },
+        {
+          "case": "输入时从远程搜索选项",
+          "useInstead": "应用自己的 Combobox"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "idle": "空闲：触发按钮显示当前模型与强度（例如“Wrenfield 2 · Medium”）。",
+        "open": "打开：Menu 列出模型与推理强度两个单选分组，选中项带 aria-checked 与勾选标记。",
+        "selecting": "选择：点击或键盘选择只触发 onModelChange / onEffortChange，菜单保持打开以便连续调整。",
+        "disabled": "禁用：触发按钮禁用，点击不打开菜单。",
+        "reduced-motion": "菜单开合过渡移除，选择与焦点行为不变。"
+      },
+      "limits": {
+        "controlled": "model / effort 均为受控值；组件不保存选择状态，选择后只调用对应回调。",
+        "trigger": "同时传入 models 与 efforts 时合并成一个触发按钮，节省 toolbar 宽度；只传一组时只显示对应标签。",
+        "groups": "每个分组至少需要一个选项；未提供选项的分组不会渲染。",
+        "label": "label 必填，用于触发按钮和菜单的无障碍名称；可见文本包含在名称中以满足 label-in-name。"
+      },
+      "aliases": [
+        "model picker",
+        "effort selector",
+        "model and effort"
+      ],
+      "replaces": [
+        "两个独立的模型 / 强度下拉"
+      ],
+      "example": "<ModelSelector label=\"Model and effort\" models={[{ id: \"wrenfield-2\", label: \"Wrenfield 2\" }]} model={model} onModelChange={setModel} efforts={[{ id: \"medium\", label: \"Medium\" }]} effort={effort} onEffortChange={setEffort} />",
+      "counterExample": "<ModelSelector models={[]} label=\"Model and effort\" />（没有任何选项时无法选择）",
+      "tokens": [
+        "--surface-default",
+        "--surface-muted",
+        "--border-default",
+        "--content-primary",
+        "--content-secondary",
+        "--content-tertiary",
+        "--accent-text",
+        "--focus-ring",
+        "--elevation-overlay-shadow",
+        "--text-body-sm",
+        "--text-label-sm",
+        "--text-caption",
+        "--rounded-lg",
+        "--rounded-md"
+      ]
+    },
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name for the trigger and menu, e.g. \"Model and effort\". Required."
+      },
+      {
+        "name": "models",
+        "type": "readonly ModelOption[]",
+        "required": false,
+        "description": "Available models shown in the first radio group."
+      },
+      {
+        "name": "model",
+        "type": "string",
+        "required": false,
+        "description": "Selected model id; controlled."
+      },
+      {
+        "name": "onModelChange",
+        "type": "((id: string) => void)",
+        "required": false,
+        "description": "Called with the chosen model id."
+      },
+      {
+        "name": "efforts",
+        "type": "readonly EffortOption[]",
+        "required": false,
+        "description": "Available effort options shown in the second radio group."
+      },
+      {
+        "name": "effort",
+        "type": "string",
+        "required": false,
+        "description": "Selected effort id; controlled."
+      },
+      {
+        "name": "onEffortChange",
+        "type": "((id: string) => void)",
+        "required": false,
+        "description": "Called with the chosen effort id."
+      },
+      {
+        "name": "modelLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Model",
+        "description": "Visible group label for models. Defaults to \"Model\"."
+      },
+      {
+        "name": "effortLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Effort",
+        "description": "Visible group label for efforts. Defaults to \"Effort\"."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Disable the trigger and prevent opening. Defaults to false."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the trigger button."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLButtonElement>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "ModelAndEffort",
+        "code": "export const ModelAndEffort = () => {\n  const [model, setModel] = useState(\"wrenfield-2\");\n  const [effort, setEffort] = useState(\"medium\");\n  const modelName = MODELS.find((option) => option.id === model)?.label ?? model;\n  const effortName = EFFORTS.find((option) => option.id === effort)?.label ?? effort;\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col items-start gap-2\">\n      <ModelSelector\n        label=\"模型与强度\"\n        modelLabel=\"模型\"\n        effortLabel=\"推理强度\"\n        models={MODELS}\n        model={model}\n        onModelChange={setModel}\n        efforts={EFFORTS}\n        effort={effort}\n        onEffortChange={setEffort}\n      />\n      <p role=\"status\" className=\"text-body-sm text-content-secondary\">\n        当前：{modelName} · {effortName}\n      </p>\n    </div>\n  );\n};"
+      }
+    ]
+  },
+  {
+    "name": "Plan",
+    "slug": "plan",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.7.0",
+    "description": "有序的计划步骤列表：每步带状态标记，标题行给出进度摘要，并复用 Trace 的折叠外壳；用于规划步骤，不展示工具调用。",
+    "meta": {
+      "name": "Plan",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.7.0",
+      "description": "有序的计划步骤列表：每步带状态标记，标题行给出进度摘要，并复用 Trace 的折叠外壳；用于规划步骤，不展示工具调用。",
+      "whenToUse": "Agent 在动手前或执行中列出分步计划，需要让读者看到每步状态和整体进度摘要时。",
+      "whenNotToUse": [
+        {
+          "case": "展示工具调用及其输入输出证据",
+          "useInstead": "ToolTimeline 或 ToolCall"
+        },
+        {
+          "case": "正在思考、还没有正式步骤清单",
+          "useInstead": "Reasoning"
+        },
+        {
+          "case": "展示可以真实测量的完成百分比",
+          "useInstead": "Progress"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "queued": "全部等待或尚未开始：标题状态点为中性圆点，摘要显示已完成步数。",
+        "running": "至少一步执行中：标题旋转弧播放，对应步骤显示旋转弧。",
+        "done": "全部步骤完成：标题切换为对勾，摘要显示全部完成。",
+        "error": "任一步骤失败：标题状态点切换为 error 色，失败步骤保留在列表中。",
+        "collapsed": "默认展开；可通过标题行的 disclosure 按钮折叠或由 open 控制。",
+        "reduced-motion": "行入场位移与状态交叉淡化立即完成。"
+      },
+      "limits": {
+        "order": "列表使用 ol 语义；每步 id 必须唯一。",
+        "label": "label 必填，成为有序列表的无障碍名称。",
+        "summary": "默认摘要文案为英文；需要本地化时传入 summary。",
+        "scope": "计划步骤不是工具调用；工具证据交给 ToolTimeline 或 Terminal。"
+      },
+      "aliases": [
+        "plan list",
+        "task plan",
+        "proposed plan"
+      ],
+      "replaces": [
+        "手写计划列表与步骤状态点"
+      ],
+      "example": "<Plan label=\"Refactor steps\" items={[{ id: \"read\", title: \"Read the sync hook\", status: \"done\" }, { id: \"edit\", title: \"Add a retry button\", status: \"running\" }]} />",
+      "counterExample": "<Plan items={[]} label=\"\" />（label 必填）",
+      "tokens": [
+        "--surface-default",
+        "--border-default",
+        "--content-primary",
+        "--content-secondary",
+        "--content-tertiary",
+        "--success-base",
+        "--error-base",
+        "--focus-ring",
+        "--text-body-sm",
+        "--text-caption",
+        "--motion-row-in-duration",
+        "--motion-row-in-timing-function",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function",
+        "--motion-swap-out-duration",
+        "--motion-swap-out-timing-function",
+        "--motion-swap-in-duration",
+        "--motion-swap-in-timing-function",
+        "--motion-spin-duration",
+        "--motion-spin-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name of the ordered plan list. Required."
+      },
+      {
+        "name": "heading",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Plan",
+        "description": "Visible heading shown in the trace shell. Defaults to \"Plan\"."
+      },
+      {
+        "name": "items",
+        "type": "PlanStep[]",
+        "required": true,
+        "description": "Ordered planning steps rendered from top to bottom."
+      },
+      {
+        "name": "summary",
+        "type": "string",
+        "required": false,
+        "description": "Localized progress summary shown in the heading row. Defaults to \"{done} of {total} steps done\"."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Expand the plan on mount when uncontrolled. Defaults to true."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled expanded state."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean) => void)",
+        "required": false,
+        "description": "Called when the disclosure requests an expand or collapse."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the trace shell."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "PlanSteps",
+        "code": "export const PlanSteps = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-2\">\n    <Plan\n      label=\"重构步骤\"\n      heading=\"计划\"\n      summary=\"已完成 1/3 步\"\n      items={[\n        { id: \"read\", title: \"读取同步 Hook\", status: \"done\" },\n        {\n          id: \"edit\",\n          title: \"在失败提示条上添加重试按钮\",\n          description: \"复用现有的重试回调。\",\n          status: \"running\",\n        },\n        { id: \"test\", title: \"运行同步测试\", status: \"queued\" },\n      ]}\n    />\n    <Plan\n      label=\"失败的计划\"\n      heading=\"计划\"\n      summary=\"已完成 1/2 步 · 1 步失败\"\n      defaultOpen\n      items={[\n        { id: \"read\", title: \"读取结账配置\", status: \"done\" },\n        { id: \"test\", title: \"运行部署检查\", status: \"error\" },\n      ]}\n    />\n  </div>\n);"
+      }
+    ]
+  },
+  {
     "name": "PromptInput",
     "slug": "prompt-input",
     "category": "Conversation",
@@ -2927,6 +3221,254 @@ export const registry: RegistryEntry[] = [
     ]
   },
   {
+    "name": "Reasoning",
+    "slug": "reasoning",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.7.0",
+    "description": "模型思考时展示的可折叠推理内容：有序步骤或自由文本、流式光标与状态，折叠交互由 Trace 提供无障碍 disclosure。",
+    "meta": {
+      "name": "Reasoning",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.7.0",
+      "description": "模型思考时展示的可折叠推理内容：有序步骤或自由文本、流式光标与状态，折叠交互由 Trace 提供无障碍 disclosure。",
+      "whenToUse": "模型还在推理、回答尚未开始时，把思考步骤或推理文本收成可展开的一段，并在结束后保留“思考了多久”的结论行。",
+      "whenNotToUse": [
+        {
+          "case": "执行工具或命令的进度与输出",
+          "useInstead": "ToolTimeline 或 Terminal"
+        },
+        {
+          "case": "只等待一句话状态、没有可展开内容",
+          "useInstead": "StatusIndicator"
+        },
+        {
+          "case": "正式的步骤清单与进度摘要",
+          "useInstead": "Plan"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "thinking": "思考中：状态标记显示旋转弧，默认展开时末尾显示流式光标。",
+        "done": "已完成：状态标记换成对勾，默认不显示光标，标题可改为“已思考 N 秒”。",
+        "error": "失败：状态标记切换为 error 色，推理内容保留。",
+        "collapsed": "折叠：只显示标题行与状态，不渲染面板内容。",
+        "streaming": "streaming 显式控制末尾光标；缺省时仅在 thinking 状态显示。",
+        "reduced-motion": "步骤入场位移和光标闪烁移除，光标保持可见但静止。"
+      },
+      "limits": {
+        "steps": "步骤按顺序渲染为 ol；每步 id 必须唯一。",
+        "streaming": "光标只挂在最后一步或自由文本末尾；只做流式指示，不做计时。",
+        "body": "需要可展开内容；steps 与 children 都没有时不渲染面板。"
+      },
+      "aliases": [
+        "chain of thought",
+        "reasoning steps",
+        "thinking disclosure",
+        "work log"
+      ],
+      "replaces": [
+        "手写 details/summary 思考过程"
+      ],
+      "example": "<Reasoning title=\"Thinking through the fix\" status=\"thinking\" steps={[{ id: \"hook\", text: \"Reuse the retry callback.\" }]} />",
+      "counterExample": "<Reasoning title=\"Thinking\" status=\"thinking\" defaultOpen />（没有 steps 或 children，没有可展开内容）",
+      "tokens": [
+        "--surface-default",
+        "--border-default",
+        "--content-primary",
+        "--content-secondary",
+        "--content-tertiary",
+        "--success-base",
+        "--error-base",
+        "--focus-ring",
+        "--motion-row-in-duration",
+        "--motion-row-in-timing-function",
+        "--motion-caret-blink-duration",
+        "--motion-caret-blink-timing-function",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function",
+        "--motion-swap-out-duration",
+        "--motion-swap-out-timing-function",
+        "--motion-swap-in-duration",
+        "--motion-swap-in-timing-function",
+        "--motion-spin-duration",
+        "--motion-spin-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Visible heading describing the reasoning state, e.g. \"Thinking\" or \"Thought for 4 seconds\". Required."
+      },
+      {
+        "name": "status",
+        "type": "undefined | \"thinking\" | \"done\" | \"error\"",
+        "required": false,
+        "defaultValue": "thinking",
+        "description": "Reasoning status: thinking keeps the spinner; done and error stop it. Defaults to \"thinking\"."
+      },
+      {
+        "name": "steps",
+        "type": "ReasoningStep[]",
+        "required": false,
+        "description": "Ordered reasoning steps rendered in the collapsible panel."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Free-form reasoning copy rendered when steps are omitted."
+      },
+      {
+        "name": "streaming",
+        "type": "boolean",
+        "required": false,
+        "description": "Show the streaming caret at the end of the copy. Defaults to true while thinking."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Start expanded when uncontrolled."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled expanded state."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean) => void)",
+        "required": false,
+        "description": "Called when the disclosure requests an expand or collapse."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the trace shell."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "ReasoningSteps",
+        "code": "export const ReasoningSteps = () => {\n  const [open, setOpen] = useState(true);\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <Reasoning\n        title=\"正在思考修复方案\"\n        status=\"thinking\"\n        open={open}\n        onOpenChange={setOpen}\n        steps={[\n          { id: \"hook\", text: \"失败提示条已经拿到同步失败状态。\" },\n          { id: \"retry\", text: \"Hook 已经暴露重试回调，可以直接复用。\" },\n        ]}\n      />\n      <Reasoning\n        title=\"已思考 3 秒\"\n        status=\"done\"\n        defaultOpen\n        steps={[\n          { id: \"reuse\", text: \"复用现有的重试回调，不新增请求状态。\" },\n          { id: \"test\", text: \"补一条点击路径测试。\" },\n        ]}\n      />\n    </div>\n  );\n};"
+      }
+    ]
+  },
+  {
+    "name": "Sources",
+    "slug": "sources",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.7.0",
+    "description": "可访问的引用来源有序列表：每项是可键盘触达的外部链接，展示标题与域名，并与 InlineCitation 的编号顺序对应。",
+    "meta": {
+      "name": "Sources",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.7.0",
+      "description": "可访问的引用来源有序列表：每项是可键盘触达的外部链接，展示标题与域名，并与 InlineCitation 的编号顺序对应。",
+      "whenToUse": "回答中引用了来源后，在正文下方列出每条来源的标题、域名和链接，方便读者与键盘用户逐一打开。",
+      "whenNotToUse": [
+        {
+          "case": "只在正文里标注单条引用，不需要独立列表",
+          "useInstead": "InlineCitation"
+        },
+        {
+          "case": "需要多条摘要卡片的复杂预览",
+          "useInstead": "HoverCard"
+        },
+        {
+          "case": "只是普通的标签或计数",
+          "useInstead": "Badge"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "cited": "列出每条来源：序号与 InlineCitation 编号一致，标题为链接文本，下方显示域名。",
+        "empty": "items 为空时不渲染任何内容（when citing）。",
+        "reduced-motion": "没有动画；链接状态仅做颜色过渡并在 reduced motion 下保持可用。"
+      },
+      "limits": {
+        "label": "label 必填，成为有序列表的无障碍名称；heading 可选，用于可见标题。",
+        "order": "按引用顺序排列，列表使用 ol 语义；序号圆点 aria-hidden，不重复播报。",
+        "href": "href 由调用方提供并直接渲染为同标签页链接，不强制 target=_blank。",
+        "trailing": "不包含关闭或折叠动作；来源列表始终可见，便于辅助技术线性读取。"
+      },
+      "aliases": [
+        "source list",
+        "cited sources",
+        "references"
+      ],
+      "replaces": [
+        "手写脚注链接列表"
+      ],
+      "example": "<Sources heading=\"Sources\" label=\"Cited sources\" items={[{ id: \"wrenfield\", title: \"Battery guide\", domain: \"wrenfield.com\", href: \"https://wrenfield.com/battery-guide\" }]} />",
+      "counterExample": "<Sources items={[]} label=\"\" />（label 必填；空列表不渲染）",
+      "tokens": [
+        "--surface-muted",
+        "--border-default",
+        "--border-strong",
+        "--content-primary",
+        "--content-secondary",
+        "--accent-text",
+        "--focus-ring",
+        "--text-label-md",
+        "--text-caption",
+        "--text-body-sm"
+      ]
+    },
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name of the ordered source list. Required."
+      },
+      {
+        "name": "heading",
+        "type": "string",
+        "required": false,
+        "description": "Optional visible heading above the list."
+      },
+      {
+        "name": "items",
+        "type": "SourceItem[]",
+        "required": true,
+        "description": "Cited sources in citation order; the rendered list is empty when items is empty."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the wrapper."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "CitedSources",
+        "code": "export const CitedSources = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-4\">\n    <p className=\"text-body-sm leading-6 text-content-primary\">\n      寒冷天气续航{\" \"}\n      <InlineCitation\n        label=\"来源 1：wrenfield.com\"\n        domain=\"wrenfield.com\"\n        title=\"电动自行车电池寿命与健康\"\n      >\n        1\n      </InlineCitation>{\" \"}\n      是最有说服力的角度；\n      <InlineCitation\n        label=\"来源 2：ebike-review.com\"\n        domain=\"ebike-review.com\"\n        title=\"寒冷天气续航实测\"\n      >\n        2\n      </InlineCitation>{\" \"}\n      覆盖冬季续航。\n    </p>\n    <Sources\n      heading=\"来源\"\n      label=\"引用来源\"\n      items={[\n        {\n          id: \"wrenfield\",\n          title: \"电动自行车电池寿命与健康：2026 买家指南\",\n          domain: \"wrenfield.com\",\n          href: \"https://wrenfield.com/battery-guide\",\n        },\n        {\n          id: \"review\",\n          title: \"寒冷天气续航实测\",\n          domain: \"ebike-review.com\",\n          href: \"https://ebike-review.com/cold-weather-range\",\n        },\n      ]}\n    />\n  </div>\n);"
+      }
+    ]
+  },
+  {
     "name": "StatusIndicator",
     "slug": "status-indicator",
     "category": "Conversation",
@@ -3173,6 +3715,155 @@ export const registry: RegistryEntry[] = [
       {
         "name": "Streaming",
         "code": "export const Streaming = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-4\">\n    <StreamingText\n      variant=\"fade\"\n      blocks={[\n        \"Based on your marketing meeting, I noticed that battery life is a major focus for the SEO team.\",\n        \"Prompt volumes exceed 5,000 a week, so it is a good one to focus on.\",\n      ]}\n    />\n    <StreamingText variant=\"caret\" text=\"I pulled the top 25 videos\" streaming />\n    <StreamingText variant=\"typewriter\" text=\"I can help with that. Let me pull the numbers.\" />\n    <StreamingText\n      variant=\"markdown\"\n      segments={[\n        { id: \"lead\", content: \"The strongest angle is \" },\n        { id: \"commit\", content: \"battery life\", emphasis: true },\n        { id: \"tail\", content: \" — it drives 40% of buyer questions.\" },\n      ]}\n    />\n  </div>\n);"
+      }
+    ]
+  },
+  {
+    "name": "Terminal",
+    "slug": "terminal",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.7.0",
+    "description": "带流式输出、状态词与复制命令的终端命令块：等宽输出面复用 Trace 外壳与 CodeBlock 的剪贴板契约，支持本地化标签。",
+    "meta": {
+      "name": "Terminal",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.7.0",
+      "description": "带流式输出、状态词与复制命令的终端命令块：等宽输出面复用 Trace 外壳与 CodeBlock 的剪贴板契约，支持本地化标签。",
+      "whenToUse": "Agent 执行一条 shell 命令并逐行返回输出时，展示命令、状态和可复制的命令文本。",
+      "whenNotToUse": [
+        {
+          "case": "展示普通代码片段或补丁而不是命令",
+          "useInstead": "CodeBlock"
+        },
+        {
+          "case": "多个步骤需要按顺序列出状态",
+          "useInstead": "ToolTimeline"
+        },
+        {
+          "case": "命令还没有输出、只需要等待状态",
+          "useInstead": "StatusIndicator"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "queued": "等待执行：标题行状态点为中性圆点，状态词默认 Queued。",
+        "running": "执行中：旋转弧播放，状态词默认 Running；可配合 streaming 显示光标。",
+        "done": "完成：状态标记切换为对勾，状态词默认 Done。",
+        "error": "失败：状态点切换为 error 色，状态词默认 Error。",
+        "copy": "复制命令：复制成功或失败都保持固定宽度并更新可见标签和 role=status 播报。",
+        "reduced-motion": "光标闪烁与状态过渡移除，命令、输出和状态词保持可见。"
+      },
+      "limits": {
+        "copy": "复制的是去掉末尾换行的 command 文本，不包含输出；失败时不禁用按钮，可重复点击。",
+        "output": "输出保留换行并自动换行，长命令与长行在 320px 宽度内不会撑破页面。",
+        "label": "label 必填，成为终端分组的无障碍名称；标题默认 Terminal，可传 title 本地化。",
+        "labels": "默认状态词与复制文案为英文；需要本地化时传入 labels。"
+      },
+      "aliases": [
+        "shell block",
+        "command output",
+        "terminal block"
+      ],
+      "replaces": [
+        "手写 pre + 复制命令按钮"
+      ],
+      "example": "<Terminal label=\"Test run\" command=\"pnpm test src/sync\" status=\"done\" output=\"✓ 3 tests passed\" />",
+      "counterExample": "<Terminal command=\"pnpm build\" />（label 必填）",
+      "tokens": [
+        "--surface-default",
+        "--surface-raised",
+        "--surface-raised-high",
+        "--border-default",
+        "--content-primary",
+        "--content-secondary",
+        "--content-tertiary",
+        "--accent-text",
+        "--error-base",
+        "--success-base",
+        "--focus-ring",
+        "--font-mono",
+        "--text-code",
+        "--text-label-sm",
+        "--text-caption",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function",
+        "--motion-caret-blink-duration",
+        "--motion-caret-blink-timing-function",
+        "--motion-row-in-duration",
+        "--motion-row-in-timing-function",
+        "--motion-spin-duration",
+        "--motion-spin-timing-function",
+        "--motion-swap-out-duration",
+        "--motion-swap-out-timing-function",
+        "--motion-swap-in-duration",
+        "--motion-swap-in-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name of the terminal group. Required."
+      },
+      {
+        "name": "command",
+        "type": "string",
+        "required": true,
+        "description": "Shell command shown after the prompt. Required."
+      },
+      {
+        "name": "output",
+        "type": "string",
+        "required": false,
+        "description": "Output text printed under the command; newlines are preserved."
+      },
+      {
+        "name": "status",
+        "type": "undefined | \"queued\" | \"running\" | \"done\" | \"error\"",
+        "required": false,
+        "defaultValue": "running",
+        "description": "Command state shown by the status mark and state word. Defaults to \"running\"."
+      },
+      {
+        "name": "streaming",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Show the streaming caret under the output. Defaults to false."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Terminal",
+        "description": "Visible heading of the trace shell. Defaults to \"Terminal\"."
+      },
+      {
+        "name": "labels",
+        "type": "TerminalLabels",
+        "required": false,
+        "description": "Localized copy feedback, prompt prefix and state words."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the trace shell."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "TerminalRuns",
+        "code": "export const TerminalRuns = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Terminal\n      label=\"测试运行\"\n      title=\"终端\"\n      command=\"pnpm test src/sync\"\n      status=\"running\"\n      streaming\n      output={\"RUN  v3.2.4 /app\\n✓ 重试失败的同步\"}\n      labels={{\n        copy: \"复制命令\",\n        copied: \"已复制\",\n        failed: \"复制失败\",\n        ariaLabel: \"复制命令\",\n        status: { queued: \"等待\", running: \"运行中\", done: \"已完成\", error: \"失败\" },\n      }}\n    />\n    <Terminal\n      label=\"构建命令\"\n      title=\"终端\"\n      command=\"pnpm build\"\n      status=\"done\"\n      output={\"✓ 1.2 秒内完成构建\"}\n      labels={{\n        copy: \"复制命令\",\n        copied: \"已复制\",\n        failed: \"复制失败\",\n        ariaLabel: \"复制命令\",\n        status: { queued: \"等待\", running: \"运行中\", done: \"已完成\", error: \"失败\" },\n      }}\n    />\n  </div>\n);"
       }
     ]
   },
@@ -3425,6 +4116,171 @@ export const registry: RegistryEntry[] = [
     ]
   },
   {
+    "name": "Trace",
+    "slug": "trace",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.7.0",
+    "description": "共享的 Agent 步骤外壳：一张卡片承载状态标记、标题、可选 meta、尾部动作和可折叠详情；展开即时改变布局，仅 opacity / translate 过渡。",
+    "meta": {
+      "name": "Trace",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.7.0",
+      "description": "共享的 Agent 步骤外壳：一张卡片承载状态标记、标题、可选 meta、尾部动作和可折叠详情；展开即时改变布局，仅 opacity / translate 过渡。",
+      "whenToUse": "展示 Agent 工作流里的单个步骤（推理、计划、终端命令等），并让 Reasoning、Plan、Terminal 共享同一套标题行与折叠交互时。",
+      "whenNotToUse": [
+        {
+          "case": "展开后要展示工具调用的输入输出证据",
+          "useInstead": "ToolCall"
+        },
+        {
+          "case": "多个工具调用需要排在竖轨上展示进度",
+          "useInstead": "ToolTimeline"
+        },
+        {
+          "case": "只是静态信息卡片，没有状态或折叠",
+          "useInstead": "Card"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "queued": "等待：状态标记显示中性圆点。",
+        "running": "执行中：旋转弧播放，标题经 sr-only 补全 Running 状态。",
+        "done": "完成：旋转弧交叉淡化为对勾。",
+        "error": "失败：圆点切换为 error 色。",
+        "collapsed": "默认折叠，只显示标题行；有 children 时标题行是 disclosure 触发按钮。",
+        "expanded": "展开面板显示 children；只有 opacity / translate 过渡，不做高度动画。",
+        "action": "action 作为触发按钮的兄弟节点渲染，不进入触发按钮的无障碍名称。",
+        "static": "collapsible=false 或没有 children 时只渲染标题行，children 仍直接显示在分隔线下方。",
+        "reduced-motion": "chevron 旋转与面板淡入位移立即完成，面板直接显示。"
+      },
+      "limits": {
+        "layout": "展开即时改变布局，不得对 height 或 grid-template 做过渡。",
+        "heading": "title 必填；标题单行省略，完整标题与状态名仍可被辅助技术读取。",
+        "action": "action 放在触发按钮之外，避免按钮内嵌套按钮。",
+        "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除。"
+      },
+      "aliases": [
+        "agent step shell",
+        "trace step",
+        "step card"
+      ],
+      "replaces": [
+        "手写步骤行 + 折叠面板"
+      ],
+      "example": "<Trace title=\"Read the sync hook\" status=\"done\" meta=\"12 lines\" defaultOpen><p>Reuses the existing retry callback.</p></Trace>",
+      "counterExample": "<Trace title=\"Read the sync hook\" status=\"done\" action={<button>复制</button>}>{/* 可折叠时 action 不放进 trigger 内部 */}</Trace>",
+      "tokens": [
+        "--surface-default",
+        "--surface-muted",
+        "--border-default",
+        "--content-primary",
+        "--content-secondary",
+        "--content-tertiary",
+        "--success-base",
+        "--error-base",
+        "--focus-ring",
+        "--rounded-lg",
+        "--text-caption",
+        "--text-label-sm",
+        "--text-body-sm",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function",
+        "--motion-row-in-duration",
+        "--motion-row-in-timing-function",
+        "--motion-spin-duration",
+        "--motion-spin-timing-function",
+        "--motion-swap-out-duration",
+        "--motion-swap-out-timing-function",
+        "--motion-swap-in-duration",
+        "--motion-swap-in-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Visible step heading. Required."
+      },
+      {
+        "name": "status",
+        "type": "undefined | \"queued\" | \"running\" | \"done\" | \"error\"",
+        "required": false,
+        "defaultValue": "queued",
+        "description": "Step status shown by the status mark and screen-reader suffix. Defaults to \"queued\"."
+      },
+      {
+        "name": "meta",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Optional trailing metadata rendered at the end of the heading row."
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Optional decorative leading icon shown next to the status mark."
+      },
+      {
+        "name": "action",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Optional trailing action rendered as a sibling of the disclosure trigger."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Detail revealed below the heading; omit for a heading-only step."
+      },
+      {
+        "name": "collapsible",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Wrap the heading in a disclosure button when children exist. Defaults to true."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Start expanded when uncontrolled."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled expanded state."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean) => void)",
+        "required": false,
+        "description": "Called when the trigger requests an expand or collapse."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the card shell."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "TraceSteps",
+        "code": "export const TraceSteps = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-2\">\n    <Trace title=\"已读取同步 Hook\" status=\"done\" meta=\"12 行\" defaultOpen>\n      <p>Hook 已经维护 pending 与 failed 状态，失败提示条可以直接调用重试回调。</p>\n    </Trace>\n    <Trace title=\"正在运行同步测试\" status=\"running\" meta=\"2 个套件\" />\n    <Trace title=\"等待更新更新日志\" status=\"queued\" />\n  </div>\n);"
+      }
+    ]
+  },
+  {
     "name": "Menu",
     "slug": "menu",
     "category": "Navigation",
@@ -3459,6 +4315,9 @@ export const registry: RegistryEntry[] = [
         "Menu.Item": "一条命令；data-highlighted 表示键盘高亮。",
         "Menu.Group": "动作分组。",
         "Menu.GroupLabel": "分组标题。",
+        "Menu.RadioGroup": "受控的单选分组；value / onValueChange 由调用方维护。",
+        "Menu.RadioItem": "分组内的单选项，向辅助技术暴露 menuitemradio 与 aria-checked；默认 closeOnClick=false，选中后保持菜单打开以便连续选择。",
+        "Menu.RadioItemIndicator": "选中项的勾选标记。",
         "Menu.Separator": "分组之间的分隔线。"
       },
       "limits": {
@@ -3478,7 +4337,8 @@ export const registry: RegistryEntry[] = [
         "--surface-muted",
         "--border-default",
         "--elevation-overlay-shadow",
-        "--focus-ring"
+        "--focus-ring",
+        "--accent-text"
       ],
       "counterExample": "<Menu><Menu.Trigger>状态</Menu.Trigger><Menu.Content><Menu.Item>已完成</Menu.Item></Menu.Content></Menu>"
     },
@@ -4322,12 +5182,18 @@ export const categories: { name: string; components: string[] }[] = [
       "message",
       "message-rail",
       "message-scroller",
+      "model-selector",
+      "plan",
       "prompt-input",
       "questionnaire",
+      "reasoning",
+      "sources",
       "status-indicator",
       "streaming-text",
+      "terminal",
       "tool-call",
-      "tool-timeline"
+      "tool-timeline",
+      "trace"
     ]
   },
   {

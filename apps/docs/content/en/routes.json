@@ -67,7 +67,10 @@
         "/docs/patterns/ai/clarify",
         "/docs/patterns/ai/long-task",
         "/docs/patterns/ai/failure-retry",
-        "/docs/patterns/ai/long-conversation"
+        "/docs/patterns/ai/long-conversation",
+        "/docs/patterns/ai/basic-answer",
+        "/docs/patterns/ai/coding-agent",
+        "/docs/patterns/ai/composer"
       ]
     },
     {
@@ -84,12 +87,18 @@
         "/docs/components/message",
         "/docs/components/message-rail",
         "/docs/components/message-scroller",
+        "/docs/components/model-selector",
+        "/docs/components/plan",
         "/docs/components/prompt-input",
         "/docs/components/questionnaire",
+        "/docs/components/reasoning",
+        "/docs/components/sources",
         "/docs/components/status-indicator",
         "/docs/components/streaming-text",
+        "/docs/components/terminal",
         "/docs/components/tool-call",
-        "/docs/components/tool-timeline"
+        "/docs/components/tool-timeline",
+        "/docs/components/trace"
       ]
     },
     {
@@ -156,12 +165,18 @@
     "/docs/components/message",
     "/docs/components/message-rail",
     "/docs/components/message-scroller",
+    "/docs/components/model-selector",
+    "/docs/components/plan",
     "/docs/components/prompt-input",
     "/docs/components/questionnaire",
+    "/docs/components/reasoning",
+    "/docs/components/sources",
     "/docs/components/status-indicator",
     "/docs/components/streaming-text",
+    "/docs/components/terminal",
     "/docs/components/tool-call",
     "/docs/components/tool-timeline",
+    "/docs/components/trace",
     "/docs/components/menu",
     "/docs/components/tabs",
     "/docs/components/dialog",
@@ -178,6 +193,9 @@
     "/docs/patterns/ai/long-task",
     "/docs/patterns/ai/failure-retry",
     "/docs/patterns/ai/long-conversation",
+    "/docs/patterns/ai/basic-answer",
+    "/docs/patterns/ai/coding-agent",
+    "/docs/patterns/ai/composer",
     "/docs/resources/design-md",
     "/docs/resources/registry",
     "/docs/resources/changelog"
@@ -274,7 +292,7 @@
       "kind": "component-index",
       "title": "Components",
       "heading": "Components",
-      "description": "Browse all 20 components and 16 AI Elements, plus the 6 AI Patterns that compose them — each with usage rules, live demos, and accessibility notes.",
+      "description": "Browse all 20 components and 22 AI Elements, plus the 9 AI Patterns that compose them — each with usage rules, live demos, and accessibility notes.",
       "navLabel": "Components",
       "toc": [
         {
@@ -309,7 +327,7 @@
       "kind": "ai-pattern-index",
       "title": "AI Patterns",
       "heading": "AI Patterns",
-      "description": "Agent patterns built from Conversation components, with scripted demos for research, permission, clarification, artifacts, retry, and long threads.",
+      "description": "Agent patterns built from Conversation components, with scripted demos for a basic answer, research, coding, permission, clarification, artifacts, a composer, retry, and long threads.",
       "navLabel": "AI Patterns",
       "toc": [
         {
@@ -519,6 +537,116 @@
       "heading": "Long conversation",
       "description": "A multi-turn thread grows past the viewport; user turns sit in Bubble, assistant turns render as Markdown, and the message rail previews and jumps to any user message while the scroller follows new messages.",
       "navLabel": "Long conversation",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "decisions",
+          "label": "Decision points"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
+    },
+    "/docs/patterns/ai/basic-answer": {
+      "kind": "ai-pattern",
+      "slug": "basic-answer",
+      "title": "Basic answer",
+      "heading": "Basic answer",
+      "description": "Ask a direct question; the assistant shows a thinking status, streams a short Markdown answer with an inline citation, and lists the source below without any tool work.",
+      "navLabel": "Basic answer",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
+    },
+    "/docs/patterns/ai/coding-agent": {
+      "kind": "ai-pattern",
+      "slug": "coding-agent",
+      "title": "Coding agent",
+      "heading": "Coding agent",
+      "description": "Ask for a code change; the agent shows its reasoning, writes a plan and pauses for approval, edits files, runs tests in a Terminal, then commits a Markdown summary with a code block.",
+      "navLabel": "Coding agent",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "decisions",
+          "label": "Decision points"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
+    },
+    "/docs/patterns/ai/composer": {
+      "kind": "ai-pattern",
+      "slug": "composer",
+      "title": "Composer",
+      "heading": "Composer",
+      "description": "Write in a composer with removable attachments and a combined model and effort trigger in the toolbar; send an attachment-only draft, pause on a failed send, retry with Enter, stop while generating, and read the follow-up answer.",
+      "navLabel": "Composer",
       "toc": [
         {
           "id": "demo",
@@ -917,6 +1045,54 @@
       "heading": "ToolTimeline",
       "description": "Ordered tool rows on a vertical rail; new rows enter with row-in and state dots crossfade from a spinning arc to a checkmark.",
       "navLabel": "ToolTimeline"
+    },
+    "/docs/components/model-selector": {
+      "kind": "component",
+      "slug": "model-selector",
+      "title": "ModelSelector",
+      "heading": "ModelSelector",
+      "description": "Controlled model and effort picker: one combined “Model · Effort” trigger opens grouped radio items in a menu and calls the matching callback without storing selection.",
+      "navLabel": "ModelSelector"
+    },
+    "/docs/components/plan": {
+      "kind": "component",
+      "slug": "plan",
+      "title": "Plan",
+      "heading": "Plan",
+      "description": "Ordered plan of work with a per-step status mark and done-count summary; reuses the Trace shell and collapses from its heading row.",
+      "navLabel": "Plan"
+    },
+    "/docs/components/reasoning": {
+      "kind": "component",
+      "slug": "reasoning",
+      "title": "Reasoning",
+      "heading": "Reasoning",
+      "description": "Collapsible reasoning copy shown while a model thinks: ordered steps or free-form text, a streaming caret and status, with the Trace disclosure supplying keyboard and screen-reader semantics.",
+      "navLabel": "Reasoning"
+    },
+    "/docs/components/sources": {
+      "kind": "component",
+      "slug": "sources",
+      "title": "Sources",
+      "heading": "Sources",
+      "description": "Accessible ordered list of cited sources: each item is a keyboard-reachable link with its title and domain, ordered to match InlineCitation numbers.",
+      "navLabel": "Sources"
+    },
+    "/docs/components/terminal": {
+      "kind": "component",
+      "slug": "terminal",
+      "title": "Terminal",
+      "heading": "Terminal",
+      "description": "Shell command block with streamed monospace output, a status word and command copy feedback that follows CodeBlock's clipboard contract.",
+      "navLabel": "Terminal"
+    },
+    "/docs/components/trace": {
+      "kind": "component",
+      "slug": "trace",
+      "title": "Trace",
+      "heading": "Trace",
+      "description": "Shared Agent step shell: one card with a status mark, heading, optional meta or action and an optional collapsible detail body; expansion changes layout immediately and animates only opacity and translate.",
+      "navLabel": "Trace"
     },
     "/docs/components/menu": {
       "kind": "component",

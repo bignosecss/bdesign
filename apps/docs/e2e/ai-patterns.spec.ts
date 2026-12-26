@@ -404,7 +404,7 @@ test.describe("AI pattern routes and information architecture", () => {
       for (const element of pattern.elements) covered.add(element.component);
     }
     expect(conversationNames.every((name) => covered.has(name))).toBe(true);
-    expect(covered.size).toBe(16);
+    expect(covered.size).toBe(22);
 
     for (const component of conversationNames) {
       const slug = componentSlug(component);
@@ -947,7 +947,12 @@ test.describe("responsive layout", () => {
           const slug = logical.split("/").pop() ?? "";
           const target = stage(page, slug);
           await target.scrollIntoViewIfNeeded();
-          if (slug === "research-answer" || slug === "long-task" || slug === "long-conversation") {
+          if (
+            slug === "research-answer" ||
+            slug === "long-task" ||
+            slug === "long-conversation" ||
+            slug === "basic-answer"
+          ) {
             await expect(target).toHaveAttribute("data-scenario-phase", "done", {
               timeout: 12_000,
             });
@@ -1031,5 +1036,290 @@ test.describe("responsive layout", () => {
     } finally {
       await context.close();
     }
+  });
+});
+
+test.describe("wave one patterns", () => {
+  function stageHasNoMotion(target: ReturnType<typeof stage>) {
+    return target.evaluate((node) => {
+      const elements = [node, ...node.querySelectorAll("*")];
+      const running = elements.filter((element) => {
+        const style = getComputedStyle(element);
+        return (
+          (style.animationName !== "none" && style.animationPlayState === "running") ||
+          (style.transitionProperty !== "none" && style.transitionDuration !== "0s")
+        );
+      });
+      return {
+        running: running.length,
+        animations: node.getAnimations({ subtree: true }).length,
+      };
+    });
+  }
+
+  test("basic answer streams a cited Markdown reply with actions, an InlineCitation card and Sources", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const target = await openPattern(page, "basic-answer");
+    await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 12_000 });
+    await expect(target).toContainText("Answered");
+    await expect(target).toContainText("Annual plans can be refunded within 14 days of purchase");
+    await expect(target).toContainText(
+      "After the 14-day window, the plan renews monthly and you can cancel at any time.",
+    );
+
+    const citation = target.getByRole("button", { name: "Source 1: wrenfield.com" });
+    await citation.focus();
+    await expect(page.getByRole("tooltip")).toContainText("Refund policy for annual plans");
+    await page.keyboard.press("Escape");
+
+    const sources = target.getByRole("list", { name: "Cited sources" });
+    await expect(sources.getByRole("listitem")).toHaveCount(1);
+    const sourceLink = sources.getByRole("link", { name: "Refund policy for annual plans" });
+    await expect(sourceLink).toHaveAttribute("href", "https://wrenfield.com/refund-policy");
+    await expect(sources).toContainText("wrenfield.com");
+
+    const assistant = target.getByRole("group", { name: "Assistant message" });
+    await assistant.focus();
+    const copy = assistant.getByRole("button", { name: "Copy answer" });
+    await expect(copy).toBeVisible();
+    await copy.click();
+    await expect(assistant.getByRole("button", { name: "Copied" })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+      "Annual plans can be refunded within 14 days of purchase.",
+    );
+
+    const input = target.getByRole("textbox", { name: "Message" });
+    await input.fill("Any catch?");
+    await input.press("Enter");
+    await expect(input).toHaveValue("");
+
+    await frame(page, "basic-answer")
+      .getByRole("button", { name: "Replay Basic answer demo" })
+      .click();
+    await expect(target).toHaveAttribute("data-scenario-step", "0");
+    await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 12_000 });
+    await expect(target).toContainText("Answered");
+  });
+
+  test("coding agent pauses for plan approval, runs edits and tests, and supports stopping", async ({
+    page,
+  }) => {
+    const target = await openPattern(page, "coding-agent");
+    await expect(target).toHaveAttribute("data-scenario-gate", "approve-plan", {
+      timeout: 12_000,
+    });
+    await expect(target).toContainText("Apply the plan and run the tests?");
+    await expect(target).toContainText("0 of 4 steps done");
+    await expect(target.locator("[data-plan-step]")).toHaveCount(4);
+    await expect(target.locator("[data-terminal]")).toHaveCount(0);
+
+    const reasoning = target.getByRole("button", { name: /Thought for 3 seconds/i });
+    await expect(reasoning).toHaveAttribute("aria-expanded", "false");
+    await expect(reasoning).toHaveAccessibleName(/Done/);
+    await reasoning.focus();
+    await page.keyboard.press("Enter");
+    await expect(reasoning).toHaveAttribute("aria-expanded", "true");
+    await expect(target).toContainText("Reuse the retry callback from the sync hook.");
+    await page.keyboard.press("Enter");
+    await expect(reasoning).toHaveAttribute("aria-expanded", "false");
+
+    const apply = target.getByRole("button", { name: "Apply plan", exact: true });
+    const stop = target.getByRole("button", { name: "Stop", exact: true });
+    const [applyBox, stopBox] = await Promise.all([apply.boundingBox(), stop.boundingBox()]);
+    expect(applyBox && stopBox && Math.abs(applyBox.width - stopBox.width) <= 1).toBe(true);
+
+    await apply.click();
+    await expect(target).toContainText("Plan approved — editing files");
+    await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 12_000 });
+    await expect(target).toContainText("4 of 4 steps done");
+    await expect(target).toContainText("Edited 2 files");
+    await expect(target.locator("[data-terminal]")).toHaveCount(1);
+    await expect(target.locator("[data-trace]")).toHaveCount(3);
+    await expect(target).toContainText(/RUN\s+v3\.2\.4 \/app/);
+    await expect(target).toContainText(/Tests\s+3 passed \(3\)/);
+    await expect(target).toContainText("Added a Retry button to the failed sync banner.");
+    await expect(target.locator("[data-code-block]")).toHaveCount(1);
+    await expect(target).toContainText('IconButton label="Retry sync"');
+
+    await frame(page, "coding-agent")
+      .getByRole("button", { name: "Replay Coding agent demo" })
+      .click();
+    await expect(target).toHaveAttribute("data-scenario-gate", "approve-plan", {
+      timeout: 12_000,
+    });
+    await target.getByRole("button", { name: "Stop", exact: true }).click();
+    await expect(target).toContainText("Stopped — no files changed");
+    await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 12_000 });
+    await expect(target).toContainText("Stopped before editing — no files changed.");
+    await expect(target.locator("[data-terminal]")).toHaveCount(0);
+    await expect(target).toContainText("0 of 4 steps done");
+  });
+
+  test("composer sends an attachment-only draft, handles a failed send, retries with Enter and stops", async ({
+    page,
+  }) => {
+    const target = await openPattern(page, "composer");
+    await expect(target).toHaveAttribute("data-scenario-gate", "send", { timeout: 10_000 });
+    const textarea = target.getByRole("textbox", { name: "Message" });
+    await expect(textarea).toBeEnabled();
+    await expect(target.getByRole("button", { name: "Remove brief.pdf" })).toBeVisible();
+    await expect(target.getByRole("button", { name: "Send" })).toBeEnabled();
+    await expect(target).toContainText("Press Enter or Send to send the attachment-only draft.");
+
+    const trigger = target.getByRole("button", { name: "Model and effort: Wrenfield 2 · Medium" });
+    await trigger.click();
+    const menu = page.getByRole("menu", { name: "Model and effort" });
+    await expect(menu).toBeVisible();
+    await menu.getByRole("menuitemradio", { name: "High", exact: true }).click();
+    await menu.getByRole("menuitemradio", { name: "Wrenfield 1", exact: true }).click();
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(
+      target.getByRole("button", { name: "Model and effort: Wrenfield 1 · High" }),
+    ).toBeVisible();
+
+    await textarea.focus();
+    await page.keyboard.press("Enter");
+    await expect(target).toContainText("Attachment only");
+    const form = target.locator("form");
+    await expect(form).toHaveAttribute("aria-busy", "true");
+    await expect(target.getByRole("button", { name: "Stop generating" })).toBeVisible();
+    await expect(target.getByRole("button", { name: "Remove brief.pdf" })).toHaveCount(0);
+    await expect(
+      target.getByRole("button", { name: "Model and effort: Wrenfield 1 · High" }),
+    ).toBeDisabled();
+
+    await expect(target).toHaveAttribute("data-scenario-gate", "retry", { timeout: 10_000 });
+    await expect(target.getByRole("alert")).toHaveText("The message could not be sent. Try again.");
+    await expect(textarea).toHaveAttribute("aria-invalid", "true");
+    await expect(target.locator('[data-part="shell"]')).toHaveClass(/border-error-base/);
+    await expect(target.getByRole("button", { name: "Remove brief.pdf" })).toBeVisible();
+    await expect(target.getByRole("button", { name: "Send" })).toBeEnabled();
+
+    await textarea.focus();
+    await page.keyboard.press("Enter");
+    await expect(target).not.toHaveAttribute("data-scenario-gate", "retry");
+    await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 10_000 });
+    await expect(target.getByRole("alert")).toHaveCount(0);
+    await expect(target).toContainText("Here is a launch email draft built from brief.pdf:");
+    await expect(target).toContainText("Cold-weather battery life, explained");
+    await expect(target).toContainText("Drafted the launch email");
+    await expect(target.getByRole("button", { name: "Send" })).toBeVisible();
+
+    await frame(page, "composer").getByRole("button", { name: "Replay Composer demo" }).click();
+    await expect(target).toHaveAttribute("data-scenario-gate", "send", { timeout: 10_000 });
+    const replayTextarea = target.getByRole("textbox", { name: "Message" });
+    await replayTextarea.focus();
+    await page.keyboard.press("Enter");
+    await expect(target.getByRole("button", { name: "Stop generating" })).toBeVisible();
+    await target.getByRole("button", { name: "Stop generating" }).click();
+    await expect(target).toContainText("Stopped generating");
+    await expect(target.getByRole("button", { name: "Send" })).toBeVisible();
+    await page.waitForTimeout(1500);
+    await expect(target.getByRole("alert")).toHaveCount(0);
+    await expect(target).toContainText("Stopped generating");
+  });
+
+  test.describe("prefers-reduced-motion", () => {
+    test("basic answer steps through thinking, answer and Sources without animation", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      const target = await openPattern(page, "basic-answer");
+      await expect(target).toHaveAttribute("data-scenario-phase", "idle");
+      await target.getByRole("button", { name: "Play", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-step", "1");
+      await expect(target).toContainText("Thinking about your question…");
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-step", "2");
+      await expect(target).toContainText("Answering…");
+      await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
+      expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-phase", "done");
+      await expect(target).toContainText("Answered");
+      await expect(
+        target.getByRole("link", { name: "Refund policy for annual plans" }),
+      ).toBeVisible();
+    });
+
+    test("coding agent keeps the approve-plan gate and reveals tool work step by step", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      const target = await openPattern(page, "coding-agent");
+      await expect(target).toHaveAttribute("data-scenario-phase", "idle");
+      await target.getByRole("button", { name: "Play", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-step", "1");
+      await expect(target).toContainText("Thinking through the sync banner");
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-step", "2");
+      await expect(target).toContainText("Thought for 3 seconds");
+      await expect(target).toContainText("0 of 4 steps done");
+      expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-gate", "approve-plan");
+      await target.getByRole("button", { name: "Apply plan", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-phase", "stepping");
+      for (let index = 0; index < 4; index += 1) {
+        await target.getByRole("button", { name: "Next step", exact: true }).click();
+      }
+      await expect(target).toHaveAttribute("data-scenario-phase", "done");
+      await expect(target).toContainText("4 of 4 steps done");
+      await expect(target).toContainText("Added a Retry button to the failed sync banner.");
+      await expect(target.locator("[data-trace]")).toHaveCount(3);
+      expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
+    });
+
+    test("composer is disabled while loading and steps through send, error and retry without animation", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      const target = await openPattern(page, "composer");
+      await expect(target).toHaveAttribute("data-scenario-phase", "idle");
+      const textarea = target.getByRole("textbox", { name: "Message" });
+      await expect(textarea).toBeDisabled();
+      await expect(target.locator('[data-part="shell"]')).toHaveAttribute("data-disabled", "true");
+      await expect(target.getByRole("button", { name: "Add attachment" })).toBeDisabled();
+      await expect(target.getByRole("button", { name: /Model and effort:/ })).toBeDisabled();
+
+      await target.getByRole("button", { name: "Play", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-gate", "send");
+      await expect(textarea).toBeEnabled();
+      await expect(target.getByRole("button", { name: "Remove brief.pdf" })).toBeVisible();
+      await expect(target.getByRole("button", { name: "Send" })).toBeEnabled();
+
+      await textarea.focus();
+      await page.keyboard.press("Enter");
+      await expect(target).toHaveAttribute("data-scenario-phase", "stepping");
+      await expect(target).toContainText("Attachment only");
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-step", "2");
+      await expect(target.getByRole("button", { name: "Stop generating" })).toBeVisible();
+      expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
+
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-gate", "retry");
+      await expect(target.getByRole("alert")).toHaveText(
+        "The message could not be sent. Try again.",
+      );
+      await expect(target.getByRole("button", { name: "Remove brief.pdf" })).toBeVisible();
+
+      await textarea.focus();
+      await page.keyboard.press("Enter");
+      await expect(target).toHaveAttribute("data-scenario-phase", "stepping");
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-step", "4");
+      await expect(target).toContainText("Here is a launch email draft built from brief.pdf:");
+      await expect(target.locator("[data-chat-caret]")).toHaveCount(0);
+      await target.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(target).toHaveAttribute("data-scenario-phase", "done");
+      await expect(target).toContainText("Cold-weather battery life, explained");
+      await expect(target).toContainText("Drafted the launch email");
+      expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
+    });
   });
 });

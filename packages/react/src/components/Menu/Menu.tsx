@@ -84,6 +84,59 @@ function Group({ className, ref, ...props }: ComponentProps<typeof Primitive.Gro
   return <Primitive.Group ref={ref} className={cn("py-1", className as string)} {...props} />;
 }
 
+function RadioGroup({ className, ref, ...props }: ComponentProps<typeof Primitive.RadioGroup>) {
+  return (
+    <Primitive.RadioGroup
+      ref={ref}
+      className={cn("flex flex-col", className as string)}
+      {...props}
+    />
+  );
+}
+
+function RadioItem({ className, ref, ...props }: ComponentProps<typeof Primitive.RadioItem>) {
+  return (
+    <Primitive.RadioItem
+      ref={ref}
+      className={cn(
+        "flex cursor-default select-none items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-body-sm text-content-primary outline-none",
+        "data-[highlighted]:bg-surface-muted",
+        "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        className as string,
+      )}
+      {...props}
+    />
+  );
+}
+
+function RadioItemIndicator({
+  className,
+  ref,
+  ...props
+}: ComponentProps<typeof Primitive.RadioItemIndicator>) {
+  return (
+    <Primitive.RadioItemIndicator
+      ref={ref}
+      className={cn(
+        "flex size-3.5 shrink-0 items-center justify-center text-accent-text",
+        className as string,
+      )}
+      {...props}
+    >
+      <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5">
+        <path
+          d="M3 8.5l3.2 3L13 5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </Primitive.RadioItemIndicator>
+  );
+}
+
 function GroupLabel({ className, ref, ...props }: ComponentProps<typeof Primitive.GroupLabel>) {
   return (
     <Primitive.GroupLabel
@@ -110,6 +163,9 @@ type MenuComponent = typeof Root & {
   Item: typeof Item;
   Group: typeof Group;
   GroupLabel: typeof GroupLabel;
+  RadioGroup: typeof RadioGroup;
+  RadioItem: typeof RadioItem;
+  RadioItemIndicator: typeof RadioItemIndicator;
   Separator: typeof Separator;
 };
 
@@ -119,6 +175,9 @@ export const Menu: MenuComponent = Object.assign(Root, {
   Item,
   Group,
   GroupLabel,
+  RadioGroup,
+  RadioItem,
+  RadioItemIndicator,
   Separator,
 });
 

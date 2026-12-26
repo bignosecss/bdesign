@@ -655,6 +655,360 @@
         }
       ],
       "related": ["long-task", "clarify"]
+    },
+    {
+      "slug": "basic-answer",
+      "title": "基础回答",
+      "category": "基线",
+      "summary": "直接提问；助手先显示思考状态，再流式输出带行内引用的简短 Markdown 回答，并在下方列出来源，不涉及任何工具步骤。",
+      "demoName": "BasicAnswer",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "为用户问题提供 raised 消息表面。"
+        },
+        {
+          "component": "Chat",
+          "role": "作为对话根，把消息记录与输入区纵向排列。"
+        },
+        {
+          "component": "InlineCitation",
+          "role": "在 Markdown 回答中渲染编号引用，悬停或聚焦时弹出源卡片。"
+        },
+        {
+          "component": "Markdown",
+          "role": "流式呈现解析了引用的回答，并让已提交 token 闪烁一次。"
+        },
+        {
+          "component": "Message",
+          "role": "对齐用户与助手轮次，并承载“复制回答”动作。"
+        },
+        {
+          "component": "MessageScroller",
+          "role": "限定消息记录区域，让输入区固定在下方。"
+        },
+        {
+          "component": "PromptInput",
+          "role": "在回答下方保留真实输入区，方便继续提问。"
+        },
+        {
+          "component": "Sources",
+          "role": "把引用来源列为可键盘触达的链接，显示标题与域名。"
+        },
+        {
+          "component": "StatusIndicator",
+          "role": "思考时用 shimmer，回答完成后切换为 phase 状态词。"
+        }
+      ],
+      "decisions": [],
+      "states": [
+        {
+          "state": "思考",
+          "trigger": "舞台进入视口，或在减少动态效果下按下 Play。",
+          "copy": "StatusIndicator shimmer 显示“正在思考你的问题…”，输入区保持空闲。"
+        },
+        {
+          "state": "回答中",
+          "trigger": "第一次过渡完成，回答开始流式出现。",
+          "copy": "phase 标签“正在回答…”与部分 Markdown 段落，InlineCitation 显示“1”；回答完成前显示光标。"
+        },
+        {
+          "state": "完成",
+          "trigger": "第二次过渡完成，完整回答与 Sources 提交。",
+          "copy": "StatusIndicator done 显示“已回答”；Markdown 追加“14 天后套餐按月续订，你可以随时取消。”，Message 操作栏出现“复制回答”，Sources 列出“年度套餐退款政策 · wrenfield.com”。"
+        },
+        {
+          "state": "复制回答",
+          "trigger": "悬停或聚焦助手轮次后按下“复制回答”。",
+          "copy": "按钮文案变为“已复制”，并把纯文本回答写入剪贴板。"
+        },
+        {
+          "state": "减少动态效果",
+          "trigger": "系统偏好减少动态效果。",
+          "copy": "不显示光标和 token 闪烁，状态即时替换；Play 与 Next step 按相同文案推进。"
+        }
+      ],
+      "whenToUse": "直接提问需要一段简短的 Markdown 回答，最多附一两条来源，不涉及工具步骤或授权时。",
+      "whenNotToUse": [
+        {
+          "case": "回答依赖有序的工具步骤或 shell 输出。",
+          "alternative": "在回答周围展示推理、计划和工具证据。",
+          "target": {
+            "kind": "pattern",
+            "slug": "coding-agent"
+          }
+        },
+        {
+          "case": "回答引用多条来源，需要更长的研究轨迹。",
+          "alternative": "先按顺序完成研究步骤再回答。",
+          "target": {
+            "kind": "pattern",
+            "slug": "research-answer"
+          }
+        },
+        {
+          "case": "等待时间是可以真实测量的百分比。",
+          "alternative": "用进度条展示可测量的工作量。",
+          "target": {
+            "kind": "component",
+            "name": "Progress"
+          }
+        }
+      ],
+      "related": ["research-answer", "composer"]
+    },
+    {
+      "slug": "coding-agent",
+      "title": "编码 Agent",
+      "category": "编码",
+      "summary": "提出代码修改请求；Agent 展示推理、写出计划并暂停等待批准，随后修改文件、在终端运行测试，最后提交带代码块的 Markdown 总结。",
+      "demoName": "CodingAgent",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "为用户修改请求提供 raised 消息表面。"
+        },
+        {
+          "component": "Chat",
+          "role": "作为对话根，把脚本化工作记录与输入区纵向排列。"
+        },
+        {
+          "component": "CodeBlock",
+          "role": "在最终 Markdown 总结中渲染 tsx 围栏示例。"
+        },
+        {
+          "component": "Confirmation",
+          "role": "在批准计划的决策点暂停，提供等宽的“应用计划 / 停止”动作并播报分支结果。"
+        },
+        {
+          "component": "Markdown",
+          "role": "以带闪烁的已提交块交付最终总结，并渲染命令的围栏示例。"
+        },
+        {
+          "component": "Message",
+          "role": "对齐用户轮次、Agent 工作栈与最终总结。"
+        },
+        {
+          "component": "MessageScroller",
+          "role": "限定消息记录区域，并通过贴底跟随让最新工作保持可见。"
+        },
+        {
+          "component": "Plan",
+          "role": "列出四步有序计划，展示每步状态与完成数摘要。"
+        },
+        {
+          "component": "PromptInput",
+          "role": "在消息记录下方保留真实输入区，方便继续提问。"
+        },
+        {
+          "component": "Reasoning",
+          "role": "思考时展开显示推理步骤，结束后折叠为“已思考 3 秒”一行。"
+        },
+        {
+          "component": "Terminal",
+          "role": "运行 pnpm test src/sync，展示流式输出、状态词与命令复制。"
+        },
+        {
+          "component": "ToolTimeline",
+          "role": "在竖轨上列出读取与修改文件的步骤及其推进状态。"
+        },
+        {
+          "component": "Trace",
+          "role": "为 Reasoning、Plan 与 Terminal 提供共享的步骤外壳与折叠交互。"
+        }
+      ],
+      "decisions": [
+        {
+          "title": "修改文件前批准计划",
+          "body": "计划写出后舞台停在 approve-plan 决策点。“应用计划”会执行修改与测试；“停止”不修改任何文件，并以停止总结结束。"
+        }
+      ],
+      "states": [
+        {
+          "state": "思考",
+          "trigger": "舞台进入视口，或在减少动态效果下按下 Play。",
+          "copy": "Reasoning 展开“正在思考同步提示条”，显示两条步骤与流式光标；输入区保持空闲。"
+        },
+        {
+          "state": "计划就绪",
+          "trigger": "前两次过渡完成。",
+          "copy": "Reasoning 折叠为“已思考 3 秒”并显示三条步骤；Plan 出现“计划 · 已完成 0/4 步”与四个等待步骤；Confirmation 打开“应用计划并运行测试？”，提供“应用计划”和“停止”。"
+        },
+        {
+          "state": "已批准",
+          "trigger": "按下“应用计划”，approve-plan 决策点解除。",
+          "copy": "Confirmation 播报“已批准 — 正在修改文件”；ToolTimeline 显示“正在修改第 1/2 个文件”；Plan 将第一步标记为进行中。"
+        },
+        {
+          "state": "修改与测试",
+          "trigger": "批准后的每次过渡。",
+          "copy": "Plan 推进到“已完成 2/4 步”，再到“已完成 3/4 步”；ToolTimeline 标题从“正在修改第 2/2 个文件”变为“已修改 2 个文件”；Terminal 从带光标的运行中“RUN  v3.2.4 /app”切换为已完成“Tests       3 passed (3)”。"
+        },
+        {
+          "state": "总结",
+          "trigger": "最后一次过渡完成。",
+          "copy": "Plan 显示“已完成 4/4 步”；Terminal 已完成；Markdown 提交“已在同步失败提示条上添加 **重试** 按钮。”与 tsx CodeBlock。"
+        },
+        {
+          "state": "已停止",
+          "trigger": "在 approve-plan 决策点按下“停止”。",
+          "copy": "Confirmation 播报“已停止 — 未修改文件”；ToolTimeline 与 Terminal 不再出现；最终 Markdown 为“已停止，**未修改任何文件**。”。"
+        },
+        {
+          "state": "减少动态效果",
+          "trigger": "系统偏好减少动态效果。",
+          "copy": "不显示光标、行入场位移或 token 闪烁；Play 与 Next step 即时推进，approve-plan 决策点仍等待“应用计划”或“停止”。"
+        }
+      ],
+      "whenToUse": "代码修改请求包含多个 Agent 步骤：可见推理、带批准决策的有序计划、文件修改、shell 测试和总结。",
+      "whenNotToUse": [
+        {
+          "case": "问题只需要简短回答和一条来源。",
+          "alternative": "用状态和带引用的 Markdown 直接回答。",
+          "target": {
+            "kind": "pattern",
+            "slug": "basic-answer"
+          }
+        },
+        {
+          "case": "只需要一次授权提示，没有计划或工具轨迹。",
+          "alternative": "只为单个允许或拒绝决策暂停。",
+          "target": {
+            "kind": "pattern",
+            "slug": "permission"
+          }
+        },
+        {
+          "case": "等待时间是可以真实测量的百分比。",
+          "alternative": "用进度条展示可测量的工作量。",
+          "target": {
+            "kind": "component",
+            "name": "Progress"
+          }
+        }
+      ],
+      "related": ["research-answer", "permission", "composer"]
+    },
+    {
+      "slug": "composer",
+      "title": "输入区",
+      "category": "输入区",
+      "summary": "在带可移除附件和工具栏模型 / 强度合并触发的输入区里写作；仅附件发送草稿、发送失败时暂停重试、按 Enter 重试、生成中可停止，并阅读后续回答。",
+      "demoName": "Composer",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "显示先前问题、仅附件草稿与手动输入的后续消息。"
+        },
+        {
+          "component": "Chat",
+          "role": "作为对话根，把消息记录与输入区纵向排列。"
+        },
+        {
+          "component": "Markdown",
+          "role": "交付先前回答以及流式出现的发布邮件草稿。"
+        },
+        {
+          "component": "Message",
+          "role": "在输入区周围对齐用户、助手与系统提示轮次。"
+        },
+        {
+          "component": "MessageScroller",
+          "role": "限定消息记录区域，并把最新轮次固定在输入区上方。"
+        },
+        {
+          "component": "ModelSelector",
+          "role": "位于 PromptInput 工具栏中，把模型与强度选项合并为一个带标签的触发按钮。"
+        },
+        {
+          "component": "PromptInput",
+          "role": "负责自适应 textarea、附件 Chip、工具栏插槽、生成态、错误与禁用外壳以及 Enter 处理。"
+        },
+        {
+          "component": "StatusIndicator",
+          "role": "用匹配的变体显示重连、起草、中断、停止与已起草状态。"
+        }
+      ],
+      "decisions": [
+        {
+          "title": "发送仅附件草稿",
+          "body": "重连后舞台停在 send 决策点，直到按 Enter 或点击发送提交保留的 brief.pdf 附件，草稿无需文字即可发送。"
+        },
+        {
+          "title": "重试失败的发送",
+          "body": "模拟发送失败后舞台停在 retry 决策点，错误与附件都已恢复；按 Enter 或点击发送即可重试，草稿不会丢失。"
+        }
+      ],
+      "states": [
+        {
+          "state": "连接中",
+          "trigger": "舞台进入视口，或在减少动态效果下按下 Play。",
+          "copy": "输入区禁用并保留 brief.pdf chip；dots 状态显示“正在重新连接工作区…”；添加附件按钮与 ModelSelector 禁用。"
+        },
+        {
+          "state": "等待发送",
+          "trigger": "第一次过渡完成，send 决策点等待。",
+          "copy": "输入区启用，保留 brief.pdf chip 与空文本；系统提示显示“按 Enter 或点击发送，仅附件也能发送这份草稿。”；触发按钮显示“模型与强度：Wrenfield 2 · 中”。"
+        },
+        {
+          "state": "生成中",
+          "trigger": "按 Enter 或点击发送解除 send 决策点。",
+          "copy": "用户气泡显示“brief.pdf · 仅附件”；输入区把发送切换为停止并标记表单 aria-busy；shimmer 状态显示“正在起草发布邮件…”；模型、强度与附件控件禁用。"
+        },
+        {
+          "state": "失败与重试",
+          "trigger": "模拟发送失败，retry 决策点等待。",
+          "copy": "StatusIndicator error 显示“起草中断”；PromptInput 渲染 role=alert 的“消息发送失败，请重试。”，设置 border-error-base、aria-invalid，并恢复 brief.pdf 供按 Enter 或点击发送重试。"
+        },
+        {
+          "state": "回答",
+          "trigger": "重试解除决策点，回答开始流式出现。",
+          "copy": "Markdown 流式显示“根据 brief.pdf 起草的发布邮件如下：”与光标，随后补全“主题：寒冷天气续航，一次说清”和三条要点；状态显示“已起草发布邮件”；输入区回到空闲。"
+        },
+        {
+          "state": "已停止",
+          "trigger": "生成中按下停止。",
+          "copy": "状态显示“已停止生成”，回答与错误不再出现，输入区回到空闲并清空附件。"
+        },
+        {
+          "state": "模型与强度",
+          "trigger": "打开 ModelSelector 触发按钮。",
+          "copy": "菜单列出模型与强度两个单选分组；选择 Wrenfield 1 或“高”会更新触发按钮，并保持菜单打开直到按 Escape。"
+        },
+        {
+          "state": "减少动态效果",
+          "trigger": "系统偏好减少动态效果。",
+          "copy": "光标、扫光与步骤替换保持静态；Play 与 Next step 即时推进连接、发送、生成、失败、重试与回答。"
+        }
+      ],
+      "whenToUse": "对话需要真实输入区，包含附件、模型与强度控件、生成中的停止动作、错误与禁用状态，以及仅附件发送。",
+      "whenNotToUse": [
+        {
+          "case": "用户只需要阅读已完成的回答。",
+          "alternative": "直接渲染问题与回答，不保留输入区编辑循环。",
+          "target": {
+            "kind": "pattern",
+            "slug": "basic-answer"
+          }
+        },
+        {
+          "case": "只需要一次性的允许或拒绝确认。",
+          "alternative": "保留上下文并就地询问许可。",
+          "target": {
+            "kind": "component",
+            "name": "Confirmation"
+          }
+        },
+        {
+          "case": "只需要没有附件和工具栏的单行值。",
+          "alternative": "使用紧凑的文本输入框。",
+          "target": {
+            "kind": "component",
+            "name": "Input"
+          }
+        }
+      ],
+      "related": ["basic-answer", "failure-retry", "coding-agent"]
     }
   ]
 }

@@ -26,6 +26,9 @@
     "Menu.Item": "一条命令；data-highlighted 表示键盘高亮。",
     "Menu.Group": "动作分组。",
     "Menu.GroupLabel": "分组标题。",
+    "Menu.RadioGroup": "受控的单选分组；value / onValueChange 由调用方维护。",
+    "Menu.RadioItem": "分组内的单选项，向辅助技术暴露 menuitemradio 与 aria-checked；默认 closeOnClick=false，选中后保持菜单打开以便连续选择。",
+    "Menu.RadioItemIndicator": "选中项的勾选标记。",
     "Menu.Separator": "分组之间的分隔线。"
   },
   "limits": {
@@ -40,7 +43,8 @@
     "--surface-muted",
     "--border-default",
     "--elevation-overlay-shadow",
-    "--focus-ring"
+    "--focus-ring",
+    "--accent-text"
   ],
   "counterExample": "<Menu><Menu.Trigger>状态</Menu.Trigger><Menu.Content><Menu.Item>已完成</Menu.Item></Menu.Content></Menu>"
 }

@@ -1,0 +1,56 @@
+{
+  "name": "ModelSelector",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.7.0",
+  "description": "受控的模型与推理强度选择器：同时展示两者时合并为一个触发按钮，用 Menu 的单选分组呈现，选中后保持菜单打开并只调用回调。",
+  "whenToUse": "在 PromptInput 的 toolbar 插槽或紧凑工具栏里切换模型与推理强度，且两者可以合并成一个触发标签时。",
+  "whenNotToUse": [
+    {
+      "case": "只需要在少量互斥选项里选一个独立值",
+      "useInstead": "Select"
+    },
+    {
+      "case": "一组针对当前对象的命令动作",
+      "useInstead": "Menu"
+    },
+    {
+      "case": "输入时从远程搜索选项",
+      "useInstead": "应用自己的 Combobox"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "idle": "空闲：触发按钮显示当前模型与强度（例如“Wrenfield 2 · Medium”）。",
+    "open": "打开：Menu 列出模型与推理强度两个单选分组，选中项带 aria-checked 与勾选标记。",
+    "selecting": "选择：点击或键盘选择只触发 onModelChange / onEffortChange，菜单保持打开以便连续调整。",
+    "disabled": "禁用：触发按钮禁用，点击不打开菜单。",
+    "reduced-motion": "菜单开合过渡移除，选择与焦点行为不变。"
+  },
+  "limits": {
+    "controlled": "model / effort 均为受控值；组件不保存选择状态，选择后只调用对应回调。",
+    "trigger": "同时传入 models 与 efforts 时合并成一个触发按钮，节省 toolbar 宽度；只传一组时只显示对应标签。",
+    "groups": "每个分组至少需要一个选项；未提供选项的分组不会渲染。",
+    "label": "label 必填，用于触发按钮和菜单的无障碍名称；可见文本包含在名称中以满足 label-in-name。"
+  },
+  "aliases": ["model picker", "effort selector", "model and effort"],
+  "replaces": ["两个独立的模型 / 强度下拉"],
+  "example": "<ModelSelector label=\"Model and effort\" models={[{ id: \"wrenfield-2\", label: \"Wrenfield 2\" }]} model={model} onModelChange={setModel} efforts={[{ id: \"medium\", label: \"Medium\" }]} effort={effort} onEffortChange={setEffort} />",
+  "counterExample": "<ModelSelector models={[]} label=\"Model and effort\" />（没有任何选项时无法选择）",
+  "tokens": [
+    "--surface-default",
+    "--surface-muted",
+    "--border-default",
+    "--content-primary",
+    "--content-secondary",
+    "--content-tertiary",
+    "--accent-text",
+    "--focus-ring",
+    "--elevation-overlay-shadow",
+    "--text-body-sm",
+    "--text-label-sm",
+    "--text-caption",
+    "--rounded-lg",
+    "--rounded-md"
+  ]
+}

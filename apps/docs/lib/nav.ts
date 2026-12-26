@@ -29,12 +29,18 @@ const conversationPaths = [
   "/docs/components/message",
   "/docs/components/message-rail",
   "/docs/components/message-scroller",
+  "/docs/components/model-selector",
+  "/docs/components/plan",
   "/docs/components/prompt-input",
   "/docs/components/questionnaire",
+  "/docs/components/reasoning",
+  "/docs/components/sources",
   "/docs/components/status-indicator",
   "/docs/components/streaming-text",
+  "/docs/components/terminal",
   "/docs/components/tool-call",
   "/docs/components/tool-timeline",
+  "/docs/components/trace",
 ];
 
 export const conversationComponentPaths: readonly string[] = conversationPaths;

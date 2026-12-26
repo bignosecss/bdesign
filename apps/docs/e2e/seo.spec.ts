@@ -204,7 +204,7 @@ test.describe("crawl and machine-readable endpoints", () => {
     expect(body).toContain(`Sitemap: ${siteUrl}/sitemap.xml`);
   });
 
-  test("sitemap.xml lists exactly the 118 indexable URLs with en/zh-CN/x-default alternates", async ({
+  test("sitemap.xml lists exactly the 136 indexable URLs with en/zh-CN/x-default alternates", async ({
     request,
   }) => {
     const response = await request.get("/sitemap.xml");
@@ -213,7 +213,7 @@ test.describe("crawl and machine-readable endpoints", () => {
     const xml = await response.text();
     const blocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => match[1] ?? "");
     expect(blocks).toHaveLength(LOGICAL_ROUTES.length * 2);
-    expect(blocks).toHaveLength(118);
+    expect(blocks).toHaveLength(136);
 
     const byLoc = new Map<string, string>();
     for (const block of blocks) {
@@ -241,7 +241,7 @@ test.describe("crawl and machine-readable endpoints", () => {
         expect(links, url).toHaveLength(3);
       }
     }
-    expect(byLoc.size).toBe(118);
+    expect(byLoc.size).toBe(136);
   });
 
   test("llms.txt and llms-full.txt expose every Markdown endpoint in both locales", async ({
