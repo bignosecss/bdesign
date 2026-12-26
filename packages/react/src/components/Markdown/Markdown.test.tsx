@@ -1,7 +1,31 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 import { expectNoA11yViolations } from "../../test/axe";
 import { Markdown } from "./Markdown";
+
+function mockReducedMotion(matches: boolean) {
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    value: (query: string) => ({
+      matches,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  });
+}
+
+function blurSpans(root: ParentNode) {
+  return Array.from(root.querySelectorAll<HTMLElement>("[data-stream-blur]"));
+}
+
+afterEach(() => {
+  mockReducedMotion(false);
+});
 
 const CITATIONS = {
   battery: {
@@ -101,6 +125,161 @@ describe("Markdown", () => {
     rerender(<Markdown>{"Streaming **answer**"}</Markdown>);
     expect(container.querySelector("[data-markdown]")).not.toHaveAttribute("aria-busy");
     expect(container.querySelector("[data-chat-caret]")).toBeNull();
+  });
+
+  it("blurs only newly arrived plain-text units while streaming", () => {
+    const { container, rerender } = render(<Markdown streaming>{"Hello"}</Markdown>);
+
+    expect(blurSpans(container).map((span) => span.textContent)).toEqual(["Hello"]);
+    expect(blurSpans(container)[0]).toHaveClass("bds-chat-blur-in");
+    expect(blurSpans(container)[0]?.style.getPropertyValue("--bds-chat-blur-delay")).toBe("0ms");
+    expect(container.querySelector("[data-markdown]")).toHaveAttribute("aria-busy", "true");
+    expect(container.querySelector("[data-chat-caret]")).not.toBeNull();
+
+    rerender(<Markdown streaming>{"Hello world"}</Markdown>);
+
+    expect(blurSpans(container).map((span) => span.textContent)).toEqual(["world"]);
+    expect(container.textContent).toBe("Hello world");
+    const worldSpan = blurSpans(container)[0];
+
+    rerender(<Markdown streaming>{"Hello world bright now"}</Markdown>);
+
+    expect(blurSpans(container).map((span) => span.textContent)).toEqual(["bright", "now"]);
+    expect(
+      blurSpans(container).map((span) => span.style.getPropertyValue("--bds-chat-blur-delay")),
+    ).toEqual(["0ms", "40ms"]);
+    expect(worldSpan).not.toHaveAttribute("data-stream-blur");
+    expect(worldSpan).not.toHaveClass("bds-chat-blur-in");
+    expect(container.textContent).toBe("Hello world bright now");
+  });
+
+  it("blurs only the new text node when growth adds inline markdown", () => {
+    const { container, rerender } = render(<Markdown streaming>{"Hello "}</Markdown>);
+    expect(blurSpans(container).map((span) => span.textContent)).toEqual(["Hello"]);
+
+    rerender(<Markdown streaming>{"Hello **world**"}</Markdown>);
+
+    expect(blurSpans(container).map((span) => span.textContent)).toEqual(["world"]);
+    expect(blurSpans(container.querySelector("strong")!).map((span) => span.textContent)).toEqual([
+      "world",
+    ]);
+    expect(blurSpans(container.querySelector("p")!).map((span) => span.textContent)).toEqual([
+      "world",
+    ]);
+    expect(container.textContent).toBe("Hello world");
+  });
+
+  it("splits CJK streaming text into grapheme units", () => {
+    const { container, rerender } = render(<Markdown streaming>{"你好"}</Markdown>);
+
+    expect(blurSpans(container).map((span) => span.textContent)).toEqual(["你", "好"]);
+
+    rerender(<Markdown streaming>{"你好世界"}</Markdown>);
+
+    expect(blurSpans(container).map((span) => span.textContent)).toEqual(["世", "界"]);
+    expect(container.textContent).toBe("你好世界");
+  });
+
+  it("resets the prefix when streamed markdown is replaced", () => {
+    const { container, rerender } = render(<Markdown streaming>{"First **answer**"}</Markdown>);
+    const firstSpan = blurSpans(container)[0];
+
+    rerender(<Markdown streaming>{"Second *reply*"}</Markdown>);
+
+    expect(blurSpans(container).map((span) => span.textContent)).toEqual(["Second", "reply"]);
+    expect(blurSpans(container)[0]).not.toBe(firstSpan);
+    expect(container.textContent).toBe("Second reply");
+    expect(container.querySelector("[data-markdown]")).toHaveAttribute("aria-busy", "true");
+    expect(container.querySelector("[data-chat-caret]")).not.toBeNull();
+  });
+
+  it("blurs headings, emphasis, lists, quotes, links and citations but skips code and tables", () => {
+    const source = [
+      "## Heading",
+      "",
+      "Paragraph **bold** and *italic* and `inline code`.",
+      "",
+      "- list item",
+      "",
+      "> blockquote text",
+      "",
+      "[link text](https://example.com) and battery[1](citation:battery).",
+      "",
+      "| Metric | Value |",
+      "| --- | --- |",
+      "| A | 1 |",
+      "",
+      "```ts",
+      'const x = "table code";',
+      "```",
+    ].join("\n");
+
+    const { container } = render(
+      <Markdown citations={CITATIONS} streaming>
+        {source}
+      </Markdown>,
+    );
+
+    expect(blurSpans(container).length).toBeGreaterThan(0);
+    expect(
+      blurSpans(screen.getByRole("heading", { level: 2, name: "Heading" })).length,
+    ).toBeGreaterThan(0);
+    expect(blurSpans(container.querySelector("strong")!).length).toBeGreaterThan(0);
+    expect(blurSpans(container.querySelector("em")!).length).toBeGreaterThan(0);
+    expect(blurSpans(screen.getByRole("listitem")).length).toBeGreaterThan(0);
+    expect(blurSpans(container.querySelector("blockquote")!).length).toBeGreaterThan(0);
+    expect(blurSpans(screen.getByRole("link", { name: "link text" })).length).toBeGreaterThan(0);
+
+    const citation = screen.getByRole("button", { name: "Source 1: wrenfield.com" });
+    expect(citation).toHaveTextContent("1");
+    expect(blurSpans(citation).length).toBeGreaterThan(0);
+
+    const table = screen.getByRole("table");
+    expect(table).toHaveTextContent("A");
+    expect(blurSpans(table)).toHaveLength(0);
+
+    const inlineCode = screen.getByText("inline code").closest("code");
+    expect(inlineCode).not.toBeNull();
+    expect(blurSpans(inlineCode!)).toHaveLength(0);
+
+    const codeBlock = container.querySelector("[data-code-block]");
+    expect(codeBlock).not.toBeNull();
+    expect(codeBlock).toHaveTextContent('const x = "table code";');
+    expect(blurSpans(codeBlock!)).toHaveLength(0);
+  });
+
+  it("does not blur or replay text outside streaming and resumes only on new text", () => {
+    const { container, rerender } = render(<Markdown>{"Hello"}</Markdown>);
+    expect(blurSpans(container)).toHaveLength(0);
+
+    rerender(<Markdown streaming>{"Hello world"}</Markdown>);
+    expect(blurSpans(container).map((span) => span.textContent)).toEqual(["world"]);
+
+    rerender(<Markdown streaming={false}>{"Hello world"}</Markdown>);
+    expect(blurSpans(container)).toHaveLength(0);
+    expect(container.querySelector(".bds-chat-blur-in")).toBeNull();
+    expect(container.querySelector("[data-chat-caret]")).toBeNull();
+
+    rerender(<Markdown streaming={false}>{"Hello world again"}</Markdown>);
+    expect(blurSpans(container)).toHaveLength(0);
+
+    rerender(<Markdown streaming>{"Hello world again more"}</Markdown>);
+    expect(blurSpans(container).map((span) => span.textContent)).toEqual(["more"]);
+  });
+
+  it("shows streaming markdown without blur under reduced motion", async () => {
+    mockReducedMotion(true);
+    const { container, rerender } = render(<Markdown streaming>{"Hello **world**"}</Markdown>);
+
+    await waitFor(() => expect(blurSpans(container)).toHaveLength(0));
+    expect(container.querySelector(".bds-chat-blur-in")).toBeNull();
+    expect(container.textContent).toBe("Hello world");
+    expect(container.querySelector("[data-markdown]")).toHaveAttribute("aria-busy", "true");
+    expect(container.querySelector("[data-chat-caret]")).not.toBeNull();
+
+    rerender(<Markdown streaming>{"Hello **world** again"}</Markdown>);
+    expect(blurSpans(container)).toHaveLength(0);
+    expect(container.textContent).toBe("Hello world again");
   });
 
   it("has no serious accessibility violations", async () => {

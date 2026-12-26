@@ -3,20 +3,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { usePrefersReducedMotion } from "../../lib/chat-shared";
-
-function useMotionMilliseconds(name: string, fallback: number, ref: { current: Element | null }) {
-  const [value, setValue] = useState(fallback);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node || typeof getComputedStyle !== "function") return;
-    const raw = getComputedStyle(node).getPropertyValue(`--motion-${name}-duration`).trim();
-    const parsed = Number.parseFloat(raw);
-    if (Number.isFinite(parsed) && parsed > 0) setValue(parsed);
-  }, [name, ref]);
-
-  return value;
-}
+import {
+  BLUR_IN_FALLBACK_DURATION_MS,
+  BLUR_IN_UNIT_CLASS,
+  blurInDelays,
+  blurInUnitStyle,
+  segmentStreamingUnits,
+  useMotionMilliseconds,
+  useStreamingBlurTracker,
+} from "../../lib/streaming-blur";
 
 function Caret() {
   return (
@@ -38,13 +33,13 @@ export type StreamingTextSegment = {
 };
 
 export type StreamingTextProps = {
-  /** Presentation mode: fade, caret, typewriter or markdown. */
-  variant: "fade" | "caret" | "typewriter" | "markdown";
+  /** Presentation mode: fade, caret, typewriter, blur-in or markdown. */
+  variant: "fade" | "caret" | "typewriter" | "blur-in" | "markdown";
   /** Fade: committed blocks, oldest first. */
   blocks?: string[];
-  /** Caret and typewriter: the text to reveal. */
+  /** Blur-in, caret and typewriter: the text to reveal. */
   text?: string;
-  /** Caret: whether text is still arriving. */
+  /** Blur-in and caret: whether text is still arriving. */
   streaming?: boolean;
   /** Typewriter: characters visible on mount. */
   initialCharacters?: number;
@@ -62,13 +57,16 @@ const STREAMING_VARIANT_CLASSES: Record<StreamingTextProps["variant"], string> =
   fade: "",
   caret: "",
   typewriter: "",
+  "blur-in": "",
   markdown: "",
 };
 
 /**
- * The four streaming presentations. New fade blocks resolve with the
- * `stream-in` token; the caret blinks with `caret-blink`; the typewriter reads
- * its cadence from `typewriter`; committed markdown flashes once.
+ * The five streaming presentations. New fade blocks resolve with the
+ * `stream-in` token; newly arrived `blur-in` plain-text units resolve with
+ * `blur-in` and never replay once shown; the caret blinks with `caret-blink`;
+ * the typewriter reads its cadence from `typewriter`; committed markdown
+ * flashes once.
  */
 export function StreamingText({
   variant,
@@ -84,6 +82,9 @@ export function StreamingText({
   const reducedMotion = usePrefersReducedMotion();
   const nodeRef = useRef<HTMLParagraphElement>(null);
   const cadence = useMotionMilliseconds("typewriter", 45, nodeRef);
+  const blurDuration = useMotionMilliseconds("blur-in", BLUR_IN_FALLBACK_DURATION_MS, nodeRef);
+  const blurActive = variant === "blur-in" && streaming && !reducedMotion;
+  const blurTracker = useStreamingBlurTracker(variant === "blur-in" ? text : "", blurActive);
   const [visibleCharacters, setVisibleCharacters] = useState(() =>
     Math.min(Math.max(initialCharacters, 0), text.length),
   );
@@ -164,6 +165,44 @@ export function StreamingText({
       >
         {text.slice(0, visibleCharacters)}
         {visibleCharacters < text.length ? <Caret /> : null}
+      </p>
+    );
+  }
+
+  if (variant === "blur-in") {
+    const units = segmentStreamingUnits(text);
+    const newStartIndex = blurActive
+      ? units.findIndex((unit) => unit.start >= blurTracker.prefixLength)
+      : -1;
+    const newCount = newStartIndex === -1 ? 0 : units.length - newStartIndex;
+    const delays = blurInDelays(newCount, blurDuration);
+
+    return (
+      <p
+        ref={nodeRef}
+        className={cn(
+          "text-body-sm leading-5 text-content-primary",
+          STREAMING_VARIANT_CLASSES["blur-in"],
+          className,
+        )}
+      >
+        {units.map((unit, index) => {
+          const key = `${blurTracker.generation}-${unit.index}`;
+          if (newStartIndex !== -1 && index >= newStartIndex) {
+            return (
+              <span
+                key={key}
+                className={BLUR_IN_UNIT_CLASS}
+                data-stream-blur=""
+                style={blurInUnitStyle(delays[index - newStartIndex] ?? 0)}
+              >
+                {unit.text}
+              </span>
+            );
+          }
+          return <span key={key}>{unit.text}</span>;
+        })}
+        {streaming ? <Caret /> : null}
       </p>
     );
   }
