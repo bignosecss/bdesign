@@ -165,6 +165,9 @@ export async function RegistryView({ locale }: { locale: Locale }) {
         <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose break-words">
           <RichText text={content.catalogLead} locale={locale} values={{ count: entries.length }} />
         </Text>
+        <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose break-words">
+          <RichText text={content.installNote} locale={locale} />
+        </Text>
       </section>
 
       <section className="flex flex-col gap-4">

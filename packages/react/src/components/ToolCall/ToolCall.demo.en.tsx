@@ -7,14 +7,14 @@ export const ToolCalls = () => (
     <ToolCall title="Searched the web" status="done" meta="12 results" defaultOpen>
       <ul className="flex flex-col gap-2">
         <li>
-          <b className="text-label-sm text-content-primary">wrenfield.com</b> — Battery life guide
+          <b className="text-label-md text-content-primary">wrenfield.com</b> — Battery life guide
         </li>
         <li>
-          <b className="text-label-sm text-content-primary">ebike-review.com</b> — Range in cold
+          <b className="text-label-md text-content-primary">ebike-review.com</b> — Range in cold
           weather
         </li>
         <li>
-          <b className="text-label-sm text-content-primary">reddit.com</b> — r/ebikes battery thread
+          <b className="text-label-md text-content-primary">reddit.com</b> — r/ebikes battery thread
         </li>
       </ul>
     </ToolCall>

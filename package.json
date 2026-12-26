@@ -11,7 +11,7 @@
     "check": "pnpm --filter @pterosaurscannotfly/bdesign run check && pnpm --filter @pterosaurscannotfly/bdesign-react run check && pnpm --filter @pterosaurscannotfly/docs run check && pnpm --filter @pterosaurscannotfly/docs run check:translations && pnpm check:context && pnpm lint:design && node scripts/check-design-norms.mjs",
     "check:translations": "pnpm --filter @pterosaurscannotfly/docs run check:translations",
     "check:context": "node scripts/check-context.mjs",
-    "test": "pnpm --filter @pterosaurscannotfly/bdesign run test && pnpm --filter @pterosaurscannotfly/bdesign-react run test && pnpm --filter @pterosaurscannotfly/docs run test:registry && pnpm --filter @pterosaurscannotfly/docs run test:seo && node --test scripts/check-design-norms.test.mjs",
+    "test": "node --test scripts/check-context.test.mjs && pnpm --filter @pterosaurscannotfly/bdesign run test && pnpm --filter @pterosaurscannotfly/bdesign-react run test && pnpm --filter @pterosaurscannotfly/docs run test:registry && pnpm --filter @pterosaurscannotfly/docs run test:seo && node --test scripts/check-design-norms.test.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
