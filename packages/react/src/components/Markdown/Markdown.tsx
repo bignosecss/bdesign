@@ -118,7 +118,7 @@ function buildComponents(optionsRef: { current: MarkdownOptions }): Components {
     h1: ({ children: content, ...props }) => (
       <h1
         {...cleanProps(props)}
-        className={cn(BLOCK_FADE, "text-headline-md text-content-primary")}
+        className={cn(BLOCK_FADE, "text-headline-lg text-content-primary")}
       >
         {content}
       </h1>
@@ -126,13 +126,16 @@ function buildComponents(optionsRef: { current: MarkdownOptions }): Components {
     h2: ({ children: content, ...props }) => (
       <h2
         {...cleanProps(props)}
-        className={cn(BLOCK_FADE, "text-headline-sm text-content-primary")}
+        className={cn(BLOCK_FADE, "text-headline-md text-content-primary")}
       >
         {content}
       </h2>
     ),
     h3: ({ children: content, ...props }) => (
-      <h3 {...cleanProps(props)} className={cn(BLOCK_FADE, "text-label-md text-content-primary")}>
+      <h3
+        {...cleanProps(props)}
+        className={cn(BLOCK_FADE, "text-headline-sm text-content-primary")}
+      >
         {content}
       </h3>
     ),

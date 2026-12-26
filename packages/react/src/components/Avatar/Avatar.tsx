@@ -11,7 +11,7 @@ export const avatarVariants = cva(
       size: {
         sm: "size-8 text-label-sm",
         md: "size-10 text-label-md",
-        lg: "size-12 text-body-md",
+        lg: "size-12 text-label-md",
       },
     },
     defaultVariants: { size: "md" },
