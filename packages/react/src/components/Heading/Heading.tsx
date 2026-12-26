@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps, ElementType } from "react";
 import { cn } from "../../lib/cn";
 
-const headingVariants = cva("font-sans text-content-primary", {
+const headingVariants = cva("font-sans text-content-primary text-balance", {
   variants: {
     size: {
       display: "text-display-lg",
@@ -26,6 +26,7 @@ export type HeadingProps = ComponentProps<"h2"> &
 /**
  * A heading. `level` is document structure; `size` is visual weight.
  * They are separate on purpose, so the outline can stay correct while the type scale changes.
+ * Wrapped headings balance their lines by default; pass a `text-wrap` utility to override.
  */
 export function Heading({ level = 2, size, className, ref, ...props }: HeadingProps) {
   const Component: ElementType = `h${level}`;

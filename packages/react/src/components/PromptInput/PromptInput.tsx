@@ -204,7 +204,7 @@ export function PromptInput({
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            "block max-h-52 min-h-14 w-full resize-none overflow-y-auto bg-transparent px-1 py-1 text-body-lg text-content-primary outline-none placeholder:text-content-secondary sm:min-h-12 sm:text-body-md",
+            "block max-h-52 min-h-14 w-full resize-none overflow-y-auto bg-transparent px-1 py-1 text-body-lg pointer-fine:text-body-md text-content-primary outline-none placeholder:text-content-secondary sm:min-h-12",
             "field-sizing-content disabled:cursor-not-allowed",
           )}
         />

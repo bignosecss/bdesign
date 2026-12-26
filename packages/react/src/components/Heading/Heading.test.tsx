@@ -22,7 +22,22 @@ describe("Heading", () => {
       </Heading>,
     );
     const heading = screen.getByRole("heading", { level: 2 });
-    expect(heading).toHaveClass("text-headline-sm");
+    expect(heading).toHaveClass("text-headline-sm", "text-balance");
+  });
+
+  it("balances wrapped lines by default and lets a caller override the wrap", () => {
+    render(
+      <>
+        <Heading level={2}>平衡标题</Heading>
+        <Heading level={2} className="text-nowrap">
+          不换行标题
+        </Heading>
+      </>,
+    );
+    expect(screen.getByRole("heading", { level: 2, name: "平衡标题" })).toHaveClass("text-balance");
+    const nowrap = screen.getByRole("heading", { level: 2, name: "不换行标题" });
+    expect(nowrap).toHaveClass("text-nowrap");
+    expect(nowrap).not.toHaveClass("text-balance");
   });
 
   it("maps the display and xl sizes to their type tokens", () => {
