@@ -136,11 +136,12 @@
   },
   "Chat": {
     "keyboard": [
-      "The layout container itself is not focusable; keyboard conventions for message scrolling, actions, and the panel belong to the inner components."
+      "The layout container itself is not focusable; keyboard conventions for message scrolling, actions, and the panel belong to the inner components.",
+      "In overlay placement the composer keeps its normal tab order and only its lane receives pointer events; the transcript scrolls underneath."
     ],
     "semantics": [
       "Renders as a plain div column layout and adds no extra ARIA roles.",
-      "Inner components such as MessageScroller (region), Message (group), and StatusIndicator (status) provide semantics."
+      "In overlay placement the root publishes --chat-composer-inset (the measured composer height) for MessageScroller; inner components such as MessageScroller (region), Message (group), and PromptInput provide semantics."
     ]
   },
   "MessageScroller": {
@@ -150,7 +151,8 @@
     ],
     "semantics": [
       "The scroll container uses role=region with a required aria-label.",
-      "Jump to latest is a native button and does not rely on hover."
+      "Jump to latest is a native button and does not rely on hover.",
+      "Content padding and the Jump to latest lift follow --chat-composer-inset (0px without an overlaid composer)."
     ]
   },
   "Message": {
@@ -166,7 +168,7 @@
   "InlineCitation": {
     "keyboard": ["Tab focuses the citation pill; the source card opens on hover or focus."],
     "semantics": [
-      "The accessible name of the pill button comes from label.",
+      "The accessible name of the quiet inline text trigger comes from label.",
       "The source card is a role=tooltip preview layer, not a second focusable action."
     ]
   },
@@ -185,7 +187,7 @@
     ],
     "semantics": [
       "Uses an ordered list ol; label provides the accessible name.",
-      "heading is announced as a count with aria-live=polite; each row's status is completed via sr-only."
+      "heading is announced as a count with aria-live=polite; each row's bare status mark is aria-hidden and its status is completed via sr-only."
     ]
   },
   "Confirmation": {
@@ -205,8 +207,8 @@
   "StreamingText": {
     "keyboard": ["Not focusable; pure reading content."],
     "semantics": [
-      "The caret and typewriter cursor are aria-hidden and do not change the text content.",
-      "typewriter only affects visual reveal; the full text shows immediately under reduced motion."
+      "Blur-in wraps newly arrived words or graphemes in ordinary inline spans; the caret is aria-hidden and does not change the text content.",
+      "typewriter only affects visual reveal; blur-in is visual only, and the full text shows immediately without blur or fade under reduced motion."
     ]
   },
   "ArtifactPanel": {
@@ -223,12 +225,14 @@
     "keyboard": [
       "Enter submits when idle, composition is inactive, the key is not repeating and the draft has text or an attachment; Shift+Enter inserts a newline at any time.",
       "IME composition and touch keyboards whose Enter has an empty code never submit; Cmd/Ctrl+Enter submits only while idle; Escape is not hijacked.",
-      "The textarea, attachment remove buttons, toolbar controls and the send/stop button are separately focusable; focus returns to the textarea with preventScroll after a submit."
+      "The textarea, attachment remove buttons, toolbar controls and the send/stop button are separately focusable; focus returns to the textarea with preventScroll after a submit.",
+      "While generating with onQueueAdd, Enter on a non-empty draft or attachment queues it instead of submitting; composition and Shift+Enter rules still apply."
     ],
     "semantics": [
-      "label names the textarea through an sr-only label; keyboardHint and error are wired through aria-describedby, and error has role=alert with aria-invalid on the textarea.",
+      "label names the textarea through an sr-only label; keyboardHint, the Enter-to-queue hint and error are wired through aria-describedby, and error has role=alert with aria-invalid on the textarea.",
       "The form is marked aria-busy while generating; the send/stop IconButton switches its accessible name between submitLabel and stopLabel, and its icons are aria-hidden.",
-      "Attachments render as Chips above the textarea inside the shell, each remove button is named Remove <label>, and the shell carries data-disabled with opacity-50 while disabled."
+      "Attachments render as Chips above the textarea inside the shell, each remove button is named Remove <label>, and the shell carries data-disabled with opacity-50 while disabled.",
+      "Queued follow-ups render as a list named by queueLabel above the textarea; each row exposes Steer, Edit and Remove buttons with localized labels."
     ]
   },
   "Questionnaire": {
@@ -297,7 +301,7 @@
     "semantics": [
       "Raw HTML is ignored and link URLs pass a scheme allowlist; external links open with rel=noopener noreferrer.",
       "Citation links render as InlineCitation buttons named by the citation label; missing ids fall back to plain text.",
-      "The streaming caret is aria-hidden; the root marks aria-busy while streaming and reduced motion removes fade, blink and flash animation."
+      "The streaming caret is aria-hidden; the root marks aria-busy while streaming, newly arrived words blur in as ordinary text, and reduced motion removes fade, blink, flash and blur animation."
     ]
   },
   "Trace": {
@@ -307,7 +311,7 @@
     ],
     "semantics": [
       "The trigger exposes aria-expanded; the title includes a screen-reader status suffix (Queued, Running, Done or Error).",
-      "The status mark and decorative icon are aria-hidden; the panel leaves the DOM when collapsed."
+      "The flat row adds no card landmark; the status mark and decorative icon are aria-hidden and the panel leaves the DOM when collapsed."
     ]
   },
   "Reasoning": {
@@ -341,11 +345,12 @@
   },
   "Sources": {
     "keyboard": [
-      "Each source is a single link stop in citation order; Tab moves through the list."
+      "The collapsed sources row is a disclosure button; Enter and Space expand or collapse the list.",
+      "When expanded, each source is a single link stop in citation order; Tab moves through the list."
     ],
     "semantics": [
-      "Renders an ordered list named by label, with an optional h3 heading; number markers are aria-hidden.",
-      "Link text is the source title and the domain sits beside it outside the link."
+      "The Trace disclosure exposes aria-expanded; the collapsed row reads the heading or Used N sources with a decorative globe icon.",
+      "The expanded ordered list is named by label; numeric markers are aria-hidden; link text is the source title and the domain sits beside it outside the link."
     ]
   },
   "ModelSelector": {

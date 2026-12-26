@@ -110,10 +110,13 @@
     "semantics": ["默认 `aria-hidden`；颜色有含义时必须提供 `label`。"]
   },
   "Chat": {
-    "keyboard": ["布局容器本身不可聚焦；消息滚动、操作与面板的键盘约定由内部组件负责。"],
+    "keyboard": [
+      "布局容器本身不可聚焦；消息滚动、操作与面板的键盘约定由内部组件负责。",
+      "overlay 模式下 composer 保持正常 Tab 顺序，只有自身区域接收指针事件；对话内容在其下方滚动。"
+    ],
     "semantics": [
       "渲染为普通 div 列布局，不引入额外的 ARIA 角色。",
-      "内部由 MessageScroller（region）、Message（group）、StatusIndicator（status）等组件提供语义。"
+      "overlay 模式下根节点发布 --chat-composer-inset（实测 composer 高度）供 MessageScroller 使用；内部由 MessageScroller（region）、Message（group）与 PromptInput 等组件提供语义。"
     ]
   },
   "MessageScroller": {
@@ -123,7 +126,8 @@
     ],
     "semantics": [
       "滚动容器使用 role=region 与必填的 aria-label。",
-      "Jump to latest 是原生 button，不依赖 hover。"
+      "Jump to latest 是原生 button，不依赖 hover。",
+      "内容底部留白与 Jump to latest 抬升位置跟随 --chat-composer-inset（没有覆盖 composer 时为 0px）。"
     ]
   },
   "Message": {
@@ -139,7 +143,7 @@
   "InlineCitation": {
     "keyboard": ["Tab 聚焦引用胶囊；悬停或聚焦时来源卡打开。"],
     "semantics": [
-      "胶囊按钮的无障碍名称由 label 提供。",
+      "轻量行内文本触发按钮的无障碍名称由 label 提供。",
       "来源卡是 role=tooltip 的预览层，不是可聚焦的第二个动作。"
     ]
   },
@@ -154,7 +158,7 @@
     "keyboard": ["列表本身不可聚焦；条目标题与状态按文档顺序被朗读。"],
     "semantics": [
       "使用有序列表 ol，label 提供无障碍名称。",
-      "heading 以 aria-live=polite 播报计数；每条状态通过 sr-only 补全。"
+      "heading 以 aria-live=polite 播报计数；每行的裸状态图标为 aria-hidden，状态通过 sr-only 补全。"
     ]
   },
   "Confirmation": {
@@ -174,8 +178,8 @@
   "StreamingText": {
     "keyboard": ["不可聚焦；纯阅读内容。"],
     "semantics": [
-      "caret 与打字机光标 aria-hidden，不改变文本内容。",
-      "typewriter 只影响视觉揭示；完整文本在 reduced motion 下直接显示。"
+      "新到达的词或字素用普通行内 span 包住；caret 为 aria-hidden，且不改变文本内容。",
+      "typewriter 只影响视觉揭示；blur-in 仅作用于视觉，reduced motion 下完整文本立即显示且不做模糊或淡入。"
     ]
   },
   "ArtifactPanel": {
@@ -192,12 +196,14 @@
     "keyboard": [
       "空闲、非输入法组合、未长按且已有文本或附件时 Enter 提交；Shift+Enter 始终换行。",
       "输入法组合中与 Enter code 为空的触摸键盘不会提交；Cmd/Ctrl+Enter 仅空闲时提交；不劫持 Escape。",
-      "textarea、附件移除按钮、工具栏控件与发送/停止按钮各自可聚焦；提交后以 preventScroll 将焦点还给 textarea。"
+      "textarea、附件移除按钮、工具栏控件与发送/停止按钮各自可聚焦；提交后以 preventScroll 将焦点还给 textarea。",
+      "生成中且提供 onQueueAdd 时，非空草稿或附件上的 Enter 会排队而非提交；输入法与 Shift+Enter 规则不变。"
     ],
     "semantics": [
-      "label 通过 sr-only label 命名 textarea；keyboardHint 与 error 经 aria-describedby 关联，error 带 role=alert，textarea 标记 aria-invalid。",
+      "label 通过 sr-only label 命名 textarea；keyboardHint、Enter 排队提示与 error 经 aria-describedby 关联，error 带 role=alert，textarea 标记 aria-invalid。",
       "生成中表单标记 aria-busy；发送/停止 IconButton 在 submitLabel 与 stopLabel 间切换无障碍名称，图标 aria-hidden。",
-      "附件以 Chip 渲染在 textarea 上方，每个移除按钮命名为 Remove <label>；禁用时外壳带 data-disabled 与 opacity-50。"
+      "附件以 Chip 渲染在 textarea 上方，每个移除按钮命名为 Remove <label>；禁用时外壳带 data-disabled 与 opacity-50。",
+      "排队消息以 queueLabel 命名的列表渲染在 textarea 上方；每行提供带本地化标签的 Steer、Edit 与 Remove 按钮。"
     ]
   },
   "Questionnaire": {
@@ -266,7 +272,7 @@
     "semantics": [
       "原始 HTML 被忽略，链接 URL 通过协议白名单；外链带 rel=noopener noreferrer。",
       "引用链接渲染成以 citation label 命名的 InlineCitation 按钮；缺失 id 退化为纯文本。",
-      "流式光标 aria-hidden；流式时根节点标记 aria-busy，减少动态下移除淡入、闪烁与 flash 动效。"
+      "流式光标 aria-hidden；流式时根节点标记 aria-busy，新到达的词以普通文本模糊浮现，减少动态下移除淡入、闪烁、flash 与模糊动效。"
     ]
   },
   "Trace": {
@@ -276,7 +282,7 @@
     ],
     "semantics": [
       "触发按钮暴露 aria-expanded；标题带读屏状态后缀（Queued、Running、Done 或 Error）。",
-      "状态标记与装饰图标为 aria-hidden；折叠时面板离开 DOM。"
+      "扁平行不增加卡片地标；状态图标与装饰图标为 aria-hidden；折叠时面板离开 DOM。"
     ]
   },
   "Reasoning": {
@@ -307,10 +313,13 @@
     ]
   },
   "Sources": {
-    "keyboard": ["每条来源按引用顺序是一个链接停靠点；Tab 依次经过列表。"],
+    "keyboard": [
+      "折叠的来源行是 disclosure 按钮；Enter 与 Space 展开或折叠列表。",
+      "展开后每条来源按引用顺序是一个链接停靠点；Tab 依次经过列表。"
+    ],
     "semantics": [
-      "渲染由 label 命名的有序列表，可选 h3 标题；序号圆点为 aria-hidden。",
-      "链接文本是来源标题，域名位于链接旁边的正文中。"
+      "Trace disclosure 暴露 aria-expanded；折叠行朗读标题或 Used N sources，并带装饰性 globe 图标。",
+      "展开的有序列表由 label 命名；数字标记为 aria-hidden；链接文本是来源标题，域名位于链接旁边的正文中。"
     ]
   },
   "ModelSelector": {

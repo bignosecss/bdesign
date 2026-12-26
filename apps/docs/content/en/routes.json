@@ -939,7 +939,7 @@
       "slug": "chat",
       "title": "Chat",
       "heading": "Chat",
-      "description": "Layout root for an agent conversation that stacks the message list, composer, and artifact panel in one column.",
+      "description": "Layout root for an agent conversation: children stay in the column and an optional composer stacks below or overlays the transcript bottom edge with a measured inset.",
       "navLabel": "Chat"
     },
     "/docs/components/code-block": {
@@ -971,7 +971,7 @@
       "slug": "inline-citation",
       "title": "InlineCitation",
       "heading": "InlineCitation",
-      "description": "Inline full-radius citation pill that opens an overlay-level source card on hover or focus.",
+      "description": "Quiet inline citation pill that opens an overlay-level source card on hover or focus.",
       "navLabel": "InlineCitation"
     },
     "/docs/components/markdown": {
@@ -979,7 +979,7 @@
       "slug": "markdown",
       "title": "Markdown",
       "heading": "Markdown",
-      "description": "Renders assistant answers as GFM: headings, lists, tables, blockquotes, links, inline code and fenced code; raw HTML is ignored, links are validated, and fenced code goes through CodeBlock.",
+      "description": "Renders assistant answers as GFM: headings, lists, tables, blockquotes, links, inline code and fenced code; newly arrived words blur in while streaming, raw HTML is ignored, links are validated, and fenced code goes through CodeBlock.",
       "navLabel": "Markdown"
     },
     "/docs/components/prompt-input": {
@@ -987,7 +987,7 @@
       "slug": "prompt-input",
       "title": "PromptInput",
       "heading": "PromptInput",
-      "description": "Agent conversation input area: a rounded shell holding a controlled auto-growing multiline textarea, removable attachment chips, a bottom toolbar slot, and a send/stop button that switches with the generating state.",
+      "description": "Agent conversation input area: a single-layer filled field with a controlled auto-growing textarea, removable attachment chips, left and right toolbar slots, queued follow-up rows with steer/edit/remove, and a send/stop button.",
       "navLabel": "PromptInput"
     },
     "/docs/components/message": {
@@ -1003,7 +1003,7 @@
       "slug": "message-scroller",
       "title": "MessageScroller",
       "heading": "MessageScroller",
-      "description": "Focusable scroll region for messages; stickToBottom keeps the newest message in view and offers Jump to latest after the user scrolls away.",
+      "description": "Focusable scroll region for messages; stickToBottom keeps the newest message in view, offers Jump to latest after scrolling away, and reserves the measured space for an overlaid composer.",
       "navLabel": "MessageScroller"
     },
     "/docs/components/message-rail": {
@@ -1027,7 +1027,7 @@
       "slug": "streaming-text",
       "title": "StreamingText",
       "heading": "StreamingText",
-      "description": "Four streaming text presentations: new-block fade-in, trailing block caret, typewriter, and committed markdown fragments.",
+      "description": "Five streaming text presentations: new-block fade-in, newly arrived word/grapheme blur-in, trailing block caret, typewriter, and committed markdown fragments.",
       "navLabel": "StreamingText"
     },
     "/docs/components/tool-call": {
@@ -1043,7 +1043,7 @@
       "slug": "tool-timeline",
       "title": "ToolTimeline",
       "heading": "ToolTimeline",
-      "description": "Ordered tool rows on a vertical rail; new rows enter with row-in and state dots crossfade from a spinning arc to a checkmark.",
+      "description": "Flat ordered tool rows with bare status icons; new rows enter with row-in and the running title carries shimmer, with no rail or circular base.",
       "navLabel": "ToolTimeline"
     },
     "/docs/components/model-selector": {
@@ -1059,7 +1059,7 @@
       "slug": "plan",
       "title": "Plan",
       "heading": "Plan",
-      "description": "Ordered plan of work with a per-step status mark and done-count summary; reuses the Trace shell and collapses from its heading row.",
+      "description": "Ordered plan steps in a flat Trace summary line with progress and running shimmer; expanded rows use bare status icons.",
       "navLabel": "Plan"
     },
     "/docs/components/reasoning": {
@@ -1067,7 +1067,7 @@
       "slug": "reasoning",
       "title": "Reasoning",
       "heading": "Reasoning",
-      "description": "Collapsible reasoning copy shown while a model thinks: ordered steps or free-form text, a streaming caret and status, with the Trace disclosure supplying keyboard and screen-reader semantics.",
+      "description": "Collapsible reasoning copy shown while a model thinks: ordered steps or free-form text in a flat Trace disclosure with a streaming caret and shimmering active title.",
       "navLabel": "Reasoning"
     },
     "/docs/components/sources": {
@@ -1075,7 +1075,7 @@
       "slug": "sources",
       "title": "Sources",
       "heading": "Sources",
-      "description": "Accessible ordered list of cited sources: each item is a keyboard-reachable link with its title and domain, ordered to match InlineCitation numbers.",
+      "description": "Collapsible Trace line for cited sources that expands into keyboard-reachable links with their titles and domains in citation order.",
       "navLabel": "Sources"
     },
     "/docs/components/terminal": {
@@ -1091,7 +1091,7 @@
       "slug": "trace",
       "title": "Trace",
       "heading": "Trace",
-      "description": "Shared Agent step shell: one card with a status mark, heading, optional meta or action and an optional collapsible detail body; expansion changes layout immediately and animates only opacity and translate.",
+      "description": "Shared Agent step line: a bare status mark or leading icon, heading, optional meta or action, and an optional collapsible detail body indented under a left hairline; expansion changes layout immediately and animates only opacity and translate.",
       "navLabel": "Trace"
     },
     "/docs/components/menu": {

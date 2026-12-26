@@ -524,7 +524,6 @@ test.describe("docs information architecture", () => {
     ).toEqual([
       "lib/cn.ts",
       "components/ui/button.tsx",
-      "components/ui/dot.tsx",
       "lib/chat-shared.tsx",
       "components/ui/text.tsx",
       "components/ui/message.tsx",
