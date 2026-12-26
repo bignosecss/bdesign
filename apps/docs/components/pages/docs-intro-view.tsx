@@ -26,7 +26,7 @@ export function DocsIntroView({ locale }: { locale: Locale }) {
           <Heading level={2} size="lg" id="live-demo">
             {content.liveDemo.heading}
           </Heading>
-          <Text as="p" size="body-lg" tone="secondary" className="max-w-[42rem]">
+          <Text as="p" size="body-lg" tone="secondary" className="bd-measure-prose">
             {content.liveDemo.lead}
           </Text>
         </div>

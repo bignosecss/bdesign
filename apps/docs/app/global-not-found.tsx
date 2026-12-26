@@ -31,8 +31,8 @@ export default function GlobalNotFound() {
           <h1 className="max-w-2xl text-balance text-display-lg text-content-primary">
             {en.heading}
           </h1>
-          <p className="max-w-xl text-body-lg text-content-secondary">{en.body}</p>
-          <p lang="zh-CN" className="max-w-xl text-body-md text-content-secondary">
+          <p className="bd-measure-prose text-body-lg text-content-secondary">{en.body}</p>
+          <p lang="zh-CN" className="bd-measure-prose text-body-md text-content-secondary">
             {zh.heading}。{zh.body}
           </p>
           <div className="flex flex-wrap gap-3">

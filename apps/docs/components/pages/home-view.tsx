@@ -56,7 +56,7 @@ function SectionHeader({
         {title}
       </Heading>
       {children ? (
-        <Text as="p" size="body-lg" tone="secondary" className="max-w-2xl text-pretty">
+        <Text as="p" size="body-lg" tone="secondary" className="bd-measure-prose">
           {children}
         </Text>
       ) : null}
@@ -126,7 +126,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
               {content.hero.titleAfter}
             </Heading>
 
-            <Text as="p" size="body-lg" tone="secondary" className="max-w-2xl text-pretty">
+            <Text as="p" size="body-lg" tone="secondary" className="bd-measure-prose">
               {meta.description}
             </Text>
 

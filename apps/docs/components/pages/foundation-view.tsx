@@ -358,7 +358,7 @@ export function FoundationView({ locale, slug }: { locale: Locale; slug: string 
             <Heading level={2} size="lg" id="layout">
               {content.spacing.layoutHeading}
             </Heading>
-            <Text as="p" tone="secondary" className="max-w-[42rem]">
+            <Text as="p" tone="secondary" className="bd-measure-prose">
               {layoutRule}
             </Text>
             <ul className="flex flex-col">
@@ -441,7 +441,7 @@ export function FoundationView({ locale, slug }: { locale: Locale; slug: string 
               </li>
             ))}
           </ul>
-          <Text as="p" size="body-sm" tone="secondary" className="max-w-[42rem]">
+          <Text as="p" size="body-sm" tone="secondary" className="bd-measure-prose">
             <RichText text={content.elevation.note} locale={locale} />
           </Text>
         </>
@@ -479,7 +479,7 @@ export function FoundationView({ locale, slug }: { locale: Locale; slug: string 
               </li>
             ))}
           </ul>
-          <Text as="p" size="body-sm" tone="secondary" className="max-w-[42rem]">
+          <Text as="p" size="body-sm" tone="secondary" className="bd-measure-prose">
             <RichText text={content.motion.reducedMotion} locale={locale} />
           </Text>
         </div>

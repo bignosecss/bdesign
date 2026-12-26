@@ -88,7 +88,7 @@ export function DesignMdView({ locale }: { locale: Locale }) {
         <Heading level={2} size="lg" id="layout">
           {content.layoutHeading}
         </Heading>
-        <Text as="p" tone="secondary" className="max-w-[42rem]">
+        <Text as="p" tone="secondary" className="bd-measure-prose">
           {layoutRule}
         </Text>
         <Text as="p" size="body-sm" tone="secondary">
@@ -107,7 +107,7 @@ export function DesignMdView({ locale }: { locale: Locale }) {
             </li>
           ))}
         </ol>
-        <Text as="p" size="body-sm" tone="secondary" className="max-w-[42rem]">
+        <Text as="p" size="body-sm" tone="secondary" className="bd-measure-prose">
           {content.sectionsNote}
         </Text>
       </section>
@@ -146,10 +146,10 @@ export async function RegistryView({ locale }: { locale: Locale }) {
         <Heading level={2} size="lg" id="cli">
           {content.cliHeading}
         </Heading>
-        <Text as="p" tone="secondary" className="max-w-[42rem]">
+        <Text as="p" tone="secondary" className="bd-measure-prose">
           <RichText text={content.prereq} locale={locale} />
         </Text>
-        <Text as="p" tone="secondary" className="max-w-[42rem]">
+        <Text as="p" tone="secondary" className="bd-measure-prose">
           <RichText text={content.registryLead} locale={locale} />
         </Text>
         <CodeBlock html={registriesHtml} code={REGISTRIES_CODE} title={content.registriesTitle} />
@@ -158,11 +158,11 @@ export async function RegistryView({ locale }: { locale: Locale }) {
           code={REGISTRY_ADD_CODE}
           title={content.registryAddTitle}
         />
-        <Text as="p" tone="secondary" className="max-w-[42rem]">
+        <Text as="p" tone="secondary" className="bd-measure-prose">
           <RichText text={content.addLead} locale={locale} />
         </Text>
         <CodeBlock html={addComponentHtml} code={ADD_COMPONENT_CODE} title={content.addTitle} />
-        <Text as="p" size="body-sm" tone="secondary" className="max-w-[42rem] break-words">
+        <Text as="p" size="body-sm" tone="secondary" className="bd-measure-prose break-words">
           <RichText text={content.catalogLead} locale={locale} values={{ count: entries.length }} />
         </Text>
       </section>
@@ -171,7 +171,7 @@ export async function RegistryView({ locale }: { locale: Locale }) {
         <Heading level={2} size="lg" id="components">
           {content.componentsHeading}
         </Heading>
-        <Text as="p" size="body-sm" tone="secondary" className="max-w-[42rem]">
+        <Text as="p" size="body-sm" tone="secondary" className="bd-measure-prose">
           <RichText
             text={content.componentsLead}
             locale={locale}

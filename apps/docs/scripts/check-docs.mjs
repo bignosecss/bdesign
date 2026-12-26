@@ -9,6 +9,8 @@
  *     keeps its stem-and-bowl geometry, so the header logo cannot drift from the favicon
  *   - the removed `bd-breakout` utility never returns to docs source or CSS; every docs section
  *     stays in the single reading column
+ *   - the legacy `max-w-[42rem]` prose cap never returns; prose uses the language-aware
+ *     `bd-measure-prose` class backed by spacing.measure-prose / measure-prose-cjk
  *   - lib/nav.ts conversationPaths matches every category "Conversation" component slug in
  *     lib/registry.ts in both directions
  *   - the app route tree (route groups removed) yields 68 English + 68 Chinese routes with
@@ -94,11 +96,17 @@ for (const file of files.filter((path) => /\.(?:tsx?|css)$/.test(path))) {
   }
 }
 
-/* 2b. Single reading column ------------------------------------------------ */
+/* 2b. Single reading column and prose measure ------------------------------ */
 for (const file of files.filter((path) => /\.(?:tsx?|css)$/.test(path))) {
-  if (readFileSync(file, "utf8").includes("bd-breakout")) {
+  const source = readFileSync(file, "utf8");
+  if (source.includes("bd-breakout")) {
     errors.push(
       `${rel(file)}: bd-breakout is removed — docs sections stay in the single 48rem reading column`,
+    );
+  }
+  if (source.includes("max-w-[42rem]")) {
+    errors.push(
+      `${rel(file)}: max-w-[42rem] is a legacy prose cap — use bd-measure-prose (spacing.measure-prose / measure-prose-cjk)`,
     );
   }
 }
@@ -962,7 +970,7 @@ if (errors.length > 0) {
 const scanned = files.filter((path) => /\.(?:tsx?|css|svg)$/.test(path)).length + brandSvgs.length;
 console.log(
   `docs check passed: registry fresh, ${scanned} files free of raw colors and the removed ` +
-    `bd-breakout utility (brand SVGs use token values and match the wordmark and favicon), ` +
+    `bd-breakout and max-w-[42rem] utilities (brand SVGs use token values and match the wordmark and favicon), ` +
     `${routes.size} routes derived (${enRouteCount} en + ${zhRouteCount} zh) and links resolve, ` +
     `resources nav complete, AGENTS.md commands and quick-start links exist, Pagefind scope ` +
     `intact, ${aiPatterns.en?.patterns?.length ?? 0} AI patterns cover ` +

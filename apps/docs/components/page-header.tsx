@@ -70,7 +70,7 @@ export function PageHeader({
           <Heading level={1} size="xl" className="text-balance">
             {title}
           </Heading>
-          <Text as="p" size="body-lg" tone="secondary" className="max-w-[42rem] text-pretty">
+          <Text as="p" size="body-lg" tone="secondary" className="bd-measure-prose">
             {description}
           </Text>
         </div>
