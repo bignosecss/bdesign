@@ -155,7 +155,7 @@
       "slug": "permission",
       "title": "Permission before action",
       "category": "Permission",
-      "summary": "The user asks to publish three drafts; a flat Trace line shows the target and opens the draft list, an inline Confirmation waits for equal Allow or Deny actions, and the chosen branch collapses the Trace and streams the outcome.",
+      "summary": "The user asks to publish three drafts; a flat ToolCall line shows the target and opens the draft list, an inline Confirmation waits for equal Allow or Deny actions, and the chosen branch collapses the ToolCall and streams the outcome.",
       "demoName": "PermissionBeforeAction",
       "elements": [
         {
@@ -176,7 +176,7 @@
         },
         {
           "component": "Message",
-          "role": "Aligns the request, the Trace and Confirmation block, and the outcome; the outcome message has no bubble."
+          "role": "Aligns the request, the ToolCall and Confirmation block, and the outcome; the outcome message has no bubble."
         },
         {
           "component": "MessageScroller",
@@ -187,45 +187,45 @@
           "role": "Sits in the overlay composer and stays usable before and after the decision."
         },
         {
-          "component": "Trace",
+          "component": "ToolCall",
           "role": "Shows the flat checking → prepared → published line; expanding it lists the three drafts and destination, and deciding collapses it."
         }
       ],
       "decisions": [
         {
           "title": "Allow or Deny",
-          "body": "Both actions share equal width, and the trace waits until one is chosen. Allow publishes the drafts and reports the live result; Deny leaves every draft private and says so."
+          "body": "Both actions share equal width, and the ToolCall waits until one is chosen. Allow publishes the drafts and reports the live result; Deny leaves every draft private and says so."
         },
         {
           "title": "Outcome follows the branch",
-          "body": "After the decision the buttons are replaced by Confirmation's role=status line, the Trace details collapse, and the outcome Markdown continues on the chosen branch without dead controls."
+          "body": "After the decision the buttons are replaced by Confirmation's role=status line, the ToolCall details collapse, and the outcome Markdown continues on the chosen branch without dead controls."
         }
       ],
       "states": [
         {
           "state": "Checking",
           "trigger": "Stage enters view, or Play is pressed under reduced motion.",
-          "copy": "Trace runs “Checking 3 draft posts” with title shimmer, meta “3 drafts” and an expanded body listing “Cold-weather battery guide”, “How long a charge should last”, “Five habits that drain a battery” and “Destination: wrenfield.com blog”."
+          "copy": "ToolCall runs “Checking 3 draft posts” with title shimmer, meta “3 drafts” and an expanded body listing “Cold-weather battery guide”, “How long a charge should last”, “Five habits that drain a battery” and “Destination: wrenfield.com blog”."
         },
         {
           "state": "Waiting for approval",
-          "trigger": "The trace completes and the stage pauses at its manual gate.",
-          "copy": "Trace reads “Prepared 3 drafts” with meta “wrenfield.com”; Confirmation shows “Publish 3 drafts to Wrenfield?” and “This makes them public on your blog and newsletter.” with Allow and Deny side by side."
+          "trigger": "The ToolCall completes and the stage pauses at its manual gate.",
+          "copy": "ToolCall reads “Prepared 3 drafts” with meta “wrenfield.com”; Confirmation shows “Publish 3 drafts to Wrenfield?” and “This makes them public on your blog and newsletter.” with Allow and Deny side by side."
         },
         {
           "state": "Approved",
           "trigger": "The user chooses Allow.",
-          "copy": "Trace reads “Published 3 drafts” with meta “Live”; Confirmation role=status reports “Approved — the action is live”; the outcome Markdown reads “Published 3 drafts to Wrenfield. They are live on your blog and newsletter.” followed by the three draft titles."
+          "copy": "ToolCall reads “Published 3 drafts” with meta “Live”; Confirmation role=status reports “Approved — the action is live”; the outcome Markdown reads “Published 3 drafts to Wrenfield. They are live on your blog and newsletter.” followed by the three draft titles."
         },
         {
           "state": "Denied",
           "trigger": "The user chooses Deny.",
-          "copy": "Trace reads “Prepared 3 drafts” with meta “No changes”; Confirmation role=status reports “Denied — nothing happened”; the outcome Markdown reads “Nothing changed — your 3 drafts are still private.”"
+          "copy": "ToolCall reads “Prepared 3 drafts” with meta “No changes”; Confirmation role=status reports “Denied — nothing happened”; the outcome Markdown reads “Nothing changed — your 3 drafts are still private.”"
         },
         {
           "state": "Reduced motion",
           "trigger": "The system prefers reduced motion.",
-          "copy": "Play and Next step advance instantly; Allow and Deny still branch to their outcomes without row-in, shimmer or trace reveal motion."
+          "copy": "Play and Next step advance instantly; Allow and Deny still branch to their outcomes without row-in, shimmer or ToolCall reveal motion."
         }
       ],
       "whenToUse": "An action changes public or shared state and the user should see the exact target before approving.",
@@ -917,8 +917,12 @@
           "role": "Renders the overlaid composer with attachment chips above the textarea, the paperclip on the left, ModelSelector in toolbarEnd, send or stop, queued rows above the input, and Edit, Steer and Remove actions while generating."
         },
         {
+          "component": "StatusIndicator",
+          "role": "Shows the live status word while the workspace reconnects with shimmer; the steady state keeps no dots or phase row."
+        },
+        {
           "component": "Trace",
-          "role": "Shows the flat status line for reconnecting, drafting, interrupted, stopped, kept partial draft and steered follow-up states, with title shimmer while running."
+          "role": "Shows the flat status line for drafting, interrupted, stopped, kept partial draft and steered follow-up states, with title shimmer while running."
         }
       ],
       "decisions": [
@@ -943,7 +947,7 @@
         {
           "state": "Loading",
           "trigger": "The stage renders at step 0 before the send gate; under reduced motion this is the idle state before Play.",
-          "copy": "Composer is disabled with the brief.pdf chip; Trace runs “Reconnecting to the workspace…” with title shimmer; the attach control and ModelSelector are disabled."
+          "copy": "Composer is disabled with the brief.pdf chip; StatusIndicator runs “Reconnecting to the workspace…” with shimmer; the attach control and ModelSelector are disabled."
         },
         {
           "state": "Ready to send",

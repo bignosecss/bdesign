@@ -425,11 +425,8 @@ test.describe("AI pattern routes and information architecture", () => {
       for (const element of pattern.elements) covered.add(element.component);
     }
     expect(patternElementNames.every((name) => covered.has(name))).toBe(true);
-    expect(covered.size).toBe(20);
-    expect(conversationNames.filter((name) => !covered.has(name))).toEqual([
-      "StatusIndicator",
-      "ToolCall",
-    ]);
+    expect(covered.size).toBe(22);
+    expect(conversationNames.filter((name) => !covered.has(name))).toEqual([]);
 
     for (const component of patternElementNames) {
       const slug = componentSlug(component);
@@ -452,14 +449,6 @@ test.describe("AI pattern routes and information architecture", () => {
       await expect(
         toc.getByRole("link", { name: "Used in patterns", exact: true }),
       ).toHaveAttribute("href", "#patterns");
-    }
-
-    for (const component of conversationNames.filter((name) => !covered.has(name))) {
-      const slug = componentSlug(component);
-      await page.goto(`/docs/components/${slug}/`, { waitUntil: "networkidle" });
-      await expect(page.locator("#patterns")).toHaveCount(0);
-      const toc = page.getByRole("navigation", { name: "On this page navigation" });
-      await expect(toc.getByRole("link", { name: "Used in patterns", exact: true })).toHaveCount(0);
     }
   });
 
@@ -493,9 +482,7 @@ test.describe("AI pattern routes and information architecture", () => {
       await preview.getByRole("tab", { name: "Code" }).click();
       const codePanel = preview.getByRole("tabpanel", { name: "Code" });
       await expect(codePanel).toContainText(`export const ${pattern.demoName}`);
-      expect(await codePanel.innerText(), pattern.slug).not.toMatch(
-        /typewriter|StatusIndicator|ToolCall/,
-      );
+      expect(await codePanel.innerText(), pattern.slug).not.toMatch(/typewriter/);
       await preview.getByRole("tab", { name: "Preview" }).click();
       await expect(stage(page, pattern.slug).locator('[data-variant="typewriter"]')).toHaveCount(0);
 
@@ -673,7 +660,7 @@ test.describe("scripted stages", () => {
       "aria-expanded",
       "false",
     );
-    await expect(target.locator("[data-trace-panel]")).toHaveCount(0);
+    await expect(target.locator("[data-trace-panel], [data-tool-call-panel]")).toHaveCount(0);
 
     await frame(page, "permission")
       .getByRole("button", { name: "Replay Permission before action demo" })

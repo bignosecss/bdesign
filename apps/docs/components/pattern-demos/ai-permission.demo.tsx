@@ -7,7 +7,7 @@ import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
-import { Trace } from "@bdesign-react/Trace";
+import { ToolCall } from "@bdesign-react/ToolCall";
 import { useEffect, useState } from "react";
 import {
   ScenarioStage,
@@ -86,7 +86,7 @@ export const PermissionBeforeAction = () => {
             {step >= 1 ? (
               <Message from="assistant" label="授权检查">
                 <div className="flex w-full flex-col gap-2">
-                  <Trace
+                  <ToolCall
                     title={toolTitle}
                     status={toolStatus}
                     meta={toolMeta}
@@ -100,7 +100,7 @@ export const PermissionBeforeAction = () => {
                       <li>悄悄耗电的五个习惯</li>
                       <li className="text-content-primary">目标：wrenfield.com 博客</li>
                     </ul>
-                  </Trace>
+                  </ToolCall>
                   {step >= 2 ? (
                     <Confirmation
                       title="发布 3 篇草稿到 Wrenfield？"

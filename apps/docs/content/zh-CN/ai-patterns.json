@@ -155,7 +155,7 @@
       "slug": "permission",
       "title": "执行前授权",
       "category": "授权",
-      "summary": "用户要求发布三篇草稿；扁平的 Trace 行显示目标并可展开草稿列表，内联 Confirmation 等待等宽的「允许」或「拒绝」，所选分支会收起 Trace 并流式输出结果。",
+      "summary": "用户要求发布三篇草稿；扁平的 ToolCall 行显示目标并可展开草稿列表，内联 Confirmation 等待等宽的「允许」或「拒绝」，所选分支会收起 ToolCall 并流式输出结果。",
       "demoName": "PermissionBeforeAction",
       "elements": [
         {
@@ -176,7 +176,7 @@
         },
         {
           "component": "Message",
-          "role": "对齐请求、Trace 与 Confirmation 区块以及结果；结果消息不绘制气泡。"
+          "role": "对齐请求、ToolCall 与 Confirmation 区块以及结果；结果消息不绘制气泡。"
         },
         {
           "component": "MessageScroller",
@@ -187,45 +187,45 @@
           "role": "位于覆盖式输入区中，在决策前后都保持可用。"
         },
         {
-          "component": "Trace",
+          "component": "ToolCall",
           "role": "显示扁平的「正在检查」→「已准备」→「已发布」行；展开后列出三篇草稿与目标，做出决策后收起。"
         }
       ],
       "decisions": [
         {
           "title": "允许或拒绝",
-          "body": "两个动作宽度相等，Trace 会等到其中一个被选中。允许会发布草稿并报告已上线结果；拒绝会让所有草稿保持私密并明确说明。"
+          "body": "两个动作宽度相等，ToolCall 会等到其中一个被选中。允许会发布草稿并报告已上线结果；拒绝会让所有草稿保持私密并明确说明。"
         },
         {
           "title": "结果跟随分支",
-          "body": "决策后，按钮替换为 Confirmation 的 role=status 行，Trace 详情收起，结果 Markdown 沿所选分支继续，不留失效控件。"
+          "body": "决策后，按钮替换为 Confirmation 的 role=status 行，ToolCall 详情收起，结果 Markdown 沿所选分支继续，不留失效控件。"
         }
       ],
       "states": [
         {
           "state": "检查中",
           "trigger": "舞台进入视口，或在减少动态效果下按下「播放」。",
-          "copy": "Trace 带标题 shimmer 运行「正在检查 3 篇草稿」，meta 为「3 篇」，展开的主体列出「寒冷天气电池指南」「一次充电应该用多久」「悄悄耗电的五个习惯」和「目标：wrenfield.com 博客」。"
+          "copy": "ToolCall 带标题 shimmer 运行「正在检查 3 篇草稿」，meta 为「3 篇」，展开的主体列出「寒冷天气电池指南」「一次充电应该用多久」「悄悄耗电的五个习惯」和「目标：wrenfield.com 博客」。"
         },
         {
           "state": "等待授权",
-          "trigger": "Trace 完成，舞台停在手动决策点。",
-          "copy": "Trace 显示「已准备 3 篇草稿」，meta 为「wrenfield.com」；Confirmation 显示「发布 3 篇草稿到 Wrenfield？」和「发布后会在博客和邮件通讯中公开可见。」，以及并排的「允许」「拒绝」。"
+          "trigger": "ToolCall 完成，舞台停在手动决策点。",
+          "copy": "ToolCall 显示「已准备 3 篇草稿」，meta 为「wrenfield.com」；Confirmation 显示「发布 3 篇草稿到 Wrenfield？」和「发布后会在博客和邮件通讯中公开可见。」，以及并排的「允许」「拒绝」。"
         },
         {
           "state": "已允许",
           "trigger": "用户点击「允许」。",
-          "copy": "Trace 显示「已发布 3 篇草稿」，meta 为「已上线」；Confirmation 的 role=status 报告「已允许 — 动作已生效」；结果 Markdown 显示「已把 3 篇草稿发布到 Wrenfield，现在可在博客和邮件通讯中查看。」，后面跟三个草稿标题。"
+          "copy": "ToolCall 显示「已发布 3 篇草稿」，meta 为「已上线」；Confirmation 的 role=status 报告「已允许 — 动作已生效」；结果 Markdown 显示「已把 3 篇草稿发布到 Wrenfield，现在可在博客和邮件通讯中查看。」，后面跟三个草稿标题。"
         },
         {
           "state": "已拒绝",
           "trigger": "用户点击「拒绝」。",
-          "copy": "Trace 显示「已准备 3 篇草稿」，meta 为「未更改」；Confirmation 的 role=status 报告「已拒绝 — 未发生任何更改」；结果 Markdown 显示「未做任何更改 — 3 篇草稿仍保持私密。」"
+          "copy": "ToolCall 显示「已准备 3 篇草稿」，meta 为「未更改」；Confirmation 的 role=status 报告「已拒绝 — 未发生任何更改」；结果 Markdown 显示「未做任何更改 — 3 篇草稿仍保持私密。」"
         },
         {
           "state": "减少动态效果",
           "trigger": "系统偏好减少动态效果。",
-          "copy": "「播放」与「下一步」即时推进；「允许」与「拒绝」仍会进入对应结果，没有行入场、shimmer 或 Trace 展开动效。"
+          "copy": "「播放」与「下一步」即时推进；「允许」与「拒绝」仍会进入对应结果，没有行入场、shimmer 或 ToolCall 展开动效。"
         }
       ],
       "whenToUse": "动作会改变公开或共享状态，用户需要在授权前看到确切的执行目标时。",
@@ -917,8 +917,12 @@
           "role": "渲染覆盖式输入区：附件 chip 在 textarea 上方，回形针在左侧，ModelSelector 在 toolbarEnd，发送或停止按钮在右侧；生成时在输入上方显示排队行，并提供编辑、插队与移除动作。"
         },
         {
+          "component": "StatusIndicator",
+          "role": "工作区重连时以 shimmer 显示实时状态词；稳定状态不保留圆点或 phase 行。"
+        },
+        {
           "component": "Trace",
-          "role": "为重新连接、起草中、已中断、已停止、保留部分草稿以及插队追问等状态显示扁平状态行，运行时标题带 shimmer。"
+          "role": "为起草中、已中断、已停止、保留部分草稿以及插队追问等状态显示扁平状态行，运行时标题带 shimmer。"
         }
       ],
       "decisions": [
@@ -943,7 +947,7 @@
         {
           "state": "加载中",
           "trigger": "舞台在第 0 步、发送决策点之前渲染；在减少动态效果下即按下「播放」前的空闲状态。",
-          "copy": "输入区禁用并保留 brief.pdf chip；Trace 带标题 shimmer 运行「正在重新连接工作区…」；附件控件与 ModelSelector 禁用。"
+          "copy": "输入区禁用并保留 brief.pdf chip；StatusIndicator 以 shimmer 运行「正在重新连接工作区…」；附件控件与 ModelSelector 禁用。"
         },
         {
           "state": "等待发送",

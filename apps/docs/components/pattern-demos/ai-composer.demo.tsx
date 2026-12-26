@@ -12,6 +12,7 @@ import {
   type PromptInputAttachment,
   type PromptInputQueuedItem,
 } from "@bdesign-react/PromptInput";
+import { StatusIndicator } from "@bdesign-react/StatusIndicator";
 import { Trace } from "@bdesign-react/Trace";
 import { Fragment, useEffect, useState } from "react";
 import {
@@ -326,7 +327,7 @@ export const Composer = () => {
             </Message>
             {loading ? (
               <Message from="assistant" label="助手状态">
-                <Trace title="正在重新连接工作区…" status="running" />
+                <StatusIndicator variant="shimmer" label="正在重新连接工作区…" state="working" />
               </Message>
             ) : null}
             {step === 1 && submitted === null ? (
