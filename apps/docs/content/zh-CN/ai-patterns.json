@@ -411,7 +411,7 @@
         {
           "state": "推进中",
           "trigger": "每个任务步骤完成。",
-          "copy": "标题依次变为「已运行 2 秒」和「已运行 3\u00a0秒」；行在各自步骤完成时依次落定为「已读取来源笔记」「已起草清单条目」和「已排版产物」。"
+          "copy": "标题依次变为「已运行 2 秒」和「已运行 3 秒」；行在各自步骤完成时依次落定为「已读取来源笔记」「已起草清单条目」和「已排版产物」。"
         },
         {
           "state": "完成",
@@ -707,7 +707,7 @@
         {
           "state": "完成",
           "trigger": "第二次过渡完成；完整回答与 Sources 渲染。",
-          "copy": "Trace 显示「已回答」；Markdown 补充「14\u00a0天后套餐按月续订，你可以随时取消。」；「复制回答」和「重试」仍作为轻量图标操作可用；Sources 显示「来源」与 meta「1 个来源」。"
+          "copy": "Trace 显示「已回答」；Markdown 补充「14 天后套餐按月续订，你可以随时取消。」；「复制回答」和「重试」仍作为轻量图标操作可用；Sources 显示「来源」与 meta「1 个来源」。"
         },
         {
           "state": "复制回答",
@@ -794,7 +794,7 @@
         },
         {
           "component": "Reasoning",
-          "role": "思考时作为扁平 Trace 打开并带标题 shimmer，显示两个思考步骤，随后折叠为「已思考 3\u00a0秒」。"
+          "role": "思考时作为扁平 Trace 打开并带标题 shimmer，显示两个思考步骤，随后折叠为「已思考 3 秒」。"
         },
         {
           "component": "Terminal",
@@ -824,7 +824,7 @@
         {
           "state": "计划就绪",
           "trigger": "前两次过渡完成。",
-          "copy": "Reasoning 折叠为「已思考 3\u00a0秒」并显示三个步骤；Plan 显示为带 meta「已完成 0/4 步」的扁平 Trace 行「计划」及四个排队步骤；Confirmation 显示「应用计划并运行测试？」和「修改 SyncStatus 和对应测试，然后运行 pnpm test src/sync。」，以及「应用计划」「停止」。"
+          "copy": "Reasoning 折叠为「已思考 3 秒」并显示三个步骤；Plan 显示为带 meta「已完成 0/4 步」的扁平 Trace 行「计划」及四个排队步骤；Confirmation 显示「应用计划并运行测试？」和「修改 SyncStatus 和对应测试，然后运行 pnpm test src/sync。」，以及「应用计划」「停止」。"
         },
         {
           "state": "已批准",
@@ -1023,6 +1023,510 @@
         }
       ],
       "related": ["basic-answer", "failure-retry", "coding-agent"]
+    },
+    {
+      "slug": "queue",
+      "title": "队列",
+      "category": "队列",
+      "summary": "Agent 起草回答时，后续消息以紧凑行收集在输入区上方；每条都可以编辑回输入框、插队到下一条或直接移除，覆盖式输入区始终停在对话底部。",
+      "demoName": "QueueFlow",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "承载用户的草稿请求，以及插队或后来发送的后续消息。"
+        },
+        {
+          "component": "Chat",
+          "role": "承载对话并把输入区覆盖在底部。"
+        },
+        {
+          "component": "Markdown",
+          "role": "流式显示邮件草稿，生成结束后提交完整邮件。"
+        },
+        {
+          "component": "Message",
+          "role": "在同一列里对齐用户消息与助手草稿。"
+        },
+        {
+          "component": "MessageScroller",
+          "role": "跟随流式内容并为覆盖式输入区预留底部空间。"
+        },
+        {
+          "component": "PromptInput",
+          "role": "管理输入框、排队行、编辑 / 插队 / 移除操作和 Enter 排队行为。"
+        },
+        {
+          "component": "Trace",
+          "role": "运行中用 shimmer 标题显示起草步骤。"
+        }
+      ],
+      "decisions": [
+        {
+          "title": "生成中排队",
+          "body": "输入框内按 Enter 会把后续消息加入队列，而不是忽略或打断当前草稿；每条排队行在发送前都可以编辑。"
+        },
+        {
+          "title": "编辑、插队或移除",
+          "body": "编辑把排队消息放回输入框；插队让它成为下一轮；移除只丢弃该行，不影响正在生成的草稿。"
+        }
+      ],
+      "states": [
+        {
+          "state": "起草中",
+          "trigger": "演示进入视区并发送请求。",
+          "copy": "Trace 标题「正在起草发布邮件…」播放 shimmer；队列为空，输入区在生成中显示排队提示。"
+        },
+        {
+          "state": "已排队",
+          "trigger": "第一次过渡加入两条后续消息。",
+          "copy": "「把主题行改短。」和「把 20% 发布折扣放在开头。」显示在文本框上方，各带编辑、插队与移除操作；Markdown 草稿流式出现且无光标。"
+        },
+        {
+          "state": "已编辑",
+          "trigger": "用户点击某条排队消息的编辑操作。",
+          "copy": "该行离开队列，文本回到输入框，方便修改后重新排队。"
+        },
+        {
+          "state": "已插队",
+          "trigger": "用户点击某条排队消息的插队操作。",
+          "copy": "该行离开队列并显示为标有插队后续消息的用户 Bubble，同时生成继续。"
+        },
+        {
+          "state": "已移除",
+          "trigger": "用户点击某条排队消息的移除操作。",
+          "copy": "该行消失但不影响当前草稿，其余排队行保持不变。"
+        },
+        {
+          "state": "已完成",
+          "trigger": "最后一次过渡完成草稿。",
+          "copy": "Trace 落定为「已起草发布邮件」并显示 Done；Markdown 展示完整邮件；剩余排队行仍可插队、编辑或移除，输入区恢复正常发送。"
+        },
+        {
+          "state": "减少动态",
+          "trigger": "系统偏好减少动态效果。",
+          "copy": "Play 与 Next step 立即推进；不播放 shimmer、blur-in 或 row-in，但排队编辑、插队与移除仍可使用。"
+        }
+      ],
+      "whenToUse": "一条 Agent 回答还在生成，用户想连续排入多条后续消息但不想打断当前任务时。",
+      "whenNotToUse": [
+        {
+          "case": "回答结束后只需要补一条消息。",
+          "alternative": "直接用 PromptInput 正常发送。",
+          "target": {
+            "kind": "component",
+            "name": "PromptInput"
+          }
+        },
+        {
+          "case": "流程必须暂停等待授权。",
+          "alternative": "使用带 Confirmation 的 permission 场景。",
+          "target": {
+            "kind": "pattern",
+            "slug": "permission"
+          }
+        }
+      ],
+      "related": ["composer", "long-conversation"]
+    },
+    {
+      "slug": "subagent",
+      "title": "子 Agent",
+      "category": "委派",
+      "summary": "父 Agent 把一个请求拆成两个委派任务；每个任务以自己的扁平 Subagent 行展示实时子日志与返回结果，父行协调两者，最后用 Markdown 摘要合并结果。",
+      "demoName": "SubagentDelegation",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "承载用户审查鉴权并更新迁移指南的请求。"
+        },
+        {
+          "component": "Chat",
+          "role": "承载对话并把输入区覆盖在底部。"
+        },
+        {
+          "component": "Markdown",
+          "role": "两个委派任务完成后流式展示合并摘要。"
+        },
+        {
+          "component": "Message",
+          "role": "对齐请求与包含协调者和子 Agent 的助手消息。"
+        },
+        {
+          "component": "MessageScroller",
+          "role": "把最新子 Agent 活动保持在 composer 预留区上方。"
+        },
+        {
+          "component": "PromptInput",
+          "role": "在覆盖式输入区里收集后续消息。"
+        },
+        {
+          "component": "Subagent",
+          "role": "把每个委派任务渲染为带分叉图标、状态、meta 和可折叠子日志的扁平行。"
+        },
+        {
+          "component": "ToolTimeline",
+          "role": "在每个 Subagent 内容中列出 Explore 与 Docs 子 Agent 的步骤。"
+        },
+        {
+          "component": "Trace",
+          "role": "用运行中 shimmer 标题与两个子 Agent 的计数协调父回合。"
+        }
+      ],
+      "decisions": [
+        {
+          "title": "拆分独立任务",
+          "body": "父任务为每个任务创建一个 Subagent 行；审查可以先完成，文档更新仍在排队，随后两者都落定为 Done。"
+        },
+        {
+          "title": "每个子日志可折叠",
+          "body": "每个 Subagent 内容可单独折叠，多 Agent 回合保持两行任务可扫读，而不是倾倒所有子工具调用。"
+        }
+      ],
+      "states": [
+        {
+          "state": "协调中",
+          "trigger": "演示进入视区，父任务启动两个子任务。",
+          "copy": "Trace「正在协调鉴权审计」运行并带 meta「2 个子 Agent」；Explore Subagent 为运行中，ToolTimeline 显示一步运行中、两步等待；Docs Subagent 为等待。"
+        },
+        {
+          "state": "审查完成",
+          "trigger": "审查步骤完成，文档任务开始。",
+          "copy": "Explore Subagent 落定为「已审查鉴权中间件」并显示 Done，三行工具都完成；Docs Subagent 切到运行中，行内容显示「已更新 docs/migration.md」。"
+        },
+        {
+          "state": "已返回",
+          "trigger": "两个委派任务都完成。",
+          "copy": "Trace 显示「已协调鉴权审计」Done；两个 Subagent 行都完成，Markdown 摘要流式展示合并结果且无光标。"
+        },
+        {
+          "state": "展开或折叠",
+          "trigger": "用户激活某个 Subagent 行。",
+          "copy": "其子 ToolTimeline 在左侧细线下展开或折叠，chevron 跟随状态旋转。"
+        },
+        {
+          "state": "减少动态",
+          "trigger": "系统偏好减少动态效果。",
+          "copy": "Play 与 Next step 立即推进；不播放 row-in、shimmer、blur-in 或面板位移，状态与折叠仍可用。"
+        }
+      ],
+      "whenToUse": "一个请求可以拆成两个或更多独立调查或修改，交给子 Agent 运行并把简短结果交回父回合时。",
+      "whenNotToUse": [
+        {
+          "case": "只有一条线性的工具调用序列。",
+          "alternative": "在一条助手 Message 中使用 Trace 与 ToolTimeline。",
+          "target": {
+            "kind": "component",
+            "name": "ToolTimeline"
+          }
+        },
+        {
+          "case": "单个 Agent 循环完成推理、改代码与测试。",
+          "alternative": "使用 coding agent 场景展示单 Agent 任务。",
+          "target": {
+            "kind": "pattern",
+            "slug": "coding-agent"
+          }
+        }
+      ],
+      "related": ["long-task", "coding-agent"]
+    },
+    {
+      "slug": "context",
+      "title": "上下文",
+      "category": "上下文",
+      "summary": "对话增长时，输入区工具栏中的 Context 用量表跟踪 token 占用；读者打开卡片查看分类明细，看着百分比随第二轮上升，又在旧回合被压缩后下降。",
+      "demoName": "ContextBudget",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "承载用户的部署问题与第二次比较请求。"
+        },
+        {
+          "component": "Chat",
+          "role": "承载对话并把带 Context 用量表的输入区覆盖在底部。"
+        },
+        {
+          "component": "Context",
+          "role": "在输入区工具栏显示上下文百分比，并打开带确定进度条与 token 分类的用量卡。"
+        },
+        {
+          "component": "Markdown",
+          "role": "流式展示部署解释和压缩后的追问回答，不带光标。"
+        },
+        {
+          "component": "Message",
+          "role": "在同一列对齐用户消息、助手回答与压缩提示。"
+        },
+        {
+          "component": "MessageScroller",
+          "role": "跟随对话并为覆盖式输入区预留底部空间。"
+        },
+        {
+          "component": "PromptInput",
+          "role": "在 toolbarEnd 槽位放 Context，并接收下一个问题。"
+        },
+        {
+          "component": "Trace",
+          "role": "用扁平行展示比较日志与压缩摘要步骤。"
+        }
+      ],
+      "decisions": [
+        {
+          "title": "真实进度，不用圆环",
+          "body": "工具栏触发按钮只显示紧凑百分比；悬停或聚焦打开一条确定 Progress 进度条与可选分类行，不用装饰性圆环或圆点。"
+        },
+        {
+          "title": "压缩释放空间",
+          "body": "用量接近窗口时，旧回合被压缩摘要替代，用量从 76% 降到 24%，卡片同步展示新分类。"
+        }
+      ],
+      "states": [
+        {
+          "state": "开始",
+          "trigger": "演示进入视区，第一条回答等待中。",
+          "copy": "Context 触发按钮显示「上下文 33%」；用量卡列出系统提示词 4,200、工具 6,800、消息 25,100、附件 5,900，共 42,000 / 128,000 tokens。"
+        },
+        {
+          "state": "增长",
+          "trigger": "比较请求新增一轮长对话。",
+          "copy": "Context 升到 76%（97,000 / 128,000 tokens）；分类更新为消息 74,200、附件 11,800，同时 Markdown 回答流式显示。"
+        },
+        {
+          "state": "已压缩",
+          "trigger": "旧回合被总结为摘要。",
+          "copy": "Context 降到 24%（31,000 / 128,000 tokens）；分类切换为压缩摘要 14,200 与最近对话 5,800，系统提示说明压缩完成。"
+        },
+        {
+          "state": "分类卡片",
+          "trigger": "用户悬停、聚焦或点击 Context 触发按钮。",
+          "copy": "卡片显示标题、used / limit、确定 Progress 进度条和 token 分类列表；按 Escape 或移出关闭。"
+        },
+        {
+          "state": "减少动态",
+          "trigger": "系统偏好减少动态效果。",
+          "copy": "Play 与 Next step 立即推进；卡片不带缩放或淡入淡出，进度条也不做过渡。"
+        }
+      ],
+      "whenToUse": "对话变长，读者需要从输入区工具栏查看上下文窗口占用和构成时。",
+      "whenNotToUse": [
+        {
+          "case": "显示任务交付的真实完成度。",
+          "alternative": "在任务表面使用 Progress。",
+          "target": {
+            "kind": "component",
+            "name": "Progress"
+          }
+        },
+        {
+          "case": "等待且没有已知数量。",
+          "alternative": "使用带具体状态词的 StatusIndicator。",
+          "target": {
+            "kind": "component",
+            "name": "StatusIndicator"
+          }
+        }
+      ],
+      "related": ["composer", "queue", "long-conversation"]
+    },
+    {
+      "slug": "file-changes",
+      "title": "文件改动",
+      "category": "工作区",
+      "summary": "编辑请求完成后，Agent 用 FileTree 列出四个改动文件，并在旁边展示当前选中文件的统一 Diff；选择其他文件会原地切换 Diff，不离开对话。",
+      "demoName": "FileChanges",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "承载用户把同步重试移入共享 helper 的请求。"
+        },
+        {
+          "component": "Chat",
+          "role": "承载对话并把输入区覆盖在底部。"
+        },
+        {
+          "component": "Diff",
+          "role": "展示选中文件的路径头与增删统一 Diff 行。"
+        },
+        {
+          "component": "FileTree",
+          "role": "按文件夹分组四个改动文件，显示状态字母并选中当前文件。"
+        },
+        {
+          "component": "Markdown",
+          "role": "在 Diff 网格之后补充简短摘要。"
+        },
+        {
+          "component": "Message",
+          "role": "在同一列对齐请求与改动摘要。"
+        },
+        {
+          "component": "MessageScroller",
+          "role": "跟随对话并为输入区预留空间。"
+        },
+        {
+          "component": "PromptInput",
+          "role": "在覆盖式输入区收集后续指示。"
+        },
+        {
+          "component": "Trace",
+          "role": "用扁平行规划并落定编辑，带文件计数与 diff 统计。"
+        }
+      ],
+      "decisions": [
+        {
+          "title": "树加一个 Diff",
+          "body": "FileTree 保持所有改动路径与状态可见；宽屏时选中文件的 Diff 放在右侧，窄屏时堆叠在树下方。"
+        },
+        {
+          "title": "选择留在原地",
+          "body": "选择文件更新 aria-current 并原地切换 Diff 路径、统计与行；不弹对话框、不改路由。"
+        }
+      ],
+      "states": [
+        {
+          "state": "规划中",
+          "trigger": "演示进入视区并发送编辑请求。",
+          "copy": "Trace「正在规划文件改动」带标题 shimmer 运行；改动文件树尚未出现。"
+        },
+        {
+          "state": "已编辑",
+          "trigger": "文件写入完成。",
+          "copy": "Trace 落定为「已编辑 4 个文件」并带 meta「+28 −36」；FileTree 显示 sync.ts、useSync.ts、sync.test.ts 与已删除的 legacy-sync.ts；Diff 展示选中的 src/lib/sync.ts，有一行删除与两行新增。"
+        },
+        {
+          "state": "切换文件",
+          "trigger": "用户在 FileTree 选择另一个文件。",
+          "copy": "选中行获得 aria-current；Diff 切换到该文件路径、统计与行，例如新增的 sync.test.ts。"
+        },
+        {
+          "state": "已总结",
+          "trigger": "最后一次过渡完成。",
+          "copy": "Trace 显示「已更新 4 个文件」；Markdown 补充「共享的 retry helper 已包裹 fetch，旧的同步路径已删除。」"
+        },
+        {
+          "state": "减少动态",
+          "trigger": "系统偏好减少动态效果。",
+          "copy": "Play 与 Next step 立即推进；row-in 与 shimmer 停止，文件夹折叠与文件选择仍可用。"
+        }
+      ],
+      "whenToUse": "Agent 修改多个文件，读者需要在不离开对话的情况下扫读所有改动路径并逐个查看 Diff 时。",
+      "whenNotToUse": [
+        {
+          "case": "只展示一段静态代码。",
+          "alternative": "使用 CodeBlock。",
+          "target": {
+            "kind": "component",
+            "name": "CodeBlock"
+          }
+        },
+        {
+          "case": "只列出带链接的参考资料。",
+          "alternative": "使用 Sources。",
+          "target": {
+            "kind": "component",
+            "name": "Sources"
+          }
+        }
+      ],
+      "related": ["coding-agent", "test-results"]
+    },
+    {
+      "slug": "test-results",
+      "title": "测试结果",
+      "category": "测试",
+      "summary": "Agent 执行测试时用 TestResults 汇报：先有一项运行中，随后提示条测试失败并显示断言输出，点击重跑失败项后原地变成全部摘要并附简短 Markdown 确认。",
+      "demoName": "TestResultsFlow",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "承载用户加上重试保护并运行同步测试的请求。"
+        },
+        {
+          "component": "Chat",
+          "role": "承载对话并把输入区覆盖在底部。"
+        },
+        {
+          "component": "Markdown",
+          "role": "重跑通过后补充简短确认。"
+        },
+        {
+          "component": "Message",
+          "role": "在同一列对齐请求与测试运行。"
+        },
+        {
+          "component": "MessageScroller",
+          "role": "让测试运行保持在 composer 预留区上方。"
+        },
+        {
+          "component": "PromptInput",
+          "role": "在覆盖式输入区收集后续消息。"
+        },
+        {
+          "component": "TestResults",
+          "role": "列出每项测试的状态图标、屏幕阅读器状态词、耗时、失败输出与重跑操作。"
+        },
+        {
+          "component": "Trace",
+          "role": "用扁平行概括测试从运行到失败再到通过的过程。"
+        }
+      ],
+      "decisions": [
+        {
+          "title": "失败信息留在对应行",
+          "body": "断言输出用等宽 error 文本留在失败测试行下方；TestResults 摘要与 Trace meta 概括结果，但不隐藏是哪一项失败。"
+        },
+        {
+          "title": "原地重跑",
+          "body": "点击重跑失败项会原地重跑，把失败行切为通过、摘要变为 3 通过 · 1 跳过，不离开当前页面。"
+        }
+      ],
+      "states": [
+        {
+          "state": "运行中",
+          "trigger": "演示进入视区并启动测试命令。",
+          "copy": "Trace「正在运行同步测试」播放 shimmer；TestResults 列出重试项运行中、提示条项运行中带旋转弧、一项跳过与一项等待。"
+        },
+        {
+          "state": "失败",
+          "trigger": "第一次运行结束，有一条断言失败。",
+          "copy": "Trace 显示「已运行 4 个测试」Error 并带 meta「1 失败」；TestResults 摘要为「2 通过 · 1 失败 · 1 跳过」；提示条行显示失败输出并出现「重跑失败项」操作。"
+        },
+        {
+          "state": "重跑",
+          "trigger": "用户点击重跑失败项。",
+          "copy": "失败行切为通过，摘要变为「3 通过 · 1 跳过」，Trace 落定为「测试通过」Done。"
+        },
+        {
+          "state": "通过",
+          "trigger": "最后一次过渡完成。",
+          "copy": "TestResults 显示三项通过与一项跳过；Markdown 流式补充「已在同步请求外加上重试保护并重新运行测试套件。」且无光标。"
+        },
+        {
+          "state": "减少动态",
+          "trigger": "系统偏好减少动态效果。",
+          "copy": "Play 与 Next step 立即推进；旋转弧、shimmer 与 blur-in 停止，重跑与状态词仍可用。"
+        }
+      ],
+      "whenToUse": "Agent 运行测试套件，读者需要逐项状态、耗时、失败断言并原地重跑时。",
+      "whenNotToUse": [
+        {
+          "case": "流式显示原始 shell 输出。",
+          "alternative": "使用 Terminal。",
+          "target": {
+            "kind": "component",
+            "name": "Terminal"
+          }
+        },
+        {
+          "case": "展示有序工具步骤。",
+          "alternative": "使用 ToolTimeline。",
+          "target": {
+            "kind": "component",
+            "name": "ToolTimeline"
+          }
+        }
+      ],
+      "related": ["coding-agent", "file-changes"]
     }
   ]
 }

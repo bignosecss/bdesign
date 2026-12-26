@@ -62,7 +62,7 @@ test.describe("docs information architecture", () => {
       "/docs/patterns/feedback/",
     );
     const aiElements = sidebar.getByRole("list", { name: "AI Elements" });
-    await expect(aiElements.getByRole("link")).toHaveCount(22);
+    await expect(aiElements.getByRole("link")).toHaveCount(27);
     expect(await aiElements.getByRole("link").allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
     for (const name of CONVERSATION_COMPONENTS) {
       const link = aiElements.getByRole("link", { name, exact: true });
@@ -72,7 +72,7 @@ test.describe("docs information architecture", () => {
       await expect(components.getByRole("link", { name, exact: true })).toHaveCount(0);
     }
     const aiPatterns = sidebar.getByRole("list", { name: "AI Patterns" });
-    await expect(aiPatterns.getByRole("link")).toHaveCount(10);
+    await expect(aiPatterns.getByRole("link")).toHaveCount(15);
     expect(await aiPatterns.getByRole("link").allInnerTexts()).toEqual([
       "AI Patterns",
       "Research and answer",
@@ -84,6 +84,11 @@ test.describe("docs information architecture", () => {
       "Basic answer",
       "Coding agent",
       "Composer",
+      "Queue",
+      "Subagent",
+      "Context",
+      "File changes",
+      "Test results",
     ]);
     await expect(
       aiPatterns.getByRole("link", { name: "AI Patterns", exact: true }),
@@ -98,6 +103,11 @@ test.describe("docs information architecture", () => {
       ["Basic answer", "/docs/patterns/ai/basic-answer/"],
       ["Coding agent", "/docs/patterns/ai/coding-agent/"],
       ["Composer", "/docs/patterns/ai/composer/"],
+      ["Queue", "/docs/patterns/ai/queue/"],
+      ["Subagent", "/docs/patterns/ai/subagent/"],
+      ["Context", "/docs/patterns/ai/context/"],
+      ["File changes", "/docs/patterns/ai/file-changes/"],
+      ["Test results", "/docs/patterns/ai/test-results/"],
     ] as const) {
       await expect(aiPatterns.getByRole("link", { name: label, exact: true })).toHaveAttribute(
         "href",
@@ -592,7 +602,7 @@ test.describe("docs information architecture", () => {
     const sorted = [...registry].sort((a, b) => a.name.localeCompare(b.name, "en"));
     const rows = main.locator("[data-registry-entry]");
     await expect(rows).toHaveCount(sorted.length);
-    await expect(rows).toHaveCount(42);
+    await expect(rows).toHaveCount(47);
     expect(await main.locator("[data-registry-command]").allTextContents()).toEqual(
       sorted.map((entry) => `pnpm dlx shadcn@latest add @bdesign/${entry.slug}`),
     );
@@ -1085,13 +1095,13 @@ test.describe("docs information architecture", () => {
     await expect(page.getByRole("button", { name: "Stop generating" }).first()).toBeVisible();
   });
 
-  test("AI Elements lists 22 flat Conversation component pages", async ({ page }) => {
+  test("AI Elements lists 27 flat Conversation component pages", async ({ page }) => {
     await page.goto("/docs/components/streaming-text/", { waitUntil: "networkidle" });
 
     const sidebar = page.getByRole("navigation", { name: en.sidebar.navAria, exact: true });
     const aiElements = sidebar.getByRole("list", { name: "AI Elements" });
     const links = aiElements.getByRole("link");
-    await expect(links).toHaveCount(22);
+    await expect(links).toHaveCount(27);
     expect(await links.allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
     const hrefs = await links.evaluateAll((items) =>
       items.map((item) => item.getAttribute("href")),
@@ -1125,6 +1135,7 @@ test.describe("docs information architecture", () => {
     page,
     request,
   }) => {
+    test.setTimeout(180_000);
     const hrefs = new Set<string>();
 
     for (const component of CONVERSATION_COMPONENTS) {
@@ -1341,10 +1352,10 @@ test.describe("Chinese docs structure", () => {
       "/zh/docs/patterns/feedback/",
     );
     const aiElements = sidebar.getByRole("list", { name: "AI 元素" });
-    await expect(aiElements.getByRole("link")).toHaveCount(22);
+    await expect(aiElements.getByRole("link")).toHaveCount(27);
     expect(await aiElements.getByRole("link").allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
     const aiPatterns = sidebar.getByRole("list", { name: "AI 场景" });
-    await expect(aiPatterns.getByRole("link")).toHaveCount(10);
+    await expect(aiPatterns.getByRole("link")).toHaveCount(15);
     await expect(aiPatterns.getByRole("link", { name: "AI 场景", exact: true })).toHaveAttribute(
       "href",
       "/zh/docs/patterns/ai/",

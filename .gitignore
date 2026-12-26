@@ -7,7 +7,7 @@ apps/docs/public/r/
 *.tsbuildinfo
 coverage/
 playwright-report/
-test-results/
+/apps/docs/test-results/
 # Installed agent artifacts (see scripts/setup-agent-guidance.mjs)
 .agents/skills/
 .claude/skills/

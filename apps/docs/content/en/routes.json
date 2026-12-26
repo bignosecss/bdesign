@@ -70,7 +70,12 @@
         "/docs/patterns/ai/long-conversation",
         "/docs/patterns/ai/basic-answer",
         "/docs/patterns/ai/coding-agent",
-        "/docs/patterns/ai/composer"
+        "/docs/patterns/ai/composer",
+        "/docs/patterns/ai/queue",
+        "/docs/patterns/ai/subagent",
+        "/docs/patterns/ai/context",
+        "/docs/patterns/ai/file-changes",
+        "/docs/patterns/ai/test-results"
       ]
     },
     {
@@ -82,6 +87,9 @@
         "/docs/components/chat",
         "/docs/components/code-block",
         "/docs/components/confirmation",
+        "/docs/components/context",
+        "/docs/components/diff",
+        "/docs/components/file-tree",
         "/docs/components/inline-citation",
         "/docs/components/markdown",
         "/docs/components/message",
@@ -95,7 +103,9 @@
         "/docs/components/sources",
         "/docs/components/status-indicator",
         "/docs/components/streaming-text",
+        "/docs/components/subagent",
         "/docs/components/terminal",
+        "/docs/components/test-results",
         "/docs/components/tool-call",
         "/docs/components/tool-timeline",
         "/docs/components/trace"
@@ -177,6 +187,11 @@
     "/docs/components/tool-call",
     "/docs/components/tool-timeline",
     "/docs/components/trace",
+    "/docs/components/context",
+    "/docs/components/diff",
+    "/docs/components/file-tree",
+    "/docs/components/subagent",
+    "/docs/components/test-results",
     "/docs/components/menu",
     "/docs/components/tabs",
     "/docs/components/dialog",
@@ -196,6 +211,11 @@
     "/docs/patterns/ai/basic-answer",
     "/docs/patterns/ai/coding-agent",
     "/docs/patterns/ai/composer",
+    "/docs/patterns/ai/queue",
+    "/docs/patterns/ai/subagent",
+    "/docs/patterns/ai/context",
+    "/docs/patterns/ai/file-changes",
+    "/docs/patterns/ai/test-results",
     "/docs/resources/design-md",
     "/docs/resources/registry",
     "/docs/resources/changelog"
@@ -280,7 +300,7 @@
       "kind": "component-index",
       "title": "Components",
       "heading": "Components",
-      "description": "Browse all 20 components and 22 AI Elements, plus the 9 AI Patterns that compose them — each with usage rules, live demos, and accessibility notes.",
+      "description": "Browse all 20 components and 27 AI Elements, plus the 14 AI Patterns that compose them — each with usage rules, live demos, and accessibility notes.",
       "navLabel": "Components",
       "toc": [
         {
@@ -315,7 +335,7 @@
       "kind": "ai-pattern-index",
       "title": "AI Patterns",
       "heading": "AI Patterns",
-      "description": "Agent patterns built from Conversation components, with scripted demos for a basic answer, research, coding, permission, clarification, artifacts, a composer, retry, and long threads.",
+      "description": "Agent patterns built from Conversation components, with scripted demos for a basic answer, research, coding, permission, clarification, artifacts, a composer, retry, long threads, queueing, subagents, context, file changes, and test results.",
       "navLabel": "AI Patterns",
       "toc": [
         {
@@ -1137,6 +1157,236 @@
       "heading": "Toast",
       "description": "Non-blocking short notification that shows at most limit toasts (3 by default), closes the oldest on overflow, and leaves live region, pause, and swipe dismissal to the base component.",
       "navLabel": "Toast"
+    },
+    "/docs/components/context": {
+      "kind": "component",
+      "slug": "context",
+      "title": "Context",
+      "heading": "Context",
+      "description": "Compact context-window meter: the trigger shows title and percent used; hover or focus opens a card with a determinate progress bar and optional token breakdown.",
+      "navLabel": "Context"
+    },
+    "/docs/components/diff": {
+      "kind": "component",
+      "slug": "diff",
+      "title": "Diff",
+      "heading": "Diff",
+      "description": "Read-only unified diff surface with optional path header, old/new line gutters, semantic added/removed tones and assistive prefixes.",
+      "navLabel": "Diff"
+    },
+    "/docs/components/file-tree": {
+      "kind": "component",
+      "slug": "file-tree",
+      "title": "FileTree",
+      "heading": "FileTree",
+      "description": "Changed-files tree grouped by path segments with folder toggles, letter status markers and file selection.",
+      "navLabel": "FileTree"
+    },
+    "/docs/components/subagent": {
+      "kind": "component",
+      "slug": "subagent",
+      "title": "Subagent",
+      "heading": "Subagent",
+      "description": "One delegated subagent task as a flat Trace row with a fork icon, status, metadata, action and collapsible child work.",
+      "navLabel": "Subagent"
+    },
+    "/docs/components/test-results": {
+      "kind": "component",
+      "slug": "test-results",
+      "title": "TestResults",
+      "heading": "TestResults",
+      "description": "Flat test results list with optional heading, summary and rerun action; rows pair status icons with names, durations and failure output.",
+      "navLabel": "TestResults"
+    },
+    "/docs/patterns/ai/queue": {
+      "kind": "ai-pattern",
+      "slug": "queue",
+      "title": "Queue",
+      "heading": "Queue",
+      "description": "While the agent drafts an answer, follow-ups collect above the composer; edit, steer or remove each row while the overlay composer stays anchored.",
+      "navLabel": "Queue",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "decisions",
+          "label": "Decision points"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
+    },
+    "/docs/patterns/ai/subagent": {
+      "kind": "ai-pattern",
+      "slug": "subagent",
+      "title": "Subagent",
+      "heading": "Subagent",
+      "description": "A parent agent delegates two tasks to child subagents with live logs and returned results, then joins the outcomes in a Markdown summary.",
+      "navLabel": "Subagent",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "decisions",
+          "label": "Decision points"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
+    },
+    "/docs/patterns/ai/context": {
+      "kind": "ai-pattern",
+      "slug": "context",
+      "title": "Context",
+      "heading": "Context",
+      "description": "The composer toolbar Context meter tracks token usage, opens a breakdown card and drops after older turns are compacted.",
+      "navLabel": "Context",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "decisions",
+          "label": "Decision points"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
+    },
+    "/docs/patterns/ai/file-changes": {
+      "kind": "ai-pattern",
+      "slug": "file-changes",
+      "title": "File changes",
+      "heading": "File changes",
+      "description": "A FileTree lists changed files and a selected unified Diff swaps in place when another file is chosen.",
+      "navLabel": "File changes",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "decisions",
+          "label": "Decision points"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
+    },
+    "/docs/patterns/ai/test-results": {
+      "kind": "ai-pattern",
+      "slug": "test-results",
+      "title": "Test results",
+      "heading": "Test results",
+      "description": "A test run reports per-test statuses, durations and the failing assertion; Rerun failed flips to a passing summary in place.",
+      "navLabel": "Test results",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "decisions",
+          "label": "Decision points"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
     }
   }
 }

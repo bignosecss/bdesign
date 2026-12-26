@@ -415,7 +415,7 @@
         "heading": "录屏：提问卡片",
         "description": "一次只问一题；选项用原生 radio / checkbox。单选非末题短暂停顿后自动前进，最后一题显式提交。",
         "videoLabel": "Questionnaire 交互录屏",
-        "videoCaption": "单选自动前进、多选与自定义答案、收起再展开、提交答案批次；静音，60\u00a0fps，11.6\u00a0秒。"
+        "videoCaption": "单选自动前进、多选与自定义答案、收起再展开、提交答案批次；静音，60 fps，11.6 秒。"
       }
     },
     "limits": {
@@ -708,7 +708,7 @@
         "heading": "录屏：消息小地图",
         "description": "鼠标沿轨道滑过每条用户消息的预览，点击第 4 条刻度跳到对应消息。",
         "videoLabel": "消息小地图交互录屏",
-        "videoCaption": "悬停预览、点击第 4 条刻度跳转、离开后淡出；静音，60\u00a0fps，6.3\u00a0秒。"
+        "videoCaption": "悬停预览、点击第 4 条刻度跳转、离开后淡出；静音，60 fps，6.3 秒。"
       }
     },
     "limits": {
@@ -1396,6 +1396,181 @@
       "trigger": "同时传入 models 与 efforts 时合并成一个触发按钮，节省 toolbar 宽度；只传一组时只显示对应标签。",
       "groups": "每个分组至少需要一个选项；未提供选项的分组不会渲染。",
       "label": "label 必填，用于触发按钮和菜单的无障碍名称；可见文本包含在名称中以满足 label-in-name。"
+    }
+  },
+  "context": {
+    "description": "紧凑的上下文窗口用量控件：触发按钮显示标题与百分比，悬停或聚焦弹出确定进度条和可选 token 分类。",
+    "whenToUse": "在 composer 工具栏或对话页脚显示真实上下文占用，并让读者悬停或聚焦查看 token 总量与分类明细时。",
+    "whenNotToUse": [
+      {
+        "case": "只是简短状态标签，不需要明细。",
+        "useInstead": "Badge"
+      },
+      {
+        "case": "等待且没有已知数量。",
+        "useInstead": "StatusIndicator"
+      },
+      {
+        "case": "确认或输入设置。",
+        "useInstead": "Dialog"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "resting": "默认显示上下文图标、标题与百分比，aria-label 带完整百分比。",
+      "open": "悬停、聚焦或点击打开卡片：标题、used / limit、确定 Progress 进度条与可选分类列表。",
+      "clamped": "非正或非有限数值按 0% 安全显示。",
+      "reduced-motion": "浮层只做 opacity 与 scale，减少动态下立即显示；进度条变化不做过渡。"
+    },
+    "example": "<Context label=\"上下文用量\" used={42000} limit={128000} items={[{ id: \"messages\", label: \"消息\", tokens: 31200 }]} />",
+    "counterExample": "<Context label=\"\" used={-10} limit={0} />（label 必填；非法数值按 0% 处理）",
+    "limits": {
+      "label": "label 必填，同时作为触发按钮与卡片的无障碍名称。",
+      "values": "used 与 limit 传入真实 token 数；组件只读显示，不运行 tokenizer。",
+      "breakdown": "items 可选，由调用方排序并提供唯一 id 与标签。",
+      "shape": "触发按钮使用全圆角 Button xs；卡片使用 rounded-lg 与 elevation-overlay，不使用圆环或圆点。"
+    }
+  },
+  "diff": {
+    "description": "只读统一 Diff 表面：可选路径头、旧/新行号栏、无障碍隐藏的 +/− 标记与行内容；增删行使用 success/error 容器色。",
+    "whenToUse": "在 FileTree 或改动摘要旁展示选中文件的增删行，不需要离开对话。",
+    "whenNotToUse": [
+      {
+        "case": "整段静态代码而不是逐行改动。",
+        "useInstead": "CodeBlock"
+      },
+      {
+        "case": "需要编辑内容。",
+        "useInstead": "Textarea"
+      },
+      {
+        "case": "文件树本身。",
+        "useInstead": "FileTree"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "added": "新增行：success 容器背景与前景色、+ 标记，屏幕阅读器先读「新增」。",
+      "removed": "删除行：error 容器背景与前景色、− 标记，屏幕阅读器先读「删除」。",
+      "context": "上下文行：surface.raised 背景与 content.primary 文本。",
+      "header": "传入 path 或 meta 时显示 40px 头部；两者都没有时省略。",
+      "overflow": "长行不换行，在组件内部横向滚动。",
+      "reduced-motion": "组件没有动画，减少动态下外观一致。"
+    },
+    "example": "<Diff label=\"src/app.tsx 的改动\" path=\"src/app.tsx\" lines={[{ type: \"context\", oldLine: 1, newLine: 1, content: \"const ready = true;\" }, { type: \"added\", newLine: 2, content: \"return ready;\" }]} />",
+    "counterExample": "<Diff label=\"改动\" lines={[{ type: \"added\", newLine: 1, content: \"+const x = 1;\" }]} />（content 不要自带 + 前缀）",
+    "limits": {
+      "label": "label 必填，成为 Diff 表面的无障碍名称。",
+      "lines": "lines 由调用方按顺序提供；组件不计算 Diff，也不读取文件。",
+      "prefix": "行内容不包含 +/− 前缀；行号与标记对辅助技术隐藏，增删含义由 sr-only 文本补充。",
+      "palette": "增删行只用 success 与 error 容器 token，不使用原始红绿。"
+    }
+  },
+  "file-tree": {
+    "description": "按路径分组的改动文件树：文件夹原地折叠，文件行显示状态字母、可选统计与选中状态。",
+    "whenToUse": "Agent 修改多个文件后，用紧凑树展示新增、修改、删除与重命名文件，并允许选择文件查看对应 Diff。",
+    "whenNotToUse": [
+      {
+        "case": "展示单段代码或 Diff 正文。",
+        "useInstead": "CodeBlock"
+      },
+      {
+        "case": "普通链接列表。",
+        "useInstead": "Sources"
+      },
+      {
+        "case": "带文件系统操作的完整文件浏览器。",
+        "useInstead": "Card"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "expanded": "文件夹默认展开；点击文件夹行原地切换并更新 aria-expanded。",
+      "selected": "selectedId 对应的文件行使用 surface.muted 背景与 aria-current=\"true\"。",
+      "static": "未提供 onSelect 时文件行为静态 div，不伪装成按钮。",
+      "status": "状态显示为文件名前的 A / M / D / R 字母与紧邻的 sr-only 状态词，不使用彩色圆点。",
+      "empty": "items 为空时不渲染内容。",
+      "reduced-motion": "颜色与 chevron 旋转过渡移除，折叠与选中立即更新。"
+    },
+    "example": "<FileTree label=\"改动文件\" selectedId=\"chat\" onSelect={setSelected} items={[{ id: \"chat\", path: \"src/chat.tsx\", status: \"modified\", meta: \"+12 −4\" }]} />",
+    "counterExample": "<FileTree label=\"改动文件\" items={[{ id: \"a\", path: \"src/a.ts\", status: \"added\" }]} />（没有 onSelect 时不渲染按钮）",
+    "limits": {
+      "label": "label 必填，成为文件列表的无障碍名称。",
+      "paths": "path 使用正斜杠；组件按路径段分组，不访问文件系统。",
+      "ids": "每项 id 必须唯一；onSelect 回传该 id。",
+      "shape": "行使用显式 data-shape=\"surface\" 的 rounded-md 表面按钮，不改用全圆角动作按钮。"
+    }
+  },
+  "subagent": {
+    "description": "子 Agent 任务的扁平 Trace 行：分叉图标、状态、标题、agent meta、可选动作与可折叠的返回工作或结果。",
+    "whenToUse": "主线程把独立任务委派给子 Agent 时，用一行显示任务、状态、角色或工具数，展开查看子线程工作或结果。",
+    "whenNotToUse": [
+      {
+        "case": "父线程自己的单步工作。",
+        "useInstead": "Trace"
+      },
+      {
+        "case": "有序工具调用列表。",
+        "useInstead": "ToolTimeline"
+      },
+      {
+        "case": "静态说明卡片。",
+        "useInstead": "Card"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "等待：分叉图标、次要色标题与 sr-only Queued。",
+      "running": "执行中：标题 shimmer，分叉图标保持次要色；减少动态下 shimmer 停止。",
+      "done": "完成：分叉图标与次要色标题落定并带 Done。",
+      "error": "失败：分叉图标与标题使用 error 色。",
+      "collapsed": "默认折叠，只显示任务标题行、meta 与可选动作。",
+      "expanded": "展开内容位于左侧细线下，只过渡 opacity 与 translate。",
+      "reduced-motion": "chevron、面板与 shimmer 全部静止，状态文字仍可读。"
+    },
+    "example": "<Subagent title=\"审查鉴权中间件\" status=\"running\" meta=\"Explore 子 Agent · 4 次工具调用\">…</Subagent>",
+    "counterExample": "<Subagent title=\"审查鉴权\" status=\"running\" action={<button>打开</button>} />（action 渲染在 disclosure trigger 之外）",
+    "limits": {
+      "title": "title 必填；任务标题单行省略，辅助技术仍读取完整文本。",
+      "meta": "meta 用于角色、工具数或简短进度，不用于结果。",
+      "children": "展开内容承载子日志或返回结果；不要嵌套第二个 Card。",
+      "action": "action 作为 disclosure trigger 的兄弟节点渲染，避免按钮嵌套。"
+    }
+  },
+  "test-results": {
+    "description": "扁平的测试结果列表：可选标题、摘要与重跑动作；每行裸状态图标 + sr-only 状态词、测试名、耗时与失败输出。",
+    "whenToUse": "Agent 运行测试后，用紧凑列表展示通过、失败、跳过与运行中的测试，并在对应行下方展示失败详情。",
+    "whenNotToUse": [
+      {
+        "case": "流式原始终端输出。",
+        "useInstead": "Terminal"
+      },
+      {
+        "case": "多步骤工具进度。",
+        "useInstead": "ToolTimeline"
+      },
+      {
+        "case": "静态说明卡片。",
+        "useInstead": "Card"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "passed": "通过：success 色裸对勾图标，测试名用 content.primary。",
+      "failed": "失败：error 色裸 X 图标与测试名；失败输出在行下方缩进并带左侧细线。",
+      "skipped": "跳过：裸横线图标与次要色测试名。",
+      "running": "运行中：旋转弧；减少动态下静止，由状态词表达运行。",
+      "queued": "等待：裸时钟图标与次要色测试名。",
+      "summary": "标题行显示可选 heading、summary 与尾部 action；三者都没有时省略。",
+      "reduced-motion": "旋转弧停止且无过渡；状态词与失败输出保持可见。"
+    },
+    "example": "<TestResults label=\"测试套件\" heading=\"测试\" summary=\"1 通过 · 1 失败\" items={[{ id: \"sync\", name: \"重试失败的同步\", status: \"passed\", duration: \"8ms\" }, { id: \"banner\", name: \"渲染同步提示条\", status: \"failed\", duration: \"14ms\", failure: \"预期“已保存”\" }]} />",
+    "counterExample": "<TestResults label=\"\" items={[]} />（label 必填；失败输出应放在对应 item 上）",
+    "limits": {
+      "label": "label 必填，成为结果列表的无障碍名称。",
+      "status": "每个状态都有可见图标与 sr-only 状态词；颜色不是唯一信号。",
+      "failure": "failure 只在其行下方用等宽 error 文本显示，不塞入标题。",
+      "action": "action 位于标题行尾部，例如重跑 Button；组件不执行测试也不读取结果文件。"
     }
   }
 }
