@@ -3,8 +3,8 @@
   "category": "Conversation",
   "status": "stable",
   "since": "0.3.0",
-  "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列。",
-  "whenToUse": "组装 agent 对话界面时作为外层容器，内部放 MessageScroller、PromptInput 等独立组件。",
+  "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列，也可通过 composer 插槽把输入区覆盖在对话底部的同一表面上。",
+  "whenToUse": "组装 agent 对话界面时作为外层容器，内部放 MessageScroller、PromptInput 等独立组件；需要 composer 浮在 transcript 上方时使用 composer 与 composerPlacement=\"overlay\"。",
   "whenNotToUse": [
     {
       "case": "只需要一条消息气泡或一个滚动区",
@@ -20,14 +20,19 @@
     }
   ],
   "variants": {},
-  "states": {},
+  "states": {
+    "stacked": "默认：children 与 composer 都在正常流中，按顺序排列并沿用 gap-3；不给 composerPlacement 时保持原有用法。",
+    "overlay": "覆盖：根元素为 relative，children 留在正常流中，composer 位于底部 inset-x-0 bottom-0 z-20 的绝对定位通道；通道 pointer-events-none，只有 composer 容器接收指针事件。"
+  },
   "limits": {
-    "layout": "仅提供 flex min-h-0 flex-col gap-3 的布局语义；消息、滚动、输入与产物行为由各自组件负责。",
+    "layout": "默认 stacked 仅提供 flex min-h-0 flex-col gap-3 的布局语义；overlay 时增加 relative 并把 composer 移出正常流；消息、滚动、输入与产物行为由各自组件负责。",
+    "inset": "overlay 模式用 ResizeObserver 测量 composer 通道高度并写入根元素的 --chat-composer-inset（px）；缺少 ResizeObserver 时立即测量一次；服务端与未测量时默认为 0px；卸载时断开 observer。",
+    "accessibility": "overlay 的 composer 仍位于 children 之后的 DOM 中，键盘焦点顺序从对话区域到 composer；不额外创建 landmark。",
     "type": "继承 font-sans、text-body-md 与 text-content-primary；不渲染额外容器。"
   },
-  "aliases": ["conversation layout", "agent chat layout"],
+  "aliases": ["conversation layout", "agent chat layout", "overlay composer"],
   "replaces": ["手写 flex flex-col 对话容器"],
-  "example": "<Chat className=\"h-96\"><MessageScroller label=\"Conversation\"><Message from=\"assistant\">…</Message></MessageScroller><PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} /></Chat>",
+  "example": "<Chat className=\"h-96\" composer={<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />} composerPlacement=\"overlay\"><MessageScroller label=\"Conversation\" stickToBottom>…</MessageScroller></Chat>",
   "counterExample": "<div className=\"flex flex-col gap-2\"><PromptInput … /></div>（漏掉 min-h-0，滚动区无法收缩）",
   "tokens": ["--font-sans", "--text-body-md", "--content-primary"]
 }

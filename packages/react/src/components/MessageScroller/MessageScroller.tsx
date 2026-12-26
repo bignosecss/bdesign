@@ -155,10 +155,19 @@ export function MessageScroller({
         onTouchMove={stopJump}
         className="min-h-0 flex-1 overflow-y-auto p-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring"
       >
-        <div className={cn("flex flex-col gap-3", stickToBottom && "pb-12")}>{children}</div>
+        <div
+          className={cn(
+            "flex flex-col gap-3",
+            stickToBottom
+              ? "pb-[calc(var(--chat-composer-inset,0px)+3rem)]"
+              : "pb-[var(--chat-composer-inset,0px)]",
+          )}
+        >
+          {children}
+        </div>
       </div>
       {stickToBottom ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
+        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(var(--chat-composer-inset,0px)+0.5rem)] flex justify-center">
           <Button
             variant="outlined"
             size="sm"

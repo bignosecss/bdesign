@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
 import { Menu } from "../Menu/Menu";
 import { Text } from "../Text/Text";
-import { PromptInput, type PromptInputAttachment } from "./PromptInput";
+import { PromptInput, type PromptInputAttachment, type PromptInputQueuedItem } from "./PromptInput";
 
 function PaperclipIcon() {
   return (
@@ -122,16 +122,18 @@ export const ComposerToolbar = () => {
           setAttachments((current) => current.filter((item) => item.id !== id))
         }
         toolbar={
+          <IconButton
+            label="Attach files"
+            variant="ghost"
+            size="sm"
+            onClick={attach}
+            disabled={attachments.length >= FILES.length}
+          >
+            <PaperclipIcon />
+          </IconButton>
+        }
+        toolbarEnd={
           <>
-            <IconButton
-              label="Attach files"
-              variant="ghost"
-              size="sm"
-              onClick={attach}
-              disabled={attachments.length >= FILES.length}
-            >
-              <PaperclipIcon />
-            </IconButton>
             <Menu>
               <Menu.Trigger render={<Button variant="ghost" size="sm" />}>
                 {`Model: ${model} · Effort: ${effort}`}
@@ -162,7 +164,110 @@ export const ComposerToolbar = () => {
       <Text as="p" size="body-sm" tone="secondary" role="status">
         {sent
           ? `Sent: ${sent}`
-          : "Toolbar controls sit left of Send; attachments can be sent without text."}
+          : "Attachments sit left in toolbar; model controls sit right before Send."}
+      </Text>
+    </div>
+  );
+};
+
+export const ComposerQueue = () => {
+  const [value, setValue] = useState("");
+  const [attachments, setAttachments] = useState<PromptInputAttachment[]>([]);
+  const [generating, setGenerating] = useState(true);
+  const [queued, setQueued] = useState<PromptInputQueuedItem[]>([
+    {
+      id: "queued-brief",
+      text: "Compare the battery claim with the launch brief",
+      attachments: [{ id: "brief", label: "brief.pdf" }],
+    },
+  ]);
+  const [status, setStatus] = useState<string | null>(null);
+  const nextId = useRef(1);
+
+  const attach = () => {
+    const next = FILES.find((file) => !attachments.some((item) => item.id === file.id));
+    if (next) setAttachments((current) => [...current, next]);
+  };
+
+  const queue = () => {
+    const text = value.trim();
+    if (!text && attachments.length === 0) return;
+    const item: PromptInputQueuedItem = {
+      id: `queued-${nextId.current++}`,
+      text,
+      attachments: attachments.length > 0 ? attachments : undefined,
+    };
+    setQueued((current) => [...current, item]);
+    setValue("");
+    setAttachments([]);
+    setStatus(`Queued: ${text || "attachment only"}`);
+  };
+
+  const edit = (id: string) => {
+    const item = queued.find((entry) => entry.id === id);
+    if (!item) return;
+    setValue(item.text);
+    setAttachments(item.attachments ?? []);
+    setQueued((current) => current.filter((entry) => entry.id !== id));
+    setStatus(`Editing: ${item.text || "attachment only"}`);
+  };
+
+  const steer = (id: string) => {
+    const item = queued.find((entry) => entry.id === id);
+    if (!item) return;
+    setQueued((current) => current.filter((entry) => entry.id !== id));
+    setStatus(`Steered: ${item.text || "attachment only"}`);
+  };
+
+  const remove = (id: string) => {
+    setQueued((current) => current.filter((entry) => entry.id !== id));
+    setStatus("Removed a queued message.");
+  };
+
+  return (
+    <div className="flex w-full max-w-md flex-col gap-2">
+      <PromptInput
+        label="Message"
+        placeholder="Queue a follow-up while generating…"
+        value={value}
+        onValueChange={setValue}
+        onSubmit={() => {
+          setStatus(`Sent: ${value.trim() || "attachment only"}`);
+          setValue("");
+          setAttachments([]);
+          setGenerating(true);
+        }}
+        onStop={() => {
+          setGenerating(false);
+          setStatus("Stopped generating.");
+        }}
+        state={generating ? "generating" : "idle"}
+        attachments={attachments}
+        onRemoveAttachment={(id) =>
+          setAttachments((current) => current.filter((item) => item.id !== id))
+        }
+        queued={queued}
+        onQueueAdd={queue}
+        onQueueEdit={edit}
+        onQueueSteer={steer}
+        onQueueRemove={remove}
+        toolbar={
+          <IconButton
+            label="Attach files"
+            variant="ghost"
+            size="sm"
+            onClick={attach}
+            disabled={attachments.length >= FILES.length}
+          >
+            <PaperclipIcon />
+          </IconButton>
+        }
+      />
+      <Text as="p" size="body-sm" tone="secondary" role="status">
+        {status ??
+          (generating
+            ? "Type a follow-up and press Enter to queue it while generating."
+            : "Stopped: Send is back.")}
       </Text>
     </div>
   );
