@@ -21,9 +21,11 @@
  *   - a scanned `.css` file declares raw typography (`font`, `font-family`, `font-size`,
  *     `font-weight`, `line-height`, `letter-spacing`) with a literal or numeric value instead of
  *     `var(...)` or a CSS-wide keyword (`inherit`, `initial`, `unset`, `revert`, `revert-layer`)
- *   - a TSX `style` prop sets typography (`font`, `fontFamily`, `fontSize`, `fontWeight`,
- *     `lineHeight`, `letterSpacing`) to a literal or numeric value instead of a token variable;
- *     identifier/member expressions (foundation specimen styles reading tokens) stay allowed
+ *   - app or component source declares a typography property (`font`, `fontFamily`, `fontSize`,
+ *     `fontWeight`, `lineHeight`, `letterSpacing`) with a literal or numeric value in any object
+ *     literal (direct style prop, nested, conditional, spread or predeclared style object)
+ *     instead of a token variable; identifier/member expressions (foundation specimen styles
+ *     reading tokens), `var(...)` strings and CSS-wide keywords stay allowed
  *   - a component file using data-[starting-style] lacks the reduced-motion neutralisers
  *     (file-level presence check, not per element)
  *   - docs/architecture/index.html is stale against its generator
@@ -34,7 +36,11 @@
  * string or template literal that literally names a rejected utility token still matches,
  * because class strings have no distinct syntax; describe roles without raw utility names in
  * source strings. CSS files are scanned both for utility tokens (e.g. `@apply`) and for raw
- * typography declarations.
+ * typography declarations. CSS comments are stripped block-only (`//` sequences such as
+ * `url(//host/file.png)` stay intact), and quoted CSS strings are masked before the utility
+ * scan, so `content: "text-sm"` is not read as a class; unquoted CSS identifiers or URLs that
+ * spell a rejected utility name still match the lexical scan. `@font-face` blocks go through
+ * the same declaration scan without dedicated URL/format checks.
  *
  * Reads only the repo; no git required.
  */
@@ -528,11 +534,91 @@ function lineTypographyUtilities(rel, source) {
   return offences;
 }
 
-/* Inline-style typography ------------------------------------------------ *
- * Literal string/numeric values in a `style={{ ... }}` object bypass the role
- * system. Identifier and member expressions (for example foundation specimens
- * reading `spec.fontSize` or `typography["body-md"].fontFamily`) are allowed;
- * `var(...)` strings and CSS-wide keywords are allowed too. */
+/* CSS scanning helpers ---------------------------------------------------- *
+ * CSS has no `//` comments: stripping them would swallow the rest of a line
+ * after `url(//host/...)` and hide a following `@apply`. Only block comments
+ * are removed (preserving newlines); quoted strings are masked for the utility
+ * token scan so `content: "text-sm"` is prose, not a class. */
+function stripCssBlockComments(css) {
+  let out = "";
+  let i = 0;
+  while (i < css.length) {
+    const ch = css[i];
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      let end = i + 1;
+      while (end < css.length) {
+        if (css[end] === "\\") {
+          end += 2;
+          continue;
+        }
+        if (css[end] === quote) {
+          end += 1;
+          break;
+        }
+        end += 1;
+      }
+      out += css.slice(i, end);
+      i = end;
+      continue;
+    }
+    if (ch === "/" && css[i + 1] === "*") {
+      const close = css.indexOf("*/", i + 2);
+      const end = close === -1 ? css.length : close + 2;
+      out += css.slice(i, end).replace(/[^\n]/g, " ");
+      i = end;
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
+function maskCssStrings(css) {
+  let out = "";
+  let i = 0;
+  while (i < css.length) {
+    const ch = css[i];
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      let end = i + 1;
+      while (end < css.length) {
+        if (css[end] === "\\") {
+          end += 2;
+          continue;
+        }
+        if (css[end] === quote) {
+          end += 1;
+          break;
+        }
+        end += 1;
+      }
+      out += css.slice(i, end).replace(/[^\n]/g, " ");
+      i = end;
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
+function cssUtilityTypographyOffences(rel, css) {
+  const offences = [];
+  const seenByLine = new Map();
+  const cleaned = maskCssStrings(stripCssBlockComments(css));
+  scanClassText(cleaned, 1, rel, offences, seenByLine);
+  return offences;
+}
+
+/* Typography object literals --------------------------------------------- *
+ * Literal string/numeric typography values in any object literal (a direct
+ * `style={{ ... }}`, a nested/conditional object, a spread member or a
+ * predeclared style object) bypass the role system. Identifier and member
+ * expressions (for example foundation specimens reading `spec.fontSize` or
+ * `typography["body-md"].fontFamily`) are allowed; `var(...)` strings and
+ * CSS-wide keywords are allowed too. */
 const INLINE_TYPOGRAPHY_KEYS = new Set([
   "font",
   "fontFamily",
@@ -563,21 +649,27 @@ function inlineStyleLiteralText(value) {
   return null;
 }
 
-function checkStyleAttribute(attribute, sourceFile, rel, offences) {
-  if (attribute.name.getText(sourceFile) !== "style") return;
-  const initializer = attribute.initializer;
-  if (!initializer || !ts.isJsxExpression(initializer)) return;
-  const expression = initializer.expression;
-  if (!expression || !ts.isObjectLiteralExpression(expression)) return;
-  for (const property of expression.properties) {
+function objectPropertyKey(name) {
+  if (
+    ts.isIdentifier(name) ||
+    ts.isStringLiteral(name) ||
+    ts.isNoSubstitutionTemplateLiteral(name)
+  ) {
+    return name.text;
+  }
+  if (ts.isComputedPropertyName(name)) {
+    const expression = name.expression;
+    if (ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression)) {
+      return expression.text;
+    }
+  }
+  return null;
+}
+
+function checkObjectLiteral(node, sourceFile, rel, offences) {
+  for (const property of node.properties) {
     if (!ts.isPropertyAssignment(property)) continue;
-    const name = property.name;
-    const key =
-      ts.isIdentifier(name) || ts.isStringLiteral(name)
-        ? name.text
-        : ts.isNoSubstitutionTemplateLiteral(name)
-          ? name.text
-          : null;
+    const key = objectPropertyKey(property.name);
     if (!key || !INLINE_TYPOGRAPHY_KEYS.has(key)) continue;
     const literal = inlineStyleLiteralText(property.initializer);
     if (literal === null) continue;
@@ -613,7 +705,7 @@ function collectScriptTypography(rel, sourceFile) {
       }
       return;
     }
-    if (ts.isJsxAttribute(node)) checkStyleAttribute(node, sourceFile, rel, inline);
+    if (ts.isObjectLiteralExpression(node)) checkObjectLiteral(node, sourceFile, rel, inline);
     ts.forEachChild(node, visit);
   };
   visit(sourceFile);
@@ -626,7 +718,7 @@ export function scriptTypographyOffences(rel, source) {
 }
 
 export function inlineStyleTypographyOffences(rel, source) {
-  if (!/\.tsx$/i.test(rel)) return [];
+  if (!/\.tsx?$/i.test(rel)) return [];
   return scriptTypographyOffences(rel, source).inline;
 }
 
@@ -686,7 +778,7 @@ function lineNumberAt(source, index) {
 }
 
 export function cssTypographyOffences(rel, css) {
-  const source = stripCommentsKeepingLines(css);
+  const source = stripCssBlockComments(css);
   const offences = [];
   const checkDeclaration = (property, rawValue, index) => {
     if (!TYPOGRAPHY_CSS_PROPERTIES.has(property)) return;
@@ -747,6 +839,7 @@ export function cssTypographyOffences(rel, css) {
 
 export function rawTypographyOffences(rel, source) {
   if (/\.tsx?$/i.test(rel)) return scriptTypographyOffences(rel, source).utility;
+  if (/\.css$/i.test(rel)) return cssUtilityTypographyOffences(rel, source);
   return lineTypographyUtilities(rel, source);
 }
 
@@ -865,7 +958,7 @@ export function checkContext() {
       );
     }
     if (rel.endsWith(".css")) {
-      errors.push(...lineTypographyUtilities(rel, source));
+      errors.push(...rawTypographyOffences(rel, source));
       errors.push(...cssTypographyOffences(rel, source));
     } else {
       const { utility, inline } = scriptTypographyOffences(rel, source);

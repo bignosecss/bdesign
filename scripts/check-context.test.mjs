@@ -112,6 +112,18 @@ test("raw typography utility scan covers CSS utility tokens such as @apply", () 
   assert.deepEqual(tokens, ["font-semibold", "leading-7", "text-lg", "tracking-tight"]);
 });
 
+test("CSS comment stripping keeps // URLs intact and masks quoted utility-like strings", () => {
+  const css = `.hero {
+  background: url(//cdn.example.com/file.png); @apply text-sm;
+  content: "text-sm";
+  /* @apply font-bold; */
+}`;
+  const offences = rawTypographyOffences("fixture.css", css);
+  const tokens = offences.map((line) => line.match(/raw typography utility "([^"]+)"/)[1]);
+  assert.deepEqual(tokens, ["text-sm"]);
+  assert.ok(offences[0].startsWith("fixture.css:2:"));
+});
+
 test("CSS typography declaration scan flags literal values and allows vars and CSS-wide keywords", () => {
   const css = `@media (min-width: 1px) {
   .card,
@@ -218,6 +230,35 @@ export function FoundationSpecimen({ spec, typography }: { spec: Record<string, 
   );
   assert.ok(offences.every((line) => line.startsWith("fixture.tsx:")));
   assert.deepEqual(inlineStyleTypographyOffences("fixture.css", ".x { font-size: 14px; }"), []);
+});
+
+test("inline style scan covers nested, conditional, spread and predeclared object literals", () => {
+  const source = `export function Nested({ cond, base }: { cond: boolean; base: Record<string, unknown> }) {
+  const preset = { fontSize: "18px", lineHeight: 24 };
+  const spread = { ...base, fontWeight: 700 };
+  const allowed = { fontFamily: "var(--font-sans)", fontWeight: "inherit", fontSize: dynamicSize };
+  return (
+    <div>
+      {cond ? <span style={{ fontSize: "16px" }} /> : null}
+      <span style={cond ? { fontWeight: 600 } : undefined} />
+      <span style={preset} />
+      <span style={{ ...spread }} />
+      <span style={{ ...allowed }} />
+      <span style={cond ? allowed : undefined} />
+    </div>
+  );
+}`;
+  const offences = inlineStyleTypographyOffences("fixture.tsx", source);
+  assert.deepEqual(
+    offences.map((line) => line.match(/raw inline typography style "([^"]+)"/)[1]),
+    ["fontSize: 18px", "lineHeight: 24", "fontWeight: 700", "fontSize: 16px", "fontWeight: 600"],
+  );
+  assert.deepEqual(
+    inlineStyleTypographyOffences("fixture.ts", 'export const style = { fontSize: "14px" };').map(
+      (line) => line.match(/raw inline typography style "([^"]+)"/)[1],
+    ),
+    ["fontSize: 14px"],
+  );
 });
 
 test("check-context CLI passes on the repository", () => {
