@@ -89,6 +89,9 @@
   --text-body-sm: 12px;
   --text-body-sm--line-height: 1.3333;
   --text-body-sm--font-weight: 400;
+  --text-label-lg: 16px;
+  --text-label-lg--line-height: 1.5;
+  --text-label-lg--font-weight: 500;
   --text-label-md: 14px;
   --text-label-md--line-height: 1.4286;
   --text-label-md--font-weight: 500;

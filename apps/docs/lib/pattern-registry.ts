@@ -65,7 +65,7 @@ export const patternDemos: Record<string, PatternDemoCode[]> = {
   "forms": [
     {
       "name": "NewProjectForm",
-      "code": "export const NewProjectForm = () => (\n  <Card className=\"max-w-xl\">\n    <CardHeader>\n      <CardTitle>新建项目</CardTitle>\n    </CardHeader>\n    <CardContent className=\"flex flex-col gap-4\">\n      <Field label=\"项目名称\" description=\"用于看板展示，最多 24\\u00a0个字。\" required>\n        <Input placeholder=\"例如：移动端改版\" />\n      </Field>\n      <Field label=\"负责人\" description=\"可以稍后修改。\">\n        <Input placeholder=\"输入姓名\" />\n      </Field>\n      <Field label=\"备注\">\n        <Textarea rows={3} placeholder=\"补充说明…\" />\n      </Field>\n    </CardContent>\n    <CardFooter>\n      <Button variant=\"filled\">创建</Button>\n      <Button variant=\"text\">取消</Button>\n    </CardFooter>\n  </Card>\n);"
+      "code": "export const NewProjectForm = () => (\n  <Card className=\"max-w-xl\">\n    <CardHeader>\n      <CardTitle>新建项目</CardTitle>\n    </CardHeader>\n    <CardContent className=\"flex flex-col gap-4\">\n      <Field label=\"项目名称\" description={\"用于看板展示，最多 24\\u00a0个字。\"} required>\n        <Input placeholder=\"例如：移动端改版\" />\n      </Field>\n      <Field label=\"负责人\" description=\"可以稍后修改。\">\n        <Input placeholder=\"输入姓名\" />\n      </Field>\n      <Field label=\"备注\">\n        <Textarea rows={3} placeholder=\"补充说明…\" />\n      </Field>\n    </CardContent>\n    <CardFooter>\n      <Button variant=\"filled\">创建</Button>\n      <Button variant=\"text\">取消</Button>\n    </CardFooter>\n  </Card>\n);"
     },
     {
       "name": "InvalidEmailForm",

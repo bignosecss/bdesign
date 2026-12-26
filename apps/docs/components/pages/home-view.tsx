@@ -176,7 +176,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
                 <Heading level={3} size="md">
                   {principle.title}
                 </Heading>
-                <Text as="p" size="body-md" tone="secondary">
+                <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
                   {principle.body}
                 </Text>
               </div>
@@ -244,7 +244,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
                 <Heading level={3} size="md">
                   {content.explore.aiTitle}
                 </Heading>
-                <Text as="p" size="body-md" tone="secondary">
+                <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
                   <RichText text={content.explore.aiLead} locale={locale} values={exploreValues} />
                 </Text>
               </div>
@@ -259,7 +259,9 @@ export async function HomeView({ locale }: { locale: Locale }) {
                         </span>
                       ) : null}
                     </dt>
-                    <dd className="text-body-md text-content-secondary">{moment.body}</dd>
+                    <dd className="bd-measure-prose text-body-md text-content-secondary">
+                      {moment.body}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -276,7 +278,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
                 <Heading level={3} size="md">
                   {content.explore.categoriesTitle}
                 </Heading>
-                <Text as="p" size="body-md" tone="secondary">
+                <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
                   <RichText
                     text={content.explore.categoriesLead}
                     locale={locale}

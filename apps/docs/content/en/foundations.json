@@ -15,6 +15,7 @@
   },
   "typography": {
     "scaleHeading": "Type scale",
+    "ratioNote": "Line heights are unitless ratios: ratio × font size = rendered px line height.",
     "sampleText": "A design system lets each decision be written once",
     "stackHeading": "Font stack",
     "sansSample": "bdesign design system · The quick brown fox"
@@ -25,7 +26,9 @@
     "layoutDescriptions": {
       "page-gutter": "Left and right padding of the site shell; the shell fills the viewport with no maximum width.",
       "page-block": "Top and bottom padding of doc page shells.",
-      "content-max-width": "Maximum width of the centered reading column; all docs content aligns to this column."
+      "content-max-width": "Maximum width of the centered reading column; all docs content aligns to this column.",
+      "measure-prose": "Per-block maximum width for Latin running prose inside the reading column.",
+      "measure-prose-cjk": "Per-block maximum width for Chinese running prose; selected under :lang(zh)."
     }
   },
   "motion": {

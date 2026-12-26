@@ -15,6 +15,7 @@
   },
   "typography": {
     "scaleHeading": "Type scale",
+    "ratioNote": "行高是无单位比例：比例 × 字号 = 渲染的像素行高。",
     "sampleText": "设计系统让每个决定只写一次",
     "stackHeading": "字体栈",
     "sansSample": "bdesign 设计系统 · The quick brown fox"
@@ -25,7 +26,9 @@
     "layoutDescriptions": {
       "page-gutter": "站点外壳的左右内边距；外壳全幅铺满视口，不设最大宽度。",
       "page-block": "文档页外壳的上下内边距。",
-      "content-max-width": "居中阅读列的最大宽度；所有文档内容都对齐这一列。"
+      "content-max-width": "居中阅读列的最大宽度；所有文档内容都对齐这一列。",
+      "measure-prose": "阅读列内拉丁文本正文段落的单块最大宽度。",
+      "measure-prose-cjk": "中文正文段落的单块最大宽度；在 :lang(zh) 下选用。"
     }
   },
   "motion": {

@@ -14,7 +14,7 @@ export const NewProjectForm = () => (
     <CardContent className="flex flex-col gap-4">
       <Field
         label="Project name"
-        description="Shown on the board, 24\u00a0characters max."
+        description={"Shown on the board, 24\u00a0characters max."}
         required
       >
         <Input placeholder="e.g. Mobile redesign" />

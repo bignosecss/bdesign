@@ -57,13 +57,14 @@ test("typography roles use unitless line-heights that reproduce the authored px 
     "body-lg": 24,
     "body-md": 20,
     "body-sm": 16,
+    "label-lg": 24,
     "label-md": 20,
     "label-sm": 16,
     caption: 11 * 1.333,
     code: 13 * 1.5,
   };
   const roles = Object.keys(result.tokens.typography);
-  assert.equal(roles.length, 12);
+  assert.equal(roles.length, 13);
   assert.deepEqual(validateTypography(result.tokens), []);
 
   for (const [name, px] of Object.entries(expectedPx)) {
@@ -119,6 +120,22 @@ test("typography validation rejects invalid values and unstable roles", () => {
   assert.match(validateTypography(tokens).join("\n"), /label-md\.fontWeight must be 500 or 600/);
 
   tokens = clone();
+  tokens.typography["label-lg"].fontWeight = 700;
+  assert.match(validateTypography(tokens).join("\n"), /label-lg\.fontWeight must be 500 or 600/);
+
+  tokens = clone();
+  tokens.typography["label-lg"].fontWeight = 600;
+  assert.deepEqual(validateTypography(tokens), []);
+
+  tokens = clone();
+  tokens.typography.caption.fontWeight = 500;
+  assert.match(validateTypography(tokens).join("\n"), /caption\.fontWeight must be 600/);
+
+  tokens = clone();
+  tokens.typography.code.fontWeight = 500;
+  assert.match(validateTypography(tokens).join("\n"), /code\.fontWeight must be 400/);
+
+  tokens = clone();
   tokens.typography.caption.fontWeight = "bold";
   assert.match(
     validateTypography(tokens).join("\n"),
@@ -143,13 +160,13 @@ test("typography validation rejects invalid values and unstable roles", () => {
   tokens = clone();
   tokens.typography["extra"] = JSON.parse(JSON.stringify(tokens.typography["body-md"]));
   const extraErrors = validateTypography(tokens).join("\n");
-  assert.match(extraErrors, /defines 13 roles; expected 12/);
+  assert.match(extraErrors, /defines 14 roles; expected 13/);
   assert.match(extraErrors, /unexpected role "extra"/);
 
   tokens = clone();
   delete tokens.typography.caption;
   const missingErrors = validateTypography(tokens).join("\n");
-  assert.match(missingErrors, /defines 11 roles; expected 12/);
+  assert.match(missingErrors, /defines 12 roles; expected 13/);
   assert.match(missingErrors, /missing stable role "caption"/);
 });
 

@@ -2,7 +2,7 @@ import { Field } from "../Field/Field";
 import { Textarea } from "./Textarea";
 
 export const Basic = () => (
-  <Field label="Notes" description="500 characters max.">
+  <Field label="Notes" description={"500\u00a0characters max."}>
     <Textarea rows={4} placeholder="Add more detail…" />
   </Field>
 );

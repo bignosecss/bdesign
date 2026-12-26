@@ -178,6 +178,12 @@
    * points; moving from 100% to -50% returns to the same flat raised slice at
    * the loop seam.
    */
+  /* Inline emphasis inherits its parent's font size and line height; only the
+     600 label weight changes, so `strong` works in h2, td and body alike. */
+  .bd-emphasis {
+    font-weight: var(--text-label-sm--font-weight);
+  }
+
   .bds-chat-skeleton-surface {
     background-image: linear-gradient(
       90deg,

@@ -24,7 +24,7 @@ export const TerminalRuns = () => (
       title="终端"
       command="pnpm build"
       status="done"
-      output={"✓ 1.2 秒内完成构建"}
+      output={"✓ 1.2\u00a0秒内完成构建"}
       labels={{
         copy: "复制命令",
         copied: "已复制",

@@ -641,7 +641,7 @@ test.describe("docs information architecture", () => {
 
     const main = page.getByRole("main");
     await expect(main).toContainText(
-      "See live components and pick the next page for what you are building.",
+      "Explore the bdesign design system: live components, token foundations, and the DESIGN.md specification.",
     );
     for (const removed of [
       "Four principles",
@@ -685,6 +685,8 @@ test.describe("docs information architecture", () => {
 
     const section = page.locator("section").filter({ has: page.locator("#layout") });
     await expect(section).toHaveCount(1);
+    const scale = page.locator("section").filter({ has: page.locator("#scale") });
+    await expect(scale).not.toContainText("measure-prose");
     for (const text of [
       "no maximum width",
       "spacing.page-gutter",
@@ -693,6 +695,10 @@ test.describe("docs information architecture", () => {
       "24px",
       "spacing.content-max-width",
       "48rem",
+      "spacing.measure-prose",
+      "65ch",
+      "spacing.measure-prose-cjk",
+      "40ic",
       "reading column",
       "scroll horizontally",
       "aligns to this column",

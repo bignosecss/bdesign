@@ -28,7 +28,7 @@ export const buttonVariants = cva(
         xs: "h-7 px-2 text-caption",
         sm: "h-10 px-4 text-label-sm",
         md: "h-12 px-6 text-label-md",
-        lg: "h-14 px-8 text-body-lg",
+        lg: "h-14 px-8 text-label-lg",
       },
     },
     defaultVariants: { variant: "filled", size: "md" },

@@ -16,6 +16,7 @@ const FONT_SIZE_UTILITIES = [
   "body-lg",
   "body-md",
   "body-sm",
+  "label-lg",
   "label-md",
   "label-sm",
   "caption",
@@ -27,9 +28,8 @@ const twMerge = extendTailwindMerge({
     classGroups: {
       "font-size": [{ text: FONT_SIZE_UTILITIES }],
     },
-    // `truncate` sets white-space: nowrap, but Tailwind emits `text-pretty`
-    // after it and the `text-wrap` shorthand would reset wrapping. A caller's
-    // truncate must drop the default text-pretty instead of leaving both.
+    // A caller's `truncate` must win over a component's default `text-pretty`;
+    // declare the conflict group so tailwind-merge keeps only the caller's class.
     conflictingClassGroups: {
       truncate: ["text-wrap"],
     },

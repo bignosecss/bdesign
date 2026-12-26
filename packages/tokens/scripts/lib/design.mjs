@@ -47,6 +47,7 @@ export const TYPOGRAPHY_ROLES = [
   "body-lg",
   "body-md",
   "body-sm",
+  "label-lg",
   "label-md",
   "label-sm",
   "caption",
@@ -411,6 +412,10 @@ export function validateTypography(tokens) {
       errors.push(`typography.${name}.fontWeight must be 400 (body roles are 400)`);
     } else if (/^label-/.test(name) && fontWeight !== 500 && fontWeight !== 600) {
       errors.push(`typography.${name}.fontWeight must be 500 or 600 (label roles are 500-600)`);
+    } else if (name === "caption" && fontWeight !== 600) {
+      errors.push(`typography.${name}.fontWeight must be 600 (caption is 600)`);
+    } else if (name === "code" && fontWeight !== 400) {
+      errors.push(`typography.${name}.fontWeight must be 400 (code is 400)`);
     }
 
     if (spec.letterSpacing !== undefined) {

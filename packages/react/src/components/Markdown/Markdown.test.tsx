@@ -14,7 +14,7 @@ const CITATIONS = {
 describe("Markdown", () => {
   it("renders GFM blocks, fenced code through CodeBlock and inline citations", () => {
     const source = [
-      "## Strongest angle",
+      "## **Strongest angle**",
       "",
       "Battery life[1](citation:battery) is **strong** and uses `code`.",
       "",
@@ -25,7 +25,7 @@ describe("Markdown", () => {
       "",
       "| Metric | Value |",
       "| --- | --- |",
-      "| Buyer questions | 40% |",
+      "| **Buyer questions** | 40% |",
       "",
       "Read the [buyer guide](https://wrenfield.com/guide).",
       "",
@@ -41,7 +41,13 @@ describe("Markdown", () => {
     );
 
     expect(screen.getByRole("heading", { level: 2, name: "Strongest angle" })).toBeInTheDocument();
-    expect(screen.getByText("strong").tagName).toBe("STRONG");
+    const strong = screen.getByText("strong");
+    expect(strong.tagName).toBe("STRONG");
+    expect(strong).toHaveClass("bd-emphasis");
+    for (const node of container.querySelectorAll("strong")) {
+      expect(node, node.textContent ?? "").toHaveClass("bd-emphasis");
+      expect(node.className).not.toMatch(/\btext-(?:headline|body|label|caption|code)-/);
+    }
     expect(screen.getByText("code").closest("code")).not.toBeNull();
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
     expect(container.querySelector("blockquote")).toHaveTextContent("The data comes from");

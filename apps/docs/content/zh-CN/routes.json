@@ -231,7 +231,7 @@
       "kind": "docs",
       "title": "介绍",
       "heading": "介绍",
-      "description": "查看在线组件，再按正在构建的内容选择下一页。",
+      "description": "了解 bdesign 设计系统：查看在线组件、token 基础与 DESIGN.md 规范，再按正在构建的内容选择下一页。",
       "navLabel": "介绍",
       "toc": [
         {

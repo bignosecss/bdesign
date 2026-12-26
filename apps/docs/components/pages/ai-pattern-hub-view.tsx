@@ -33,7 +33,7 @@ export function AiPatternHubView({ locale }: { locale: Locale }) {
           <Heading level={2} size="lg" id="layers-title" className="text-balance">
             {hub.layers.heading}
           </Heading>
-          <Text as="p" size="body-md" tone="secondary" className="text-pretty">
+          <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose text-pretty">
             {hub.layers.lead}
           </Text>
         </div>

@@ -66,7 +66,7 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
   "Field": [
     {
       "name": "Basic",
-      "code": "export const Basic = () => (\n  <Field label=\"Project name\" description=\"Shown on the board, 24 characters max.\">\n    <Input placeholder=\"e.g. Mobile redesign\" />\n  </Field>\n);"
+      "code": "export const Basic = () => (\n  <Field label=\"Project name\" description={\"Shown on the board, 24\\u00a0characters max.\"}>\n    <Input placeholder=\"e.g. Mobile redesign\" />\n  </Field>\n);"
     },
     {
       "name": "Required",
@@ -108,7 +108,7 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
   "Textarea": [
     {
       "name": "Basic",
-      "code": "export const Basic = () => (\n  <Field label=\"Notes\" description=\"500 characters max.\">\n    <Textarea rows={4} placeholder=\"Add more detail…\" />\n  </Field>\n);"
+      "code": "export const Basic = () => (\n  <Field label=\"Notes\" description={\"500\\u00a0characters max.\"}>\n    <Textarea rows={4} placeholder=\"Add more detail…\" />\n  </Field>\n);"
     },
     {
       "name": "Invalid",
@@ -142,7 +142,7 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
   "Card": [
     {
       "name": "Basic",
-      "code": "export const Basic = () => (\n  <Card className=\"max-w-sm\">\n    <CardHeader>\n      <CardTitle>Mobile redesign</CardTitle>\n      <CardDescription>Updated 3 minutes ago</CardDescription>\n    </CardHeader>\n    <CardContent>Three tasks in progress, due this Friday.</CardContent>\n  </Card>\n);"
+      "code": "export const Basic = () => (\n  <Card className=\"max-w-sm\">\n    <CardHeader>\n      <CardTitle>Mobile redesign</CardTitle>\n      <CardDescription>Updated 3&nbsp;minutes ago</CardDescription>\n    </CardHeader>\n    <CardContent>Three tasks in progress, due this Friday.</CardContent>\n  </Card>\n);"
     },
     {
       "name": "WithFooter",
@@ -312,7 +312,7 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
   "Reasoning": [
     {
       "name": "ReasoningSteps",
-      "code": "export const ReasoningSteps = () => {\n  const [open, setOpen] = useState(true);\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <Reasoning\n        title=\"Thinking through the fix\"\n        status=\"thinking\"\n        open={open}\n        onOpenChange={setOpen}\n        steps={[\n          {\n            id: \"hook\",\n            text: \"The failure banner already receives the failed sync state.\",\n          },\n          {\n            id: \"retry\",\n            text: \"The hook exposes a retry callback, so the banner can reuse it.\",\n          },\n        ]}\n      />\n      <Reasoning\n        title=\"Thought for 3 seconds\"\n        status=\"done\"\n        defaultOpen\n        steps={[\n          { id: \"reuse\", text: \"Reuse the existing retry callback without new request state.\" },\n          { id: \"test\", text: \"Add one test for the click path.\" },\n        ]}\n      />\n    </div>\n  );\n};"
+      "code": "export const ReasoningSteps = () => {\n  const [open, setOpen] = useState(true);\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <Reasoning\n        title=\"Thinking through the fix\"\n        status=\"thinking\"\n        open={open}\n        onOpenChange={setOpen}\n        steps={[\n          {\n            id: \"hook\",\n            text: \"The failure banner already receives the failed sync state.\",\n          },\n          {\n            id: \"retry\",\n            text: \"The hook exposes a retry callback, so the banner can reuse it.\",\n          },\n        ]}\n      />\n      <Reasoning\n        title={\"Thought for 3\\u00a0seconds\"}\n        status=\"done\"\n        defaultOpen\n        steps={[\n          { id: \"reuse\", text: \"Reuse the existing retry callback without new request state.\" },\n          { id: \"test\", text: \"Add one test for the click path.\" },\n        ]}\n      />\n    </div>\n  );\n};"
     }
   ],
   "Sources": [

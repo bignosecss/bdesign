@@ -210,7 +210,7 @@ export async function ComponentView({ locale, slug }: { locale: Locale; slug: st
           <Heading level={2} size="lg" id={componentSectionIds.whenToUse}>
             {sectionLabels.whenToUse}
           </Heading>
-          <Text as="p" size="body-md" tone="secondary">
+          <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
             {overlay.whenToUse}
           </Text>
         </div>
@@ -221,7 +221,7 @@ export async function ComponentView({ locale, slug }: { locale: Locale; slug: st
           <ul className="flex flex-col gap-3.5">
             {overlay.whenNotToUse.map((item) => (
               <li key={item.case}>
-                <Text as="p" size="body-md" className="text-content-primary">
+                <Text as="p" size="body-md" className="bd-measure-prose text-content-primary">
                   {item.case}
                 </Text>
                 <Text as="p" size="body-sm" tone="secondary" className="mt-0.5">
@@ -285,7 +285,7 @@ export async function ComponentView({ locale, slug }: { locale: Locale; slug: st
             <ProseList title={ui.docs.a11ySemantics} items={notes.semantics} />
           </div>
         ) : (
-          <Text as="p" tone="secondary">
+          <Text as="p" tone="secondary" className="bd-measure-prose">
             {ui.docs.a11yFallback}
           </Text>
         )}

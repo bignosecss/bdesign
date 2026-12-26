@@ -2,7 +2,7 @@ import { Field } from "./Field";
 import { Input } from "../Input/Input";
 
 export const Basic = () => (
-  <Field label="Project name" description="Shown on the board, 24 characters max.">
+  <Field label="Project name" description={"Shown on the board, 24\u00a0characters max."}>
     <Input placeholder="e.g. Mobile redesign" />
   </Field>
 );

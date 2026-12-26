@@ -30,7 +30,10 @@ describe("StreamingText", () => {
         ]}
       />,
     );
-    expect(container.querySelector("strong")).toHaveTextContent("battery life");
+    const strong = container.querySelector("strong");
+    expect(strong).toHaveTextContent("battery life");
+    expect(strong).toHaveClass("bd-emphasis");
+    expect(strong?.className).not.toMatch(/\btext-(?:headline|body|label|caption|code)-/);
   });
 
   it("reveals typewriter text at the tokenized cadence", async () => {

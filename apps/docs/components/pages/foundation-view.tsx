@@ -210,7 +210,13 @@ const componentTokens = tokens.components as unknown as Record<
   { value: string; cssVar: string }
 >;
 
-const LAYOUT_KEYS = ["page-gutter", "page-block", "content-max-width"] as const;
+const LAYOUT_KEYS = [
+  "page-gutter",
+  "page-block",
+  "content-max-width",
+  "measure-prose",
+  "measure-prose-cjk",
+] as const;
 const LAYOUT_KEY_SET = new Set<string>(LAYOUT_KEYS);
 
 export function FoundationView({ locale, slug }: { locale: Locale; slug: string }) {
@@ -274,6 +280,9 @@ export function FoundationView({ locale, slug }: { locale: Locale; slug: string 
             <Heading level={2} size="lg" id="type-scale">
               {content.typography.scaleHeading}
             </Heading>
+            <Text as="p" size="body-sm" tone="secondary" className="bd-measure-prose">
+              {content.typography.ratioNote}
+            </Text>
             <div className="flex flex-col">
               {Object.entries(typography).map(([name, spec]) => (
                 <div

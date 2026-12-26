@@ -58,7 +58,7 @@ const INLINE_CODE_CLASSES =
   "rounded-sm bg-surface-raised px-1 py-0.5 font-mono text-code text-content-primary";
 
 const INLINE_TOKEN_CLASSES =
-  "rounded-sm text-label-md text-content-primary motion-safe:animate-chat-markdown-flash motion-reduce:bg-accent-container";
+  "rounded-sm text-content-primary motion-safe:animate-chat-markdown-flash motion-reduce:bg-accent-container";
 
 const SCHEME_RE = /^[a-z][a-z0-9+.-]*:/i;
 const ALLOWED_SCHEME_RE = /^(?:https?:|mailto:|tel:)/i;
@@ -250,7 +250,7 @@ function buildComponents(optionsRef: { current: MarkdownOptions }): Components {
       <strong
         {...cleanProps(props)}
         className={cn(
-          "text-label-md text-content-primary",
+          "bd-emphasis text-content-primary",
           optionsRef.current.flash && INLINE_TOKEN_CLASSES,
         )}
       >

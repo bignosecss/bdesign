@@ -180,7 +180,7 @@ export function StreamingText({
         segment.emphasis ? (
           <strong
             key={segment.id}
-            className="rounded-sm text-label-md motion-safe:animate-chat-markdown-flash motion-reduce:bg-accent-container"
+            className="bd-emphasis rounded-sm motion-safe:animate-chat-markdown-flash motion-reduce:bg-accent-container"
           >
             {segment.content}
           </strong>

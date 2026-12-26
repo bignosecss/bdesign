@@ -436,6 +436,7 @@ export type FoundationsContent = {
   };
   typography: {
     scaleHeading: string;
+    ratioNote: string;
     sampleText: string;
     stackHeading: string;
     sansSample: string;
@@ -443,7 +444,10 @@ export type FoundationsContent = {
   spacing: {
     scaleHeading: string;
     layoutHeading: string;
-    layoutDescriptions: Record<"page-gutter" | "page-block" | "content-max-width", string>;
+    layoutDescriptions: Record<
+      "page-gutter" | "page-block" | "content-max-width" | "measure-prose" | "measure-prose-cjk",
+      string
+    >;
   };
   motion: {
     duration: string;

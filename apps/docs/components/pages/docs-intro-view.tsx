@@ -38,7 +38,7 @@ export function DocsIntroView({ locale }: { locale: Locale }) {
           <Heading level={2} size="lg" id="start">
             {content.start.heading}
           </Heading>
-          <Text as="p" size="body-lg" tone="secondary">
+          <Text as="p" size="body-lg" tone="secondary" className="bd-measure-prose">
             {content.start.lead}
           </Text>
         </div>

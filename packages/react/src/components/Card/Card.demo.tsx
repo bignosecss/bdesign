@@ -5,7 +5,7 @@ export const Basic = () => (
   <Card className="max-w-sm">
     <CardHeader>
       <CardTitle>移动端改版</CardTitle>
-      <CardDescription>最近更新 3 分钟前</CardDescription>
+      <CardDescription>最近更新 3&nbsp;分钟前</CardDescription>
     </CardHeader>
     <CardContent>三个进行中的任务，预计本周五完成。</CardContent>
   </Card>

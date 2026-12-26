@@ -220,11 +220,12 @@ Consume type through role utilities (`text-display-lg` through `text-code`); raw
 `pnpm check`. Line-heights are unitless ratios, not pixel values: each role keeps its
 line-height proportion if a consumer scales the font size, and the ratio reproduces the same
 rendered line-height at the role's authored size (for example `display-lg` 48 × 1.1667 = 56).
-Tracking is script-specific: the optional `letterSpacing` field is an em value for Latin roles
-only and must never be applied to CJK text; no global tracking token ships and CJK tracking
-stays 0. The docs site sets `text-autospace: normal` on `body` as progressive enhancement, so
-browsers that implement CSS Text 4 add automatic spacing between CJK and Latin or numeric runs
-without manual spaces; browsers without support ignore the declaration and remain readable.
+Tracking is script-specific: an optional `letterSpacing` em value is intended for Latin type and
+must be scoped to Latin when used; never apply it to CJK text. No global tracking token ships,
+and CJK tracking stays 0. The docs site sets `text-autospace: normal` on `body` as progressive
+enhancement, so browsers that implement CSS Text 4 add automatic spacing between CJK and Latin
+or numeric runs without manual spaces; browsers without support ignore the declaration and remain
+readable.
 
 **Roles**
 
@@ -244,6 +245,8 @@ without manual spaces; browsers without support ignore the declaration and remai
   descriptions. Avoid: hero copy and labels that need 500–600 weight.
 - **`body-sm`** (12/16, 400) — dense secondary text. Use: dense metadata, helper text and secondary
   paragraphs. Avoid: primary reading copy and long-form prose.
+- **`label-lg`** (16/24, 500) — large action label. Use: page-header and dialog primary actions such
+  as `Button` `lg`. Avoid: body copy and multi-line labels.
 - **`label-md`** (14/20, 500) — form and compact action labels. Use: form labels, buttons and
   compact controls. Avoid: paragraphs and two-line labels; use body copy instead.
 - **`label-sm`** (12/16, 600) — small inline labels. Use: chips, badges, dense inline labels and
@@ -303,6 +306,11 @@ typography:
     fontSize: 12px
     fontWeight: 400
     lineHeight: 1.3333
+  label-lg:
+    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif'
+    fontSize: 16px
+    fontWeight: 500
+    lineHeight: 1.5
   label-md:
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif'
     fontSize: 14px
@@ -533,10 +541,13 @@ motion:
   action that creates it. Error messages say what failed and what to do next; they never blame the
   user. Loading states name the work ("正在同步项目…"), not a bare spinner.
 - **Numbers, dates and units:** Dates in tables use `YYYY-MM-DD`. Activity feeds use relative time
-  ("3 分钟前") up to seven days, then an absolute date. Value–unit pairs in rendered UI copy are
-  joined by a non-breaking space (U+00A0, e.g. `128&nbsp;GB` in HTML or JSX, `\u00a0` in JSON and
-  strings) so the pair never wraps; code blocks and identifiers keep ordinary spaces. Percentages
-  have no space (`12%`).
+  ("3 分钟前") up to seven days, then an absolute date. Value–unit pairs in rendered UI copy use a
+  non-breaking space (U+00A0, e.g. `128&nbsp;GB` in HTML or JSX, `\u00a0` in JSON and strings) for
+  time and duration (`3&nbsp;minutes`, `12&nbsp;seconds`), rate (`60&nbsp;fps`), data
+  (`128&nbsp;GB`) and character limits (`24&nbsp;characters`) so the pair never wraps. Counts of
+  steps, items and other generic counters (for example `3 steps`, `3 步`, `25 sources`) keep
+  ordinary spaces, as do code examples and compact identifier-style notation (`600ms`, `48rem`).
+  Percentages have no space (`12%`).
 
 ## Components
 
@@ -661,7 +672,7 @@ role name, and a token that no component uses is not part of the system.
 | Accent     | `accent.base`, `accent.foreground`, `accent.container`, `accent.container-foreground`, `accent.muted-container`, `accent.muted-container-foreground`, `accent.text`                    |
 | Focus      | `focus.ring`, `scrim`                                                                                                                                                                  |
 | Feedback   | `success.*`, `warning.*`, `info.*`, `error.*` (`base`, `foreground`, `container`, `container-foreground`)                                                                              |
-| Typography | `display-lg`, `headline-xl`, `headline-lg`, `headline-md`, `headline-sm`, `body-lg`, `body-md`, `body-sm`, `label-md`, `label-sm`, `caption`, `code`                                   |
+| Typography | `display-lg`, `headline-xl`, `headline-lg`, `headline-md`, `headline-sm`, `body-lg`, `body-md`, `body-sm`, `label-lg`, `label-md`, `label-sm`, `caption`, `code`                       |
 | Spacing    | `unit`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `page-gutter`, `page-block`, `content-max-width`, `measure-prose`, `measure-prose-cjk`                                                    |
 | Rounded    | `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `full`                                                                                                                                           |
 | Motion     | `state-change`, `arrival`, `stream-in`, `swap-out`, `swap-in`, `panel`, `spin`, `shimmer`, `skeleton`, `typing-dots`, `caret-blink`, `typewriter`, `markdown-flash`, `row-in`, `shake` |

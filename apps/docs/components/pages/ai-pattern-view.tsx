@@ -143,7 +143,9 @@ export async function AiPatternView({ locale, slug }: { locale: Locale; slug: st
                 className="flex min-w-0 flex-col gap-1 border-t border-border-default pt-3"
               >
                 <dt className="text-label-md text-content-primary">{decision.title}</dt>
-                <dd className="text-body-sm text-content-secondary">{decision.body}</dd>
+                <dd className="bd-measure-prose text-body-sm text-content-secondary">
+                  {decision.body}
+                </dd>
               </div>
             ))}
           </dl>
@@ -155,7 +157,7 @@ export async function AiPatternView({ locale, slug }: { locale: Locale; slug: st
           <Heading level={2} size="lg" id="when-to-use">
             {labels.whenToUseHeading}
           </Heading>
-          <Text as="p" size="body-md" tone="secondary">
+          <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
             {pattern.whenToUse}
           </Text>
         </div>
@@ -168,7 +170,7 @@ export async function AiPatternView({ locale, slug }: { locale: Locale; slug: st
               const target = resolveAiPatternTarget(locale, item.target);
               return (
                 <li key={item.case} className="min-w-0">
-                  <Text as="p" size="body-md" className="text-content-primary">
+                  <Text as="p" size="body-md" className="bd-measure-prose text-content-primary">
                     {item.case}
                   </Text>
                   <Text as="p" size="body-sm" tone="secondary" className="mt-0.5">
