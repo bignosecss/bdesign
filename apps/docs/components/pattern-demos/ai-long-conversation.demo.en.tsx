@@ -1,6 +1,8 @@
 "use client";
 
+import { Bubble } from "@bdesign-react/Bubble";
 import { Chat } from "@bdesign-react/Chat";
+import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
 import { MessageRail, type MessageRailItem } from "@bdesign-react/MessageRail";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
@@ -64,9 +66,20 @@ export const LongConversation = () => {
             >
               {RAIL_ITEMS.map((item, index) => (
                 <div key={item.id} data-rail-message={index} className="flex flex-col gap-3">
-                  {step >= index * 2 ? <Message from="user">{item.user}</Message> : null}
+                  {step >= index * 2 ? (
+                    <Message from="user">
+                      <Bubble>{item.user}</Bubble>
+                    </Message>
+                  ) : null}
                   {step >= index * 2 + 1 && item.assistant ? (
-                    <Message from="assistant">{item.assistant}</Message>
+                    <Message from="assistant">
+                      <Markdown
+                        flash
+                        streaming={!controller.reducedMotion && step === index * 2 + 1}
+                      >
+                        {item.assistant}
+                      </Markdown>
+                    </Message>
                   ) : null}
                 </div>
               ))}
@@ -107,27 +120,32 @@ const TRANSITIONS = [
   { delay: 550 },
   { delay: 650 },
   { delay: 650 },
+  { delay: 600 },
 ];
 
 const RAIL_ITEMS: MessageRailItem[] = [
   {
     id: "research",
     user: "Can you map the battery research for Wrenfield?",
-    assistant: "I pulled the top 25 cited videos and grouped them by search intent.",
+    assistant:
+      "I pulled the top 25 cited videos and grouped them by search intent.\n\nMost are informational queries about range and cold weather; commercial queries are a smaller, warmer segment.",
   },
   {
     id: "angle",
     user: "Which angle is strongest?",
-    assistant: "Battery life in cold weather. It drives about 40% of buyer questions.",
+    assistant:
+      "Battery life in cold weather. It drives about 40% of buyer questions.\n\nThe mechanism is consistent across every source, so one explainer can cover the whole intent.",
   },
   {
     id: "drafts",
     user: "Turn that into three post ideas.",
-    assistant: "1. Cold-weather range. 2. Real charge length. 3. Five habits that drain a battery.",
+    assistant:
+      "Here are three post ideas from that research:\n\n1. Cold-weather range.\n2. Real charge length.\n3. Five habits that drain a battery.",
   },
   {
     id: "outline",
     user: "Start with the cold-weather outline.",
-    assistant: "The outline covers the mechanism, the data, and a short buying checklist.",
+    assistant:
+      "The outline covers the mechanism, the data, and a short buying checklist.\n\nEach section opens with the buyer question it answers, then cites the sources behind the claim.",
   },
 ];

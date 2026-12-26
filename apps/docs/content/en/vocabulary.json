@@ -236,7 +236,7 @@
       "aliases": ["hover actions", "message toolbar"],
       "category": "conversation",
       "description": "Actions such as copy, retry, and feedback appear on hover or focus.",
-      "note": "Always showing them creates noise; when they appear, they must not change the bubble height or it will jitter.",
+      "note": "Always showing them creates noise; when they appear, they must not change the message row height or it will jitter.",
       "sayThis": "Reveal copy, retry, and feedback actions on message hover and keyboard focus.",
       "impl": "opacity/translate · motion.state-change · hover/focus · fixed row",
       "related": ["citation-chip", "composer-states"],

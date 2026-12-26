@@ -1,8 +1,10 @@
 "use client";
 
 import { ArtifactPanel, type ArtifactPanelHandle } from "@bdesign-react/ArtifactPanel";
+import { Bubble } from "@bdesign-react/Bubble";
 import { Button } from "@bdesign-react/Button";
 import { Chat } from "@bdesign-react/Chat";
+import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
@@ -65,7 +67,7 @@ export const LongTaskWithArtifact = () => {
               className="min-h-0 flex-1 rounded-lg bg-surface-muted"
             >
               <Message from="user" label="用户消息">
-                把我的发布笔记整理成一份清单文档。
+                <Bubble>把我的发布笔记整理成一份清单文档。</Bubble>
               </Message>
               {step >= 1 ? (
                 <Message from="assistant" label="任务进度">
@@ -86,7 +88,7 @@ export const LongTaskWithArtifact = () => {
               ) : null}
               {finished ? (
                 <Message from="assistant" label="助手消息">
-                  发布清单已在产物面板中准备好。
+                  <Markdown flash>{"**发布清单**已在产物面板中准备好。"}</Markdown>
                 </Message>
               ) : null}
             </MessageScroller>

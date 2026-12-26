@@ -1,6 +1,8 @@
 "use client";
 
+import { Bubble } from "@bdesign-react/Bubble";
 import { Chat } from "@bdesign-react/Chat";
+import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
@@ -34,9 +36,10 @@ export const ClarifyBeforeActing = () => {
     controller.resolveGate();
   };
 
+  const drafting = step >= 2 || summary !== null;
   const statusLabel = finished
     ? "Drafted the email newsletter"
-    : step >= 2 || summary
+    : drafting
       ? "Drafting the email newsletter…"
       : "Waiting for your answers";
 
@@ -48,13 +51,15 @@ export const ClarifyBeforeActing = () => {
             label="Clarify conversation"
             className="min-h-0 flex-1 rounded-lg bg-surface-default"
           >
-            <Message from="user">Can you prep something for the launch?</Message>
+            <Message from="user">
+              <Bubble>Can you prep something for the launch?</Bubble>
+            </Message>
             {step >= 1 ? (
               <Message from="assistant">
                 <div className="flex flex-col gap-2">
-                  <span>Sure — I need three details first.</span>
+                  <StreamingText variant="typewriter" text="Sure — I need three details first." />
                   <StatusIndicator
-                    variant={step >= 2 || summary ? "phase" : "dots"}
+                    variant={finished ? "phase" : drafting ? "shimmer" : "dots"}
                     label={statusLabel}
                     state={finished ? "done" : "working"}
                   />
@@ -75,10 +80,16 @@ export const ClarifyBeforeActing = () => {
                 incompleteMessage="Choose an option or write an answer first."
               />
             ) : null}
-            {summary ? <Message from="user">{summary}</Message> : null}
-            {finished ? (
+            {summary ? (
+              <Message from="user">
+                <Bubble>{summary}</Bubble>
+              </Message>
+            ) : null}
+            {step >= 3 ? (
               <Message from="assistant">
-                <StreamingText variant="fade" blocks={RESULT_BLOCKS} />
+                <Markdown streaming={!finished && !controller.reducedMotion} flash>
+                  {finished ? RESULT_MARKDOWN : RESULT_LEAD}
+                </Markdown>
               </Message>
             ) : null}
           </MessageScroller>
@@ -97,7 +108,12 @@ export const ClarifyBeforeActing = () => {
   );
 };
 
-const TRANSITIONS = [{ delay: 450, gate: "clarify" }, { delay: 650 }, { delay: 900 }];
+const TRANSITIONS = [
+  { delay: 450, gate: "clarify" },
+  { delay: 650 },
+  { delay: 900 },
+  { delay: 700 },
+];
 
 const CHANNEL_LABELS: Record<string, string> = {
   newsletter: "Email newsletter",
@@ -139,10 +155,12 @@ const QUESTIONS: QuestionnaireItem[] = [
   },
 ];
 
-const RESULT_BLOCKS = [
-  "Subject: Your 20% launch discount is live.",
+const RESULT_LEAD = "**Subject:** Your 20% launch discount is live.";
+const RESULT_MARKDOWN = [
+  RESULT_LEAD,
+  "",
   "Your hero image and short video go at the top, followed by two short paragraphs and one button to the shop.",
-];
+].join("\n");
 
 function summarize(answers: QuestionnaireAnswer[]) {
   const pick = (id: string) => answers.find((answer) => answer.id === id);

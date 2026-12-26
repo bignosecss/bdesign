@@ -1,11 +1,12 @@
 "use client";
 
+import { Bubble } from "@bdesign-react/Bubble";
 import { Chat } from "@bdesign-react/Chat";
+import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
 import { StatusIndicator } from "@bdesign-react/StatusIndicator";
-import { StreamingText } from "@bdesign-react/StreamingText";
 import { ToolTimeline, type ToolTimelineItem } from "@bdesign-react/ToolTimeline";
 import { useEffect, useState } from "react";
 import {
@@ -68,13 +69,13 @@ export const FailureAndRetry = () => {
             className="min-h-0 flex-1 rounded-lg bg-surface-default"
           >
             <Message from="user" label="用户消息">
-              同步更新日志并起草发布说明。
+              <Bubble>同步更新日志并起草发布说明。</Bubble>
             </Message>
             {step >= 1 ? (
               <Message from="assistant" label="同步进度">
                 <div className="flex w-full flex-col gap-3">
                   <StatusIndicator
-                    variant="phase"
+                    variant={failed || finished ? "phase" : "shimmer"}
                     label={statusLabel}
                     state={failed ? "error" : finished ? "done" : "working"}
                   />
@@ -96,24 +97,19 @@ export const FailureAndRetry = () => {
                 retryLabel="重试"
                 errorLabel="回复失败"
               >
-                {PARTIAL_TEXT}
+                <Markdown flash>{PARTIAL_TEXT}</Markdown>
               </Message>
             ) : null}
             {retrying ? (
               <Message from="assistant" label="助手消息" state="streaming">
-                <div className="flex flex-col gap-1.5">
-                  <span>{PARTIAL_TEXT}</span>
-                  {controller.reducedMotion ? (
-                    <StreamingText variant="fade" blocks={[RESUME_TEXT]} />
-                  ) : (
-                    <StreamingText variant="typewriter" text={RESUME_TEXT} />
-                  )}
-                </div>
+                <Markdown streaming={!controller.reducedMotion} flash>
+                  {RETRY_MARKDOWN}
+                </Markdown>
               </Message>
             ) : null}
             {finished ? (
               <Message from="assistant" label="助手消息">
-                <StreamingText variant="fade" blocks={FINAL_BLOCKS} />
+                <Markdown flash>{FINAL_MARKDOWN}</Markdown>
               </Message>
             ) : null}
           </MessageScroller>
@@ -134,9 +130,11 @@ export const FailureAndRetry = () => {
 
 const TRANSITIONS = [{ delay: 600 }, { delay: 900, gate: "retry" }, { delay: 700 }, { delay: 900 }];
 
-const PARTIAL_TEXT = "我找到了 v0.5.2 以来的 4 项变更，并开始撰写发布说明。";
+const PARTIAL_TEXT = "我找到了 **v0.5.2 以来的 4 项变更**，并开始撰写发布说明。";
 const RESUME_TEXT = "从上次中断处继续…";
-const FINAL_BLOCKS = [
+const RETRY_MARKDOWN = [PARTIAL_TEXT, "", RESUME_TEXT].join("\n");
+const FINAL_MARKDOWN = [
   "已同步更新日志并起草发布说明。",
-  "说明涵盖 v0.5.2 以来的 4 项修复和 1 项性能改进。",
-];
+  "",
+  "说明涵盖 **4 项修复**和 **1 项性能改进**（自 `v0.5.2` 起）。",
+].join("\n");

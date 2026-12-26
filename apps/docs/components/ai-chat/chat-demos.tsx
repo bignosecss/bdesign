@@ -6,6 +6,7 @@ import { Confirmation } from "@bdesign-react/Confirmation";
 import { ArtifactPanel, type ArtifactPanelHandle } from "@bdesign-react/ArtifactPanel";
 import { InlineCitation } from "@bdesign-react/InlineCitation";
 import { PromptInput } from "@bdesign-react/PromptInput";
+import { Bubble } from "@bdesign-react/Bubble";
 import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { MessageRail, type MessageRailItem } from "@bdesign-react/MessageRail";
@@ -1296,7 +1297,7 @@ function MessageMinimap({ playing }: ChatDemoProps) {
             {MINIMAP_ITEMS.map((item, index) => (
               <div key={item.id} className="flex flex-col gap-3">
                 <Message from="user" data-minimap-message={index}>
-                  {item.user}
+                  <Bubble>{item.user}</Bubble>
                 </Message>
                 {item.assistant ? <Message from="assistant">{item.assistant}</Message> : null}
               </div>
@@ -1633,7 +1634,7 @@ function StickToBottom({ playing }: ChatDemoProps) {
         >
           {lines.map((line) => (
             <Message key={line.id} from={line.user ? "user" : "assistant"}>
-              {line.text}
+              {line.user ? <Bubble>{line.text}</Bubble> : line.text}
             </Message>
           ))}
         </MessageScroller>

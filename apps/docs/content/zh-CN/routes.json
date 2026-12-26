@@ -75,9 +75,12 @@
       "label": "AI 元素",
       "routes": [
         "/docs/components/artifact-panel",
+        "/docs/components/bubble",
         "/docs/components/chat",
+        "/docs/components/code-block",
         "/docs/components/confirmation",
         "/docs/components/inline-citation",
+        "/docs/components/markdown",
         "/docs/components/message",
         "/docs/components/message-rail",
         "/docs/components/message-scroller",
@@ -144,9 +147,12 @@
     "/docs/components/chip",
     "/docs/components/dot",
     "/docs/components/artifact-panel",
+    "/docs/components/bubble",
     "/docs/components/chat",
+    "/docs/components/code-block",
     "/docs/components/confirmation",
     "/docs/components/inline-citation",
+    "/docs/components/markdown",
     "/docs/components/message",
     "/docs/components/message-rail",
     "/docs/components/message-scroller",
@@ -268,7 +274,7 @@
       "kind": "component-index",
       "title": "组件",
       "heading": "组件",
-      "description": "浏览全部 20 个组件、13 个 AI 元素，以及组合它们的 6 个 AI 场景：每个都有用法规则、live demo 与无障碍说明。",
+      "description": "浏览全部 20 个组件、16 个 AI 元素，以及组合它们的 6 个 AI 场景：每个都有用法规则、live demo 与无障碍说明。",
       "navLabel": "组件",
       "toc": [
         {
@@ -303,7 +309,7 @@
       "kind": "ai-pattern-index",
       "title": "AI 场景",
       "heading": "AI 场景",
-      "description": "六个脚本化场景把 13 个 AI 元素组合成真实的 Agent 任务：研究并回答、执行前授权、先澄清再行动、长任务与产物、失败与重试、长对话导航。",
+      "description": "六个脚本化场景把 16 个 AI 元素组合成真实的 Agent 任务：研究并回答、执行前授权、先澄清再行动、长任务与产物、失败与重试、长对话导航。",
       "navLabel": "AI 场景",
       "toc": [
         {
@@ -316,7 +322,7 @@
         },
         {
           "id": "elements",
-          "label": "全部 13 个元素"
+          "label": "全部 16 个元素"
         }
       ]
     },
@@ -325,7 +331,7 @@
       "slug": "research-answer",
       "title": "研究并回答",
       "heading": "研究并回答",
-      "description": "用户问结账部署为什么变慢；Agent 依次运行三步研究，再用已提交的流式文本和行内引用给出回答。",
+      "description": "用户问结账部署为什么变慢；Agent 依次运行三步研究，再用带代码块和行内引用的 Markdown 回答。",
       "navLabel": "研究并回答",
       "toc": [
         {
@@ -359,7 +365,7 @@
       "slug": "permission",
       "title": "执行前授权",
       "heading": "执行前授权",
-      "description": "用户要求发布三篇草稿；工具调用展示会改动的具体内容，内联授权卡等待允许或拒绝，确认前不会执行。",
+      "description": "用户要求发布三篇草稿；工具调用展示会改动的具体内容，内联授权卡等待允许或拒绝，结果以 Markdown 到达。",
       "navLabel": "执行前授权",
       "toc": [
         {
@@ -397,7 +403,7 @@
       "slug": "clarify",
       "title": "先澄清再行动",
       "heading": "先澄清再行动",
-      "description": "收到含糊请求后，用内联问卷收集单选、多选与自由文本；答案提交后变成一条用户消息，助手再给出简短流式结果。",
+      "description": "收到含糊请求后，用内联问卷收集单选、多选与自由文本；答案提交后变成一条 Bubble 用户消息，助手再用 Markdown 给出简短回答。",
       "navLabel": "先澄清再行动",
       "toc": [
         {
@@ -473,7 +479,7 @@
       "slug": "failure-retry",
       "title": "失败与重试",
       "heading": "失败与重试",
-      "description": "更新日志同步在中途失败；时间线概括失败，回答在错误状态保留部分文本，只有用户点击内联重试才会重新运行失败步骤。",
+      "description": "更新日志同步在中途失败；时间线概括失败，Markdown 回答在错误状态保留部分文本，只有用户点击内联重试才会重新运行失败步骤。",
       "navLabel": "失败与重试",
       "toc": [
         {
@@ -511,7 +517,7 @@
       "slug": "long-conversation",
       "title": "长对话导航",
       "heading": "长对话导航",
-      "description": "多轮对话超出视口；消息轨道可预览并跳到任意用户消息，消息滚动区跟随新消息或回到最新消息。",
+      "description": "多轮对话超出视口；用户轮次用 Bubble，助手轮次用 Markdown，消息轨道可预览并跳到任意用户消息，消息滚动区跟随新消息或回到最新。",
       "navLabel": "长对话导航",
       "toc": [
         {
@@ -792,6 +798,14 @@
       "description": "Agent 对话中的提问卡片：逐题呈现单选、多选与自由输入，带进度、跳过、收起和显式提交。",
       "navLabel": "Questionnaire"
     },
+    "/docs/components/bubble": {
+      "kind": "component",
+      "slug": "bubble",
+      "title": "Bubble 组件",
+      "heading": "Bubble",
+      "description": "显式的消息表面：raised 填充承载用户发言，outlined 表面带默认边框；宽度封顶但不再自动包住整条消息行。",
+      "navLabel": "Bubble"
+    },
     "/docs/components/chat": {
       "kind": "component",
       "slug": "chat",
@@ -799,6 +813,14 @@
       "heading": "Chat",
       "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列。",
       "navLabel": "Chat"
+    },
+    "/docs/components/code-block": {
+      "kind": "component",
+      "slug": "code-block",
+      "title": "CodeBlock 组件",
+      "heading": "CodeBlock",
+      "description": "带语言标签与复制按钮的代码块表面：固定宽度反馈、role=status 播报，可选行号，全部样式来自语义与排版 token。",
+      "navLabel": "CodeBlock"
     },
     "/docs/components/confirmation": {
       "kind": "component",
@@ -824,6 +846,14 @@
       "description": "行内全圆角引用胶囊；悬停或聚焦时弹出带 overlay 层级的来源卡。",
       "navLabel": "InlineCitation"
     },
+    "/docs/components/markdown": {
+      "kind": "component",
+      "slug": "markdown",
+      "title": "Markdown 组件",
+      "heading": "Markdown",
+      "description": "把助手回答渲染为 GFM：标题、列表、表格、引用、链接、行内 code 与围栏代码；默认忽略原始 HTML、校验链接协议，围栏代码交给 CodeBlock。",
+      "navLabel": "Markdown"
+    },
     "/docs/components/prompt-input": {
       "kind": "component",
       "slug": "prompt-input",
@@ -837,7 +867,7 @@
       "slug": "message",
       "title": "Message 组件",
       "heading": "Message",
-      "description": "一条对话消息：按 from 区分发送者、按 state 表达生成或失败，操作栏固定行高并在隐藏时 inert。",
+      "description": "一条对话轮次行：按 from 决定对齐，承载 state 的流式/失败语义、操作栏与行内重试；本身不绘制气泡表面。",
       "navLabel": "Message"
     },
     "/docs/components/message-scroller": {

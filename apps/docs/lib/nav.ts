@@ -20,9 +20,12 @@ export type PrimaryNavItem = NavMatch & {
  */
 const conversationPaths = [
   "/docs/components/artifact-panel",
+  "/docs/components/bubble",
   "/docs/components/chat",
+  "/docs/components/code-block",
   "/docs/components/confirmation",
   "/docs/components/inline-citation",
+  "/docs/components/markdown",
   "/docs/components/message",
   "/docs/components/message-rail",
   "/docs/components/message-scroller",

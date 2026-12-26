@@ -91,14 +91,14 @@ test.describe("AI pattern routes and information architecture", () => {
     });
   }
 
-  test("hub shows six pattern cards and the 13-element index derived from the manifest", async ({
+  test("hub shows six pattern cards and the 16-element index derived from the manifest", async ({
     page,
   }) => {
     await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { level: 1, name: "AI Patterns" })).toBeVisible();
 
     const toc = page.getByRole("navigation", { name: "On this page navigation" });
-    for (const label of ["Two layers, one element set", "Six scenarios", "All 13 elements"]) {
+    for (const label of ["Two layers, one element set", "Six scenarios", "All 16 elements"]) {
       await expect(toc.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
 
@@ -149,7 +149,7 @@ test.describe("AI pattern routes and information architecture", () => {
       for (const element of pattern.elements) covered.add(element.component);
     }
     expect(conversationNames.every((name) => covered.has(name))).toBe(true);
-    expect(covered.size).toBe(13);
+    expect(covered.size).toBe(16);
 
     for (const component of conversationNames) {
       const slug = componentSlug(component);
@@ -564,7 +564,7 @@ test.describe("prefers-reduced-motion", () => {
     }
   });
 
-  test("Play and Next step advance instantly with no animations, typewriter, shimmer or row-in", async ({
+  test("Play and Next step advance instantly with no animations or stage loops", async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -636,7 +636,7 @@ test.describe("prefers-reduced-motion", () => {
     await expect(target).toContainText("Nothing changed — your 3 drafts are still private.");
   });
 
-  test("failure and retry keeps the retry gate and disables the typewriter under reduced motion", async ({
+  test("failure and retry keeps the retry gate and omits the streaming caret under reduced motion", async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });

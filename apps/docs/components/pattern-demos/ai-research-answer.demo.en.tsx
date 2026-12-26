@@ -1,12 +1,12 @@
 "use client";
 
+import { Bubble } from "@bdesign-react/Bubble";
 import { Chat } from "@bdesign-react/Chat";
-import { InlineCitation } from "@bdesign-react/InlineCitation";
+import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
 import { StatusIndicator } from "@bdesign-react/StatusIndicator";
-import { StreamingText } from "@bdesign-react/StreamingText";
 import { ToolTimeline, type ToolTimelineItem } from "@bdesign-react/ToolTimeline";
 import { useState } from "react";
 import {
@@ -19,24 +19,24 @@ export const ResearchAnswer = () => {
   const controller = useScriptedScenario(TRANSITIONS);
   const [value, setValue] = useState("");
   const step = controller.step;
-  const doneCount = step >= TRANSITIONS.length ? TOTAL_STEPS : Math.max(0, step - 1);
+  const stepsDone = step >= 4;
+  const answerComplete = step >= TRANSITIONS.length;
+  const doneCount = stepsDone ? TOTAL_STEPS : Math.max(0, step - 1);
   const items: ToolTimelineItem[] = STEP_TITLES.map((titles, index) => {
     const status: NonNullable<ToolTimelineItem["status"]> =
       index < doneCount ? "done" : step >= 1 && index === doneCount ? "running" : "queued";
     return { id: STEP_IDS[index] ?? `step-${index}`, title: titles[status], status };
   });
-  const heading =
-    step >= TRANSITIONS.length
-      ? "Researched in 3 steps"
-      : `Running step ${Math.min(Math.max(step, 1), TRANSITIONS.length)} of 3`;
-  const statusLabel =
-    step >= TRANSITIONS.length
-      ? "Research complete"
-      : step === 1
-        ? "Researching checkout deploys…"
-        : step === 2
-          ? "Reading deploy history…"
-          : "Checking recent changes…";
+  const heading = stepsDone
+    ? "Researched in 3 steps"
+    : `Running step ${Math.min(Math.max(step, 1), TOTAL_STEPS)} of 3`;
+  const statusLabel = stepsDone
+    ? "Research complete"
+    : step === 1
+      ? "Researching checkout deploys…"
+      : step === 2
+        ? "Reading deploy history…"
+        : "Checking recent changes…";
 
   return (
     <ScenarioStage slug="research-answer" title="Research and answer" controller={controller}>
@@ -46,14 +46,16 @@ export const ResearchAnswer = () => {
             label="Research conversation"
             className="min-h-0 flex-1 rounded-lg bg-surface-default"
           >
-            <Message from="user">Why is the checkout deploy so slow?</Message>
+            <Message from="user">
+              <Bubble>Why is the checkout deploy so slow?</Bubble>
+            </Message>
             {step >= 1 ? (
               <Message from="assistant" label="Research activity">
                 <div className="flex w-full flex-col gap-3">
                   <StatusIndicator
-                    variant={step === 1 && !controller.reducedMotion ? "shimmer" : "phase"}
+                    variant="phase"
                     label={statusLabel}
-                    state={step >= TRANSITIONS.length ? "done" : "working"}
+                    state={stepsDone ? "done" : "working"}
                   />
                   <ToolTimeline
                     label="Research steps"
@@ -64,28 +66,21 @@ export const ResearchAnswer = () => {
                 </div>
               </Message>
             ) : null}
-            {step >= TRANSITIONS.length ? (
+            {step >= 4 ? (
               <Message from="assistant" label="Assistant answer">
-                <StreamingText
-                  variant="markdown"
-                  segments={[
-                    { id: "lead", content: "The slowdown started with " },
-                    { id: "claim", content: "the 14:05 deploy", emphasis: true },
-                    { id: "body", content: ", which rebuilt the checkout cache from scratch. " },
-                    {
-                      id: "source",
-                      content: (
-                        <InlineCitation
-                          label="Source 1: wrenfield.com"
-                          domain="wrenfield.com"
-                          title="Checkout deploy timings, November 2026"
-                        >
-                          1
-                        </InlineCitation>
-                      ),
-                    },
-                  ]}
-                />
+                <Markdown
+                  citations={CITATIONS}
+                  streaming={!answerComplete && !controller.reducedMotion}
+                  flash
+                  codeLabels={{
+                    copy: "Copy",
+                    copied: "Copied",
+                    failed: "Copy failed",
+                    ariaLabel: "Copy code",
+                  }}
+                >
+                  {answerComplete ? ANSWER_FULL : ANSWER_LEAD}
+                </Markdown>
               </Message>
             ) : null}
           </MessageScroller>
@@ -105,7 +100,13 @@ export const ResearchAnswer = () => {
 };
 
 const TOTAL_STEPS = 3;
-const TRANSITIONS = [{ delay: 500 }, { delay: 800 }, { delay: 800 }, { delay: 800 }];
+const TRANSITIONS = [
+  { delay: 500 },
+  { delay: 800 },
+  { delay: 800 },
+  { delay: 800 },
+  { delay: 700 },
+];
 const STEP_IDS = ["logs", "deploys", "changes"];
 const STEP_TITLES = [
   { queued: "Search build logs", running: "Searching build logs", done: "Searched build logs" },
@@ -120,3 +121,27 @@ const STEP_TITLES = [
     done: "Checked recent changes",
   },
 ] as const;
+
+const ANSWER_BODY =
+  "The slowdown started with **the 14:05 deploy**[1][source-1], which rebuilt the checkout cache from scratch.";
+const ANSWER_LEAD = [ANSWER_BODY, "", "[source-1]: citation:source-1"].join("\n");
+const ANSWER_FULL = [
+  ANSWER_BODY,
+  "",
+  "- Cold starts pushed checkout `p95` from 2.1 s to 6.8 s",
+  "- The next deploy can skip the rebuild:",
+  "",
+  "```bash",
+  "npm run deploy -- --warm-cache",
+  "```",
+  "",
+  "[source-1]: citation:source-1",
+].join("\n");
+
+const CITATIONS = {
+  "source-1": {
+    label: "Source 1: wrenfield.com",
+    domain: "wrenfield.com",
+    title: "Checkout deploy timings, November 2026",
+  },
+};

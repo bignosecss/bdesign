@@ -75,9 +75,12 @@
       "label": "AI Elements",
       "routes": [
         "/docs/components/artifact-panel",
+        "/docs/components/bubble",
         "/docs/components/chat",
+        "/docs/components/code-block",
         "/docs/components/confirmation",
         "/docs/components/inline-citation",
+        "/docs/components/markdown",
         "/docs/components/message",
         "/docs/components/message-rail",
         "/docs/components/message-scroller",
@@ -144,9 +147,12 @@
     "/docs/components/chip",
     "/docs/components/dot",
     "/docs/components/artifact-panel",
+    "/docs/components/bubble",
     "/docs/components/chat",
+    "/docs/components/code-block",
     "/docs/components/confirmation",
     "/docs/components/inline-citation",
+    "/docs/components/markdown",
     "/docs/components/message",
     "/docs/components/message-rail",
     "/docs/components/message-scroller",
@@ -268,7 +274,7 @@
       "kind": "component-index",
       "title": "Components",
       "heading": "Components",
-      "description": "Browse all 20 components and 13 AI Elements, plus the 6 AI Patterns that compose them — each with usage rules, live demos, and accessibility notes.",
+      "description": "Browse all 20 components and 16 AI Elements, plus the 6 AI Patterns that compose them — each with usage rules, live demos, and accessibility notes.",
       "navLabel": "Components",
       "toc": [
         {
@@ -303,7 +309,7 @@
       "kind": "ai-pattern-index",
       "title": "AI Patterns",
       "heading": "AI Patterns",
-      "description": "Six scripted scenarios show the 13 AI Elements working together in real agent tasks: research and answer, permission before action, clarify before acting, long tasks with artifacts, failure and retry, and long conversation navigation.",
+      "description": "Six scripted scenarios show the 16 AI Elements working together in real agent tasks: research and answer, permission before action, clarify before acting, long tasks with artifacts, failure and retry, and long conversation navigation.",
       "navLabel": "AI Patterns",
       "toc": [
         {
@@ -316,7 +322,7 @@
         },
         {
           "id": "elements",
-          "label": "All 13 elements"
+          "label": "All 16 elements"
         }
       ]
     },
@@ -325,7 +331,7 @@
       "slug": "research-answer",
       "title": "Research and answer",
       "heading": "Research and answer",
-      "description": "Ask why a checkout deploy got slow; the agent runs three ordered research steps, then answers with committed streaming text and an inline citation.",
+      "description": "Ask why a checkout deploy got slow; the agent runs three ordered research steps, then commits a Markdown answer with a code block and an inline citation.",
       "navLabel": "Research and answer",
       "toc": [
         {
@@ -359,7 +365,7 @@
       "slug": "permission",
       "title": "Permission before action",
       "heading": "Permission before action",
-      "description": "The user asks to publish three drafts; a tool call shows exactly what will change, and an inline confirmation waits for Allow or Deny before anything happens.",
+      "description": "The user asks to publish three drafts; a tool call shows exactly what will change, an inline confirmation waits for Allow or Deny, and the outcome arrives as Markdown.",
       "navLabel": "Permission before action",
       "toc": [
         {
@@ -397,7 +403,7 @@
       "slug": "clarify",
       "title": "Clarify before acting",
       "heading": "Clarify before acting",
-      "description": "A vague request arrives; a single inline questionnaire collects one choice, several assets, and free-text detail, then turns the answers into a user message and a short answer.",
+      "description": "A vague request arrives; an inline questionnaire collects one choice, several assets, and free-text detail, then turns the answers into a Bubble user message and a short Markdown answer.",
       "navLabel": "Clarify before acting",
       "toc": [
         {
@@ -473,7 +479,7 @@
       "slug": "failure-retry",
       "title": "Failure and retry",
       "heading": "Failure and retry",
-      "description": "A changelog sync fails halfway; the timeline summarizes the failure, the answer keeps its partial text in the error state, and an inline Retry resumes the failed step only when the user asks.",
+      "description": "A changelog sync fails halfway; the timeline summarizes the failure, the Markdown answer keeps its partial text in the error state, and an inline Retry resumes the failed step only when the user asks.",
       "navLabel": "Failure and retry",
       "toc": [
         {
@@ -511,7 +517,7 @@
       "slug": "long-conversation",
       "title": "Long conversation",
       "heading": "Long conversation",
-      "description": "A multi-turn thread grows past the viewport; the message rail previews turns and jumps to any user message while the scroller follows new messages or returns to the latest.",
+      "description": "A multi-turn thread grows past the viewport; user turns sit in Bubble, assistant turns render as Markdown, and the message rail previews and jumps to any user message while the scroller follows new messages.",
       "navLabel": "Long conversation",
       "toc": [
         {
@@ -792,6 +798,14 @@
       "description": "Inline question card for agent conversations that asks single-choice, multi-choice, and free-text questions one at a time, with progress, skip, collapse, and explicit submit.",
       "navLabel": "Questionnaire"
     },
+    "/docs/components/bubble": {
+      "kind": "component",
+      "slug": "bubble",
+      "title": "Bubble",
+      "heading": "Bubble",
+      "description": "Explicit message surface: a raised fill carries user turns, an outlined surface adds the default border; capped width without wrapping whole message rows.",
+      "navLabel": "Bubble"
+    },
     "/docs/components/chat": {
       "kind": "component",
       "slug": "chat",
@@ -799,6 +813,14 @@
       "heading": "Chat",
       "description": "Layout root for an agent conversation that stacks the message list, composer, and artifact panel in one column.",
       "navLabel": "Chat"
+    },
+    "/docs/components/code-block": {
+      "kind": "component",
+      "slug": "code-block",
+      "title": "CodeBlock",
+      "heading": "CodeBlock",
+      "description": "Code surface with a language label and copy button: fixed-width feedback, role=status announcement, optional line numbers, all styling from semantic and typography tokens.",
+      "navLabel": "CodeBlock"
     },
     "/docs/components/confirmation": {
       "kind": "component",
@@ -824,6 +846,14 @@
       "description": "Inline full-radius citation pill that opens an overlay-level source card on hover or focus.",
       "navLabel": "InlineCitation"
     },
+    "/docs/components/markdown": {
+      "kind": "component",
+      "slug": "markdown",
+      "title": "Markdown",
+      "heading": "Markdown",
+      "description": "Renders assistant answers as GFM: headings, lists, tables, blockquotes, links, inline code and fenced code; raw HTML is ignored, links are validated, and fenced code goes through CodeBlock.",
+      "navLabel": "Markdown"
+    },
     "/docs/components/prompt-input": {
       "kind": "component",
       "slug": "prompt-input",
@@ -837,7 +867,7 @@
       "slug": "message",
       "title": "Message",
       "heading": "Message",
-      "description": "One conversation message that distinguishes the sender by from and expresses generating or error with state; its action row keeps a fixed height and becomes inert while hidden.",
+      "description": "One conversation turn row that aligns by from and owns delivery state, actions and inline retry; it draws no bubble surface.",
       "navLabel": "Message"
     },
     "/docs/components/message-scroller": {

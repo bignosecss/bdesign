@@ -1,0 +1,56 @@
+{
+  "name": "CodeBlock",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.7.0",
+  "description": "带语言标签与复制按钮的代码块表面：固定宽度反馈、role=status 播报，可选行号，全部样式来自语义与排版 token。",
+  "whenToUse": "在回答或文档里展示一段围栏代码，并让读者复制原始代码不带上行号。",
+  "whenNotToUse": [
+    {
+      "case": "只需要一个行内代码片段",
+      "useInstead": "Markdown 的行内 code"
+    },
+    {
+      "case": "需要编辑代码或文本",
+      "useInstead": "Textarea"
+    },
+    {
+      "case": "只是一段普通引用或说明",
+      "useInstead": "Card 或 Text"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "idle": "未复制：复制按钮显示复制图标与标签。",
+    "copied": "复制成功：按钮切换为对勾与已复制标签，并通过 role=status 播报。",
+    "failed": "复制失败：按钮显示复制失败与 error 色，并通过 role=status 播报。",
+    "line-numbers": "可选非选中行号列，aria-hidden 且不进入复制文本。",
+    "reduced-motion": "按钮颜色过渡移除，复制状态仍立刻更新。"
+  },
+  "limits": {
+    "copy": "复制只写入 Async Clipboard API；失败必须同时给出可见标签与播报，不能只静默失败。",
+    "line-numbers": "行号不进入复制文本，也不被辅助技术读取。",
+    "width": "复制按钮在复制反馈期间不改变宽度、不禁用，重复点击会重置计时。"
+  },
+  "aliases": ["code surface", "code snippet", "代码块"],
+  "replaces": ["手写 pre + 复制按钮"],
+  "example": "<CodeBlock language=\"tsx\" lineNumbers code=\"const total = items.length;\" />",
+  "counterExample": "<CodeBlock code=\"…\" lineNumbers /> 时把行号也复制进剪贴板（行号必须 aria-hidden 且只展示）",
+  "tokens": [
+    "--surface-raised",
+    "--surface-raised-high",
+    "--content-primary",
+    "--content-secondary",
+    "--accent-text",
+    "--error-base",
+    "--focus-ring",
+    "--rounded-lg",
+    "--rounded-sm",
+    "--text-code",
+    "--text-caption",
+    "--text-label-sm",
+    "--font-mono",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function"
+  ]
+}

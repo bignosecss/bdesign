@@ -150,7 +150,7 @@ test.describe("production polish", () => {
     const sitemap = await request.get("/sitemap.xml");
     expect(sitemap.status()).toBe(200);
     const xml = await sitemap.text();
-    expect((xml.match(/<loc>/g) ?? []).length).toBe(112);
+    expect((xml.match(/<loc>/g) ?? []).length).toBe(118);
     expect(xml).toContain("<loc>https://bdesign.bignose.xyz/</loc>");
     expect(xml).toContain("<loc>https://bdesign.bignose.xyz/zh/</loc>");
     expect(xml).toContain("<loc>https://bdesign.bignose.xyz/docs/components/button/</loc>");

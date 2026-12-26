@@ -132,8 +132,8 @@
       "Retry 是行内 button，Enter / Space 触发。"
     ],
     "semantics": [
-      "每条消息是带名称的 group，名称默认为 User / Assistant / System message。",
-      "state=streaming 在气泡上标记 aria-busy；错误使用 role=alert 并保留已有文本。"
+      "每个轮次是带名称的 group，名称默认为 User / Assistant / System message；不绘制气泡表面。",
+      "state=streaming 在消息内容体标记 aria-busy；错误使用 role=alert 并保留已有文本。"
     ]
   },
   "InlineCitation": {
@@ -237,6 +237,34 @@
       "使用原生 `role=progressbar`，并暴露 `aria-valuenow` / `aria-valuemax`。",
       "`label` 是必需的，通过 `aria-labelledby` 关联。",
       "只支持确定进度；不确定工作用 `StatusIndicator`。"
+    ]
+  },
+  "Bubble": {
+    "keyboard": ["不可聚焦；气泡是 Message 行内的视觉表面。"],
+    "semantics": [
+      "渲染为普通 div；发送者、状态、操作与重试由 Message 负责。",
+      "variant 只切换表面：raised 使用 surface-raised；outlined 增加 border-default。"
+    ]
+  },
+  "CodeBlock": {
+    "keyboard": [
+      "复制按钮是原生 button，Tab 可达，Enter 或 Space 触发。",
+      "重复点击只重置反馈计时，不禁用按钮。"
+    ],
+    "semantics": [
+      "复制反馈同时更新可见标签与 role=status 实时区域；失败不只靠颜色表达。",
+      "行号 aria-hidden 且不进入复制文本；代码保留为真实 pre/code 文本。"
+    ]
+  },
+  "Markdown": {
+    "keyboard": [
+      "链接与引用胶囊可用 Tab 聚焦；围栏代码的复制按钮是各自的原生 button。",
+      "标题保留原生标题层级。"
+    ],
+    "semantics": [
+      "原始 HTML 被忽略，链接 URL 通过协议白名单；外链带 rel=noopener noreferrer。",
+      "引用链接渲染成以 citation label 命名的 InlineCitation 按钮；缺失 id 退化为纯文本。",
+      "流式光标 aria-hidden；流式时根节点标记 aria-busy，减少动态下移除淡入、闪烁与 flash 动效。"
     ]
   }
 }

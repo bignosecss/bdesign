@@ -108,7 +108,7 @@ test.describe("catalog structure and copy", () => {
         await expect(node).toContainText(expected.count);
       }
       expect(COMPONENTS).toHaveLength(20);
-      expect(AI_ELEMENTS).toHaveLength(13);
+      expect(AI_ELEMENTS).toHaveLength(16);
 
       // Six real AI Pattern cards with localized category, summary, count and link.
       await expect(page.locator('#ai-patterns article[data-catalog-kind="pattern"]')).toHaveCount(
@@ -134,12 +134,12 @@ test.describe("catalog structure and copy", () => {
         );
       }
 
-      // 20 component preview cards and 13 AI Element preview cards.
+      // 20 component preview cards and 16 AI Element preview cards.
       await expect(section(page, "components").locator("article[data-catalog-card]")).toHaveCount(
         20,
       );
       await expect(section(page, "ai-elements").locator("article[data-catalog-card]")).toHaveCount(
-        13,
+        16,
       );
       for (const entry of COMPONENTS) {
         const item = card(page, "components", entry.slug);
@@ -216,7 +216,7 @@ test.describe("catalog structure and copy", () => {
 });
 
 test.describe("density switch", () => {
-  test("Preview and Index toggle the 33 building blocks without leaving the page", async ({
+  test("Preview and Index toggle the 36 building blocks without leaving the page", async ({
     page,
   }) => {
     await page.goto(routeIn("en", CATALOG_PATH), { waitUntil: "networkidle" });
@@ -232,7 +232,7 @@ test.describe("density switch", () => {
       page.locator(
         "#components article[data-catalog-card], #ai-elements article[data-catalog-card]",
       ),
-    ).toHaveCount(33);
+    ).toHaveCount(36);
     await expect(page.locator("[data-catalog-index-link]")).toHaveCount(0);
 
     await index.click();
@@ -260,7 +260,7 @@ test.describe("density switch", () => {
         await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href"))),
       ).toEqual(entries.map((entry) => routeIn("en", `/docs/components/${entry.slug}`)));
     }
-    await expect(page.locator("[data-catalog-index-link]")).toHaveCount(33);
+    await expect(page.locator("[data-catalog-index-link]")).toHaveCount(36);
 
     // Index rows keep the 44px target and a visible keyboard focus ring.
     const firstIndexLink = page.locator("[data-catalog-index-link]").first();
@@ -283,7 +283,7 @@ test.describe("density switch", () => {
       page.locator(
         "#components article[data-catalog-card], #ai-elements article[data-catalog-card]",
       ),
-    ).toHaveCount(33);
+    ).toHaveCount(36);
     await expect(page.locator("[data-catalog-index-link]")).toHaveCount(0);
   });
 
@@ -294,10 +294,10 @@ test.describe("density switch", () => {
       name: copy.densityLabel,
     });
     await group.getByRole("button", { name: copy.density.index, exact: true }).click();
-    await expect(page.locator("[data-catalog-index-link]")).toHaveCount(33);
+    await expect(page.locator("[data-catalog-index-link]")).toHaveCount(36);
     await group.getByRole("button", { name: copy.density.preview, exact: true }).click();
     await expect(page.locator("#components article[data-catalog-card]")).toHaveCount(20);
-    await expect(page.locator("#ai-elements article[data-catalog-card]")).toHaveCount(13);
+    await expect(page.locator("#ai-elements article[data-catalog-card]")).toHaveCount(16);
   });
 });
 
@@ -309,7 +309,7 @@ test.describe("lazy previews", () => {
     await page.goto(routeIn("en", CATALOG_PATH), { waitUntil: "networkidle" });
 
     // Far-below AI Elements cards have not mounted demos yet: only skeletons.
-    await expect(page.locator("#ai-elements [data-catalog-skeleton]")).toHaveCount(13);
+    await expect(page.locator("#ai-elements [data-catalog-skeleton]")).toHaveCount(16);
 
     // Pattern cards mount their real localized scripted demo near the viewport.
     const patterns = PATTERNS.en.patterns;
@@ -341,12 +341,12 @@ test.describe("lazy previews", () => {
     await researchCard.scrollIntoViewIfNeeded();
     await expect(researchStage).toHaveAttribute("data-playing", "true");
 
-    // All 33 component preview cards load their demo and drop the skeleton.
+    // All 36 component preview cards load their demo and drop the skeleton.
     const cards = page.locator(
       "#components article[data-catalog-card], #ai-elements article[data-catalog-card]",
     );
-    await expect(cards).toHaveCount(33);
-    for (let index = 0; index < 33; index += 1) {
+    await expect(cards).toHaveCount(36);
+    for (let index = 0; index < 36; index += 1) {
       const item = cards.nth(index);
       await item.scrollIntoViewIfNeeded();
       const slot = item.locator("[data-catalog-slot]");
@@ -403,7 +403,7 @@ test.describe("catalog card craft", () => {
   }) => {
     await page.goto(routeIn("en", CATALOG_PATH), { waitUntil: "networkidle" });
     const descriptions = page.locator("[data-catalog-description]");
-    await expect(descriptions).toHaveCount(6 + 20 + 13);
+    await expect(descriptions).toHaveCount(6 + 20 + 16);
 
     const rows = await descriptions.evaluateAll((nodes) =>
       nodes.map((node) => {
@@ -502,7 +502,7 @@ test.describe("catalog card craft", () => {
     const mainHrefs = await page
       .locator("main a[href^='/']")
       .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
-    expect(mainHrefs.length).toBeGreaterThan(33);
+    expect(mainHrefs.length).toBeGreaterThan(36);
     for (const pattern of PATTERNS.en.patterns) {
       await expect(card(page, "patterns", pattern.slug).getByRole("link")).toHaveAttribute(
         "href",
@@ -605,7 +605,7 @@ test.describe("catalog responsive layout", () => {
           .locator("[data-catalog-density-bar]")
           .getByRole("button", { name: copy.density.index, exact: true })
           .click();
-        await expect(page.locator("[data-catalog-index-link]")).toHaveCount(33);
+        await expect(page.locator("[data-catalog-index-link]")).toHaveCount(36);
         await scrollThrough(page);
         expect(await horizontalOverflow(page), `${locale} index @ ${width}px`).toBeLessThanOrEqual(
           0,

@@ -1,11 +1,14 @@
 "use client";
 
+import { Bubble } from "../Bubble/Bubble";
 import { Button } from "../Button/Button";
 import { Message } from "./Message";
 
 export const Senders = () => (
   <div className="flex w-full max-w-md flex-col gap-3">
-    <Message from="user">What is the strongest angle for Wrenfield?</Message>
+    <Message from="user">
+      <Bubble>What is the strongest angle for Wrenfield?</Bubble>
+    </Message>
     <Message from="assistant">Battery life is the strongest angle.</Message>
     <Message from="system">Conversation started · 10:42</Message>
   </div>

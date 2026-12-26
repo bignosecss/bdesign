@@ -62,7 +62,7 @@ test.describe("docs information architecture", () => {
       "/docs/patterns/feedback/",
     );
     const aiElements = sidebar.getByRole("list", { name: "AI Elements" });
-    await expect(aiElements.getByRole("link")).toHaveCount(13);
+    await expect(aiElements.getByRole("link")).toHaveCount(16);
     expect(await aiElements.getByRole("link").allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
     for (const name of CONVERSATION_COMPONENTS) {
       const link = aiElements.getByRole("link", { name, exact: true });
@@ -586,7 +586,7 @@ test.describe("docs information architecture", () => {
     const sorted = [...registry].sort((a, b) => a.name.localeCompare(b.name, "en"));
     const rows = main.locator("[data-registry-entry]");
     await expect(rows).toHaveCount(sorted.length);
-    await expect(rows).toHaveCount(33);
+    await expect(rows).toHaveCount(36);
     expect(await main.locator("[data-registry-command]").allTextContents()).toEqual(
       sorted.map((entry) => `pnpm dlx shadcn@latest add @bdesign/${entry.slug}`),
     );
@@ -1074,13 +1074,13 @@ test.describe("docs information architecture", () => {
     await expect(page.getByRole("button", { name: "Stop generating" }).first()).toBeVisible();
   });
 
-  test("AI Elements lists 13 flat Conversation component pages", async ({ page }) => {
+  test("AI Elements lists 16 flat Conversation component pages", async ({ page }) => {
     await page.goto("/docs/components/streaming-text/", { waitUntil: "networkidle" });
 
     const sidebar = page.getByRole("navigation", { name: en.sidebar.navAria, exact: true });
     const aiElements = sidebar.getByRole("list", { name: "AI Elements" });
     const links = aiElements.getByRole("link");
-    await expect(links).toHaveCount(13);
+    await expect(links).toHaveCount(16);
     expect(await links.allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
     const hrefs = await links.evaluateAll((items) =>
       items.map((item) => item.getAttribute("href")),
@@ -1257,7 +1257,7 @@ test.describe("Chinese docs structure", () => {
       "/zh/docs/patterns/feedback/",
     );
     const aiElements = sidebar.getByRole("list", { name: "AI 元素" });
-    await expect(aiElements.getByRole("link")).toHaveCount(13);
+    await expect(aiElements.getByRole("link")).toHaveCount(16);
     expect(await aiElements.getByRole("link").allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
     const aiPatterns = sidebar.getByRole("list", { name: "AI 场景" });
     await expect(aiPatterns.getByRole("link")).toHaveCount(7);

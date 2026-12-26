@@ -1,6 +1,8 @@
 "use client";
 
+import { Bubble } from "@bdesign-react/Bubble";
 import { Chat } from "@bdesign-react/Chat";
+import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
 import { MessageRail, type MessageRailItem } from "@bdesign-react/MessageRail";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
@@ -66,12 +68,17 @@ export const LongConversation = () => {
                 <div key={item.id} data-rail-message={index} className="flex flex-col gap-3">
                   {step >= index * 2 ? (
                     <Message from="user" label="用户消息">
-                      {item.user}
+                      <Bubble>{item.user}</Bubble>
                     </Message>
                   ) : null}
                   {step >= index * 2 + 1 && item.assistant ? (
                     <Message from="assistant" label="助手消息">
-                      {item.assistant}
+                      <Markdown
+                        flash
+                        streaming={!controller.reducedMotion && step === index * 2 + 1}
+                      >
+                        {item.assistant}
+                      </Markdown>
                     </Message>
                   ) : null}
                 </div>
@@ -113,27 +120,32 @@ const TRANSITIONS = [
   { delay: 550 },
   { delay: 650 },
   { delay: 650 },
+  { delay: 600 },
 ];
 
 const RAIL_ITEMS: MessageRailItem[] = [
   {
     id: "research",
     user: "能帮我梳理一下 Wrenfield 的电池研究吗？",
-    assistant: "我整理了被引用最多的 25 个视频，并按搜索意图分组。",
+    assistant:
+      "我整理了被引用最多的 25 个视频，并按搜索意图分组。\n\n大多数是围绕续航和寒冷天气的信息型问题；商业型问题更少，但意向更明确。",
   },
   {
     id: "angle",
     user: "哪个角度最有说服力？",
-    assistant: "寒冷天气下的续航。大约 40% 的买家问题都围绕它。",
+    assistant:
+      "寒冷天气下的续航。大约 40% 的买家问题都围绕它。\n\n每个来源对原理的说法都一致，所以一篇解释就能覆盖整个意图。",
   },
   {
     id: "drafts",
     user: "把它变成三个文章选题。",
-    assistant: "1. 寒冷天气续航。2. 真实充电时长。3. 悄悄耗电的五个习惯。",
+    assistant:
+      "根据这些研究可以写三个选题：\n\n1. 寒冷天气续航。\n2. 真实充电时长。\n3. 悄悄耗电的五个习惯。",
   },
   {
     id: "outline",
     user: "先写寒冷天气那篇的大纲。",
-    assistant: "大纲包含原理、数据和一份简短的购买清单。",
+    assistant:
+      "大纲包含原理、数据和一份简短的购买清单。\n\n每一节先提出它回答的买家问题，再引用结论背后的来源。",
   },
 ];
