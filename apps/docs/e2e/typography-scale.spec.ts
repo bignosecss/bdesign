@@ -16,6 +16,34 @@ const EXPECTED_LINE_HEIGHT_PX: Record<string, number> = {
   code: 13 * 1.5,
 };
 
+test("docs body opts into CJK/Latin autospace when the browser supports it", async ({ page }) => {
+  await page.goto("/docs/", { waitUntil: "networkidle" });
+  const result = await page.evaluate(() => {
+    const body = getComputedStyle(document.body);
+    const probe = document.createElement("span");
+    probe.style.fontFamily = body.fontFamily;
+    probe.style.fontSize = "24px";
+    probe.style.whiteSpace = "pre";
+    probe.style.setProperty("text-autospace", "normal");
+    probe.textContent = "中文abc123中文";
+    const baseline = probe.cloneNode(true) as HTMLSpanElement;
+    baseline.style.setProperty("text-autospace", "no-autospace");
+    document.body.append(probe, baseline);
+    const measured = {
+      supported: CSS.supports("text-autospace", "normal"),
+      bodyValue: body.getPropertyValue("text-autospace"),
+      normalWidth: probe.getBoundingClientRect().width,
+      noAutospaceWidth: baseline.getBoundingClientRect().width,
+    };
+    probe.remove();
+    baseline.remove();
+    return measured;
+  });
+  expect(result.supported).toBe(true);
+  expect(result.bodyValue).toBe("normal");
+  expect(result.normalWidth).toBeGreaterThan(result.noAutospaceWidth);
+});
+
 test("typography foundation keeps rendered line-heights at the authored pixel sizes", async ({
   page,
 }) => {

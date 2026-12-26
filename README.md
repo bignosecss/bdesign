@@ -68,8 +68,10 @@ redirect.
 The docs site uses a full-bleed shell with no maximum width: a 20px inline gutter
 (`spacing.page-gutter`), 24px docs-shell block padding (`spacing.page-block`), and every section —
 prose, live demos, code blocks, tables, card grids and figures — aligned to one centered reading
-column capped at 48rem (`spacing.content-max-width`). Content wider than the column scrolls
-horizontally inside its own container.
+column capped at 48rem (`spacing.content-max-width`). Running prose inside that column is capped
+per block by the language-aware measure: 65ch (`spacing.measure-prose`) for Latin text and 40ic
+(`spacing.measure-prose-cjk`) for Chinese text. Content wider than the column scrolls horizontally
+inside its own container.
 
 ## Packages
 

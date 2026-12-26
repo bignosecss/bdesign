@@ -1,5 +1,5 @@
 {
-  "layoutRule": "The site shell fills the viewport with no maximum width and uses {pageGutter} (spacing.page-gutter) for left and right padding; doc page shells use {pageBlock} (spacing.page-block) for top and bottom padding. All content, including doc prose, code blocks, tables, card grids, and diagrams, aligns to a centered reading column whose maximum width is {contentMaxWidth} (spacing.content-max-width); code and tables wider than the column scroll horizontally inside their container.",
+  "layoutRule": "The site shell fills the viewport with no maximum width and uses {pageGutter} (spacing.page-gutter) for left and right padding; doc page shells use {pageBlock} (spacing.page-block) for top and bottom padding. All content, including doc prose, code blocks, tables, card grids, and diagrams, aligns to a centered reading column whose maximum width is {contentMaxWidth} (spacing.content-max-width); code and tables wider than the column scroll horizontally inside their container. Running prose is capped per block by the language-aware measure: {measureProse} (spacing.measure-prose) for Latin text and {measureProseCjk} (spacing.measure-prose-cjk) for Chinese text.",
   "color": {
     "paletteHeading": "Palette",
     "lightColumnTitle": "Semantic roles · light",

@@ -22,6 +22,8 @@
     background-color: var(--surface-page);
     color: var(--content-primary);
     font-family: var(--font-sans);
+    /* Progressive enhancement: browser-managed CJK/Latin spacing; ignored without support. */
+    text-autospace: normal;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

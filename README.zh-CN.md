@@ -59,7 +59,8 @@
 
 文档站采用不设最大宽度的全幅外壳：左右内边距 20px（`spacing.page-gutter`），文档外壳上下内边距
 24px（`spacing.page-block`）；正文、live demo、代码块、表格、卡片网格与图表等所有区块都对齐同一个
-居中的阅读列，宽度上限 48rem（`spacing.content-max-width`）。超出列宽的内容在各自容器内横向滚动。
+居中的阅读列，宽度上限 48rem（`spacing.content-max-width`）。列内正文另按语言限制行宽：拉丁文本
+65ch（`spacing.measure-prose`），中文文本 40ic（`spacing.measure-prose-cjk`）。超出列宽的内容在各自容器内横向滚动。
 
 ## 包
 

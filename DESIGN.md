@@ -220,6 +220,11 @@ Consume type through role utilities (`text-display-lg` through `text-code`); raw
 `pnpm check`. Line-heights are unitless ratios, not pixel values: each role keeps its
 line-height proportion if a consumer scales the font size, and the ratio reproduces the same
 rendered line-height at the role's authored size (for example `display-lg` 48 × 1.1667 = 56).
+Tracking is script-specific: the optional `letterSpacing` field is an em value for Latin roles
+only and must never be applied to CJK text; no global tracking token ships and CJK tracking
+stays 0. The docs site sets `text-autospace: normal` on `body` as progressive enhancement, so
+browsers that implement CSS Text 4 add automatic spacing between CJK and Latin or numeric runs
+without manual spaces; browsers without support ignore the declaration and remain readable.
 
 **Roles**
 
@@ -528,8 +533,10 @@ motion:
   action that creates it. Error messages say what failed and what to do next; they never blame the
   user. Loading states name the work ("正在同步项目…"), not a bare spinner.
 - **Numbers, dates and units:** Dates in tables use `YYYY-MM-DD`. Activity feeds use relative time
-  ("3 分钟前") up to seven days, then an absolute date. Numbers and units are separated by a space
-  (`16 px`, `1.5 倍`). Percentages have no space (`12%`).
+  ("3 分钟前") up to seven days, then an absolute date. Value–unit pairs in rendered UI copy are
+  joined by a non-breaking space (U+00A0, e.g. `128&nbsp;GB` in HTML or JSX, `\u00a0` in JSON and
+  strings) so the pair never wraps; code blocks and identifiers keep ordinary spaces. Percentages
+  have no space (`12%`).
 
 ## Components
 
