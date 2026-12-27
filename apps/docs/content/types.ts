@@ -360,8 +360,7 @@ export type HomeContent = {
   showcase: { title: string };
   principles: {
     title: string;
-    lead: string;
-    linkLabel: string;
+    scrollHint: string;
     items: { title: string; body: string }[];
   };
 };

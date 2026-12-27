@@ -1,0 +1,403 @@
+/* ============================================================
+   Principles scroll story — Stage direction
+   Base: a clean static sequence (mobile, reduced motion, no named view
+   timeline). Enhanced: pinned scrollytelling on large viewports. The rail is
+   scrubbed by a named view timeline on the track; step content switches at
+   quarter thresholds and transitions on the clock with the reference curves.
+   ============================================================ */
+
+.bd-story {
+  --bd-ease-out: cubic-bezier(0.2, 0.8, 0.1, 1);
+  position: relative;
+}
+
+.bd-story__track {
+  position: relative;
+}
+
+.bd-story__pin {
+  position: static;
+}
+
+.bd-story__body {
+  min-width: 0;
+}
+
+.bd-story__stage {
+  display: none;
+}
+
+.bd-story__label {
+  margin: 0 0 24px;
+}
+
+.bd-story__big,
+.bd-story__foot,
+.bd-story__rail,
+.bd-story__hint {
+  display: none;
+}
+
+.bd-story__steps {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(48px, 6vw, 72px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bd-step {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+  min-width: 0;
+}
+
+@media (min-width: 760px) {
+  .bd-step {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(28px, 4vw, 56px);
+  }
+}
+
+.bd-step__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.bd-step__index {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.bd-step__total {
+  padding-bottom: 8px;
+}
+
+.bd-step__title {
+  text-wrap: balance;
+}
+
+.bd-step__text {
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+
+:lang(zh) .bd-step__text {
+  max-width: 24em;
+}
+
+.bd-step__visual {
+  position: relative;
+  display: block;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--rounded-lg);
+  background: var(--surface-raised);
+}
+
+/* Placeholder asset plate. Swap .bd-placeholder contents for the final
+   illustrations; the stage frame and scroll choreography stay. */
+.bd-step__content {
+  position: absolute;
+  inset: 0;
+}
+
+.bd-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(14px, 4%, 32px);
+  pointer-events: none;
+}
+
+.bd-placeholder__card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: min(78%, 26rem);
+  aspect-ratio: 4 / 3;
+  padding: clamp(16px, 2.2vw, 26px);
+  border-radius: var(--rounded-md);
+  background: var(--accent-container);
+  color: var(--accent-container-foreground);
+}
+
+.bd-placeholder__note {
+  opacity: 0.78;
+}
+
+/* ============================================================
+   Pinned scroll-driven story
+   Track height = 100svh of pin + 4 × 72svh of dwell. Its view timeline
+   `contain` range is exactly the pinned dwell, so the four 25% windows line up
+   with the four steps.
+   ============================================================ */
+@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: contain 0% contain 100%)) {
+    .bd-story__track {
+      height: 388svh;
+      view-timeline-name: --story;
+      view-timeline-axis: block;
+      /* The docs root sets scroll-padding-top for anchor jumps; the story's
+         timeline must use the real viewport edges so `contain` starts exactly
+         when the sticky pin takes over. */
+      view-timeline-inset: 0;
+    }
+
+    .bd-story__pin {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      padding: calc(3.5rem + clamp(10px, 2svh, 20px)) 0 clamp(16px, 3svh, 28px);
+    }
+
+    .bd-story__body {
+      --bd-left: clamp(22rem, 38vw, 36rem);
+      --bd-gap: clamp(2rem, 3.5vw, 3.5rem);
+      position: relative;
+      display: grid;
+      grid-template-columns: var(--bd-left) minmax(0, 1fr);
+      column-gap: var(--bd-gap);
+      height: 100%;
+      min-height: 0;
+    }
+
+    /* One persistent stage sits under every step: only its content switches. */
+    .bd-story__stage {
+      display: block;
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: calc(100% - var(--bd-left) - var(--bd-gap));
+      border-radius: var(--rounded-lg);
+      background: var(--surface-raised);
+      pointer-events: none;
+    }
+
+    .bd-story__left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .bd-story__label {
+      margin-bottom: 14px;
+    }
+
+    .bd-story__big {
+      --bd-num-size: clamp(
+        calc(var(--text-display-lg) * 2.4),
+        26svh,
+        calc(var(--text-display-lg) * 3.2)
+      );
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 38px;
+    }
+
+    .bd-story__num-window {
+      display: block;
+      height: 1lh;
+      overflow: hidden;
+      font-size: var(--bd-num-size);
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .bd-story__nums {
+      display: flex;
+      flex-direction: column;
+      translate: 0 0;
+      transition: translate 900ms var(--bd-ease-out);
+    }
+
+    .bd-story__num {
+      display: block;
+    }
+
+    .bd-story[data-active-step="2"] .bd-story__nums {
+      translate: 0 -25%;
+    }
+
+    .bd-story[data-active-step="3"] .bd-story__nums {
+      translate: 0 -50%;
+    }
+
+    .bd-story[data-active-step="4"] .bd-story__nums {
+      translate: 0 -75%;
+    }
+
+    .bd-story__total {
+      padding-bottom: 20px;
+    }
+
+    .bd-story__steps {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding: 0;
+    }
+
+    .bd-story__steps > .bd-step {
+      grid-area: 1 / 1;
+      display: block;
+      min-height: 0;
+    }
+
+    .bd-step__index {
+      display: none;
+    }
+
+    .bd-step__copy {
+      gap: 16px;
+      opacity: 0;
+      translate: 0 18px;
+      pointer-events: none;
+      transition:
+        opacity 500ms ease,
+        translate 800ms var(--bd-ease-out);
+    }
+
+    .bd-step__title {
+      --bd-title-size: calc(var(--text-headline-xl) * 1.18);
+      font-size: var(--bd-title-size);
+    }
+
+    .bd-step__text {
+      --bd-body-size: calc(var(--text-body-lg) * 1.0625);
+      max-width: 36ch;
+      font-size: var(--bd-body-size);
+    }
+
+    .bd-step__visual {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: calc(100% - var(--bd-left) - var(--bd-gap));
+      height: auto;
+      aspect-ratio: auto;
+      background: none;
+      pointer-events: none;
+    }
+
+    .bd-step__content {
+      opacity: 0;
+      translate: 0 18px;
+      scale: 0.985;
+      transition:
+        opacity 500ms ease,
+        translate 800ms var(--bd-ease-out),
+        scale 800ms var(--bd-ease-out);
+    }
+
+    .bd-placeholder__card {
+      width: min(46%, 21rem);
+    }
+
+    .bd-story__foot {
+      display: block;
+      margin-top: 40px;
+    }
+
+    .bd-story__rail {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .bd-story__seg {
+      height: 3px;
+      overflow: hidden;
+      border-radius: var(--rounded-full);
+      background: color-mix(in oklab, var(--content-primary) 14%, transparent);
+    }
+
+    .bd-story__segfill {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--content-primary);
+      transform-origin: left center;
+      scale: 0 1;
+    }
+
+    .bd-story__hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .bd-story__arrow {
+      display: inline-flex;
+    }
+
+    /* Step content switches at quarter thresholds and transitions on the clock:
+       outgoing copy and stage content leave downward while the incoming step
+       rises from below, easing out over 800ms with a 500ms opacity handoff.
+       The stage shell itself never animates. */
+    .bd-story[data-active-step="1"] .bd-step[data-step="1"] .bd-step__copy,
+    .bd-story[data-active-step="2"] .bd-step[data-step="2"] .bd-step__copy,
+    .bd-story[data-active-step="3"] .bd-step[data-step="3"] .bd-step__copy,
+    .bd-story[data-active-step="4"] .bd-step[data-step="4"] .bd-step__copy {
+      opacity: 1;
+      translate: 0 0;
+    }
+
+    .bd-story[data-active-step="1"] .bd-step[data-step="1"] .bd-step__content,
+    .bd-story[data-active-step="2"] .bd-step[data-step="2"] .bd-step__content,
+    .bd-story[data-active-step="3"] .bd-step[data-step="3"] .bd-step__content,
+    .bd-story[data-active-step="4"] .bd-step[data-step="4"] .bd-step__content {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+
+    .bd-story__segfill {
+      animation-name: bd-rail;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+      animation-timeline: --story;
+    }
+
+    .bd-story__seg:nth-child(1) .bd-story__segfill {
+      animation-range: contain 0% contain 25%;
+    }
+
+    .bd-story__seg:nth-child(2) .bd-story__segfill {
+      animation-range: contain 25% contain 50%;
+    }
+
+    .bd-story__seg:nth-child(3) .bd-story__segfill {
+      animation-range: contain 50% contain 75%;
+    }
+
+    .bd-story__seg:nth-child(4) .bd-story__segfill {
+      animation-range: contain 75% contain 100%;
+    }
+  }
+}
+
+@keyframes bd-rail {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}

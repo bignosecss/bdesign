@@ -12,24 +12,23 @@
   },
   "principles": {
     "title": "Principles",
-    "lead": "The system does not rely on convention to stay consistent; drift fails the command.",
-    "linkLabel": "Read the DESIGN.md guide →",
+    "scrollHint": "Keep scrolling",
     "items": [
       {
         "title": "Single source of truth",
-        "body": "Values, usage, and rationale all live in DESIGN.md; the stylesheet, Tailwind bridge, JSON, and types are generated from it, and drift fails."
+        "body": "Everything derives from DESIGN.md. Drift fails the build."
       },
       {
         "title": "Semantic components",
-        "body": "Components expose only variant, size, tone, and state and accept no color or padding; every color goes through a semantic token or a component token."
+        "body": "Components expose roles, not styles; colors flow through tokens."
       },
       {
         "title": "Verifiable",
-        "body": "A single pnpm check verifies structure, light/dark parity, WCAG contrast, prose coverage, generated-artifact freshness, and component contracts."
+        "body": "One pnpm check covers structure, contrast, parity, and freshness."
       },
       {
         "title": "Self-documenting",
-        "body": "The docs site is built with bdesign components and tokens."
+        "body": "This site is built with the components and tokens it documents."
       }
     ]
   }
