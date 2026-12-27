@@ -22,8 +22,8 @@ export function QuietGallery({
         <ActionCard />
         <FormCard />
         <OverlayCard />
-        <ConversationCard />
         <FeedbackCard />
+        <ConversationCard />
         <TokenCard swatches={swatches} typeScale={typeScale} />
       </div>
     </ShowcaseLayoutProvider>

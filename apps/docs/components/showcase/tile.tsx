@@ -45,8 +45,9 @@ export function TileLink({ href, children }: { href: string; children: ReactNode
 /**
  * Home-only tile shell shared by the six live demos. The layout context picks
  * one of three grammar-consistent shells: A quiet gallery card, B browse tile
- * (raised preview well inside a white card), C showroom stage. `data-showcase`
- * stays on the outermost tile element for every direction.
+ * (raised preview well inside a white card), C showroom stage (white frame,
+ * quiet header and a roomier raised preview mat). `data-showcase` stays on the
+ * outermost tile element for every direction.
  */
 export function ShowcaseTile({
   slot,
@@ -85,13 +86,13 @@ export function ShowcaseTile({
     return (
       <article
         data-showcase={slot}
-        className="flex h-full min-w-0 flex-col rounded-3xl border border-border-default bg-surface-default p-5 sm:p-8"
+        className="flex h-full min-w-0 flex-col rounded-3xl border border-border-default bg-surface-default p-2"
       >
-        <header className="flex items-start justify-between gap-3">
+        <header className="flex items-center justify-between gap-3 px-4 pt-3 pb-2.5 sm:px-5">
           <h3 className="min-w-0 text-headline-sm text-content-primary">{label}</h3>
           {link}
         </header>
-        <div className="flex min-h-[18rem] min-w-0 flex-1 flex-col justify-center pt-4 sm:min-h-[22rem] sm:pt-6">
+        <div className="flex min-h-[12rem] min-w-0 flex-1 flex-col justify-center rounded-2xl bg-surface-raised p-5 sm:min-h-[14rem] sm:p-8">
           {children}
         </div>
       </article>
