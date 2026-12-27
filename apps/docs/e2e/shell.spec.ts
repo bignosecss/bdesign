@@ -9,8 +9,8 @@ import {
   openLanguageMenu,
 } from "./helpers";
 
+const PROFILE_URL = "https://github.com/bignosecss";
 const GITHUB_URL = "https://github.com/bignosecss/bdesign";
-const LICENSE_URL = "https://github.com/bignosecss/bdesign/blob/main/LICENSE";
 
 test.describe("site shell", () => {
   test("desktop header exposes the shared navigation and minimal footer", async ({ page }) => {
@@ -52,14 +52,17 @@ test.describe("site shell", () => {
     await expect(header.getByRole("link", { name: "Get started", exact: true })).toHaveCount(0);
 
     const footer = page.getByRole("contentinfo");
-    await expect(footer.getByText(EN.footer.builtWith, { exact: true })).toBeVisible();
+    await expect(footer).toContainText(
+      `${EN.footer.beforeAuthor}${EN.footer.author}${EN.footer.between}${EN.footer.source}${EN.footer.afterSource}`,
+    );
+    await expect(footer.getByRole("link", { name: EN.footer.author, exact: true })).toHaveAttribute(
+      "href",
+      PROFILE_URL,
+    );
     await expect(footer.getByRole("link", { name: EN.footer.source, exact: true })).toHaveAttribute(
       "href",
       GITHUB_URL,
     );
-    await expect(
-      footer.getByRole("link", { name: EN.footer.license, exact: true }),
-    ).toHaveAttribute("href", LICENSE_URL);
     await expect(footer.getByRole("link")).toHaveCount(2);
     await expect(footer.getByRole("navigation")).toHaveCount(0);
   });
@@ -91,14 +94,17 @@ test.describe("site shell", () => {
     await expect(header.getByRole("link", { name: "快速开始", exact: true })).toHaveCount(0);
 
     const footer = page.getByRole("contentinfo");
-    await expect(footer.getByText(ZH.footer.builtWith, { exact: true })).toBeVisible();
+    await expect(footer).toContainText(
+      `${ZH.footer.beforeAuthor}${ZH.footer.author}${ZH.footer.between}${ZH.footer.source}${ZH.footer.afterSource}`,
+    );
+    await expect(footer.getByRole("link", { name: ZH.footer.author, exact: true })).toHaveAttribute(
+      "href",
+      PROFILE_URL,
+    );
     await expect(footer.getByRole("link", { name: ZH.footer.source, exact: true })).toHaveAttribute(
       "href",
       GITHUB_URL,
     );
-    await expect(
-      footer.getByRole("link", { name: ZH.footer.license, exact: true }),
-    ).toHaveAttribute("href", LICENSE_URL);
     await expect(footer.getByRole("link")).toHaveCount(2);
     await expect(footer.getByRole("navigation")).toHaveCount(0);
   });

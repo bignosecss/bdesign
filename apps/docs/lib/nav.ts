@@ -3,6 +3,7 @@ import { logicalPath, type Locale } from "./i18n";
 
 export const docsRoot = "/docs";
 export const quickStartHref = "/docs/getting-started";
+export const githubProfileUrl = "https://github.com/bignosecss";
 export const githubUrl = "https://github.com/bignosecss/bdesign";
 export const licenseUrl = "https://github.com/bignosecss/bdesign/blob/main/LICENSE";
 

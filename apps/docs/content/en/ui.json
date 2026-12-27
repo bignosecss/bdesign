@@ -39,9 +39,11 @@
     "navAria": "Documentation"
   },
   "footer": {
-    "builtWith": "Built with bdesign",
-    "source": "Source on GitHub",
-    "license": "MIT License"
+    "beforeAuthor": "Built by ",
+    "author": "bignosecss",
+    "between": ". The source code is available on ",
+    "source": "GitHub",
+    "afterSource": "."
   },
   "theme": {
     "title": "Theme",
