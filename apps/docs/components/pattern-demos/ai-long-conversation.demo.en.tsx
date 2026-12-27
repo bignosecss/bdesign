@@ -41,7 +41,8 @@ export const LongConversation = () => {
       region.getBoundingClientRect().top +
       region.scrollTop -
       8;
-    region.scrollTo({ top, behavior: "auto" });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    region.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
   };
 
   // Runs after MessageScroller's stick-to-bottom effect on the jump render, so

@@ -2062,7 +2062,7 @@ export const registry: RegistryEntry[] = [
         "label": "label 必填，成为触发器与卡片的无障碍名称。",
         "values": "used 与 limit 传入真实 token 数；组件只读显示，不自行计算 tokenizer。",
         "breakdown": "items 可选，回调方负责按需要排序；每项需唯一 id 与可见 label。",
-        "shape": "触发器使用 Button xs 全圆角，卡片使用 rounded-lg 与 elevation-overlay；不使用环形或圆点。"
+        "shape": "触发器使用全圆角 Button：默认 xs（28px），传入 size=\"sm\" 时与 PromptInput 工具栏的 40px 控件对齐；卡片使用 rounded-lg 与 elevation-overlay，不使用环形或圆点。"
       },
       "aliases": [
         "context window",
@@ -2098,6 +2098,13 @@ export const registry: RegistryEntry[] = [
         "type": "string",
         "required": true,
         "description": "Accessible name of the usage trigger and card. Required."
+      },
+      {
+        "name": "size",
+        "type": "undefined | \"xs\" | \"sm\"",
+        "required": false,
+        "defaultValue": "xs",
+        "description": "Trigger height on the shared button scale. Defaults to \"xs\"; use \"sm\" in a full composer toolbar."
       },
       {
         "name": "used",
@@ -2932,7 +2939,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "ConversationRail",
-        "code": "export const ConversationRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n  const [previewIndex, setPreviewIndex] = useState<number | null>(null);\n  const listRef = useRef<HTMLDivElement>(null);\n\n  const jumpToMessage = (index: number) => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const target = root?.querySelector<HTMLElement>(`[data-rail-message=\"${index}\"]`);\n    if (!region || !target) return;\n\n    const top =\n      target.getBoundingClientRect().top -\n      region.getBoundingClientRect().top +\n      region.scrollTop -\n      8;\n    region.scrollTo({ top, behavior: \"auto\" });\n  };\n\n  return (\n    <div className=\"relative h-72 w-full max-w-md rounded-lg border border-border-default bg-surface-default\">\n      <MessageScroller\n        ref={listRef}\n        label=\"Demo conversation\"\n        className=\"h-full rounded-lg ps-12 pe-2 sm:pe-12\"\n      >\n        {RAIL_ITEMS.map((item, index) => (\n          <div key={item.id} className=\"flex flex-col gap-3\">\n            <Message from=\"user\" data-rail-message={index}>\n              <Bubble>{item.user}</Bubble>\n            </Message>\n            {item.assistant ? <Message from=\"assistant\">{item.assistant}</Message> : null}\n          </div>\n        ))}\n      </MessageScroller>\n      <MessageRail\n        label=\"Conversation message minimap\"\n        items={RAIL_ITEMS}\n        activeIndex={activeIndex}\n        previewIndex={previewIndex}\n        onPreviewIndexChange={setPreviewIndex}\n        onJump={(item, index) => {\n          setActiveIndex(RAIL_ITEMS.indexOf(item));\n          jumpToMessage(index);\n        }}\n      />\n    </div>\n  );\n};"
+        "code": "export const ConversationRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n  const [previewIndex, setPreviewIndex] = useState<number | null>(null);\n  const listRef = useRef<HTMLDivElement>(null);\n\n  const jumpToMessage = (index: number) => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const target = root?.querySelector<HTMLElement>(`[data-rail-message=\"${index}\"]`);\n    if (!region || !target) return;\n\n    const top =\n      target.getBoundingClientRect().top -\n      region.getBoundingClientRect().top +\n      region.scrollTop -\n      8;\n    const reduced = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n    region.scrollTo({ top, behavior: reduced ? \"auto\" : \"smooth\" });\n  };\n\n  return (\n    <div className=\"relative h-72 w-full max-w-md rounded-lg border border-border-default bg-surface-default\">\n      <MessageScroller\n        ref={listRef}\n        label=\"Demo conversation\"\n        className=\"h-full rounded-lg ps-12 pe-2 sm:pe-12\"\n      >\n        {RAIL_ITEMS.map((item, index) => (\n          <div key={item.id} className=\"flex flex-col gap-3\">\n            <Message from=\"user\" data-rail-message={index}>\n              <Bubble>{item.user}</Bubble>\n            </Message>\n            {item.assistant ? <Message from=\"assistant\">{item.assistant}</Message> : null}\n          </div>\n        ))}\n      </MessageScroller>\n      <MessageRail\n        label=\"Conversation message minimap\"\n        items={RAIL_ITEMS}\n        activeIndex={activeIndex}\n        previewIndex={previewIndex}\n        onPreviewIndexChange={setPreviewIndex}\n        onJump={(item, index) => {\n          setActiveIndex(RAIL_ITEMS.indexOf(item));\n          jumpToMessage(index);\n        }}\n      />\n    </div>\n  );\n};"
       }
     ]
   },

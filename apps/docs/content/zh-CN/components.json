@@ -1428,7 +1428,7 @@
       "label": "label 必填，同时作为触发按钮与卡片的无障碍名称。",
       "values": "used 与 limit 传入真实 token 数；组件只读显示，不运行 tokenizer。",
       "breakdown": "items 可选，由调用方排序并提供唯一 id 与标签。",
-      "shape": "触发按钮使用全圆角 Button xs；卡片使用 rounded-lg 与 elevation-overlay，不使用圆环或圆点。"
+      "shape": "触发按钮使用全圆角 Button：默认 xs（28px），传入 size=\"sm\" 时与 PromptInput 工具栏的 40px 控件对齐；卡片使用 rounded-lg 与 elevation-overlay，不使用圆环或圆点。"
     }
   },
   "diff": {

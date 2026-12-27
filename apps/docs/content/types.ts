@@ -240,6 +240,7 @@ export type ShowcaseContent = {
     linkLabel: string;
     buttons: { draft: string; export: string };
     status: { draft: string; export: string; idle: string };
+    pin: { pin: string; unpin: string };
     filters: string[];
     statusLine: string;
   };
@@ -269,33 +270,6 @@ export type ShowcaseContent = {
     initial: string;
     lastSelected: string;
   };
-  conversation: {
-    label: string;
-    linkLabel: string;
-    question: {
-      header: string;
-      question: string;
-      detail: string;
-      options: { label: string; description: string }[];
-      customPlaceholder: string;
-    };
-    labels: {
-      card: string;
-      submit: string;
-      skip: string;
-      dismiss: string;
-      collapse: string;
-      expand: string;
-      other: string;
-      answer: string;
-    };
-    answersSent: string;
-    unanswered: string;
-    skipped: string;
-    otherPrefix: string;
-    separator: string;
-    askAgain: string;
-  };
   feedback: {
     label: string;
     linkLabel: string;
@@ -313,6 +287,65 @@ export type ShowcaseContent = {
     copiedStatus: string;
     failedStatus: string;
     typeSamples: { display: string; headline: string; body: string; code: string };
+  };
+  workspace: {
+    label: string;
+    linkLabel: string;
+    taskTitle: string;
+    taskMeta: string;
+    statusOpen: string;
+    statusDone: string;
+    markDoneLabel: string;
+    reopenLabel: string;
+    statusOpenLine: string;
+    statusDoneLine: string;
+    members: {
+      id: string;
+      name: string;
+      fallback: string;
+      statusLabel: string;
+      statusTone: "success" | "warning";
+      note: string;
+      role: string;
+    }[];
+  };
+  promptComposer: {
+    label: string;
+    badge: string;
+    linkLabel: string;
+    input: {
+      label: string;
+      placeholder: string;
+      submitLabel: string;
+      stopLabel: string;
+      keyboardHint: string;
+      addAttachmentLabel: string;
+    };
+    context: {
+      label: string;
+      title: string;
+      usageLabel: string;
+      breakdownLabel: string;
+      used: number;
+      limit: number;
+      items: { id: string; label: string; tokens: number }[];
+    };
+    selector: {
+      label: string;
+      modelLabel: string;
+      effortLabel: string;
+      models: { id: string; label: string }[];
+      efforts: { id: string; label: string }[];
+    };
+    attachments: { id: string; label: string }[];
+    turns: { id: string; user: string; files?: string[]; assistant: string }[];
+    suggestions: { id: string; label: string; prompt: string; reply: string }[];
+    replies: { withFiles: string; fallback: string };
+    conversationLabel: string;
+    assistantLabel: string;
+    railLabel: string;
+    suggestionsLabel: string;
+    attachmentOnly: string;
   };
 };
 

@@ -1428,7 +1428,7 @@
       "label": "label is required and names both the trigger and the card.",
       "values": "used and limit are real token counts; the component reads them and does not run a tokenizer.",
       "breakdown": "items are optional; the caller sorts them and supplies unique ids plus labels.",
-      "shape": "The trigger uses a full-radius Button xs; the card uses rounded-lg and elevation-overlay, never a ring or dots."
+      "shape": "The trigger uses a full-radius Button, xs by default (28px) or sm (40px) to align with PromptInput toolbar controls; the card uses rounded-lg and elevation-overlay, never a ring or dots."
     }
   },
   "diff": {

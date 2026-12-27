@@ -35,6 +35,11 @@ describe("Context", () => {
     expect(trigger).toHaveTextContent("0%");
   });
 
+  it("supports the sm trigger size used in the composer toolbar", () => {
+    render(<Context size="sm" label="Context usage" used={42000} limit={128000} />);
+    expect(screen.getByRole("button", { name: "Context usage: 33%" })).toHaveClass("h-10");
+  });
+
   it("has no serious accessibility violations", async () => {
     const { container } = render(
       <Context label="Context usage" used={42000} limit={128000} items={ITEMS} defaultOpen />,

@@ -1,9 +1,12 @@
 "use client";
 
+import { Badge } from "@bdesign-react/Badge";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/cn";
 
-export type ShowcaseSlot = "action" | "form" | "overlay" | "conversation" | "feedback" | "token";
+export type ShowcaseSlot =
+  "action" | "form" | "overlay" | "feedback" | "token" | "prompt-composer" | "workspace";
 
 export const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
@@ -23,22 +26,24 @@ export function TileLink({ href, children }: { href: string; children: ReactNode
 }
 
 /**
- * Home-only tile shell shared by the six live demos: a white card holding a
- * raised preview well (16px inner radius = 24px outer radius minus 8px
- * padding), the demo centred in the well, and a quiet label + docs link row
- * underneath. `data-showcase` stays on the outer article.
+ * Home showcase tile: one clean surface with a single border. Content sits
+ * directly on the card, and the label row anchors the bottom.
  */
 export function ShowcaseTile({
   slot,
   label,
+  badge,
   href,
   linkLabel,
+  className,
   children,
 }: {
   slot: ShowcaseSlot;
   label: string;
+  badge?: string;
   href?: string;
   linkLabel?: string;
+  className?: string;
   children: ReactNode;
 }) {
   const link = href && linkLabel ? <TileLink href={href}>{linkLabel}</TileLink> : null;
@@ -46,13 +51,17 @@ export function ShowcaseTile({
   return (
     <article
       data-showcase={slot}
-      className="flex h-full min-w-0 flex-col rounded-3xl border border-border-default bg-surface-default p-2"
+      className={cn(
+        "flex min-w-0 flex-col rounded-3xl border border-border-default bg-surface-default p-5",
+        className,
+      )}
     >
-      <div className="flex min-h-[16rem] min-w-0 flex-1 flex-col rounded-2xl bg-surface-raised p-4 sm:p-5">
-        {children}
-      </div>
-      <div className="flex items-center justify-between gap-3 px-3 pt-2 pb-1.5">
-        <h3 className="min-w-0 text-label-md text-content-primary">{label}</h3>
+      <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+      <div className="flex items-center justify-between gap-3 pt-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <h3 className="min-w-0 truncate text-label-md text-content-primary">{label}</h3>
+          {badge ? <Badge size="sm">{badge}</Badge> : null}
+        </div>
         {link}
       </div>
     </article>

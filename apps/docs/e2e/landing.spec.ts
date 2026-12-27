@@ -16,8 +16,9 @@ const CARD_LINKS = [
   ["Button docs →", "/docs/components/button/"],
   ["Field docs →", "/docs/components/field/"],
   ["Dialog docs →", "/docs/components/dialog/"],
+  ["Prompt docs →", "/docs/components/prompt-input/"],
   ["Tabs docs →", "/docs/components/tabs/"],
-  ["Questionnaire docs →", "/docs/components/questionnaire/"],
+  ["Avatar docs →", "/docs/components/avatar/"],
 ] as const;
 
 const TOAST_ROOT = 'div[role="dialog"][aria-labelledby].shadow-overlay';
@@ -153,21 +154,75 @@ test.describe("landing page", () => {
     await feedback.getByRole("tab", { name: "Progress" }).click();
     await expect(feedback.getByText("Indexing 25 sources")).toBeVisible();
 
-    // Conversation: answer a question and reset.
-    const conversation = showcase.locator('[data-showcase="conversation"]');
-    const question = conversation.getByRole("form", { name: "bdesign intro question" });
-    await expect(question).toBeVisible();
-    await expect(conversation.getByText("Recommended")).toHaveCount(0);
-    await expect(conversation.getByRole("button", { name: "Collapse question" })).toBeVisible();
-    await question
-      .locator("[data-questionnaire-option]")
-      .filter({ hasText: "Getting started" })
-      .click();
-    await question.getByRole("button", { name: "Send answer" }).click();
-    await expect(conversation.getByText("Answers sent")).toBeVisible();
-    await expect(conversation.getByText(/start · Getting started/)).toBeVisible();
-    await conversation.getByRole("button", { name: "Ask again" }).click();
-    await expect(conversation.getByRole("form", { name: "bdesign intro question" })).toBeVisible();
+    // Workspace: member hover card and task state.
+    const workspace = showcase.locator('[data-showcase="workspace"]');
+    await expect(workspace.getByText("Waiting on review · 4 of 5 tasks complete")).toBeVisible();
+    const member = workspace.getByRole("button", { name: /Maya Chen/ });
+    await member.hover();
+    await expect(
+      page.getByText("Maintains the sync pipeline. Shipped 12 components this cycle."),
+    ).toBeVisible();
+    await workspace.getByRole("button", { name: "Mark task done" }).click();
+    await expect(workspace.getByText("Marked done · 4 of 5 tasks complete")).toBeVisible();
+    await expect(workspace.getByRole("button", { name: "Reopen task" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    // Prompt composer: suggestions, attachments, context, model and send.
+    const prompt = showcase.locator('[data-showcase="prompt-composer"]');
+    const transcript = prompt.locator('[role="region"]');
+    await expect(prompt.getByRole("button", { name: "Shorter subject line" })).toBeVisible();
+    await prompt.getByRole("button", { name: "Add attachment" }).click();
+    await expect(prompt.getByText("notes.md", { exact: true })).toBeVisible();
+    await prompt.getByRole("button", { name: "Remove notes.md" }).click();
+    await expect(prompt.getByText("notes.md", { exact: true })).toHaveCount(0);
+    await prompt.getByRole("button", { name: "Shorter subject line" }).click();
+    await expect(prompt.getByText("Shorten the subject line to five words.")).toHaveCount(1);
+    await expect(
+      prompt.getByText("Warmer rides, 20% off — five words that lead with the benefit."),
+    ).toHaveCount(1);
+
+    const contextTrigger = prompt.getByRole("button", { name: "Context usage: 76%" });
+    await expect(contextTrigger).toHaveClass(/h-10/);
+    await contextTrigger.hover();
+    await expect(page.getByRole("list", { name: "Token breakdown" })).toBeVisible();
+    await expect(page.getByText("97,000 / 128,000 tokens")).toBeVisible();
+    await page.mouse.move(4, 4);
+    await expect(page.getByRole("list", { name: "Token breakdown" })).toBeHidden();
+
+    const modelTrigger = prompt.getByRole("button", {
+      name: "Model and effort: Wrenfield 2 · Medium",
+    });
+    await expect(modelTrigger).toHaveClass(/h-10/);
+    await modelTrigger.click();
+    const modelMenu = page.getByRole("menu", { name: "Model and effort" });
+    await modelMenu.getByRole("menuitemradio", { name: "Wrenfield 1", exact: true }).click();
+    await modelMenu.getByRole("menuitemradio", { name: "High", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect(
+      prompt.getByRole("button", { name: "Model and effort: Wrenfield 1 · High" }),
+    ).toBeVisible();
+
+    await prompt.getByRole("textbox", { name: "Message" }).fill("hey jude");
+    await prompt.getByRole("button", { name: "Send" }).click();
+    await expect(prompt.getByText("hey jude", { exact: true })).toBeVisible();
+    await expect(
+      prompt.getByText("Drafted with Wrenfield 1 · High. Tell me which angle to expand."),
+    ).toHaveCount(1);
+
+    // Message rail jumps back to the first turn.
+    const rail = prompt.locator("[data-message-rail]").first();
+    await rail.focus();
+    await page.keyboard.press("Home");
+    await page.keyboard.press("Enter");
+    await expect
+      .poll(() => transcript.evaluate((node) => Math.round(node.scrollTop)))
+      .toBeLessThan(40);
+    await expect(prompt.locator("[data-message-rail-tick]").first()).toHaveAttribute(
+      "data-active",
+      "true",
+    );
   });
 
   test("token swatches copy CSS variables and show feedback", async ({ page, context }) => {
@@ -188,6 +243,30 @@ test.describe("landing page", () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       "var(--text-display-lg)",
     );
+
+    // Copying a specimen keeps the type grid geometry stable.
+    const headingButton = token.getByRole("button", {
+      name: "Copy CSS variable --text-headline-lg (Heading)",
+    });
+    const probes = async () => {
+      const card = await token.boundingBox();
+      const button = await headingButton.boundingBox();
+      const label = await token.getByText("const token", { exact: true }).boundingBox();
+      return [card, button, label].map((box) =>
+        box
+          ? {
+              x: Math.round(box.x),
+              y: Math.round(box.y),
+              w: Math.round(box.width),
+              h: Math.round(box.height),
+            }
+          : null,
+      );
+    };
+    const before = await probes();
+    await headingButton.click();
+    await expect(token.getByRole("status")).toHaveText("Copied --text-headline-lg");
+    expect(await probes()).toEqual(before);
   });
 
   test("reduced motion shows static architecture media and no running animations", async ({
@@ -263,6 +342,11 @@ test.describe("Chinese landing page", () => {
     const firstLink = main.locator("a[href^='/zh/']").first();
     await expect(firstLink).toBeVisible();
     await expect(main.locator('a[href^="/docs/"]')).toHaveCount(0);
+
+    const composer = page.locator('[data-showcase="prompt-composer"]');
+    await expect(composer.getByRole("button", { name: "更短的主题行" })).toBeVisible();
+    await expect(composer.getByRole("button", { name: "上下文用量: 76%" })).toBeVisible();
+    await expect(composer.getByRole("button", { name: /模型与强度/ })).toBeVisible();
   });
 });
 
