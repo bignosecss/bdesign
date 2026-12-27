@@ -152,12 +152,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
         </section>
 
         <section id="showcase" aria-labelledby="showcase-title">
-          <LiveShowcase
-            title={content.showcase.title}
-            lead={content.showcase.lead}
-            swatches={swatches}
-            typeScale={typeScale}
-          />
+          <LiveShowcase title={content.showcase.title} swatches={swatches} typeScale={typeScale} />
         </section>
 
         <section

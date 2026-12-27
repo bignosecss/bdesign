@@ -5,11 +5,10 @@ import { Dialog } from "@bdesign-react/Dialog";
 import { Menu } from "@bdesign-react/Menu";
 import { Toast } from "@bdesign-react/Toast";
 import { useState } from "react";
-import { cn } from "@/lib/cn";
 import { getShowcase } from "@/lib/content/showcase";
 import { formatMessage, localePath } from "@/lib/i18n";
 import { useLocale } from "@/lib/use-locale";
-import { ShowcaseTile, useShowcaseLayout } from "./tile";
+import { ShowcaseTile } from "./tile";
 
 function ToastButton({
   label,
@@ -33,7 +32,6 @@ function ToastButton({
 export function OverlayCard() {
   const locale = useLocale();
   const copy = getShowcase(locale).overlay;
-  const layout = useShowcaseLayout();
   const [last, setLast] = useState(copy.initial);
 
   return (
@@ -44,12 +42,7 @@ export function OverlayCard() {
       linkLabel={copy.linkLabel}
     >
       <Toast.Provider>
-        <div
-          className={cn(
-            "flex min-h-0 flex-1 flex-col justify-center gap-5",
-            layout === "c" && "mx-auto w-full max-w-md",
-          )}
-        >
+        <div className="flex min-h-0 flex-1 flex-col justify-center gap-5">
           <div className="flex flex-wrap items-center gap-2">
             <Dialog>
               <Dialog.Trigger render={<Button variant="filled" size="sm" />}>

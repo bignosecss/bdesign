@@ -1,25 +1,4 @@
 {
-  "picker": {
-    "label": "Prototype direction (temporary)",
-    "a": "A · Quiet gallery",
-    "b": "B · Browse gallery",
-    "c": "C · Showroom"
-  },
-  "browse": {
-    "filtersAria": "Filter components",
-    "all": "All",
-    "categories": {
-      "action": "Actions",
-      "form": "Forms",
-      "overlay": "Overlays",
-      "conversation": "Conversation",
-      "feedback": "Feedback",
-      "token": "Tokens"
-    }
-  },
-  "showroom": {
-    "indexAria": "Showcase items"
-  },
   "action": {
     "label": "Action",
     "linkLabel": "Button docs →",

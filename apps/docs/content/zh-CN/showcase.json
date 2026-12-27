@@ -1,25 +1,4 @@
 {
-  "picker": {
-    "label": "原型方向（临时）",
-    "a": "A · 静默画廊",
-    "b": "B · 组件目录",
-    "c": "C · 单件展台"
-  },
-  "browse": {
-    "filtersAria": "筛选组件",
-    "all": "全部",
-    "categories": {
-      "action": "动作",
-      "form": "表单",
-      "overlay": "浮层",
-      "conversation": "对话",
-      "feedback": "反馈",
-      "token": "Token"
-    }
-  },
-  "showroom": {
-    "indexAria": "展示项目"
-  },
   "action": {
     "label": "动作",
     "linkLabel": "Button 文档 →",

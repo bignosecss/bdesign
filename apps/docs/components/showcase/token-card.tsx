@@ -5,7 +5,7 @@ import { getShowcase } from "@/lib/content/showcase";
 import { formatMessage, localePath } from "@/lib/i18n";
 import { useLocale } from "@/lib/use-locale";
 import { useEffect, useRef, useState } from "react";
-import { ShowcaseTile, focusRing, stateTransition, useShowcaseLayout } from "./tile";
+import { ShowcaseTile, focusRing, stateTransition } from "./tile";
 
 export type TokenSwatch = { token: string; label: string };
 export type TypeSpecimen = { token: string; className: string; sample: string };
@@ -37,7 +37,6 @@ export function TokenCard({
 }) {
   const locale = useLocale();
   const copy = getShowcase(locale).token;
-  const layout = useShowcaseLayout();
   const [status, setStatus] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -72,12 +71,7 @@ export function TokenCard({
       href={localePath(locale, "/docs/foundations/color")}
       linkLabel={copy.linkLabel}
     >
-      <div
-        className={cn(
-          "flex min-h-0 flex-1 flex-col justify-center gap-5",
-          layout === "c" && "mx-auto w-full max-w-2xl",
-        )}
-      >
+      <div className="flex min-h-0 flex-1 flex-col justify-center gap-5">
         <ul className="grid grid-cols-4 gap-1.5 sm:grid-cols-8">
           {swatches.map((swatch) => {
             const isCopied = copied === swatch.token;

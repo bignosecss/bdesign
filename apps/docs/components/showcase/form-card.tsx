@@ -4,18 +4,16 @@ import { Field } from "@bdesign-react/Field";
 import { Input } from "@bdesign-react/Input";
 import { Select } from "@bdesign-react/Select";
 import { useState } from "react";
-import { cn } from "@/lib/cn";
 import { getShowcase } from "@/lib/content/showcase";
 import { localePath } from "@/lib/i18n";
 import { useLocale } from "@/lib/use-locale";
-import { ShowcaseTile, useShowcaseLayout } from "./tile";
+import { ShowcaseTile } from "./tile";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function FormCard() {
   const locale = useLocale();
   const copy = getShowcase(locale).form;
-  const layout = useShowcaseLayout();
   const [email, setEmail] = useState("");
   const [touched, setTouched] = useState(false);
   const [priority, setPriority] = useState<string | null>(copy.priority.options[2] ?? null);
@@ -32,12 +30,7 @@ export function FormCard() {
       href={localePath(locale, "/docs/components/field")}
       linkLabel={copy.linkLabel}
     >
-      <div
-        className={cn(
-          "flex min-h-0 flex-1 flex-col justify-center",
-          layout === "c" && "mx-auto w-full max-w-sm",
-        )}
-      >
+      <div className="flex min-h-0 flex-1 flex-col justify-center">
         <div className="flex flex-col gap-4">
           <Field label={copy.email.label} error={error} id="showcase-email">
             <Input

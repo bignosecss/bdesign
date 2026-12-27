@@ -8,8 +8,7 @@
     "secondaryAction": "浏览组件"
   },
   "showcase": {
-    "title": "正在运行的组件",
-    "lead": "下面的每个演示都在当前页面实时运行。"
+    "title": "正在运行的组件"
   },
   "principles": {
     "title": "原则",

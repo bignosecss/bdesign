@@ -235,27 +235,6 @@ export type AiPatternsContent = {
 };
 
 export type ShowcaseContent = {
-  picker: {
-    label: string;
-    a: string;
-    b: string;
-    c: string;
-  };
-  browse: {
-    filtersAria: string;
-    all: string;
-    categories: {
-      action: string;
-      form: string;
-      overlay: string;
-      conversation: string;
-      feedback: string;
-      token: string;
-    };
-  };
-  showroom: {
-    indexAria: string;
-  };
   action: {
     label: string;
     linkLabel: string;
@@ -346,7 +325,7 @@ export type HomeContent = {
     primaryAction: string;
     secondaryAction: string;
   };
-  showcase: { title: string; lead: string };
+  showcase: { title: string };
   principles: {
     title: string;
     lead: string;

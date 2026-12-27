@@ -4,16 +4,14 @@ import { Progress } from "@bdesign-react/Progress";
 import { Skeleton } from "@bdesign-react/Skeleton";
 import { Tabs } from "@bdesign-react/Tabs";
 import { Text } from "@bdesign-react/Text";
-import { cn } from "@/lib/cn";
 import { getShowcase } from "@/lib/content/showcase";
 import { localePath } from "@/lib/i18n";
 import { useLocale } from "@/lib/use-locale";
-import { ShowcaseTile, useShowcaseLayout } from "./tile";
+import { ShowcaseTile } from "./tile";
 
 export function FeedbackCard() {
   const locale = useLocale();
   const copy = getShowcase(locale).feedback;
-  const layout = useShowcaseLayout();
   return (
     <ShowcaseTile
       slot="feedback"
@@ -21,12 +19,7 @@ export function FeedbackCard() {
       href={localePath(locale, "/docs/components/tabs")}
       linkLabel={copy.linkLabel}
     >
-      <div
-        className={cn(
-          "flex min-h-0 flex-1 flex-col justify-center",
-          layout === "c" && "mx-auto w-full max-w-xl",
-        )}
-      >
+      <div className="flex min-h-0 flex-1 flex-col justify-center">
         <Tabs defaultValue="progress" variant="filled">
           <Tabs.List aria-label={copy.tabsAria}>
             <Tabs.Tab value="progress">{copy.tabs.progress}</Tabs.Tab>
