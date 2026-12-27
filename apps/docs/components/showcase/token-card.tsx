@@ -72,7 +72,7 @@ export function TokenCard({
       linkLabel={copy.linkLabel}
     >
       <div className="flex min-h-0 flex-1 flex-col justify-center gap-5">
-        <ul className="grid grid-cols-4 gap-1.5 sm:grid-cols-8">
+        <ul className="grid grid-cols-4 gap-2">
           {swatches.map((swatch) => {
             const isCopied = copied === swatch.token;
             return (
@@ -87,14 +87,14 @@ export function TokenCard({
                   })}
                   title={swatch.label}
                   className={cn(
-                    "relative inline-flex h-9 w-full items-center justify-center rounded-md border border-border-default hover:border-border-strong",
+                    "relative inline-flex h-10 w-full items-center justify-center rounded-lg border border-border-default hover:border-border-strong",
                     stateTransition,
                     focusRing,
                   )}
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute inset-0 rounded-md"
+                    className="absolute inset-0 rounded-lg"
                     style={{ backgroundColor: `var(${swatch.token})` }}
                   />
                   {isCopied ? (
@@ -122,7 +122,7 @@ export function TokenCard({
                     sample: spec.sample,
                   })}
                   className={cn(
-                    "flex w-full min-w-0 flex-col items-start gap-1 rounded-lg p-1.5 text-left hover:bg-surface-muted",
+                    "relative flex w-full min-w-0 flex-col items-start gap-1 rounded-lg p-1.5 text-left hover:bg-surface-muted",
                     stateTransition,
                     focusRing,
                   )}
@@ -139,8 +139,15 @@ export function TokenCard({
                   </span>
                   <span className="max-w-full font-mono text-caption break-words text-content-secondary">
                     {spec.token}
-                    {isCopied ? <span aria-hidden="true"> ✓</span> : null}
                   </span>
+                  {isCopied ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-1.5 right-1.5 rounded-full bg-surface-default p-0.5 text-content-primary"
+                    >
+                      <CheckIcon />
+                    </span>
+                  ) : null}
                 </button>
               </li>
             );

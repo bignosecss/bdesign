@@ -2,14 +2,21 @@
   "action": {
     "label": "Action",
     "linkLabel": "Button docs →",
-    "buttons": { "draft": "Save draft", "export": "Export" },
+    "buttons": {
+      "draft": "Save draft",
+      "export": "Export"
+    },
     "status": {
       "draft": "Draft saved",
       "export": "Export ready",
       "idle": "No action triggered"
     },
     "filters": ["All", "In progress", "Archived"],
-    "statusLine": "{action} · Filter: {filter}"
+    "statusLine": "{action} · Filter: {filter}",
+    "pin": {
+      "pin": "Pin draft",
+      "unpin": "Unpin draft"
+    }
   },
   "form": {
     "label": "Form",
@@ -31,7 +38,10 @@
     "label": "Overlay",
     "linkLabel": "Dialog docs →",
     "toastButton": "Show toast",
-    "toast": { "title": "Saved", "description": "Project settings updated." },
+    "toast": {
+      "title": "Saved",
+      "description": "Project settings updated."
+    },
     "dialog": {
       "trigger": "Open dialog",
       "title": "About bdesign",
@@ -47,45 +57,14 @@
     "initial": "Nothing selected",
     "lastSelected": "Last menu selection: {value}"
   },
-  "conversation": {
-    "label": "Conversation",
-    "linkLabel": "Questionnaire docs →",
-    "question": {
-      "header": "Next step",
-      "question": "Where would you like to start with bdesign?",
-      "detail": "Pick a direction or type your own question.",
-      "options": [
-        {
-          "label": "Getting started",
-          "description": "Two installation paths and usage examples."
-        },
-        { "label": "Component catalog", "description": "Usage, props, and live demos." },
-        { "label": "DESIGN.md", "description": "Tokens, prose, and verification rules." }
-      ],
-      "customPlaceholder": "Type another direction…"
-    },
-    "labels": {
-      "card": "bdesign intro question",
-      "submit": "Send answer",
-      "skip": "Skip",
-      "dismiss": "Dismiss question",
-      "collapse": "Collapse question",
-      "expand": "Expand question",
-      "other": "Other answer",
-      "answer": "Your answer"
-    },
-    "answersSent": "Answers sent",
-    "unanswered": "Unanswered",
-    "skipped": "Skipped",
-    "otherPrefix": "Other: ",
-    "separator": ", ",
-    "askAgain": "Ask again"
-  },
   "feedback": {
     "label": "Feedback",
     "linkLabel": "Tabs docs →",
     "tabsAria": "Feedback example",
-    "tabs": { "progress": "Progress", "loading": "Loading" },
+    "tabs": {
+      "progress": "Progress",
+      "loading": "Loading"
+    },
     "progressLabel": "Indexing 25 sources",
     "ringLabel": "Components verified",
     "loadingText": "Loading preview…"
@@ -103,5 +82,195 @@
       "body": "Body 14/20",
       "code": "const token"
     }
+  },
+  "workspace": {
+    "label": "Project workspace",
+    "linkLabel": "Avatar docs →",
+    "taskTitle": "Sync retry",
+    "taskMeta": "WEB-214 · Updated 2m ago",
+    "statusOpen": "In review",
+    "statusDone": "Done",
+    "markDoneLabel": "Mark task done",
+    "reopenLabel": "Reopen task",
+    "statusOpenLine": "Waiting on review · 4 of 5 tasks complete",
+    "statusDoneLine": "Marked done · 4 of 5 tasks complete",
+    "members": [
+      {
+        "id": "maya",
+        "name": "Maya Chen",
+        "fallback": "MC",
+        "statusLabel": "Online",
+        "statusTone": "success",
+        "note": "Maintains the sync pipeline. Shipped 12 components this cycle.",
+        "role": "Maintainer"
+      },
+      {
+        "id": "theo",
+        "name": "Theo Park",
+        "fallback": "TP",
+        "statusLabel": "Away",
+        "statusTone": "warning",
+        "note": "Reviews interface changes and keeps the changelog current.",
+        "role": "Reviewer"
+      }
+    ]
+  },
+  "promptComposer": {
+    "label": "Prompt composer",
+    "badge": "AI pattern",
+    "linkLabel": "Prompt docs →",
+    "input": {
+      "label": "Message",
+      "placeholder": "Ask a follow-up…",
+      "submitLabel": "Send",
+      "stopLabel": "Stop generating",
+      "keyboardHint": "Press Enter to send, Shift+Enter for a new line.",
+      "addAttachmentLabel": "Add attachment"
+    },
+    "context": {
+      "label": "Context usage",
+      "title": "Context",
+      "usageLabel": "Context usage",
+      "breakdownLabel": "Token breakdown",
+      "used": 97000,
+      "limit": 128000,
+      "items": [
+        {
+          "id": "system",
+          "label": "System prompt",
+          "tokens": 4200
+        },
+        {
+          "id": "tools",
+          "label": "Tools",
+          "tokens": 6800
+        },
+        {
+          "id": "messages",
+          "label": "Messages",
+          "tokens": 74200
+        },
+        {
+          "id": "attachments",
+          "label": "Attachments",
+          "tokens": 11800
+        }
+      ]
+    },
+    "selector": {
+      "label": "Model and effort",
+      "modelLabel": "Model",
+      "effortLabel": "Effort",
+      "models": [
+        {
+          "id": "wrenfield-2",
+          "label": "Wrenfield 2"
+        },
+        {
+          "id": "wrenfield-1",
+          "label": "Wrenfield 1"
+        }
+      ],
+      "efforts": [
+        {
+          "id": "low",
+          "label": "Low"
+        },
+        {
+          "id": "medium",
+          "label": "Medium"
+        },
+        {
+          "id": "high",
+          "label": "High"
+        }
+      ]
+    },
+    "attachments": [
+      {
+        "id": "brief",
+        "label": "brief.pdf"
+      },
+      {
+        "id": "notes",
+        "label": "notes.md"
+      },
+      {
+        "id": "data",
+        "label": "data.csv"
+      }
+    ],
+    "turns": [
+      {
+        "id": "angle",
+        "user": "Which angle should the launch email lead with?",
+        "assistant": "Lead with **battery life in cold weather** — it drives about 40% of buyer questions."
+      },
+      {
+        "id": "outline",
+        "user": "Turn that into a three-section outline.",
+        "assistant": "1. Cold-weather range\n2. Real charge length\n3. Habits that drain a battery"
+      },
+      {
+        "id": "draft",
+        "user": "Use the attached brief for the intro.",
+        "files": ["brief.pdf"],
+        "assistant": "Intro drafted from brief.pdf. Ready for your review."
+      },
+      {
+        "id": "subject",
+        "user": "Tighten the subject line.",
+        "assistant": "**A warmer ride starts here** — 20% off launch week."
+      },
+      {
+        "id": "comparison",
+        "user": "Add the charging-time comparison.",
+        "assistant": "Charging comparison:\n\n1. Standard charge — 4.5 h\n2. Fast charge — 90 min\n3. Cold-weather fast charge — 110 min"
+      },
+      {
+        "id": "fast-charge",
+        "user": "Mention the 90-minute fast charge in the intro.",
+        "assistant": "Added: **a 90-minute fast charge** sits beside the cold-weather range claim in the opening paragraph."
+      },
+      {
+        "id": "tone",
+        "user": "Make the tone calmer.",
+        "assistant": "Revised to a calmer, more factual tone: **steady range, quick charging, less planning.**"
+      },
+      {
+        "id": "subject-lines",
+        "user": "Suggest three subject lines.",
+        "assistant": "1. **A warmer ride starts here**\n2. **20% off launch week**\n3. **Cold-weather range, measured**"
+      }
+    ],
+    "suggestions": [
+      {
+        "id": "subject",
+        "label": "Shorter subject line",
+        "prompt": "Shorten the subject line to five words.",
+        "reply": "**Warmer rides, 20% off** — five words that lead with the benefit."
+      },
+      {
+        "id": "charging",
+        "label": "Compare charging times",
+        "prompt": "Compare charging times across the top three cells.",
+        "reply": "Charging comparison:\n\n1. Standard charge — 4.5 h\n2. Fast charge — 90 min\n3. Cold-weather fast charge — 110 min"
+      },
+      {
+        "id": "discount",
+        "label": "Lead with the launch discount",
+        "prompt": "Work the 20% launch discount into the first line.",
+        "reply": "Open with the offer: **20% off launch week** in the first line."
+      }
+    ],
+    "replies": {
+      "withFiles": "Read {files} with **{model} · {effort}**. Ready to draft.",
+      "fallback": "Drafted with **{model} · {effort}**. Tell me which angle to expand."
+    },
+    "conversationLabel": "Composer conversation",
+    "assistantLabel": "Assistant answer",
+    "railLabel": "Conversation message minimap",
+    "suggestionsLabel": "Suggested follow-ups",
+    "attachmentOnly": "Attachment only"
   }
 }

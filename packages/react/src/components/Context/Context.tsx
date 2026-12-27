@@ -18,6 +18,8 @@ export type ContextBreakdownItem = {
 export type ContextProps = {
   /** Accessible name of the usage trigger and card. Required. */
   label: string;
+  /** Trigger height on the shared button scale. Defaults to "xs"; use "sm" in a full composer toolbar. */
+  size?: "xs" | "sm";
   /** Tokens currently counted against the window. */
   used: number;
   /** Total context window size in tokens. */
@@ -74,6 +76,7 @@ function clampPercent(used: number, limit: number) {
  */
 export function Context({
   label,
+  size = "xs",
   used,
   limit,
   title = "Context",
@@ -97,9 +100,9 @@ export function Context({
           render={
             <Button
               variant="ghost"
-              size="xs"
+              size={size}
               aria-label={`${label}: ${percent}%`}
-              className="gap-1.5 px-2 text-label-sm text-content-secondary hover:text-content-primary"
+              className="gap-1.5 text-label-sm text-content-secondary hover:text-content-primary"
             />
           }
         >

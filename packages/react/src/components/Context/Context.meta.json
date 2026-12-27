@@ -30,7 +30,7 @@
     "label": "label 必填，成为触发器与卡片的无障碍名称。",
     "values": "used 与 limit 传入真实 token 数；组件只读显示，不自行计算 tokenizer。",
     "breakdown": "items 可选，回调方负责按需要排序；每项需唯一 id 与可见 label。",
-    "shape": "触发器使用 Button xs 全圆角，卡片使用 rounded-lg 与 elevation-overlay；不使用环形或圆点。"
+    "shape": "触发器使用全圆角 Button：默认 xs（28px），传入 size=\"sm\" 时与 PromptInput 工具栏的 40px 控件对齐；卡片使用 rounded-lg 与 elevation-overlay，不使用环形或圆点。"
   },
   "aliases": ["context window", "token usage", "usage popover"],
   "replaces": ["手写 token 百分比圆环"],

@@ -2,14 +2,21 @@
   "action": {
     "label": "动作",
     "linkLabel": "Button 文档 →",
-    "buttons": { "draft": "保存草稿", "export": "导出" },
+    "buttons": {
+      "draft": "保存草稿",
+      "export": "导出"
+    },
     "status": {
       "draft": "已保存草稿",
       "export": "已准备导出",
       "idle": "未触发动作"
     },
     "filters": ["全部", "进行中", "已归档"],
-    "statusLine": "{action} · 筛选：{filter}"
+    "statusLine": "{action} · 筛选：{filter}",
+    "pin": {
+      "pin": "固定草稿",
+      "unpin": "取消固定"
+    }
   },
   "form": {
     "label": "表单",
@@ -31,7 +38,10 @@
     "label": "浮层",
     "linkLabel": "Dialog 文档 →",
     "toastButton": "显示通知",
-    "toast": { "title": "已保存", "description": "项目设置已更新。" },
+    "toast": {
+      "title": "已保存",
+      "description": "项目设置已更新。"
+    },
     "dialog": {
       "trigger": "打开对话框",
       "title": "关于 bdesign",
@@ -47,42 +57,14 @@
     "initial": "未选择",
     "lastSelected": "菜单上次选择：{value}"
   },
-  "conversation": {
-    "label": "对话",
-    "linkLabel": "Questionnaire 文档 →",
-    "question": {
-      "header": "下一步",
-      "question": "先从哪里开始了解 bdesign？",
-      "detail": "选择一个方向，或输入自己的问题。",
-      "options": [
-        { "label": "快速开始", "description": "两种安装方式与使用示例。" },
-        { "label": "组件目录", "description": "用法、props 与在线演示。" },
-        { "label": "DESIGN.md", "description": "token、文案与校验规则。" }
-      ],
-      "customPlaceholder": "输入其他方向…"
-    },
-    "labels": {
-      "card": "bdesign 入门问题",
-      "submit": "发送答案",
-      "skip": "跳过",
-      "dismiss": "关闭问题",
-      "collapse": "收起问题",
-      "expand": "展开问题",
-      "other": "其他答案",
-      "answer": "你的回答"
-    },
-    "answersSent": "答案已发送",
-    "unanswered": "未作答",
-    "skipped": "已跳过",
-    "otherPrefix": "其他：",
-    "separator": "，",
-    "askAgain": "重新提问"
-  },
   "feedback": {
     "label": "反馈",
     "linkLabel": "Tabs 文档 →",
     "tabsAria": "反馈示例",
-    "tabs": { "progress": "进度", "loading": "加载" },
+    "tabs": {
+      "progress": "进度",
+      "loading": "加载"
+    },
     "progressLabel": "索引 25 个来源",
     "ringLabel": "已校验组件",
     "loadingText": "正在载入预览…"
@@ -100,5 +82,195 @@
       "body": "正文 14/20",
       "code": "const token"
     }
+  },
+  "workspace": {
+    "label": "项目工作区",
+    "linkLabel": "Avatar 文档 →",
+    "taskTitle": "同步重试",
+    "taskMeta": "WEB-214 · 2 分钟前更新",
+    "statusOpen": "评审中",
+    "statusDone": "已完成",
+    "markDoneLabel": "标记任务完成",
+    "reopenLabel": "重新打开任务",
+    "statusOpenLine": "等待评审 · 4 / 5 项任务已完成",
+    "statusDoneLine": "已标记完成 · 4 / 5 项任务已完成",
+    "members": [
+      {
+        "id": "maya",
+        "name": "Maya Chen",
+        "fallback": "MC",
+        "statusLabel": "在线",
+        "statusTone": "success",
+        "note": "维护同步管线，本周期交付了 12 个组件。",
+        "role": "维护者"
+      },
+      {
+        "id": "theo",
+        "name": "Theo Park",
+        "fallback": "TP",
+        "statusLabel": "离开",
+        "statusTone": "warning",
+        "note": "评审界面变更并持续维护更新日志。",
+        "role": "评审者"
+      }
+    ]
+  },
+  "promptComposer": {
+    "label": "提示词输入区",
+    "badge": "AI 场景",
+    "linkLabel": "Prompt 文档 →",
+    "input": {
+      "label": "消息",
+      "placeholder": "继续提问…",
+      "submitLabel": "发送",
+      "stopLabel": "停止生成",
+      "keyboardHint": "按 Enter 发送，Shift+Enter 换行。",
+      "addAttachmentLabel": "添加附件"
+    },
+    "context": {
+      "label": "上下文用量",
+      "title": "上下文",
+      "usageLabel": "上下文用量",
+      "breakdownLabel": "token 分类",
+      "used": 97000,
+      "limit": 128000,
+      "items": [
+        {
+          "id": "system",
+          "label": "系统提示词",
+          "tokens": 4200
+        },
+        {
+          "id": "tools",
+          "label": "工具",
+          "tokens": 6800
+        },
+        {
+          "id": "messages",
+          "label": "消息",
+          "tokens": 74200
+        },
+        {
+          "id": "attachments",
+          "label": "附件",
+          "tokens": 11800
+        }
+      ]
+    },
+    "selector": {
+      "label": "模型与强度",
+      "modelLabel": "模型",
+      "effortLabel": "推理强度",
+      "models": [
+        {
+          "id": "wrenfield-2",
+          "label": "Wrenfield 2"
+        },
+        {
+          "id": "wrenfield-1",
+          "label": "Wrenfield 1"
+        }
+      ],
+      "efforts": [
+        {
+          "id": "low",
+          "label": "低"
+        },
+        {
+          "id": "medium",
+          "label": "中"
+        },
+        {
+          "id": "high",
+          "label": "高"
+        }
+      ]
+    },
+    "attachments": [
+      {
+        "id": "brief",
+        "label": "brief.pdf"
+      },
+      {
+        "id": "notes",
+        "label": "notes.md"
+      },
+      {
+        "id": "data",
+        "label": "data.csv"
+      }
+    ],
+    "turns": [
+      {
+        "id": "angle",
+        "user": "发布邮件应该以哪个角度开场？",
+        "assistant": "以 **寒冷天气下的续航** 开场——约 40% 的买家提问围绕它。"
+      },
+      {
+        "id": "outline",
+        "user": "把它整理成三部分大纲。",
+        "assistant": "1. 寒冷天气续航\n2. 真实充电时长\n3. 耗电的五个习惯"
+      },
+      {
+        "id": "draft",
+        "user": "用附件里的 brief 来写开头。",
+        "files": ["brief.pdf"],
+        "assistant": "已根据 brief.pdf 起草开头，等你审阅。"
+      },
+      {
+        "id": "subject",
+        "user": "精简主题行。",
+        "assistant": "**更温暖的骑行，从这里开始**——发布周 8 折。"
+      },
+      {
+        "id": "comparison",
+        "user": "加入充电时长对比。",
+        "assistant": "充电对比：\n\n1. 标准充电——4.5 小时\n2. 快充——90 分钟\n3. 低温快充——110 分钟"
+      },
+      {
+        "id": "fast-charge",
+        "user": "在开头提到 90 分钟快充。",
+        "assistant": "已在开头段落补充：**90 分钟快充**，紧邻寒冷天气续航的卖点。"
+      },
+      {
+        "id": "tone",
+        "user": "语气再平静一些。",
+        "assistant": "改成更平静、更事实的语气：**续航稳定，充电迅速，减少规划焦虑。**"
+      },
+      {
+        "id": "subject-lines",
+        "user": "给我三个主题行建议。",
+        "assistant": "1. **更温暖的骑行，从这里开始**\n2. **发布周 8 折**\n3. **寒冷天气续航，实测数据**"
+      }
+    ],
+    "suggestions": [
+      {
+        "id": "subject",
+        "label": "更短的主题行",
+        "prompt": "把主题行缩短到五个词。",
+        "reply": "**更温暖的骑行，8 折优惠**——五个词直接说利益点。"
+      },
+      {
+        "id": "charging",
+        "label": "对比充电时长",
+        "prompt": "对比三款电芯的充电时长。",
+        "reply": "充电对比：\n\n1. 标准充电——4.5 小时\n2. 快充——90 分钟\n3. 低温快充——110 分钟"
+      },
+      {
+        "id": "discount",
+        "label": "首行突出发布优惠",
+        "prompt": "把发布周 8 折写进第一行。",
+        "reply": "首行直接给出优惠：**发布周 8 折**。"
+      }
+    ],
+    "replies": {
+      "withFiles": "已读取 {files}，使用 **{model} · {effort}**。可以开始起草了。",
+      "fallback": "已用 **{model} · {effort}** 起草。告诉我你想展开哪个角度。"
+    },
+    "conversationLabel": "输入区对话",
+    "assistantLabel": "助手回答",
+    "railLabel": "对话消息迷你地图",
+    "suggestionsLabel": "后续建议",
+    "attachmentOnly": "仅附件"
   }
 }
