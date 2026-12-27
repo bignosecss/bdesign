@@ -415,7 +415,7 @@
         "heading": "Recording: question card",
         "description": "One question at a time; options use native radios and checkboxes. Single-choice advances automatically after a short pause on non-final questions, and the last requires an explicit submit.",
         "videoLabel": "Questionnaire interaction recording",
-        "videoCaption": "Single-choice auto-advance, multi-choice and custom answers, collapse and expand, and submitting the answer batch; muted, 60\u00a0fps, 11.6\u00a0seconds."
+        "videoCaption": "Single-choice auto-advance, multi-choice and custom answers, collapse and expand, and submitting the answer batch; muted, 60 fps, 11.6 seconds."
       }
     },
     "limits": {
@@ -708,7 +708,7 @@
         "heading": "Recording: message minimap",
         "description": "The pointer slides along the rail to preview each user message, then clicks the 4th tick to jump to that message.",
         "videoLabel": "Message minimap interaction recording",
-        "videoCaption": "Hover preview, click the 4th tick to jump, and fade out on leave; muted, 60\u00a0fps, 6.3\u00a0seconds."
+        "videoCaption": "Hover preview, click the 4th tick to jump, and fade out on leave; muted, 60 fps, 6.3 seconds."
       }
     },
     "limits": {
@@ -1396,6 +1396,181 @@
       "trigger": "When both models and efforts are passed they share one trigger to save toolbar width; with one group only that label shows.",
       "groups": "Each group needs at least one option; a group without options is not rendered.",
       "label": "label is required for the trigger and menu names; the visible selection stays inside the accessible name for label-in-name."
+    }
+  },
+  "context": {
+    "description": "Compact context-window meter: the trigger shows title and percent used; hover or focus opens a card with a determinate progress bar and optional token breakdown.",
+    "whenToUse": "Show real context-window usage in the composer toolbar or conversation footer and let readers inspect token totals and a breakdown on hover or focus.",
+    "whenNotToUse": [
+      {
+        "case": "A simple status label with no detail.",
+        "useInstead": "Badge"
+      },
+      {
+        "case": "Waiting with no known amount.",
+        "useInstead": "StatusIndicator"
+      },
+      {
+        "case": "Confirming or entering settings.",
+        "useInstead": "Dialog"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "resting": "Shows the context icon, title and percentage; aria-label carries the full percentage.",
+      "open": "Hover, focus or click opens the card: title, used / limit, determinate Progress bar and optional breakdown list.",
+      "clamped": "Non-positive or non-finite values clamp to 0% and render safely.",
+      "reduced-motion": "Hover card keeps opacity and scale only and appears instantly under reduced motion; the bar changes without transition."
+    },
+    "example": "<Context label=\"Context usage\" used={42000} limit={128000} items={[{ id: \"messages\", label: \"Messages\", tokens: 31200 }]} />",
+    "counterExample": "<Context label=\"\" used={-10} limit={0} /> (label is required; invalid values clamp to 0%)",
+    "limits": {
+      "label": "label is required and names both the trigger and the card.",
+      "values": "used and limit are real token counts; the component reads them and does not run a tokenizer.",
+      "breakdown": "items are optional; the caller sorts them and supplies unique ids plus labels.",
+      "shape": "The trigger uses a full-radius Button xs; the card uses rounded-lg and elevation-overlay, never a ring or dots."
+    }
+  },
+  "diff": {
+    "description": "Read-only unified diff surface: optional path header, old/new line gutters, aria-hidden +/− markers and line content; added and removed lines use success/error container tones.",
+    "whenToUse": "Show a selected file's added and removed lines beside a FileTree or change summary without leaving the conversation.",
+    "whenNotToUse": [
+      {
+        "case": "A full static code snippet instead of line changes.",
+        "useInstead": "CodeBlock"
+      },
+      {
+        "case": "Editable content.",
+        "useInstead": "Textarea"
+      },
+      {
+        "case": "The file tree itself.",
+        "useInstead": "FileTree"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "added": "Added line: success container background and foreground, + marker, screen readers hear Added first.",
+      "removed": "Removed line: error container background and foreground, − marker, screen readers hear Removed first.",
+      "context": "Context line: surface.raised background with content.primary text.",
+      "header": "Shows a 40px header when path or meta is passed; omits it when both are absent.",
+      "overflow": "Long lines stay on one line inside an internal horizontal scroller.",
+      "reduced-motion": "The component has no animation and looks identical under reduced motion."
+    },
+    "example": "<Diff label=\"Change in src/app.tsx\" path=\"src/app.tsx\" lines={[{ type: \"context\", oldLine: 1, newLine: 1, content: \"const ready = true;\" }, { type: \"added\", newLine: 2, content: \"return ready;\" }]} />",
+    "counterExample": "<Diff label=\"Change\" lines={[{ type: \"added\", newLine: 1, content: \"+const x = 1;\" }]} /> (content must not include the + prefix)",
+    "limits": {
+      "label": "label is required and names the Diff surface.",
+      "lines": "The caller supplies ordered lines; the component does not compute diffs or read files.",
+      "prefix": "Line content excludes the +/− prefix; gutters and markers are hidden from assistive tech and added/removed words are supplied through sr-only text.",
+      "palette": "Added and removed lines only use success and error container tokens, never raw red or green."
+    }
+  },
+  "file-tree": {
+    "description": "Changed-files tree grouped by path segments: folders toggle in place and file rows show a letter status, optional stats and selection.",
+    "whenToUse": "After an agent edits multiple files, show added, modified, removed and renamed files in a compact tree and let readers select a file for its diff.",
+    "whenNotToUse": [
+      {
+        "case": "Showing one code snippet or diff body.",
+        "useInstead": "CodeBlock"
+      },
+      {
+        "case": "A plain list of links.",
+        "useInstead": "Sources"
+      },
+      {
+        "case": "A full file browser with filesystem operations.",
+        "useInstead": "Card"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "expanded": "Folders start expanded; clicking a folder row toggles it in place and updates aria-expanded.",
+      "selected": "The file matching selectedId uses the surface.muted background and aria-current=\"true\".",
+      "static": "Without onSelect, file rows render as static divs instead of buttons.",
+      "status": "Status is an A / M / D / R letter before the file name with an adjacent sr-only status word, never a colored dot.",
+      "empty": "Renders nothing when items is empty.",
+      "reduced-motion": "Color and chevron rotation transitions are removed while toggles and selection still update instantly."
+    },
+    "example": "<FileTree label=\"Changed files\" selectedId=\"chat\" onSelect={setSelected} items={[{ id: \"chat\", path: \"src/chat.tsx\", status: \"modified\", meta: \"+12 −4\" }]} />",
+    "counterExample": "<FileTree label=\"Changed files\" items={[{ id: \"a\", path: \"src/a.ts\", status: \"added\" }]} /> (no buttons are rendered without onSelect)",
+    "limits": {
+      "label": "label is required and names the file list.",
+      "paths": "Paths use forward slashes; the component groups them by path segment and never touches the filesystem.",
+      "ids": "Every item id must be unique; onSelect returns that id.",
+      "shape": "Rows use rounded-md surface buttons explicitly marked data-shape=\"surface\", never full-round action buttons."
+    }
+  },
+  "subagent": {
+    "description": "A delegated subagent task as a flat Trace row: fork icon, status, title, agent metadata, optional action and collapsible returned work or result.",
+    "whenToUse": "When the parent thread delegates an independent task to a child agent, show the task, status, role or tool count in one row and expand for child work or result.",
+    "whenNotToUse": [
+      {
+        "case": "The parent's own single step.",
+        "useInstead": "Trace"
+      },
+      {
+        "case": "An ordered list of tool calls.",
+        "useInstead": "ToolTimeline"
+      },
+      {
+        "case": "A static note card.",
+        "useInstead": "Card"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "Queued: fork icon, secondary title, sr-only Queued suffix.",
+      "running": "Running: title shimmer; the fork icon stays secondary; shimmer stops under reduced motion.",
+      "done": "Done: fork icon and secondary title settle with a Done suffix.",
+      "error": "Error: fork icon and title turn error color.",
+      "collapsed": "Collapsed by default: only the task title row, meta and optional action show.",
+      "expanded": "Expanded content sits under the left hairline and transitions opacity and translate only.",
+      "reduced-motion": "Chevron, panel and shimmer stop moving while status text stays readable."
+    },
+    "example": "<Subagent title=\"Audit the auth middleware\" status=\"running\" meta=\"Explore agent · 4 tool calls\">…</Subagent>",
+    "counterExample": "<Subagent title=\"Audit auth\" status=\"running\" action={<button>Open</button>} /> (action is rendered outside the disclosure trigger)",
+    "limits": {
+      "title": "title is required; task titles truncate on one line while assistive tech reads the full text.",
+      "meta": "meta carries the agent role, tool count or short progress, not the result.",
+      "children": "Expanded content carries child logs or the returned result; do not nest another Card.",
+      "action": "action renders as a sibling of the disclosure trigger so buttons never nest."
+    }
+  },
+  "test-results": {
+    "description": "Flat test results list: optional heading, summary and rerun action; each row pairs a bare status icon and sr-only status word with the test name, duration and failure output.",
+    "whenToUse": "After an agent runs tests, show passed, failed, skipped and running tests in a compact list with failure detail under the matching row.",
+    "whenNotToUse": [
+      {
+        "case": "Streaming raw terminal output.",
+        "useInstead": "Terminal"
+      },
+      {
+        "case": "Ordered multi-step tool progress.",
+        "useInstead": "ToolTimeline"
+      },
+      {
+        "case": "A static explanation card.",
+        "useInstead": "Card"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "passed": "Passed: bare check icon in success color and test name in content.primary.",
+      "failed": "Failed: bare X icon and test name in error color; failure output sits indented under the row with a left hairline.",
+      "skipped": "Skipped: bare dash icon with secondary test name.",
+      "running": "Running: spinning arc; under reduced motion it stays still and the status word carries the state.",
+      "queued": "Queued: bare clock icon with secondary test name.",
+      "summary": "The header row shows optional heading, summary and trailing action; it is omitted when all three are absent.",
+      "reduced-motion": "The spinner stops and no transitions run; status words and failure output remain visible."
+    },
+    "example": "<TestResults label=\"Test suite\" heading=\"Tests\" summary=\"1 passed · 1 failed\" items={[{ id: \"sync\", name: \"retries a failed sync\", status: \"passed\", duration: \"8ms\" }, { id: \"banner\", name: \"renders a sync banner\", status: \"failed\", duration: \"14ms\", failure: \"Expected ‘Saved’\" }]} />",
+    "counterExample": "<TestResults label=\"\" items={[]} /> (label is required; failure output belongs on the matching item)",
+    "limits": {
+      "label": "label is required and names the results list.",
+      "status": "Every status has a visible icon and an sr-only status word; color is never the only signal.",
+      "failure": "failure renders only under its row in monospace error text, never inside the heading.",
+      "action": "action sits at the end of the header row, such as a rerun Button; the component never runs tests or reads result files."
     }
   }
 }

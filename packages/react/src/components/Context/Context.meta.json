@@ -1,0 +1,56 @@
+{
+  "name": "Context",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.8.0",
+  "description": "紧凑的上下文窗口用量控件：触发按钮显示标题与百分比，悬停或聚焦弹出确定进度条和可选的 token 分类明细。",
+  "whenToUse": "在 composer 工具栏或对话页脚显示真实上下文占用，并让用户悬停或聚焦查看当前 token 用量与分类明细时。",
+  "whenNotToUse": [
+    {
+      "case": "进度可以简单写成文本且不需要明细",
+      "useInstead": "Badge"
+    },
+    {
+      "case": "工作没有已知完成度，只需要状态词",
+      "useInstead": "StatusIndicator"
+    },
+    {
+      "case": "确认或输入设置",
+      "useInstead": "Dialog"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "resting": "默认只显示 Context 图标、标题与百分比，aria-label 包含完整用量。",
+    "open": "悬停、聚焦或点击触发器打开用量卡：标题、used / limit、确定进度条与可选分类列表。",
+    "clamped": "used 小于 0、limit 非正或非数字时按 0% 显示，不抛错也不渲染负数进度。",
+    "reduced-motion": "浮层只做 opacity / scale，reduced motion 下立即显示与消失；进度条变化不做过渡。"
+  },
+  "limits": {
+    "label": "label 必填，成为触发器与卡片的无障碍名称。",
+    "values": "used 与 limit 传入真实 token 数；组件只读显示，不自行计算 tokenizer。",
+    "breakdown": "items 可选，回调方负责按需要排序；每项需唯一 id 与可见 label。",
+    "shape": "触发器使用 Button xs 全圆角，卡片使用 rounded-lg 与 elevation-overlay；不使用环形或圆点。"
+  },
+  "aliases": ["context window", "token usage", "usage popover"],
+  "replaces": ["手写 token 百分比圆环"],
+  "example": "<Context label=\"Context usage\" used={42000} limit={128000} items={[{ id: \"messages\", label: \"Messages\", tokens: 31200 }]} />",
+  "counterExample": "<Context label=\"\" used={-10} limit={0} />（label 必填；非法数值按 0% 显示）",
+  "tokens": [
+    "--surface-muted",
+    "--content-primary",
+    "--content-secondary",
+    "--accent-base",
+    "--border-default",
+    "--focus-ring",
+    "--rounded-full",
+    "--rounded-lg",
+    "--text-caption",
+    "--text-label-sm",
+    "--text-body-sm",
+    "--font-mono",
+    "--elevation-overlay-shadow",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function"
+  ]
+}

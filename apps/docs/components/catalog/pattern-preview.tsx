@@ -14,7 +14,12 @@ type PatternSlug =
   | "long-conversation"
   | "basic-answer"
   | "coding-agent"
-  | "composer";
+  | "composer"
+  | "queue"
+  | "subagent"
+  | "context"
+  | "file-changes"
+  | "test-results";
 type PatternDemo = ComponentType<Record<string, never>>;
 
 function PatternLoading() {
@@ -91,6 +96,41 @@ const PATTERN_DEMOS: Record<Locale, Record<PatternSlug, PatternDemo>> = {
         })),
       { ssr: false, loading: PatternLoading },
     ),
+    queue: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-queue.demo.en").then((module) => ({
+          default: module.QueueFlow,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    subagent: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-subagent.demo.en").then((module) => ({
+          default: module.SubagentDelegation,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    context: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-context.demo.en").then((module) => ({
+          default: module.ContextBudget,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    "file-changes": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-file-changes.demo.en").then((module) => ({
+          default: module.FileChanges,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    "test-results": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-test-results.demo.en").then((module) => ({
+          default: module.TestResultsFlow,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
   },
   "zh-CN": {
     "research-answer": dynamic(
@@ -153,6 +193,41 @@ const PATTERN_DEMOS: Record<Locale, Record<PatternSlug, PatternDemo>> = {
       () =>
         import("@/components/pattern-demos/ai-composer.demo").then((module) => ({
           default: module.Composer,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    queue: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-queue.demo").then((module) => ({
+          default: module.QueueFlow,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    subagent: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-subagent.demo").then((module) => ({
+          default: module.SubagentDelegation,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    context: dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-context.demo").then((module) => ({
+          default: module.ContextBudget,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    "file-changes": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-file-changes.demo").then((module) => ({
+          default: module.FileChanges,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    "test-results": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-test-results.demo").then((module) => ({
+          default: module.TestResultsFlow,
         })),
       { ssr: false, loading: PatternLoading },
     ),

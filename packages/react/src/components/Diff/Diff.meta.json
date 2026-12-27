@@ -1,0 +1,57 @@
+{
+  "name": "Diff",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.8.0",
+  "description": "只读统一 Diff 表面：可选文件路径头、旧/新行号栏、无障碍隐藏的 +/- 标记与行内容；新增/删除行用 success/error 语义容器着色。",
+  "whenToUse": "在 FileTree 或改动摘要旁展示选中文件的真实增删行，让读者在不离开对话的情况下检查改动。",
+  "whenNotToUse": [
+    {
+      "case": "整段普通代码而不是逐行改动",
+      "useInstead": "CodeBlock"
+    },
+    {
+      "case": "需要编辑内容",
+      "useInstead": "Textarea"
+    },
+    {
+      "case": "文件列表或树本身",
+      "useInstead": "FileTree"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "added": "新增行：success 容器背景与前景色，前缀 +，屏幕阅读器先读 Added。",
+    "removed": "删除行：error 容器背景与前景色，前缀 -，屏幕阅读器先读 Removed。",
+    "context": "上下文行：surface.raised 背景与 content.primary 文本。",
+    "header": "传入 path 或 meta 时显示 40px 头部；都没有时只显示行列表。",
+    "overflow": "长行不换行，在组件内部横向滚动，不撑破外层内容列。",
+    "reduced-motion": "组件没有动画，reduced motion 下外观完全一致。"
+  },
+  "limits": {
+    "label": "label 必填，成为 Diff 表面的无障碍名称。",
+    "lines": "lines 由调用方按顺序提供；组件不做 Diff 算法，也不读取文件。",
+    "prefix": "每行 content 不包含 +/- 前缀；前缀与行号对辅助技术隐藏，增删含义通过 sr-only 文本补充。",
+    "palette": "新增/删除只用 success/error 容器 token，不使用原始红绿颜色。"
+  },
+  "aliases": ["unified diff", "code diff", "patch view"],
+  "replaces": ["手写红绿 Diff 表格"],
+  "example": "<Diff label=\"Change in src/app.tsx\" path=\"src/app.tsx\" lines={[{ type: \"context\", oldLine: 1, newLine: 1, content: \"const ready = true;\" }, { type: \"added\", newLine: 2, content: \"return ready;\" }]} />",
+  "counterExample": "<Diff label=\"Change\" lines={[{ type: \"added\", newLine: 1, content: \"+const x = 1;\" }]} />（content 不要自带 + 前缀）",
+  "tokens": [
+    "--surface-raised",
+    "--border-default",
+    "--content-primary",
+    "--content-secondary",
+    "--content-tertiary",
+    "--success-container",
+    "--success-container-foreground",
+    "--error-container",
+    "--error-container-foreground",
+    "--rounded-lg",
+    "--font-mono",
+    "--text-code",
+    "--text-caption",
+    "--text-label-sm"
+  ]
+}

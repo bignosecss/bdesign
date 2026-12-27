@@ -1890,6 +1890,398 @@ export const registry: RegistryEntry[] = [
     ]
   },
   {
+    "name": "Context",
+    "slug": "context",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.8.0",
+    "description": "紧凑的上下文窗口用量控件：触发按钮显示标题与百分比，悬停或聚焦弹出确定进度条和可选的 token 分类明细。",
+    "meta": {
+      "name": "Context",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.8.0",
+      "description": "紧凑的上下文窗口用量控件：触发按钮显示标题与百分比，悬停或聚焦弹出确定进度条和可选的 token 分类明细。",
+      "whenToUse": "在 composer 工具栏或对话页脚显示真实上下文占用，并让用户悬停或聚焦查看当前 token 用量与分类明细时。",
+      "whenNotToUse": [
+        {
+          "case": "进度可以简单写成文本且不需要明细",
+          "useInstead": "Badge"
+        },
+        {
+          "case": "工作没有已知完成度，只需要状态词",
+          "useInstead": "StatusIndicator"
+        },
+        {
+          "case": "确认或输入设置",
+          "useInstead": "Dialog"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "resting": "默认只显示 Context 图标、标题与百分比，aria-label 包含完整用量。",
+        "open": "悬停、聚焦或点击触发器打开用量卡：标题、used / limit、确定进度条与可选分类列表。",
+        "clamped": "used 小于 0、limit 非正或非数字时按 0% 显示，不抛错也不渲染负数进度。",
+        "reduced-motion": "浮层只做 opacity / scale，reduced motion 下立即显示与消失；进度条变化不做过渡。"
+      },
+      "limits": {
+        "label": "label 必填，成为触发器与卡片的无障碍名称。",
+        "values": "used 与 limit 传入真实 token 数；组件只读显示，不自行计算 tokenizer。",
+        "breakdown": "items 可选，回调方负责按需要排序；每项需唯一 id 与可见 label。",
+        "shape": "触发器使用 Button xs 全圆角，卡片使用 rounded-lg 与 elevation-overlay；不使用环形或圆点。"
+      },
+      "aliases": [
+        "context window",
+        "token usage",
+        "usage popover"
+      ],
+      "replaces": [
+        "手写 token 百分比圆环"
+      ],
+      "example": "<Context label=\"Context usage\" used={42000} limit={128000} items={[{ id: \"messages\", label: \"Messages\", tokens: 31200 }]} />",
+      "counterExample": "<Context label=\"\" used={-10} limit={0} />（label 必填；非法数值按 0% 显示）",
+      "tokens": [
+        "--surface-muted",
+        "--content-primary",
+        "--content-secondary",
+        "--accent-base",
+        "--border-default",
+        "--focus-ring",
+        "--rounded-full",
+        "--rounded-lg",
+        "--text-caption",
+        "--text-label-sm",
+        "--text-body-sm",
+        "--font-mono",
+        "--elevation-overlay-shadow",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name of the usage trigger and card. Required."
+      },
+      {
+        "name": "used",
+        "type": "number",
+        "required": true,
+        "description": "Tokens currently counted against the window."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "required": true,
+        "description": "Total context window size in tokens."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Context",
+        "description": "Visible trigger label. Defaults to \"Context\"."
+      },
+      {
+        "name": "items",
+        "type": "ContextBreakdownItem[]",
+        "required": false,
+        "description": "Optional token breakdown rows shown in the card, largest listed first by the caller."
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "required": false,
+        "defaultValue": "tokens",
+        "description": "Unit shown after token counts. Defaults to \"tokens\"."
+      },
+      {
+        "name": "usageLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Context usage",
+        "description": "Progress bar label inside the card. Defaults to \"Context usage\"."
+      },
+      {
+        "name": "breakdownLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Token breakdown",
+        "description": "Accessible name of the breakdown list. Defaults to \"Token breakdown\"."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Start the usage card open when uncontrolled."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the wrapper."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "ContextUsage",
+        "code": "export const ContextUsage = () => (\n  <div className=\"flex w-full max-w-lg items-center justify-between gap-3\">\n    <p className=\"min-w-0 text-body-sm text-content-secondary\">\n      上下文用量放在 composer 工具栏的末尾。\n    </p>\n    <Context\n      label=\"上下文用量\"\n      title=\"上下文\"\n      unit=\"tokens\"\n      usageLabel=\"上下文用量\"\n      breakdownLabel=\"Token 分类\"\n      used={42000}\n      limit={128000}\n      items={[\n        { id: \"system\", label: \"系统提示词\", tokens: 4200 },\n        { id: \"tools\", label: \"工具\", tokens: 6800 },\n        { id: \"messages\", label: \"消息\", tokens: 25100 },\n        { id: \"attachments\", label: \"附件\", tokens: 5900 },\n      ]}\n    />\n  </div>\n);"
+      }
+    ]
+  },
+  {
+    "name": "Diff",
+    "slug": "diff",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.8.0",
+    "description": "只读统一 Diff 表面：可选文件路径头、旧/新行号栏、无障碍隐藏的 +/- 标记与行内容；新增/删除行用 success/error 语义容器着色。",
+    "meta": {
+      "name": "Diff",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.8.0",
+      "description": "只读统一 Diff 表面：可选文件路径头、旧/新行号栏、无障碍隐藏的 +/- 标记与行内容；新增/删除行用 success/error 语义容器着色。",
+      "whenToUse": "在 FileTree 或改动摘要旁展示选中文件的真实增删行，让读者在不离开对话的情况下检查改动。",
+      "whenNotToUse": [
+        {
+          "case": "整段普通代码而不是逐行改动",
+          "useInstead": "CodeBlock"
+        },
+        {
+          "case": "需要编辑内容",
+          "useInstead": "Textarea"
+        },
+        {
+          "case": "文件列表或树本身",
+          "useInstead": "FileTree"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "added": "新增行：success 容器背景与前景色，前缀 +，屏幕阅读器先读 Added。",
+        "removed": "删除行：error 容器背景与前景色，前缀 -，屏幕阅读器先读 Removed。",
+        "context": "上下文行：surface.raised 背景与 content.primary 文本。",
+        "header": "传入 path 或 meta 时显示 40px 头部；都没有时只显示行列表。",
+        "overflow": "长行不换行，在组件内部横向滚动，不撑破外层内容列。",
+        "reduced-motion": "组件没有动画，reduced motion 下外观完全一致。"
+      },
+      "limits": {
+        "label": "label 必填，成为 Diff 表面的无障碍名称。",
+        "lines": "lines 由调用方按顺序提供；组件不做 Diff 算法，也不读取文件。",
+        "prefix": "每行 content 不包含 +/- 前缀；前缀与行号对辅助技术隐藏，增删含义通过 sr-only 文本补充。",
+        "palette": "新增/删除只用 success/error 容器 token，不使用原始红绿颜色。"
+      },
+      "aliases": [
+        "unified diff",
+        "code diff",
+        "patch view"
+      ],
+      "replaces": [
+        "手写红绿 Diff 表格"
+      ],
+      "example": "<Diff label=\"Change in src/app.tsx\" path=\"src/app.tsx\" lines={[{ type: \"context\", oldLine: 1, newLine: 1, content: \"const ready = true;\" }, { type: \"added\", newLine: 2, content: \"return ready;\" }]} />",
+      "counterExample": "<Diff label=\"Change\" lines={[{ type: \"added\", newLine: 1, content: \"+const x = 1;\" }]} />（content 不要自带 + 前缀）",
+      "tokens": [
+        "--surface-raised",
+        "--border-default",
+        "--content-primary",
+        "--content-secondary",
+        "--content-tertiary",
+        "--success-container",
+        "--success-container-foreground",
+        "--error-container",
+        "--error-container-foreground",
+        "--rounded-lg",
+        "--font-mono",
+        "--text-code",
+        "--text-caption",
+        "--text-label-sm"
+      ]
+    },
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name of the diff surface. Required."
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "required": false,
+        "description": "Visible file path in the header; the header is omitted when path and meta are absent."
+      },
+      {
+        "name": "meta",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Optional trailing header metadata, such as \"+3 −1\"."
+      },
+      {
+        "name": "lines",
+        "type": "DiffLine[]",
+        "required": true,
+        "description": "Ordered diff lines."
+      },
+      {
+        "name": "labels",
+        "type": "DiffLabels",
+        "required": false,
+        "description": "Localized assistive prefixes for added and removed lines."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the surface."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "UnifiedDiff",
+        "code": "export const UnifiedDiff = () => (\n  <div className=\"w-full max-w-lg\">\n    <Diff\n      label=\"src/sync.ts 的改动\"\n      path=\"src/sync.ts\"\n      meta=\"+1 −1\"\n      lines={LINES}\n      labels={{ added: \"新增\", removed: \"删除\" }}\n    />\n  </div>\n);"
+      }
+    ]
+  },
+  {
+    "name": "FileTree",
+    "slug": "file-tree",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.8.0",
+    "description": "按路径分组改动文件树的扁平列表：文件夹原地展开/折叠，文件行显示字母状态与可选统计，可选中文件。",
+    "meta": {
+      "name": "FileTree",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.8.0",
+      "description": "按路径分组改动文件树的扁平列表：文件夹原地展开/折叠，文件行显示字母状态与可选统计，可选中文件。",
+      "whenToUse": "Agent 修改多个文件后，用紧凑树展示新增、修改、删除与重命名的文件，并允许选择文件查看对应 Diff。",
+      "whenNotToUse": [
+        {
+          "case": "展示单段代码或 Diff 内容",
+          "useInstead": "CodeBlock"
+        },
+        {
+          "case": "只是普通链接列表",
+          "useInstead": "Sources"
+        },
+        {
+          "case": "需要完整文件浏览器或真实文件系统操作",
+          "useInstead": "Card"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "expanded": "文件夹默认展开；点击文件夹按钮原地折叠或展开，aria-expanded 同步更新。",
+        "selected": "selectedId 对应的文件行使用 surface.muted 背景并带 aria-current=\"true\"。",
+        "static": "未提供 onSelect 时文件行是静态 div，不进入 tab 顺序也不伪装成按钮。",
+        "status": "状态只在文件名前显示 A / M / D / R 字母，紧邻 sr-only 状态词，不使用彩色圆点。",
+        "empty": "items 为空时不渲染任何内容。",
+        "reduced-motion": "颜色与 chevron 旋转过渡移除，展开与选中状态仍立即更新。"
+      },
+      "limits": {
+        "label": "label 必填，成为文件列表的无障碍名称。",
+        "paths": "path 使用正斜杠分隔；组件按路径段自动分组，不访问文件系统。",
+        "ids": "每项 id 必须唯一；onSelect 回传 id，由调用方决定选中的文件。",
+        "shape": "行使用 rounded-md 表面按钮并显式 data-shape=\"surface\"，不改成圆形动作按钮。"
+      },
+      "aliases": [
+        "changed files",
+        "changes tree",
+        "diff file tree"
+      ],
+      "replaces": [
+        "手写文件路径列表 + 状态圆点"
+      ],
+      "example": "<FileTree label=\"Changed files\" selectedId=\"chat\" onSelect={setSelected} items={[{ id: \"chat\", path: \"src/chat.tsx\", status: \"modified\", meta: \"+12 −4\" }]} />",
+      "counterExample": "<FileTree label=\"Changed files\" items={[{ id: \"a\", path: \"src/a.ts\", status: \"added\" }]} onSelect={undefined} />（未提供 onSelect 时不渲染可点击按钮）",
+      "tokens": [
+        "--surface-muted",
+        "--border-default",
+        "--content-primary",
+        "--content-secondary",
+        "--content-tertiary",
+        "--accent-text",
+        "--success-base",
+        "--error-base",
+        "--warning-base",
+        "--focus-ring",
+        "--rounded-md",
+        "--font-mono",
+        "--text-caption",
+        "--text-body-sm",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name of the file list. Required."
+      },
+      {
+        "name": "items",
+        "type": "FileTreeItem[]",
+        "required": true,
+        "description": "File changes to render as a tree grouped by path segments."
+      },
+      {
+        "name": "selectedId",
+        "type": "string",
+        "required": false,
+        "description": "Selected file id; matching file gets aria-current."
+      },
+      {
+        "name": "onSelect",
+        "type": "((id: string) => void)",
+        "required": false,
+        "description": "Called when a file row is activated. Rows are buttons only when provided."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<Record<FileChangeStatus, string>>",
+        "required": false,
+        "description": "Localized status names for assistive text."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the wrapper."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "ChangedFiles",
+        "code": "export const ChangedFiles = () => {\n  const [selected, setSelected] = useState(\"chat\");\n  return (\n    <div className=\"w-full max-w-md\">\n      <FileTree\n        label=\"改动文件\"\n        labels={{ added: \"新增\", modified: \"修改\", removed: \"删除\", renamed: \"重命名\" }}\n        items={FILES}\n        selectedId={selected}\n        onSelect={setSelected}\n      />\n    </div>\n  );\n};"
+      }
+    ]
+  },
+  {
     "name": "InlineCitation",
     "slug": "inline-citation",
     "category": "Conversation",
@@ -3903,6 +4295,160 @@ export const registry: RegistryEntry[] = [
     ]
   },
   {
+    "name": "Subagent",
+    "slug": "subagent",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.8.0",
+    "description": "子 Agent 任务的扁平 Trace 行：分叉图标、状态、标题、agent meta、尾部动作与可折叠的返回工作或结果。",
+    "meta": {
+      "name": "Subagent",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.8.0",
+      "description": "子 Agent 任务的扁平 Trace 行：分叉图标、状态、标题、agent meta、尾部动作与可折叠的返回工作或结果。",
+      "whenToUse": "主线程把一项独立任务委派给子 Agent 时，用一行显示委派任务、运行状态、角色或工具计数，展开查看子线程的工作或返回结果。",
+      "whenNotToUse": [
+        {
+          "case": "主线程自己的单步工作",
+          "useInstead": "Trace"
+        },
+        {
+          "case": "ordered 工具调用列表",
+          "useInstead": "ToolTimeline"
+        },
+        {
+          "case": "静态说明卡片",
+          "useInstead": "Card"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "queued": "等待：分叉图标，标题用次要色，sr-only 补全 Queued。",
+        "running": "执行中：标题带 shimmer，分叉图标用次要色；reduced motion 下 shimmer 静止。",
+        "done": "完成：分叉图标回到次要色，标题为次要色。",
+        "error": "失败：分叉图标与标题使用 error 色。",
+        "collapsed": "默认折叠，只显示一行任务标题、meta 与可选动作。",
+        "expanded": "展开内容缩进在左侧细线下，只有 opacity / translate 过渡。",
+        "reduced-motion": "chevron、面板与 shimmer 全部静止但状态文字仍可读。"
+      },
+      "limits": {
+        "title": "title 必填；任务标题单行省略，完整内容仍可被辅助技术读取。",
+        "meta": "meta 用于 agent 角色、工具数或简短进度；不要把结果放进 meta。",
+        "children": "展开内容承载子线程日志或返回结果；不要嵌套第二个 Card。",
+        "action": "action 渲染在 disclosure trigger 之外，避免按钮嵌套。"
+      },
+      "aliases": [
+        "delegated agent",
+        "child agent",
+        "sub-agent row"
+      ],
+      "replaces": [
+        "手写子 Agent 任务卡片"
+      ],
+      "example": "<Subagent title=\"Audit the auth middleware\" status=\"running\" meta=\"Explore agent · 4 tool calls\" defaultOpen>…</Subagent>",
+      "counterExample": "<Subagent title=\"Audit auth\" status=\"running\" action={<button>Open</button>}>{/* action 不能放在 trigger 内 */}</Subagent>",
+      "tokens": [
+        "--surface-muted",
+        "--border-default",
+        "--content-primary",
+        "--content-secondary",
+        "--content-tertiary",
+        "--success-base",
+        "--error-base",
+        "--focus-ring",
+        "--rounded-md",
+        "--text-caption",
+        "--text-label-sm",
+        "--text-body-sm",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function",
+        "--motion-row-in-duration",
+        "--motion-row-in-timing-function",
+        "--motion-shimmer-duration",
+        "--motion-shimmer-timing-function",
+        "--motion-spin-duration",
+        "--motion-spin-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Task title shown on the row. Required."
+      },
+      {
+        "name": "status",
+        "type": "undefined | \"queued\" | \"running\" | \"done\" | \"error\"",
+        "required": false,
+        "defaultValue": "queued",
+        "description": "Status shown by the SR-only suffix and data-status. Defaults to \"queued\"."
+      },
+      {
+        "name": "meta",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Optional trailing metadata, such as agent role or tool count."
+      },
+      {
+        "name": "action",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Optional trailing action rendered outside the disclosure trigger."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Optional child work or result shown under the left hairline."
+      },
+      {
+        "name": "collapsible",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Wrap the row in a disclosure trigger when children exist. Defaults to true."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Start expanded when uncontrolled."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled expanded state."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean) => void)",
+        "required": false,
+        "description": "Called when the trigger requests an expand or collapse."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the subagent wrapper."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "DelegatedWork",
+        "code": "export const DelegatedWork = () => (\n  <div className=\"flex w-full max-w-lg flex-col gap-1\">\n    <Subagent\n      title=\"审查鉴权中间件\"\n      status=\"running\"\n      meta=\"Explore 子 Agent · 4 次工具调用\"\n      defaultOpen\n    >\n      <p className=\"text-body-sm text-content-secondary\">\n        发现两处未校验的重定向处理器；下一步检查会话 cookie 轮换。\n      </p>\n    </Subagent>\n    <Subagent title=\"复核重试分类\" status=\"done\" meta=\"Reviewer 子 Agent · 2 次工具调用\">\n      <p className=\"text-body-sm text-content-secondary\">\n        仅幂等请求会重试；分类与现有 helper 一致。\n      </p>\n    </Subagent>\n    <Subagent title=\"起草更新日志条目\" status=\"queued\" meta=\"Docs 子 Agent\" />\n  </div>\n);"
+      }
+    ]
+  },
+  {
     "name": "Terminal",
     "slug": "terminal",
     "category": "Conversation",
@@ -4048,6 +4594,136 @@ export const registry: RegistryEntry[] = [
       {
         "name": "TerminalRuns",
         "code": "export const TerminalRuns = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Terminal\n      label=\"测试运行\"\n      title=\"终端\"\n      command=\"pnpm test src/sync\"\n      status=\"running\"\n      streaming\n      output={\"RUN  v3.2.4 /app\\n✓ 重试失败的同步\"}\n      labels={{\n        copy: \"复制命令\",\n        copied: \"已复制\",\n        failed: \"复制失败\",\n        ariaLabel: \"复制命令\",\n        status: { queued: \"等待\", running: \"运行中\", done: \"已完成\", error: \"失败\" },\n      }}\n    />\n    <Terminal\n      label=\"构建命令\"\n      title=\"终端\"\n      command=\"pnpm build\"\n      status=\"done\"\n      output={\"✓ 1.2\\u00a0秒内完成构建\"}\n      labels={{\n        copy: \"复制命令\",\n        copied: \"已复制\",\n        failed: \"复制失败\",\n        ariaLabel: \"复制命令\",\n        status: { queued: \"等待\", running: \"运行中\", done: \"已完成\", error: \"失败\" },\n      }}\n    />\n  </div>\n);"
+      }
+    ]
+  },
+  {
+    "name": "TestResults",
+    "slug": "test-results",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.8.0",
+    "description": "扁平的测试结果列表：可选标题、摘要与重跑动作，每行裸状态图标 + sr-only 状态词、测试名、耗时与失败输出。",
+    "meta": {
+      "name": "TestResults",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.8.0",
+      "description": "扁平的测试结果列表：可选标题、摘要与重跑动作，每行裸状态图标 + sr-only 状态词、测试名、耗时与失败输出。",
+      "whenToUse": "Agent 运行测试后，用紧凑列表展示通过、失败、跳过与运行中的测试，并让失败详情在对应行下方展开。",
+      "whenNotToUse": [
+        {
+          "case": "展示终端原始输出流",
+          "useInstead": "Terminal"
+        },
+        {
+          "case": "多步骤工具执行进度",
+          "useInstead": "ToolTimeline"
+        },
+        {
+          "case": "静态说明卡片",
+          "useInstead": "Card"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "passed": "通过：裸对勾图标用 success 色，行名用 content.primary。",
+        "failed": "失败：裸 X 图标与测试名用 error 色，failure 输出左侧细线缩进显示。",
+        "skipped": "跳过：裸横线图标，测试名用次要色。",
+        "running": "运行中：旋转弧播放；reduced motion 下静止，由状态词表达运行。",
+        "queued": "等待：裸时钟图标，测试名用次要色。",
+        "summary": "标题行显示可选 heading、summary 和尾部 action；没有这三者时不渲染标题行。",
+        "reduced-motion": "旋转弧停止且无过渡动画，状态词与失败输出保持可见。"
+      },
+      "limits": {
+        "label": "label 必填，成为测试列表的无障碍名称。",
+        "status": "每个状态都有可见图标与 sr-only 状态词；颜色不是唯一信号。",
+        "failure": "failure 仅在对应行下方展示，使用等宽字体和 error 色，不塞进 heading。",
+        "action": "action 放在标题行尾部，例如重跑 Button；组件不自行执行测试或读取结果文件。"
+      },
+      "aliases": [
+        "test run",
+        "test suite results",
+        "test summary"
+      ],
+      "replaces": [
+        "手写测试结果卡片 + 状态圆点"
+      ],
+      "example": "<TestResults label=\"Test suite\" heading=\"Tests\" summary=\"1 passed · 1 failed\" items={[{ id: \"sync\", name: \"retries a failed sync\", status: \"passed\", duration: \"8ms\" }, { id: \"banner\", name: \"renders a sync banner\", status: \"failed\", duration: \"14ms\", failure: \"Expected ‘Saved’\" }]} />",
+      "counterExample": "<TestResults label=\"\" items={[]} />（label 必填；失败详情只能放在对应行的 failure 中）",
+      "tokens": [
+        "--border-default",
+        "--error-base",
+        "--surface-muted",
+        "--content-primary",
+        "--content-secondary",
+        "--content-tertiary",
+        "--success-base",
+        "--error-base",
+        "--focus-ring",
+        "--rounded-md",
+        "--font-mono",
+        "--text-caption",
+        "--text-label-sm",
+        "--text-body-sm",
+        "--motion-spin-duration",
+        "--motion-spin-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name of the results list. Required."
+      },
+      {
+        "name": "heading",
+        "type": "string",
+        "required": false,
+        "description": "Optional visible heading above the list."
+      },
+      {
+        "name": "summary",
+        "type": "string",
+        "required": false,
+        "description": "Optional visible summary, e.g. \"2 passed · 1 failed\"."
+      },
+      {
+        "name": "action",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Optional trailing action, such as a rerun Button."
+      },
+      {
+        "name": "items",
+        "type": "TestResultItem[]",
+        "required": true,
+        "description": "Ordered test rows."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<Record<TestResultStatus, string>>",
+        "required": false,
+        "description": "Localized status words used for screen readers and labels."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the wrapper."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "TestRun",
+        "code": "export const TestRun = () => (\n  <div className=\"w-full max-w-lg\">\n    <TestResults\n      label=\"同步测试套件\"\n      heading=\"同步测试\"\n      summary=\"2 通过 · 1 失败 · 1 跳过\"\n      labels={{\n        passed: \"通过\",\n        failed: \"失败\",\n        skipped: \"跳过\",\n        running: \"运行中\",\n        queued: \"等待\",\n      }}\n      items={[\n        { id: \"retry\", name: \"重试失败的同步\", status: \"passed\", duration: \"8ms\" },\n        {\n          id: \"banner\",\n          name: \"渲染同步提示条\",\n          status: \"failed\",\n          duration: \"14ms\",\n          failure: \"预期重试按钮显示“已保存”\\n实际显示“同步失败”\",\n        },\n        { id: \"empty\", name: \"空闲时隐藏提示条\", status: \"skipped\" },\n        { id: \"queue\", name: \"排队后续消息\", status: \"running\" },\n      ]}\n    />\n  </div>\n);"
       }
     ]
   },
@@ -5361,6 +6037,9 @@ export const categories: { name: string; components: string[] }[] = [
       "chat",
       "code-block",
       "confirmation",
+      "context",
+      "diff",
+      "file-tree",
       "inline-citation",
       "markdown",
       "message",
@@ -5374,7 +6053,9 @@ export const categories: { name: string; components: string[] }[] = [
       "sources",
       "status-indicator",
       "streaming-text",
+      "subagent",
       "terminal",
+      "test-results",
       "tool-call",
       "tool-timeline",
       "trace"

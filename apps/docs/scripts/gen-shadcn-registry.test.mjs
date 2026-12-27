@@ -266,13 +266,13 @@ test("generateRegistry is deterministic, schema-valid, and passes all invariants
   const second = generateRegistry();
   assert.deepEqual(validateRegistry(first), []);
   assert.equal(fingerprintRegistry(first), fingerprintRegistry(second));
-  assert.equal(first.files.size, 48);
+  assert.equal(first.files.size, 53);
   assert.ok(first.files.has("registry.json"));
   for (const [name, content] of first.files) {
     assert.ok(content.endsWith("\n"), `${name} must end with a newline`);
   }
 
-  assert.equal(first.items.length, 47);
+  assert.equal(first.items.length, 52);
   assert.equal(first.items.filter((item) => item.type === "registry:ui").length, EXPECTED_UI_COUNT);
   assert.equal(
     first.items.filter((item) => item.type === "registry:lib").length,
@@ -293,7 +293,7 @@ test("generateRegistry is deterministic, schema-valid, and passes all invariants
     [...EXPECTED_STYLE_NAMES].sort(),
   );
   assert.equal(first.catalog.homepage, "https://bdesign.bignose.xyz");
-  assert.equal(first.catalog.items.length, 47);
+  assert.equal(first.catalog.items.length, 52);
   assert.ok(registrySchema.safeParse(first.catalog).success);
   for (const item of first.items) {
     assert.ok(registryItemSchema.safeParse(item).success, item.name);

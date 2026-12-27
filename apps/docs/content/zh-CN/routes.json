@@ -70,7 +70,12 @@
         "/docs/patterns/ai/long-conversation",
         "/docs/patterns/ai/basic-answer",
         "/docs/patterns/ai/coding-agent",
-        "/docs/patterns/ai/composer"
+        "/docs/patterns/ai/composer",
+        "/docs/patterns/ai/queue",
+        "/docs/patterns/ai/subagent",
+        "/docs/patterns/ai/context",
+        "/docs/patterns/ai/file-changes",
+        "/docs/patterns/ai/test-results"
       ]
     },
     {
@@ -82,6 +87,9 @@
         "/docs/components/chat",
         "/docs/components/code-block",
         "/docs/components/confirmation",
+        "/docs/components/context",
+        "/docs/components/diff",
+        "/docs/components/file-tree",
         "/docs/components/inline-citation",
         "/docs/components/markdown",
         "/docs/components/message",
@@ -95,7 +103,9 @@
         "/docs/components/sources",
         "/docs/components/status-indicator",
         "/docs/components/streaming-text",
+        "/docs/components/subagent",
         "/docs/components/terminal",
+        "/docs/components/test-results",
         "/docs/components/tool-call",
         "/docs/components/tool-timeline",
         "/docs/components/trace"
@@ -177,6 +187,11 @@
     "/docs/components/tool-call",
     "/docs/components/tool-timeline",
     "/docs/components/trace",
+    "/docs/components/context",
+    "/docs/components/diff",
+    "/docs/components/file-tree",
+    "/docs/components/subagent",
+    "/docs/components/test-results",
     "/docs/components/menu",
     "/docs/components/tabs",
     "/docs/components/dialog",
@@ -196,6 +211,11 @@
     "/docs/patterns/ai/basic-answer",
     "/docs/patterns/ai/coding-agent",
     "/docs/patterns/ai/composer",
+    "/docs/patterns/ai/queue",
+    "/docs/patterns/ai/subagent",
+    "/docs/patterns/ai/context",
+    "/docs/patterns/ai/file-changes",
+    "/docs/patterns/ai/test-results",
     "/docs/resources/design-md",
     "/docs/resources/registry",
     "/docs/resources/changelog"
@@ -280,7 +300,7 @@
       "kind": "component-index",
       "title": "组件",
       "heading": "组件",
-      "description": "浏览全部 20 个组件、22 个 AI 元素，以及组合它们的 9 个 AI 场景：每个都有用法规则、在线演示与无障碍说明。",
+      "description": "浏览全部 20 个组件、27 个 AI 元素，以及组合它们的 14 个 AI 场景：每个都有用法规则、在线演示与无障碍说明。",
       "navLabel": "组件",
       "toc": [
         {
@@ -315,7 +335,7 @@
       "kind": "ai-pattern-index",
       "title": "AI 场景",
       "heading": "AI 场景",
-      "description": "把对话组件组合成 Agent 场景，并提供基础回答、研究、编码、授权、澄清、产物、输入区、重试与长对话的脚本化演示。",
+      "description": "把对话组件组合成 Agent 场景，并提供基础回答、研究、编码、授权、澄清、产物、输入区、重试、长对话、队列、子 Agent、上下文、文件改动与测试结果的脚本化演示。",
       "navLabel": "AI 场景",
       "toc": [
         {
@@ -1137,6 +1157,236 @@
       "heading": "Toast",
       "description": "非阻塞的短暂通知；最多同时显示 limit 条（默认 3），超出时关闭最早的一条；live region、暂停与滑动关闭由底座负责。",
       "navLabel": "Toast"
+    },
+    "/docs/components/context": {
+      "kind": "component",
+      "slug": "context",
+      "title": "Context 组件",
+      "heading": "Context",
+      "description": "紧凑的上下文窗口用量控件：触发按钮显示标题与百分比，悬停或聚焦弹出确定进度条和可选 token 分类。",
+      "navLabel": "Context"
+    },
+    "/docs/components/diff": {
+      "kind": "component",
+      "slug": "diff",
+      "title": "Diff 组件",
+      "heading": "Diff",
+      "description": "只读统一 Diff 表面，带可选路径头、旧/新行号栏、增删语义色与辅助前缀。",
+      "navLabel": "Diff"
+    },
+    "/docs/components/file-tree": {
+      "kind": "component",
+      "slug": "file-tree",
+      "title": "FileTree 组件",
+      "heading": "FileTree",
+      "description": "按路径分组的改动文件树，支持文件夹折叠、字母状态标记与文件选择。",
+      "navLabel": "FileTree"
+    },
+    "/docs/components/subagent": {
+      "kind": "component",
+      "slug": "subagent",
+      "title": "Subagent 组件",
+      "heading": "Subagent",
+      "description": "子 Agent 任务的扁平 Trace 行，含分叉图标、状态、meta、动作与可折叠子工作。",
+      "navLabel": "Subagent"
+    },
+    "/docs/components/test-results": {
+      "kind": "component",
+      "slug": "test-results",
+      "title": "TestResults 组件",
+      "heading": "TestResults",
+      "description": "扁平测试结果列表，带可选标题、摘要与重跑动作，每行包含状态图标、名称、耗时与失败输出。",
+      "navLabel": "TestResults"
+    },
+    "/docs/patterns/ai/queue": {
+      "kind": "ai-pattern",
+      "slug": "queue",
+      "title": "队列",
+      "heading": "队列",
+      "description": "Agent 起草回答时，后续消息收集在输入区上方；可编辑、插队或移除，覆盖式输入区始终锚定在底部。",
+      "navLabel": "队列",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "decisions",
+          "label": "决策点"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
+    },
+    "/docs/patterns/ai/subagent": {
+      "kind": "ai-pattern",
+      "slug": "subagent",
+      "title": "子 Agent",
+      "heading": "子 Agent",
+      "description": "父 Agent 把两个任务委派给子 Agent 并展示实时日志与返回结果，再用 Markdown 摘要合并结果。",
+      "navLabel": "子 Agent",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "decisions",
+          "label": "决策点"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
+    },
+    "/docs/patterns/ai/context": {
+      "kind": "ai-pattern",
+      "slug": "context",
+      "title": "上下文",
+      "heading": "上下文",
+      "description": "输入区工具栏的 Context 用量表跟踪 token 占用，打开分类卡片，并在旧回合压缩后下降。",
+      "navLabel": "上下文",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "decisions",
+          "label": "决策点"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
+    },
+    "/docs/patterns/ai/file-changes": {
+      "kind": "ai-pattern",
+      "slug": "file-changes",
+      "title": "文件改动",
+      "heading": "文件改动",
+      "description": "FileTree 列出改动文件，选中文件的统一 Diff 在旁边展示，切换文件原地更新。",
+      "navLabel": "文件改动",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "decisions",
+          "label": "决策点"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
+    },
+    "/docs/patterns/ai/test-results": {
+      "kind": "ai-pattern",
+      "slug": "test-results",
+      "title": "测试结果",
+      "heading": "测试结果",
+      "description": "测试运行逐项报告状态、耗时和失败断言；重跑失败项原地变为通过摘要。",
+      "navLabel": "测试结果",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "decisions",
+          "label": "决策点"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
     }
   }
 }
