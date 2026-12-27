@@ -124,6 +124,12 @@ html.dark .shiki span {
   mask-image: linear-gradient(to bottom, black 0%, transparent 92%);
 }
 
+/* display-lg tracking is Latin-only: CJK hero copy keeps zero tracking (DESIGN.md Typography). */
+:lang(zh) .bd-hero-title,
+:lang(zh) .text-display-lg {
+  letter-spacing: inherit;
+}
+
 /* Landing architecture figure: theme-aware, and static under reduced motion. */
 .arch-media {
   display: none;

@@ -102,35 +102,37 @@ export async function HomeView({ locale }: { locale: Locale }) {
       <div className="flex flex-col gap-20 pb-16 sm:gap-24">
         <section
           aria-labelledby="hero-title"
-          className="relative isolate -mx-5 flex flex-col gap-8 px-5 pt-10 pb-12 sm:gap-10 sm:pt-16 sm:pb-16"
+          className="-mx-5 px-5 pt-14 pb-10 text-center sm:pt-20 sm:pb-12"
         >
-          <div
-            aria-hidden="true"
-            className="bd-paper-grid pointer-events-none absolute inset-0 -z-10"
-          />
-          <div className="flex flex-col gap-5">
+          <div className="mx-auto flex max-w-[76rem] flex-col items-center">
             <Link
               href={localePath(locale, "/docs/resources/design-md")}
-              className="inline-flex w-fit items-center gap-2 rounded-sm text-label-sm no-underline transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] hover:text-content-primary motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              className="inline-flex h-8 w-fit items-center gap-2 rounded-full bg-surface-raised px-3.5 text-label-md text-content-secondary no-underline transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] hover:bg-surface-raised-high hover:text-content-primary motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
-              <span className="font-mono text-content-secondary">v{releaseVersion}</span>
-              <span aria-hidden="true" className="text-content-tertiary">
-                ·
+              <span>
+                v{releaseVersion} · {content.hero.versionLinkLabel}
               </span>
-              <span className="text-content-secondary">{content.hero.versionLinkLabel}</span>
+              <span aria-hidden="true" className="text-content-tertiary">
+                →
+              </span>
             </Link>
 
-            <Heading level={1} size="display" id="hero-title" className="max-w-4xl text-balance">
+            <Heading
+              level={1}
+              size="display"
+              id="hero-title"
+              className="bd-hero-title mt-5 max-w-[20em] text-headline-xl sm:text-display-lg"
+            >
               {content.hero.titleBefore}
-              <span className="text-accent-text">{content.hero.titleAccent}</span>
+              <span className="whitespace-nowrap">{content.hero.titleAccent}</span>
               {content.hero.titleAfter}
             </Heading>
 
-            <Text as="p" size="body-lg" tone="secondary" className="bd-measure-prose">
+            <Text as="p" size="body-lg" tone="secondary" className="mt-5 max-w-[32rem] text-pretty">
               {meta.description}
             </Text>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Button
                 render={<Link href={localePath(locale, quickStartHref)} />}
                 variant="filled"

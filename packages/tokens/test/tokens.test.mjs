@@ -49,7 +49,7 @@ test("the spec token groups are emitted", () => {
 
 test("typography roles use unitless line-heights that reproduce the authored px values", () => {
   const expectedPx = {
-    "display-lg": 56,
+    "display-lg": 68,
     "headline-xl": 40,
     "headline-lg": 32,
     "headline-md": 28,
@@ -75,7 +75,9 @@ test("typography roles use unitless line-heights that reproduce the authored px 
     assert.match(css, new RegExp(`--text-${name}--line-height: ${spec.lineHeight};`));
     assert.match(tailwind, new RegExp(`--text-${name}--line-height: ${spec.lineHeight};`));
   }
-  assert.match(css, /--text-display-lg--line-height: 1\.1667;/);
+  assert.match(css, /--text-display-lg--line-height: 1\.0625;/);
+  assert.match(css, /--text-display-lg--letter-spacing: -0\.03em;/);
+  assert.match(tailwind, /--text-display-lg--letter-spacing: -0\.03em;/);
   assert.match(css, /--text-headline-md--line-height: 1\.5556;/);
   assert.match(css, /--text-body-md--line-height: 1\.4286;/);
 });

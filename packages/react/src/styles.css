@@ -19,3 +19,8 @@
 @import "./chat.css";
 
 @source "./components";
+
+/* display-lg tracking is Latin-only: CJK headings keep zero tracking (DESIGN.md Typography). */
+:lang(zh) .text-display-lg {
+  letter-spacing: inherit;
+}
