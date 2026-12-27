@@ -142,6 +142,7 @@ export type Token =
   | "--text-code--line-height"
   | "--text-display-lg"
   | "--text-display-lg--font-weight"
+  | "--text-display-lg--letter-spacing"
   | "--text-display-lg--line-height"
   | "--text-headline-lg"
   | "--text-headline-lg--font-weight"

@@ -219,18 +219,19 @@ Consume type through role utilities (`text-display-lg` through `text-code`); raw
 (`font-semibold`), `leading-*`, `tracking-*` and raw size (`text-sm`) utilities are rejected by
 `pnpm check`. Line-heights are unitless ratios, not pixel values: each role keeps its
 line-height proportion if a consumer scales the font size, and the ratio reproduces the same
-rendered line-height at the role's authored size (for example `display-lg` 48 × 1.1667 = 56).
+rendered line-height at the role's authored size (for example `display-lg` 64 × 1.0625 = 68).
 Tracking is script-specific: an optional `letterSpacing` em value is intended for Latin type and
-must be scoped to Latin when used; never apply it to CJK text. No global tracking token ships,
-and CJK tracking stays 0. The docs site sets `text-autospace: normal` on `body` as progressive
+must be scoped to Latin when used; never apply it to CJK text. Only `display-lg` ships one
+(−0.03em); the React stylesheet and the docs site reset it under `:lang(zh)`, and all other roles
+and CJK tracking stay 0. The docs site sets `text-autospace: normal` on `body` as progressive
 enhancement, so browsers that implement CSS Text 4 add automatic spacing between CJK and Latin
 or numeric runs without manual spaces; browsers without support ignore the declaration and remain
 readable.
 
 **Roles**
 
-- **`display-lg`** (48/56, 700) — the landing-page hero title. Use: the single hero headline on a
-  landing page. Avoid: dense UI, cards, body copy and section titles.
+- **`display-lg`** (64/68, 700, Latin tracking −0.03em) — the landing-page hero title. Use: the
+  single hero headline on a landing page. Avoid: dense UI, cards, body copy and section titles.
 - **`headline-xl`** (32/40, 700) — the largest page or section title below the display size. Use:
   page titles and major section headings. Avoid: card titles, labels and dense UI.
 - **`headline-lg`** (24/32, 700) — a page or large section title. Use: page heads and top-level
@@ -268,9 +269,10 @@ readable.
 typography:
   display-lg:
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif'
-    fontSize: 48px
+    fontSize: 64px
     fontWeight: 700
-    lineHeight: 1.1667
+    lineHeight: 1.0625
+    letterSpacing: -0.03em
   headline-xl:
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif'
     fontSize: 32px

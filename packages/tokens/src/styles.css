@@ -77,9 +77,10 @@
   --rounded-full: 9999px;
 
   /* Typography */
-  --text-display-lg: 48px;
-  --text-display-lg--line-height: 1.1667;
+  --text-display-lg: 64px;
+  --text-display-lg--line-height: 1.0625;
   --text-display-lg--font-weight: 700;
+  --text-display-lg--letter-spacing: -0.03em;
   --text-headline-xl: 32px;
   --text-headline-xl--line-height: 1.25;
   --text-headline-xl--font-weight: 700;

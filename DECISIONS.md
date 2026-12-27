@@ -592,3 +592,21 @@ loop, or a third consumer package needs shared pipelines.
   redirect fixture and visual baselines change together. The generated redirect manifest grows to
   cover both locale variants of every renamed page plus the legacy aliases, and the SEO fixture
   target URL set follows the new slugs while the frozen current production set stays historical.
+
+## D40 — Landing hero centers on a 64px display role (2026-12-27)
+
+- **Choice:** `DESIGN.md` raises `display-lg` from 48/56 to 64/68 at 700 and adds a Latin-only
+  −0.03em `letterSpacing`; the React stylesheet and the docs reset it under `:lang(zh)` so CJK
+  tracking stays 0. The home hero (`home-view.tsx`) centers the existing version link, display
+  title (`text-headline-xl` below `sm`, `text-display-lg` from `sm`), one-sentence description and
+  filled/tonal action pair over the paper grid. Foundations typography rows stack label, metrics
+  and sample so a 64px sample cannot overflow narrow viewports.
+- **Alternative:** keep the left-aligned 48px hero; add a separate display token; copy the
+  references' pill announcement, serif italic headline or a Split live-form panel in the hero.
+- **Reason:** the centered four-beat docs hero (eyebrow → title → one-line description → primary
+  and secondary actions) is the convention shared by the reference component catalogs, while the
+  real `Live components` showcase stays the proof directly below. Updating the existing hero-title
+  role keeps tokens as the only source and avoids a one-off size.
+- **Cost:** `display-lg` consumers see a larger title (including the 404 heading and typography
+  specimen); tracking is Latin-only and must stay scoped under `:lang(zh)`; landing visual
+  baselines and the Heading size copy are regenerated.

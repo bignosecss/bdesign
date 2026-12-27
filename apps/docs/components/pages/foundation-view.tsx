@@ -287,13 +287,19 @@ export function FoundationView({ locale, slug }: { locale: Locale; slug: string 
               {Object.entries(typography).map(([name, spec]) => (
                 <div
                   key={name}
-                  className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-border-default py-3"
+                  className="flex min-w-0 flex-col gap-1 border-b border-border-default py-3"
                 >
-                  <code className="w-28 shrink-0 font-mono text-label-sm wrap-anywhere text-accent-text">
-                    {name}
-                  </code>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <code className="font-mono text-label-sm wrap-anywhere text-accent-text">
+                      {name}
+                    </code>
+                    <span className="font-mono text-caption tabular-nums text-content-secondary">
+                      {spec.fontSize} / {spec.lineHeight} / {spec.fontWeight}
+                      {spec.letterSpacing ? ` / ${spec.letterSpacing}` : ""}
+                    </span>
+                  </div>
                   <span
-                    className="min-w-0 flex-1"
+                    className="min-w-0 wrap-anywhere"
                     style={{
                       fontFamily: spec.fontFamily,
                       fontSize: spec.fontSize,
@@ -303,9 +309,6 @@ export function FoundationView({ locale, slug }: { locale: Locale; slug: string 
                     }}
                   >
                     {content.typography.sampleText}
-                  </span>
-                  <span className="font-mono text-caption text-content-secondary">
-                    {spec.fontSize} / {spec.lineHeight} / {spec.fontWeight}
                   </span>
                 </div>
               ))}

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 // Rendered line-heights before the lineHeight tokens moved from px to unitless ratios.
 const EXPECTED_LINE_HEIGHT_PX: Record<string, number> = {
-  "display-lg": 56,
+  "display-lg": 68,
   "headline-xl": 40,
   "headline-lg": 32,
   "headline-md": 28,
