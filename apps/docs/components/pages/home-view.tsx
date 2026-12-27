@@ -4,18 +4,12 @@ import { Text } from "@bdesign-react/Text";
 import tokens from "@pterosaurscannotfly/bdesign/tokens.json";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArchitectureFigure } from "@/components/architecture-figure";
-import { CodeBlock } from "@/components/code-block";
 import { JsonLd } from "@/components/json-ld";
-import { RichText } from "@/components/rich-text";
 import { LiveShowcase } from "@/components/showcase/live-showcase";
 import type { TokenSwatch, TypeSpecimen } from "@/components/showcase/token-card";
-import { getChatCategories, getChatTerms } from "@/lib/chat-vocabulary";
 import { getHome, getShowcase } from "@/lib/content/pages";
-import { highlight } from "@/lib/highlight";
 import { localePath, type Locale } from "@/lib/i18n";
 import { quickStartHref } from "@/lib/nav";
-import { categories, registry } from "@/lib/registry";
 import { releaseVersion } from "@/lib/release";
 import { buildJsonLdGraph, routeMetaFor } from "@/lib/seo";
 
@@ -68,9 +62,6 @@ export async function HomeView({ locale }: { locale: Locale }) {
   const content = getHome(locale);
   const showcase = getShowcase(locale);
   const meta = routeMetaFor(locale, "/");
-  const usageHtml = await highlight(content.quickStart.code);
-  const chatTerms = getChatTerms(locale);
-  const chatCategories = getChatCategories(locale);
 
   const typeSamples = [
     { key: "display-lg", className: "text-display-lg", sample: showcase.token.typeSamples.display },
@@ -89,12 +80,6 @@ export async function HomeView({ locale }: { locale: Locale }) {
       className: item.className,
       sample: item.sample,
     }));
-
-  const exploreValues = {
-    terms: chatTerms.length,
-    categories: chatCategories.length,
-    components: registry.length,
-  };
 
   return (
     <>
@@ -180,135 +165,6 @@ export async function HomeView({ locale }: { locale: Locale }) {
                 </Text>
               </div>
             ))}
-          </div>
-        </section>
-
-        <section
-          id="how-it-works"
-          aria-labelledby="how-it-works-title"
-          className="grid gap-10 lg:grid-cols-[minmax(0,22rem)_1fr] lg:gap-12"
-        >
-          <div className="flex flex-col gap-6">
-            <SectionHeader title={content.howItWorks.title} titleId="how-it-works-title">
-              {content.howItWorks.lead}
-            </SectionHeader>
-
-            <ol className="flex flex-col gap-3">
-              {content.howItWorks.steps.map((step) => (
-                <li key={step.name} className="flex min-w-0 flex-col gap-0.5">
-                  <span className="font-mono text-label-sm text-content-primary">{step.name}</span>
-                  <span className="text-body-md text-content-secondary">{step.body}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <ArchitectureFigure locale={locale} />
-        </section>
-
-        <section
-          id="quick-start"
-          aria-labelledby="quick-start-title"
-          className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12"
-        >
-          <div className="flex min-w-0 flex-col gap-6">
-            <SectionHeader title={content.quickStart.title} titleId="quick-start-title">
-              <RichText text={content.quickStart.lead} locale={locale} />
-            </SectionHeader>
-            <div>
-              <Button
-                render={<Link href={localePath(locale, quickStartHref)} />}
-                variant="tonal"
-                size="md"
-              >
-                {content.quickStart.linkLabel}
-              </Button>
-            </div>
-          </div>
-          <div className="min-w-0">
-            <CodeBlock
-              html={usageHtml}
-              code={content.quickStart.code}
-              title={content.quickStart.codeTitle}
-            />
-          </div>
-        </section>
-
-        <section id="explore" aria-labelledby="explore-title" className="flex flex-col gap-8">
-          <SectionHeader title={content.explore.title} titleId="explore-title" />
-
-          <div className="grid gap-10 lg:grid-cols-2">
-            <article className="flex min-w-0 flex-col gap-4">
-              <div className="flex flex-col gap-1">
-                <Heading level={3} size="md">
-                  {content.explore.aiTitle}
-                </Heading>
-                <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
-                  <RichText text={content.explore.aiLead} locale={locale} values={exploreValues} />
-                </Text>
-              </div>
-              <dl className="grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2">
-                {content.explore.aiMoments.map((moment) => (
-                  <div key={moment.title} className="flex flex-col gap-0.5">
-                    <dt>
-                      <span className="text-label-sm text-content-primary">{moment.title}</span>
-                    </dt>
-                    <dd className="bd-measure-prose text-body-md text-content-secondary">
-                      {moment.body}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <Link
-                href={localePath(locale, "/docs/components/chat")}
-                className={`mt-auto ${linkClasses}`}
-              >
-                {content.explore.aiLinkLabel}
-              </Link>
-            </article>
-
-            <article className="flex min-w-0 flex-col gap-4">
-              <div className="flex flex-col gap-1">
-                <Heading level={3} size="md">
-                  {content.explore.categoriesTitle}
-                </Heading>
-                <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
-                  <RichText
-                    text={content.explore.categoriesLead}
-                    locale={locale}
-                    values={exploreValues}
-                  />
-                </Text>
-              </div>
-              <ul className="flex flex-col">
-                {categories.map((category) => {
-                  const names = category.components
-                    .map((slug) => registry.find((entry) => entry.slug === slug)?.name)
-                    .filter(Boolean)
-                    .join(" · ");
-                  return (
-                    <li
-                      key={category.name}
-                      className="flex flex-col gap-0.5 border-t border-border-default py-2 first:border-t-0 first:pt-0"
-                    >
-                      <span className="flex items-baseline justify-between gap-3">
-                        <span className="text-label-md text-content-primary">{category.name}</span>
-                        <span className="text-label-sm text-content-tertiary tabular-nums">
-                          {String(category.components.length).padStart(2, "0")}
-                        </span>
-                      </span>
-                      <span className="text-body-sm text-content-secondary">{names}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <Link
-                href={localePath(locale, "/docs/components")}
-                className={`mt-auto ${linkClasses}`}
-              >
-                {content.explore.categoriesLinkLabel}
-              </Link>
-            </article>
           </div>
         </section>
       </div>

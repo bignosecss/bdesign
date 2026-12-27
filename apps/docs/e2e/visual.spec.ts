@@ -48,8 +48,7 @@ for (const theme of THEMES) {
 
 for (const theme of THEMES) {
   test(`landing page — ${theme}`, async ({ page }) => {
-    // Reduced motion replaces the architecture GIF with its static final frame
-    // and stops the skeleton loop, so the full-page capture is deterministic.
+    // Reduced motion stops the showcase loops, so the full-page capture is deterministic.
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
     await page.goto("/", { waitUntil: "networkidle" });
     await page.waitForFunction(

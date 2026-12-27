@@ -22,7 +22,6 @@ export type RoutesContent = {
   labels: Record<string, string>;
   primaryNav: Array<{ id: string; label: string; href: string }>;
   sidebar: Array<{ id: string; label: string; routes: string[] }>;
-  footer: Array<{ title: string; routes: string[] }>;
   pagerOrder: string[];
   sectionLabels: Record<string, string>;
   routes: Record<string, RouteContent>;
@@ -51,7 +50,7 @@ export function routeContent(locale: Locale, logical: string): RouteContent {
   return route;
 }
 
-/** Localized navigation label for a logical route (navbar, sidebar, pager, footer). */
+/** Localized navigation label for a logical route (navbar, sidebar, pager). */
 export function routeLabel(locale: Locale, logical: string): string {
   return routeContent(locale, logical).navLabel;
 }

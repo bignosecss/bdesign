@@ -131,26 +131,6 @@
       ]
     }
   ],
-  "footer": [
-    {
-      "title": "文档",
-      "routes": [
-        "/docs",
-        "/docs/getting-started",
-        "/docs/foundations",
-        "/docs/components",
-        "/docs/components/chat"
-      ]
-    },
-    {
-      "title": "资源",
-      "routes": [
-        "/docs/resources/design-md",
-        "/docs/resources/registry",
-        "/docs/resources/changelog"
-      ]
-    }
-  ],
   "pagerOrder": [
     "/docs",
     "/docs/getting-started",

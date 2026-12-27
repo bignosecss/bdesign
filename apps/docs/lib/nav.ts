@@ -1,5 +1,5 @@
 import { getRoutes } from "./content/routes";
-import { localePath, logicalPath, type Locale } from "./i18n";
+import { logicalPath, type Locale } from "./i18n";
 
 export const docsRoot = "/docs";
 export const quickStartHref = "/docs/getting-started";
@@ -72,7 +72,7 @@ const NAV_MATCHES: Record<PrimaryNavItem["id"], NavMatch> = {
   foundations: { prefixes: ["/docs/foundations"] },
 };
 
-/** Main navigation shared by the header, mobile menu and footer. */
+/** Main navigation shared by the header and mobile menu. */
 export function getPrimaryNav(locale: Locale): PrimaryNavItem[] {
   return getRoutes(locale).primaryNav.map((item) => ({
     id: item.id,
@@ -131,15 +131,3 @@ export const resources = [
   { href: "/docs/resources/registry" },
   { href: "/docs/resources/changelog" },
 ] as const;
-
-/** Footer navigation groups with localized labels and hrefs for the locale. */
-export function getFooterNav(locale: Locale) {
-  const routes = getRoutes(locale);
-  return routes.footer.map((group) => ({
-    title: group.title,
-    items: group.routes.map((route) => ({
-      href: localePath(locale, route),
-      label: routes.routes[route]?.navLabel ?? route,
-    })),
-  }));
-}

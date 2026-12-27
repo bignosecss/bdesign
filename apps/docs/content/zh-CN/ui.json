@@ -39,13 +39,9 @@
     "navAria": "文档"
   },
   "footer": {
-    "navAria": "页脚导航",
-    "tagline": "DESIGN.md 是唯一事实源，文档站由 bdesign 的组件和 token 构建。",
-    "project": "项目",
-    "github": "GitHub",
-    "license": "MIT License",
-    "builtWith": "built with bdesign",
-    "licenseShort": "MIT License"
+    "builtWith": "由 bdesign 构建",
+    "source": "源码见 GitHub",
+    "license": "MIT License"
   },
   "theme": {
     "title": "主题",
