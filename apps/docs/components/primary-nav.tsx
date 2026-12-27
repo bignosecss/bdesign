@@ -24,8 +24,8 @@ export function PrimaryNav({ ariaLabel, items }: { ariaLabel: string; items: Hea
                 "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
                 item.active
-                  ? "text-accent-text"
-                  : "text-content-secondary hover:bg-surface-raised hover:text-content-primary",
+                  ? "text-content-primary"
+                  : "text-content-navigation hover:text-content-primary",
               )}
             >
               {item.label}
