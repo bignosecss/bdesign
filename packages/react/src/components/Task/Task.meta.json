@@ -1,0 +1,66 @@
+{
+  "name": "Task",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.8.0",
+  "description": "可折叠的具体任务清单：复用 Trace 扁平行显示进度摘要与运行中 shimmer，清单项以裸状态图标、可选文件 chip 与 meta 列出。",
+  "whenToUse": "Agent 执行一组具体工作项（例如重构清单中的多个条目，并关联改动文件）时，用 Task 展示每项状态、涉及文件和整体进度。",
+  "whenNotToUse": [
+    {
+      "case": "只展示改动前后的文件内容",
+      "useInstead": "Diff 或 FileTree"
+    },
+    {
+      "case": "工具调用及其输入输出证据",
+      "useInstead": "ToolTimeline 或 ToolCall"
+    },
+    {
+      "case": "按顺序排列但尚未执行的计划步骤",
+      "useInstead": "Plan"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "queued": "全部未开始：摘要行显示裸时钟图标，摘要显示已完成任务数。",
+    "running": "至少一项进行中：摘要行显示旋转弧与标题 shimmer，对应项也显示旋转弧。",
+    "done": "全部完成：摘要行切换为裸对勾图标并显示全部完成。",
+    "error": "任一项失败：摘要行与失败项使用 error 色和三角感叹号。",
+    "collapsed": "默认展开；点击摘要行可折叠或通过 open / onOpenChange 控制。",
+    "file": "传入 file 时在任务标题旁显示等宽文件 chip；不改变任务语义。",
+    "reduced-motion": "行入场位移、标题 shimmer 与旋转弧立即静止，任务与状态词保持可读。"
+  },
+  "limits": {
+    "label": "label 必填，成为任务列表的无障碍名称。",
+    "heading": "heading 必填，作为 Trace 行的可见标题。",
+    "items": "每项 id 必须唯一；file 只用于标示相关文件，不读取文件内容。",
+    "scope": "Task 是工作清单，不是工具调用时间线也不是计划步骤；工具证据交给 ToolTimeline。"
+  },
+  "aliases": ["task list", "task checklist", "work items"],
+  "replaces": ["手写任务清单卡片与状态圆点"],
+  "example": "<Task label=\"Refactor tasks\" heading=\"Refactor sync pipeline\" items={[{ id: \"read\", title: \"Read the sync helper\", status: \"done\", file: \"src/lib/sync.ts\" }, { id: \"test\", title: \"Add a regression test\", status: \"running\", file: \"src/lib/sync.test.ts\" }]} />",
+  "counterExample": "<Task label=\"\" heading=\"\" items={[]} />（label 与 heading 必填）",
+  "tokens": [
+    "--surface-muted",
+    "--border-default",
+    "--content-primary",
+    "--content-secondary",
+    "--content-tertiary",
+    "--success-base",
+    "--error-base",
+    "--focus-ring",
+    "--rounded-md",
+    "--rounded-sm",
+    "--font-mono",
+    "--text-label-sm",
+    "--text-body-sm",
+    "--text-caption",
+    "--motion-row-in-duration",
+    "--motion-row-in-timing-function",
+    "--motion-shimmer-duration",
+    "--motion-shimmer-timing-function",
+    "--motion-spin-duration",
+    "--motion-spin-timing-function",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function"
+  ]
+}

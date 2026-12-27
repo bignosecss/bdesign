@@ -425,7 +425,7 @@ test.describe("AI pattern routes and information architecture", () => {
       for (const element of pattern.elements) covered.add(element.component);
     }
     expect(patternElementNames.every((name) => covered.has(name))).toBe(true);
-    expect(covered.size).toBe(27);
+    expect(covered.size).toBe(31);
     expect(conversationNames.filter((name) => !covered.has(name))).toEqual([]);
 
     for (const component of patternElementNames) {
@@ -1183,7 +1183,11 @@ test.describe("responsive layout", () => {
             slug === "subagent" ||
             slug === "context" ||
             slug === "file-changes" ||
-            slug === "test-results"
+            slug === "test-results" ||
+            slug === "suggestion" ||
+            slug === "stack-trace" ||
+            slug === "checkpoint" ||
+            slug === "task"
           ) {
             await expect(target).toHaveAttribute("data-scenario-phase", "done", {
               timeout: 12_000,

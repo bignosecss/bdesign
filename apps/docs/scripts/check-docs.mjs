@@ -13,12 +13,12 @@
  *     `bd-measure-prose` class backed by spacing.measure-prose / measure-prose-cjk
  *   - lib/nav.ts conversationPaths matches every category "Conversation" component slug in
  *     lib/registry.ts in both directions
- *   - the app route tree (route groups removed) yields 78 English + 78 Chinese routes with
+ *   - the app route tree (route groups removed) yields 86 English + 86 Chinese routes with
  *     locale parity; every route has routes.json metadata in both locales; every literal internal
- *     link, navigation table entry and README site URL resolves to one of the 156 routes, with
+ *     link, navigation table entry and README site URL resolves to one of the 172 routes, with
  *     README.md pointing at English default URLs and README.zh-CN.md at /zh/ URLs
  *   - the bilingual AI pattern manifest has identical structure, every element is a Conversation
- *     component, all 27 Conversation components are covered, and related and whenNotToUse links
+ *     component, all 31 Conversation components are covered, and related and whenNotToUse links
  *     resolve to real routes
  *   - every page under app/(en)/docs/resources is listed in lib/nav.ts resources, has a /zh
  *     mirror and every resources entry has a page
@@ -343,8 +343,8 @@ for (const template of DYNAMIC_ROUTES.keys()) {
 if (!routes.has("/") || !routes.has("/docs")) {
   errors.push("derived route set is missing / or /docs — the app directory changed unexpectedly");
 }
-if (routes.size !== 156) {
-  errors.push(`derived ${routes.size} routes; expected 156 (78 en + 78 zh)`);
+if (routes.size !== 172) {
+  errors.push(`derived ${routes.size} routes; expected 172 (86 en + 86 zh)`);
 }
 let enRouteCount = 0;
 let zhRouteCount = 0;
@@ -359,8 +359,8 @@ for (const route of routes) {
         : `/zh${route}`;
   if (!routes.has(mirror)) errors.push(`locale parity: missing ${mirror} mirror for ${route}`);
 }
-if (enRouteCount !== 78 || zhRouteCount !== 78) {
-  errors.push(`locale parity: ${enRouteCount} en / ${zhRouteCount} zh routes; expected 78 / 78`);
+if (enRouteCount !== 86 || zhRouteCount !== 86) {
+  errors.push(`locale parity: ${enRouteCount} en / ${zhRouteCount} zh routes; expected 86 / 86`);
 }
 
 const routesJson = JSON.parse(readFileSync(join(APP_DIR, "content/en/routes.json"), "utf8")).routes;
@@ -368,8 +368,8 @@ const zhRoutesJson = JSON.parse(
   readFileSync(join(APP_DIR, "content/zh-CN/routes.json"), "utf8"),
 ).routes;
 const logicalRoutes = Object.keys(routesJson);
-if (logicalRoutes.length !== 78) {
-  errors.push(`content/en/routes.json has ${logicalRoutes.length} routes; expected 78`);
+if (logicalRoutes.length !== 86) {
+  errors.push(`content/en/routes.json has ${logicalRoutes.length} routes; expected 86`);
 }
 for (const logical of logicalRoutes) {
   const mirror = logical === "/" ? "/zh" : `/zh${logical}`;

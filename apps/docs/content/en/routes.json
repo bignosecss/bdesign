@@ -75,7 +75,11 @@
         "/docs/patterns/ai/subagent",
         "/docs/patterns/ai/context",
         "/docs/patterns/ai/file-changes",
-        "/docs/patterns/ai/test-results"
+        "/docs/patterns/ai/test-results",
+        "/docs/patterns/ai/suggestion",
+        "/docs/patterns/ai/stack-trace",
+        "/docs/patterns/ai/checkpoint",
+        "/docs/patterns/ai/task"
       ]
     },
     {
@@ -85,6 +89,7 @@
         "/docs/components/artifact-panel",
         "/docs/components/bubble",
         "/docs/components/chat",
+        "/docs/components/checkpoint",
         "/docs/components/code-block",
         "/docs/components/confirmation",
         "/docs/components/context",
@@ -101,9 +106,12 @@
         "/docs/components/questionnaire",
         "/docs/components/reasoning",
         "/docs/components/sources",
+        "/docs/components/stack-trace",
         "/docs/components/status-indicator",
         "/docs/components/streaming-text",
         "/docs/components/subagent",
+        "/docs/components/suggestion",
+        "/docs/components/task",
         "/docs/components/terminal",
         "/docs/components/test-results",
         "/docs/components/tool-call",
@@ -187,6 +195,10 @@
     "/docs/components/tool-call",
     "/docs/components/tool-timeline",
     "/docs/components/trace",
+    "/docs/components/checkpoint",
+    "/docs/components/stack-trace",
+    "/docs/components/suggestion",
+    "/docs/components/task",
     "/docs/components/context",
     "/docs/components/diff",
     "/docs/components/file-tree",
@@ -216,6 +228,10 @@
     "/docs/patterns/ai/context",
     "/docs/patterns/ai/file-changes",
     "/docs/patterns/ai/test-results",
+    "/docs/patterns/ai/suggestion",
+    "/docs/patterns/ai/stack-trace",
+    "/docs/patterns/ai/checkpoint",
+    "/docs/patterns/ai/task",
     "/docs/resources/design-md",
     "/docs/resources/registry",
     "/docs/resources/changelog"
@@ -300,7 +316,7 @@
       "kind": "component-index",
       "title": "Components",
       "heading": "Components",
-      "description": "Browse all 20 components and 27 AI Elements, plus the 14 AI Patterns that compose them — each with usage rules, live demos, and accessibility notes.",
+      "description": "Browse all 20 components and 31 AI Elements, plus the 18 AI Patterns that compose them — each with usage rules, live demos, and accessibility notes.",
       "navLabel": "Components",
       "toc": [
         {
@@ -335,7 +351,7 @@
       "kind": "ai-pattern-index",
       "title": "AI Patterns",
       "heading": "AI Patterns",
-      "description": "Agent patterns built from Conversation components, with scripted demos for a basic answer, research, coding, permission, clarification, artifacts, a composer, retry, long threads, queueing, subagents, context, file changes, and test results.",
+      "description": "Agent patterns built from Conversation components, with scripted demos for a basic answer, research, coding, permission, clarification, artifacts, a composer, retry, long threads, queueing, subagents, context, file changes, test results, suggestions, stack traces, checkpoints, and tasks.",
       "navLabel": "AI Patterns",
       "toc": [
         {
@@ -1357,6 +1373,190 @@
       "heading": "Test results",
       "description": "A test run reports per-test statuses, durations and the failing assertion; Rerun failed flips to a passing summary in place.",
       "navLabel": "Test results",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "decisions",
+          "label": "Decision points"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
+    },
+    "/docs/components/checkpoint": {
+      "kind": "component",
+      "slug": "checkpoint",
+      "title": "Checkpoint",
+      "heading": "Checkpoint",
+      "description": "Flat conversation checkpoint row with an optional Restore action and a restored state.",
+      "navLabel": "Checkpoint"
+    },
+    "/docs/components/stack-trace": {
+      "kind": "component",
+      "slug": "stack-trace",
+      "title": "StackTrace",
+      "heading": "StackTrace",
+      "description": "Collapsible error row with ordered monospace stack frames and optional action.",
+      "navLabel": "StackTrace"
+    },
+    "/docs/components/suggestion": {
+      "kind": "component",
+      "slug": "suggestion",
+      "title": "Suggestion",
+      "heading": "Suggestion",
+      "description": "Starter prompt suggestions rendered as a wrapping list of full-radius outlined buttons.",
+      "navLabel": "Suggestion"
+    },
+    "/docs/components/task": {
+      "kind": "component",
+      "slug": "task",
+      "title": "Task",
+      "heading": "Task",
+      "description": "Collapsible concrete task checklist with status marks, file chips and a progress summary.",
+      "navLabel": "Task"
+    },
+    "/docs/patterns/ai/suggestion": {
+      "kind": "ai-pattern",
+      "slug": "suggestion",
+      "title": "Suggestion",
+      "heading": "Suggestion",
+      "description": "An empty conversation offers starter prompts as suggestion buttons that fill or send a first message.",
+      "navLabel": "Suggestion",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "decisions",
+          "label": "Decision points"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
+    },
+    "/docs/patterns/ai/stack-trace": {
+      "kind": "ai-pattern",
+      "slug": "stack-trace",
+      "title": "Stack trace",
+      "heading": "Stack trace",
+      "description": "A failure opens as a StackTrace row with frames and copy action while the agent patches and summarizes.",
+      "navLabel": "Stack trace",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "decisions",
+          "label": "Decision points"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
+    },
+    "/docs/patterns/ai/checkpoint": {
+      "kind": "ai-pattern",
+      "slug": "checkpoint",
+      "title": "Checkpoint",
+      "heading": "Checkpoint",
+      "description": "A saved checkpoint offers Restore; restoring undoes post-checkpoint file edits and reports what changed.",
+      "navLabel": "Checkpoint",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "decisions",
+          "label": "Decision points"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
+    },
+    "/docs/patterns/ai/task": {
+      "kind": "ai-pattern",
+      "slug": "task",
+      "title": "Task",
+      "heading": "Task",
+      "description": "A concrete refactor checklist tracks file-linked items with progress and a collapsible summary.",
+      "navLabel": "Task",
       "toc": [
         {
           "id": "demo",

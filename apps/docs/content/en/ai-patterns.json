@@ -1527,6 +1527,394 @@
         }
       ],
       "related": ["coding-agent", "file-changes"]
+    },
+    {
+      "slug": "suggestion",
+      "title": "Suggestion",
+      "category": "Onboarding",
+      "summary": "An empty conversation offers three starter prompts as Suggestion buttons; selecting one places it as the user turn and streams a scripted answer with blur-in while the overlay composer stays ready for free text.",
+      "demoName": "SuggestionPrompts",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "Holds the selected starter prompt or a free-text prompt."
+        },
+        {
+          "component": "Chat",
+          "role": "Hosts the transcript and overlays the composer at the bottom."
+        },
+        {
+          "component": "Markdown",
+          "role": "Streams the scripted answer with blur-in and no trailing caret."
+        },
+        {
+          "component": "Message",
+          "role": "Aligns the picked user prompt and the assistant response."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Keeps the newest turn above the composer inset."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Accepts free-text prompts; submitting one also produces a scripted answer."
+        },
+        {
+          "component": "Suggestion",
+          "role": "Lists the starter prompts as full-radius outlined buttons and reports the selected item."
+        },
+        {
+          "component": "Trace",
+          "role": "Moves from thinking to answered as the response resolves."
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Pick, don't auto-send in the primitive",
+          "body": "Suggestion only calls onSelect with the chosen item; the calling pattern decides whether to fill the composer or send it immediately."
+        },
+        {
+          "title": "Hide starters once a prompt is active",
+          "body": "While a prompt or answer is on screen the starter list disappears so the transcript and composer take the space; resetting restores it."
+        }
+      ],
+      "states": [
+        {
+          "state": "Starting",
+          "trigger": "The stage renders an empty conversation.",
+          "copy": "The transcript shows “Where should we start?” with the Suggestion list “Suggested prompts” and three outlined buttons: “Why is the checkout deploy slow?”, “Run the sync tests and summarize failures.” and “Draft a launch email from the brief.”"
+        },
+        {
+          "state": "Picked",
+          "trigger": "The first transition or a suggestion click selects a prompt.",
+          "copy": "The starter list hides; the picked prompt appears as a user Bubble and Trace reads “Thinking about your prompt…” with Running shimmer."
+        },
+        {
+          "state": "Answered",
+          "trigger": "The final transition completes the scripted response.",
+          "copy": "Trace settles to “Answered” with Done and Markdown streams the matching answer with blur-in and no caret."
+        },
+        {
+          "state": "Free text",
+          "trigger": "The user types in the composer and presses Enter.",
+          "copy": "The custom prompt appears as the user turn and the scripted demo answers that custom prompts use the starter buttons for a full answer."
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "Play and Next step advance instantly; clicking a suggestion still fills the conversation, with no shimmer, blur-in or row motion."
+        }
+      ],
+      "whenToUse": "A blank or new conversation needs a few concrete starter prompts that fill or send a first message in one click.",
+      "whenNotToUse": [
+        {
+          "case": "The agent must collect structured choices and details before acting.",
+          "alternative": "Use the clarify pattern with Questionnaire.",
+          "target": {
+            "kind": "pattern",
+            "slug": "clarify"
+          }
+        },
+        {
+          "case": "A list of commands or actions rather than prompts.",
+          "alternative": "Use Menu.",
+          "target": {
+            "kind": "component",
+            "name": "Menu"
+          }
+        }
+      ],
+      "related": ["basic-answer", "clarify"]
+    },
+    {
+      "slug": "stack-trace",
+      "title": "Stack trace",
+      "category": "Debugging",
+      "summary": "A sync test failure opens as a flat StackTrace row with the TypeError and three frames; copying the trace is available while the agent patches the null check and returns a short Markdown summary.",
+      "demoName": "StackTraceFlow",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "Holds the user's request to fix the sync test failure."
+        },
+        {
+          "component": "Chat",
+          "role": "Hosts the transcript and overlays the composer at the bottom."
+        },
+        {
+          "component": "Markdown",
+          "role": "Streams the short summary after the fix without a caret."
+        },
+        {
+          "component": "Message",
+          "role": "Aligns the debugging turn in one transcript column."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Keeps the stack trace and patch step above the composer inset."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Collects follow-up messages in the overlay composer."
+        },
+        {
+          "component": "StackTrace",
+          "role": "Shows the error row with frame count, ordered frames and a Copy trace action outside the disclosure trigger."
+        },
+        {
+          "component": "Trace",
+          "role": "Shows reproduction and the patch step as flat status rows."
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Error row plus ordered frames",
+          "body": "StackTrace reuses Trace's flat error row and lists frames beneath it; the Copy trace action sits outside the disclosure trigger so expanding never triggers it."
+        },
+        {
+          "title": "Keep the trace while patching",
+          "body": "The error trace stays visible after the patch starts so the reader can compare the failing frame with the final fix summary."
+        }
+      ],
+      "states": [
+        {
+          "state": "Reproducing",
+          "trigger": "The stage enters view and the request is sent.",
+          "copy": "Trace “Reproducing the sync failure” runs with title shimmer; no stack frames are shown yet."
+        },
+        {
+          "state": "Traced",
+          "trigger": "The first transition captures the exception.",
+          "copy": "StackTrace appears with error “TypeError: Cannot read properties of undefined (reading 'sync')”, meta “3 frames”, expanded frames retrySync, runSync and main, and the “Copy trace” action."
+        },
+        {
+          "state": "Copied",
+          "trigger": "The user presses Copy trace.",
+          "copy": "The button label changes to Copied for two seconds and a polite status message announces Trace copied."
+        },
+        {
+          "state": "Patching",
+          "trigger": "The second transition starts the fix.",
+          "copy": "Trace “Patched src/lib/sync.ts” runs with shimmer below the still-expanded stack trace."
+        },
+        {
+          "state": "Fixed",
+          "trigger": "The final transition completes.",
+          "copy": "Trace reads “Fixed the sync failure” with Done and meta “1 file”; Markdown streams the null-check summary with blur-in and no caret."
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "Play and Next step advance instantly; stack expansion, copy, Trace status words and Markdown remain usable without shimmer or blur."
+        }
+      ],
+      "whenToUse": "A tool, worker or test throws an exception and the reader needs the error message, call frames and a copy action in the conversation.",
+      "whenNotToUse": [
+        {
+          "case": "Stream raw command output rather than call frames.",
+          "alternative": "Use Terminal.",
+          "target": {
+            "kind": "component",
+            "name": "Terminal"
+          }
+        },
+        {
+          "case": "List passed, failed and skipped tests with durations.",
+          "alternative": "Use TestResults or the test results pattern.",
+          "target": {
+            "kind": "pattern",
+            "slug": "test-results"
+          }
+        }
+      ],
+      "related": ["test-results", "failure-retry"]
+    },
+    {
+      "slug": "checkpoint",
+      "title": "Checkpoint",
+      "category": "Recovery",
+      "summary": "Before editing files the agent saves a Checkpoint row with a Restore action; restoring undoes the three file edits and leaves the planned rename in place with a system notice.",
+      "demoName": "CheckpointFlow",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "Holds the user's rename request."
+        },
+        {
+          "component": "Chat",
+          "role": "Hosts the transcript and overlays the composer at the bottom."
+        },
+        {
+          "component": "Checkpoint",
+          "role": "Shows the saved checkpoint row with Restore and switches to the restored state."
+        },
+        {
+          "component": "Markdown",
+          "role": "Describes the three file edits that the checkpoint can undo."
+        },
+        {
+          "component": "Message",
+          "role": "Aligns the plan, edits and restore notice in one transcript column."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Keeps the latest turn above the composer inset."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Collects follow-up messages in the overlay composer."
+        },
+        {
+          "component": "Trace",
+          "role": "Summarizes planning and the three edited files as flat rows."
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Restore sits on the checkpoint row",
+          "body": "The saved Checkpoint row carries the only Restore action; once restored it switches to the success icon and the Restored word while the action disappears."
+        },
+        {
+          "title": "Rollback removes post-checkpoint work",
+          "body": "Edits after the checkpoint disappear when it is restored while earlier planning stays and a system notice reports what was undone."
+        }
+      ],
+      "states": [
+        {
+          "state": "Planning",
+          "trigger": "The stage enters view and the rename request is sent.",
+          "copy": "Trace “Planning the rename” runs with title shimmer; no checkpoint row appears yet."
+        },
+        {
+          "state": "Saved",
+          "trigger": "The first transition finishes planning.",
+          "copy": "Trace settles to “Planned the rename” Done; Checkpoint “Checkpoint before editing files” shows meta “3 files” and a Restore action; Trace “Edited 3 files” adds meta “+12 −8” with the rename summary."
+        },
+        {
+          "state": "Restored",
+          "trigger": "The user presses Restore or the second transition auto-restores.",
+          "copy": "Checkpoint switches to the success icon with the Restored word and no button; the edit Trace and Markdown disappear and a system notice reads “Restored the checkpoint and undid 3 file edits.”"
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "Play and Next step advance instantly; Restore works at every step and no row-in or shimmer motion plays."
+        }
+      ],
+      "whenToUse": "An agent is about to make file changes or enter a risky branch and the reader needs a one-action way to revert to that point.",
+      "whenNotToUse": [
+        {
+          "case": "Fold a completed step into a summary row.",
+          "alternative": "Use Trace.",
+          "target": {
+            "kind": "component",
+            "name": "Trace"
+          }
+        },
+        {
+          "case": "Pause for explicit approval before an irreversible action.",
+          "alternative": "Use Confirmation.",
+          "target": {
+            "kind": "component",
+            "name": "Confirmation"
+          }
+        }
+      ],
+      "related": ["file-changes", "coding-agent"]
+    },
+    {
+      "slug": "task",
+      "title": "Task",
+      "category": "Tasks",
+      "summary": "A four-item sync refactor runs as one Task checklist with file chips and a progress summary; each item advances from queued to running to done and the finished list sits above a Markdown summary.",
+      "demoName": "TaskFlow",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "Holds the user's request to ship the sync pipeline refactor."
+        },
+        {
+          "component": "Chat",
+          "role": "Hosts the transcript and overlays the composer at the bottom."
+        },
+        {
+          "component": "Markdown",
+          "role": "Streams the final refactor summary with blur-in and no caret."
+        },
+        {
+          "component": "Message",
+          "role": "Aligns the request and the task checklist turn."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Keeps the checklist and summary above the composer inset."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Collects follow-up messages in the overlay composer."
+        },
+        {
+          "component": "Task",
+          "role": "Lists concrete work items with bare status marks, file chips, a progress summary and collapse control."
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Checklist, not a tool log",
+          "body": "Task tracks concrete work items and the files they touch; per-tool evidence stays in ToolTimeline or ToolCall."
+        },
+        {
+          "title": "One collapsible summary",
+          "body": "The Task heading collapses to a single progress row while each item keeps a bare status mark and an accessible status word."
+        }
+      ],
+      "states": [
+        {
+          "state": "Queued",
+          "trigger": "The stage enters view and the task list starts.",
+          "copy": "Task heading “Refactor sync pipeline” runs with shimmer and summary “0 of 4 tasks done”; the first item is Running and the other three are Queued with their file chips."
+        },
+        {
+          "state": "In progress",
+          "trigger": "Each transition advances the checklist.",
+          "copy": "Items turn Done one by one with meta unchanged while the summary counts 1, 2 and 3 of 4 tasks done and the active item is Running."
+        },
+        {
+          "state": "Completed",
+          "trigger": "The final transition finishes the fourth item.",
+          "copy": "Task heading settles to Done with “4 of 4 tasks done” and all four items Done; Markdown streams the refactor summary without a caret."
+        },
+        {
+          "state": "Collapsed",
+          "trigger": "The user activates the Task heading.",
+          "copy": "The checklist collapses under the heading row; the summary and Done status stay visible and the chevron rotates."
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "Play and Next step advance instantly; row-in, shimmer, spin and blur-in stop while Task statuses and collapse keep working."
+        }
+      ],
+      "whenToUse": "An agent executes a concrete checklist of items tied to files and readers need per-item status plus a compact progress summary.",
+      "whenNotToUse": [
+        {
+          "case": "Ordered planning steps before work begins.",
+          "alternative": "Use Plan.",
+          "target": {
+            "kind": "component",
+            "name": "Plan"
+          }
+        },
+        {
+          "case": "Tool call timeline with input/output evidence.",
+          "alternative": "Use ToolTimeline.",
+          "target": {
+            "kind": "component",
+            "name": "ToolTimeline"
+          }
+        }
+      ],
+      "related": ["coding-agent", "file-changes"]
     }
   ]
 }

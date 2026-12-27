@@ -4,7 +4,7 @@
  *   - index out/ with Pagefind and verify en + zh-cn indexes were produced
  *   - run the translation gate against the built HTML (English visible text free of CJK,
  *     Chinese pages present and localized)
- *   - generate `<route>.md` for all 78 routes in both locales plus mds/llms manifests
+ *   - generate `<route>.md` for all 86 routes in both locales plus mds/llms manifests
  *   - copy DESIGN.md to out/design.md and verify every endpoint, front matter field,
  *     llms.txt listing, llms-full.txt body and raw source
  *   - emit the 301 redirect manifest (out/_redirects.json) and nginx snippet
@@ -60,8 +60,8 @@ if (pagefindEntry) {
     (sum, entry) => sum + (entry.page_count ?? 0),
     0,
   );
-  if (indexed !== 154) {
-    pagefindProblems.push(`Pagefind indexed ${indexed} pages; expected 154 (77 per locale)`);
+  if (indexed !== 170) {
+    pagefindProblems.push(`Pagefind indexed ${indexed} pages; expected 170 (85 per locale)`);
   }
 }
 if (pagefindProblems.length > 0) {
@@ -207,8 +207,8 @@ if (
 }
 
 const discovered = discoverMarkdownRoutes(OUT);
-if (discovered.length !== 156) {
-  markdownProblems.push(`discovered ${discovered.length} Markdown routes; expected 156`);
+if (discovered.length !== 172) {
+  markdownProblems.push(`discovered ${discovered.length} Markdown routes; expected 172`);
 }
 
 if (markdownProblems.length > 0) {

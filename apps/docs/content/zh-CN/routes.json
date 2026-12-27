@@ -75,7 +75,11 @@
         "/docs/patterns/ai/subagent",
         "/docs/patterns/ai/context",
         "/docs/patterns/ai/file-changes",
-        "/docs/patterns/ai/test-results"
+        "/docs/patterns/ai/test-results",
+        "/docs/patterns/ai/suggestion",
+        "/docs/patterns/ai/stack-trace",
+        "/docs/patterns/ai/checkpoint",
+        "/docs/patterns/ai/task"
       ]
     },
     {
@@ -85,6 +89,7 @@
         "/docs/components/artifact-panel",
         "/docs/components/bubble",
         "/docs/components/chat",
+        "/docs/components/checkpoint",
         "/docs/components/code-block",
         "/docs/components/confirmation",
         "/docs/components/context",
@@ -101,9 +106,12 @@
         "/docs/components/questionnaire",
         "/docs/components/reasoning",
         "/docs/components/sources",
+        "/docs/components/stack-trace",
         "/docs/components/status-indicator",
         "/docs/components/streaming-text",
         "/docs/components/subagent",
+        "/docs/components/suggestion",
+        "/docs/components/task",
         "/docs/components/terminal",
         "/docs/components/test-results",
         "/docs/components/tool-call",
@@ -187,6 +195,10 @@
     "/docs/components/tool-call",
     "/docs/components/tool-timeline",
     "/docs/components/trace",
+    "/docs/components/checkpoint",
+    "/docs/components/stack-trace",
+    "/docs/components/suggestion",
+    "/docs/components/task",
     "/docs/components/context",
     "/docs/components/diff",
     "/docs/components/file-tree",
@@ -216,6 +228,10 @@
     "/docs/patterns/ai/context",
     "/docs/patterns/ai/file-changes",
     "/docs/patterns/ai/test-results",
+    "/docs/patterns/ai/suggestion",
+    "/docs/patterns/ai/stack-trace",
+    "/docs/patterns/ai/checkpoint",
+    "/docs/patterns/ai/task",
     "/docs/resources/design-md",
     "/docs/resources/registry",
     "/docs/resources/changelog"
@@ -300,7 +316,7 @@
       "kind": "component-index",
       "title": "组件",
       "heading": "组件",
-      "description": "浏览全部 20 个组件、27 个 AI 元素，以及组合它们的 14 个 AI 场景：每个都有用法规则、在线演示与无障碍说明。",
+      "description": "浏览全部 20 个组件、31 个 AI 元素，以及组合它们的 18 个 AI 场景：每个都有用法规则、在线演示与无障碍说明。",
       "navLabel": "组件",
       "toc": [
         {
@@ -335,7 +351,7 @@
       "kind": "ai-pattern-index",
       "title": "AI 场景",
       "heading": "AI 场景",
-      "description": "把对话组件组合成 Agent 场景，并提供基础回答、研究、编码、授权、澄清、产物、输入区、重试、长对话、队列、子 Agent、上下文、文件改动与测试结果的脚本化演示。",
+      "description": "把对话组件组合成 Agent 场景，并提供基础回答、研究、编码、授权、澄清、产物、输入区、重试、长对话、队列、子 Agent、上下文、文件改动、测试结果、建议、堆栈、检查点与任务的脚本化演示。",
       "navLabel": "AI 场景",
       "toc": [
         {
@@ -1357,6 +1373,190 @@
       "heading": "测试结果",
       "description": "测试运行逐项报告状态、耗时和失败断言；重跑失败项原地变为通过摘要。",
       "navLabel": "测试结果",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "decisions",
+          "label": "决策点"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
+    },
+    "/docs/components/checkpoint": {
+      "kind": "component",
+      "slug": "checkpoint",
+      "title": "Checkpoint 组件",
+      "heading": "Checkpoint",
+      "description": "扁平对话检查点行，可选恢复操作与已恢复状态。",
+      "navLabel": "Checkpoint"
+    },
+    "/docs/components/stack-trace": {
+      "kind": "component",
+      "slug": "stack-trace",
+      "title": "StackTrace 组件",
+      "heading": "StackTrace",
+      "description": "可折叠错误行与有序等宽堆栈帧，带可选动作。",
+      "navLabel": "StackTrace"
+    },
+    "/docs/components/suggestion": {
+      "kind": "component",
+      "slug": "suggestion",
+      "title": "Suggestion 组件",
+      "heading": "Suggestion",
+      "description": "把起始提示渲染为可换行的全圆角 outlined 按钮列表。",
+      "navLabel": "Suggestion"
+    },
+    "/docs/components/task": {
+      "kind": "component",
+      "slug": "task",
+      "title": "Task 组件",
+      "heading": "Task",
+      "description": "可折叠的具体任务清单，带状态标记、文件 chip 与进度摘要。",
+      "navLabel": "Task"
+    },
+    "/docs/patterns/ai/suggestion": {
+      "kind": "ai-pattern",
+      "slug": "suggestion",
+      "title": "建议",
+      "heading": "建议",
+      "description": "空白对话用建议按钮提供起始提示，点击后填入或发送第一条消息。",
+      "navLabel": "建议",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "decisions",
+          "label": "决策点"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
+    },
+    "/docs/patterns/ai/stack-trace": {
+      "kind": "ai-pattern",
+      "slug": "stack-trace",
+      "title": "堆栈",
+      "heading": "堆栈",
+      "description": "失败以带调用帧与复制操作的 StackTrace 行打开，Agent 修补并总结。",
+      "navLabel": "堆栈",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "decisions",
+          "label": "决策点"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
+    },
+    "/docs/patterns/ai/checkpoint": {
+      "kind": "ai-pattern",
+      "slug": "checkpoint",
+      "title": "检查点",
+      "heading": "检查点",
+      "description": "已保存检查点提供恢复操作，恢复后撤销其后的文件改动并说明结果。",
+      "navLabel": "检查点",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "decisions",
+          "label": "决策点"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
+    },
+    "/docs/patterns/ai/task": {
+      "kind": "ai-pattern",
+      "slug": "task",
+      "title": "任务",
+      "heading": "任务",
+      "description": "具体重构清单跟踪关联文件的任务项、进度与可折叠摘要。",
+      "navLabel": "任务",
       "toc": [
         {
           "id": "demo",

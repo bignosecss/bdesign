@@ -1572,5 +1572,143 @@
       "failure": "failure renders only under its row in monospace error text, never inside the heading.",
       "action": "action sits at the end of the header row, such as a rerun Button; the component never runs tests or reads result files."
     }
+  },
+  "suggestion": {
+    "description": "Starter prompt suggestions rendered as a wrapping list of full-radius outlined buttons; the component reports the picked item and leaves sending to the caller.",
+    "whenToUse": "An empty conversation needs a few clickable starter prompts, or an answer offers short follow-up suggestions.",
+    "whenNotToUse": [
+      {
+        "case": "Pick one of several mutually exclusive values.",
+        "useInstead": "Select"
+      },
+      {
+        "case": "Filter a list or switch views.",
+        "useInstead": "Chip"
+      },
+      {
+        "case": "A list of commands or menu actions.",
+        "useInstead": "Menu"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "idle": "Each suggestion is an outlined Button inside a named list; an optional title sits above it.",
+      "picked": "Activating a suggestion calls onSelect(item) only; filling or sending is the caller's job.",
+      "disabled": "All suggestion buttons disable and fade when disabled.",
+      "empty": "Renders nothing when items is empty.",
+      "reduced-motion": "Buttons keep color transitions only and resolve instantly under reduced motion."
+    },
+    "example": "<Suggestion label=\"Suggested prompts\" title=\"Try a prompt\" items={[{ id: \"deploy\", label: \"Why is the deploy slow?\" }]} onSelect={pick} />",
+    "counterExample": "<Suggestion label=\"\" items={[]} onSelect={pick} /> (label is required; an empty list renders nothing)",
+    "limits": {
+      "label": "label is required and names the suggestion list.",
+      "items": "Every item id must be unique; keep labels short because long labels truncate inside the button.",
+      "action": "The component never sends a message or edits the composer; it only reports the picked item through onSelect.",
+      "shape": "Uses Button outlined's default full radius; never override with rounded-*."
+    }
+  },
+  "stack-trace": {
+    "description": "Collapsible error row with ordered stack frames: reuses Trace's flat error row, error tones and disclosure motion; each frame pairs a bare index with monospace function, file and line/column.",
+    "whenToUse": "A tool or test throws an exception and the conversation should keep the error headline and expandable call frames.",
+    "whenNotToUse": [
+      {
+        "case": "Show command output or logs instead of call frames.",
+        "useInstead": "Terminal"
+      },
+      {
+        "case": "List passed, failed and skipped tests.",
+        "useInstead": "TestResults"
+      },
+      {
+        "case": "A plain form error message.",
+        "useInstead": "Field"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "expanded": "Expanded by default: header shows the error-color headline and frame count, frames list in call order with aria-hidden indices.",
+      "collapsed": "Collapsed: only the error row and frame count remain; the trigger keeps the Error status word.",
+      "controlled": "Supports defaultOpen or controlled open / onOpenChange.",
+      "action": "action renders outside the disclosure trigger, such as a Copy trace Button.",
+      "reduced-motion": "Chevron rotation and panel fade-translate resolve instantly; error text and frames stay readable."
+    },
+    "example": "<StackTrace label=\"Stack trace for sync\" error=\"TypeError: Cannot read properties of undefined (reading 'sync')\" frames={[{ function: \"retrySync\", file: \"src/lib/sync.ts\", line: 42, column: 18 }]} />",
+    "counterExample": "<StackTrace label=\"\" error=\"Failed\" frames={[]} /> (label is required)",
+    "limits": {
+      "label": "label is required and names the stack trace group.",
+      "error": "error is required and becomes the error row title; long headlines truncate visually while full text stays in the DOM.",
+      "frames": "Frames are passed in call order; the component does not parse exceptions or compute line numbers.",
+      "row": "Uses monospace caption text; no dots or nested cards are added around frames."
+    }
+  },
+  "checkpoint": {
+    "description": "Flat conversation checkpoint row: flag icon, title, optional metadata and a Restore Button; once restored it shows the success icon and Restored word.",
+    "whenToUse": "Save a revert point before an agent edits files or enters a risky branch and let the reader restore that point in one action.",
+    "whenNotToUse": [
+      {
+        "case": "Fold a work step into a summary.",
+        "useInstead": "Trace"
+      },
+      {
+        "case": "Require a confirmation dialog before an irreversible action.",
+        "useInstead": "Dialog"
+      },
+      {
+        "case": "A plain status label.",
+        "useInstead": "Badge"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "saved": "Saved: neutral flag icon and title; a text Button shows when onRestore is provided.",
+      "restored": "Restored: icon turns success color, the trailing word shows Restored and the Restore Button disappears.",
+      "no-action": "Without onRestore a read-only checkpoint row renders.",
+      "disabled": "Restore disables while a restore is in flight.",
+      "reduced-motion": "The component has no animation and looks and behaves the same under reduced motion."
+    },
+    "example": "<Checkpoint title=\"Checkpoint before editing files\" meta=\"3 files\" onRestore={restore} />",
+    "counterExample": "<Checkpoint title=\"\" onRestore={restore} /> (title is required)",
+    "limits": {
+      "title": "title is required; it truncates on one line while full text remains in the DOM.",
+      "action": "onRestore is the only action; truncating later messages and updating state is the caller's responsibility.",
+      "shape": "The row uses rounded-md flat layout and Restore uses a full-radius Button text xs; no nested Card.",
+      "labels": "Pass restoreLabel and restoredLabel for localization."
+    }
+  },
+  "task": {
+    "description": "Collapsible concrete task checklist: reuses Trace's flat row for progress summary and shimmer, with bare status marks, optional file chips and metadata per item.",
+    "whenToUse": "An agent runs a concrete checklist of work items tied to files and readers need item status plus an overall progress summary.",
+    "whenNotToUse": [
+      {
+        "case": "Show file diffs before and after edits.",
+        "useInstead": "Diff or FileTree"
+      },
+      {
+        "case": "Tool calls with input/output evidence.",
+        "useInstead": "ToolTimeline or ToolCall"
+      },
+      {
+        "case": "Ordered planning steps not yet executed.",
+        "useInstead": "Plan"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "queued": "All items waiting: summary row shows a bare clock icon and the done count.",
+      "running": "At least one item running: summary row shows a spinner and title shimmer; the active item spins too.",
+      "done": "All items done: summary row switches to a bare check icon and shows all complete.",
+      "error": "Any item failed: summary row and item use error color with an alert triangle.",
+      "collapsed": "Expanded by default; activate the summary row to collapse or control with open / onOpenChange.",
+      "file": "Passing file shows a monospace file chip beside the item label without changing task semantics.",
+      "reduced-motion": "Row-in, title shimmer and spinners stop instantly while items and status words stay readable."
+    },
+    "example": "<Task label=\"Refactor tasks\" heading=\"Refactor sync pipeline\" items={[{ id: \"read\", title: \"Read the sync helper\", status: \"done\", file: \"src/lib/sync.ts\" }]} />",
+    "counterExample": "<Task label=\"\" heading=\"\" items={[]} /> (label and heading are required)",
+    "limits": {
+      "label": "label is required and names the task list.",
+      "heading": "heading is required and is the visible Trace row title.",
+      "items": "Every item id must be unique; file only labels an associated file and never reads its contents.",
+      "scope": "Task is a work checklist, not a tool timeline or planning steps; tool evidence belongs in ToolTimeline."
+    }
   }
 }
