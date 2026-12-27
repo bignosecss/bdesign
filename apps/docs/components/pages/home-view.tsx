@@ -102,7 +102,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
       <div className="flex flex-col gap-20 pb-16 sm:gap-24">
         <section
           aria-labelledby="hero-title"
-          className="-mx-5 px-5 pt-14 pb-10 text-center sm:pt-20 sm:pb-12"
+          className="-mx-5 px-5 pt-14 pb-0 text-center sm:pt-20"
         >
           <div className="mx-auto flex max-w-[76rem] flex-col items-center">
             <Link
