@@ -34,6 +34,7 @@ const conversationPaths = [
   "/docs/components/message-rail",
   "/docs/components/message-scroller",
   "/docs/components/model-selector",
+  "/docs/components/permission-mode",
   "/docs/components/plan",
   "/docs/components/prompt-input",
   "/docs/components/questionnaire",

@@ -35,6 +35,7 @@ export const demoMap: Record<string, () => Promise<DemoModule>> = {
   MessageRail: () => import("../../../packages/react/src/components/MessageRail/MessageRail.demo"),
   MessageScroller: () => import("../../../packages/react/src/components/MessageScroller/MessageScroller.demo"),
   ModelSelector: () => import("../../../packages/react/src/components/ModelSelector/ModelSelector.demo"),
+  PermissionMode: () => import("../../../packages/react/src/components/PermissionMode/PermissionMode.demo"),
   Plan: () => import("../../../packages/react/src/components/Plan/Plan.demo"),
   PromptInput: () => import("../../../packages/react/src/components/PromptInput/PromptInput.demo"),
   Questionnaire: () => import("../../../packages/react/src/components/Questionnaire/Questionnaire.demo"),

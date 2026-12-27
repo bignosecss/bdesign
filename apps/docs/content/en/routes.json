@@ -79,7 +79,8 @@
         "/docs/patterns/ai/suggestion",
         "/docs/patterns/ai/stack-trace",
         "/docs/patterns/ai/checkpoint",
-        "/docs/patterns/ai/task"
+        "/docs/patterns/ai/task",
+        "/docs/patterns/ai/permission-mode"
       ]
     },
     {
@@ -101,6 +102,7 @@
         "/docs/components/message-rail",
         "/docs/components/message-scroller",
         "/docs/components/model-selector",
+        "/docs/components/permission-mode",
         "/docs/components/plan",
         "/docs/components/prompt-input",
         "/docs/components/questionnaire",
@@ -199,6 +201,7 @@
     "/docs/components/stack-trace",
     "/docs/components/suggestion",
     "/docs/components/task",
+    "/docs/components/permission-mode",
     "/docs/components/context",
     "/docs/components/diff",
     "/docs/components/file-tree",
@@ -232,6 +235,7 @@
     "/docs/patterns/ai/stack-trace",
     "/docs/patterns/ai/checkpoint",
     "/docs/patterns/ai/task",
+    "/docs/patterns/ai/permission-mode",
     "/docs/resources/design-md",
     "/docs/resources/registry",
     "/docs/resources/changelog"
@@ -316,7 +320,7 @@
       "kind": "component-index",
       "title": "Components",
       "heading": "Components",
-      "description": "Browse all 20 components and 31 AI Elements, plus the 18 AI Patterns that compose them — each with usage rules, live demos, and accessibility notes.",
+      "description": "Browse all 20 components and 32 AI Elements, plus the 19 AI Patterns that compose them — each with usage rules, live demos, and accessibility notes.",
       "navLabel": "Components",
       "toc": [
         {
@@ -351,7 +355,7 @@
       "kind": "ai-pattern-index",
       "title": "AI Patterns",
       "heading": "AI Patterns",
-      "description": "Agent patterns built from Conversation components, with scripted demos for a basic answer, research, coding, permission, clarification, artifacts, a composer, retry, long threads, queueing, subagents, context, file changes, test results, suggestions, stack traces, checkpoints, and tasks.",
+      "description": "Agent patterns built from Conversation components, with scripted demos for a basic answer, research, coding, permission, clarification, artifacts, a composer, retry, long threads, queueing, subagents, context, file changes, test results, suggestions, stack traces, checkpoints, tasks, and permission modes.",
       "navLabel": "AI Patterns",
       "toc": [
         {
@@ -1255,7 +1259,7 @@
     "/docs/patterns/ai/subagent": {
       "kind": "ai-pattern",
       "slug": "subagent",
-      "title": "Subagent",
+      "title": "Subagent delegation",
       "heading": "Subagent",
       "description": "A parent agent delegates two tasks to child subagents with live logs and returned results, then joins the outcomes in a Markdown summary.",
       "navLabel": "Subagent",
@@ -1293,7 +1297,7 @@
     "/docs/patterns/ai/context": {
       "kind": "ai-pattern",
       "slug": "context",
-      "title": "Context",
+      "title": "Context window",
       "heading": "Context",
       "description": "The composer toolbar Context meter tracks token usage, opens a breakdown card and drops after older turns are compacted.",
       "navLabel": "Context",
@@ -1439,7 +1443,7 @@
     "/docs/patterns/ai/suggestion": {
       "kind": "ai-pattern",
       "slug": "suggestion",
-      "title": "Suggestion",
+      "title": "Starter suggestions",
       "heading": "Suggestion",
       "description": "An empty conversation offers starter prompts as suggestion buttons that fill or send a first message.",
       "navLabel": "Suggestion",
@@ -1515,7 +1519,7 @@
     "/docs/patterns/ai/checkpoint": {
       "kind": "ai-pattern",
       "slug": "checkpoint",
-      "title": "Checkpoint",
+      "title": "Checkpoint restore",
       "heading": "Checkpoint",
       "description": "A saved checkpoint offers Restore; restoring undoes post-checkpoint file edits and reports what changed.",
       "navLabel": "Checkpoint",
@@ -1553,10 +1557,56 @@
     "/docs/patterns/ai/task": {
       "kind": "ai-pattern",
       "slug": "task",
-      "title": "Task",
+      "title": "Task checklist",
       "heading": "Task",
       "description": "A concrete refactor checklist tracks file-linked items with progress and a collapsible summary.",
       "navLabel": "Task",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "Live demo"
+        },
+        {
+          "id": "elements",
+          "label": "Elements used"
+        },
+        {
+          "id": "states",
+          "label": "States & copy"
+        },
+        {
+          "id": "decisions",
+          "label": "Decision points"
+        },
+        {
+          "id": "when-to-use",
+          "label": "When to use"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "When not to use"
+        },
+        {
+          "id": "related",
+          "label": "Related patterns"
+        }
+      ]
+    },
+    "/docs/components/permission-mode": {
+      "kind": "component",
+      "slug": "permission-mode",
+      "title": "PermissionMode",
+      "heading": "PermissionMode",
+      "description": "Composer permission mode picker with a pill segmented menu, mode previews and disabled reasons.",
+      "navLabel": "PermissionMode"
+    },
+    "/docs/patterns/ai/permission-mode": {
+      "kind": "ai-pattern",
+      "slug": "permission-mode",
+      "title": "Permission mode",
+      "heading": "Permission mode",
+      "description": "A composer permission mode selector decides whether an edit waits for Confirmation or is auto-approved before the rename lands.",
+      "navLabel": "Permission mode",
       "toc": [
         {
           "id": "demo",

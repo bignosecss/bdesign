@@ -79,7 +79,8 @@
         "/docs/patterns/ai/suggestion",
         "/docs/patterns/ai/stack-trace",
         "/docs/patterns/ai/checkpoint",
-        "/docs/patterns/ai/task"
+        "/docs/patterns/ai/task",
+        "/docs/patterns/ai/permission-mode"
       ]
     },
     {
@@ -101,6 +102,7 @@
         "/docs/components/message-rail",
         "/docs/components/message-scroller",
         "/docs/components/model-selector",
+        "/docs/components/permission-mode",
         "/docs/components/plan",
         "/docs/components/prompt-input",
         "/docs/components/questionnaire",
@@ -199,6 +201,7 @@
     "/docs/components/stack-trace",
     "/docs/components/suggestion",
     "/docs/components/task",
+    "/docs/components/permission-mode",
     "/docs/components/context",
     "/docs/components/diff",
     "/docs/components/file-tree",
@@ -232,6 +235,7 @@
     "/docs/patterns/ai/stack-trace",
     "/docs/patterns/ai/checkpoint",
     "/docs/patterns/ai/task",
+    "/docs/patterns/ai/permission-mode",
     "/docs/resources/design-md",
     "/docs/resources/registry",
     "/docs/resources/changelog"
@@ -316,7 +320,7 @@
       "kind": "component-index",
       "title": "组件",
       "heading": "组件",
-      "description": "浏览全部 20 个组件、31 个 AI 元素，以及组合它们的 18 个 AI 场景：每个都有用法规则、在线演示与无障碍说明。",
+      "description": "浏览全部 20 个组件、32 个 AI 元素，以及组合它们的 19 个 AI 场景：每个都有用法规则、在线演示与无障碍说明。",
       "navLabel": "组件",
       "toc": [
         {
@@ -351,7 +355,7 @@
       "kind": "ai-pattern-index",
       "title": "AI 场景",
       "heading": "AI 场景",
-      "description": "把对话组件组合成 Agent 场景，并提供基础回答、研究、编码、授权、澄清、产物、输入区、重试、长对话、队列、子 Agent、上下文、文件改动、测试结果、建议、堆栈、检查点与任务的脚本化演示。",
+      "description": "由 Conversation 组件组合而成的 Agent 场景，含脚本演示：基础回答、研究、编码、执行前授权、澄清、产物、输入区、重试、长对话、排队、子代理、上下文、文件改动、测试结果、建议、堆栈、检查点、任务与权限模式。",
       "navLabel": "AI 场景",
       "toc": [
         {
@@ -1557,6 +1561,52 @@
       "heading": "任务",
       "description": "具体重构清单跟踪关联文件的任务项、进度与可折叠摘要。",
       "navLabel": "任务",
+      "toc": [
+        {
+          "id": "demo",
+          "label": "实时演示"
+        },
+        {
+          "id": "elements",
+          "label": "使用的元素"
+        },
+        {
+          "id": "states",
+          "label": "状态与文案"
+        },
+        {
+          "id": "decisions",
+          "label": "决策点"
+        },
+        {
+          "id": "when-to-use",
+          "label": "什么时候用"
+        },
+        {
+          "id": "when-not-to-use",
+          "label": "什么时候不用"
+        },
+        {
+          "id": "related",
+          "label": "相关场景"
+        }
+      ]
+    },
+    "/docs/components/permission-mode": {
+      "kind": "component",
+      "slug": "permission-mode",
+      "title": "PermissionMode 组件",
+      "heading": "PermissionMode",
+      "description": "Composer 内的权限模式选择器，用胶囊分段菜单切换模式、预览说明并显示禁用原因。",
+      "navLabel": "PermissionMode"
+    },
+    "/docs/patterns/ai/permission-mode": {
+      "kind": "ai-pattern",
+      "slug": "permission-mode",
+      "title": "权限模式",
+      "heading": "权限模式",
+      "description": "Composer 内的权限模式选择器决定改动是等待 Confirmation 还是自动批准，随后完成重命名。",
+      "navLabel": "权限模式",
       "toc": [
         {
           "id": "demo",

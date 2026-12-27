@@ -1,0 +1,65 @@
+{
+  "name": "PermissionMode",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.8.0",
+  "description": "Composer 内的权限模式选择器：触发按钮显示当前模式图标与名称，打开 Menu 以胶囊分段单选切换模式，并在下方预览模式说明或禁用原因。",
+  "whenToUse": "Agent 在命令、文件改动或外部动作前使用不同的审批策略，用户需要在 Composer 工具栏切换权限模式时。",
+  "whenNotToUse": [
+    {
+      "case": "选择模型或推理强度",
+      "useInstead": "ModelSelector"
+    },
+    {
+      "case": "一次性的内联允许或拒绝授权",
+      "useInstead": "Confirmation"
+    },
+    {
+      "case": "表单页里的独立互斥字段",
+      "useInstead": "Select"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "idle": "空闲：触发按钮显示当前模式图标、名称与展开箭头，aria-label 包含当前模式名。",
+    "open": "打开：Menu 顶部显示标题，胶囊分段单选列出模式图标；当前模式带 data-checked 与勾选样式。",
+    "preview": "预览：悬停或聚焦模式选项时，底部说明区预览该模式名称与描述，离开后恢复当前模式；说明区预留两行高度。",
+    "disabled-option": "禁用的模式仍列在分段中但不可选，说明区显示 disabledReason；键盘左右键跳过禁用项。",
+    "disabled": "disabled 或 modes 为空时触发按钮禁用，不打开菜单。",
+    "reduced-motion": "菜单开合过渡移除，选择、预览与焦点行为不变。"
+  },
+  "limits": {
+    "label": "label 必填，作为触发按钮、菜单与单选组的无障碍名称；可见文本包含当前模式名。",
+    "modes": "modes 按展示顺序传入，至少包含一个选项；未知的 mode 回退到第一个选项显示。",
+    "controlled": "mode 为受控值；组件不保存选择，选择后只调用 onModeChange 并关闭菜单。",
+    "descriptions": "每个选项的 description 必填，作为无障碍描述与预览文案；disabledReason 替代它显示并禁用该选项。",
+    "shape": "触发使用 Button ghost sm 全圆角，模式分段与容器使用全圆角胶囊；不传 rounded-* 覆盖。"
+  },
+  "aliases": [
+    "runtime mode selector",
+    "permission selector",
+    "approval mode",
+    "composer permissions"
+  ],
+  "replaces": ["手写权限模式下拉与分段按钮"],
+  "example": "<PermissionMode label=\"Permission mode\" modes={[{ id: \"approval-required\", label: \"Supervised\", description: \"Ask before commands and file changes.\" }]} mode={mode} onModeChange={setMode} />",
+  "counterExample": "<PermissionMode label=\"\" modes={[]} mode=\"auto\" onModeChange={setMode} />（label 必填；modes 为空时触发按钮禁用）",
+  "tokens": [
+    "--surface-default",
+    "--surface-muted",
+    "--content-primary",
+    "--content-secondary",
+    "--content-tertiary",
+    "--border-default",
+    "--accent-text",
+    "--focus-ring",
+    "--elevation-overlay-shadow",
+    "--rounded-full",
+    "--rounded-lg",
+    "--text-label-sm",
+    "--text-body-sm",
+    "--font-sans",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function"
+  ]
+}

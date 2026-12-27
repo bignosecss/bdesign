@@ -1915,6 +1915,126 @@
         }
       ],
       "related": ["coding-agent", "file-changes"]
+    },
+    {
+      "slug": "permission-mode",
+      "title": "Permission mode",
+      "category": "Permission",
+      "summary": "A refactor request runs under the Supervised permission mode in the composer toolbar: the agent checks references, the inline permission gate lets the user Allow edits or Deny, and switching to Auto-accept edits, Auto or Full access approves the rename without a prompt before the summary lands.",
+      "demoName": "PermissionModeFlow",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "Holds the user's request to rename sync to retrySync across src/."
+        },
+        {
+          "component": "Chat",
+          "role": "Hosts the conversation surface and overlays the composer at the bottom."
+        },
+        {
+          "component": "Confirmation",
+          "role": "Asks for permission inline with equal Allow edits and Deny actions when the mode is Supervised, and announces the chosen result."
+        },
+        {
+          "component": "Markdown",
+          "role": "Delivers the rename outcome or denied message after the mode decision without a caret."
+        },
+        {
+          "component": "Message",
+          "role": "Aligns the request and the permission-check block in one transcript column."
+        },
+        {
+          "component": "MessageScroller",
+          "role": "Keeps the permission block and result above the composer inset."
+        },
+        {
+          "component": "PermissionMode",
+          "role": "Shows the current mode in the composer toolbar and opens a pill segmented menu to switch between Supervised, Auto-accept edits, Auto and Full access."
+        },
+        {
+          "component": "PromptInput",
+          "role": "Collects follow-ups and places PermissionMode in the trailing toolbar slot before Send."
+        },
+        {
+          "component": "Trace",
+          "role": "Reports reference checking, auto-approval and the rename status as flat rows."
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Mode controls the gate, not the task",
+          "body": "The permission selector only changes whether the pending rename waits for Confirmation; the user still sees the same tool work, edited files and final summary."
+        },
+        {
+          "title": "Preview before switching",
+          "body": "Hovering or focusing a mode in the segmented menu previews its name and description in place; disabled modes stay listed with their reason instead of disappearing."
+        }
+      ],
+      "states": [
+        {
+          "state": "Starting",
+          "trigger": "The stage enters view under the default Supervised mode.",
+          "copy": "The composer shows “Permission mode: Supervised”; Trace reads “Checking references in src/” with Running and the user message asks to rename sync to retrySync across src/."
+        },
+        {
+          "state": "Checked",
+          "trigger": "The first transition completes the reference check.",
+          "copy": "Trace settles to “Checked 3 references” with Done and meta “3 files”."
+        },
+        {
+          "state": "Supervised gate",
+          "trigger": "The second transition pauses at the manual permission gate.",
+          "copy": "Confirmation asks “Rename sync to retrySync in 3 files?” with description listing src/lib/sync.ts, src/hooks/useSync.ts and src/lib/sync.test.ts, plus equal “Allow edits” and “Deny” actions."
+        },
+        {
+          "state": "Allowed or denied",
+          "trigger": "The user picks Allow edits or Deny in Supervised mode.",
+          "copy": "Confirmation changes to “Allowed — proceeding with edits” or “Denied — no files changed”; Allow runs the rename while Deny shows “No files changed” and the final answer says “Nothing changed — sync is still the helper name.”"
+        },
+        {
+          "state": "Auto-approved",
+          "trigger": "The user switches to Auto-accept edits, Auto or Full access while the gate is waiting, or before it opens.",
+          "copy": "No Confirmation appears; Trace shows “Auto-approved by Auto-accept edits” (or the chosen mode) with meta “no prompt”, the gate clears and the rename proceeds to “Renamed 3 references”."
+        },
+        {
+          "state": "Done",
+          "trigger": "The final transition completes after an approved or auto-approved rename.",
+          "copy": "Trace reads “Renamed 3 references” with Done and meta “3 files”; Markdown streams “Renamed sync to retrySync across 3 files and updated every import.” with blur-in and no caret."
+        },
+        {
+          "state": "Reduced motion",
+          "trigger": "The system prefers reduced motion.",
+          "copy": "Play and Next step advance instantly; the permission menu, mode preview, Confirmation actions and Markdown remain usable without shimmer, menu transitions or blur-in."
+        }
+      ],
+      "whenToUse": "A composer lets the user choose how much agent autonomy to allow before commands, edits or other side-effecting actions, and that choice changes whether work pauses for approval.",
+      "whenNotToUse": [
+        {
+          "case": "One specific action needs an inline Allow or Deny without a persistent mode.",
+          "alternative": "Use the permission before action pattern with Confirmation.",
+          "target": {
+            "kind": "pattern",
+            "slug": "permission"
+          }
+        },
+        {
+          "case": "Choose a model or reasoning effort.",
+          "alternative": "Use ModelSelector in the composer toolbar.",
+          "target": {
+            "kind": "component",
+            "name": "ModelSelector"
+          }
+        },
+        {
+          "case": "A one-off mutually exclusive choice in a form.",
+          "alternative": "Use Select.",
+          "target": {
+            "kind": "component",
+            "name": "Select"
+          }
+        }
+      ],
+      "related": ["permission", "composer", "queue"]
     }
   ]
 }

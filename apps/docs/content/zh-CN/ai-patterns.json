@@ -1915,6 +1915,126 @@
         }
       ],
       "related": ["coding-agent", "file-changes"]
+    },
+    {
+      "slug": "permission-mode",
+      "title": "权限模式",
+      "category": "授权",
+      "summary": "重构请求在 Composer 工具栏的「需审批」权限模式下运行：Agent 检查引用后，由内联授权关卡让用户允许修改或拒绝；切到「自动接受改动」「自动」或「完全访问」时不再询问，直接完成重命名并给出摘要。",
+      "demoName": "PermissionModeFlow",
+      "elements": [
+        {
+          "component": "Bubble",
+          "role": "承载用户把 src/ 里的 sync 重命名为 retrySync 的请求。"
+        },
+        {
+          "component": "Chat",
+          "role": "承载对话表面，并在底部覆盖 Composer。"
+        },
+        {
+          "component": "Confirmation",
+          "role": "在「需审批」模式下以等宽的「允许修改」「拒绝」内联询问权限，并播报选择结果。"
+        },
+        {
+          "component": "Markdown",
+          "role": "在模式决定后输出重命名结果或拒绝说明，无光标。"
+        },
+        {
+          "component": "Message",
+          "role": "在同一转录列中对齐请求与权限检查块。"
+        },
+        {
+          "component": "MessageScroller",
+          "role": "让权限块与结果保持在 Composer 预留区上方。"
+        },
+        {
+          "component": "PermissionMode",
+          "role": "在 Composer 工具栏显示当前模式，并打开胶囊分段菜单在「需审批」「自动接受改动」「自动」「完全访问」间切换。"
+        },
+        {
+          "component": "PromptInput",
+          "role": "收集后续消息，并把 PermissionMode 放在发送按钮前的尾部工具栏。"
+        },
+        {
+          "component": "Trace",
+          "role": "以扁平行报告引用检查、自动批准与重命名状态。"
+        }
+      ],
+      "decisions": [
+        {
+          "title": "模式只控制关卡，不改变任务",
+          "body": "权限选择器只决定待执行的重命名是否等待 Confirmation；用户仍看到相同的工具工作、被修改的文件与最终摘要。"
+        },
+        {
+          "title": "切换前先预览",
+          "body": "在分段菜单中悬停或聚焦模式时就地预览其名称与说明；禁用模式仍列出并带原因，而不是直接消失。"
+        }
+      ],
+      "states": [
+        {
+          "state": "开始",
+          "trigger": "演示进入视区，默认处于「需审批」模式。",
+          "copy": "Composer 显示「权限模式：需审批」；Trace 以 Running 显示「正在检查 src/ 中的引用」，用户消息要求把 src/ 里的 sync 重命名为 retrySync。"
+        },
+        {
+          "state": "已检查",
+          "trigger": "第一次过渡完成引用检查。",
+          "copy": "Trace 落定为「已检查 3 处引用」，状态 Done，meta 为「3 个文件」。"
+        },
+        {
+          "state": "需审批关卡",
+          "trigger": "第二次过渡停在手动权限关卡。",
+          "copy": "Confirmation 询问「在 3 个文件里把 sync 重命名为 retrySync？」，说明列出 src/lib/sync.ts、src/hooks/useSync.ts 与 src/lib/sync.test.ts，并提供等宽的「允许修改」「拒绝」动作。"
+        },
+        {
+          "state": "允许或拒绝",
+          "trigger": "用户在「需审批」模式选择允许修改或拒绝。",
+          "copy": "Confirmation 变为「已允许 — 继续执行修改」或「已拒绝 — 未更改任何文件」；允许会执行重命名，拒绝显示「未更改任何文件」，最终回答为「未做任何更改 — sync 仍保持原名。」"
+        },
+        {
+          "state": "自动批准",
+          "trigger": "用户在关卡等待时或打开前切到「自动接受改动」「自动」或「完全访问」。",
+          "copy": "不再显示 Confirmation；Trace 显示「已由 自动接受改动 自动批准」（或所选模式）与 meta「未询问」，关卡放行并继续到「已重命名 3 处引用」。"
+        },
+        {
+          "state": "完成",
+          "trigger": "最后一次过渡在允许或自动批准后完成。",
+          "copy": "Trace 显示「已重命名 3 处引用」，状态 Done，meta「3 个文件」；Markdown 以 blur-in 流式显示「已在 3 个文件中把 sync 重命名为 retrySync，并更新了所有导入。」且无光标。"
+        },
+        {
+          "state": "减少动态",
+          "trigger": "系统偏好减少动态效果。",
+          "copy": "Play 与 Next step 立即推进；权限菜单、模式预览、Confirmation 动作与 Markdown 仍可用，无 shimmer、菜单过渡或 blur-in。"
+        }
+      ],
+      "whenToUse": "Composer 允许用户选择 Agent 在命令、改动或其他有副作用的动作前拥有多少自主权，并且该选择会决定工作是否停下来等待批准时。",
+      "whenNotToUse": [
+        {
+          "case": "某个具体动作只需要一次内联的允许或拒绝，不需要持久模式。",
+          "alternative": "使用带 Confirmation 的执行前授权场景。",
+          "target": {
+            "kind": "pattern",
+            "slug": "permission"
+          }
+        },
+        {
+          "case": "选择模型或推理强度。",
+          "alternative": "在 Composer 工具栏使用 ModelSelector。",
+          "target": {
+            "kind": "component",
+            "name": "ModelSelector"
+          }
+        },
+        {
+          "case": "表单里一次性的互斥选择。",
+          "alternative": "使用 Select。",
+          "target": {
+            "kind": "component",
+            "name": "Select"
+          }
+        }
+      ],
+      "related": ["permission", "composer", "queue"]
     }
   ]
 }
