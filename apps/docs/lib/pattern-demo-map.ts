@@ -12,6 +12,7 @@ import * as aifailureretryZh from "../components/pattern-demos/ai-failure-retry.
 import * as aifilechangesZh from "../components/pattern-demos/ai-file-changes.demo";
 import * as ailongconversationZh from "../components/pattern-demos/ai-long-conversation.demo";
 import * as ailongtaskZh from "../components/pattern-demos/ai-long-task.demo";
+import * as aipermissionmodeZh from "../components/pattern-demos/ai-permission-mode.demo";
 import * as aipermissionZh from "../components/pattern-demos/ai-permission.demo";
 import * as aiqueueZh from "../components/pattern-demos/ai-queue.demo";
 import * as airesearchanswerZh from "../components/pattern-demos/ai-research-answer.demo";
@@ -32,6 +33,7 @@ import * as aifailureretryEn from "../components/pattern-demos/ai-failure-retry.
 import * as aifilechangesEn from "../components/pattern-demos/ai-file-changes.demo.en";
 import * as ailongconversationEn from "../components/pattern-demos/ai-long-conversation.demo.en";
 import * as ailongtaskEn from "../components/pattern-demos/ai-long-task.demo.en";
+import * as aipermissionmodeEn from "../components/pattern-demos/ai-permission-mode.demo.en";
 import * as aipermissionEn from "../components/pattern-demos/ai-permission.demo.en";
 import * as aiqueueEn from "../components/pattern-demos/ai-queue.demo.en";
 import * as airesearchanswerEn from "../components/pattern-demos/ai-research-answer.demo.en";
@@ -54,6 +56,7 @@ export const patternDemoMap: Record<string, Record<string, ComponentType>> = {
   "ai-file-changes": aifilechangesZh as unknown as Record<string, ComponentType>,
   "ai-long-conversation": ailongconversationZh as unknown as Record<string, ComponentType>,
   "ai-long-task": ailongtaskZh as unknown as Record<string, ComponentType>,
+  "ai-permission-mode": aipermissionmodeZh as unknown as Record<string, ComponentType>,
   "ai-permission": aipermissionZh as unknown as Record<string, ComponentType>,
   "ai-queue": aiqueueZh as unknown as Record<string, ComponentType>,
   "ai-research-answer": airesearchanswerZh as unknown as Record<string, ComponentType>,
@@ -78,6 +81,7 @@ export const patternDemoMapEn: Record<string, Record<string, ComponentType>> = {
   "ai-file-changes": aifilechangesEn as unknown as Record<string, ComponentType>,
   "ai-long-conversation": ailongconversationEn as unknown as Record<string, ComponentType>,
   "ai-long-task": ailongtaskEn as unknown as Record<string, ComponentType>,
+  "ai-permission-mode": aipermissionmodeEn as unknown as Record<string, ComponentType>,
   "ai-permission": aipermissionEn as unknown as Record<string, ComponentType>,
   "ai-queue": aiqueueEn as unknown as Record<string, ComponentType>,
   "ai-research-answer": airesearchanswerEn as unknown as Record<string, ComponentType>,

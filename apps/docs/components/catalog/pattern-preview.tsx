@@ -23,7 +23,8 @@ type PatternSlug =
   | "suggestion"
   | "stack-trace"
   | "checkpoint"
-  | "task";
+  | "task"
+  | "permission-mode";
 type PatternDemo = ComponentType<Record<string, never>>;
 
 function PatternLoading() {
@@ -163,6 +164,13 @@ const PATTERN_DEMOS: Record<Locale, Record<PatternSlug, PatternDemo>> = {
         })),
       { ssr: false, loading: PatternLoading },
     ),
+    "permission-mode": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-permission-mode.demo.en").then((module) => ({
+          default: module.PermissionModeFlow,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
   },
   "zh-CN": {
     "research-answer": dynamic(
@@ -288,6 +296,13 @@ const PATTERN_DEMOS: Record<Locale, Record<PatternSlug, PatternDemo>> = {
       () =>
         import("@/components/pattern-demos/ai-task.demo").then((module) => ({
           default: module.TaskFlow,
+        })),
+      { ssr: false, loading: PatternLoading },
+    ),
+    "permission-mode": dynamic(
+      () =>
+        import("@/components/pattern-demos/ai-permission-mode.demo").then((module) => ({
+          default: module.PermissionModeFlow,
         })),
       { ssr: false, loading: PatternLoading },
     ),

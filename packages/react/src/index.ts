@@ -43,6 +43,7 @@ export * from "./components/Toast";
 export * from "./components/ToolCall";
 export * from "./components/ToolTimeline";
 export * from "./components/ModelSelector";
+export * from "./components/PermissionMode";
 export * from "./components/Plan";
 export * from "./components/Reasoning";
 export * from "./components/Sources";

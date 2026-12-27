@@ -291,6 +291,12 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
       "code": "export const ModelAndEffort = () => {\n  const [model, setModel] = useState(\"wrenfield-2\");\n  const [effort, setEffort] = useState(\"medium\");\n  const modelName = MODELS.find((option) => option.id === model)?.label ?? model;\n  const effortName = EFFORTS.find((option) => option.id === effort)?.label ?? effort;\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col items-start gap-2\">\n      <ModelSelector\n        label=\"Model and effort\"\n        models={MODELS}\n        model={model}\n        onModelChange={setModel}\n        efforts={EFFORTS}\n        effort={effort}\n        onEffortChange={setEffort}\n      />\n      <p role=\"status\" className=\"text-body-sm text-content-secondary\">\n        Selected: {modelName} · {effortName}\n      </p>\n    </div>\n  );\n};"
     }
   ],
+  "PermissionMode": [
+    {
+      "name": "ModeSelector",
+      "code": "export const ModeSelector = () => {\n  const [mode, setMode] = useState<PermissionModeId>(\"approval-required\");\n  const current = MODES.find((option) => option.id === mode) ?? MODES[0];\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col items-start gap-2\">\n      <PermissionMode label=\"Permission mode\" modes={MODES} mode={mode} onModeChange={setMode} />\n      <p role=\"status\" className=\"text-body-sm text-content-secondary\">\n        Current mode: {current?.label}\n      </p>\n    </div>\n  );\n};"
+    }
+  ],
   "Plan": [
     {
       "name": "PlanSteps",

@@ -1710,5 +1710,41 @@
       "items": "Every item id must be unique; file only labels an associated file and never reads its contents.",
       "scope": "Task is a work checklist, not a tool timeline or planning steps; tool evidence belongs in ToolTimeline."
     }
+  },
+  "permission-mode": {
+    "description": "Composer permission mode picker: the trigger shows the current mode icon and name, and the menu switches modes with a pill segmented radio group that previews each mode description or disabled reason below.",
+    "whenToUse": "An agent applies different approval strategies before commands, file changes or external actions, and the user needs to switch permission modes from the composer toolbar.",
+    "whenNotToUse": [
+      {
+        "case": "Choose a model or reasoning effort.",
+        "useInstead": "ModelSelector"
+      },
+      {
+        "case": "One inline Allow or Deny decision for a specific action.",
+        "useInstead": "Confirmation"
+      },
+      {
+        "case": "An independent mutually exclusive field in a form.",
+        "useInstead": "Select"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "idle": "Idle: the trigger shows the current mode icon, name and chevron; its aria-label includes the current mode name.",
+      "open": "Open: the menu shows a title and a pill segmented radio group of mode icons; the current mode is checked.",
+      "preview": "Preview: hovering or focusing a mode previews its name and description below the group; leaving restores the current mode and the description reserves two lines.",
+      "disabled-option": "Disabled modes stay listed but cannot be picked; the preview shows disabledReason and arrow keys skip them.",
+      "disabled": "With disabled or empty modes the trigger is disabled and the menu never opens.",
+      "reduced-motion": "Menu open and close transitions are removed; selection, preview and focus behavior stay the same."
+    },
+    "example": "<PermissionMode label=\"Permission mode\" modes={[{ id: \"approval-required\", label: \"Supervised\", description: \"Ask before commands and file changes.\" }]} mode={mode} onModeChange={setMode} />",
+    "counterExample": "<PermissionMode label=\"\" modes={[]} mode=\"auto\" onModeChange={setMode} /> (label is required; an empty modes list disables the trigger)",
+    "limits": {
+      "label": "label is required and names the trigger, menu and radio group; visible text includes the current mode label.",
+      "modes": "Pass modes in display order with at least one option; an unknown mode falls back to the first option for display.",
+      "controlled": "mode is controlled; the component keeps no selection state, only calls onModeChange and closes the menu on pick.",
+      "descriptions": "description is required per option and feeds both the accessible description and the preview; disabledReason replaces it and disables the option.",
+      "shape": "The trigger uses Button ghost sm with the default full radius and the segmented modes use a full-radius pill; never override with rounded-*."
+    }
   }
 }
