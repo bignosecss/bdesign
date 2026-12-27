@@ -12,24 +12,23 @@
   },
   "principles": {
     "title": "原则",
-    "lead": "系统不靠约定维持一致；偏离在命令里失败。",
-    "linkLabel": "阅读 DESIGN.md 说明 →",
+    "scrollHint": "继续滚动",
     "items": [
       {
         "title": "单一事实源",
-        "body": "值、用法与理由都在 DESIGN.md；样式表、Tailwind 桥接层、JSON 与类型由它生成，漂移即失败。"
+        "body": "一切由 DESIGN.md 生成；漂移即失败。"
       },
       {
         "title": "语义组件",
-        "body": "组件只暴露 variant、size、tone、state，不接受 color 或 padding；每个颜色经过语义 token 或组件 token。"
+        "body": "组件只暴露角色，颜色只经由 token。"
       },
       {
         "title": "可验证",
-        "body": "一条 pnpm check 校验结构、明暗一致性、WCAG 对比度、文案覆盖、生成物新鲜度与组件契约。"
+        "body": "一条 pnpm check 覆盖结构、对比度、一致性与新鲜度。"
       },
       {
         "title": "自我展示",
-        "body": "文档站由 bdesign 的组件和 token 构建。"
+        "body": "这个文档站由自身的组件与 token 构建。"
       }
     ]
   }

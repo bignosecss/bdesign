@@ -3,8 +3,8 @@ import { Heading } from "@bdesign-react/Heading";
 import { Text } from "@bdesign-react/Text";
 import tokens from "@pterosaurscannotfly/bdesign/tokens.json";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { JsonLd } from "@/components/json-ld";
+import { PrinciplesStory } from "@/components/principles-story";
 import { LiveShowcase } from "@/components/showcase/live-showcase";
 import type { TokenSwatch, TypeSpecimen } from "@/components/showcase/token-card";
 import { getHome, getShowcase } from "@/lib/content/pages";
@@ -31,32 +31,6 @@ const swatches: TokenSwatch[] = SWATCH_PATHS.flatMap((path) => {
   const entry = lightColors[path];
   return entry ? [{ token: entry.cssVar, label: path }] : [];
 });
-
-const linkClasses =
-  "inline-flex min-h-6 w-fit items-center rounded-sm text-label-md text-accent-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
-
-function SectionHeader({
-  title,
-  titleId,
-  children,
-}: {
-  title: string;
-  titleId: string;
-  children?: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-3">
-      <Heading level={2} size="xl" id={titleId}>
-        {title}
-      </Heading>
-      {children ? (
-        <Text as="p" size="body-lg" tone="secondary" className="bd-measure-prose">
-          {children}
-        </Text>
-      ) : null}
-    </div>
-  );
-}
 
 export async function HomeView({ locale }: { locale: Locale }) {
   const content = getHome(locale);
@@ -140,33 +114,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
           <LiveShowcase title={content.showcase.title} swatches={swatches} typeScale={typeScale} />
         </section>
 
-        <section
-          id="principles"
-          aria-labelledby="principles-title"
-          className="grid gap-10 lg:grid-cols-[minmax(0,20rem)_1fr] lg:gap-16"
-        >
-          <div className="flex flex-col gap-6">
-            <SectionHeader title={content.principles.title} titleId="principles-title">
-              {content.principles.lead}
-            </SectionHeader>
-            <Link href={localePath(locale, "/docs/resources/design-md")} className={linkClasses}>
-              {content.principles.linkLabel}
-            </Link>
-          </div>
-
-          <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
-            {content.principles.items.map((principle) => (
-              <div key={principle.title} className="flex min-w-0 flex-col gap-2">
-                <Heading level={3} size="md">
-                  {principle.title}
-                </Heading>
-                <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
-                  {principle.body}
-                </Text>
-              </div>
-            ))}
-          </div>
-        </section>
+        <PrinciplesStory content={content.principles} />
       </div>
     </>
   );
