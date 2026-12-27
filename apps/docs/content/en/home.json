@@ -32,55 +32,5 @@
         "body": "The docs site is built with bdesign components and tokens."
       }
     ]
-  },
-  "howItWorks": {
-    "title": "From one spec to a site",
-    "lead": "DESIGN.md generates the tokens, components, and this site; the check fails when anything drifts.",
-    "steps": [
-      { "name": "DESIGN.md", "body": "Single source of truth: tokens and prose" },
-      {
-        "name": "packages/tokens",
-        "body": "styles.css, tailwind.css, tokens.json, tokens.d.ts"
-      },
-      {
-        "name": "packages/react",
-        "body": "Components built from cva and semantic tokens"
-      },
-      { "name": "apps/docs", "body": "The docs site, built with the same components" }
-    ]
-  },
-  "quickStart": {
-    "title": "Start with two packages",
-    "lead": "styles.css includes tokens and component styles, so consumers do not need Tailwind. Import `@pterosaurscannotfly/bdesign/tailwind.css` when you use token utility classes in your own code.",
-    "linkLabel": "Read getting started",
-    "codeTitle": "SaveForm.tsx",
-    "code": "import \"@pterosaurscannotfly/bdesign-react/styles.css\";\nimport { Button, Field, Input } from \"@pterosaurscannotfly/bdesign-react\";\n\nexport function SaveForm() {\n  return (\n    <form>\n      <Field label=\"Project name\" description=\"Shown on the board\">\n        <Input placeholder=\"e.g. Mobile redesign\" />\n      </Field>\n      <Button variant=\"filled\">Save</Button>\n    </form>\n  );\n}"
-  },
-  "explore": {
-    "title": "AI elements and the full catalog",
-    "aiTitle": "AI element components",
-    "aiLead": "{terms} agent chat motion terms are spread across the Conversation component docs, covering {categories} categories of state; each page includes the term, implementation parameters, and a live demo.",
-    "aiMoments": [
-      {
-        "title": "Think",
-        "body": "Status words and phase names explain what the model is doing."
-      },
-      {
-        "title": "Write",
-        "body": "Renders network chunks as blur-in, a caret, and progressive markdown."
-      },
-      {
-        "title": "Act",
-        "body": "Tool rows, timelines, and approval cards track the agent's actions."
-      },
-      {
-        "title": "Deliver",
-        "body": "Completion ends with a crossfade; artifacts open in a drawer."
-      }
-    ],
-    "aiLinkLabel": "Browse AI elements →",
-    "categoriesTitle": "Component categories",
-    "categoriesLead": "{categories} categories · {components} components",
-    "categoriesLinkLabel": "Browse all components →"
   }
 }

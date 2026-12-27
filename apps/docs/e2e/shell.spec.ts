@@ -7,11 +7,13 @@ import {
   languageItem,
   languageTrigger,
   openLanguageMenu,
-  routeLabel,
 } from "./helpers";
 
+const GITHUB_URL = "https://github.com/bignosecss/bdesign";
+const LICENSE_URL = "https://github.com/bignosecss/bdesign/blob/main/LICENSE";
+
 test.describe("site shell", () => {
-  test("desktop header and footer expose the shared navigation", async ({ page }) => {
+  test("desktop header exposes the shared navigation and minimal footer", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
 
     const header = page.getByRole("banner");
@@ -50,23 +52,19 @@ test.describe("site shell", () => {
     await expect(header.getByRole("link", { name: "Get started", exact: true })).toHaveCount(0);
 
     const footer = page.getByRole("contentinfo");
-    await expect(
-      footer.getByRole("link", {
-        name: routeLabel("en", "/docs/getting-started"),
-        exact: true,
-      }),
-    ).toHaveAttribute("href", "/docs/getting-started/");
-    await expect(
-      footer.getByRole("link", { name: routeLabel("en", "/docs/components/chat"), exact: true }),
-    ).toHaveAttribute("href", "/docs/components/chat/");
-    await expect(footer.getByRole("link", { name: EN.footer.github, exact: true })).toHaveAttribute(
-      "href",
-      "https://github.com/bignosecss/bdesign",
-    );
     await expect(footer.getByText(EN.footer.builtWith, { exact: true })).toBeVisible();
+    await expect(footer.getByRole("link", { name: EN.footer.source, exact: true })).toHaveAttribute(
+      "href",
+      GITHUB_URL,
+    );
+    await expect(
+      footer.getByRole("link", { name: EN.footer.license, exact: true }),
+    ).toHaveAttribute("href", LICENSE_URL);
+    await expect(footer.getByRole("link")).toHaveCount(2);
+    await expect(footer.getByRole("navigation")).toHaveCount(0);
   });
 
-  test("Chinese root header and footer use the localized shell", async ({ page }) => {
+  test("Chinese root header and minimal footer use the localized shell", async ({ page }) => {
     await page.goto("/zh/", { waitUntil: "networkidle" });
 
     const header = page.getByRole("banner");
@@ -93,16 +91,16 @@ test.describe("site shell", () => {
     await expect(header.getByRole("link", { name: "快速开始", exact: true })).toHaveCount(0);
 
     const footer = page.getByRole("contentinfo");
-    await expect(
-      footer.getByRole("link", {
-        name: routeLabel("zh-CN", "/docs/getting-started"),
-        exact: true,
-      }),
-    ).toHaveAttribute("href", "/zh/docs/getting-started/");
-    await expect(
-      footer.getByRole("link", { name: routeLabel("zh-CN", "/docs/components/chat"), exact: true }),
-    ).toHaveAttribute("href", "/zh/docs/components/chat/");
     await expect(footer.getByText(ZH.footer.builtWith, { exact: true })).toBeVisible();
+    await expect(footer.getByRole("link", { name: ZH.footer.source, exact: true })).toHaveAttribute(
+      "href",
+      GITHUB_URL,
+    );
+    await expect(
+      footer.getByRole("link", { name: ZH.footer.license, exact: true }),
+    ).toHaveAttribute("href", LICENSE_URL);
+    await expect(footer.getByRole("link")).toHaveCount(2);
+    await expect(footer.getByRole("navigation")).toHaveCount(0);
   });
 
   test("search capsule and Cmd+K open the Pagefind dialog", async ({ page }) => {

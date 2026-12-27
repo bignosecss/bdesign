@@ -3,6 +3,7 @@ import { Text } from "@bdesign-react/Text";
 import tokens from "@pterosaurscannotfly/bdesign/tokens.json";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { ArchitectureFigure } from "@/components/architecture-figure";
 import { CodeBlock } from "@/components/code-block";
 import { CopyButton } from "@/components/copy-button";
 import { PageHeader } from "@/components/page-header";
@@ -110,6 +111,7 @@ export function DesignMdView({ locale }: { locale: Locale }) {
         <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
           {content.sectionsNote}
         </Text>
+        <ArchitectureFigure locale={locale} />
       </section>
     </div>
   );

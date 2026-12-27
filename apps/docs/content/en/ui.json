@@ -39,13 +39,9 @@
     "navAria": "Documentation"
   },
   "footer": {
-    "navAria": "Footer navigation",
-    "tagline": "DESIGN.md is the single source of truth; the docs site is built with bdesign components and tokens.",
-    "project": "Project",
-    "github": "GitHub",
-    "license": "MIT License",
-    "builtWith": "built with bdesign",
-    "licenseShort": "MIT License"
+    "builtWith": "Built with bdesign",
+    "source": "Source on GitHub",
+    "license": "MIT License"
   },
   "theme": {
     "title": "Theme",

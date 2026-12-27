@@ -151,7 +151,7 @@ html.dark .shiki span {
   letter-spacing: inherit;
 }
 
-/* Landing architecture figure: theme-aware, and static under reduced motion. */
+/* Architecture figure on the DESIGN.md resource page: theme-aware, and static under reduced motion. */
 .arch-media {
   display: none;
 }

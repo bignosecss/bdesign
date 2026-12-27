@@ -55,18 +55,6 @@ test.describe("landing page", () => {
     await expect(tokenLinks).toHaveCount(1);
     await expect(tokenLinks).toHaveText("View all tokens →");
     await expect(tokenLinks).toHaveAttribute("href", "/docs/foundations/color/");
-    await expect(main.getByRole("link", { name: "Read getting started" })).toHaveAttribute(
-      "href",
-      "/docs/getting-started/",
-    );
-    await expect(main.getByRole("link", { name: "Browse AI elements →" })).toHaveAttribute(
-      "href",
-      "/docs/components/chat/",
-    );
-    await expect(main.getByRole("link", { name: "Browse all components →" })).toHaveAttribute(
-      "href",
-      "/docs/components/",
-    );
     await expect(main.getByRole("link", { name: "View all tokens →" })).toHaveAttribute(
       "href",
       "/docs/foundations/color/",
@@ -274,11 +262,6 @@ test.describe("landing page", () => {
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
     await page.goto("/", { waitUntil: "networkidle" });
-    await page.locator("#how-it-works").scrollIntoViewIfNeeded();
-
-    await expect(page.locator('[data-arch-media="light-still"]')).toBeVisible();
-    await expect(page.locator('[data-arch-media="light-motion"]')).toBeHidden();
-    await expect(page.locator('[data-arch-media="dark-still"]')).toBeHidden();
 
     const running = await page.evaluate(() => {
       return [...document.querySelectorAll("body *")].filter((node) => {
@@ -295,6 +278,15 @@ test.describe("landing page", () => {
     expect(await dialog.evaluate((node) => getComputedStyle(node).transitionProperty)).toBe("none");
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
+
+    // The architecture figure lives on the DESIGN.md resource page and falls back
+    // to its static final frame under reduced motion.
+    await page.goto("/docs/resources/design-md/", { waitUntil: "networkidle" });
+    const figure = page.locator("figure").filter({ has: page.locator("[data-arch-media]") });
+    await figure.scrollIntoViewIfNeeded();
+    await expect(figure.locator('[data-arch-media="light-still"]')).toBeVisible();
+    await expect(figure.locator('[data-arch-media="light-motion"]')).toBeHidden();
+    await expect(figure.locator('[data-arch-media="dark-still"]')).toBeHidden();
   });
 
   test("dark theme adapts tokens and architecture media", async ({ page }) => {
@@ -303,9 +295,6 @@ test.describe("landing page", () => {
     await page.waitForFunction(() => document.documentElement.classList.contains("dark"));
 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await page.locator("#how-it-works").scrollIntoViewIfNeeded();
-    await expect(page.locator('[data-arch-media="dark-still"]')).toBeVisible();
-    await expect(page.locator('[data-arch-media="light-still"]')).toBeHidden();
 
     const swatch = page
       .locator('[data-showcase="token"]')
@@ -318,7 +307,18 @@ test.describe("landing page", () => {
     await page.waitForFunction(() => !document.documentElement.classList.contains("dark"));
     const lightBackground = await swatch.evaluate((node) => getComputedStyle(node).backgroundColor);
     expect(darkBackground).not.toBe(lightBackground);
-    await expect(page.locator('[data-arch-media="light-still"]')).toBeVisible();
+
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+    await page.goto("/docs/resources/design-md/", { waitUntil: "networkidle" });
+    await page.waitForFunction(() => document.documentElement.classList.contains("dark"));
+    const figure = page.locator("figure").filter({ has: page.locator("[data-arch-media]") });
+    await figure.scrollIntoViewIfNeeded();
+    await expect(figure.locator('[data-arch-media="dark-still"]')).toBeVisible();
+    await expect(figure.locator('[data-arch-media="light-still"]')).toBeHidden();
+
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+    await page.waitForFunction(() => !document.documentElement.classList.contains("dark"));
+    await expect(figure.locator('[data-arch-media="light-still"]')).toBeVisible();
   });
 });
 

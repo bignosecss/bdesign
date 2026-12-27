@@ -39,7 +39,7 @@ export type RouteMeta = {
   heading?: string;
   /** Meta description, OG description, JSON-LD description and visible page lead. */
   description: string;
-  /** Sidebar, breadcrumb, pager and footer label for the route. */
+  /** Sidebar, breadcrumb and pager label for the route. */
   navLabel: string;
   slug?: string;
   /** Short listing hint (foundations index). */
@@ -62,7 +62,6 @@ export type RoutesContent = {
     href: string;
   }[];
   sidebar: { id: string; label: string; routes: string[] }[];
-  footer: { title: string; routes: string[] }[];
   pagerOrder: string[];
   sectionLabels: {
     installation: string;
@@ -364,28 +363,6 @@ export type HomeContent = {
     lead: string;
     linkLabel: string;
     items: { title: string; body: string }[];
-  };
-  howItWorks: {
-    title: string;
-    lead: string;
-    steps: { name: string; body: string }[];
-  };
-  quickStart: {
-    title: string;
-    lead: string;
-    linkLabel: string;
-    codeTitle: string;
-    code: string;
-  };
-  explore: {
-    title: string;
-    aiTitle: string;
-    aiLead: string;
-    aiMoments: { title: string; body: string }[];
-    aiLinkLabel: string;
-    categoriesTitle: string;
-    categoriesLead: string;
-    categoriesLinkLabel: string;
   };
 };
 
