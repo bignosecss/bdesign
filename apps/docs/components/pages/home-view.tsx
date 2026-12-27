@@ -151,11 +151,13 @@ export async function HomeView({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section id="showcase" aria-labelledby="showcase-title" className="flex flex-col gap-8">
-          <SectionHeader title={content.showcase.title} titleId="showcase-title">
-            {content.showcase.lead}
-          </SectionHeader>
-          <LiveShowcase swatches={swatches} typeScale={typeScale} />
+        <section id="showcase" aria-labelledby="showcase-title">
+          <LiveShowcase
+            title={content.showcase.title}
+            lead={content.showcase.lead}
+            swatches={swatches}
+            typeScale={typeScale}
+          />
         </section>
 
         <section

@@ -235,39 +235,53 @@ export type AiPatternsContent = {
 };
 
 export type ShowcaseContent = {
+  picker: {
+    label: string;
+    a: string;
+    b: string;
+    c: string;
+  };
+  browse: {
+    filtersAria: string;
+    all: string;
+    categories: {
+      action: string;
+      form: string;
+      overlay: string;
+      conversation: string;
+      feedback: string;
+      token: string;
+    };
+  };
+  showroom: {
+    indexAria: string;
+  };
   action: {
     label: string;
-    hint: string;
     linkLabel: string;
-    badges: { success: string; info: string; warning: string };
-    buttons: { draft: string; export: string; cancel: string; more: string };
-    status: { draft: string; export: string; cancel: string; more: string; idle: string };
+    buttons: { draft: string; export: string };
+    status: { draft: string; export: string; idle: string };
     filters: string[];
     statusLine: string;
   };
   form: {
     label: string;
-    hint: string;
     linkLabel: string;
     email: {
       label: string;
-      description: string;
       placeholder: string;
       required: string;
       invalid: string;
     };
     priority: {
       label: string;
-      description: string;
       placeholder: string;
       options: string[];
       ariaLabel: string;
     };
-    notes: { label: string; placeholder: string };
   };
   overlay: {
     label: string;
-    hint: string;
     linkLabel: string;
     toastButton: string;
     toast: { title: string; description: string };
@@ -278,7 +292,6 @@ export type ShowcaseContent = {
   };
   conversation: {
     label: string;
-    hint: string;
     linkLabel: string;
     question: {
       header: string;
@@ -298,7 +311,6 @@ export type ShowcaseContent = {
       answer: string;
     };
     answersSent: string;
-    answersNote: string;
     unanswered: string;
     skipped: string;
     otherPrefix: string;
@@ -307,26 +319,20 @@ export type ShowcaseContent = {
   };
   feedback: {
     label: string;
-    hint: string;
     linkLabel: string;
     tabsAria: string;
     tabs: { progress: string; loading: string };
     progressLabel: string;
     ringLabel: string;
-    ringNote: string;
     loadingText: string;
   };
   token: {
     label: string;
-    hint: string;
-    copyInstruction: string;
+    linkLabel: string;
     copyAria: string;
     typeCopyAria: string;
-    copied: string;
     copiedStatus: string;
     failedStatus: string;
-    viewAll: string;
-    footerNote: string;
     typeSamples: { display: string; headline: string; body: string; code: string };
   };
 };

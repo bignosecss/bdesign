@@ -6,13 +6,12 @@ import {
   type QuestionnaireItem,
 } from "@bdesign-react/Questionnaire";
 import { Button } from "@bdesign-react/Button";
-import { Text } from "@bdesign-react/Text";
 import { useState } from "react";
 import { getShowcase } from "@/lib/content/showcase";
 import type { ShowcaseContent } from "@/content/types";
 import { localePath } from "@/lib/i18n";
 import { useLocale } from "@/lib/use-locale";
-import { ShowcaseCard } from "./card-shell";
+import { ShowcaseTile } from "./tile";
 
 function formatAnswer(
   answer: QuestionnaireAnswer | undefined,
@@ -27,7 +26,7 @@ function formatAnswer(
   return parts.join(copy.separator) || copy.unanswered;
 }
 
-export function ConversationCard({ className }: { className?: string }) {
+export function ConversationCard() {
   const locale = useLocale();
   const copy = getShowcase(locale).conversation;
   const [answers, setAnswers] = useState<QuestionnaireAnswer[] | null>(null);
@@ -46,27 +45,20 @@ export function ConversationCard({ className }: { className?: string }) {
   ];
 
   return (
-    <ShowcaseCard
+    <ShowcaseTile
       slot="conversation"
       label={copy.label}
-      hint={copy.hint}
       href={localePath(locale, "/docs/components/questionnaire")}
       linkLabel={copy.linkLabel}
-      className={className}
     >
       {answers ? (
-        <div className="flex flex-col gap-4">
+        <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col justify-center gap-5">
           <div className="flex flex-col gap-1">
-            <Text as="p" size="label-md">
-              {copy.answersSent}
-            </Text>
-            <Text as="p" size="body-sm" tone="secondary">
-              {copy.answersNote}
-            </Text>
+            <p className="text-label-md text-content-primary">{copy.answersSent}</p>
+            <p className="font-mono text-code text-content-secondary">
+              {answers[0]?.id} · {formatAnswer(answers[0], copy)}
+            </p>
           </div>
-          <Text as="p" size="body-sm" className="font-mono text-content-secondary">
-            {answers[0]?.id} · {formatAnswer(answers[0], copy)}
-          </Text>
           <Button
             variant="outlined"
             size="sm"
@@ -77,19 +69,22 @@ export function ConversationCard({ className }: { className?: string }) {
           </Button>
         </div>
       ) : (
-        <Questionnaire
-          label={copy.labels.card}
-          questions={questions}
-          submitLabel={copy.labels.submit}
-          skipLabel={copy.labels.skip}
-          dismissLabel={copy.labels.dismiss}
-          collapseLabel={copy.labels.collapse}
-          expandLabel={copy.labels.expand}
-          otherLabel={copy.labels.other}
-          answerLabel={copy.labels.answer}
-          onSubmit={setAnswers}
-        />
+        <div className="flex min-h-0 flex-1 flex-col justify-center">
+          <Questionnaire
+            className="mx-auto"
+            label={copy.labels.card}
+            questions={questions}
+            submitLabel={copy.labels.submit}
+            skipLabel={copy.labels.skip}
+            dismissLabel={copy.labels.dismiss}
+            collapseLabel={copy.labels.collapse}
+            expandLabel={copy.labels.expand}
+            otherLabel={copy.labels.other}
+            answerLabel={copy.labels.answer}
+            onSubmit={setAnswers}
+          />
+        </div>
       )}
-    </ShowcaseCard>
+    </ShowcaseTile>
   );
 }
