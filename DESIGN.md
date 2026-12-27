@@ -257,6 +257,21 @@ readable.
 - **`code`** (13/1.5, 400) — the only monospace level. Use: token names, code blocks and tabular
   identifiers. Avoid: body copy and headings.
 
+**Descenders and clipping**
+
+System UI fonts reach an ascent + descent of up to 1.4em (PingFang SC 1.4, Segoe UI 1.33,
+SF Pro 1.19), so a role whose line-height ratio is below 1.4 can let glyph ink extend up to
+`(1.4 − ratio) / 2 × font-size` above and below its line box; `display-lg` (1.0625) can
+overflow by about 0.17em on each side. Never clip that band: `truncate`, `line-clamp-*` and
+clipping boxes (`overflow: hidden | clip | auto | scroll`) may wrap a tight-leading role only
+when their padding clears the band on both sides — at least `(1.4 − ratio) / 2 × font-size`
+(0.17em when set on the text itself; 10.8px for `display-lg`) — and content below reserves
+the same bottom clearance so descenders never touch it. Prefer wrapping (`wrap-anywhere`) when
+a tight-leading sample or label cannot fit horizontally; if it must truncate, keep the same
+padding clearance. The rendered typography gate (`pnpm test:e2e`,
+`apps/docs/e2e/typography-overflow.spec.ts`) measures this band for every text fragment on
+every sitemap page and fails any clipping box that cuts it by more than 0.5px.
+
 **Choreography**
 
 - **Headlines:** 700 only. Never 600 "almost bold" for a headline; the jump from body to heading
