@@ -1,15 +1,11 @@
 {
   "action": {
     "label": "Action",
-    "hint": "Button · Badge · Chip",
     "linkLabel": "Button docs →",
-    "badges": { "success": "Done", "info": "In progress", "warning": "Pending confirmation" },
-    "buttons": { "draft": "Save draft", "export": "Export", "cancel": "Cancel", "more": "More" },
+    "buttons": { "draft": "Save draft", "export": "Export" },
     "status": {
       "draft": "Draft saved",
       "export": "Export ready",
-      "cancel": "Changes canceled",
-      "more": "More actions",
       "idle": "No action triggered"
     },
     "filters": ["All", "In progress", "Archived"],
@@ -17,27 +13,22 @@
   },
   "form": {
     "label": "Form",
-    "hint": "Field · Input · Select · Textarea",
     "linkLabel": "Field docs →",
     "email": {
       "label": "Work email",
-      "description": "Used for notifications.",
       "placeholder": "name@example.com",
       "required": "Enter an email address",
       "invalid": "Enter a valid email address"
     },
     "priority": {
       "label": "Priority",
-      "description": "Determines task order in the list.",
       "placeholder": "Select a priority",
       "options": ["Urgent", "High", "Medium", "Low", "Later"],
       "ariaLabel": "Priority"
-    },
-    "notes": { "label": "Notes", "placeholder": "Add details…" }
+    }
   },
   "overlay": {
     "label": "Overlay",
-    "hint": "Dialog · Toast · Menu",
     "linkLabel": "Dialog docs →",
     "toastButton": "Show toast",
     "toast": { "title": "Saved", "description": "Project settings updated." },
@@ -58,7 +49,6 @@
   },
   "conversation": {
     "label": "Conversation",
-    "hint": "Questionnaire · Radio · Free text",
     "linkLabel": "Questionnaire docs →",
     "question": {
       "header": "Next step",
@@ -85,7 +75,6 @@
       "answer": "Your answer"
     },
     "answersSent": "Answers sent",
-    "answersNote": "The component hands this batch of answers to the caller; the app decides the next step.",
     "unanswered": "Unanswered",
     "skipped": "Skipped",
     "otherPrefix": "Other: ",
@@ -94,26 +83,20 @@
   },
   "feedback": {
     "label": "Feedback",
-    "hint": "Tabs · Progress · Skeleton",
     "linkLabel": "Tabs docs →",
     "tabsAria": "Feedback example",
     "tabs": { "progress": "Progress", "loading": "Loading" },
     "progressLabel": "Indexing 25 sources",
     "ringLabel": "Components verified",
-    "ringNote": "Ring progress is for a compact single value; waits with no known duration go to a status phrase.",
     "loadingText": "Loading preview…"
   },
   "token": {
     "label": "Token specimen",
-    "hint": "Semantic palette · type scale · click to copy CSS variables",
-    "copyInstruction": "Click a swatch or type sample to copy its CSS variable; the theme follows the system setting.",
+    "linkLabel": "View all tokens →",
     "copyAria": "Copy CSS variable {label} ({token})",
     "typeCopyAria": "Copy CSS variable {token} ({sample})",
-    "copied": "Copied",
     "copiedStatus": "Copied {token}",
     "failedStatus": "Copy failed; copy it manually.",
-    "viewAll": "View all tokens →",
-    "footerNote": "Every value is compiled from DESIGN.md; check.mjs verifies light/dark parity and contrast.",
     "typeSamples": {
       "display": "Design",
       "headline": "Heading",

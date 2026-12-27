@@ -8,8 +8,7 @@
     "secondaryAction": "浏览组件"
   },
   "showcase": {
-    "title": "正在运行的组件",
-    "lead": "输入、校验、弹层、对话与复制都在当前页面里运行；明暗主题与减少动态遵循系统设置。"
+    "title": "正在运行的组件"
   },
   "principles": {
     "title": "原则",

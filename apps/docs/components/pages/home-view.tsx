@@ -102,7 +102,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
       <div className="flex flex-col gap-20 pb-16 sm:gap-24">
         <section
           aria-labelledby="hero-title"
-          className="-mx-5 px-5 pt-14 pb-10 text-center sm:pt-20 sm:pb-12"
+          className="-mx-5 px-5 pt-14 pb-0 text-center sm:pt-20"
         >
           <div className="mx-auto flex max-w-[76rem] flex-col items-center">
             <Link
@@ -151,11 +151,8 @@ export async function HomeView({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section id="showcase" aria-labelledby="showcase-title" className="flex flex-col gap-8">
-          <SectionHeader title={content.showcase.title} titleId="showcase-title">
-            {content.showcase.lead}
-          </SectionHeader>
-          <LiveShowcase swatches={swatches} typeScale={typeScale} />
+        <section id="showcase" aria-labelledby="showcase-title">
+          <LiveShowcase title={content.showcase.title} swatches={swatches} typeScale={typeScale} />
         </section>
 
         <section

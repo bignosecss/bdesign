@@ -8,8 +8,7 @@
     "secondaryAction": "Browse components"
   },
   "showcase": {
-    "title": "Live components",
-    "lead": "Input, validation, overlays, conversation, and copying all run on this page; light and dark themes and reduced motion follow system settings."
+    "title": "Live components"
   },
   "principles": {
     "title": "Principles",
