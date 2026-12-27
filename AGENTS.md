@@ -16,18 +16,18 @@ decisions and skills live in [docs/README.md](docs/README.md).
 
 ## Commands
 
-| Command                   | What it proves                                                                  |
-| ------------------------- | ------------------------------------------------------------------------------- |
-| `pnpm check`              | tokens, components, docs, registry, translations, context hygiene, DESIGN lint  |
-| `pnpm check:translations` | locale parity, no TODO_EN, English demos, no CJK on English HTML                |
-| `pnpm test`               | token round-trip, component unit/axe tests, registry CLI smoke, SEO gate tests  |
-| `pnpm build`              | publishable package builds plus packed artifact verification                    |
-| `pnpm docs:build`         | static docs, Pagefind, bilingual parity, postbuild out/r registry check         |
-| `pnpm test:e2e`           | Playwright visual and motion regression tests (needs a built docs site)         |
-| `pnpm test:architecture`  | architecture, page freshness, exports (`ffprobe`; re-render: Chrome + `ffmpeg`) |
-| `pnpm seo:gate`           | local export empirical SEO/GEO gate: G1–G7 incl. lab CWV and schema validation  |
-| `pnpm lint`               | ESLint                                                                          |
-| `pnpm format:check`       | Prettier                                                                        |
+| Command                   | What it proves                                                                      |
+| ------------------------- | ----------------------------------------------------------------------------------- |
+| `pnpm check`              | tokens, components, docs, registry, translations, context hygiene, DESIGN lint      |
+| `pnpm check:translations` | locale parity, no TODO_EN, English demos, no CJK on English HTML                    |
+| `pnpm test`               | token round-trip, component unit/axe tests, registry CLI smoke, SEO gate tests      |
+| `pnpm build`              | publishable package builds plus packed artifact verification                        |
+| `pnpm docs:build`         | static docs, Pagefind, bilingual parity, postbuild out/r registry check             |
+| `pnpm test:e2e`           | Playwright visual, motion and typography regression tests (needs a built docs site) |
+| `pnpm test:architecture`  | architecture, page freshness, exports (`ffprobe`; re-render: Chrome + `ffmpeg`)     |
+| `pnpm seo:gate`           | local export empirical SEO/GEO gate: G1–G7 incl. lab CWV and schema validation      |
+| `pnpm lint`               | ESLint                                                                              |
+| `pnpm format:check`       | Prettier                                                                            |
 
 A change is not finished until every command above passes. Do not use `test.skip` to get a green
 run.

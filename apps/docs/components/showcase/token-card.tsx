@@ -128,7 +128,12 @@ export function TokenCard({
                   )}
                 >
                   <span
-                    className={cn(spec.className, "block max-w-full truncate text-content-primary")}
+                    className={cn(
+                      spec.className,
+                      // DESIGN.md Typography: never clip the descender band; wrap and reserve 0.17em
+                      // below the line box so the token label stays clear of tight leading.
+                      "block max-w-full wrap-anywhere pb-[0.17em] text-content-primary",
+                    )}
                   >
                     {spec.sample}
                   </span>
