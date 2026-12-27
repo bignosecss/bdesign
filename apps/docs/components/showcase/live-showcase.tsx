@@ -24,7 +24,7 @@ export function LiveShowcase({
   typeScale: TypeSpecimen[];
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-[76rem] flex-col gap-5">
+    <div className="flex w-full flex-col gap-5">
       <Heading level={2} size="xl" id="showcase-title">
         {title}
       </Heading>
