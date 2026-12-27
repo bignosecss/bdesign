@@ -39,9 +39,11 @@
     "navAria": "文档"
   },
   "footer": {
-    "builtWith": "由 bdesign 构建",
-    "source": "源码见 GitHub",
-    "license": "MIT License"
+    "beforeAuthor": "由 ",
+    "author": "bignosecss",
+    "between": " 构建。源代码可在 ",
+    "source": "GitHub",
+    "afterSource": " 上获取。"
   },
   "theme": {
     "title": "主题",
