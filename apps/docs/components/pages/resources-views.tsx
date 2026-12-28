@@ -21,34 +21,6 @@ import { buildRegistryEntries } from "@/lib/registry-catalog";
 import { releaseVersion } from "@/lib/release";
 import { routeMetaFor } from "@/lib/seo";
 
-export function ChangelogView({ locale }: { locale: Locale }) {
-  const meta = routeMetaFor(locale, "/docs/resources/changelog");
-  const content = getResources(locale);
-  let changelog = content.changelog.fallback;
-  try {
-    changelog = readFileSync(join(process.cwd(), "../../CHANGELOG.md"), "utf8");
-  } catch {
-    // Keep the localized placeholder: the file only exists after the first version bump.
-  }
-
-  return (
-    <article className="flex flex-col gap-12">
-      <PageHeader
-        locale={locale}
-        path="/docs/resources/changelog"
-        title={meta.heading}
-        description={meta.description}
-      />
-      <pre
-        data-md-lang="markdown"
-        className="overflow-hidden rounded-lg bg-surface-raised p-4 font-mono text-code whitespace-pre-wrap break-words text-content-secondary"
-      >
-        {changelog}
-      </pre>
-    </article>
-  );
-}
-
 const DESIGN_MD_PATH = "/docs/resources/design-md";
 const DESIGN_MD_RAW_HREF = "/design.md";
 

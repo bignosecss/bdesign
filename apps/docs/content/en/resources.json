@@ -1,7 +1,4 @@
 {
-  "changelog": {
-    "fallback": "CHANGELOG.md has not been generated yet. Its contents will appear here after Changesets runs."
-  },
   "designMd": {
     "meta": "v{version} · format {format} · {lines} lines",
     "copyFile": "Copy DESIGN.md",

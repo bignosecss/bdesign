@@ -1,0 +1,428 @@
+{
+  "labels": {
+    "latest": "Latest",
+    "migration": "Migration required",
+    "upgrade": "Before you upgrade",
+    "newTabSuffix": " (opens in a new tab)"
+  },
+  "releases": [
+    {
+      "version": "0.7.0",
+      "date": "2026-12-26",
+      "title": "Role names for agent chat",
+      "lead": "The agent-chat components now name the role they play, not the surface they sit on. `Message` is now a turn row, `Bubble` is its own surface, and existing imports need updating.",
+      "migration": [
+        "`ChatApproval` → `Confirmation`, `ChatComposer` → `PromptInput`, `ChatMessage` → `Message`. Public types follow the new names, and old docs URLs redirect in one hop.",
+        "`Message` no longer renders a bubble. Wrap message content in [Bubble](/docs/components/bubble); assistant replies render as bare Markdown through [Markdown](/docs/components/markdown), with fenced code through [CodeBlock](/docs/components/code-block)."
+      ],
+      "groups": [
+        {
+          "label": "Added",
+          "items": [
+            {
+              "object": "Trace, Reasoning, Plan, Terminal, ModelSelector, Sources",
+              "body": "Six components for agent responses, each with a demo and docs page.",
+              "href": "/docs/components/trace"
+            },
+            {
+              "object": "Menu",
+              "body": "Radio items for settings-style menus.",
+              "href": "/docs/components/menu"
+            }
+          ]
+        },
+        {
+          "label": "Changed",
+          "items": [
+            {
+              "object": "PromptInput",
+              "body": "Rebuilt as an auto-growing composer shell with `toolbar`, `error`, `disabled` and `keyboardHint` props, attachment-only send, IME-safe keyboard handling and accessible error states.",
+              "href": "/docs/components/prompt-input"
+            },
+            {
+              "object": "Docs",
+              "mono": false,
+              "body": "42 components, 22 AI Elements, 9 AI Patterns and 68 routes per locale. AI Patterns now group by Element.",
+              "href": "/docs"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.7.0",
+        "label": "Tag v0.7.0"
+      },
+      "compare": {
+        "href": "https://github.com/bignosecss/bdesign/compare/v0.6.0...v0.7.0",
+        "label": "Compare v0.6.0…v0.7.0"
+      }
+    },
+    {
+      "version": "0.6.0",
+      "date": "2026-12-24",
+      "title": "Navigation text token and a new docs shell",
+      "lead": "Added the `content.navigation` token for resting navigation and tab-like labels, with WCAG AA contrast on every light and dark surface. The docs site has a new shell, component pages and landing page. No migration is needed.",
+      "groups": [
+        {
+          "label": "Added",
+          "items": [
+            {
+              "object": "content.navigation",
+              "body": "Semantic token for navigation and tab-like labels. Hover and active states move to `content.primary`.",
+              "href": "/docs/foundations/color"
+            }
+          ]
+        },
+        {
+          "label": "Changed",
+          "items": [
+            {
+              "object": "Docs site",
+              "mono": false,
+              "body": "New shell, component pages and landing page, generated Markdown endpoints and `llms.txt`, a Copy Page menu, and stricter Markdown and code rendering.",
+              "href": "/docs"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.6.0",
+        "label": "Tag v0.6.0"
+      }
+    },
+    {
+      "version": "0.5.1",
+      "date": "2026-12-24",
+      "title": "The table-of-contents dot stays put",
+      "lead": "The table-of-contents dot now stays on the clicked section while the page smooth-scrolls. Dot changes use opacity transitions, and a static gate checks that transition properties match the properties that change. No migration is needed.",
+      "groups": [
+        {
+          "label": "Fixed",
+          "items": [
+            {
+              "object": "Docs table of contents",
+              "mono": false,
+              "body": "The dot stays on the clicked section while smooth scrolling. Dot changes now use opacity transitions only.",
+              "href": "/docs"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/blob/main/CHANGELOG.md#051",
+        "label": "CHANGELOG 0.5.1"
+      }
+    },
+    {
+      "version": "0.5.0",
+      "date": "2026-12-24",
+      "title": "Base UI's render prop",
+      "lead": "`asChild` is gone. Components now use Base UI's native `render` prop and `@base-ui/react` `^1.10.0`. Projects that use `asChild` need to update their call sites, and React must be 19 or newer.",
+      "migration": [
+        "Replace `asChild` with `render`. `Button` and `IconButton` accept an element or a function. `Dialog.Trigger`, `Dialog.Close`, `Menu.Trigger` and `HoverCard.Trigger` expose `render` directly.",
+        "Move to React and React DOM 19 or newer. Components now accept `ref` as a normal prop."
+      ],
+      "groups": [
+        {
+          "label": "Changed",
+          "items": [
+            {
+              "object": "AI Chat",
+              "mono": false,
+              "body": "Split into standalone components: `ChatComposer`, `ChatMessageList`, `ChatMessage`, `ChatCitation`, `ChatToolCall`, `ChatToolTimeline`, `ChatApproval`, `ChatStatus`, `ChatStreamingText` and `ChatArtifactPanel`. Each has its own metadata, demo, tests and docs page; public named exports are unchanged.",
+              "href": "/docs/patterns/ai"
+            },
+            {
+              "object": "Skeleton",
+              "body": "The sweep loop now repeats without a visible jump: linear timing, a narrower symmetric band over a 300% gradient tile, and keyframes that travel exactly one tile per loop.",
+              "href": "/docs/components/skeleton"
+            },
+            {
+              "object": "Registry",
+              "mono": false,
+              "body": "Added a shadcn-compatible source-copy registry under the `@bdesign` namespace, served by the docs site alongside the compiled npm packages.",
+              "href": "/docs/resources/registry"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/blob/main/CHANGELOG.md#050",
+        "label": "CHANGELOG 0.5.0"
+      }
+    },
+    {
+      "version": "0.4.0",
+      "date": "2026-12-22",
+      "title": "HoverCard, AskUserQuestion and a full-bleed docs shell",
+      "lead": "Added the `AskUserQuestion` multi-step question card and `HoverCard`; the docs site moved to a full-bleed shell with a centered reading column. `spacing.page-max-width` is now `spacing.content-max-width`; projects that use the old CSS variable need to rename it.",
+      "migration": [
+        "`--spacing-page-max-width` → `--spacing-content-max-width` (`48rem`). Projects that use the old variable need to rename it."
+      ],
+      "groups": [
+        {
+          "label": "Added",
+          "items": [
+            {
+              "object": "AskUserQuestion",
+              "body": "A multi-step question card with single- and multi-select options, an inline custom answer, free-text questions, keyboard shortcuts and a collapsed summary."
+            },
+            {
+              "object": "ChatMessageRail",
+              "body": "A message minimap for long conversations with hover and keyboard previews and click-to-jump navigation."
+            },
+            {
+              "object": "HoverCard",
+              "body": "A hover- and focus-triggered floating card built on Base UI PreviewCard that honours `prefers-reduced-motion`. The docs site theme toggle now uses it.",
+              "href": "/docs/components/hover-card"
+            },
+            {
+              "object": "display-lg, headline-xl, decoration.grid",
+              "body": "Two new typography roles and a decorative grid color role.",
+              "href": "/docs/foundations/typography"
+            }
+          ]
+        },
+        {
+          "label": "Changed",
+          "items": [
+            {
+              "object": "Docs site",
+              "mono": false,
+              "body": "Moved to a full-bleed shell with a centered reading column and scoped wide breakouts.",
+              "href": "/docs"
+            }
+          ]
+        },
+        {
+          "label": "Fixed",
+          "items": [
+            {
+              "object": "ChatStatus",
+              "body": "The shimmer label now visibly sweeps in light and dark themes while keeping AA contrast."
+            },
+            {
+              "object": "Toast.Provider",
+              "body": "The `limit` prop now caps visible, interactive toasts for every toast type, closing the oldest ones first and running their close callbacks.",
+              "href": "/docs/components/toast"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.4.0",
+        "label": "Tag v0.4.0"
+      },
+      "compare": {
+        "href": "https://github.com/bignosecss/bdesign/compare/v0.3.0...v0.4.0",
+        "label": "Compare v0.3.0…v0.4.0"
+      }
+    },
+    {
+      "version": "0.3.0",
+      "date": "2026-12-13",
+      "title": "Chat components, motion tokens and an AI chat pattern",
+      "lead": "Added the Chat component family, `Skeleton`, `Progress` and an `xs` Button size for inline controls, plus motion tokens for agent chat interfaces. No migration is needed.",
+      "groups": [
+        {
+          "label": "Added",
+          "items": [
+            {
+              "object": "Chat component family",
+              "mono": false,
+              "body": "`Chat`, `ChatMessageList`, `ChatMessage`, `ChatComposer`, `ChatCitation`, `ChatToolCall`, `ChatToolTimeline`, `ChatApproval`, `ChatStatus`, `ChatStreamingText` and `ChatArtifactPanel`, plus `Skeleton`, `Progress` and an `xs` Button size.",
+              "href": "/docs/components/chat"
+            },
+            {
+              "object": "Motion tokens",
+              "mono": false,
+              "body": "`stream-in`, `swap-out`, `swap-in`, `panel` and `spin`, plus shimmer, skeleton, typing dots, caret blink, typewriter cadence, markdown flash, row arrival and error shake.",
+              "href": "/docs/foundations/motion"
+            }
+          ]
+        },
+        {
+          "label": "Changed",
+          "items": [
+            {
+              "object": "AI chat pattern",
+              "mono": false,
+              "body": "The pattern page now composes the published Chat components and uses the new motion tokens for every loop and transition.",
+              "href": "/docs/patterns/ai"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.3.0",
+        "label": "Tag v0.3.0"
+      },
+      "compare": {
+        "href": "https://github.com/bignosecss/bdesign/compare/v0.2.2...v0.3.0",
+        "label": "Compare v0.2.2…v0.3.0"
+      }
+    },
+    {
+      "version": "0.2.2",
+      "date": "2026-12-12",
+      "title": "Reduced motion in overlays and per-frame tests",
+      "lead": "Menu, Select, Dialog and Toast now honour `prefers-reduced-motion: reduce`. Under reduced motion they render the final state immediately; normal motion is unchanged. No migration is needed.",
+      "groups": [
+        {
+          "label": "Added",
+          "items": [
+            {
+              "object": "Tests",
+              "mono": false,
+              "body": "Per-frame Playwright coverage for normal and reduced motion."
+            },
+            {
+              "object": "Agent guidance",
+              "mono": false,
+              "body": "Modern Web Guidance is exposed to Claude Code, Codex, pi and opencode through one `AGENTS.md` source and an idempotent setup script."
+            }
+          ]
+        },
+        {
+          "label": "Fixed",
+          "items": [
+            {
+              "object": "Overlays",
+              "mono": false,
+              "body": "Menu, Select, Dialog and Toast honour `prefers-reduced-motion: reduce`. Under reduced motion they skip their scale, translate and opacity transitions and render the final state immediately.",
+              "href": "/docs/foundations/motion"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.2.2",
+        "label": "Tag v0.2.2"
+      },
+      "compare": {
+        "href": "https://github.com/bignosecss/bdesign/compare/v0.2.1...v0.2.2",
+        "label": "Compare v0.2.1…v0.2.2"
+      }
+    },
+    {
+      "version": "0.2.1",
+      "date": "2026-12-12",
+      "title": "Overlay motion moves the properties Tailwind emits",
+      "lead": "Menu, Select, Dialog and Toast now animate the `scale` and `translate` properties that Tailwind v4 emits instead of `transform`, so their geometry moves with opacity. No migration is needed.",
+      "groups": [
+        {
+          "label": "Fixed",
+          "items": [
+            {
+              "object": "Overlays",
+              "mono": false,
+              "body": "Menu, Select, Dialog and Toast now transition `scale` and `translate` instead of `transform`, fixing enter and exit animations that stuttered.",
+              "href": "/docs/foundations/motion"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.2.1",
+        "label": "Tag v0.2.1"
+      },
+      "compare": {
+        "href": "https://github.com/bignosecss/bdesign/compare/v0.2.0...v0.2.1",
+        "label": "Compare v0.2.0…v0.2.1"
+      }
+    },
+    {
+      "version": "0.2.0",
+      "date": "2026-12-12",
+      "title": "One canonical name for every token",
+      "lead": "bdesign now follows the official DESIGN.md specification. The alias layer is gone: every token has one canonical name. Projects that use legacy names need to rename them.",
+      "migration": [
+        "Legacy names such as `--primary`, `--background`, `--ring`, `--surface-container` and `--input` no longer exist. Use canonical names such as `accent.base`, `accent.text`, `surface.page`, `content.primary` and `border.control`.",
+        "`radius` is now `rounded`. Motion tokens are purpose-named objects with `duration`, `delay` and `timingFunction`."
+      ],
+      "groups": [
+        {
+          "label": "Changed",
+          "items": [
+            {
+              "object": "DESIGN.md",
+              "body": "Adopted the official [DESIGN.md specification](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md).",
+              "href": "/docs/resources/design-md"
+            },
+            {
+              "object": "Voice & Content Strategy",
+              "mono": false,
+              "body": "Added a voice and content section with real copy rules.",
+              "href": "/docs/resources/design-md"
+            },
+            {
+              "object": "Component metadata",
+              "mono": false,
+              "body": "Every component contract now documents its default option and a concrete incorrect example. The checker compares documented variant, size and tone sets with source in both directions.",
+              "href": "/docs/components"
+            },
+            {
+              "object": "Checker",
+              "mono": false,
+              "body": "Added the official `@google/design.md` linter to `pnpm check`, with 0 errors."
+            },
+            {
+              "object": "Docs site",
+              "mono": false,
+              "body": "Published the documentation site on GitHub Pages.",
+              "href": "/docs"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.2.0",
+        "label": "Tag v0.2.0"
+      },
+      "compare": {
+        "href": "https://github.com/bignosecss/bdesign/compare/v0.1.0...v0.2.0",
+        "label": "Compare v0.1.0…v0.2.0"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "date": "2026-12-12",
+      "title": "Initial release",
+      "lead": "The first release of `@pterosaurscannotfly/bdesign` and `@pterosaurscannotfly/bdesign-react`: `DESIGN.md` compiles to tokens, 17 semantic components ship, and the docs site is built with them.",
+      "groups": [
+        {
+          "label": "Added",
+          "items": [
+            {
+              "object": "Token pipeline",
+              "mono": false,
+              "body": "`DESIGN.md` is the single source of truth, compiled to OKLCH CSS, a Tailwind v4 bridge, `tokens.json` and token types.",
+              "href": "/docs/resources/design-md"
+            },
+            {
+              "object": "Checker",
+              "mono": false,
+              "body": "A checker enforces structure, light/dark parity, WCAG contrast, prose coverage and generated-file freshness."
+            },
+            {
+              "object": "Components",
+              "mono": false,
+              "body": "17 semantic components, including Base UI-backed Dialog, Menu, Tabs, Select and Toast.",
+              "href": "/docs/components"
+            },
+            {
+              "object": "Docs site",
+              "mono": false,
+              "body": "A dogfooded documentation site with generated foundations pages, props tables and static search.",
+              "href": "/docs"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.1.0",
+        "label": "Tag v0.1.0"
+      }
+    }
+  ]
+}

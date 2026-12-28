@@ -740,7 +740,7 @@
       "kind": "resource",
       "title": "更新日志",
       "heading": "更新日志",
-      "description": "由 Changesets 维护；每个版本对应一个 git tag。",
+      "description": "每次发布改了什么，以及对你的项目意味着什么。",
       "navLabel": "更新日志"
     },
     "/docs/foundations/color": {

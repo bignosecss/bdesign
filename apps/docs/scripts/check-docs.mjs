@@ -22,6 +22,8 @@
  *     resolve to real routes
  *   - every page under app/(en)/docs/resources is listed in lib/nav.ts resources, has a /zh
  *     mirror and every resources entry has a page
+ *   - content/{en,zh-CN}/changelog.json lists CHANGELOG.md versions in order with matching
+ *     release metadata across locales, valid dates and resolvable internal links
  *   - every `pnpm <name>` command in the AGENTS.md Commands table exists in root package.json
  *     scripts
  *   - each locale's getting-started quick start has its before, channel note, two path
@@ -484,6 +486,125 @@ for (const file of files.filter((path) => /\.tsx?$/.test(path))) {
   }
   for (const match of source.matchAll(/`([^`]*\/docs[^`]*)`/g)) {
     if (match[1].includes("${")) checkTemplateHref(match[1], file);
+  }
+}
+
+/* 4a. Changelog revision ledger ------------------------------------------- */
+const CHANGELOG_SOURCE = join(REPO_DIR, "CHANGELOG.md");
+const changelogVersions = existsSync(CHANGELOG_SOURCE)
+  ? [...readFileSync(CHANGELOG_SOURCE, "utf8").matchAll(/^## (\d+\.\d+\.\d+)\s*$/gm)].map(
+      (match) => match[1],
+    )
+  : [];
+if (changelogVersions.length === 0) {
+  errors.push("CHANGELOG.md has no version headings");
+}
+
+const changelogLocales = ["en", "zh-CN"].map((locale) => {
+  const file = join(APP_DIR, "content", locale, "changelog.json");
+  try {
+    return { locale, file, data: JSON.parse(readFileSync(file, "utf8")) };
+  } catch (error) {
+    errors.push(`content/${locale}/changelog.json is missing or invalid (${error.message})`);
+    return null;
+  }
+});
+
+function changelogTextFields(release) {
+  return [
+    release.lead,
+    ...(release.migration ?? []),
+    ...(release.groups ?? []).flatMap((group) => (group.items ?? []).map((item) => item.body)),
+  ].filter((text) => typeof text === "string");
+}
+
+function changelogEntryHrefs(release) {
+  return (release.groups ?? []).flatMap((group) =>
+    (group.items ?? []).map((item) => item.href ?? null),
+  );
+}
+
+for (const entry of changelogLocales) {
+  if (!entry) continue;
+  const { locale, file, data } = entry;
+  const releases = Array.isArray(data.releases) ? data.releases : [];
+  const versions = releases.map((release) => release?.version);
+  if (JSON.stringify(versions) !== JSON.stringify(changelogVersions)) {
+    errors.push(
+      `content/${locale}/changelog.json releases must match CHANGELOG.md versions in order (${changelogVersions.join(", ")})`,
+    );
+  }
+  for (const key of ["latest", "migration", "upgrade", "newTabSuffix"]) {
+    if (typeof data.labels?.[key] !== "string" || data.labels[key].trim() === "") {
+      errors.push(`content/${locale}/changelog.json labels.${key} is missing`);
+    }
+  }
+  const seen = new Set();
+  for (const release of releases) {
+    if (!release || typeof release !== "object") continue;
+    const version = release.version ?? "(unknown)";
+    if (typeof release.version === "string") {
+      if (seen.has(release.version)) {
+        errors.push(`content/${locale}/changelog.json has duplicate version ${release.version}`);
+      }
+      seen.add(release.version);
+    }
+    for (const field of ["version", "date", "title", "lead"]) {
+      if (typeof release[field] !== "string" || release[field].trim() === "") {
+        errors.push(`content/${locale}/changelog.json ${version}: ${field} is required`);
+      }
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(release.date ?? "")) {
+      errors.push(`content/${locale}/changelog.json ${version}: date must be YYYY-MM-DD`);
+    }
+    if (!Array.isArray(release.groups) || release.groups.length === 0) {
+      errors.push(
+        `content/${locale}/changelog.json ${version}: at least one change group is required`,
+      );
+    }
+    if (!release.source?.href || !/^https:\/\//.test(release.source.href)) {
+      errors.push(`content/${locale}/changelog.json ${version}: source.href must be an https URL`);
+    }
+    if (release.compare && !/^https:\/\//.test(release.compare.href ?? "")) {
+      errors.push(`content/${locale}/changelog.json ${version}: compare.href must be an https URL`);
+    }
+    const hrefs = [
+      ...(release.groups ?? []).flatMap((group) => (group.items ?? []).map((item) => item.href)),
+    ].filter((href) => typeof href === "string");
+    for (const href of hrefs) {
+      if (href.startsWith("/")) checkLink(href, file, `changelog ${version}`);
+    }
+    for (const text of changelogTextFields(release)) {
+      for (const match of text.matchAll(/\]\(([^)]+)\)/g)) {
+        if (match[1].startsWith("/")) checkLink(match[1], file, `changelog ${version}`);
+      }
+    }
+  }
+}
+
+const [enChangelog, zhChangelog] = changelogLocales;
+if (enChangelog && zhChangelog) {
+  const enReleases = enChangelog.data.releases ?? [];
+  const zhReleases = zhChangelog.data.releases ?? [];
+  for (let index = 0; index < Math.min(enReleases.length, zhReleases.length); index += 1) {
+    const en = enReleases[index] ?? {};
+    const zh = zhReleases[index] ?? {};
+    const version = en.version ?? `index ${index}`;
+    for (const [field, enValue, zhValue] of [
+      ["version", en.version, zh.version],
+      ["date", en.date, zh.date],
+      ["source.href", en.source?.href, zh.source?.href],
+      ["compare.href", en.compare?.href ?? null, zh.compare?.href ?? null],
+      [
+        "entry hrefs",
+        JSON.stringify(changelogEntryHrefs(en)),
+        JSON.stringify(changelogEntryHrefs(zh)),
+      ],
+    ]) {
+      if (enValue !== zhValue) {
+        errors.push(`changelog ${version}: ${field} differs between en and zh-CN`);
+      }
+    }
   }
 }
 
@@ -1009,7 +1130,8 @@ console.log(
   `docs check passed: registry fresh, ${scanned} files free of raw colors and the removed ` +
     `bd-breakout and max-w-[42rem] utilities (brand SVGs use token values and match the wordmark and favicon), ` +
     `${routes.size} routes derived (${enRouteCount} en + ${zhRouteCount} zh) and links resolve, ` +
-    `resources nav complete, AGENTS.md commands and quick-start links exist, Pagefind scope ` +
+    `resources nav complete, changelog content matches CHANGELOG.md, AGENTS.md commands and ` +
+    `quick-start links exist, Pagefind scope ` +
     `intact, ${aiPatterns.en?.patterns?.length ?? 0} AI patterns cover ` +
     `${conversationNames.size} Conversation components, redirects (${manifest.cases.length} cases) and nginx snippet fresh`,
 );

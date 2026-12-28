@@ -740,7 +740,7 @@
       "kind": "resource",
       "title": "Changelog",
       "heading": "Changelog",
-      "description": "Maintained with Changesets; each release maps to a git tag.",
+      "description": "Every release, what changed, and what it means for your project.",
       "navLabel": "Changelog"
     },
     "/docs/foundations/color": {
