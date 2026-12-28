@@ -1,0 +1,351 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { RuleTester } from "eslint";
+import tseslint from "typescript-eslint";
+import plugin from "./index.mjs";
+import { isRawTypography } from "./lib/tailwind.mjs";
+
+RuleTester.describe = describe;
+RuleTester.it = it;
+
+const ruleTester = new RuleTester({
+  languageOptions: {
+    parser: tseslint.parser,
+    parserOptions: { ecmaFeatures: { jsx: true } },
+  },
+});
+
+const tsx = (code) => ({ code, filename: "fixture.tsx" });
+const component = (code, filename = "packages/react/src/components/Demo/Demo.tsx") => ({
+  code,
+  filename,
+});
+
+describe("raw typography classifier", () => {
+  it("rejects raw utilities and keeps role/color utilities", () => {
+    for (const base of [
+      "font-bold",
+      "font-[550]",
+      "font-(--weight)",
+      "font-[family-name:Inter]",
+      "[font:700_14px_sans]",
+      "[font-weight:700]",
+      "[font-family:Inter]",
+      "[font-size:14px]",
+      "[line-height:1.5]",
+      "[letter-spacing:0.02em]",
+      "leading-6",
+      "tracking-wide",
+      "text-sm",
+      "text-sm/6",
+      "text-2xl",
+      "text-body-md/6",
+      "text-label-md/5",
+      "text-label-sm/4",
+      "text-code/1.5",
+      "text-[14px]",
+      "text-[length:--size]",
+      "text-[var(--size)]",
+      "text-(--size)",
+      "text-(length:--size)",
+      "text-(--size)/6",
+    ]) {
+      assert.equal(isRawTypography(base), true, `${base} should be rejected`);
+    }
+
+    for (const base of [
+      "text-display-lg",
+      "text-headline-md",
+      "text-body-md",
+      "text-label-sm",
+      "text-caption",
+      "text-code",
+      "font-sans",
+      "font-mono",
+      "leading-trim",
+      "text-content-primary/80",
+      "text-accent-text/50",
+      "text-[color:--var]",
+      "text-[color:var(--accent-text)]",
+      "text-[#ffcbf1]",
+      "text-[rgb(0_0_0)]",
+      "text-(color:--var)",
+      "text-(color:var(--accent-text))",
+      "text-(#ffcbf1)",
+      "bg-accent-base",
+      "border-border-default",
+    ]) {
+      assert.equal(isRawTypography(base), false, `${base} should be allowed`);
+    }
+  });
+});
+
+describe("bdesign/no-raw-typography", () => {
+  ruleTester.run("no-raw-typography", plugin.rules["no-raw-typography"], {
+    valid: [
+      tsx(`export function Card() {
+        return (
+          <div className="text-body-md text-content-primary/80 font-mono">
+            <p>Use leading-edge copy and text-sm prose in JSX text.</p>
+            <span style={{ fontFamily: "var(--font-sans)", fontWeight: "inherit" }} />
+          </div>
+        );
+      }
+      // font-bold in a comment is ignored.
+      const pattern = /text-sm font-bold leading-6/;`),
+      tsx(`export function Allowed({ spec }: { spec: Record<string, string> }) {
+        return <span style={{ fontFamily: spec.fontFamily, fontSize: spec.fontSize }} />;
+      }`),
+      tsx(`export const style = { fontSize: dynamicSize, color: "var(--content-primary)" };`),
+    ],
+    invalid: [
+      {
+        ...tsx(`export function Card() {
+    return (
+      <div className="text-body-md text-body-md/6 hover:text-label-md/5 md:[font:700_14px_sans]">
+        <p>Use leading-edge copy and text-sm prose in JSX text.</p>
+        <span className={"text-(--size) font-bold text-(color:--brand) text-content-primary/80"} />
+        <span className={\`text-sm \${active ? "tracking-wide" : "tracking-normal"}\`} />
+      </div>
+    );
+  }
+  // font-bold in a comment is ignored.
+  const pattern = /text-sm/;
+  const noun = "Use prose in a plain string.";`),
+        errors: [
+          { message: /raw typography utility "text-body-md\/6".*text-<role>/ },
+          { message: /raw typography utility "hover:text-label-md\/5"/ },
+          { message: /raw typography utility "md:\[font:700_14px_sans\]"/ },
+          { message: /raw typography utility "text-\(--size\)"/ },
+          { message: /raw typography utility "font-bold"/ },
+          { message: /raw typography utility "text-sm"/ },
+          { message: /raw typography utility "tracking-wide"/ },
+          { message: /raw typography utility "tracking-normal"/ },
+        ],
+      },
+      {
+        ...tsx(`export function Demo() {
+    return (
+      <div>
+        <span style={{ fontWeight: "600", fontSize: 14, letterSpacing: "0.02em" }} />
+        <span style={{ lineHeight: \`20px\`, fontFamily: "Inter, sans-serif" }} />
+        <span style={{ fontWeight: -600 }} />
+        <span style={{ fontWeight: "var(--text-label-md--font-weight)", fontSize: "inherit" }} />
+        <span style={{ fontSize: \`var(--text-body-md)\`, lineHeight: "revert" }} />
+        <span style={{ backgroundColor: "#fff", padding: 4 }} />
+      </div>
+    );
+  }
+
+  export function FoundationSpecimen({ spec, typography }: { spec: Record<string, string>; typography: Record<string, { fontFamily?: string }> }) {
+    return (
+      <div>
+        <span
+          style={{
+            fontFamily: spec.fontFamily,
+            fontSize: spec.fontSize,
+            lineHeight: spec.lineHeight,
+            fontWeight: spec.fontWeight,
+            letterSpacing: spec.letterSpacing,
+          }}
+        />
+        <span style={{ fontFamily: typography["body-md"]?.fontFamily }} />
+        <span style={{ fontSize: \`\${spec.size}\` }} />
+      </div>
+    );
+  }`),
+        errors: [
+          { message: /raw inline typography style "fontWeight: 600".*var\(--text-<role>/ },
+          { message: /raw inline typography style "fontSize: 14"/ },
+          { message: /raw inline typography style "letterSpacing: 0.02em"/ },
+          { message: /raw inline typography style "lineHeight: 20px"/ },
+          { message: /raw inline typography style "fontFamily: Inter, sans-serif"/ },
+          { message: /raw inline typography style "fontWeight: -600"/ },
+        ],
+      },
+      {
+        ...tsx(`export function Nested({ cond, base }: { cond: boolean; base: Record<string, unknown> }) {
+    const preset = { fontSize: "18px", lineHeight: 24 };
+    const spread = { ...base, fontWeight: 700 };
+    const allowed = { fontFamily: "var(--font-sans)", fontWeight: "inherit", fontSize: dynamicSize };
+    return (
+      <div>
+        {cond ? <span style={{ fontSize: "16px" }} /> : null}
+        <span style={cond ? { fontWeight: 600 } : undefined} />
+        <span style={preset} />
+        <span style={{ ...spread }} />
+        <span style={{ ...allowed }} />
+        <span style={cond ? allowed : undefined} />
+      </div>
+    );
+  }`),
+        errors: [
+          { message: /raw inline typography style "fontSize: 18px"/ },
+          { message: /raw inline typography style "lineHeight: 24"/ },
+          { message: /raw inline typography style "fontWeight: 700"/ },
+          { message: /raw inline typography style "fontSize: 16px"/ },
+          { message: /raw inline typography style "fontWeight: 600"/ },
+        ],
+      },
+      {
+        ...tsx(`export const style = { fontSize: "14px", fontWeight: 700 };`),
+        errors: [
+          { message: /raw inline typography style "fontSize: 14px"/ },
+          { message: /raw inline typography style "fontWeight: 700"/ },
+        ],
+      },
+    ],
+  });
+});
+
+describe("bdesign/no-primitive-utility", () => {
+  ruleTester.run("no-primitive-utility", plugin.rules["no-primitive-utility"], {
+    valid: [
+      tsx(
+        `export const classes = "bg-surface-default text-content-primary border-border-default";`,
+      ),
+      tsx(`// bg-primitive-base is mentioned only in a comment
+        export const classes = "bg-surface-default";`),
+    ],
+    invalid: [
+      {
+        ...tsx(
+          `export const classes = "bg-primitive-base text-primitive-ink border-primitive-line";`,
+        ),
+        errors: [
+          { message: /no-primitive-utility: primitive utility "bg-primitive-base".*DESIGN\.md/ },
+          { message: /primitive utility "text-primitive-ink"/ },
+          { message: /primitive utility "border-primitive-line"/ },
+        ],
+      },
+    ],
+  });
+});
+
+describe("bdesign/transition-property", () => {
+  ruleTester.run("transition-property", plugin.rules["transition-property"], {
+    valid: [
+      tsx(`export const classes = "transition-[opacity,scale] scale-95";`),
+      tsx(`export const classes = "transition-[opacity,translate]";`),
+      tsx(`export const classes = "transition-colors hover:bg-surface-muted disabled:opacity-50";`),
+      tsx(
+        `export function Row({ disabled }: { disabled: boolean }) {
+          return <div className={cn("transition-colors", disabled && "opacity-50")} />;
+        }`,
+      ),
+      tsx(
+        `export function Row({ disabled }: { disabled: boolean }) {
+          return <div className="transition-colors data-[disabled]:opacity-50" />;
+        }`,
+      ),
+      tsx(`// transition-[opacity,transform] and transition-colors scale-95 in a comment are ignored
+        export const classes = "transition-opacity";`),
+    ],
+    invalid: [
+      {
+        ...tsx(`export const classes = "transition-[opacity,transform]";`),
+        errors: [
+          {
+            message:
+              /transition-property: "transition-\[opacity,transform\]" transitions transform.*Tailwind v4.*DESIGN\.md/,
+          },
+        ],
+      },
+      {
+        ...tsx(`export const classes = "transition-[transform]";`),
+        errors: [{ message: /"transition-\[transform\]" transitions transform/ }],
+      },
+      {
+        ...tsx(`export function Row() {
+          return <div className="transition-colors scale-95" />;
+        }`),
+        errors: [
+          { message: /transition-colors is combined with state utility "scale-95".*DESIGN\.md/ },
+        ],
+      },
+      {
+        ...tsx(`export function Row() {
+          return <div className="transition-colors hover:opacity-50" />;
+        }`),
+        errors: [
+          { message: /transition-colors is combined with state utility "hover:opacity-50"/ },
+        ],
+      },
+      {
+        ...tsx(`const base = "transition-colors";
+        export function Row({ ready }: { ready: boolean }) {
+          return <div className={cn(base, ready && "translate-y-1")} />;
+        }`),
+        errors: [{ message: /transition-colors is combined with state utility "translate-y-1"/ }],
+      },
+      {
+        ...tsx(`export function Row({ open }: { open: boolean }) {
+          return <div className={open ? "transition-colors" : "transition-colors opacity-100"} />;
+        }`),
+        errors: [{ message: /transition-colors is combined with state utility "opacity-100"/ }],
+      },
+    ],
+  });
+});
+
+describe("bdesign/reduced-motion", () => {
+  ruleTester.run("reduced-motion", plugin.rules["reduced-motion"], {
+    valid: [
+      component(
+        `export function Demo() {
+          return <div className="data-[starting-style]:opacity-0 motion-reduce:transition-none motion-reduce:data-[starting-style]:opacity-100" />;
+        }`,
+      ),
+      component(
+        `export function Demo() {
+          return <div className="data-[starting-style]:opacity-0" />;
+        }`,
+        "packages/react/src/components/Demo/Demo.demo.tsx",
+      ),
+      component(
+        `export function Demo() {
+          return <div className="data-[starting-style]:opacity-0" />;
+        }`,
+        "packages/react/src/components/Demo/Demo.test.tsx",
+      ),
+      component(
+        `export function Demo() {
+          return <div className="data-[starting-style]:opacity-0" />;
+        }`,
+        "apps/docs/components/Demo.tsx",
+      ),
+      component(`export function Demo() { return <div className="opacity-100" />; }`),
+    ],
+    invalid: [
+      {
+        ...component(
+          `export function Demo() {
+            return <div className="data-[starting-style]:opacity-0" />;
+          }`,
+        ),
+        errors: [
+          {
+            message:
+              /reduced-motion: uses data-\[starting-style\] without motion-reduce:transition-none and motion-reduce:data-\[starting-style\]:.*motion\.spec\.ts/,
+          },
+        ],
+      },
+      {
+        ...component(
+          `export function Demo() {
+            return <div className="data-[starting-style]:opacity-0 motion-reduce:transition-none" />;
+          }`,
+        ),
+        errors: [{ message: /without motion-reduce:data-\[starting-style\]:/ }],
+      },
+      {
+        ...component(
+          `export function Demo() {
+            return <div className="data-[starting-style]:opacity-0 motion-reduce:data-[starting-style]:opacity-100" />;
+          }`,
+        ),
+        errors: [{ message: /without motion-reduce:transition-none/ }],
+      },
+    ],
+  });
+});
