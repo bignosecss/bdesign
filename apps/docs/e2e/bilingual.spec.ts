@@ -29,6 +29,7 @@ const PARITY_ROUTES = [
   "/docs/patterns/ai/composer",
   "/docs/resources/design-md",
   "/docs/resources/registry",
+  "/docs/resources/changelog",
 ] as const;
 
 for (const logical of PARITY_ROUTES) {

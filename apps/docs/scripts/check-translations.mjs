@@ -38,6 +38,7 @@ const REQUIRED_MODULES = [
   "foundations",
   "patterns",
   "ai-patterns",
+  "changelog",
   "resources",
   "components",
   "a11y",

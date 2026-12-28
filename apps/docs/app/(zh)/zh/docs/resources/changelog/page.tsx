@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChangelogView } from "@/components/pages/resources-views";
+import { ChangelogView } from "@/components/pages/changelog-view";
 import { metadataForPage } from "@/lib/seo";
 import { DocsShell } from "@/components/docs-shell";
 

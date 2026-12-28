@@ -1,0 +1,428 @@
+{
+  "labels": {
+    "latest": "最新",
+    "migration": "需要迁移",
+    "upgrade": "升级前",
+    "newTabSuffix": "（在新标签页打开）"
+  },
+  "releases": [
+    {
+      "version": "0.7.0",
+      "date": "2026-12-26",
+      "title": "智能体对话组件按角色命名",
+      "lead": "智能体对话组件现在按角色命名，不再按所在界面命名。`Message` 现在是对话轮次行，`Bubble` 是独立的气泡表面；现有导入需要更新。",
+      "migration": [
+        "`ChatApproval` → `Confirmation`、`ChatComposer` → `PromptInput`、`ChatMessage` → `Message`。公开类型跟随新名称，旧文档地址一跳重定向。",
+        "`Message` 不再渲染气泡；把消息内容包在 [Bubble](/docs/components/bubble) 中。助手回答直接用 [Markdown](/docs/components/markdown)，代码块用 [CodeBlock](/docs/components/code-block)。"
+      ],
+      "groups": [
+        {
+          "label": "新增",
+          "items": [
+            {
+              "object": "Trace、Reasoning、Plan、Terminal、ModelSelector、Sources",
+              "body": "用于智能体回答的六个组件，每个都有演示和文档页。",
+              "href": "/docs/components/trace"
+            },
+            {
+              "object": "Menu",
+              "body": "设置类菜单里的单选菜单项。",
+              "href": "/docs/components/menu"
+            }
+          ]
+        },
+        {
+          "label": "变更",
+          "items": [
+            {
+              "object": "PromptInput",
+              "body": "改为自动增高的输入壳，新增 `toolbar`、`error`、`disabled` 与 `keyboardHint` 属性，支持仅附件发送、输入法安全的键盘处理与可访问的错误状态。",
+              "href": "/docs/components/prompt-input"
+            },
+            {
+              "object": "文档站",
+              "mono": false,
+              "body": "42 个组件、22 个 AI Elements、9 个 AI Patterns，每种语言 68 条路由。AI Patterns 现在按 Element 组织。",
+              "href": "/docs"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.7.0",
+        "label": "Tag v0.7.0"
+      },
+      "compare": {
+        "href": "https://github.com/bignosecss/bdesign/compare/v0.6.0...v0.7.0",
+        "label": "比较 v0.6.0…v0.7.0"
+      }
+    },
+    {
+      "version": "0.6.0",
+      "date": "2026-12-24",
+      "title": "导航文字 token 与新文档壳",
+      "lead": "新增 `content.navigation` token，用于导航与标签页文字，在浅色和深色表面上都达到 WCAG AA。文档站换上新的页面壳、组件页和落地页。无需迁移。",
+      "groups": [
+        {
+          "label": "新增",
+          "items": [
+            {
+              "object": "content.navigation",
+              "body": "导航与标签页文字使用的语义 token。悬停和选中状态移到 `content.primary`。",
+              "href": "/docs/foundations/color"
+            }
+          ]
+        },
+        {
+          "label": "变更",
+          "items": [
+            {
+              "object": "文档站",
+              "mono": false,
+              "body": "新页面壳、组件页和落地页，生成 Markdown 端点与 `llms.txt`，新增 Copy Page 菜单，并加固 Markdown 与代码渲染。",
+              "href": "/docs"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.6.0",
+        "label": "Tag v0.6.0"
+      }
+    },
+    {
+      "version": "0.5.1",
+      "date": "2026-12-24",
+      "title": "目录圆点停在点击的章节",
+      "lead": "平滑滚动时，目录圆点会停在点击的章节。圆点切换改用不透明度过渡，并加了静态检查，防止过渡属性与实际变化的属性不一致。无需迁移。",
+      "groups": [
+        {
+          "label": "修复",
+          "items": [
+            {
+              "object": "文档目录",
+              "mono": false,
+              "body": "平滑滚动时保持圆点在点击的章节。圆点切换现在只使用不透明度过渡。",
+              "href": "/docs"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/blob/main/CHANGELOG.md#051",
+        "label": "CHANGELOG 0.5.1"
+      }
+    },
+    {
+      "version": "0.5.0",
+      "date": "2026-12-24",
+      "title": "改用 Base UI 的 render prop",
+      "lead": "`asChild` 已移除。组件改用 Base UI 原生的 `render` 属性，基础库升到 `@base-ui/react` `^1.10.0`。使用 `asChild` 的项目需要更新调用处，React 也必须是 19 或更新版本。",
+      "migration": [
+        "把 `asChild` 换成 `render`。`Button` 与 `IconButton` 接受元素或函数；`Dialog.Trigger`、`Dialog.Close`、`Menu.Trigger` 与 `HoverCard.Trigger` 直接暴露 `render`。",
+        "把 React 和 React DOM 升到 19 或更新版本。组件现在把 `ref` 当作普通 prop 接收。"
+      ],
+      "groups": [
+        {
+          "label": "变更",
+          "items": [
+            {
+              "object": "AI Chat",
+              "mono": false,
+              "body": "拆成独立组件：`ChatComposer`、`ChatMessageList`、`ChatMessage`、`ChatCitation`、`ChatToolCall`、`ChatToolTimeline`、`ChatApproval`、`ChatStatus`、`ChatStreamingText` 与 `ChatArtifactPanel`。每个都有自己的 metadata、演示、测试和文档页；公开的具名导出保持不变。",
+              "href": "/docs/patterns/ai"
+            },
+            {
+              "object": "Skeleton",
+              "body": "扫光循环现在重复时不出现跳变：线性计时、300% 渐变瓦片上的更窄对称带，关键帧每圈只走一块瓦片。",
+              "href": "/docs/components/skeleton"
+            },
+            {
+              "object": "Registry",
+              "mono": false,
+              "body": "新增 shadcn 兼容的源码 registry（`@bdesign` 命名空间），由文档站提供，与编译后的 npm 包并存。",
+              "href": "/docs/resources/registry"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/blob/main/CHANGELOG.md#050",
+        "label": "CHANGELOG 0.5.0"
+      }
+    },
+    {
+      "version": "0.4.0",
+      "date": "2026-12-22",
+      "title": "HoverCard、AskUserQuestion 与全宽文档壳",
+      "lead": "新增 `AskUserQuestion` 多步提问卡片和 `HoverCard`；文档站改为全宽外壳与居中阅读列。`spacing.page-max-width` 现在改为 `spacing.content-max-width`；用到旧 CSS 变量的项目需要改名。",
+      "migration": [
+        "`--spacing-page-max-width` → `--spacing-content-max-width`（`48rem`）。用到旧变量的项目需要改名。"
+      ],
+      "groups": [
+        {
+          "label": "新增",
+          "items": [
+            {
+              "object": "AskUserQuestion",
+              "body": "多步提问卡片，支持单选和多选、内联自定义答案、自由文本问题、键盘快捷键与折叠摘要。"
+            },
+            {
+              "object": "ChatMessageRail",
+              "body": "长对话用的消息缩略条，支持悬停和键盘预览，点击可跳转。"
+            },
+            {
+              "object": "HoverCard",
+              "body": "基于 Base UI PreviewCard 的悬停和聚焦浮层，尊重 `prefers-reduced-motion`。文档站的主题切换现在也用它。",
+              "href": "/docs/components/hover-card"
+            },
+            {
+              "object": "display-lg、headline-xl、decoration.grid",
+              "body": "两个新字号角色与一个装饰网格颜色角色。",
+              "href": "/docs/foundations/typography"
+            }
+          ]
+        },
+        {
+          "label": "变更",
+          "items": [
+            {
+              "object": "文档站",
+              "mono": false,
+              "body": "改为全宽外壳、居中阅读列，并在局部允许宽内容突破。",
+              "href": "/docs"
+            }
+          ]
+        },
+        {
+          "label": "修复",
+          "items": [
+            {
+              "object": "ChatStatus",
+              "body": "浅色和深色主题下都能看见扫光文字，同时保持 AA 对比度。"
+            },
+            {
+              "object": "Toast.Provider",
+              "body": "`limit` 属性现在会限制可见且可交互的 toast 数量，对每种 toast 类型都生效；优先关闭最旧的，并执行关闭回调。",
+              "href": "/docs/components/toast"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.4.0",
+        "label": "Tag v0.4.0"
+      },
+      "compare": {
+        "href": "https://github.com/bignosecss/bdesign/compare/v0.3.0...v0.4.0",
+        "label": "比较 v0.3.0…v0.4.0"
+      }
+    },
+    {
+      "version": "0.3.0",
+      "date": "2026-12-13",
+      "title": "Chat 组件、动效 token 与 AI chat 模式",
+      "lead": "新增 Chat 组件家族、`Skeleton`、`Progress` 与行内控件用的 `xs` 按钮尺寸，以及一组 agent chat 动效 token。无需迁移。",
+      "groups": [
+        {
+          "label": "新增",
+          "items": [
+            {
+              "object": "Chat 组件家族",
+              "mono": false,
+              "body": "`Chat`、`ChatMessageList`、`ChatMessage`、`ChatComposer`、`ChatCitation`、`ChatToolCall`、`ChatToolTimeline`、`ChatApproval`、`ChatStatus`、`ChatStreamingText` 与 `ChatArtifactPanel`，以及 `Skeleton`、`Progress` 和 `xs` 按钮尺寸。",
+              "href": "/docs/components/chat"
+            },
+            {
+              "object": "动效 token",
+              "mono": false,
+              "body": "`stream-in`、`swap-out`、`swap-in`、`panel` 与 `spin`，以及 shimmer、skeleton、typing dots、caret blink、typewriter cadence、markdown flash、row arrival 与 error shake。",
+              "href": "/docs/foundations/motion"
+            }
+          ]
+        },
+        {
+          "label": "变更",
+          "items": [
+            {
+              "object": "AI chat 模式",
+              "mono": false,
+              "body": "模式页现在用已发布的 Chat 组件，并让每个循环和过渡使用新的动效 token。",
+              "href": "/docs/patterns/ai"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.3.0",
+        "label": "Tag v0.3.0"
+      },
+      "compare": {
+        "href": "https://github.com/bignosecss/bdesign/compare/v0.2.2...v0.3.0",
+        "label": "比较 v0.2.2…v0.3.0"
+      }
+    },
+    {
+      "version": "0.2.2",
+      "date": "2026-12-12",
+      "title": "浮层支持减少动态效果，并加入逐帧测试",
+      "lead": "Menu、Select、Dialog 与 Toast 现在支持 `prefers-reduced-motion: reduce`。减少动态效果时，它们直接渲染最终状态；普通动效保持不变。无需迁移。",
+      "groups": [
+        {
+          "label": "新增",
+          "items": [
+            {
+              "object": "测试",
+              "mono": false,
+              "body": "覆盖普通动效与减少动态效果的逐帧 Playwright 测试。"
+            },
+            {
+              "object": "智能体指引",
+              "mono": false,
+              "body": "通过一份 `AGENTS.md` 和幂等 setup 脚本，把 Modern Web Guidance 提供给 Claude Code、Codex、pi 与 opencode。"
+            }
+          ]
+        },
+        {
+          "label": "修复",
+          "items": [
+            {
+              "object": "浮层",
+              "mono": false,
+              "body": "Menu、Select、Dialog 与 Toast 支持 `prefers-reduced-motion: reduce`。减少动态效果时，跳过缩放、位移与不透明度过渡，直接渲染最终状态。",
+              "href": "/docs/foundations/motion"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.2.2",
+        "label": "Tag v0.2.2"
+      },
+      "compare": {
+        "href": "https://github.com/bignosecss/bdesign/compare/v0.2.1...v0.2.2",
+        "label": "比较 v0.2.1…v0.2.2"
+      }
+    },
+    {
+      "version": "0.2.1",
+      "date": "2026-12-12",
+      "title": "浮层动效改为 Tailwind 实际生成的属性",
+      "lead": "Menu、Select、Dialog 与 Toast 现在改为过渡 Tailwind v4 生成的 `scale` 与 `translate` 属性，不再使用 `transform`，几何变化会和不透明度一起移动。无需迁移。",
+      "groups": [
+        {
+          "label": "修复",
+          "items": [
+            {
+              "object": "浮层",
+              "mono": false,
+              "body": "Menu、Select、Dialog 与 Toast 现在过渡 `scale` 与 `translate`，不再使用 `transform`，修复进入和退出动画的卡顿。",
+              "href": "/docs/foundations/motion"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.2.1",
+        "label": "Tag v0.2.1"
+      },
+      "compare": {
+        "href": "https://github.com/bignosecss/bdesign/compare/v0.2.0...v0.2.1",
+        "label": "比较 v0.2.0…v0.2.1"
+      }
+    },
+    {
+      "version": "0.2.0",
+      "date": "2026-12-12",
+      "title": "每个 token 只有一个规范名称",
+      "lead": "bdesign 现在遵循官方 DESIGN.md 规范。别名层已移除：每个 token 只有一个规范名称。使用旧名称的项目需要改名。",
+      "migration": [
+        "旧名称如 `--primary`、`--background`、`--ring`、`--surface-container` 与 `--input` 不再存在。改用 `accent.base`、`accent.text`、`surface.page`、`content.primary` 与 `border.control` 这样的规范名称。",
+        "`radius` 现在改为 `rounded`。动效 token 改为具名对象，包含 `duration`、`delay` 与 `timingFunction`。"
+      ],
+      "groups": [
+        {
+          "label": "变更",
+          "items": [
+            {
+              "object": "DESIGN.md",
+              "body": "采用官方 [DESIGN.md 规范](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md)。",
+              "href": "/docs/resources/design-md"
+            },
+            {
+              "object": "Voice & Content Strategy",
+              "mono": false,
+              "body": "新增语气与内容策略章节，给出真实的文案规则。",
+              "href": "/docs/resources/design-md"
+            },
+            {
+              "object": "组件 metadata",
+              "mono": false,
+              "body": "每份组件契约现在记录默认选项和一个具体的错误示例。检查器会在两个方向上比较文档中的 variant、size、tone 集合与源码。",
+              "href": "/docs/components"
+            },
+            {
+              "object": "检查器",
+              "mono": false,
+              "body": "把官方 `@google/design.md` linter 加入 `pnpm check`，0 错误。"
+            },
+            {
+              "object": "文档站",
+              "mono": false,
+              "body": "文档站发布到 GitHub Pages。",
+              "href": "/docs"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.2.0",
+        "label": "Tag v0.2.0"
+      },
+      "compare": {
+        "href": "https://github.com/bignosecss/bdesign/compare/v0.1.0...v0.2.0",
+        "label": "比较 v0.1.0…v0.2.0"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "date": "2026-12-12",
+      "title": "首个版本",
+      "lead": "`@pterosaurscannotfly/bdesign` 与 `@pterosaurscannotfly/bdesign-react` 首次发布：`DESIGN.md` 编译为 token，随包发布 17 个语义组件，文档站也用这些组件搭建。",
+      "groups": [
+        {
+          "label": "新增",
+          "items": [
+            {
+              "object": "token 管线",
+              "mono": false,
+              "body": "`DESIGN.md` 是单一事实源，编译为 OKLCH CSS、Tailwind v4 桥接、`tokens.json` 与 token 类型。",
+              "href": "/docs/resources/design-md"
+            },
+            {
+              "object": "检查器",
+              "mono": false,
+              "body": "检查器覆盖结构、浅色/深色一致性、WCAG 对比度、文案覆盖与生成文件新鲜度。"
+            },
+            {
+              "object": "组件",
+              "mono": false,
+              "body": "17 个语义组件，包括基于 Base UI 的 Dialog、Menu、Tabs、Select 与 Toast。",
+              "href": "/docs/components"
+            },
+            {
+              "object": "文档站",
+              "mono": false,
+              "body": "用自身组件搭建的文档站，包含生成的 foundations 页面、props 表格与静态搜索。",
+              "href": "/docs"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.1.0",
+        "label": "Tag v0.1.0"
+      }
+    }
+  ]
+}

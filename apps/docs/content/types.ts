@@ -498,8 +498,40 @@ export type DesignMdSectionKey =
   | "dos"
   | "appendix";
 
+export type ChangelogEntry = {
+  object: string;
+  body: string;
+  href?: string;
+  mono?: boolean;
+};
+
+export type ChangelogGroup = {
+  label: string;
+  items: ChangelogEntry[];
+};
+
+export type ChangelogRelease = {
+  version: string;
+  date: string;
+  title: string;
+  lead: string;
+  migration?: string[];
+  groups: ChangelogGroup[];
+  source: { href: string; label: string };
+  compare?: { href: string; label: string };
+};
+
+export type ChangelogContent = {
+  labels: {
+    latest: string;
+    migration: string;
+    upgrade: string;
+    newTabSuffix: string;
+  };
+  releases: ChangelogRelease[];
+};
+
 export type ResourcesContent = {
-  changelog: { fallback: string };
   designMd: {
     meta: string;
     copyFile: string;

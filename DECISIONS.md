@@ -692,3 +692,30 @@ loop, or a third consumer package needs shared pipelines.
   selection state; the registry page's visible copy and e2e assertions change, and the old
   all-commands-on-one-page test is replaced by selection, filter, copy, package-manager and mobile
   select checks.
+
+## D44 — Changelog renders as a bilingual revision ledger (2026-12-28)
+
+- **Choice:** the docs Changelog is a revision ledger rather than a raw `CHANGELOG.md` dump. Each
+  release renders from `apps/docs/content/{en,zh-CN}/changelog.json` with a version and date in a
+  left metadata column, a title, a short lead, an optional `需要迁移` tag and upgrade list, non-empty
+  `Added` / `Changed` / `Fixed` groups, and source and compare links. Entries lead with the changed
+  component or token name, linked to its docs page, then a one-sentence description. The latest
+  release gets one `accent.base` square and a `最新` label; every release has a stable
+  `#release-x-y-z` anchor. `CHANGELOG.md` stays Changesets-owned and generated; the page uses
+  reader-facing categories and localized copy, and `pnpm check` requires its release versions to
+  match `CHANGELOG.md` in order and its internal links to resolve.
+- **Alternative:** keep the raw Markdown `<pre>` and add light typography; auto-convert Changesets
+  `Minor Changes` / `Patch Changes` buckets into cards; use the prototype's accordion index or
+  editorial plate layout; add search, filters or RSS for the current release count.
+- **Reason:** the Changelog is read to answer two questions first: what changed in my version, and
+  what must I change before upgrading. A left revision rail, a migration block and object-first
+  entries match that scan order and the drafting-plate language of the landing page. Changesets
+  groups by semantic-version bump, not reader intent, and its generated English file cannot serve
+  the Chinese page; keeping the public record generated while curating a bilingual display layer
+  preserves both the release pipeline and the voice rules in `DESIGN.md`. The ledger direction won
+  the three-way prototype review against the editorial plate and the accordion index.
+- **Cost:** every release now needs a title, lead, optional migration list and grouped entries in
+  both locales, and the page gate fails when `CHANGELOG.md` gains a version that the content files
+  do not list. Dates and source/compare URLs are curated rather than read from git, so `0.5.0` and
+  `0.5.1` link to their `CHANGELOG.md` anchors because they have no `v0.5.x` tags. Search, filters,
+  RSS and embedded demos remain out of scope until the release volume justifies them.
