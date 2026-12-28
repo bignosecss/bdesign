@@ -6,14 +6,14 @@
  *   - docs/README.md misses a repository doc (orphan) or a relative markdown link breaks
  *   - a repository script is named by no other scanned file (dead script; substring match over
  *     the working tree, including untracked files)
- *   - a transition names `transform` (also `_transform`), which Tailwind v4 does not emit for
- *     scale/translate/rotate
- *   - a class expression pairs `transition-colors` with opacity, translate, scale or rotate
+ *   - a scanned `.css` source file uses a `*-primitive-*` utility instead of a semantic token
+ *   - a transition in a scanned `.css` source file names `transform` (also `_transform`), which
+ *     Tailwind v4 does not emit for scale/translate/rotate
+ *   - a `.css` source file pairs `transition-colors` with opacity, translate, scale or rotate
  *     utilities, which `transition-colors` does not animate; disabled, aria-disabled and
  *     data-disabled states are exempt
- *   - app or component source uses a `*-primitive-*` utility instead of a semantic token
- *   - app or component source uses a raw typography utility (named or arbitrary font weight or
- *     family, leading, tracking, raw text size, arbitrary length, a line-height modifier on a
+ *   - a scanned `.css` source file uses a raw typography utility (named or arbitrary font weight
+ *     or family, leading, tracking, raw text size, arbitrary length, a line-height modifier on a
  *     role utility such as `text-body-md/6`, or a raw typography arbitrary property such as
  *     `[font:700_14px_sans]`) instead of a bdesign role utility; color opacity
  *     (`text-content-primary/80`), explicit color values (`text-[color:...]`,
@@ -21,22 +21,15 @@
  *   - a scanned `.css` file declares raw typography (`font`, `font-family`, `font-size`,
  *     `font-weight`, `line-height`, `letter-spacing`) with a literal or numeric value instead of
  *     `var(...)` or a CSS-wide keyword (`inherit`, `initial`, `unset`, `revert`, `revert-layer`)
- *   - app or component source declares a typography property (`font`, `fontFamily`, `fontSize`,
- *     `fontWeight`, `lineHeight`, `letterSpacing`) with a literal or numeric value in any object
- *     literal (direct style prop, nested, conditional, spread or predeclared style object)
- *     instead of a token variable; identifier/member expressions (foundation specimen styles
- *     reading tokens), `var(...)` strings and CSS-wide keywords stay allowed
- *   - a component file using data-[starting-style] lacks the reduced-motion neutralisers
- *     (file-level presence check, not per element)
  *   - docs/architecture/index.html is stale against its generator
  *
- * TS/TSX files are parsed with the repo's TypeScript compiler: raw typography utilities are
- * checked in string and template literals (class strings live there), so JSX text, comments,
- * numeric props and regular expressions are ignored. Residual false positive: prose inside a
- * string or template literal that literally names a rejected utility token still matches,
- * because class strings have no distinct syntax; describe roles without raw utility names in
- * source strings. CSS files are scanned both for utility tokens (e.g. `@apply`) and for raw
- * typography declarations. CSS comments are stripped block-only (`//` sequences such as
+ * TS/TSX source rules (primitive utilities, raw typography utilities and literal inline style
+ * typography, transition-property correctness and the reduced-motion contract) are enforced by
+ * the repo-local ESLint plugin in `tools/eslint-plugin-bdesign/` through `pnpm lint`; the
+ * classifiers live in its `lib/tailwind.mjs` and are shared with the `.css` scans here.
+ *
+ * CSS files are scanned both for utility tokens (e.g. `@apply`) and for raw typography
+ * declarations. CSS comments are stripped block-only (`//` sequences such as
  * `url(//host/file.png)` stay intact), and quoted CSS strings are masked before the utility
  * scan, so `content: "text-sm"` is not read as a class; unquoted CSS identifiers or URLs that
  * spell a rejected utility name still match the lexical scan. `@font-face` blocks go through
@@ -49,7 +42,15 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import ts from "typescript";
+import {
+  CSS_VAR_VALUE,
+  CSS_WIDE_KEYWORD,
+  PRIMITIVE_UTILITY,
+  TRANSITION_ARBITRARY,
+  colorTransitionConflicts,
+  extractRawTypographyTokens,
+  stripComments,
+} from "../tools/eslint-plugin-bdesign/lib/tailwind.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -109,7 +110,6 @@ function resolveLink(fromRel, target) {
   return toRel(resolve(dirname(join(ROOT, fromRel)), value));
 }
 
-/* Tailwind v4 motion rules ------------------------------------------------- */
 const SOURCE_ROOTS = [
   "packages/react/src/",
   "apps/docs/app/",
@@ -121,418 +121,6 @@ const GENERATED = new Set([
   "apps/docs/lib/demo-map.ts",
   "apps/docs/lib/pattern-registry.ts",
 ]);
-const TRANSITION_ARBITRARY = /transition-\[([^\]]*)\]/g;
-const PRIMITIVE_UTILITY = /\b(?:bg|text|border|ring|outline|fill|stroke)-primitive-/;
-const stripComments = (code) =>
-  code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
-
-/* Color-only transition conflicts -----------------------------------------
- * `transition-colors` animates color properties only; pairing it with
- * opacity/translate/scale/rotate state utilities leaves the state change
- * snapping. The scan follows constants and cn()/className expressions so a
- * shared transition constant cannot hide the mismatch. */
-const CLASS_CALLS = new Set(["cn", "clsx", "classnames", "twJoin", "twMerge"]);
-const STATE_UTILITY = /^(?:opacity|translate|scale|rotate)(?:-|$)/;
-
-function matchingBracket(source, open) {
-  const pairs = { "(": ")", "[": "]", "{": "}" };
-  const close = pairs[source[open]];
-  if (!close) return -1;
-  let depth = 0;
-  let quote = null;
-  for (let i = open; i < source.length; i += 1) {
-    const ch = source[i];
-    if (quote) {
-      if (ch === "\\") i += 1;
-      else if (ch === quote) quote = null;
-      continue;
-    }
-    if (ch === '"' || ch === "'" || ch === "`") quote = ch;
-    else if (ch === source[open]) depth += 1;
-    else if (ch === close) {
-      depth -= 1;
-      if (depth === 0) return i;
-    }
-  }
-  return -1;
-}
-
-function splitTopLevel(source, delimiterLength) {
-  const parts = [];
-  let depth = 0;
-  let quote = null;
-  let start = 0;
-  for (let i = 0; i < source.length; i += 1) {
-    const ch = source[i];
-    if (quote) {
-      if (ch === "\\") i += 1;
-      else if (ch === quote) quote = null;
-      continue;
-    }
-    if (ch === '"' || ch === "'" || ch === "`") {
-      quote = ch;
-      continue;
-    }
-    if (ch === "(" || ch === "[" || ch === "{") depth += 1;
-    else if (ch === ")" || ch === "]" || ch === "}") depth -= 1;
-    else if (depth === 0) {
-      const length = delimiterLength(source, i);
-      if (length > 0) {
-        parts.push(source.slice(start, i));
-        i += length - 1;
-        start = i + 1;
-      }
-    }
-  }
-  parts.push(source.slice(start));
-  return parts;
-}
-
-function findTopLevelTernary(source) {
-  let depth = 0;
-  let quote = null;
-  let question = -1;
-  let pending = 0;
-  for (let i = 0; i < source.length; i += 1) {
-    const ch = source[i];
-    if (quote) {
-      if (ch === "\\") i += 1;
-      else if (ch === quote) quote = null;
-      continue;
-    }
-    if (ch === '"' || ch === "'" || ch === "`") {
-      quote = ch;
-      continue;
-    }
-    if (ch === "(" || ch === "[" || ch === "{") {
-      depth += 1;
-      continue;
-    }
-    if (ch === ")" || ch === "]" || ch === "}") {
-      depth -= 1;
-      continue;
-    }
-    if (depth !== 0) continue;
-    if (ch === "?") {
-      if (source[i + 1] === "?") {
-        i += 1;
-        continue;
-      }
-      if (source[i + 1] === ".") continue;
-      if (question === -1) question = i;
-      pending += 1;
-    } else if (ch === ":" && question !== -1) {
-      pending -= 1;
-      if (pending === 0) return { question, colon: i };
-    }
-  }
-  return null;
-}
-
-function readString(source, start) {
-  const quote = source[start];
-  let value = "";
-  let i = start + 1;
-  while (i < source.length) {
-    const ch = source[i];
-    if (ch === "\\") {
-      value += source[i + 1] ?? "";
-      i += 2;
-      continue;
-    }
-    if (ch === quote) return { value, end: i + 1 };
-    value += ch;
-    i += 1;
-  }
-  return { value, end: i };
-}
-
-function readTemplate(source, start) {
-  const parts = [];
-  let buffer = "";
-  let i = start + 1;
-  while (i < source.length) {
-    const ch = source[i];
-    if (ch === "\\") {
-      buffer += source[i + 1] ?? "";
-      i += 2;
-      continue;
-    }
-    if (ch === "`") {
-      if (buffer) parts.push({ text: buffer });
-      return { parts, end: i + 1 };
-    }
-    if (ch === "$" && source[i + 1] === "{") {
-      if (buffer) parts.push({ text: buffer });
-      buffer = "";
-      const close = matchingBracket(source, i + 1);
-      if (close === -1) return { parts, end: source.length };
-      parts.push({ expression: source.slice(i + 2, close) });
-      i = close + 1;
-      continue;
-    }
-    buffer += ch;
-    i += 1;
-  }
-  if (buffer) parts.push({ text: buffer });
-  return { parts, end: i };
-}
-
-function readClassConstants(code) {
-  const constants = new Map();
-  const pattern =
-    /\bconst\s+([A-Za-z_$][\w$]*)\s*(?::\s*string\s*)?=\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`((?:[^`\\]|\\.)*)`)/g;
-  let match;
-  while ((match = pattern.exec(code))) {
-    const value = match[2] ?? match[3] ?? match[4] ?? "";
-    constants.set(match[1], value.replace(/\\(.)/g, "$1"));
-  }
-  for (let pass = 0; pass < 4; pass += 1) {
-    let changed = false;
-    for (const [name, value] of constants) {
-      const expanded = value.replace(/\$\{([A-Za-z_$][\w$]*)\}/g, (whole, ref) =>
-        ref === name ? whole : (constants.get(ref) ?? whole),
-      );
-      if (expanded !== value) {
-        constants.set(name, expanded);
-        changed = true;
-      }
-    }
-    if (!changed) break;
-  }
-  return constants;
-}
-
-function disabledCondition(condition) {
-  const text = condition.trim();
-  if (!/disabled/i.test(text)) return false;
-  if (/^!/.test(text)) return false;
-  return !/===?\s*false\b|\bfalse\s*===?/.test(text);
-}
-
-function classTokens(source, constants, disabled = false) {
-  const text = source.trim();
-  if (!text) return [];
-  const ternary = findTopLevelTernary(text);
-  if (ternary) {
-    const condition = text.slice(0, ternary.question);
-    return [
-      ...classTokens(
-        text.slice(ternary.question + 1, ternary.colon),
-        constants,
-        disabled || disabledCondition(condition),
-      ),
-      ...classTokens(text.slice(ternary.colon + 1), constants, disabled),
-    ];
-  }
-  const andParts = splitTopLevel(text, (s, i) => (s.startsWith("&&", i) ? 2 : 0));
-  if (andParts.length > 1) {
-    let gated = disabled;
-    const tokens = [];
-    for (let index = 0; index < andParts.length; index += 1) {
-      tokens.push(...classTokens(andParts[index], constants, gated));
-      if (index < andParts.length - 1 && disabledCondition(andParts[index])) gated = true;
-    }
-    return tokens;
-  }
-  const orParts = splitTopLevel(text, (s, i) => (s.startsWith("||", i) ? 2 : 0));
-  if (orParts.length > 1) {
-    return orParts.flatMap((part) => classTokens(part, constants, disabled));
-  }
-
-  const tokens = [];
-  let i = 0;
-  while (i < text.length) {
-    const ch = text[i];
-    if (ch === '"' || ch === "'") {
-      const { value, end } = readString(text, i);
-      if (!disabled) tokens.push(...value.split(/\s+/).filter(Boolean));
-      i = end;
-    } else if (ch === "`") {
-      const { parts, end } = readTemplate(text, i);
-      for (const part of parts) {
-        if (part.text !== undefined) {
-          if (!disabled) tokens.push(...part.text.split(/\s+/).filter(Boolean));
-        } else {
-          tokens.push(...classTokens(part.expression, constants, disabled));
-        }
-      }
-      i = end;
-    } else if (ch === "(") {
-      const close = matchingBracket(text, i);
-      if (close === -1) i += 1;
-      else {
-        tokens.push(...classTokens(text.slice(i + 1, close), constants, disabled));
-        i = close + 1;
-      }
-    } else if (/[A-Za-z_$]/.test(ch)) {
-      let end = i + 1;
-      while (end < text.length && /[\w$]/.test(text[end])) end += 1;
-      const name = text.slice(i, end);
-      let before = i - 1;
-      while (before >= 0 && /\s/.test(text[before])) before -= 1;
-      const isProperty = before >= 0 && text[before] === ".";
-      let next = end;
-      while (next < text.length && /\s/.test(text[next])) next += 1;
-      if (!isProperty && CLASS_CALLS.has(name) && text[next] === "(") {
-        const close = matchingBracket(text, next);
-        if (close === -1) i = end;
-        else {
-          const args = splitTopLevel(text.slice(next + 1, close), (s, k) => (s[k] === "," ? 1 : 0));
-          for (const arg of args) tokens.push(...classTokens(arg, constants, disabled));
-          i = close + 1;
-        }
-      } else {
-        const constant = constants.get(name);
-        if (!isProperty && constant !== undefined && !disabled) {
-          tokens.push(...constant.split(/\s+/).filter(Boolean));
-        }
-        i = end;
-      }
-    } else {
-      i += 1;
-    }
-  }
-  return tokens;
-}
-
-function splitVariants(token) {
-  const variants = [];
-  let depth = 0;
-  let start = 0;
-  for (let i = 0; i < token.length; i += 1) {
-    const ch = token[i];
-    if (ch === "[" || ch === "(") depth += 1;
-    else if (ch === "]" || ch === ")") depth = Math.max(0, depth - 1);
-    else if (ch === ":" && depth === 0) {
-      variants.push(token.slice(start, i));
-      start = i + 1;
-    }
-  }
-  return { variants, base: token.slice(start) };
-}
-
-function transitionColorConflict(tokens) {
-  if (!tokens.some((token) => splitVariants(token).base === "transition-colors")) return null;
-  for (const token of tokens) {
-    const { variants, base } = splitVariants(token);
-    if (!STATE_UTILITY.test(base.replace(/^-/, ""))) continue;
-    if (variants.some((variant) => /disabled/i.test(variant))) continue;
-    return token;
-  }
-  return null;
-}
-
-function colorTransitionConflicts(code) {
-  const constants = readClassConstants(code);
-  const groups = [];
-  const callPattern = new RegExp(`\\b(?:${[...CLASS_CALLS].join("|")})\\s*\\(`, "g");
-  let match;
-  while ((match = callPattern.exec(code))) {
-    const open = match.index + match[0].length - 1;
-    const close = matchingBracket(code, open);
-    if (close === -1) continue;
-    const args = splitTopLevel(code.slice(open + 1, close), (s, i) => (s[i] === "," ? 1 : 0));
-    groups.push(args.flatMap((arg) => classTokens(arg, constants)));
-  }
-  const attrPattern = /\bclassName\s*=\s*/g;
-  while ((match = attrPattern.exec(code))) {
-    let i = attrPattern.lastIndex;
-    while (i < code.length && /\s/.test(code[i])) i += 1;
-    if (code[i] === '"' || code[i] === "'") {
-      const { value, end } = readString(code, i);
-      groups.push(value.split(/\s+/).filter(Boolean));
-      attrPattern.lastIndex = end;
-    } else if (code[i] === "{") {
-      const close = matchingBracket(code, i);
-      if (close !== -1) {
-        groups.push(classTokens(code.slice(i + 1, close), constants));
-        attrPattern.lastIndex = close + 1;
-      }
-    }
-  }
-  return groups.map(transitionColorConflict).filter(Boolean);
-}
-
-/* Raw typography utilities ------------------------------------------------ *
- * `DESIGN.md` Typography is consumed through role utilities (`text-<role>`)
- * plus `font-sans` / `font-mono` for family choice. Named or arbitrary font
- * weights/families, leading, tracking, raw font sizes, arbitrary text lengths,
- * line-height modifiers on role utilities (`text-body-md/6`) and raw
- * typography arbitrary properties (`[font:...]` included) are rejected.
- * Exceptions: `leading-trim` is a text-box CSS property rather than a
- * line-height utility; color opacity utilities such as
- * `text-content-primary/80` are color, not size; and arbitrary text values
- * that are explicitly colors (`text-[color:...]`, `text-(color:...)`, raw
- * color literals) belong to the color contract, not size. Untyped arbitrary
- * text values such as `text-[var(--size)]` and `text-(--size)` are rejected
- * as sizes; write colors with an explicit `color:` hint. */
-const TYPOGRAPHY_ROLES = [
-  "display-lg",
-  "headline-xl",
-  "headline-lg",
-  "headline-md",
-  "headline-sm",
-  "body-lg",
-  "body-md",
-  "body-sm",
-  "label-lg",
-  "label-md",
-  "label-sm",
-  "caption",
-  "code",
-];
-const RAW_FONT_UTILITY =
-  /^(?:font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)|font-\[.+\]|font-\(.+\))$/;
-const RAW_TEXT_SIZE = /^text-(?:xs|sm|base|lg|xl|[2-9]xl)(?:\/\S+)?$/;
-const ARBITRARY_TEXT_VALUE = /^text-\[([^\]]+)\](?:\/\S+)?$/;
-const ARBITRARY_TEXT_PAREN = /^text-\((.+)\)(?:\/\S+)?$/;
-const ROLE_TEXT_LINE_HEIGHT = new RegExp(`^text-(?:${TYPOGRAPHY_ROLES.join("|")})/\\S+$`);
-const ARBITRARY_COLOR = /^(?:color:|#|(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color|color-mix)\()/i;
-const RAW_TYPOGRAPHY_PROPERTY =
-  /^\[(?:font|font-weight|font-family|font-size|line-height|letter-spacing):[^\]]+\]$/;
-
-export function isRawTypography(base) {
-  if (RAW_FONT_UTILITY.test(base)) return true;
-  if (/^leading-.+$/.test(base) && base !== "leading-trim") return true;
-  if (/^tracking-.+$/.test(base)) return true;
-  if (RAW_TEXT_SIZE.test(base) || ROLE_TEXT_LINE_HEIGHT.test(base)) return true;
-  const arbitraryText = base.match(ARBITRARY_TEXT_VALUE);
-  if (arbitraryText && !ARBITRARY_COLOR.test(arbitraryText[1])) return true;
-  const arbitraryParen = base.match(ARBITRARY_TEXT_PAREN);
-  if (arbitraryParen && !ARBITRARY_COLOR.test(arbitraryParen[1])) return true;
-  return RAW_TYPOGRAPHY_PROPERTY.test(base);
-}
-const stripCommentsKeepingLines = (code) =>
-  code
-    .replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " "))
-    .replace(/(^|[^:])\/\/.*$/gm, "$1");
-
-function scanClassText(text, baseLine, rel, offences, seenByLine) {
-  const lines = text.split(/\r?\n/);
-  for (let index = 0; index < lines.length; index += 1) {
-    const lineNo = baseLine + index;
-    const seen = seenByLine.get(lineNo) ?? new Set();
-    for (const piece of lines[index].split(/[\s"'`]+/)) {
-      const token = piece.replace(/^[.(]+/, "").replace(/[,;:{}]+$/, "");
-      if (!token || seen.has(token)) continue;
-      const base = splitVariants(token).base.replace(/^!|!$/g, "");
-      if (!isRawTypography(base)) continue;
-      seen.add(token);
-      offences.push(
-        `${rel}:${lineNo}: raw typography utility "${token}" — use a bdesign role utility (text-<role>)`,
-      );
-    }
-    if (seen.size > 0) seenByLine.set(lineNo, seen);
-  }
-}
-
-function lineTypographyUtilities(rel, source) {
-  const offences = [];
-  const seenByLine = new Map();
-  scanClassText(stripCommentsKeepingLines(source), 1, rel, offences, seenByLine);
-  return offences;
-}
 
 /* CSS scanning helpers ---------------------------------------------------- *
  * CSS has no `//` comments: stripping them would swallow the rest of a line
@@ -605,121 +193,11 @@ function maskCssStrings(css) {
 }
 
 function cssUtilityTypographyOffences(rel, css) {
-  const offences = [];
-  const seenByLine = new Map();
   const cleaned = maskCssStrings(stripCssBlockComments(css));
-  scanClassText(cleaned, 1, rel, offences, seenByLine);
-  return offences;
-}
-
-/* Typography object literals --------------------------------------------- *
- * Literal string/numeric typography values in any object literal (a direct
- * `style={{ ... }}`, a nested/conditional object, a spread member or a
- * predeclared style object) bypass the role system. Identifier and member
- * expressions (for example foundation specimens reading `spec.fontSize` or
- * `typography["body-md"].fontFamily`) are allowed; `var(...)` strings and
- * CSS-wide keywords are allowed too. */
-const INLINE_TYPOGRAPHY_KEYS = new Set([
-  "font",
-  "fontFamily",
-  "fontSize",
-  "fontWeight",
-  "lineHeight",
-  "letterSpacing",
-]);
-const CSS_WIDE_KEYWORD = /^(?:inherit|initial|unset|revert|revert-layer)$/i;
-const CSS_VAR_VALUE = /^var\(/i;
-
-function createScriptSource(rel, source) {
-  return ts.createSourceFile(
-    rel,
-    source,
-    ts.ScriptTarget.Latest,
-    true,
-    rel.toLowerCase().endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  return extractRawTypographyTokens(cleaned, 1, 0).map(
+    ({ token, line }) =>
+      `${rel}:${line}: raw typography utility "${token}" — use a bdesign role utility (text-<role>)`,
   );
-}
-
-function inlineStyleLiteralText(value) {
-  if (ts.isStringLiteral(value) || ts.isNoSubstitutionTemplateLiteral(value)) return value.text;
-  if (ts.isNumericLiteral(value)) return value.text;
-  if (ts.isPrefixUnaryExpression(value) && ts.isNumericLiteral(value.operand)) {
-    return value.getText();
-  }
-  return null;
-}
-
-function objectPropertyKey(name) {
-  if (
-    ts.isIdentifier(name) ||
-    ts.isStringLiteral(name) ||
-    ts.isNoSubstitutionTemplateLiteral(name)
-  ) {
-    return name.text;
-  }
-  if (ts.isComputedPropertyName(name)) {
-    const expression = name.expression;
-    if (ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression)) {
-      return expression.text;
-    }
-  }
-  return null;
-}
-
-function checkObjectLiteral(node, sourceFile, rel, offences) {
-  for (const property of node.properties) {
-    if (!ts.isPropertyAssignment(property)) continue;
-    const key = objectPropertyKey(property.name);
-    if (!key || !INLINE_TYPOGRAPHY_KEYS.has(key)) continue;
-    const literal = inlineStyleLiteralText(property.initializer);
-    if (literal === null) continue;
-    const normalized = literal.replace(/\s+/g, " ").trim();
-    if (!normalized) continue;
-    if (CSS_WIDE_KEYWORD.test(normalized) || CSS_VAR_VALUE.test(normalized)) continue;
-    const line = sourceFile.getLineAndCharacterOfPosition(property.getStart(sourceFile)).line + 1;
-    offences.push(
-      `${rel}:${line}: raw inline typography style "${key}: ${literal}" — use a role variable (var(--text-<role>...)) or inherit`,
-    );
-  }
-}
-
-function collectScriptTypography(rel, sourceFile) {
-  const utility = [];
-  const inline = [];
-  const seenByLine = new Map();
-  const visit = (node) => {
-    if (ts.isJsxText(node)) return;
-    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
-      const line = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
-      scanClassText(node.text, line, rel, utility, seenByLine);
-      return;
-    }
-    if (ts.isTemplateExpression(node)) {
-      const headLine = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
-      scanClassText(node.head.text, headLine, rel, utility, seenByLine);
-      for (const span of node.templateSpans) {
-        const literalLine =
-          sourceFile.getLineAndCharacterOfPosition(span.literal.getStart(sourceFile)).line + 1;
-        scanClassText(span.literal.text, literalLine, rel, utility, seenByLine);
-        visit(span.expression);
-      }
-      return;
-    }
-    if (ts.isObjectLiteralExpression(node)) checkObjectLiteral(node, sourceFile, rel, inline);
-    ts.forEachChild(node, visit);
-  };
-  visit(sourceFile);
-  return { utility, inline };
-}
-
-export function scriptTypographyOffences(rel, source) {
-  const sourceFile = createScriptSource(rel, source);
-  return collectScriptTypography(rel, sourceFile);
-}
-
-export function inlineStyleTypographyOffences(rel, source) {
-  if (!/\.tsx?$/i.test(rel)) return [];
-  return scriptTypographyOffences(rel, source).inline;
 }
 
 /* CSS declaration typography ---------------------------------------------- *
@@ -838,9 +316,39 @@ export function cssTypographyOffences(rel, css) {
 }
 
 export function rawTypographyOffences(rel, source) {
-  if (/\.tsx?$/i.test(rel)) return scriptTypographyOffences(rel, source).utility;
   if (/\.css$/i.test(rel)) return cssUtilityTypographyOffences(rel, source);
-  return lineTypographyUtilities(rel, source);
+  return [];
+}
+
+/* Per-file CSS source rules ------------------------------------------------ *
+ * The TS/TSX equivalents live in the ESLint plugin; `verify:edit` uses this
+ * function for changed `.css` files so the edit loop catches the same CSS
+ * rules without scanning the whole repository. */
+export function sourceRuleOffences(rel, source) {
+  if (!/\.css$/i.test(rel)) return [];
+  if (GENERATED.has(rel) || !SOURCE_ROOTS.some((root) => rel.startsWith(root))) return [];
+  const errors = [];
+  const code = stripComments(source);
+  const bad = [...code.matchAll(TRANSITION_ARBITRARY)].find((match) =>
+    match[1].split(/[\s,_]+/).includes("transform"),
+  );
+  if (bad) {
+    errors.push(
+      `${rel}: "${bad[0]}" transitions transform, which Tailwind v4 never emits for scale/translate/rotate`,
+    );
+  }
+  const primitive = code.match(PRIMITIVE_UTILITY);
+  if (primitive) {
+    errors.push(`${rel}: primitive utility "${primitive[0]}" — use a semantic or component token`);
+  }
+  for (const offending of new Set(colorTransitionConflicts(code))) {
+    errors.push(
+      `${rel}: transition-colors combined with state utility "${offending}" — transition colors only; use the property-specific transition`,
+    );
+  }
+  errors.push(...rawTypographyOffences(rel, source));
+  errors.push(...cssTypographyOffences(rel, source));
+  return errors;
 }
 
 /* Gate -------------------------------------------------------------------- */
@@ -931,56 +439,12 @@ export function checkContext() {
     }
   }
 
-  /* Source rules ------------------------------------------------------------ */
+  /* Source rules (CSS; TS/TSX rules live in the ESLint plugin) -------------- */
   for (const file of files) {
     const rel = toRel(file);
+    if (!rel.endsWith(".css")) continue;
     if (GENERATED.has(rel) || !SOURCE_ROOTS.some((root) => rel.startsWith(root))) continue;
-    if (!/\.(?:tsx?|css)$/.test(rel)) continue;
-    const source = readFileSync(file, "utf8");
-    const code = stripComments(source);
-    const bad = [...code.matchAll(TRANSITION_ARBITRARY)].find((m) =>
-      m[1].split(/[\s,_]+/).includes("transform"),
-    );
-    if (bad) {
-      errors.push(
-        `${rel}: "${bad[0]}" transitions transform, which Tailwind v4 never emits for scale/translate/rotate`,
-      );
-    }
-    const primitive = code.match(PRIMITIVE_UTILITY);
-    if (primitive) {
-      errors.push(
-        `${rel}: primitive utility "${primitive[0]}" — use a semantic or component token`,
-      );
-    }
-    for (const offending of new Set(colorTransitionConflicts(code))) {
-      errors.push(
-        `${rel}: transition-colors combined with state utility "${offending}" — transition colors only; use the property-specific transition`,
-      );
-    }
-    if (rel.endsWith(".css")) {
-      errors.push(...rawTypographyOffences(rel, source));
-      errors.push(...cssTypographyOffences(rel, source));
-    } else {
-      const { utility, inline } = scriptTypographyOffences(rel, source);
-      errors.push(...utility, ...inline);
-    }
-  }
-
-  for (const file of files) {
-    const rel = toRel(file);
-    if (!rel.startsWith("packages/react/src/components/") || !rel.endsWith(".tsx")) continue;
-    if (rel.endsWith(".demo.tsx") || rel.endsWith(".test.tsx")) continue;
-    const code = readFileSync(file, "utf8");
-    if (!code.includes("data-[starting-style]:")) continue;
-    const missing = [];
-    if (!code.includes("motion-reduce:transition-none"))
-      missing.push("motion-reduce:transition-none");
-    if (!code.includes("motion-reduce:data-[starting-style]:")) {
-      missing.push("motion-reduce:data-[starting-style]:");
-    }
-    if (missing.length > 0) {
-      errors.push(`${rel}: uses data-[starting-style] without ${missing.join(" and ")}`);
-    }
+    errors.push(...sourceRuleOffences(rel, readFileSync(file, "utf8")));
   }
 
   /* Generated architecture page --------------------------------------------- */
@@ -1013,6 +477,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 
   console.log(
     `context check passed: AGENTS.md ${agentsBytes}/${AGENTS_BUDGET} bytes, ${mdFiles.length} markdown files linked, ` +
-      `${scripts.length} scripts referenced, motion, typography and architecture rules fresh`,
+      `${scripts.length} scripts referenced, CSS source rules and architecture fresh`,
   );
 }

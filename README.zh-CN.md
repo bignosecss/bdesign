@@ -143,7 +143,7 @@ pnpm install
 pnpm dev            # 落地页 http://localhost:3000/，中文文档 /zh/docs/（英文 /docs/；docs:dev 的别名）
 ```
 
-完整命令表以及 agent 需要遵守的规则见 [`AGENTS.md`](AGENTS.md)。
+验证分级与完整命令表见 [`docs/verification.md`](docs/verification.md)，agent 需要遵守的规则见 [`AGENTS.md`](AGENTS.md)。
 
 ## 组件
 
@@ -189,7 +189,8 @@ token 都真实存在。`check-docs.mjs` 保证文档 registry 与 `@bdesign` sh
 
 - [`DESIGN.md`](DESIGN.md) —— 规范性的设计规范，也是唯一的 token 源。
 - [`DECISIONS.md`](DECISIONS.md) —— 架构决策与风险记录。
-- [`AGENTS.md`](AGENTS.md) —— 命令表与 coding agent 需要遵守的规则。
+- [`AGENTS.md`](AGENTS.md) —— coding agent 需要遵守的规则。
+- [`docs/verification.md`](docs/verification.md) —— 验证分级、命令表与规则到门禁的映射。
 - [`docs/README.md`](docs/README.md) —— 文档、决策记录、技能与发布历史的地图，标明每份文档何时该读。
 
 ## 参与贡献

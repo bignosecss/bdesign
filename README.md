@@ -161,7 +161,7 @@ pnpm install
 pnpm dev            # landing at http://localhost:3000/, docs at /docs/ (Chinese at /zh/docs/)
 ```
 
-See [`AGENTS.md`](AGENTS.md) for the full command table and the rules agents follow.
+See [`docs/verification.md`](docs/verification.md) for the verification tiers and command table, and [`AGENTS.md`](AGENTS.md) for the rules agents follow.
 
 ## Components
 
@@ -210,7 +210,8 @@ dependency.
 
 - [`DESIGN.md`](DESIGN.md) — the normative design spec and the only token source.
 - [`DECISIONS.md`](DECISIONS.md) — architecture decisions and the risk log.
-- [`AGENTS.md`](AGENTS.md) — the command table and the rules coding agents follow.
+- [`AGENTS.md`](AGENTS.md) — the rules coding agents follow.
+- [`docs/verification.md`](docs/verification.md) — verification tiers, command table and rule-to-gate mapping.
 - [`docs/README.md`](docs/README.md) — the map of docs, decision records, skills and release
   history, with when to read each.
 
