@@ -24,9 +24,9 @@
  *     mirror and every resources entry has a page
  *   - every `pnpm <name>` command in the AGENTS.md Commands table exists in root package.json
  *     scripts
- *   - each locale's getting-started quick start has its chooser, cli, npm, tailwind and
- *     next-steps sections, and next-steps links the component catalog, CLI registry and
- *     foundations
+ *   - each locale's getting-started quick start has its before, channel note, two path
+ *     steps with installed commands, optional setup and next-steps cards, and next steps link
+ *     the component catalog, CLI registry, foundations and DESIGN.md spec
  *   - Pagefind scope markers stay on the docs shell and chrome and out of the home route groups
  *   - the tracked nginx redirect snippet matches the generated 301 manifest and covers every
  *     legacy alias, removed ai-chat case and renamed component case from seo/redirects.json
@@ -612,17 +612,63 @@ for (const locale of ["en", "zh-CN"]) {
     errors.push(`could not parse content/${locale}/getting-started.json (${error.message})`);
     continue;
   }
-  for (const key of ["chooser", "cli", "npm", "tailwind", "nextSteps"]) {
+  for (const key of ["before", "paths", "optional", "next"]) {
     if (!data?.[key] || typeof data[key] !== "object") {
       errors.push(
         `content/${locale}/getting-started.json is missing the ${key} quick-start section`,
       );
     }
   }
-  const nextLead = data?.nextSteps?.lead;
-  for (const href of ["/docs/components", "/docs/resources/registry", "/docs/foundations"]) {
-    if (typeof nextLead !== "string" || !nextLead.includes(`(${href})`)) {
-      errors.push(`content/${locale}/getting-started.json nextSteps.lead must link ${href}`);
+  for (const key of ["channelNote", "pathsAria"]) {
+    if (typeof data?.[key] !== "string" || data[key].length === 0) {
+      errors.push(
+        `content/${locale}/getting-started.json is missing the ${key} quick-start string`,
+      );
+    }
+  }
+  for (const key of ["cli", "npm"]) {
+    const path = data?.paths?.[key];
+    if (
+      !path ||
+      typeof path.id !== "string" ||
+      typeof path.tab !== "string" ||
+      typeof path.sectionTitle !== "string" ||
+      !Array.isArray(path.steps) ||
+      path.steps.length === 0 ||
+      !path.steps.every(
+        (step) =>
+          step &&
+          typeof step.id === "string" &&
+          typeof step.label === "string" &&
+          (step.codes === undefined ||
+            (Array.isArray(step.codes) &&
+              step.codes.every((code) => typeof code?.key === "string"))),
+      )
+    ) {
+      errors.push(
+        `content/${locale}/getting-started.json paths.${key} must define id, tab, sectionTitle and steps`,
+      );
+    }
+  }
+  const nextHrefs = Array.isArray(data?.next?.items)
+    ? data.next.items.map((item) => item?.href)
+    : [];
+  for (const href of [
+    "/docs/components",
+    "/docs/resources/registry",
+    "/docs/foundations",
+    "/docs/resources/design-md",
+  ]) {
+    if (!nextHrefs.includes(href)) {
+      errors.push(`content/${locale}/getting-started.json next.items must link ${href}`);
+    }
+  }
+  const optionalIds = Array.isArray(data?.optional?.items)
+    ? data.optional.items.map((item) => item?.id)
+    : [];
+  for (const id of ["tailwind", "dark"]) {
+    if (!optionalIds.includes(id)) {
+      errors.push(`content/${locale}/getting-started.json optional.items must include ${id}`);
     }
   }
 }

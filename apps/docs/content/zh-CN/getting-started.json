@@ -1,46 +1,161 @@
 {
-  "chooser": {
-    "aria": "安装方式",
+  "before": {
+    "heading": "开始之前",
+    "items": [
+      {
+        "label": "运行时",
+        "body": "两条路径都需要 React 与 React DOM 19 或更高版本。"
+      },
+      {
+        "label": "源码分发",
+        "body": "还需要 Tailwind v4 与已初始化的 shadcn 项目（`components.json`、`@/*` 别名）。"
+      },
+      {
+        "label": "npm 包",
+        "body": "不需要 Tailwind；`styles.css` 已包含 token。"
+      }
+    ]
+  },
+  "pathsAria": "安装路径",
+  "channelNote": "源码分发是主渠道。项目不使用 Tailwind，或需要版本化的编译 CSS 时，使用 npm 包。",
+  "paths": {
     "cli": {
-      "title": "源码分发（shadcn CLI）",
-      "description": "CLI 把可编辑的组件源码复制进项目。"
+      "id": "cli-install",
+      "tab": "CLI 源码",
+      "sectionTitle": "通过 shadcn CLI 安装",
+      "requirement": "需要 Tailwind v4 与已初始化的 shadcn 项目。",
+      "intro": "CLI 把 `@bdesign/<slug>` 源码复制进你的项目，归你所有并可修改；token CSS 从 npm 安装并自动导入。",
+      "steps": [
+        {
+          "id": "configure",
+          "label": "配置 @bdesign 命名空间",
+          "body": "在 `components.json` 的 `registries` 中加入 `@bdesign`，或运行：",
+          "codes": [
+            {
+              "key": "registries",
+              "title": "components.json"
+            },
+            {
+              "key": "registryAdd",
+              "title": "Terminal"
+            }
+          ]
+        },
+        {
+          "id": "add",
+          "label": "添加组件",
+          "body": "把 `button` 换成任意 slug。完整列表见 [CLI 注册表](/docs/resources/registry)，目录文件为 `https://bdesign.bignose.xyz/r/registry.json`。",
+          "codes": [
+            {
+              "key": "addComponent",
+              "title": "Terminal"
+            }
+          ],
+          "after": "CLI 把组件写入配置的别名路径，安装 `@pterosaurscannotfly/bdesign`，并把 token CSS 的导入加入样式文件；token 本身不会复制。"
+        },
+        {
+          "id": "render",
+          "label": "导入并渲染",
+          "body": "从复制后的文件导入组件。",
+          "codes": [
+            {
+              "key": "usageSource",
+              "title": "SaveButton.tsx"
+            }
+          ]
+        },
+        {
+          "id": "verify",
+          "label": "验证",
+          "verify": true,
+          "body": "渲染 `SaveButton`。出现品牌粉色的实心 Button，即说明 token 样式已加载；如果只是无样式的普通按钮，说明 token CSS 还没有导入。"
+        }
+      ]
     },
     "npm": {
-      "title": "npm 包",
-      "description": "编译后的组件与 CSS，不需要 Tailwind。"
+      "id": "install",
+      "tab": "npm 包",
+      "sectionTitle": "通过 npm 安装",
+      "requirement": "需要 React 19 或更高版本。",
+      "intro": "适用于不使用 Tailwind 或偏好版本化编译 CSS 的应用。安装 `@pterosaurscannotfly/bdesign-react`；它依赖 `@pterosaurscannotfly/bdesign`，两者共享版本 v{version}。",
+      "steps": [
+        {
+          "id": "install-package",
+          "label": "安装包",
+          "codes": [
+            {
+              "key": "installNpm",
+              "title": "Terminal"
+            }
+          ],
+          "note": "React 与 React DOM 19 或更高版本是 peer 依赖。"
+        },
+        {
+          "id": "import-styles",
+          "label": "导入样式并渲染",
+          "body": "在应用入口导入一次 `styles.css`。它已包含 token，不需要 Tailwind。",
+          "codes": [
+            {
+              "key": "usageNpm",
+              "title": "SaveForm.tsx"
+            }
+          ]
+        },
+        {
+          "id": "verify",
+          "label": "验证",
+          "verify": true,
+          "body": "渲染 `SaveForm`。`Save` Button 显示为品牌粉色，Input 使用同一套 token 样式。"
+        }
+      ]
     }
-  },
-  "cli": {
-    "heading": "通过 shadcn CLI 安装（源码分发）",
-    "intro": "CLI 把 @bdesign/<slug> 源码复制进项目，归你所有并可修改。",
-    "prereq": "需要 React 19、Tailwind v4 与已初始化的 shadcn 项目（components.json、`@/*` 路径别名）。",
-    "registryHeading": "配置 @bdesign 命名空间",
-    "registryLead": "在 components.json 的 registries 中加入 @bdesign，或用 CLI：",
-    "registriesTitle": "components.json",
-    "registryAddTitle": "bash · 添加命名空间",
-    "addHeading": "添加组件",
-    "addLead": "把 button 换成任意 slug；完整列表见 [CLI 注册表](/docs/resources/registry)，目录地址：`https://bdesign.bignose.xyz/r/registry.json`。",
-    "addTitle": "bash · 添加组件",
-    "importNote": "从复制后的文件导入组件。",
-    "cliTitle": "SaveButton.tsx · 源码复制"
-  },
-  "npm": {
-    "heading": "通过 npm 安装",
-    "body": "不使用 Tailwind 或需要版本化编译 CSS 的应用，可安装 @pterosaurscannotfly/bdesign-react（需要 React 与 React DOM 19 或更高版本）；它依赖 @pterosaurscannotfly/bdesign，两者共享版本 v{version}。styles.css 已包含 token，不需要 Tailwind。",
-    "installTitle": "bash · 安装 npm 包",
-    "npmTitle": "SaveForm.tsx · 编译包"
   },
   "usage": {
     "usageSourceCode": "import { Button } from \"@/components/ui/button\";\n\nexport function SaveButton() {\n  return <Button variant=\"filled\">保存</Button>;\n}",
     "usageCode": "import \"@pterosaurscannotfly/bdesign-react/styles.css\";\nimport { Button, Field, Input } from \"@pterosaurscannotfly/bdesign-react\";\n\nexport function SaveForm() {\n  return (\n    <form>\n      <Field label=\"项目名称\" description=\"用于看板展示\">\n        <Input placeholder=\"例如：移动端改版\" />\n      </Field>\n      <Button variant=\"filled\">保存</Button>\n    </form>\n  );\n}"
   },
-  "tailwind": {
-    "heading": "Tailwind（可选）",
-    "body": "在 `@import \"tailwindcss\"` 之后导入 `@pterosaurscannotfly/bdesign/tailwind.css`，把 DESIGN.md 的 token 映射到 Tailwind v4。shadcn CLI 会自动注入。",
-    "title": "app.css"
+  "optional": {
+    "heading": "可选",
+    "items": [
+      {
+        "id": "tailwind",
+        "title": "Tailwind 桥接",
+        "body": "在 `@import \"tailwindcss\"` 之后导入 `@pterosaurscannotfly/bdesign/tailwind.css`，把 DESIGN.md 的 token 映射到 Tailwind v4。shadcn CLI 会自动注入。",
+        "code": {
+          "key": "tailwind",
+          "title": "app.css"
+        }
+      },
+      {
+        "id": "dark",
+        "title": "深色模式",
+        "body": "在根元素 `<html>` 上加入 `class=\"dark\"`，token 角色切换为深色值，组件随之切换。"
+      }
+    ]
   },
-  "nextSteps": {
+  "next": {
     "heading": "下一步",
-    "lead": "在应用里渲染上面的片段，看到按钮即表示安装成功。接下来查看[组件目录](/docs/components)、[CLI 注册表](/docs/resources/registry)与[基础](/docs/foundations)。"
+    "items": [
+      {
+        "href": "/docs/components",
+        "title": "组件",
+        "body": "每个组件的实时演示、props、token 与无障碍说明。"
+      },
+      {
+        "href": "/docs/foundations",
+        "title": "基础",
+        "body": "颜色、字体、间距、圆角、层级与动效，全部由 token 生成。"
+      },
+      {
+        "href": "/docs/resources/design-md",
+        "title": "DESIGN.md 规范",
+        "body": "DESIGN.md 的结构、生成与校验流程。"
+      },
+      {
+        "href": "/docs/resources/registry",
+        "title": "CLI 注册表",
+        "body": "全部 `@bdesign` 条目、依赖与安装命令。"
+      }
+    ]
   }
 }

@@ -127,6 +127,10 @@ test.describe("docs information architecture", () => {
 
     const toc = page.getByRole("navigation", { name: en.toc.navAria });
     await expect(toc).toBeVisible();
+    await expect(toc.getByRole("link", { name: "Before you start" })).toHaveAttribute(
+      "href",
+      "#before",
+    );
     await expect(toc.getByRole("link", { name: "Install with the shadcn CLI" })).toHaveAttribute(
       "href",
       "#cli-install",
@@ -135,25 +139,23 @@ test.describe("docs information architecture", () => {
       "href",
       "#install",
     );
-    await expect(toc.getByRole("link", { name: "Tailwind (optional)" })).toHaveAttribute(
-      "href",
-      "#tailwind",
-    );
+    await expect(toc.getByRole("link", { name: "Optional" })).toHaveAttribute("href", "#optional");
     await expect(toc.getByRole("link", { name: "Next steps" })).toHaveAttribute(
       "href",
       "#next-steps",
     );
     expect(await toc.getByRole("link").allTextContents()).toEqual([
+      "Before you start",
       "Install with the shadcn CLI",
       "Install from npm",
-      "Tailwind (optional)",
+      "Optional",
       "Next steps",
     ]);
     expect(
       await toc
         .getByRole("link")
         .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
-    ).toEqual(["#cli-install", "#install", "#tailwind", "#next-steps"]);
+    ).toEqual(["#before", "#cli-install", "#install", "#optional", "#next-steps"]);
 
     const resourcesList = sidebar.getByRole("list", { name: "Resources" });
     await expect(
@@ -173,94 +175,127 @@ test.describe("docs information architecture", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Getting started" })).toBeVisible();
     await expect(page.getByText(/v\d+\.\d+\.\d+/).first()).toBeVisible();
 
-    const chooser = page.getByRole("navigation", { name: "Installation methods" });
-    await expect(chooser).toBeVisible();
-    await expect(chooser.getByRole("link")).toHaveCount(2);
-    await expect(
-      chooser.getByRole("link", { name: /Source distribution \(shadcn CLI\)/ }),
-    ).toHaveAttribute("href", "#cli-install");
-    await expect(chooser.getByRole("link", { name: /^npm package/ })).toHaveAttribute(
-      "href",
-      "#install",
+    const before = page.locator("section#before");
+    await expect(before.getByRole("heading", { level: 2, name: "Before you start" })).toBeVisible();
+    await expect(before).toContainText(
+      "React and React DOM 19 or later are required on both paths.",
     );
-    await expect(chooser).toContainText("Editable component source copied into your project.");
-    await expect(chooser).toContainText("Compiled components and CSS; no Tailwind required.");
+    await expect(before).toContainText("Tailwind v4 and an initialized shadcn project");
+    await expect(before).toContainText("No Tailwind. styles.css includes the tokens.");
 
-    await expect(
-      page.getByRole("heading", {
-        level: 2,
-        name: "Install with the shadcn CLI (source distribution)",
-      }),
-    ).toBeVisible();
-    const cliSection = page.locator("section").filter({ has: page.locator("#cli-install") });
-    await expect(
-      cliSection.getByRole("heading", { level: 3, name: "Configure the @bdesign namespace" }),
-    ).toBeVisible();
-    await expect(
-      cliSection.getByRole("heading", { level: 3, name: "Add a component" }),
-    ).toBeVisible();
-    await expect(cliSection).toContainText("@bdesign/<slug>");
-    await expect(cliSection).toContainText("React 19");
-    await expect(cliSection).toContainText("Tailwind v4");
-    await expect(cliSection).toContainText("initialized shadcn project");
-    await expect(cliSection).toContainText(
-      '"@bdesign": "https://bdesign.bignose.xyz/r/{name}.json"',
+    const main = page.locator("main");
+    await expect(main).toContainText(
+      "Source distribution is the primary channel. Use the npm package when the project does not use Tailwind or needs versioned compiled CSS.",
     );
-    await expect(cliSection).toContainText(
+
+    const tabs = page.getByRole("tablist", { name: "Installation paths" });
+    await expect(tabs).toBeVisible();
+    const cliTab = tabs.getByRole("tab", { name: "CLI source" });
+    const npmTab = tabs.getByRole("tab", { name: "npm package" });
+    await expect(cliTab).toHaveAttribute("aria-selected", "true");
+    await expect(npmTab).toHaveAttribute("aria-selected", "false");
+
+    const cliPanel = page.getByRole("tabpanel");
+    await expect(cliPanel).toHaveCount(1);
+    await expect(
+      cliPanel.getByRole("heading", { level: 2, name: "Install with the shadcn CLI" }),
+    ).toBeVisible();
+    await expect(cliPanel).toContainText("Requires Tailwind v4 and an initialized shadcn project.");
+    await expect(cliPanel).toContainText("@bdesign/<slug>");
+    await expect(cliPanel).toContainText("The code is yours to edit");
+    await expect(
+      cliPanel.getByRole("heading", { level: 3, name: "Configure the @bdesign namespace" }),
+    ).toBeVisible();
+    await expect(
+      cliPanel.getByRole("heading", { level: 3, name: "Add a component" }),
+    ).toBeVisible();
+    await expect(
+      cliPanel.getByRole("heading", { level: 3, name: "Import and render" }),
+    ).toBeVisible();
+    await expect(cliPanel.getByRole("heading", { level: 3, name: "Verify" })).toBeVisible();
+    await expect(cliPanel).toContainText('"@bdesign": "https://bdesign.bignose.xyz/r/{name}.json"');
+    await expect(cliPanel).toContainText(
       "pnpm dlx shadcn@latest registry add @bdesign=https://bdesign.bignose.xyz/r/{name}.json",
     );
-    await expect(cliSection).toContainText("pnpm dlx shadcn@latest add @bdesign/button");
-    await expect(cliSection).toContainText("https://bdesign.bignose.xyz/r/registry.json");
-    await expect(cliSection).toContainText("@/components/ui/");
-    await expect(cliSection).toContainText("Import from the copied file.");
-    await expect(cliSection.getByRole("link", { name: "CLI registry" })).toHaveAttribute(
+    await expect(cliPanel).toContainText("pnpm dlx shadcn@latest add @bdesign/button");
+    await expect(cliPanel).toContainText("https://bdesign.bignose.xyz/r/registry.json");
+    await expect(cliPanel).toContainText("Tokens themselves are never copied.");
+    await expect(cliPanel).toContainText("Import the component from the copied file.");
+    await expect(cliPanel.getByRole("link", { name: "CLI registry" })).toHaveAttribute(
       "href",
       "/docs/resources/registry/",
     );
-    await expect(cliSection).not.toContainText("@/lib/*");
-    await expect(cliSection).not.toContainText("md-state");
-    await expect(cliSection).not.toContainText("Chat shared styles");
-    await expect(cliSection).not.toContainText("Tokens always come from the npm package");
-    await expect(cliSection).not.toContainText("each component page");
-    await expect(cliSection).not.toContainText("two channels can be mixed");
-    await expect(cliSection).not.toContainText("token CSS snapshot");
-    await expect(cliSection).not.toContainText("authoritative configuration");
-    await expect(cliSection).not.toContainText("Node.js ≥ 22");
-    await expect(cliSection).not.toContainText("pnpm 12");
+    await expect(cliPanel).toContainText(
+      "It appears as a filled Button in brand pink. Plain unstyled markup means the token CSS was not imported.",
+    );
+    await expect(cliPanel).not.toContainText("@/lib/*");
+    await expect(cliPanel).not.toContainText("md-state");
+    await expect(cliPanel).not.toContainText("Chat shared styles");
+    await expect(cliPanel).not.toContainText("Tokens always come from the npm package");
+    await expect(cliPanel).not.toContainText("each component page");
+    await expect(cliPanel).not.toContainText("two channels can be mixed");
+    await expect(cliPanel).not.toContainText("token CSS snapshot");
+    await expect(cliPanel).not.toContainText("authoritative configuration");
+    await expect(cliPanel).not.toContainText("Node.js ≥ 22");
+    await expect(cliPanel).not.toContainText("pnpm 12");
 
-    await expect(page.getByRole("heading", { level: 2, name: "Install from npm" })).toBeVisible();
-    const npmSection = page.locator("section").filter({ has: page.locator("#install") });
-    await expect(npmSection).toContainText("React and React DOM 19 or later");
-    await expect(npmSection).toContainText("pnpm add @pterosaurscannotfly/bdesign-react");
-    await expect(npmSection).toContainText("@pterosaurscannotfly/bdesign");
-    await expect(npmSection).toContainText("styles.css already includes tokens");
-    await expect(npmSection).toContainText("Tailwind is not required");
-    await expect(npmSection).toContainText("@pterosaurscannotfly/bdesign-react/styles.css");
-    await expect(npmSection).toContainText("SaveForm.tsx");
-
-    const tailwindSection = page.locator("section").filter({ has: page.locator("#tailwind") });
-    await expect(tailwindSection).toContainText("@pterosaurscannotfly/bdesign/tailwind.css");
-    await expect(tailwindSection).toContainText("DESIGN.md");
-    await expect(tailwindSection).toContainText("The shadcn CLI injects it automatically");
-
-    const nextSteps = page.locator("section").filter({ has: page.locator("#next-steps") });
-    await expect(nextSteps).toContainText("seeing the button means installation succeeded");
-    for (const [name, href] of [
-      ["Component catalog", "/docs/components/"],
-      ["CLI registry", "/docs/resources/registry/"],
-      ["Foundations", "/docs/foundations/"],
-    ] as const) {
-      await expect(nextSteps.getByRole("link", { name, exact: true })).toHaveAttribute(
-        "href",
-        href,
-      );
-    }
-    await expect(nextSteps.getByRole("link", { name: "README", exact: true })).toHaveCount(0);
+    await npmTab.click();
+    await expect(npmTab).toHaveAttribute("aria-selected", "true");
+    await expect(cliTab).toHaveAttribute("aria-selected", "false");
+    const npmPanel = page.getByRole("tabpanel");
+    await expect(npmPanel).toHaveCount(1);
     await expect(
-      nextSteps.getByRole("link", { name: "AGENTS.md command table", exact: true }),
-    ).toHaveCount(0);
+      npmPanel.getByRole("heading", { level: 2, name: "Install from npm" }),
+    ).toBeVisible();
+    await expect(npmPanel).toContainText("Requires React 19 or later.");
+    await expect(npmPanel).toContainText("For apps without Tailwind");
+    await expect(npmPanel).toContainText("React and React DOM 19 or later are peer dependencies.");
+    await expect(
+      npmPanel.getByRole("heading", { level: 3, name: "Install the package" }),
+    ).toBeVisible();
+    await expect(
+      npmPanel.getByRole("heading", { level: 3, name: "Import styles and render" }),
+    ).toBeVisible();
+    await expect(npmPanel.getByRole("heading", { level: 3, name: "Verify" })).toBeVisible();
+    await expect(npmPanel).toContainText("pnpm add @pterosaurscannotfly/bdesign-react");
+    await expect(npmPanel).toContainText("@pterosaurscannotfly/bdesign");
+    await expect(npmPanel).toContainText("It includes the tokens; Tailwind is not required.");
+    await expect(npmPanel).toContainText("@pterosaurscannotfly/bdesign-react/styles.css");
+    await expect(npmPanel).toContainText("SaveForm.tsx");
+    await expect(npmPanel).toContainText("The Save Button appears in brand pink");
+    await expect(npmPanel).toContainText("with the Input styled by the same tokens");
 
-    const main = page.locator("main");
+    const optional = page.locator("section#optional");
+    await expect(optional.getByRole("heading", { level: 2, name: "Optional" })).toBeVisible();
+    await expect(
+      optional.getByRole("heading", { level: 3, name: "Tailwind bridge" }),
+    ).toBeVisible();
+    await expect(optional).toContainText("@pterosaurscannotfly/bdesign/tailwind.css");
+    await expect(optional).toContainText("DESIGN.md");
+    await expect(optional).toContainText("The shadcn CLI injects it automatically");
+    await expect(optional.getByRole("heading", { level: 3, name: "Dark mode" })).toBeVisible();
+    await expect(optional).toContainText('class="dark"');
+    await expect(optional).toContainText("switch the token roles to their dark values");
+
+    const nextSteps = page.locator("section#next-steps");
+    await expect(nextSteps.getByRole("heading", { level: 2, name: "Next steps" })).toBeVisible();
+    const nextLinks = nextSteps.getByRole("link");
+    await expect(nextLinks).toHaveCount(4);
+    expect(
+      await nextLinks.evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    ).toEqual([
+      "/docs/components/",
+      "/docs/foundations/",
+      "/docs/resources/design-md/",
+      "/docs/resources/registry/",
+    ]);
+    await expect(nextLinks.nth(0)).toContainText("Components");
+    await expect(nextLinks.nth(1)).toContainText("Foundations");
+    await expect(nextLinks.nth(2)).toContainText("DESIGN.md spec");
+    await expect(nextLinks.nth(3)).toContainText("CLI registry");
+    await expect(nextSteps.getByRole("link", { name: "README" })).toHaveCount(0);
+    await expect(nextSteps.getByRole("link", { name: "AGENTS.md command table" })).toHaveCount(0);
+
     await expect(main).not.toContainText("Node.js ≥ 22");
     await expect(main).not.toContainText("Node >= 22");
     await expect(main).not.toContainText("pnpm 12");
@@ -276,25 +311,46 @@ test.describe("docs information architecture", () => {
       .locator("main button[aria-label^='Copy code: ']")
       .evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label")));
     expect(copyLabels).toEqual([
-      "Copy code: components.json",
-      "Copy code: bash · Add namespace",
-      "Copy code: bash · Add component",
-      "Copy code: SaveButton.tsx · copied source",
-      "Copy code: bash · Install npm package",
-      "Copy code: SaveForm.tsx · compiled package",
-      "Copy code: app.css",
+      "Copy code: components.json · Configure the @bdesign namespace",
+      "Copy code: Terminal · Configure the @bdesign namespace",
+      "Copy code: Terminal · Add a component",
+      "Copy code: SaveButton.tsx · Import and render",
+      "Copy code: Terminal · Install the package",
+      "Copy code: SaveForm.tsx · Import styles and render",
+      "Copy code: app.css · Tailwind bridge",
     ]);
     expect(new Set(copyLabels).size).toBe(copyLabels.length);
 
-    await chooser.getByRole("link", { name: /^npm package/ }).click();
-    await expect(page).toHaveURL(/#install$/);
+    await page.goto("/docs/getting-started/#install", { waitUntil: "networkidle" });
+    await expect(page.getByRole("tab", { name: "npm package" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     await expect(page.locator("#install")).toBeInViewport();
 
-    await toc.getByRole("link", { name: "Install with the shadcn CLI" }).click();
+    await page.goto("/docs/getting-started/", { waitUntil: "networkidle" });
+    const pageToc = page.getByRole("navigation", { name: en.toc.navAria });
+    await pageToc.getByRole("link", { name: "Install from npm" }).click();
+    await expect(page).toHaveURL(/#install$/);
+    await expect(page.getByRole("tab", { name: "npm package" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(page.locator("#install")).toBeInViewport();
+
+    await pageToc.getByRole("link", { name: "Install with the shadcn CLI" }).click();
     await expect(page).toHaveURL(/#cli-install$/);
+    await expect(page.getByRole("tab", { name: "CLI source" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     await expect(page.locator("#cli-install")).toBeInViewport();
 
-    await toc.getByRole("link", { name: "Next steps" }).click();
+    await pageToc.getByRole("link", { name: "Optional" }).click();
+    await expect(page).toHaveURL(/#optional$/);
+    await expect(page.locator("#optional")).toBeInViewport();
+
+    await pageToc.getByRole("link", { name: "Next steps" }).click();
     await expect(page).toHaveURL(/#next-steps$/);
     await expect(page.locator("#next-steps")).toBeInViewport();
   });
@@ -1474,11 +1530,13 @@ test.describe("Chinese docs structure", () => {
       await toc
         .getByRole("link")
         .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
-    ).toEqual(["#cli-install", "#install", "#tailwind", "#next-steps"]);
+    ).toEqual(["#before", "#cli-install", "#install", "#optional", "#next-steps"]);
+    await expect(toc.getByRole("link", { name: "开始之前" })).toHaveAttribute("href", "#before");
     await expect(toc.getByRole("link", { name: "通过 shadcn CLI 安装" })).toHaveAttribute(
       "href",
       "#cli-install",
     );
+    await expect(toc.getByRole("link", { name: "可选" })).toHaveAttribute("href", "#optional");
     await expect(toc.getByRole("link", { name: "下一步" })).toHaveAttribute("href", "#next-steps");
 
     const pager = page.getByRole("navigation", { name: zh.pager.navAria });
@@ -1489,89 +1547,109 @@ test.describe("Chinese docs structure", () => {
     );
 
     await expect(page.getByRole("heading", { level: 1, name: "快速开始" })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "通过 npm 安装" })).toBeVisible();
-    await expect(
-      page.getByRole("heading", { level: 2, name: "通过 shadcn CLI 安装（源码分发）" }),
-    ).toBeVisible();
 
-    const chooser = page.getByRole("navigation", { name: "安装方式" });
-    await expect(chooser).toBeVisible();
-    await expect(chooser.getByRole("link")).toHaveCount(2);
-    await expect(chooser.getByRole("link", { name: /源码分发（shadcn CLI）/ })).toHaveAttribute(
-      "href",
-      "#cli-install",
-    );
-    await expect(chooser.getByRole("link", { name: /^npm 包/ })).toHaveAttribute(
-      "href",
-      "#install",
-    );
-    await expect(chooser).toContainText("CLI 把可编辑的组件源码复制进项目。");
-    await expect(chooser).toContainText("编译后的组件与 CSS，不需要 Tailwind。");
+    const before = page.locator("section#before");
+    await expect(before.getByRole("heading", { level: 2, name: "开始之前" })).toBeVisible();
+    await expect(before).toContainText("两条路径都需要 React 与 React DOM 19 或更高版本。");
+    await expect(before).toContainText("还需要 Tailwind v4 与已初始化的 shadcn 项目");
+    await expect(before).toContainText("不需要 Tailwind；styles.css 已包含 token。");
 
-    const cliSection = page.locator("section").filter({ has: page.locator("#cli-install") });
-    await expect(
-      cliSection.getByRole("heading", { level: 3, name: "配置 @bdesign 命名空间" }),
-    ).toBeVisible();
-    await expect(cliSection.getByRole("heading", { level: 3, name: "添加组件" })).toBeVisible();
-    await expect(cliSection).toContainText("@bdesign/<slug>");
-    await expect(cliSection).toContainText("React 19");
-    await expect(cliSection).toContainText("Tailwind v4");
-    await expect(cliSection).toContainText("已初始化的 shadcn 项目");
-    await expect(cliSection).toContainText(
-      '"@bdesign": "https://bdesign.bignose.xyz/r/{name}.json"',
+    const main = page.getByRole("main");
+    await expect(main).toContainText(
+      "源码分发是主渠道。项目不使用 Tailwind，或需要版本化的编译 CSS 时，使用 npm 包。",
     );
-    await expect(cliSection).toContainText(
+
+    const tabs = page.getByRole("tablist", { name: "安装路径" });
+    await expect(tabs).toBeVisible();
+    const cliTab = tabs.getByRole("tab", { name: "CLI 源码" });
+    const npmTab = tabs.getByRole("tab", { name: "npm 包" });
+    await expect(cliTab).toHaveAttribute("aria-selected", "true");
+    await expect(npmTab).toHaveAttribute("aria-selected", "false");
+
+    const cliPanel = page.getByRole("tabpanel");
+    await expect(cliPanel).toHaveCount(1);
+    await expect(
+      cliPanel.getByRole("heading", { level: 2, name: "通过 shadcn CLI 安装" }),
+    ).toBeVisible();
+    await expect(cliPanel).toContainText("需要 Tailwind v4 与已初始化的 shadcn 项目。");
+    await expect(cliPanel).toContainText("@bdesign/<slug>");
+    await expect(
+      cliPanel.getByRole("heading", { level: 3, name: "配置 @bdesign 命名空间" }),
+    ).toBeVisible();
+    await expect(cliPanel.getByRole("heading", { level: 3, name: "添加组件" })).toBeVisible();
+    await expect(cliPanel.getByRole("heading", { level: 3, name: "导入并渲染" })).toBeVisible();
+    await expect(cliPanel.getByRole("heading", { level: 3, name: "验证" })).toBeVisible();
+    await expect(cliPanel).toContainText('"@bdesign": "https://bdesign.bignose.xyz/r/{name}.json"');
+    await expect(cliPanel).toContainText(
       "pnpm dlx shadcn@latest registry add @bdesign=https://bdesign.bignose.xyz/r/{name}.json",
     );
-    await expect(cliSection).toContainText("pnpm dlx shadcn@latest add @bdesign/button");
-    await expect(cliSection).toContainText("https://bdesign.bignose.xyz/r/registry.json");
-    await expect(cliSection).toContainText("@/components/ui/");
-    await expect(cliSection).toContainText("从复制后的文件导入组件。");
-    await expect(cliSection.getByRole("link", { name: "CLI 注册表" })).toHaveAttribute(
+    await expect(cliPanel).toContainText("pnpm dlx shadcn@latest add @bdesign/button");
+    await expect(cliPanel).toContainText("https://bdesign.bignose.xyz/r/registry.json");
+    await expect(cliPanel).toContainText("token 本身不会复制。");
+    await expect(cliPanel).toContainText("从复制后的文件导入组件。");
+    await expect(cliPanel.getByRole("link", { name: "CLI 注册表" })).toHaveAttribute(
       "href",
       "/zh/docs/resources/registry/",
     );
-    await expect(cliSection).not.toContainText("@/lib/*");
-    await expect(cliSection).not.toContainText("md-state");
-    await expect(cliSection).not.toContainText("Chat 共享样式");
-    await expect(cliSection).not.toContainText("token 始终来自 npm 包");
-    await expect(cliSection).not.toContainText("每个组件页");
-    await expect(cliSection).not.toContainText("两条渠道可以混用");
-    await expect(cliSection).not.toContainText("token CSS 快照");
-    await expect(cliSection).not.toContainText("权威配置");
+    await expect(cliPanel).toContainText(
+      "出现品牌粉色的实心 Button，即说明 token 样式已加载；如果只是无样式的普通按钮，说明 token CSS 还没有导入。",
+    );
+    await expect(cliPanel).not.toContainText("@/lib/*");
+    await expect(cliPanel).not.toContainText("md-state");
+    await expect(cliPanel).not.toContainText("Chat 共享样式");
+    await expect(cliPanel).not.toContainText("token 始终来自 npm 包");
+    await expect(cliPanel).not.toContainText("每个组件页");
+    await expect(cliPanel).not.toContainText("两条渠道可以混用");
+    await expect(cliPanel).not.toContainText("token CSS 快照");
+    await expect(cliPanel).not.toContainText("权威配置");
 
-    const npmSection = page.locator("section").filter({ has: page.locator("#install") });
-    await expect(npmSection).toContainText("React 与 React DOM 19 或更高版本");
-    await expect(npmSection).toContainText("pnpm add @pterosaurscannotfly/bdesign-react");
-    await expect(npmSection).toContainText("@pterosaurscannotfly/bdesign");
-    await expect(npmSection).toContainText("styles.css 已包含 token");
-    await expect(npmSection).toContainText("不需要 Tailwind");
-    await expect(npmSection).toContainText("@pterosaurscannotfly/bdesign-react/styles.css");
-    await expect(npmSection).toContainText("SaveForm.tsx");
+    await npmTab.click();
+    await expect(npmTab).toHaveAttribute("aria-selected", "true");
+    await expect(cliTab).toHaveAttribute("aria-selected", "false");
+    const npmPanel = page.getByRole("tabpanel");
+    await expect(npmPanel).toHaveCount(1);
+    await expect(npmPanel.getByRole("heading", { level: 2, name: "通过 npm 安装" })).toBeVisible();
+    await expect(npmPanel).toContainText("需要 React 19 或更高版本。");
+    await expect(npmPanel).toContainText("适用于不使用 Tailwind 或偏好版本化编译 CSS 的应用。");
+    await expect(npmPanel).toContainText("React 与 React DOM 19 或更高版本是 peer 依赖。");
+    await expect(npmPanel.getByRole("heading", { level: 3, name: "安装包" })).toBeVisible();
+    await expect(npmPanel.getByRole("heading", { level: 3, name: "导入样式并渲染" })).toBeVisible();
+    await expect(npmPanel.getByRole("heading", { level: 3, name: "验证" })).toBeVisible();
+    await expect(npmPanel).toContainText("pnpm add @pterosaurscannotfly/bdesign-react");
+    await expect(npmPanel).toContainText("@pterosaurscannotfly/bdesign");
+    await expect(npmPanel).toContainText("它已包含 token，不需要 Tailwind。");
+    await expect(npmPanel).toContainText("@pterosaurscannotfly/bdesign-react/styles.css");
+    await expect(npmPanel).toContainText("SaveForm.tsx");
+    await expect(npmPanel).toContainText("Button 显示为品牌粉色");
 
-    const tailwindSection = page.locator("section").filter({ has: page.locator("#tailwind") });
-    await expect(tailwindSection).toContainText("@pterosaurscannotfly/bdesign/tailwind.css");
-    await expect(tailwindSection).toContainText("DESIGN.md");
-    await expect(tailwindSection).toContainText("shadcn CLI 会自动注入");
+    const optional = page.locator("section#optional");
+    await expect(optional.getByRole("heading", { level: 2, name: "可选" })).toBeVisible();
+    await expect(optional.getByRole("heading", { level: 3, name: "Tailwind 桥接" })).toBeVisible();
+    await expect(optional).toContainText("@pterosaurscannotfly/bdesign/tailwind.css");
+    await expect(optional).toContainText("DESIGN.md");
+    await expect(optional).toContainText("shadcn CLI 会自动注入");
+    await expect(optional.getByRole("heading", { level: 3, name: "深色模式" })).toBeVisible();
+    await expect(optional).toContainText('class="dark"');
+    await expect(optional).toContainText("token 角色切换为深色值");
 
-    const nextSteps = page.locator("section").filter({ has: page.locator("#next-steps") });
-    await expect(nextSteps).toContainText("看到按钮即表示安装成功");
-    for (const [name, href] of [
-      ["组件目录", "/zh/docs/components/"],
-      ["CLI 注册表", "/zh/docs/resources/registry/"],
-      ["基础", "/zh/docs/foundations/"],
-    ] as const) {
-      await expect(nextSteps.getByRole("link", { name, exact: true })).toHaveAttribute(
-        "href",
-        href,
-      );
-    }
-    await expect(nextSteps.getByRole("link", { name: "README", exact: true })).toHaveCount(0);
-    await expect(
-      nextSteps.getByRole("link", { name: "AGENTS.md 命令表", exact: true }),
-    ).toHaveCount(0);
+    const nextSteps = page.locator("section#next-steps");
+    await expect(nextSteps.getByRole("heading", { level: 2, name: "下一步" })).toBeVisible();
+    const nextLinks = nextSteps.getByRole("link");
+    await expect(nextLinks).toHaveCount(4);
+    expect(
+      await nextLinks.evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    ).toEqual([
+      "/zh/docs/components/",
+      "/zh/docs/foundations/",
+      "/zh/docs/resources/design-md/",
+      "/zh/docs/resources/registry/",
+    ]);
+    await expect(nextLinks.nth(0)).toContainText("组件");
+    await expect(nextLinks.nth(1)).toContainText("基础");
+    await expect(nextLinks.nth(2)).toContainText("DESIGN.md 规范");
+    await expect(nextLinks.nth(3)).toContainText("CLI 注册表");
+    await expect(nextSteps.getByRole("link", { name: "README" })).toHaveCount(0);
 
-    const main = page.getByRole("main");
     await expect(main).not.toContainText("Node.js ≥ 22");
     await expect(main).not.toContainText("Node >= 22");
     await expect(main).not.toContainText("pnpm 12");
@@ -1587,25 +1665,48 @@ test.describe("Chinese docs structure", () => {
       .locator("main button[aria-label^='复制代码：']")
       .evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label")));
     expect(copyLabels).toEqual([
-      "复制代码：components.json",
-      "复制代码：bash · 添加命名空间",
-      "复制代码：bash · 添加组件",
-      "复制代码：SaveButton.tsx · 源码复制",
-      "复制代码：bash · 安装 npm 包",
-      "复制代码：SaveForm.tsx · 编译包",
-      "复制代码：app.css",
+      "复制代码：components.json · 配置 @bdesign 命名空间",
+      "复制代码：Terminal · 配置 @bdesign 命名空间",
+      "复制代码：Terminal · 添加组件",
+      "复制代码：SaveButton.tsx · 导入并渲染",
+      "复制代码：Terminal · 安装包",
+      "复制代码：SaveForm.tsx · 导入样式并渲染",
+      "复制代码：app.css · Tailwind 桥接",
     ]);
     expect(new Set(copyLabels).size).toBe(copyLabels.length);
 
-    await chooser.getByRole("link", { name: /^npm 包/ }).click();
-    await expect(page).toHaveURL(/#install$/);
+    await page.goto(routeIn("zh-CN", "/docs/getting-started") + "#install", {
+      waitUntil: "networkidle",
+    });
+    await expect(page.getByRole("tab", { name: "npm 包" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     await expect(page.locator("#install")).toBeInViewport();
 
-    await toc.getByRole("link", { name: "通过 shadcn CLI 安装" }).click();
+    await page.goto(routeIn("zh-CN", "/docs/getting-started"), { waitUntil: "networkidle" });
+    const pageToc = page.getByRole("navigation", { name: zh.toc.navAria });
+    await pageToc.getByRole("link", { name: "通过 npm 安装" }).click();
+    await expect(page).toHaveURL(/#install$/);
+    await expect(page.getByRole("tab", { name: "npm 包" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(page.locator("#install")).toBeInViewport();
+
+    await pageToc.getByRole("link", { name: "通过 shadcn CLI 安装" }).click();
     await expect(page).toHaveURL(/#cli-install$/);
+    await expect(page.getByRole("tab", { name: "CLI 源码" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     await expect(page.locator("#cli-install")).toBeInViewport();
 
-    await toc.getByRole("link", { name: "下一步" }).click();
+    await pageToc.getByRole("link", { name: "可选" }).click();
+    await expect(page).toHaveURL(/#optional$/);
+    await expect(page.locator("#optional")).toBeInViewport();
+
+    await pageToc.getByRole("link", { name: "下一步" }).click();
     await expect(page).toHaveURL(/#next-steps$/);
     await expect(page.locator("#next-steps")).toBeInViewport();
   });

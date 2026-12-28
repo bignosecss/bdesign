@@ -388,35 +388,61 @@ export type DocsIntroContent = {
   };
 };
 
+export type GettingStartedCodeKey =
+  | "registries"
+  | "registryAdd"
+  | "addComponent"
+  | "usageSource"
+  | "installNpm"
+  | "usageNpm"
+  | "tailwind";
+
+export type GettingStartedCodeRef = { key: GettingStartedCodeKey; title: string };
+
+export type GettingStartedStep = {
+  id: string;
+  label: string;
+  body?: string;
+  note?: string;
+  after?: string;
+  codes?: GettingStartedCodeRef[];
+  verify?: boolean;
+};
+
+export type GettingStartedPath = {
+  id: string;
+  tab: string;
+  sectionTitle: string;
+  requirement: string;
+  intro: string;
+  steps: GettingStartedStep[];
+};
+
 export type GettingStartedContent = {
-  chooser: {
-    aria: string;
-    cli: { title: string; description: string };
-    npm: { title: string; description: string };
-  };
-  cli: {
+  before: {
     heading: string;
-    intro: string;
-    prereq: string;
-    registryHeading: string;
-    registryLead: string;
-    registriesTitle: string;
-    registryAddTitle: string;
-    addHeading: string;
-    addLead: string;
-    addTitle: string;
-    importNote: string;
-    cliTitle: string;
+    items: { label: string; body: string }[];
   };
-  npm: {
-    heading: string;
-    body: string;
-    installTitle: string;
-    npmTitle: string;
+  pathsAria: string;
+  channelNote: string;
+  paths: {
+    cli: GettingStartedPath;
+    npm: GettingStartedPath;
   };
   usage: { usageSourceCode: string; usageCode: string };
-  tailwind: { heading: string; body: string; title: string };
-  nextSteps: { heading: string; lead: string };
+  optional: {
+    heading: string;
+    items: {
+      id: string;
+      title: string;
+      body: string;
+      code?: GettingStartedCodeRef;
+    }[];
+  };
+  next: {
+    heading: string;
+    items: { href: string; title: string; body: string }[];
+  };
 };
 
 export type FoundationsContent = {
