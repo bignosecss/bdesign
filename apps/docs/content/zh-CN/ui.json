@@ -138,6 +138,7 @@
     "copyCode": "复制代码",
     "sectionAria": "{name} 示例",
     "tabsAria": "{name} 展示方式",
+    "codeAria": "代码：{name}",
     "resetAria": "重置 {name} 示例",
     "copyCodeAria": "复制代码：{name}"
   },

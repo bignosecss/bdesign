@@ -33,6 +33,9 @@ export async function AiPatternView({ locale, slug }: { locale: Locale; slug: st
   const meta = routeMetaFor(locale, path);
   const labels = content.labels;
   const file = `ai-${slug}`;
+  const demoFile = `apps/docs/components/pattern-demos/${file}.demo${
+    locale === "en" ? ".en" : ""
+  }.tsx`;
   const code =
     locale === "en"
       ? getPatternDemoCodeEn(file, pattern.demoName)
@@ -52,6 +55,7 @@ export async function AiPatternView({ locale, slug }: { locale: Locale; slug: st
         </Heading>
         <DemoPreview
           name={pattern.title}
+          file={demoFile}
           code={code}
           html={html}
           resetLabel={labels.replay}
