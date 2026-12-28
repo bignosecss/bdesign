@@ -1,8 +1,8 @@
+import Link from "next/link";
 import { getDocsIntro } from "@/lib/content/pages";
 import { localePath, type Locale } from "@/lib/i18n";
 import { getEntry } from "@/lib/registry";
 import { LazyDemo } from "./lazy-demo";
-import { ShowcaseCard } from "./showcase/card-shell";
 
 function firstDemoName(component: string): string | null {
   const entry = getEntry(component.toLowerCase());
@@ -12,34 +12,56 @@ function firstDemoName(component: string): string | null {
 }
 
 /**
- * Three live components on the docs introduction page. Each lazy demo chunk is
- * fetched only for these three components.
+ * Three live components in one ruled specimen strip on the docs introduction.
+ * Each lazy demo chunk is fetched only for these three components.
  */
 export function DocsIntroDemos({ locale }: { locale: Locale }) {
   const labels = getDocsIntro(locale).introDemos;
   const cards = [
-    { component: "Field", slot: "intro-field", ...labels.field },
-    { component: "Toast", slot: "intro-toast", ...labels.toast },
-    { component: "Tabs", slot: "intro-tabs", ...labels.tabs },
+    {
+      component: "Field",
+      hint: labels.field.hint,
+      linkLabel: labels.field.linkLabel,
+      href: localePath(locale, "/docs/components/field"),
+    },
+    {
+      component: "Toast",
+      hint: labels.toast.hint,
+      linkLabel: labels.toast.linkLabel,
+      href: localePath(locale, "/docs/components/toast"),
+    },
+    {
+      component: "Tabs",
+      hint: labels.tabs.hint,
+      linkLabel: labels.tabs.linkLabel,
+      href: localePath(locale, "/docs/components/tabs"),
+    },
   ] as const;
 
   return (
-    <div className="grid gap-4 md:grid-cols-3" data-md-ignore>
-      {cards.map(({ component, slot, label, hint, linkLabel }) => {
+    <ul
+      className="grid divide-y divide-border-default overflow-hidden rounded-lg border border-border-default bg-surface-default sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+      data-md-ignore
+    >
+      {cards.map(({ component, hint, linkLabel, href }) => {
         const demoName = firstDemoName(component);
         return (
-          <ShowcaseCard
-            key={slot}
-            slot={slot}
-            label={label}
-            hint={hint}
-            href={localePath(locale, `/docs/components/${component.toLowerCase()}`)}
-            linkLabel={linkLabel}
-          >
-            {demoName ? <LazyDemo component={component} name={demoName} /> : null}
-          </ShowcaseCard>
+          <li key={component} className="flex min-w-0 flex-col gap-4 p-4 sm:p-5">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0 font-mono text-code text-content-secondary">{hint}</span>
+              <Link
+                href={href}
+                className="relative inline-flex min-h-6 shrink-0 items-center rounded-sm text-label-sm text-accent-text no-underline underline-offset-2 after:absolute after:-inset-2.5 after:content-[''] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              >
+                {linkLabel} <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+            <div className="min-w-0">
+              {demoName ? <LazyDemo component={component} name={demoName} /> : null}
+            </div>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }

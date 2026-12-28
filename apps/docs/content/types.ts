@@ -366,16 +366,25 @@ export type HomeContent = {
 };
 
 export type DocsIntroContent = {
+  lead: string;
+  howItWorks: {
+    heading: string;
+    lead: string;
+    sourceNote: string;
+    componentsNote: string;
+    checkNote: string;
+    note: string;
+  };
   liveDemo: { heading: string; lead: string };
+  introDemos: {
+    field: { hint: string; linkLabel: string };
+    toast: { hint: string; linkLabel: string };
+    tabs: { hint: string; linkLabel: string };
+  };
   start: {
     heading: string;
     lead: string;
     items: { href: string; title: string; body: string }[];
-  };
-  introDemos: {
-    field: { label: string; hint: string; linkLabel: string };
-    toast: { label: string; hint: string; linkLabel: string };
-    tabs: { label: string; hint: string; linkLabel: string };
   };
 };
 

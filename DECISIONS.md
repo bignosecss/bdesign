@@ -616,3 +616,27 @@ loop, or a third consumer package needs shared pipelines.
   `display-lg` consumers see a larger title (including the 404 heading and typography specimen);
   tracking is Latin-only and must stay scoped under `:lang(zh)`; landing visual baselines and the
   Heading size copy are regenerated.
+
+## D41 — Docs introduction follows the Plate direction (2026-12-28)
+
+- **Choice:** the `/docs` introduction is a Plate. It opens with a definition lead, explains the
+  system with a grid-paper pipeline plate (`DESIGN.md` → generated outputs → `bdesign-react` roles,
+  then a tinted `pnpm check` bar), shows Field, Toast and Tabs in one ruled live specimen strip,
+  and ends with an annotated route index that prints each destination's real localized path. Copy
+  lives in `content/{en,zh-CN}/docs.json`; the route description and TOC live in `routes.json`.
+  `PageHeader` accepts rich description content so the lead keeps inline code. Colors, type,
+  spacing and surfaces use bdesign tokens and `bd-paper-grid`; live demos stay real `LazyDemo`
+  modules.
+- **Alternative:** the prose-first Manual direction; the action-first Workbench direction; keeping
+  the old live cards and link grid; adding a branded hero or icon cards.
+- **Reason:** three prototype directions were compared behind one picker. Plate explains the one
+  non-obvious claim (one file generates and verifies the system) in a single drawing, continues
+  the landing page's drafting-plate language, and keeps live proof and routes without turning the
+  page into a directory or repeating the landing hero's calls to action. Manual hid the
+  differentiator inside prose; Workbench repeated those hero actions and compressed the
+  explanation into a fact list.
+- **Cost:** the page is longer than the previous two-section intro; the pipeline plate is a
+  docs-maintained graphic whose labels must track the generated outputs and check copy; the
+  route index sizes its path column to the longest localized path so long `/zh/docs/...` paths
+  stay on one line; the Markdown endpoint and e2e assertions change with the copy; both locales
+  must keep the plate notes in sync.

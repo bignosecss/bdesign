@@ -1,59 +1,65 @@
 {
+  "lead": "bdesign 是一套面向产品界面的小型设计系统。所有值与规则都写在同一份 `DESIGN.md` 里；组件只暴露角色，不暴露样式；一条命令验证系统没有漂移。",
+  "howItWorks": {
+    "heading": "工作原理",
+    "lead": "一份文件保存值与规则，其余内容都由它生成并接受校验。",
+    "sourceNote": "值、用法规则与理由",
+    "componentsNote": "只暴露角色，不暴露样式",
+    "checkNote": "校验结构、对比度、明暗一致性与生成物新鲜度。任何不一致都会让构建失败。",
+    "note": "组件遵循同一条规则：只暴露角色，不接受样式 props，所有颜色来自语义 token 或组件 token。这个文档站也由它所记录的组件与 token 构建。"
+  },
   "liveDemo": {
     "heading": "正在运行的组件",
-    "lead": "下方可直接试用 Field、Toast 与 Tabs。"
+    "lead": "这个页面由 bdesign 构建：下方的 Field、Toast 与 Tabs 是实际发布的组件，用本页的 token 渲染。这里没有截图。"
+  },
+  "introDemos": {
+    "field": {
+      "hint": "Field · Input",
+      "linkLabel": "Field 文档"
+    },
+    "toast": {
+      "hint": "Toast",
+      "linkLabel": "Toast 文档"
+    },
+    "tabs": {
+      "hint": "Tabs",
+      "linkLabel": "Tabs 文档"
+    }
   },
   "start": {
     "heading": "从哪里开始",
-    "lead": "按目标选择下一页；左侧目录列出 AI 元素与完整目录。",
+    "lead": "按你要做的事选择入口。",
     "items": [
       {
         "href": "/docs/getting-started",
         "title": "快速开始",
-        "body": "通过 shadcn CLI 获取源码，或安装编译后的 npm 包，再导入样式与组件。"
+        "body": "安装 npm 包，或用 shadcn CLI 复制组件源码。"
       },
       {
         "href": "/docs/foundations",
         "title": "基础",
-        "body": "颜色、字体、间距、圆角、层级与动效六页 token 基础。"
+        "body": "颜色、字体、间距、圆角、层级与动效：六页 token 基础，由 `tokens.json` 生成。"
       },
       {
         "href": "/docs/components",
         "title": "组件",
-        "body": "语义组件的用法、props 表、在线演示与无障碍说明。"
+        "body": "每个组件的角色、props、在线演示与无障碍说明。"
       },
       {
         "href": "/docs/components/chat",
         "title": "AI 元素",
-        "body": "32 个 Conversation 组件与分布在各组件页的词汇表在线演示。"
+        "body": "32 个 Conversation 组件及其词汇表，附在线演示。"
       },
       {
         "href": "/docs/resources/design-md",
         "title": "DESIGN.md",
-        "body": "事实源的结构、布局规则与生成管线。"
+        "body": "单一事实源：值、用法规则与理由都在同一份文件里。"
       },
       {
         "href": "/docs/resources/registry",
         "title": "CLI 注册表",
-        "body": "全部 {count} 个组件的 @bdesign 条目名称与安装命令。"
+        "body": "全部 {count} 个 `@bdesign` 组件条目的名称与安装命令。"
       }
     ]
-  },
-  "introDemos": {
-    "field": {
-      "label": "表单",
-      "hint": "Field · Input",
-      "linkLabel": "Field 文档 →"
-    },
-    "toast": {
-      "label": "浮层",
-      "hint": "Toast",
-      "linkLabel": "Toast 文档 →"
-    },
-    "tabs": {
-      "label": "导航",
-      "hint": "Tabs",
-      "linkLabel": "Tabs 文档 →"
-    }
   }
 }

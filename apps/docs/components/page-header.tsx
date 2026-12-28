@@ -2,6 +2,7 @@ import { Heading } from "@bdesign-react/Heading";
 import { IconButton } from "@bdesign-react/IconButton";
 import { Text } from "@bdesign-react/Text";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { getUi } from "@/lib/content/ui";
 import { getBreadcrumbs, getPager } from "@/lib/docs-nav";
 import { formatMessage, localePath, markdownPathFor, type Locale } from "@/lib/i18n";
@@ -53,7 +54,8 @@ export function PageHeader({
   locale: Locale;
   path: string;
   title: string;
-  description: string;
+  /** Plain SEO text, or rich content for a lead that keeps inline code and links. */
+  description: ReactNode;
 }) {
   const ui = getUi(locale);
   const localizedPath = localePath(locale, path);
