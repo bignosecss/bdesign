@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
+import eslintConfig from "../eslint.config.mjs";
+import plugin from "../tools/eslint-plugin-bdesign/index.mjs";
 import { planFast } from "./verify.mjs";
 
 test("planFast maps changed paths to the documented package/rule groups", () => {
@@ -35,6 +38,11 @@ test("planFast maps changed paths to the documented package/rule groups", () => 
       (step) => step.label === "pnpm --filter @pterosaurscannotfly/docs run check",
     ),
   );
+  assert.ok(
+    plan[2].commands.some(
+      (step) => step.label === "pnpm --filter @pterosaurscannotfly/docs run test:registry",
+    ),
+  );
   assert.ok(plan[3].commands.some((step) => step.label === "pnpm lint"));
   assert.ok(plan[3].commands.some((step) => step.label === "pnpm check"));
   assert.ok(plan[4].commands.some((step) => step.label === "pnpm check"));
@@ -51,4 +59,36 @@ test("planFast omits DESIGN.md-only lint:design and full lint when their paths a
   assert.ok(tools.commands.some((step) => step.label === "pnpm lint"));
 
   assert.deepEqual(planFast([]), []);
+});
+
+test("flat config enables every bdesign plugin rule and verification docs map each one", () => {
+  const pluginRules = Object.keys(plugin.rules).sort();
+  const configs = (Array.isArray(eslintConfig) ? eslintConfig : [eslintConfig]).filter(Boolean);
+  const active = configs.filter((config) => config.plugins?.bdesign);
+  assert.equal(
+    active.length,
+    1,
+    "exactly one flat config layer should register the bdesign plugin",
+  );
+  const configured = Object.keys(active[0].rules ?? {})
+    .filter((rule) => rule.startsWith("bdesign/"))
+    .sort();
+  assert.deepEqual(
+    configured,
+    pluginRules.map((rule) => `bdesign/${rule}`),
+  );
+  for (const rule of pluginRules) {
+    assert.equal(active[0].rules[`bdesign/${rule}`], "error");
+  }
+  const docs = readFileSync(new URL("../docs/verification.md", import.meta.url), "utf8");
+  for (const rule of pluginRules) {
+    assert.ok(docs.includes(`\`${rule}\``), `docs/verification.md is missing rule row for ${rule}`);
+  }
+});
+
+test("pre-commit hook is executable and delegates staged files to verify:edit", () => {
+  const hook = new URL("../.githooks/pre-commit", import.meta.url);
+  assert.ok(statSync(hook).mode & 0o111, "pre-commit hook must be executable");
+  const source = readFileSync(hook, "utf8");
+  assert.match(source, /scripts\/verify\.mjs edit --staged/);
 });

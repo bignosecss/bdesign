@@ -143,16 +143,16 @@ export function listChangedFiles({ staged = false } = {}) {
   ensureGitWorktree();
   let files;
   if (staged) {
-    const stagedDiff = gitCapture(["diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"]);
+    const stagedDiff = gitCapture(["diff", "--cached", "--name-only", "--diff-filter=ACMRT", "-z"]);
     files = splitNul(stagedDiff.stdout);
   } else {
     const base = findMergeBase();
     let trackedDiff = gitCapture(
-      ["diff", "--name-only", "--diff-filter=ACMR", "-z", base ?? "HEAD"],
+      ["diff", "--name-only", "--diff-filter=ACMRT", "-z", base ?? "HEAD"],
       { required: false },
     );
     if (trackedDiff.status !== 0) {
-      trackedDiff = gitCapture(["diff", "--name-only", "--diff-filter=ACMR", "-z", "HEAD"], {
+      trackedDiff = gitCapture(["diff", "--name-only", "--diff-filter=ACMRT", "-z", "HEAD"], {
         required: false,
       });
     }
@@ -245,6 +245,10 @@ function eslintCacheLocation() {
   const hash = createHash("sha256");
   const configPath = join(ROOT, "eslint.config.mjs");
   hash.update(existsSync(configPath) ? readFileSync(configPath) : "");
+  for (const depFile of ["package.json", "pnpm-lock.yaml"]) {
+    const depPath = join(ROOT, depFile);
+    hash.update(existsSync(depPath) ? readFileSync(depPath) : "");
+  }
   const pluginDir = join(ROOT, "tools/eslint-plugin-bdesign");
   for (const file of walkPluginFiles(pluginDir)) {
     hash.update(relative(ROOT, file).split(sep).join("/"));
@@ -264,6 +268,19 @@ export function runEdit({ files, staged = false } = {}) {
   if (changed.length === 0) {
     console.log(`verify:edit — no ${label} files; nothing to check.`);
     return 0;
+  }
+  if (staged) {
+    const unstaged = changed.filter((rel) => {
+      const diff = gitCapture(["diff", "--name-only", "-z", "--", rel], { required: false });
+      return diff.status === 0 && splitNul(diff.stdout).length > 0;
+    });
+    if (unstaged.length > 0) {
+      console.error(
+        `verify:edit --staged refused: staged path(s) also have unstaged changes: ${unstaged.join(", ")}. ` +
+          "Stage the final content (git add) or reset unstaged edits, then commit; CI still checks every committed file.",
+      );
+      return 1;
+    }
   }
 
   const lintFiles = changed.filter(
@@ -382,6 +399,10 @@ const FAST_RULES = [
       {
         label: "pnpm --filter @pterosaurscannotfly/docs run check:translations",
         argv: [PNPM, "--filter", "@pterosaurscannotfly/docs", "run", "check:translations"],
+      },
+      {
+        label: "pnpm --filter @pterosaurscannotfly/docs run test:registry",
+        argv: [PNPM, "--filter", "@pterosaurscannotfly/docs", "run", "test:registry"],
       },
       {
         label: "pnpm --filter @pterosaurscannotfly/docs run test:seo",

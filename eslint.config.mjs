@@ -15,7 +15,9 @@ const SCANNED_TS = [
 const GENERATED_DOCS = [
   "apps/docs/lib/registry.ts",
   "apps/docs/lib/demo-map.ts",
+  "apps/docs/lib/demo-map.en.ts",
   "apps/docs/lib/pattern-registry.ts",
+  "apps/docs/lib/pattern-demo-map.ts",
 ];
 const BDESIGN_RULES = {
   "bdesign/ai-pattern-streaming": "error",

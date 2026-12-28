@@ -12,7 +12,7 @@ export default {
     schema: [],
     messages: {
       primitive:
-        'bdesign/no-primitive-utility: primitive utility "{{utility}}" — DESIGN.md Token model: components may only reference semantic or component tokens; replace it with the semantic or component token utility for that role.',
+        'bdesign/no-primitive-utility: primitive utility "{{utility}}" — DESIGN.md Colors / Design Tokens: components may only reference semantic or component tokens; replace it with the semantic or component token utility for that role.',
     },
   },
   create(context) {

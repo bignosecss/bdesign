@@ -96,7 +96,7 @@ for (const dir of dirs) {
   const schemaErrors = validateComponentMeta(meta, META_SCHEMA);
   if (schemaErrors.length > 0) {
     for (const error of schemaErrors) errors.push(`${dir}: meta.json: ${error}`);
-    continue;
+    if (meta === null || typeof meta !== "object" || Array.isArray(meta)) continue;
   }
 
   if (meta.name !== dir)

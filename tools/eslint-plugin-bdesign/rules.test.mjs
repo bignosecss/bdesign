@@ -373,6 +373,16 @@ describe("bdesign/no-raw-color", () => {
         errors: [{ message: /raw color "hsl\("/ }, { message: /raw color "oklch\("/ }],
       },
       {
+        ...tsx(
+          `export const accents = ["RGB(255, 0, 0)", "HSL(300 50% 50%)", "OKLCH(0.6 0.1 300)"];`,
+        ),
+        errors: [
+          { message: /raw color "RGB\("/ },
+          { message: /raw color "HSL\("/ },
+          { message: /raw color "OKLCH\("/ },
+        ],
+      },
+      {
         ...tsx(`export function Swatch() {
           return <span style={{ background: "#fff" }} />;
         }`),
