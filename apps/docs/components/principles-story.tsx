@@ -1,33 +1,14 @@
 import type { HomeContent } from "@/content/types";
 import { PrinciplesStoryProgress } from "./principles-story-progress";
+import keeper from "./story-plates/keeper.json";
+import { renderPlate } from "./story-plates/plates.mjs";
 import "./principles-story.css";
 
 const STEPS = ["source", "roles", "verify", "docs"] as const;
 const NUMBERS = ["01", "02", "03", "04"] as const;
 
-const PLACEHOLDERS = {
-  source: { mark: "DESIGN.md", note: "tokens · JSON · types" },
-  roles: { mark: "variant", note: "size · tone · state" },
-  verify: { mark: "pnpm check", note: "structure · contrast · parity" },
-  docs: { mark: "bdesign", note: "components + tokens" },
-} as const;
-
-/**
- * Placeholder art slot for one principle. Replace the `bd-placeholder` body with
- * the final asset component when the four illustrations are ready; the stage
- * frame and scroll choreography stay. Decorative, aria-hidden by its wrapper.
- */
-function AssetPlaceholder({ slot }: { slot: (typeof STEPS)[number] }) {
-  const asset = PLACEHOLDERS[slot];
-  return (
-    <div className="bd-placeholder" data-placeholder="asset">
-      <div className="bd-placeholder__card">
-        <span className="bd-placeholder__note font-mono text-caption">{asset.note}</span>
-        <span className="bd-placeholder__mark text-headline-xl">{asset.mark}</span>
-      </div>
-    </div>
-  );
-}
+/** Four drafting plates rendered once from the keeper config at build time. */
+const PLATES = STEPS.map((_, index) => renderPlate(keeper, index));
 
 /**
  * Home principles as a pinned scroll story. On large viewports with scroll-driven
@@ -102,7 +83,10 @@ export function PrinciplesStory({ content }: { content: HomeContent["principles"
                         data-step={index + 1}
                       >
                         <div className="bd-step__content">
-                          <AssetPlaceholder slot={slot} />
+                          <div
+                            className="bd-plate"
+                            dangerouslySetInnerHTML={{ __html: PLATES[index] ?? "" }}
+                          />
                         </div>
                       </div>
                     </li>

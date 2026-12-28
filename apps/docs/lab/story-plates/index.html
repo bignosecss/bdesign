@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Story plates lab — bdesign</title>
+    <link rel="stylesheet" href="/tokens.css" />
+    <link rel="stylesheet" href="./lab.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">story plates</span>
+        <span class="brand-path">/ lab</span>
+      </div>
+      <div class="top-right">
+        <span class="hint top-hint">click the stage for a new seed</span>
+        <div class="seg" role="group" aria-label="Preview theme">
+          <button type="button" data-theme="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-theme="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="viewport" aria-label="Plate preview">
+        <button
+          type="button"
+          id="stage"
+          class="stage"
+          aria-label="Regenerate variation with a new seed"
+        >
+          <span id="plate" class="plate"></span>
+        </button>
+        <div class="stage-bar">
+          <div class="steps" role="tablist" aria-label="Principle step" id="steps"></div>
+          <div class="seed">
+            <span>seed</span>
+            <button type="button" id="seed-btn" class="linkish" title="New seed">—</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="Plate controls">
+        <section>
+          <div class="panel-head">
+            <h2>Direction</h2>
+          </div>
+          <div id="modes" class="modes" role="tablist" aria-label="Visual direction"></div>
+        </section>
+
+        <section>
+          <div class="panel-head"><h2>Knobs</h2></div>
+          <div id="knobs" class="knobs"></div>
+        </section>
+
+        <section class="actions">
+          <button type="button" id="reseed-btn" class="btn primary">New variation</button>
+          <button type="button" id="save-btn" class="btn">Save config</button>
+          <button type="button" id="copy-btn" class="btn">Copy JSON</button>
+        </section>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+
+        <section>
+          <div class="panel-head">
+            <h2>Saved</h2>
+            <span class="hint">click to re-apply</span>
+          </div>
+          <div id="saved" class="saved"></div>
+        </section>
+      </aside>
+    </main>
+
+    <section class="strip-wrap" aria-label="All directions for the current step">
+      <div class="panel-head">
+        <h2>All directions · current step</h2>
+        <span class="hint">click a thumbnail to switch direction</span>
+      </div>
+      <div id="strip" class="strip"></div>
+    </section>
+
+    <script type="module" src="./lab.js"></script>
+  </body>
+</html>

@@ -8,7 +8,22 @@
 
 .bd-story {
   --bd-ease-out: cubic-bezier(0.2, 0.8, 0.1, 1);
+  /* Plate face tones derived from semantic tokens (light). */
+  --plate-top: var(--surface-default);
+  --plate-left: color-mix(in oklab, var(--content-primary) 4%, var(--surface-default));
+  --plate-right: color-mix(in oklab, var(--content-primary) 9%, var(--surface-default));
+  --plate-edge: color-mix(in oklab, var(--content-primary) 42%, transparent);
+  --plate-hero-top: var(--accent-base);
+  --plate-hero-left: color-mix(in oklab, var(--accent-base) 86%, var(--content-primary));
+  --plate-hero-right: color-mix(in oklab, var(--accent-base) 72%, var(--content-primary));
+  --plate-hero-edge: color-mix(in oklab, var(--accent-foreground) 45%, transparent);
   position: relative;
+}
+
+.dark .bd-story {
+  --plate-edge: color-mix(in oklab, var(--content-primary) 46%, transparent);
+  --plate-hero-left: color-mix(in oklab, var(--accent-base) 84%, var(--surface-default));
+  --plate-hero-right: color-mix(in oklab, var(--accent-base) 68%, var(--surface-default));
 }
 
 .bd-story__track {
@@ -98,40 +113,36 @@
   min-width: 0;
   aspect-ratio: 4 / 3;
   overflow: hidden;
+  border: 1px solid var(--border-default);
   border-radius: var(--rounded-lg);
-  background: var(--surface-raised);
+  background: var(--surface-page);
 }
 
-/* Placeholder asset plate. Swap .bd-placeholder contents for the final
-   illustrations; the stage frame and scroll choreography stay. */
+/* Plate art: a square SVG drawing centred in the stage. The drawing itself is
+   rendered by story-plates/plates.mjs from story-plates/keeper.json; these
+   rules supply the font stacks its text classes reference. */
 .bd-step__content {
   position: absolute;
   inset: 0;
 }
 
-.bd-placeholder {
+.bd-plate {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: clamp(14px, 4%, 32px);
-  pointer-events: none;
 }
 
-.bd-placeholder__card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  width: min(78%, 26rem);
-  aspect-ratio: 4 / 3;
-  padding: clamp(16px, 2.2vw, 26px);
-  border-radius: var(--rounded-md);
-  background: var(--accent-container);
-  color: var(--accent-container-foreground);
+.bd-plate svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.bd-placeholder__note {
-  opacity: 0.78;
+.bd-plate-mono {
+  font-family: var(--font-mono);
+}
+
+.bd-plate-sans {
+  font-family: var(--font-sans);
 }
 
 /* ============================================================
@@ -170,7 +181,8 @@
       min-height: 0;
     }
 
-    /* One persistent stage sits under every step: only its content switches. */
+    /* The stage is the plate frame itself and persists across steps: only the
+       drawing inside it switches. */
     .bd-story__stage {
       display: block;
       position: absolute;
@@ -178,8 +190,10 @@
       right: 0;
       bottom: 0;
       width: calc(100% - var(--bd-left) - var(--bd-gap));
+      overflow: hidden;
+      border: 1px solid var(--border-default);
       border-radius: var(--rounded-lg);
-      background: var(--surface-raised);
+      background: var(--surface-page);
       pointer-events: none;
     }
 
@@ -290,22 +304,24 @@
       width: calc(100% - var(--bd-left) - var(--bd-gap));
       height: auto;
       aspect-ratio: auto;
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
       background: none;
       pointer-events: none;
     }
 
+    /* Plate swap: old drawing exits quickly, then the new one settles in.
+       Both live on one persistent frame, so the handoff keeps the paper still
+       and never double-exposes two full plates at mid opacity. */
     .bd-step__content {
       opacity: 0;
-      translate: 0 18px;
-      scale: 0.985;
+      translate: 0 12px;
+      scale: 0.99;
       transition:
-        opacity 500ms ease,
-        translate 800ms var(--bd-ease-out),
-        scale 800ms var(--bd-ease-out);
-    }
-
-    .bd-placeholder__card {
-      width: min(46%, 21rem);
+        opacity 200ms ease,
+        translate 280ms var(--bd-ease-out),
+        scale 280ms var(--bd-ease-out);
     }
 
     .bd-story__foot {
@@ -349,8 +365,9 @@
 
     /* Step content switches at quarter thresholds and transitions on the clock:
        outgoing copy and stage content leave downward while the incoming step
-       rises from below, easing out over 800ms with a 500ms opacity handoff.
-       The stage shell itself never animates. */
+       rises from below; copy uses the slower 500ms/800ms handoff, the plate
+       uses a faster 260ms/420ms enter after the outgoing drawing clears. The
+       stage frame itself never animates. */
     .bd-story[data-active-step="1"] .bd-step[data-step="1"] .bd-step__copy,
     .bd-story[data-active-step="2"] .bd-step[data-step="2"] .bd-step__copy,
     .bd-story[data-active-step="3"] .bd-step[data-step="3"] .bd-step__copy,
@@ -366,6 +383,10 @@
       opacity: 1;
       translate: 0 0;
       scale: 1;
+      transition:
+        opacity 260ms var(--bd-ease-out) 80ms,
+        translate 420ms var(--bd-ease-out) 80ms,
+        scale 420ms var(--bd-ease-out) 80ms;
     }
 
     .bd-story__segfill {

@@ -98,8 +98,10 @@ test.describe("principles scroll story", () => {
     );
     expect(supportsScrollTimeline).toBe(true);
 
-    // Reference timing: 500ms opacity ease, 800ms translate/scale ease-out,
-    // 900ms numeral ease-out; only the rail remains scroll-driven.
+    // Reference timing: copy uses 500ms opacity ease and 800ms translate/scale
+    // ease-out, the plate swaps with a 260ms opacity enter and 420ms
+    // translate/scale enter after the outgoing drawing clears, the numeral
+    // turns over in 900ms ease-out; only the rail remains scroll-driven.
     const motion = await page.evaluate(() => {
       const nums = getComputedStyle(document.querySelector<HTMLElement>(".bd-story__nums")!);
       const copy = getComputedStyle(document.querySelector<HTMLElement>(".bd-step__copy")!);
@@ -126,9 +128,9 @@ test.describe("principles scroll story", () => {
     expect(motion.copyDuration).toBe("0.5s, 0.8s");
     expect(motion.copyEasing).toBe("ease, cubic-bezier(0.2, 0.8, 0.1, 1)");
     expect(motion.visualProperty).toBe("opacity, translate, scale");
-    expect(motion.visualDuration).toBe("0.5s, 0.8s, 0.8s");
+    expect(motion.visualDuration).toBe("0.26s, 0.42s, 0.42s");
     expect(motion.visualEasing).toBe(
-      "ease, cubic-bezier(0.2, 0.8, 0.1, 1), cubic-bezier(0.2, 0.8, 0.1, 1)",
+      "cubic-bezier(0.2, 0.8, 0.1, 1), cubic-bezier(0.2, 0.8, 0.1, 1), cubic-bezier(0.2, 0.8, 0.1, 1)",
     );
     // The stage shell is persistent: it carries no transition or transform.
     expect(motion.stageOpacity).toBe("1");
