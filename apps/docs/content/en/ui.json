@@ -138,6 +138,7 @@
     "copyCode": "Copy code",
     "sectionAria": "{name} example",
     "tabsAria": "{name} view",
+    "codeAria": "Code: {name}",
     "resetAria": "Reset {name} demo",
     "copyCodeAria": "Copy code: {name}"
   },

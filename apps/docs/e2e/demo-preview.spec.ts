@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("DemoPreview", () => {
-  test("switches preview and code tabs, keeps height, copies code and supports arrow keys", async ({
+  test("switches preview and code tabs, copies code and supports arrow keys", async ({
     page,
     context,
   }) => {
@@ -18,6 +18,7 @@ test.describe("DemoPreview", () => {
     );
     await expect(previewPanel).toBeVisible();
     await expect(preview.getByRole("button", { name: "Save" })).toBeVisible();
+    await expect(preview.getByRole("button", { name: "Copy code: Filled" })).toBeVisible();
     await expect(codePanel).toBeHidden();
 
     const heightBefore = (await preview.boundingBox())?.height ?? 0;
@@ -28,7 +29,11 @@ test.describe("DemoPreview", () => {
     );
     await expect(previewPanel).toBeHidden();
     await expect(codePanel).toBeVisible();
+    await expect(codePanel).toContainText(
+      "packages/react/src/components/Button/Button.demo.en.tsx",
+    );
     await expect(codePanel).toContainText("export const Filled");
+    await expect(codePanel.getByRole("region", { name: "Code: Filled" })).toBeVisible();
     const heightAfter = (await preview.boundingBox())?.height ?? 0;
     expect(Math.abs(heightAfter - heightBefore)).toBeLessThanOrEqual(1);
 
@@ -43,9 +48,16 @@ test.describe("DemoPreview", () => {
     );
     await expect(preview.getByRole("button", { name: "Save" })).toBeVisible();
 
+    await previewPanel.getByRole("button", { name: "Copy code: Filled" }).click();
+    await expect(previewPanel.getByRole("status")).toHaveText("Copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+      "export const Filled",
+    );
+
     await preview.getByRole("tab", { name: "Code" }).click();
-    await preview.getByRole("button", { name: "Copy code: Filled" }).click();
-    await expect(preview.getByRole("status")).toHaveText("Copied");
+    await expect(previewPanel).toBeHidden();
+    await codePanel.getByRole("button", { name: "Copy code: Filled" }).click();
+    await expect(codePanel.getByRole("status")).toHaveText("Copied");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
       "export const Filled",
     );
@@ -86,6 +98,9 @@ test.describe("DemoPreview", () => {
     await preview.getByRole("button", { name: "Reset New project demo" }).click();
     await expect(preview.getByLabel("Project name")).toHaveValue("");
     await preview.getByRole("tab", { name: "Code" }).click();
+    await expect(preview.getByRole("tabpanel", { name: "Code" })).toContainText(
+      "apps/docs/components/pattern-demos/forms.demo.en.tsx",
+    );
     await expect(
       preview.locator('[role="tabpanel"]').filter({ hasText: "export const NewProjectForm" }),
     ).toBeVisible();
@@ -103,29 +118,32 @@ test.describe("DemoPreview", () => {
     ).toBeVisible();
   });
 
-  test("long demo keeps the same frame height when switching to code", async ({ page }) => {
-    await page.goto("/docs/components/select/", { waitUntil: "networkidle" });
+  test("preview state survives a tab switch and long code scrolls inside 288px", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/field/", { waitUntil: "networkidle" });
 
+    const fieldPreview = page.locator('[data-demo-preview="Basic"]');
+    const input = fieldPreview.getByLabel("Project name");
+    await input.fill("Temporary input");
+    await fieldPreview.getByRole("tab", { name: "Code" }).click();
+    await expect(fieldPreview.getByRole("tabpanel", { name: "Code" })).toBeVisible();
+    await fieldPreview.getByRole("tab", { name: "Preview" }).click();
+    await expect(input).toHaveValue("Temporary input");
+
+    await page.goto("/docs/components/select/", { waitUntil: "networkidle" });
     const preview = page.locator('[data-demo-preview="InField"]');
-    const previewPanel = preview.getByRole("tabpanel", { name: "Preview" });
-    const codePanel = preview.getByRole("tabpanel", { name: "Code" });
-    const heightBefore = (await preview.boundingBox())?.height ?? 0;
     await preview.getByRole("tab", { name: "Code" }).click();
-    await expect(previewPanel).toBeHidden();
+    const codePanel = preview.getByRole("tabpanel", { name: "Code" });
     await expect(codePanel).toBeVisible();
-    await expect
-      .poll(
-        async () => {
-          const heightAfter = (await preview.boundingBox())?.height ?? 0;
-          return Math.abs(heightAfter - heightBefore);
-        },
-        { message: `frame height should stay ${heightBefore}px after switching to code` },
-      )
-      .toBeLessThanOrEqual(1);
-    const scrolls = await codePanel.evaluate(
-      (node) => node.scrollHeight > node.clientHeight && node.clientHeight > 0,
-    );
-    expect(scrolls).toBe(true);
+    const metrics = await codePanel
+      .getByRole("region", { name: "Code: InField" })
+      .evaluate((node) => ({
+        clientHeight: node.clientHeight,
+        scrollHeight: node.scrollHeight,
+      }));
+    expect(metrics.clientHeight).toBeLessThanOrEqual(288);
+    expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
   });
 });
 
@@ -149,9 +167,12 @@ test.describe("DemoPreview Chinese locale", () => {
 
     await page.goto("/zh/docs/components/button/", { waitUntil: "networkidle" });
     const buttonDemo = page.locator('[data-demo-preview="Filled"]');
+    await expect(buttonDemo.getByRole("button", { name: "复制代码：Filled" })).toBeVisible();
     await buttonDemo.getByRole("tab", { name: "代码" }).click();
-    await buttonDemo.getByRole("button", { name: "复制代码：Filled" }).click();
-    await expect(buttonDemo.getByRole("status")).toHaveText("已复制");
+    const codePanel = buttonDemo.getByRole("tabpanel", { name: "代码" });
+    await expect(codePanel.getByRole("region", { name: "代码：Filled" })).toBeVisible();
+    await codePanel.getByRole("button", { name: "复制代码：Filled" }).click();
+    await expect(codePanel.getByRole("status")).toHaveText("已复制");
 
     await page.goto("/zh/docs/patterns/forms/", { waitUntil: "networkidle" });
     await expect(page.locator('[data-demo-preview="新建项目"]')).toBeVisible();
