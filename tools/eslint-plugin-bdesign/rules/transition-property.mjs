@@ -12,9 +12,9 @@ export default {
     schema: [],
     messages: {
       transform:
-        'transition-property: "{{token}}" transitions transform — Tailwind v4 compiles scale/translate/rotate to independent properties and never emits transform, so this animates nothing (DESIGN.md Motion & Micro-interaction); name the property that changes instead, e.g. transition-[opacity,scale] or transition-[opacity,translate].',
+        'bdesign/transition-property: "{{token}}" transitions transform — Tailwind v4 compiles scale/translate/rotate to independent properties and never emits transform, so this animates nothing (DESIGN.md Motion & Micro-interaction); name the property that changes instead, e.g. transition-[opacity,scale] or transition-[opacity,translate].',
       colors:
-        'transition-property: transition-colors is combined with state utility "{{token}}" — transition-colors animates color properties only, so opacity/translate/scale/rotate state changes snap (DESIGN.md Motion & Micro-interaction); use the property-specific transition (e.g. transition-[opacity,scale] or transition-[opacity,translate]) or add the matching transition property.',
+        'bdesign/transition-property: transition-colors is combined with state utility "{{token}}" — transition-colors animates color properties only, so opacity/translate/scale/rotate state changes snap (DESIGN.md Motion & Micro-interaction); use the property-specific transition (e.g. transition-[opacity,scale] or transition-[opacity,translate]) or add the matching transition property.',
     },
   },
   create(context) {

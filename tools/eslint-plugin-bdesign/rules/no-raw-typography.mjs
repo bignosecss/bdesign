@@ -58,9 +58,9 @@ export default {
     schema: [],
     messages: {
       utility:
-        'no-raw-typography: raw typography utility "{{token}}" — DESIGN.md Typography is consumed through role utilities only (no raw font size, weight, leading or tracking); replace it with a bdesign role utility (text-<role>) such as text-body-md, or use font-sans/font-mono for family choice.',
+        'bdesign/no-raw-typography: raw typography utility "{{token}}" — DESIGN.md Typography is consumed through role utilities only (no raw font size, weight, leading or tracking); replace it with a bdesign role utility (text-<role>) such as text-body-md, or use font-sans/font-mono for family choice.',
       inlineStyle:
-        'no-raw-typography: raw inline typography style "{{key}}: {{literal}}" — DESIGN.md Typography is consumed through role tokens, not literal values; use a role variable (var(--text-<role>...)) or a CSS-wide keyword such as inherit.',
+        'bdesign/no-raw-typography: raw inline typography style "{{key}}: {{literal}}" — DESIGN.md Typography is consumed through role tokens, not literal values; use a role variable (var(--text-<role>...)) or a CSS-wide keyword such as inherit.',
     },
   },
   create(context) {

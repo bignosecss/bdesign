@@ -10,7 +10,7 @@ export default {
     schema: [],
     messages: {
       missing:
-        "reduced-motion: uses data-[starting-style] without {{missing}} — overlays and started-style elements must appear and disappear without fade or transform when prefers-reduced-motion is set (DESIGN.md Motion & Micro-interaction; apps/docs/e2e/motion.spec.ts); add the missing neutraliser classes (motion-reduce:transition-none and motion-reduce:data-[starting-style]: scale/translate/opacity neutralisers).",
+        "bdesign/reduced-motion: uses data-[starting-style] without {{missing}} — overlays and started-style elements must appear and disappear without fade or transform when prefers-reduced-motion is set (DESIGN.md Motion & Micro-interaction; apps/docs/e2e/motion.spec.ts); add the missing neutraliser classes (motion-reduce:transition-none and motion-reduce:data-[starting-style]: scale/translate/opacity neutralisers).",
     },
   },
   create(context) {
