@@ -11,11 +11,14 @@ import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { ModelSelector } from "@bdesign-react/ModelSelector";
 import { PromptInput, type PromptInputAttachment } from "@bdesign-react/PromptInput";
 import { Suggestion, type SuggestionItem } from "@bdesign-react/Suggestion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getShowcase } from "@/lib/content/showcase";
 import { formatMessage, localePath } from "@/lib/i18n";
+import { useCoarsePointer } from "@/lib/use-coarse-pointer";
 import { useLocale } from "@/lib/use-locale";
 import { ShowcaseTile } from "./tile";
+
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 type Turn = {
   id: string;
@@ -68,6 +71,7 @@ function scrollToBottom(root: HTMLElement | null, behavior: ScrollBehavior) {
 
 export function PromptComposerCard() {
   const locale = useLocale();
+  const coarsePointer = useCoarsePointer();
   const copy = getShowcase(locale).promptComposer;
   const [value, setValue] = useState("");
   const [attachments, setAttachments] = useState<PromptInputAttachment[]>(() =>
@@ -112,17 +116,12 @@ export function PromptComposerCard() {
     scrollToBottom(listRef.current, scrollBehavior());
   }, [turns]);
 
-  useEffect(() => {
-    let second = 0;
-    const first = requestAnimationFrame(() => {
-      second = requestAnimationFrame(() => scrollToBottom(listRef.current, "auto"));
-    });
-    const timer = window.setTimeout(() => scrollToBottom(listRef.current, "auto"), 80);
-    return () => {
-      cancelAnimationFrame(first);
-      cancelAnimationFrame(second);
-      window.clearTimeout(timer);
-    };
+  // `scroll-initial-target` on the last block brings the newest content into view during the
+  // first layout, before hydration; this layout effect is the fallback for browsers without it
+  // and still runs before paint after hydration. Chat measures and applies the overlay inset in
+  // its own layout effect before this runs, and any later clamp lands on the bottom position.
+  useIsomorphicLayoutEffect(() => {
+    scrollToBottom(listRef.current, "auto");
   }, []);
 
   function addAttachment() {
@@ -170,7 +169,9 @@ export function PromptComposerCard() {
     >
       <Chat
         className="h-[30rem] min-w-0 overflow-hidden"
-        composerPlacement="overlay"
+        // Touch devices hide the jump rail and keep the composer in flow so a thumb-scrolled
+        // transcript can never pass under the floating composer; fine pointers get the overlay.
+        composerPlacement={coarsePointer ? "stacked" : "overlay"}
         composer={
           <div className="bd-composer-lane">
             <PromptInput
@@ -232,7 +233,7 @@ export function PromptComposerCard() {
           <MessageScroller
             ref={listRef}
             label={copy.conversationLabel}
-            className="bd-composer-scroller h-full ps-14 pe-3"
+            className="bd-composer-scroller h-full ps-3 pe-3 pointer-fine:ps-14"
           >
             {turns.map((turn, index) => (
               <div key={turn.id} data-rail-message={index} className="flex flex-col gap-2">
@@ -251,7 +252,7 @@ export function PromptComposerCard() {
                 </Message>
               </div>
             ))}
-            <div className="pt-1">
+            <div className="pt-1 [scroll-initial-target:nearest]">
               <Suggestion
                 label={copy.suggestionsLabel}
                 items={suggestions}

@@ -61,7 +61,7 @@ export const LongConversation = () => {
           className="h-full min-h-0 flex-1"
           composerPlacement="overlay"
           composer={
-            <div className="bg-surface-default pb-2 ps-14 pe-4 pt-3 sm:pe-14">
+            <div className="bg-surface-default pt-3 pb-2 ps-4 pe-4 pointer-fine:ps-14 pointer-fine:sm:pe-14">
               <PromptInput
                 label="消息"
                 placeholder="继续提问…"
@@ -80,7 +80,7 @@ export const LongConversation = () => {
               label="对话消息"
               stickToBottom
               jumpLabel="跳到最新"
-              className="h-full ps-12 pe-2 sm:pe-12"
+              className="h-full ps-2 pe-2 pointer-fine:ps-12 pointer-fine:sm:pe-12"
             >
               {RAIL_ITEMS.map((item, index) => {
                 const streaming = !controller.reducedMotion && step === index * 2 + 1;

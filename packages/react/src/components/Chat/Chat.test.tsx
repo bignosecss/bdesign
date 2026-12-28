@@ -1,4 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/axe";
 import { Chat } from "./Chat";
@@ -67,6 +68,23 @@ describe("Chat", () => {
     ).toBeTruthy();
   });
 
+  it("keeps the overlay composer in flow during server rendering", () => {
+    const html = renderToString(
+      <Chat
+        data-testid="chat-root"
+        composer={<div data-testid="composer">Composer</div>}
+        composerPlacement="overlay"
+      >
+        <p>Transcript</p>
+      </Chat>,
+    );
+
+    expect(html).toContain("--chat-composer-inset:0px");
+    expect(html).toContain('data-part="composer-lane"');
+    expect(html).not.toContain("absolute inset-x-0 bottom-0 z-20");
+    expect(html.indexOf("Transcript")).toBeLessThan(html.indexOf("Composer"));
+  });
+
   it("overlays the composer, publishes its measured height, and cleans up the observer", () => {
     const observers = stubResizeObserver();
     const rectSpy = vi
@@ -90,7 +108,10 @@ describe("Chat", () => {
     expect(root).toHaveClass("relative");
     expect(root.style.height).toBe("320px");
     expect(root.style.getPropertyValue("--chat-composer-inset")).toBe("0px");
-    expect(lane).toHaveClass("pointer-events-none", "absolute", "inset-x-0", "bottom-0", "z-20");
+    // A zero-height lane stays in normal flow; activating overlay before measurement would cover
+    // the transcript without reserving any bottom inset.
+    expect(lane).toHaveClass("pointer-events-none");
+    expect(lane).not.toHaveClass("absolute");
     expect(screen.getByTestId("composer").parentElement).toHaveClass("pointer-events-auto");
     expect(observers).toHaveLength(1);
     expect(observers[0]?.observe).toHaveBeenCalledWith(lane);
@@ -105,9 +126,28 @@ describe("Chat", () => {
       observers[0]?.callback([], observers[0] as unknown as ResizeObserver);
     });
     expect(root.style.getPropertyValue("--chat-composer-inset")).toBe("132px");
+    expect(lane).toHaveClass("absolute", "inset-x-0", "bottom-0", "z-20");
 
     unmount();
     expect(observers[0]?.disconnect).toHaveBeenCalled();
+  });
+
+  it("activates overlay from the layout effect measurement before paint", () => {
+    stubResizeObserver();
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      height: 96,
+    } as DOMRect);
+
+    render(
+      <Chat data-testid="chat-root" composer={<div>Composer</div>} composerPlacement="overlay">
+        <p>Transcript</p>
+      </Chat>,
+    );
+
+    const root = screen.getByTestId("chat-root");
+    const lane = root.querySelector('[data-part="composer-lane"]') as HTMLElement;
+    expect(root.style.getPropertyValue("--chat-composer-inset")).toBe("96px");
+    expect(lane).toHaveClass("absolute");
   });
 
   it("measures immediately when ResizeObserver is unavailable", () => {

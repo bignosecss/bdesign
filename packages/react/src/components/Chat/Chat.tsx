@@ -26,16 +26,18 @@ export type ChatProps = ComponentProps<"div"> & {
   /**
    * How `composer` is placed. `"stacked"` keeps the original column layout; `"overlay"`
    * anchors the composer above the transcript and publishes its height as
-   * `--chat-composer-inset` on the root. Defaults to `"stacked"`.
+   * `--chat-composer-inset` on the root once measured; until then, including the server
+   * render, the composer stays in normal flow. Defaults to `"stacked"`.
    */
   composerPlacement?: "stacked" | "overlay";
 };
 
 /**
  * Layout root for a conversation. Children stay in normal flow; an optional composer can be
- * stacked after them or overlaid at the bottom edge. In overlay placement the composer lane is
- * measured with `ResizeObserver` (with an immediate fallback measure) and its height is exposed
- * as `--chat-composer-inset` for message scrollers.
+ * stacked after them or overlaid at the bottom edge. In overlay placement the composer sits in
+ * normal flow until a layout effect measures its height, then moves over the transcript and
+ * exposes that height as `--chat-composer-inset` for message scrollers; `ResizeObserver` keeps
+ * the inset current afterwards.
  */
 export function Chat({
   className,
@@ -50,10 +52,13 @@ export function Chat({
   const [composerInset, setComposerInset] = useState(0);
   const hasComposer = composer !== undefined && composer !== null;
   const overlay = composerPlacement === "overlay";
+  // Until the lane height is known (server render and the first client render), the lane stays
+  // in normal flow; an unmeasured overlay would sit on top of the transcript with no inset.
+  const overlayActive = overlay && composerInset > 0;
 
   useIsomorphicLayoutEffect(() => {
     if (!overlay || !hasComposer) {
-      setComposerInset(0);
+      setComposerInset((current) => (current === 0 ? current : 0));
       return;
     }
 
@@ -95,7 +100,10 @@ export function Chat({
           <div
             ref={laneRef}
             data-part="composer-lane"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-20"
+            className={cn(
+              "pointer-events-none",
+              overlayActive && "absolute inset-x-0 bottom-0 z-20",
+            )}
           >
             <div className="pointer-events-auto">{composer}</div>
           </div>

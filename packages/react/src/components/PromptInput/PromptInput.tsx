@@ -380,7 +380,7 @@ export function PromptInput({
         />
 
         <div className="flex min-w-0 items-center gap-1">
-          <div className="min-w-0 flex-1 overflow-x-auto">{toolbar}</div>
+          <div className="min-w-10 flex-1 overflow-x-auto">{toolbar}</div>
           {toolbarEnd ? <div className="flex min-w-0 items-center gap-1">{toolbarEnd}</div> : null}
           <IconButton
             type={generating ? "button" : "submit"}
