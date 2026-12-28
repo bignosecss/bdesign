@@ -6,7 +6,8 @@
  *   edit    (T0) changed-file fast loop: ESLint with cache (including the
  *               repo-local bdesign TS/TSX rules), Prettier check and the
  *               per-file CSS source rules; `--staged` limits the file set to
- *               staged additions/modifications
+ *               staged additions/modifications/type-changes and refuses a
+ *               staged path that also has unstaged edits
  *   fast    (T1) edit plus affected package checks, unit tests and typecheck
  *               from the path → package/rule mapping in this script
  *   pr      (T2) lint, format:check, check, test, build and docs:build
@@ -271,7 +272,9 @@ export function runEdit({ files, staged = false } = {}) {
   }
   if (staged) {
     const unstaged = changed.filter((rel) => {
-      const diff = gitCapture(["diff", "--name-only", "-z", "--", rel], { required: false });
+      const diff = gitCapture(["--literal-pathspecs", "diff", "--name-only", "-z", "--", rel], {
+        required: false,
+      });
       return diff.status === 0 && splitNul(diff.stdout).length > 0;
     });
     if (unstaged.length > 0) {
@@ -303,7 +306,16 @@ export function runEdit({ files, staged = false } = {}) {
     for (const batch of chunk(lintFiles, 80)) {
       const status = runStep({
         label: `pnpm exec eslint --cache ${formatFileList(batch)}`,
-        argv: [PNPM, "exec", "eslint", "--cache", "--cache-location", cacheLocation, ...batch],
+        argv: [
+          PNPM,
+          "exec",
+          "eslint",
+          "--cache",
+          "--cache-location",
+          cacheLocation,
+          "--",
+          ...batch,
+        ],
       });
       if (status !== 0) {
         console.error(
@@ -318,7 +330,7 @@ export function runEdit({ files, staged = false } = {}) {
     for (const batch of chunk(prettierFiles, 100)) {
       const status = runStep({
         label: `pnpm exec prettier --check ${formatFileList(batch)}`,
-        argv: [PNPM, "exec", "prettier", "--check", ...batch],
+        argv: [PNPM, "exec", "prettier", "--check", "--", ...batch],
       });
       if (status !== 0) {
         console.error(

@@ -59,6 +59,9 @@ test("reports type, pattern, enum and map value errors", () => {
   assert.deepEqual(validateComponentMeta({ ...validMeta, variants: { filled: 7 } }, schema), [
     "variants.filled: expected string, got number",
   ]);
+  assert.deepEqual(validateComponentMeta({ ...validMeta, variants: "filled" }, schema), [
+    "variants: expected object, got string",
+  ]);
   assert.deepEqual(validateComponentMeta({ ...validMeta, limits: {} }, schema), [
     "limits: must contain at least 1 field(s), got 0",
   ]);

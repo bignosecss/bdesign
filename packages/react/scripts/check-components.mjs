@@ -103,6 +103,8 @@ for (const dir of dirs) {
     errors.push(`${dir}: meta.name "${meta.name}" does not match the directory`);
 
   const source = readFileSync(files.tsx, "utf8");
+  const mapOf = (value) =>
+    value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
 
   // The documented variant/size/tone sets must match the cva unions exactly.
   // An undocumented value is a bug; a documented value that does not exist is a lie.
@@ -119,7 +121,7 @@ for (const dir of dirs) {
     ["size", "sizes"],
     ["tone", "tones"],
   ]) {
-    const documented = Object.keys(meta[metaKey] ?? {});
+    const documented = Object.keys(mapOf(meta[metaKey]));
     const fromSource = enumKeys(prop);
     if (fromSource === null) {
       for (const key of documented) {
@@ -145,8 +147,12 @@ for (const dir of dirs) {
     }
   }
 
-  for (const [prop, value] of Object.entries(meta.defaults ?? {})) {
-    const map = { variant: meta.variants, size: meta.sizes, tone: meta.tones }[prop];
+  for (const [prop, value] of Object.entries(mapOf(meta.defaults))) {
+    const map = {
+      variant: mapOf(meta.variants),
+      size: mapOf(meta.sizes),
+      tone: mapOf(meta.tones),
+    }[prop];
     if (map && Object.keys(map).length > 0 && !Object.hasOwn(map, value)) {
       errors.push(`${dir}: default ${prop} "${value}" is not a documented option`);
     }
@@ -161,11 +167,12 @@ for (const dir of dirs) {
     }
   }
 
-  const exampleVariants = [...String(meta.example).matchAll(/variant="([^"]+)"/g)].map(
+  const declaredVariants = mapOf(meta.variants);
+  const exampleVariants = [...String(meta.example ?? "").matchAll(/variant="([^"]+)"/g)].map(
     (match) => match[1],
   );
   for (const variant of exampleVariants) {
-    if (!(variant in (meta.variants ?? {}))) {
+    if (!(variant in declaredVariants)) {
       errors.push(`${dir}: example uses variant "${variant}" which meta.json does not declare`);
     }
   }

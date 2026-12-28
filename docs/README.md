@@ -16,8 +16,9 @@ rules live in [`AGENTS.md`](../AGENTS.md); this file says where to go next.
 | Run or change verification tiers (`verify:*`), check the change-path → gate matrix, or find which gate enforces a per-file rule | [`docs/verification.md`](verification.md) — canonical verification matrix, command table, hooks, e2e smoke guidance, definition of done and rule → gate mapping                                                                                                                                                                                     | Token values, component architecture or prose style            |
 
 Pending release notes live in `.changeset/*.md`; Changesets consumes them when versioning. Do not
-hand-edit the generated docs files `apps/docs/lib/registry.ts`, `apps/docs/lib/demo-map.ts` and
-`apps/docs/lib/pattern-registry.ts` — run `pnpm --filter @pterosaurscannotfly/docs registry`.
+hand-edit the generated docs files `apps/docs/lib/registry.ts`, `apps/docs/lib/demo-map.ts`,
+`apps/docs/lib/demo-map.en.ts`, `apps/docs/lib/pattern-registry.ts` and
+`apps/docs/lib/pattern-demo-map.ts` — run `pnpm --filter @pterosaurscannotfly/docs registry`.
 
 ## Skills
 

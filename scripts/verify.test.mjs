@@ -82,7 +82,12 @@ test("flat config enables every bdesign plugin rule and verification docs map ea
   }
   const docs = readFileSync(new URL("../docs/verification.md", import.meta.url), "utf8");
   for (const rule of pluginRules) {
-    assert.ok(docs.includes(`\`${rule}\``), `docs/verification.md is missing rule row for ${rule}`);
+    const escaped = rule.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    assert.match(
+      docs,
+      new RegExp("^\\| `" + escaped + "`", "m"),
+      `docs/verification.md is missing rule row for ${rule}`,
+    );
   }
 });
 
