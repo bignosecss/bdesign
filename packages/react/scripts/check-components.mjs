@@ -172,7 +172,7 @@ for (const dir of dirs) {
     (match) => match[1],
   );
   for (const variant of exampleVariants) {
-    if (!(variant in declaredVariants)) {
+    if (!Object.hasOwn(declaredVariants, variant)) {
       errors.push(`${dir}: example uses variant "${variant}" which meta.json does not declare`);
     }
   }

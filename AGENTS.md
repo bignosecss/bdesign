@@ -29,8 +29,8 @@ a green run; when a gate fails, fix the source, never the gate.
 
 - `DESIGN.md` is the only token source. Never hand-edit `packages/tokens/src/*`; edit `DESIGN.md`
   and run `pnpm build`.
-- Generated docs files `apps/docs/lib/registry.ts`, `demo-map.ts` and `pattern-registry.ts` are
-  refreshed with `pnpm --filter @pterosaurscannotfly/docs registry`; never hand-edit them.
+- Generated docs files under `apps/docs/lib/` and `apps/docs/content/generated/` are refreshed
+  with `pnpm --filter @pterosaurscannotfly/docs registry`; never hand-edit them (list in `docs/README.md`).
 - Every component directory ships `Component.tsx`, `Component.meta.json`, `Component.demo.tsx`,
   `Component.test.tsx`, `index.ts`; metadata satisfies `packages/react/scripts/meta.schema.json`
   and agrees with source in both directions.
