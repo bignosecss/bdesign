@@ -131,17 +131,6 @@ html.dark .shiki span {
   padding: 0.5rem 0;
 }
 
-/* Pagefind UI, mapped onto bdesign tokens. */
-.pagefind-ui {
-  --pagefind-ui-primary: var(--accent-text);
-  --pagefind-ui-text: var(--content-primary);
-  --pagefind-ui-background: var(--surface-default);
-  --pagefind-ui-border: var(--border-default);
-  --pagefind-ui-tag: var(--surface-muted);
-  --pagefind-ui-border-radius: var(--radius-md);
-  --pagefind-ui-font: var(--font-sans);
-}
-
 /* Landing hero backdrop: hairline paper grid from the decoration.grid token. */
 .bd-paper-grid {
   background-image:
