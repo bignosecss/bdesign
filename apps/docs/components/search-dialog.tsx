@@ -19,6 +19,7 @@ import { getUi } from "@/lib/content/ui";
 import { formatMessage, localePath, type Locale } from "@/lib/i18n";
 import {
   highlightParts,
+  isSearchPage,
   pagesInCategory,
   QUICK_LINK_PATHS,
   SEARCH_CATEGORIES,
@@ -94,20 +95,6 @@ const categoryLabel = (copy: SearchCopy, category: SearchCategory) =>
   copy.categories[category] ?? category;
 const recentStorageKey = (locale: Locale) => `bds:docs-search:recent:${locale}`;
 
-function isSearchPage(value: unknown): value is SearchPage {
-  if (!value || typeof value !== "object") return false;
-  const page = value as Record<string, unknown>;
-  return (
-    typeof page.url === "string" &&
-    typeof page.title === "string" &&
-    typeof page.category === "string" &&
-    typeof page.kind === "string" &&
-    typeof page.slug === "string" &&
-    typeof page.description === "string" &&
-    (SEARCH_CATEGORIES as readonly string[]).includes(page.category)
-  );
-}
-
 function isAllowedPageUrl(url: string, locale: Locale): boolean {
   if (!url.startsWith("/") || url.startsWith("//")) return false;
   return locale === "zh-CN" ? url.startsWith("/zh/") : url.startsWith("/docs/");
@@ -140,6 +127,7 @@ function buildSearchView({
   copy,
   locale,
   status,
+  loadingIndex,
   response,
   pages,
   recents,
@@ -148,6 +136,7 @@ function buildSearchView({
   copy: SearchCopy;
   locale: Locale;
   status: Status;
+  loadingIndex: boolean;
   response: SearchResponse | null;
   pages: SearchPage[];
   recents: SearchPage[];
@@ -323,7 +312,14 @@ function buildSearchView({
     options: [],
     groupLabel: copy.listLabel,
     listLabel: copy.listLabel,
-    count: status === "zero" ? copy.noResultsCount : status === "loading" ? copy.searching : "",
+    count:
+      status === "zero"
+        ? copy.noResultsCount
+        : status === "loading"
+          ? loadingIndex
+            ? copy.loadingIndex
+            : copy.searching
+          : "",
     passive: true,
   };
 }
@@ -544,7 +540,7 @@ export function SearchDialog() {
   const slowRef = useRef<number | undefined>(undefined);
   const searchSeqRef = useRef(0);
   const composingRef = useRef(false);
-  const compositionEndRef = useRef(0);
+  const compositionEndRef = useRef(-Infinity);
 
   const view = useMemo(
     () =>
@@ -552,12 +548,13 @@ export function SearchDialog() {
         copy,
         locale,
         status,
+        loadingIndex,
         response,
         pages,
         recents,
         activeCategory,
       }),
-    [copy, locale, status, response, pages, recents, activeCategory],
+    [copy, locale, status, loadingIndex, response, pages, recents, activeCategory],
   );
 
   const activeOption = activeIndex >= 0 ? view.options[activeIndex] : undefined;
@@ -623,7 +620,7 @@ export function SearchDialog() {
     void loadSearch(locale)
       .then((bundle) => {
         syncBundle(bundle);
-        if (!openRef.current || openSeq !== searchSeqRef.current) return;
+        if (!openRef.current) return;
         if (!queryRef.current.trim() && activeCategoryRef.current === null) {
           applyHome();
           setLoadingIndex(false);
@@ -637,6 +634,7 @@ export function SearchDialog() {
           setStatus("error");
           setLoadingIndex(false);
           setPending(false);
+          setActiveIndex(-1);
         }
       });
   }
@@ -725,8 +723,17 @@ export function SearchDialog() {
   async function runSearch(value: string, seq: number): Promise<void> {
     try {
       const bundle = await loadSearch(locale);
-      if (seq !== searchSeqRef.current || !openRef.current) return;
+      if (!openRef.current) return;
       syncBundle(bundle);
+      if (seq !== searchSeqRef.current) {
+        // The query was cleared while the index loaded. Land on home instead
+        // of leaving the loading state or an empty catalog on screen.
+        if (!queryRef.current.trim() && activeCategoryRef.current === null) {
+          applyHome();
+          setLoadingIndex(false);
+        }
+        return;
+      }
       const result = await bundle.engine.search(value, { limit: MAX_RESULTS });
       if (seq !== searchSeqRef.current || !openRef.current) return;
       clearTimers();
@@ -743,7 +750,8 @@ export function SearchDialog() {
         setActiveIndex(0);
       }
     } catch {
-      if (seq === searchSeqRef.current && openRef.current) {
+      if (!openRef.current) return;
+      if (seq === searchSeqRef.current || (!bundleRef.current && !queryRef.current.trim())) {
         clearTimers();
         setPending(false);
         setLoadingIndex(false);
@@ -764,13 +772,19 @@ export function SearchDialog() {
     setActiveIndex(-1);
     setPending(false);
     if (!trimmed) {
-      if (status === "error" && !bundleRef.current) {
-        // Clearing the query must not turn an unreachable index into a fake
-        // "0 pages" home screen; keep the error and its Retry/Browse actions.
-        activeCategoryRef.current = null;
-        setActiveCategory(null);
-        setResponse(null);
-        setLoadingIndex(false);
+      activeCategoryRef.current = null;
+      setActiveCategory(null);
+      setResponse(null);
+      if (!bundleRef.current) {
+        // Clearing the query must not turn an unreachable or pending index into
+        // a fake "0 pages" home screen; keep the error, or stay loading until
+        // the in-flight load settles and lands on home/error.
+        if (status === "error") {
+          setLoadingIndex(false);
+          return;
+        }
+        setLoadingIndex(true);
+        setStatus("loading");
         return;
       }
       applyHome();
@@ -895,7 +909,14 @@ export function SearchDialog() {
     try {
       const bundle = await loadSearch(locale, { force: true });
       syncBundle(bundle);
-      if (seq !== searchSeqRef.current || !openRef.current) return;
+      if (!openRef.current) return;
+      if (seq !== searchSeqRef.current) {
+        if (!queryRef.current.trim() && activeCategoryRef.current === null) {
+          applyHome();
+          setLoadingIndex(false);
+        }
+        return;
+      }
       const value = queryRef.current.trim();
       if (value) {
         await runSearch(value, seq);
@@ -904,9 +925,12 @@ export function SearchDialog() {
         setLoadingIndex(false);
       }
     } catch {
-      if (seq === searchSeqRef.current && openRef.current) {
+      if (!openRef.current) return;
+      if (seq === searchSeqRef.current || (!bundleRef.current && !queryRef.current.trim())) {
         setLoadingIndex(false);
+        setPending(false);
         setStatus("error");
+        setActiveIndex(-1);
       }
     }
   }

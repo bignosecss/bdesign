@@ -239,6 +239,11 @@ test("typo query resolves to the page whose title was intended", async () => {
   const response = await engine.search("buton");
   assert.equal(response.fuzzy, "button");
   assert.equal(response.results[0]?.url, "/docs/components/button/");
+
+  // A character swap at the end still corrects for Latin words.
+  const endTypo = await engine.search("buttom");
+  assert.equal(endTypo.fuzzy, "button");
+  assert.equal(endTypo.results[0]?.url, "/docs/components/button/");
 });
 
 test("natural-language query with a generic trailing noun ranks the exact page first", async () => {
@@ -290,6 +295,20 @@ test("matching sections become anchor sub-results with clean snippets", async ()
     !dialog?.snippet.includes("&lt;"),
     "snippets stay plain text until the UI highlights them",
   );
+});
+
+test("case-fold normalization keeps snippet slices on word boundaries", async () => {
+  // The match sits at index 65 in the NFKC-normalized text, so the snippet
+  // window starts at index 17 (a space) and keeps the whole "klmnop" word.
+  const content = "İİİİ abcdefgh klmnop " + "q".repeat(39) + " button semantic action.";
+  const engine = engineFor({
+    pages: [PAGES[0]],
+    content: { "/docs/components/button/": content },
+  });
+  const response = await engine.search("button");
+  const snippet = response.results[0]?.snippet ?? "";
+  assert.ok(snippet.includes("klmnop"), "snippet begins at the original-text offset");
+  assert.ok(snippet.includes("button semantic action"));
 });
 
 test("highlightParts matches words and CJK terms without breaking words", () => {
@@ -409,6 +428,34 @@ test("search and fragment failures reject instead of resolving as zero results",
   };
   const dataEngine = createSearchEngine({ pf: failingData, pages: PAGES });
   await assert.rejects(dataEngine.search("button"), /could not be loaded/);
+
+  const partialData = {
+    options: () => null,
+    init: () => null,
+    search: async () => ({
+      results: [
+        {
+          id: "card",
+          score: 2,
+          data: async () => ({
+            url: "/docs/components/card/",
+            content: CONTENT["/docs/components/card/"],
+            meta: { title: "Card", category: "Components", kind: "component" },
+            sub_results: [{ url: "/docs/components/card/", title: "Card" }],
+          }),
+        },
+        {
+          id: "button",
+          score: 1,
+          data: async () => {
+            throw new Error("fragment missing");
+          },
+        },
+      ],
+    }),
+  };
+  const partialEngine = createSearchEngine({ pf: partialData, pages: PAGES });
+  await assert.rejects(partialEngine.search("card button"), /could not be loaded/);
 });
 
 test("result groups preserve the ranking order", async () => {

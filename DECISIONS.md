@@ -728,8 +728,9 @@ loop, or a third consumer package needs shared pipelines.
   jump links and five browse categories; typing shows up to ten ranked pages grouped consecutively
   by category, each with up to two in-page `#anchor` options, clean case-preserving snippets and
   `accent.container` highlights. The input is an APG combobox (`aria-expanded`, `aria-controls`,
-  `aria-activedescendant`) with focus staying in the input, arrow/Home/End selection, Enter to open,
-  Escape returning focus to the trigger, and a client-side `router.push`. `postbuild.mjs` indexes a
+  `aria-activedescendant`) with focus staying in the input, arrow-key selection (Home/End keep
+  native caret movement), Enter to open, Escape returning focus to the trigger, and a client-side
+  `router.push`. `postbuild.mjs` indexes a
   temporary copy of the built HTML with `--exclude-selectors` for hidden panels, demo previews and
   workbench demos (`[data-demo]`), registry workbench rows, selects and UI buttons, adds
   `category`/`kind` metadata and H1/lead/H2 weights, and removes generated Base UI ids from every

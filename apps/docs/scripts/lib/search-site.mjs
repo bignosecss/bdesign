@@ -34,7 +34,7 @@ export const SEARCH_PAGES_FILES = {
   zh: "search-pages-zh.json",
 };
 
-const GENERATED_ID = /(?:^|[-_:])(?:base-ui-|_R_|_r_|radix-|headlessui-)/;
+const GENERATED_ID = /^(?:base-ui-|radix-|headlessui-|_R_|_r_)|[-_:]_[Rr]_/;
 
 /** URL of a built HTML file, e.g. `docs/components/button/index.html` -> `/docs/components/button/`. */
 export function urlForHtml(relativePath) {

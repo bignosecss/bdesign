@@ -3,6 +3,7 @@
 import type { Locale } from "@/lib/i18n";
 import {
   createSearchEngine,
+  isSearchPage,
   type PagefindModule,
   type SearchEngine,
   type SearchPage,
@@ -85,8 +86,10 @@ async function loadPages(locale: Locale): Promise<SearchPage[]> {
   const response = await fetch(pagesFiles[locale], { cache: "no-cache" });
   if (!response.ok) throw new Error("Search pages did not load.");
   const pages = (await response.json()) as unknown;
-  if (!Array.isArray(pages)) throw new Error("Search pages are invalid.");
-  return pages as SearchPage[];
+  if (!Array.isArray(pages) || !pages.every(isSearchPage)) {
+    throw new Error("Search pages are invalid.");
+  }
+  return pages;
 }
 
 /**

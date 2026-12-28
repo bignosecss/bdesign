@@ -18,8 +18,17 @@ export const SEARCH_CATEGORIES = [
 
 export type SearchCategory = (typeof SEARCH_CATEGORIES)[number];
 
-export type SearchKind =
-  "component" | "foundation" | "pattern" | "ai-pattern" | "resource" | "guide" | "index";
+export const SEARCH_KINDS = [
+  "component",
+  "foundation",
+  "pattern",
+  "ai-pattern",
+  "resource",
+  "guide",
+  "index",
+] as const;
+
+export type SearchKind = (typeof SEARCH_KINDS)[number];
 
 export type SearchPage = {
   url: string;
@@ -29,6 +38,22 @@ export type SearchPage = {
   slug: string;
   description: string;
 };
+
+/** Runtime guard for page catalogs, localStorage recents and fetched JSON. */
+export function isSearchPage(value: unknown): value is SearchPage {
+  if (!value || typeof value !== "object") return false;
+  const page = value as Record<string, unknown>;
+  return (
+    typeof page.url === "string" &&
+    typeof page.title === "string" &&
+    typeof page.category === "string" &&
+    typeof page.kind === "string" &&
+    typeof page.slug === "string" &&
+    typeof page.description === "string" &&
+    (SEARCH_CATEGORIES as readonly string[]).includes(page.category) &&
+    (SEARCH_KINDS as readonly string[]).includes(page.kind)
+  );
+}
 
 export type PagefindSubResult = {
   title?: string;
@@ -816,7 +841,9 @@ export function createSearchEngine({
         }
       }),
     );
-    if (found.size > 0 && loaded.every((entry) => entry === null)) {
+    if (loaded.some((entry) => entry === null)) {
+      // A partial fragment failure would silently drop candidates; surface the
+      // retryable error instead of returning a misleading result set.
       throw new Error("Search results could not be loaded.");
     }
     const byUrl = new Map<string, Candidate>();
