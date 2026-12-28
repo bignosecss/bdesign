@@ -28,7 +28,9 @@ describe("CodeBlock", () => {
     await userEvent.click(button);
 
     expect(writeText).toHaveBeenCalledWith("const a = 1;\nconst b = 2;");
-    await waitFor(() => expect(button).toHaveAccessibleName("Copied"));
+    await waitFor(() => expect(button).toHaveAccessibleName("Copied: Copy code"));
+    expect(button).toHaveAttribute("data-copy-state", "copied");
+    expect(button).toHaveClass("text-accent-text");
     expect(screen.getByRole("status")).toHaveTextContent("Copied");
   });
 
@@ -45,7 +47,9 @@ describe("CodeBlock", () => {
     const button = screen.getByRole("button", { name: "复制" });
     await userEvent.click(button);
 
-    await waitFor(() => expect(button).toHaveAccessibleName("复制失败"));
+    await waitFor(() => expect(button).toHaveAccessibleName("复制失败: 复制"));
+    expect(button).toHaveAttribute("data-copy-state", "failed");
+    expect(button).toHaveClass("text-error-base");
     expect(screen.getByRole("status")).toHaveTextContent("复制失败");
     expect(button).toBeEnabled();
   });

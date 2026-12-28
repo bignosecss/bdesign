@@ -35,7 +35,7 @@ export const ITEM_SCHEMA_URL = "https://ui.shadcn.com/schema/registry-item.json"
 export const REGISTRY_NAMESPACE = "@bdesign";
 export const TOKENS_PACKAGE = "@pterosaurscannotfly/bdesign";
 export const EXPECTED_UI_COUNT = 52;
-export const EXPECTED_LIB_COUNT = 3;
+export const EXPECTED_LIB_COUNT = 4;
 export const EXPECTED_STYLE_NAMES = ["base", "chat-styles"];
 export const REGISTRY_DESCRIPTION_MAX_LENGTH = 80;
 

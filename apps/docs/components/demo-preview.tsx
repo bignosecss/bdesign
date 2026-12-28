@@ -1,57 +1,17 @@
 "use client";
 
-import { Button } from "@bdesign-react/Button";
 import { Heading } from "@bdesign-react/Heading";
-import { IconButton } from "@bdesign-react/IconButton";
 import { Tabs } from "@bdesign-react/Tabs";
 import { useState, type ReactNode } from "react";
 import { getUi } from "@/lib/content/ui";
+import { cn } from "@/lib/cn";
 import { formatMessage } from "@/lib/i18n";
-import { useCopyState } from "@/lib/use-copy";
 import { useLocale } from "@/lib/use-locale";
-
-function CopyIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
-      <rect
-        x="5.5"
-        y="5.5"
-        width="7"
-        height="8"
-        rx="1.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.25"
-      />
-      <path
-        d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v6A1.5 1.5 0 0 0 4 10.5h.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
-      <path
-        d="M3.5 8.5l3 3 6-6.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+import { CopyButton, compactActionClass, compactActionIdleClass } from "./copy-button";
 
 function ResetIcon() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 shrink-0">
       <path
         d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9"
         fill="none"
@@ -84,98 +44,6 @@ function TypeScriptBadge() {
 }
 
 /**
- * Shared copy state for the preview pill and the code header action. The
- * accessible name keeps the visible label ("Copy code" / "Copied" /
- * "Copy failed") as its prefix, and a status region announces the result.
- */
-function useCopyAction(code: string, name: string) {
-  const ui = getUi(useLocale());
-  const { state, announcement, report } = useCopyState(2000);
-  const copied = state === "copied";
-  const failed = state === "failed";
-  const idleLabel = formatMessage(ui.demo.copyCodeAria, { name });
-  const ariaLabel = copied
-    ? formatMessage(ui.copy.copiedAria, { context: idleLabel })
-    : failed
-      ? formatMessage(ui.copy.failedAria, { context: idleLabel })
-      : idleLabel;
-  const labels = { idle: ui.demo.copyCode, copied: ui.copy.copied, failed: ui.copy.copyFailed };
-
-  async function handleCopy() {
-    let ok = true;
-    try {
-      await navigator.clipboard.writeText(code);
-    } catch {
-      ok = false;
-    }
-    report(ok);
-  }
-
-  return { copied, failed, ariaLabel, labels, announcement, handleCopy };
-}
-
-/**
- * Preview actions are frame chrome, not a competing page action: copy and
- * reset both use the ghost role (transparent, content.primary ink) so they
- * stay quiet beside every demo; a filled or tonal button would tint each
- * example with accent color.
- */
-function CopyCodePill({ code, name }: { code: string; name: string }) {
-  const { copied, failed, ariaLabel, labels, announcement, handleCopy } = useCopyAction(code, name);
-  return (
-    <span className="inline-flex shrink-0 items-center">
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={handleCopy}
-        aria-label={ariaLabel}
-        className="pointer-coarse:h-11"
-      >
-        {copied ? <CheckIcon /> : <CopyIcon />}
-        <span className="inline-grid">
-          <span
-            className={`col-start-1 row-start-1 text-center ${copied || failed ? "invisible" : ""}`}
-          >
-            {labels.idle}
-          </span>
-          <span className={`col-start-1 row-start-1 text-center ${copied ? "" : "invisible"}`}>
-            {labels.copied}
-          </span>
-          <span className={`col-start-1 row-start-1 text-center ${failed ? "" : "invisible"}`}>
-            {labels.failed}
-          </span>
-        </span>
-      </Button>
-      <span role="status" aria-live="polite" className="sr-only">
-        {announcement}
-      </span>
-    </span>
-  );
-}
-
-function CopyCodeIconButton({ code, name }: { code: string; name: string }) {
-  const { copied, failed, ariaLabel, announcement, handleCopy } = useCopyAction(code, name);
-  return (
-    <span className="inline-flex shrink-0 items-center">
-      <IconButton
-        type="button"
-        variant="ghost"
-        size="sm"
-        label={ariaLabel}
-        onClick={handleCopy}
-        className={copied ? "text-accent-text" : failed ? "text-error-base" : undefined}
-      >
-        {copied ? <CheckIcon /> : <CopyIcon />}
-      </IconButton>
-      <span role="status" aria-live="polite" className="sr-only">
-        {announcement}
-      </span>
-    </span>
-  );
-}
-
-/**
  * Pattern stages pass a visible Replay label and render a text action; every
  * other demo gets the icon-only reset button with the same accessible name.
  */
@@ -189,33 +57,21 @@ function ResetAction({
   onReset: () => void;
 }) {
   const ui = getUi(useLocale());
-  if (label) {
-    return (
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={onReset}
-        aria-label={ariaLabel}
-        className="pointer-coarse:h-11"
-      >
-        <ResetIcon />
-        <span>{label}</span>
-      </Button>
-    );
-  }
   return (
-    <IconButton
+    <button
       type="button"
-      variant="ghost"
-      size="sm"
-      label={ariaLabel}
-      title={ui.demo.reset}
       onClick={onReset}
-      className="pointer-coarse:size-11"
+      aria-label={ariaLabel}
+      title={label ?? ui.demo.reset}
+      className={cn(
+        compactActionClass,
+        compactActionIdleClass,
+        label ? "h-7 gap-1.5 px-2 pointer-coarse:h-11" : "size-7 pointer-coarse:size-11",
+      )}
     >
       <ResetIcon />
-    </IconButton>
+      {label ? <span>{label}</span> : null}
+    </button>
   );
 }
 
@@ -296,7 +152,11 @@ export function DemoPreview({
             className="relative flex min-h-48 items-center justify-center px-6 pb-8 pt-16"
           >
             <div className="absolute right-3 top-3 flex items-center gap-2">
-              <CopyCodePill code={code} name={name} />
+              <CopyButton
+                text={code}
+                label={ui.demo.copyCode}
+                ariaLabel={formatMessage(ui.demo.copyCodeAria, { name })}
+              />
               <ResetAction
                 label={resetLabel}
                 ariaLabel={resetAriaLabel ?? formatMessage(ui.demo.resetAria, { name })}
@@ -319,7 +179,11 @@ export function DemoPreview({
                   {file}
                 </span>
               </div>
-              <CopyCodeIconButton code={code} name={name} />
+              <CopyButton
+                iconOnly
+                text={code}
+                ariaLabel={formatMessage(ui.demo.copyCodeAria, { name })}
+              />
             </div>
             <div
               data-demo-code
