@@ -327,7 +327,30 @@ test("generateRegistry is deterministic, schema-valid, and passes all invariants
   assert.ok(button.files[0].content.includes('from "@base-ui/react/use-render"'));
   assert.ok(button.files[0].content.includes('from "@/lib/cn"'));
   assert.ok(!button.files[0].content.includes("../../lib/"));
-  assert.equal(button.docs, "https://bdesign.bignose.xyz/docs/components/button/");
+  assert.equal(button.description, "Triggers an action; use a link for navigation.");
+  assert.deepEqual(button.categories, ["actions"]);
+  assert.equal(button.docs, undefined);
+  assert.equal(button.meta.links.docs, "https://bdesign.bignose.xyz/docs/components/button/");
+  assert.equal(button.meta.since, "0.1.0");
+  assert.equal(button.meta.status, "stable");
+  assert.deepEqual(button.meta.defaults, { variant: "filled", size: "md" });
+  assert.deepEqual(button.meta.variants, ["filled", "tonal", "text", "outlined", "ghost"]);
+  assert.deepEqual(button.meta.sizes, ["xs", "sm", "md", "lg"]);
+  assert.ok(button.meta.whenNotToUse.length > 0);
+
+  const card = byName.get("card");
+  assert.deepEqual(card.meta.variants, undefined);
+  assert.deepEqual(card.meta.sizes, undefined);
+  assert.deepEqual(card.meta.defaults, undefined);
+  assert.deepEqual(card.categories, ["content"]);
+
+  for (const item of first.items.filter((entry) => entry.type === "registry:ui")) {
+    assert.ok([...item.description].length <= 80, `${item.name} description exceeds 80`);
+    assert.equal(item.categories.length, 1);
+    assert.match(item.categories[0], /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    assert.ok(item.meta.links.docs.endsWith(`/docs/components/${item.name}/`));
+    assert.equal(item.docs, undefined);
+  }
 
   assert.ok(byName.get("message").registryDependencies.includes("@bdesign/chat-styles"));
   assert.ok(byName.get("skeleton").registryDependencies.includes("@bdesign/chat-styles"));

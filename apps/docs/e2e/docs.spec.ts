@@ -616,33 +616,25 @@ test.describe("docs information architecture", () => {
     await expect(manualPanel.locator("p")).toHaveCount(0);
   });
 
-  test("CLI registry page lists every component install command", async ({ page, context }) => {
+  test("CLI registry page installs entries through the workbench", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/docs/resources/registry/", { waitUntil: "networkidle" });
 
     await expect(page.getByRole("heading", { level: 1, name: "CLI registry" })).toBeVisible();
     const main = page.getByRole("main");
-    await expect(main).toContainText("React 19");
-    await expect(main).toContainText("Tailwind v4");
     await expect(main).toContainText('"@bdesign": "https://bdesign.bignose.xyz/r/{name}.json"');
-    await expect(main).toContainText(
-      "pnpm dlx shadcn@latest registry add @bdesign=https://bdesign.bignose.xyz/r/{name}.json",
-    );
     await expect(main).toContainText("pnpm dlx shadcn@latest add @bdesign/button");
-    await expect(main).toContainText("@/lib/*");
-    await expect(main).toContainText("@pterosaurscannotfly/bdesign/styles.css");
-    await expect(main).toContainText("@pterosaurscannotfly/bdesign/tailwind.css");
-    await expect(main).toContainText("md-state");
-    await expect(main).toContainText("Chat shared styles");
-    await expect(main).toContainText("Tokens always come from the npm package");
+    await expect(main).toContainText(
+      "Source is written to your aliases and is yours to edit. Tokens stay a dependency of @pterosaurscannotfly/bdesign.",
+    );
 
     const gettingStarted = main.getByRole("link", {
-      name: "Getting started · Install with the shadcn CLI",
+      name: "Getting started · CLI install",
     });
     await expect(gettingStarted).toHaveAttribute("href", "/docs/getting-started/#cli-install");
-    const npmInstall = main.getByRole("link", { name: "Getting started · Install from npm" });
+    const npmInstall = main.getByRole("link", { name: "install from npm" });
     await expect(npmInstall).toHaveAttribute("href", "/docs/getting-started/#install");
-    const catalog = main.getByRole("link", { name: "https://bdesign.bignose.xyz/r/registry.json" });
+    const catalog = main.getByRole("link", { name: "registry.json" });
     await expect(catalog).toHaveAttribute("href", "https://bdesign.bignose.xyz/r/registry.json");
 
     const sidebar = page.getByRole("navigation", { name: en.sidebar.navAria, exact: true });
@@ -665,28 +657,67 @@ test.describe("docs information architecture", () => {
     await expect(page.locator("#cli")).toBeVisible();
     await expect(page.locator("#components")).toBeVisible();
 
-    const sorted = [...registry].sort((a, b) => a.name.localeCompare(b.name, "en"));
-    const rows = main.locator("[data-registry-entry]");
-    await expect(rows).toHaveCount(sorted.length);
-    await expect(rows).toHaveCount(52);
-    expect(await main.locator("[data-registry-command]").allTextContents()).toEqual(
-      sorted.map((entry) => `pnpm dlx shadcn@latest add @bdesign/${entry.slug}`),
+    const entries = main.locator("[data-registry-entry]");
+    await expect(entries).toHaveCount(52);
+    const detail = main.locator("[data-registry-detail]");
+    await expect(detail).toHaveAttribute("data-registry-detail", "button");
+    await expect(detail.getByRole("heading", { level: 3, name: "Button" })).toBeVisible();
+    await expect(detail).toContainText("Triggers an action; use a link for navigation.");
+    await expect(detail).toContainText("filled (default)");
+    await expect(detail.locator("[data-registry-command]")).toHaveText(
+      "pnpm dlx shadcn@latest add @bdesign/button",
     );
-    const labels = await main
-      .locator("button[aria-label^='Copy install command: ']")
-      .evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label")));
-    expect(labels).toEqual(sorted.map((entry) => `Copy install command: ${entry.name}`));
+
+    const copyButton = detail.getByRole("button", { name: "Copy install command: Button" });
+    await copyButton.click();
+    await expect(detail.getByRole("status").filter({ hasText: "Copied" })).toHaveText("Copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "pnpm dlx shadcn@latest add @bdesign/button",
+    );
+
+    const managerSwitch = detail.getByRole("group", { name: "Package manager" });
+    await managerSwitch.getByRole("button", { name: "npm", exact: true }).click();
+    await expect(detail.locator("[data-registry-command]")).toHaveText(
+      "npx shadcn@latest add @bdesign/button",
+    );
 
     const kebab = main.locator('[data-registry-entry="questionnaire"]');
     await expect(kebab).toContainText("Questionnaire");
-    await expect(kebab).toContainText("questionnaire");
-    await expect(kebab).toContainText("pnpm dlx shadcn@latest add @bdesign/questionnaire");
-    await kebab.getByRole("button", { name: "Copy install command: Questionnaire" }).click();
-    await expect(kebab.getByRole("status")).toHaveText("Copied");
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      "pnpm dlx shadcn@latest add @bdesign/questionnaire",
+    await kebab.click();
+    await expect(detail).toHaveAttribute("data-registry-detail", "questionnaire");
+    await expect(detail.getByRole("heading", { level: 3, name: "Questionnaire" })).toBeVisible();
+    await expect(detail).toContainText("questionnaire");
+    await expect(detail.locator("[data-registry-command]")).toHaveText(
+      "npx shadcn@latest add @bdesign/questionnaire",
+    );
+    await expect(detail.getByRole("link", { name: "Open Questionnaire docs" })).toHaveAttribute(
+      "href",
+      "/docs/components/questionnaire/",
     );
 
+    const filter = main.getByLabel("Filter");
+    await filter.fill("chat");
+    await expect(main.locator("[data-registry-entry]")).toHaveCount(1);
+    await expect(main.locator('[data-registry-entry="chat"]')).toBeVisible();
+    await expect(detail).toHaveAttribute("data-registry-detail", "chat");
+    await filter.fill("zzz");
+    await expect(main.locator("[data-registry-entry]")).toHaveCount(0);
+    await expect(main).toContainText("No component matches “zzz”.");
+    await filter.fill("");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobileSelect = main.getByLabel("Component", { exact: true });
+    await expect(mobileSelect).toBeVisible();
+    await expect(main.locator("[data-registry-entry]").first()).toBeHidden();
+    await mobileSelect.selectOption("message-scroller");
+    await expect(detail).toHaveAttribute("data-registry-detail", "message-scroller");
+    await expect(detail.getByRole("heading", { level: 3, name: "MessageScroller" })).toBeVisible();
+    await expect(detail.getByRole("link", { name: "Open MessageScroller docs" })).toHaveAttribute(
+      "href",
+      "/docs/components/message-scroller/",
+    );
+
+    await page.setViewportSize({ width: 1280, height: 900 });
     await gettingStarted.click();
     await expect(page).toHaveURL(/\/docs\/getting-started\/#cli-install$/);
     await expect(page.locator("#cli-install")).toBeInViewport();
@@ -1714,12 +1745,25 @@ test.describe("Chinese docs structure", () => {
   test("Chinese CLI registry carries the CLI install details", async ({ page }) => {
     await page.goto(routeIn("zh-CN", "/docs/resources/registry"), { waitUntil: "networkidle" });
     const main = page.getByRole("main");
-    await expect(main).toContainText("@/lib/*");
-    await expect(main).toContainText("@pterosaurscannotfly/bdesign/styles.css");
-    await expect(main).toContainText("@pterosaurscannotfly/bdesign/tailwind.css");
-    await expect(main).toContainText("md-state");
-    await expect(main).toContainText("Chat 共享样式");
-    await expect(main).toContainText("token 始终来自 npm 包");
+    await expect(main.getByRole("heading", { level: 2, name: "安装方式" })).toBeVisible();
+    await expect(main).toContainText('"@bdesign": "https://bdesign.bignose.xyz/r/{name}.json"');
+    await expect(main).toContainText("token 仍是 @pterosaurscannotfly/bdesign 的依赖。");
+    const setup = main.getByRole("link", { name: "快速开始 · 通过 shadcn CLI 安装" });
+    await expect(setup).toHaveAttribute("href", "/zh/docs/getting-started/#cli-install");
+    await expect(main.getByRole("heading", { level: 2, name: "组件命令" })).toBeVisible();
+    await expect(main.getByLabel("筛选")).toBeVisible();
+    await expect(main.locator("[data-registry-entry]")).toHaveCount(52);
+    const detail = main.locator("[data-registry-detail]");
+    await expect(detail).toHaveAttribute("data-registry-detail", "button");
+    await expect(detail.locator("[data-registry-command]")).toHaveText(
+      "pnpm dlx shadcn@latest add @bdesign/button",
+    );
+    await expect(detail).toContainText("（默认）");
+    await expect(main.getByRole("button", { name: "复制安装命令：Button" })).toBeVisible();
+    await expect(detail.getByRole("link", { name: "打开 Button 文档" })).toHaveAttribute(
+      "href",
+      "/zh/docs/components/button/",
+    );
   });
 
   test("Chinese component page mirrors the English docs shell", async ({ page }) => {

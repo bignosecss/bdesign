@@ -53,17 +53,24 @@
   },
   "registry": {
     "cliHeading": "安装方式",
-    "prereq": "前置条件：React 19、Tailwind v4 与已初始化的 shadcn 项目（components.json 与 `@/*` 路径别名）。安装步骤见 [快速开始 · 通过 shadcn CLI 安装](/docs/getting-started/#cli-install)。",
-    "registryLead": "在 components.json 的 registries 中加入 @bdesign。手写 JSON 是权威配置，也可以用 CLI 添加同一项：",
+    "lead": "在 `components.json` 的 `registries` 中加入 `@bdesign`，然后按 slug 添加条目。",
     "registriesTitle": "components.json",
-    "registryAddTitle": "bash · 添加命名空间",
-    "addLead": "按条目添加源码，例如：",
+    "note": "源码写入 components.json 的 aliases，归你所有并可直接修改。token 仍是 `@pterosaurscannotfly/bdesign` 的依赖。",
     "addTitle": "bash · 添加组件",
-    "catalogLead": "完整条目以目录为准：[https://bdesign.bignose.xyz/r/registry.json](https://bdesign.bignose.xyz/r/registry.json)。项目没有 Tailwind 或只需要版本化编译 CSS 时，改用 npm 包 @pterosaurscannotfly/bdesign-react，见 [快速开始 · 通过 npm 安装](/docs/getting-started/#install)。",
-    "installNote": "源码按 components.json 的 aliases（默认 `@/components/ui/<slug>.tsx` 与 `@/lib/*`）写入，并添加 `@pterosaurscannotfly/bdesign` 依赖。CLI 把 `@import \"@pterosaurscannotfly/bdesign/tailwind.css\"`、`@import \"@pterosaurscannotfly/bdesign/styles.css\"`、md-state 与 Chat 共享样式注入 components.json 指定的 CSS 文件；token 始终来自 npm 包，不会复制进项目。`@bdesign` 是 components.json 的 registry 命名空间，与 npm 包名相互独立。",
+    "links": "安装步骤见[快速开始 · 通过 shadcn CLI 安装](/docs/getting-started/#cli-install)。不使用 Tailwind 时[通过 npm 安装](/docs/getting-started/#install)。目录：[registry.json](https://bdesign.bignose.xyz/r/registry.json)。",
     "componentsHeading": "组件命令",
-    "componentsLead": "全部 {count} 个组件条目；源码写入 components.json 的 aliases（默认 @/components/ui/<slug>.tsx），归你所有并可直接修改。",
-    "copyCommandAria": "复制安装命令：{name}",
-    "copyLabel": "复制"
+    "entriesCount": "{count} 个条目",
+    "packageManager": "包管理器",
+    "filterLabel": "筛选",
+    "filterPlaceholder": "名称或 slug",
+    "componentLabel": "组件",
+    "listAria": "组件列表",
+    "defaultLabel": "（默认）",
+    "installCommandLabel": "安装命令",
+    "openDocs": "打开 {name} 文档",
+    "since": "{version} 起",
+    "noResults": "没有匹配“{query}”的组件。",
+    "selectedStatus": "已选择 {name}",
+    "copyCommandAria": "复制安装命令：{name}"
   }
 }

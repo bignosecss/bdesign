@@ -1,6 +1,7 @@
 {
   "heading": {
     "description": "Section and page title where outline level and visual size are controlled separately.",
+    "registryDescription": "Section and page title; outline level and visual size are separate.",
     "whenToUse": "Page titles and section titles that belong in the document outline.",
     "whenNotToUse": [
       {
@@ -28,6 +29,7 @@
   },
   "text": {
     "description": "Semantic wrapper for body and supporting copy.",
+    "registryDescription": "Semantic wrapper for body and supporting copy.",
     "whenToUse": "Body copy, descriptions, labels, and other text that runs in paragraphs or lines.",
     "whenNotToUse": [
       {
@@ -61,6 +63,7 @@
   },
   "button": {
     "description": "Triggers an action; use a link for navigation.",
+    "registryDescription": "Triggers an action; use a link for navigation.",
     "whenToUse": "Submitting a form, confirming an action, or triggering a clear state change.",
     "whenNotToUse": [
       {
@@ -94,6 +97,7 @@
   },
   "icon-button": {
     "description": "Icon-only action button that requires an accessible label.",
+    "registryDescription": "Icon-only action button; an accessible label is required.",
     "whenToUse": "Actions in tight spaces such as toolbars, headers, and card corners.",
     "whenNotToUse": [
       {
@@ -125,6 +129,7 @@
   },
   "field": {
     "description": "Associates a label, description, and error with one form control.",
+    "registryDescription": "Associates a label, description and error with one form control.",
     "whenToUse": "Any Input, Textarea, or Select that needs a visible label.",
     "whenNotToUse": [
       {
@@ -146,6 +151,7 @@
   },
   "input": {
     "description": "Single-line text input.",
+    "registryDescription": "Single-line text input.",
     "whenToUse": "Single-line text, number, email, password, and similar input.",
     "whenNotToUse": [
       {
@@ -170,6 +176,7 @@
   },
   "select": {
     "description": "Picks one value from a fixed set of options; the base component handles list navigation, typeahead, and portaling.",
+    "registryDescription": "Picks one value from fixed options; Base UI handles navigation and typeahead.",
     "whenToUse": "5 or more fixed options, or when form rows need a consistent height.",
     "whenNotToUse": [
       {
@@ -198,6 +205,7 @@
   },
   "textarea": {
     "description": "Multi-line text input.",
+    "registryDescription": "Multi-line text input.",
     "whenToUse": "Multi-line input such as descriptions, notes, and comments.",
     "whenNotToUse": [
       {
@@ -218,6 +226,7 @@
   },
   "avatar": {
     "description": "Identity marker for a person or entity that falls back to initials when no image is available.",
+    "registryDescription": "Identity marker that falls back to initials when no image is available.",
     "whenToUse": "Identity for users, teams, and project owners.",
     "whenNotToUse": [
       {
@@ -244,6 +253,7 @@
   },
   "badge": {
     "description": "Non-interactive short status label.",
+    "registryDescription": "Non-interactive short status label.",
     "whenToUse": "One- or two-word statuses: in progress, archived, needs review.",
     "whenNotToUse": [
       {
@@ -277,6 +287,7 @@
   },
   "card": {
     "description": "Groups related content on a bounded surface whose structure comes from compound parts.",
+    "registryDescription": "Bounded surface for related content; structure comes from compound parts.",
     "whenToUse": "A group of content that should read as one unit: projects, settings groups, summaries.",
     "whenNotToUse": [
       {
@@ -304,6 +315,7 @@
   },
   "chip": {
     "description": "Selectable and optionally removable filter token.",
+    "registryDescription": "Selectable filter token that can also be removed.",
     "whenToUse": "Filter conditions, selected tags, and short toggleable options.",
     "whenNotToUse": [
       {
@@ -332,6 +344,7 @@
   },
   "dot": {
     "description": "Tiny status dot that is decorative by default.",
+    "registryDescription": "Tiny status dot; decorative by default.",
     "whenToUse": "Places that need a tiny colour dot, such as list rows, timelines, and online status.",
     "whenNotToUse": [
       {
@@ -365,6 +378,7 @@
   },
   "questionnaire": {
     "description": "Inline question card for agent conversations that asks single-choice, multi-choice, and free-text questions one at a time, with progress, skip, collapse, and explicit submit.",
+    "registryDescription": "Inline question card: single-choice, multi-choice and free text, one at a time.",
     "whenToUse": "When the agent needs the user to confirm a direction, preference, or extra information and wants the answers submitted as one batched reply.",
     "whenNotToUse": [
       {
@@ -430,6 +444,7 @@
   },
   "chat": {
     "description": "Layout root for an agent conversation: stacks the message list, composer and artifact panel in one column, or overlays the composer on the bottom edge of the transcript through the composer slot.",
+    "registryDescription": "Layout root for an agent conversation: messages, composer and artifact panel.",
     "whenToUse": "As the outer container when assembling an agent conversation UI, with independent components such as MessageScroller and PromptInput inside; use composer with composerPlacement=\"overlay\" when the composer should float above the transcript.",
     "whenNotToUse": [
       {
@@ -461,6 +476,7 @@
   },
   "confirmation": {
     "description": "Inline approval card that keeps conversation context, asks permission with two equal Allow and Deny actions, and announces the result through role=status.",
+    "registryDescription": "Inline approval card with equal Allow and Deny actions; announces the result.",
     "whenToUse": "When the agent is about to perform an action with side effects and the user needs to allow or deny it in place within the conversation.",
     "whenNotToUse": [
       {
@@ -494,6 +510,7 @@
   },
   "artifact-panel": {
     "description": "Artifact side panel that pushes and narrows the conversation column in push mode and slides in from the right with translate, using element-level View Transitions where supported.",
+    "registryDescription": "Side panel that pushes or overlays the conversation; slides in from the right.",
     "whenToUse": "When an artifact such as a document, code, or image beside the conversation needs to open for viewing while keeping the conversation context.",
     "whenNotToUse": [
       {
@@ -528,6 +545,7 @@
   },
   "inline-citation": {
     "description": "Quiet inline citation text trigger with no outlined circular badge; hover or focus opens a source card at overlay elevation.",
+    "registryDescription": "Inline citation trigger that opens a source card on hover or focus.",
     "whenToUse": "Annotating sources in answer body copy and letting readers open the source title and domain in place from the short trigger.",
     "whenNotToUse": [
       {
@@ -559,6 +577,7 @@
   },
   "prompt-input": {
     "description": "Single-layer agent composer: a rounded shell holding queued follow-up rows, removable attachment chips, a controlled auto-growing multiline textarea, a split footer toolbar, and a send/stop button that switches with the generating state.",
+    "registryDescription": "Agent composer with queued follow-ups, attachments and a send/stop button.",
     "whenToUse": "Collecting a multiline controlled prompt at the bottom of an agent conversation, with removable attachments, queued or steered follow-ups, toolbar controls such as model or effort, and a stop action while generating.",
     "whenNotToUse": [
       {
@@ -603,6 +622,7 @@
   },
   "message": {
     "description": "One conversation turn row that aligns by from and owns delivery state, actions and inline retry; it draws no bubble surface.",
+    "registryDescription": "One conversation turn row; aligns by sender and carries delivery state.",
     "whenToUse": "Rendering a single user, assistant or system turn in a transcript with hover/focus actions and inline error retry; compose Bubble for a user bubble and Markdown for an assistant answer.",
     "whenNotToUse": [
       {
@@ -645,6 +665,7 @@
   },
   "message-scroller": {
     "description": "Focusable scroll region for messages; stickToBottom keeps the newest message in view and offers Jump to latest after the user scrolls away, and the bottom reserves --chat-composer-inset for an overlay composer.",
+    "registryDescription": "Message scroll region; sticks to bottom and offers Jump to latest.",
     "whenToUse": "Holding multiple messages in one conversation when you need a named, keyboard-scrollable region and optional following of new messages.",
     "whenNotToUse": [
       {
@@ -678,6 +699,7 @@
   },
   "message-rail": {
     "description": "Message minimap for AI conversations with one tick per user message, previewed by hover or keyboard and visited on activation.",
+    "registryDescription": "Message minimap with one tick per user message; preview, then jump.",
     "whenToUse": "Overlaying the start side of the message scroll area when a long conversation needs quick navigation back to past user messages.",
     "whenNotToUse": [
       {
@@ -721,6 +743,7 @@
   },
   "status-indicator": {
     "description": "Required status phrase with a loop that suits the wait: typing dots, shimmer, ticker, or crossfaded phase labels.",
+    "registryDescription": "Status phrase with a loop matched to the wait: dots, shimmer, ticker or phase.",
     "whenToUse": "When the model is thinking or a tool is running and completion cannot be measured, name what is happening with a specific status phrase.",
     "whenNotToUse": [
       {
@@ -760,6 +783,7 @@
   },
   "streaming-text": {
     "description": "Five streaming text presentations: new-block fade-in, trailing block caret, typewriter, per-word blur-in for streamed plain text, and committed markdown fragments.",
+    "registryDescription": "Five streaming styles: fade, caret, typewriter, blur-in and markdown.",
     "whenToUse": "As an answer streams in, use the variant that matches how text appears to turn tokens into readable text.",
     "whenNotToUse": [
       {
@@ -803,6 +827,7 @@
   },
   "tool-call": {
     "description": "One tool call on a flat Trace line: the conclusion collapsed and the evidence expanded; expansion changes layout instantly and animates only opacity and translate.",
+    "registryDescription": "One tool call on a flat Trace row: conclusion collapsed, evidence expanded.",
     "whenToUse": "Collapsing a tool call into one expandable line that keeps input / output evidence in the conversation without dumping raw JSON.",
     "whenNotToUse": [
       {
@@ -838,6 +863,7 @@
   },
   "tool-timeline": {
     "description": "Flat ordered tool rows: each row pairs a bare status icon or tool icon with its label, the running title carries shimmer, new rows enter with row-in, and there is no vertical rail or circular base.",
+    "registryDescription": "Flat ordered tool rows with bare status icons; new rows enter with row-in.",
     "whenToUse": "When one answer contains multiple tool calls that need progress and results in order, with a count heading.",
     "whenNotToUse": [
       {
@@ -873,6 +899,7 @@
   },
   "menu": {
     "description": "Command menu attached to a trigger control; the base component handles keyboard navigation and typeahead.",
+    "registryDescription": "Command menu on a trigger; Base UI handles keyboard navigation and typeahead.",
     "whenToUse": "A set of secondary actions for the current object, such as \"Rename / Copy / Delete\"; also a compact menu of links, such as a header language switcher.",
     "whenNotToUse": [
       {
@@ -902,6 +929,7 @@
   },
   "tabs": {
     "description": "Switches between sibling views; the base component handles roving tabindex and aria-controls.",
+    "registryDescription": "Switches sibling views; Base UI handles roving tabindex and aria-controls.",
     "whenToUse": "Sibling views under the same object, such as \"Daily / Weekly reports\".",
     "whenNotToUse": [
       {
@@ -930,6 +958,7 @@
   },
   "dialog": {
     "description": "Modal dialog whose focus trap, Escape handling, scroll lock, and aria-modal come from the base component.",
+    "registryDescription": "Modal dialog; focus trap, Escape, scroll lock and aria-modal come from Base UI.",
     "whenToUse": "When the user must confirm, supply information, or complete an interrupting task.",
     "whenNotToUse": [
       {
@@ -959,6 +988,7 @@
   },
   "hover-card": {
     "description": "Floating card shown on hover, focus, or click of its trigger; carries links, buttons, or option groups with keyboard entry, Escape, and focus-leave dismissal.",
+    "registryDescription": "Floating card on hover, focus or click; holds links, buttons or options.",
     "whenToUse": "When supplementary information needs previewing without leaving the current context and users should be able to interact with links, buttons, or options inside the card.",
     "whenNotToUse": [
       {
@@ -1003,6 +1033,7 @@
   },
   "progress": {
     "description": "Determinate progress ring or bar for measurable work; value and label are required.",
+    "registryDescription": "Determinate progress bar or ring; value and label are required.",
     "whenToUse": "When a task has a real completion ratio and that ratio updates, such as indexing sources or uploading a file.",
     "whenNotToUse": [
       {
@@ -1033,6 +1064,7 @@
   },
   "skeleton": {
     "description": "Placeholder block for known structures whose shimmer comes from the skeleton motion token.",
+    "registryDescription": "Placeholder block for known structures; shimmer comes from a motion token.",
     "whenToUse": "When lists, cards, or a fixed layout are loading and their shape is already predictable.",
     "whenNotToUse": [
       {
@@ -1063,6 +1095,7 @@
   },
   "toast": {
     "description": "Non-blocking short notification that shows at most limit toasts (3 by default), closes the oldest on overflow, and leaves live region, pause, and swipe dismissal to the base component.",
+    "registryDescription": "Non-blocking notification; shows at most three, closing the oldest first.",
     "whenToUse": "A one-off confirmation after an action, or a problem that does not require an immediate response.",
     "whenNotToUse": [
       {
@@ -1088,6 +1121,7 @@
   },
   "bubble": {
     "description": "Explicit message surface: a raised fill carries user turns, an outlined surface adds the default border; capped width without wrapping whole message rows.",
+    "registryDescription": "Explicit message surface: raised fill for user turns, outlined with a border.",
     "whenToUse": "Giving a short message its own surface inside a Message row, typically the user's turn; use when a single clear surface must stand apart from bare text.",
     "whenNotToUse": [
       {
@@ -1121,6 +1155,7 @@
   },
   "code-block": {
     "description": "Code surface with a language label and copy button: fixed-width feedback, role=status announcement, optional line numbers, all styling from semantic and typography tokens.",
+    "registryDescription": "Code surface with language label, copy button and optional line numbers.",
     "whenToUse": "Showing a fenced code block in an answer or document and letting the reader copy the raw code without line numbers.",
     "whenNotToUse": [
       {
@@ -1154,6 +1189,7 @@
   },
   "markdown": {
     "description": "Renders assistant answers as GFM: headings, lists, tables, blockquotes, links, inline code and fenced code; raw HTML is ignored, links are validated, fenced code goes through CodeBlock, and streaming answers blur in newly arrived words.",
+    "registryDescription": "GFM renderer for assistant answers; raw HTML is ignored and links are checked.",
     "whenToUse": "Rendering assistant answers, document fragments or any authored Markdown body that needs bdesign typography, safe links and citation pills.",
     "whenNotToUse": [
       {
@@ -1187,6 +1223,7 @@
   },
   "trace": {
     "description": "Shared flat Agent step row: a bare status icon or custom icon, title, optional meta, trailing action and collapsible detail; expanded content is indented under a left hairline and only opacity and translate animate.",
+    "registryDescription": "Shared flat agent step row with collapsible detail under a left hairline.",
     "whenToUse": "Showing one step of an agent workflow (reasoning, plan, terminal command) so Reasoning, Plan and Terminal share the same flat row, running-title shimmer and disclosure.",
     "whenNotToUse": [
       {
@@ -1227,6 +1264,7 @@
   },
   "reasoning": {
     "description": "Collapsible reasoning content shown while a model thinks: a flat Trace row carries status and the running-title shimmer, expanded content shows ordered steps or free text without numbered circles, plus a streaming caret.",
+    "registryDescription": "Collapsible reasoning through a flat Trace row with optional step text.",
     "whenToUse": "While the model is still reasoning and no answer exists yet, keep the thinking steps or reasoning text in a collapsible block and keep a finished duration row afterwards.",
     "whenNotToUse": [
       {
@@ -1261,6 +1299,7 @@
   },
   "plan": {
     "description": "Ordered plan of work shown through a flat Trace summary row with the running-title shimmer and a done-count summary; expanded steps use bare status icons and no cards.",
+    "registryDescription": "Ordered plan summary through a flat Trace row; steps expand without cards.",
     "whenToUse": "When the agent lists a step-by-step plan before or during work and readers need each step's status plus an overall progress summary.",
     "whenNotToUse": [
       {
@@ -1296,6 +1335,7 @@
   },
   "terminal": {
     "description": "Shell command block with streamed monospace output, a status word and command copy feedback that follows CodeBlock's clipboard contract.",
+    "registryDescription": "Command block with streamed output, status word and copy feedback.",
     "whenToUse": "When an agent runs one shell command and streams its output line by line, showing the command, status and copyable command text.",
     "whenNotToUse": [
       {
@@ -1331,6 +1371,7 @@
   },
   "sources": {
     "description": "Collapsible cited sources: a single flat Trace row collapsed by default, expanding to keyboard-reachable title and domain links in citation order, with no numbered circle bases.",
+    "registryDescription": "Cited sources collapsed into one flat Trace row that expands to links.",
     "whenToUse": "After an answer cites sources, collapse them into one “Used N sources” or custom-heading row below the reply and expand when readers want to open each source.",
     "whenNotToUse": [
       {
@@ -1366,6 +1407,7 @@
   },
   "model-selector": {
     "description": "Controlled model and effort picker: one combined “Model · Effort” trigger opens grouped radio items in a menu and calls the matching callback without storing selection.",
+    "registryDescription": "Controlled model and effort picker; one trigger opens grouped radio items.",
     "whenToUse": "Switching model and reasoning effort inside PromptInput's toolbar or a compact toolbar, when both can share one trigger label.",
     "whenNotToUse": [
       {
@@ -1400,6 +1442,7 @@
   },
   "context": {
     "description": "Compact context-window meter: the trigger shows title and percent used; hover or focus opens a card with a determinate progress bar and optional token breakdown.",
+    "registryDescription": "Context-window meter; hover or focus shows the progress bar and token breakdown.",
     "whenToUse": "Show real context-window usage in the composer toolbar or conversation footer and let readers inspect token totals and a breakdown on hover or focus.",
     "whenNotToUse": [
       {
@@ -1433,6 +1476,7 @@
   },
   "diff": {
     "description": "Read-only unified diff surface: optional path header, old/new line gutters, aria-hidden +/− markers and line content; added and removed lines use success/error container tones.",
+    "registryDescription": "Read-only unified diff with line gutters and success/error row tones.",
     "whenToUse": "Show a selected file's added and removed lines beside a FileTree or change summary without leaving the conversation.",
     "whenNotToUse": [
       {
@@ -1468,6 +1512,7 @@
   },
   "file-tree": {
     "description": "Changed-files tree grouped by path segments: folders toggle in place and file rows show a letter status, optional stats and selection.",
+    "registryDescription": "Changed-file tree with expandable folders, status letters and selection.",
     "whenToUse": "After an agent edits multiple files, show added, modified, removed and renamed files in a compact tree and let readers select a file for its diff.",
     "whenNotToUse": [
       {
@@ -1503,6 +1548,7 @@
   },
   "subagent": {
     "description": "A delegated subagent task as a flat Trace row: fork icon, status, title, agent metadata, optional action and collapsible returned work or result.",
+    "registryDescription": "Subagent task as a flat Trace row with status and collapsible result.",
     "whenToUse": "When the parent thread delegates an independent task to a child agent, show the task, status, role or tool count in one row and expand for child work or result.",
     "whenNotToUse": [
       {
@@ -1539,6 +1585,7 @@
   },
   "test-results": {
     "description": "Flat test results list: optional heading, summary and rerun action; each row pairs a bare status icon and sr-only status word with the test name, duration and failure output.",
+    "registryDescription": "Flat test list with status icons, names, durations and failure output.",
     "whenToUse": "After an agent runs tests, show passed, failed, skipped and running tests in a compact list with failure detail under the matching row.",
     "whenNotToUse": [
       {
@@ -1575,6 +1622,7 @@
   },
   "suggestion": {
     "description": "Starter prompt suggestions rendered as a wrapping list of full-radius outlined buttons; the component reports the picked item and leaves sending to the caller.",
+    "registryDescription": "Starter or follow-up prompts as wrapping outlined buttons; the caller sends.",
     "whenToUse": "An empty conversation needs a few clickable starter prompts, or an answer offers short follow-up suggestions.",
     "whenNotToUse": [
       {
@@ -1609,6 +1657,7 @@
   },
   "stack-trace": {
     "description": "Collapsible error row with ordered stack frames: reuses Trace's flat error row, error tones and disclosure motion; each frame pairs a bare index with monospace function, file and line/column.",
+    "registryDescription": "Collapsible error row with ordered stack frames and error tones.",
     "whenToUse": "A tool or test throws an exception and the conversation should keep the error headline and expandable call frames.",
     "whenNotToUse": [
       {
@@ -1643,6 +1692,7 @@
   },
   "checkpoint": {
     "description": "Flat conversation checkpoint row: flag icon, title, optional metadata and a Restore Button; once restored it shows the success icon and Restored word.",
+    "registryDescription": "Flat checkpoint row with flag, meta and a Restore button.",
     "whenToUse": "Save a revert point before an agent edits files or enters a risky branch and let the reader restore that point in one action.",
     "whenNotToUse": [
       {
@@ -1677,6 +1727,7 @@
   },
   "task": {
     "description": "Collapsible concrete task checklist: reuses Trace's flat row for progress summary and shimmer, with bare status marks, optional file chips and metadata per item.",
+    "registryDescription": "Collapsible task checklist through a flat Trace row with per-item status.",
     "whenToUse": "An agent runs a concrete checklist of work items tied to files and readers need item status plus an overall progress summary.",
     "whenNotToUse": [
       {
@@ -1713,6 +1764,7 @@
   },
   "permission-mode": {
     "description": "Composer permission mode picker: the trigger shows the current mode icon and name, and the menu switches modes with a pill segmented radio group that previews each mode description or disabled reason below.",
+    "registryDescription": "Composer permission picker; the menu previews each mode before applying it.",
     "whenToUse": "An agent applies different approval strategies before commands, file changes or external actions, and the user needs to switch permission modes from the composer toolbar.",
     "whenNotToUse": [
       {

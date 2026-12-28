@@ -7,9 +7,10 @@ import { useEffect, useId, useRef, useState } from "react";
 import { getUi } from "@/lib/content/ui";
 import { cn } from "@/lib/cn";
 import { formatMessage } from "@/lib/i18n";
-import { packageManagers, type InstallCodeFile, type PackageManager } from "@/lib/install";
+import { type InstallCodeFile, type PackageManager } from "@/lib/install";
 import { useLocale } from "@/lib/use-locale";
 import { CopyButton } from "./copy-button";
+import { PackageManagerSwitch } from "./package-manager-switch";
 
 const COLLAPSED_HEIGHT = 160;
 const stateTransition =
@@ -55,50 +56,6 @@ function CommandRow({
         {code}
       </code>
       <CopyButton text={code} label={ui.installation.copy} ariaLabel={ariaLabel} />
-    </div>
-  );
-}
-
-/**
- * Package-manager choice shared by the CLI command and Manual step 1. These are
- * pressed toggle buttons rather than tabs: all four change one command in place
- * instead of switching panels, so `aria-pressed` carries the state.
- */
-function PackageManagerSwitch({
-  value,
-  onChange,
-}: {
-  value: PackageManager;
-  onChange: (next: PackageManager) => void;
-}) {
-  const ui = getUi(useLocale());
-  return (
-    <div
-      role="group"
-      aria-label={ui.installation.packageManagerAria}
-      className="inline-flex items-center gap-0.5 rounded-full bg-surface-raised p-1"
-    >
-      {packageManagers.map((manager) => {
-        const active = manager === value;
-        return (
-          <button
-            key={manager}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(manager)}
-            className={cn(
-              "inline-flex h-6 items-center rounded-full px-2 font-mono text-caption whitespace-nowrap",
-              stateTransition,
-              focusRing,
-              active
-                ? "bg-surface-page text-content-primary shadow-sm"
-                : "text-content-secondary hover:text-content-primary",
-            )}
-          >
-            {manager}
-          </button>
-        );
-      })}
     </div>
   );
 }

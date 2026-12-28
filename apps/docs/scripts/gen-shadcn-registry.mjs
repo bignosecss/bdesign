@@ -3,7 +3,13 @@
  * Generate the shadcn-compatible registry under apps/docs/public/r and validate it.
  *
  * The generated catalog and item JSON files are build artifacts. `--check` performs the complete
- * in-memory validation without touching public/r.
+ * in-memory validation without touching public/r. UI item descriptions and English
+ * whenNotToUse copy come from content/en/components.json (`registryDescription` and
+ * `whenNotToUse`); registry:ui items carry `categories` and a `meta` contract (since,
+ * status, defaults, role sets, whenNotToUse, links.docs) instead of a top-level docs URL.
+ * Fails when a component has no English overlay, its registryDescription is empty or
+ * exceeds 80 characters, or an item's title, description, categories, meta or docs link
+ * drifts from meta.json and the overlay.
  */
 import {
   existsSync,
@@ -31,6 +37,7 @@ export const TOKENS_PACKAGE = "@pterosaurscannotfly/bdesign";
 export const EXPECTED_UI_COUNT = 52;
 export const EXPECTED_LIB_COUNT = 3;
 export const EXPECTED_STYLE_NAMES = ["base", "chat-styles"];
+export const REGISTRY_DESCRIPTION_MAX_LENGTH = 80;
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const APP_DIR = resolve(HERE, "..");
@@ -43,6 +50,7 @@ const MD_STATE_CSS = resolve(REACT_SRC_DIR, "md-state.css");
 const CHAT_CSS = resolve(REACT_SRC_DIR, "chat.css");
 const SITE_FILE = resolve(APP_DIR, "lib/site.ts");
 const DOCS_REGISTRY_FILE = resolve(APP_DIR, "lib/registry.ts");
+const COMPONENTS_EN_FILE = resolve(APP_DIR, "content/en/components.json");
 const REACT_PACKAGE_FILE = resolve(REPO_DIR, "packages/react/package.json");
 const TOKENS_PACKAGE_FILE = resolve(REPO_DIR, "packages/tokens/package.json");
 
@@ -489,17 +497,62 @@ function discoverComponents() {
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
+  const overlays = readJson(COMPONENTS_EN_FILE);
   return directories.map((directory) => {
     const componentFile = join(COMPONENTS_DIR, directory, `${directory}.tsx`);
     const metaFile = join(COMPONENTS_DIR, directory, `${directory}.meta.json`);
+    const slug = slugify(directory);
     if (!existsSync(componentFile)) throw new Error(`Missing component source: ${componentFile}`);
     if (!existsSync(metaFile)) throw new Error(`Missing component metadata: ${metaFile}`);
     const meta = readJson(metaFile);
     if (typeof meta.name !== "string" || typeof meta.description !== "string") {
       throw new Error(`Component metadata ${metaFile} must define name and description`);
     }
-    return { directory, slug: slugify(directory), componentFile, meta };
+    if (typeof meta.since !== "string" || typeof meta.status !== "string") {
+      throw new Error(`Component metadata ${metaFile} must define since and status`);
+    }
+    const overlay = overlays[slug];
+    if (!overlay) {
+      throw new Error(`Missing English component overlay for "${slug}" in ${COMPONENTS_EN_FILE}`);
+    }
+    if (
+      typeof overlay.registryDescription !== "string" ||
+      overlay.registryDescription.trim().length === 0
+    ) {
+      throw new Error(`Component overlay "${slug}" must define registryDescription`);
+    }
+    if ([...overlay.registryDescription].length > REGISTRY_DESCRIPTION_MAX_LENGTH) {
+      throw new Error(
+        `Component overlay "${slug}" registryDescription exceeds ${REGISTRY_DESCRIPTION_MAX_LENGTH} characters`,
+      );
+    }
+    if (!Array.isArray(overlay.whenNotToUse) || overlay.whenNotToUse.length === 0) {
+      throw new Error(`Component overlay "${slug}" must define whenNotToUse`);
+    }
+    return { directory, slug, componentFile, meta, overlay };
   });
+}
+
+function roleNames(value) {
+  return isPlainObject(value) ? Object.keys(value) : [];
+}
+
+/** The public contract for a registry:ui item; keys mirror meta.json. */
+export function buildUiItemMeta(meta, overlay, slug, siteUrl) {
+  const defaults = isPlainObject(meta.defaults) ? meta.defaults : {};
+  const variants = roleNames(meta.variants);
+  const sizes = roleNames(meta.sizes);
+  const tones = roleNames(meta.tones);
+  return {
+    since: meta.since,
+    status: meta.status,
+    ...(Object.keys(defaults).length > 0 ? { defaults } : {}),
+    ...(variants.length > 0 ? { variants } : {}),
+    ...(sizes.length > 0 ? { sizes } : {}),
+    ...(tones.length > 0 ? { tones } : {}),
+    whenNotToUse: overlay.whenNotToUse,
+    links: { docs: `${siteUrl}/docs/components/${slug}/` },
+  };
 }
 
 function discoverLib() {
@@ -524,7 +577,7 @@ export function generateRegistry() {
   const componentEntries = discoverComponents();
   const libEntries = discoverLib();
 
-  const uiItems = componentEntries.map(({ slug, componentFile, meta }) => {
+  const uiItems = componentEntries.map(({ slug, componentFile, meta, overlay }) => {
     const original = readFileSync(componentFile, "utf8");
     const canonical = canonicalizeImports(original, componentFile);
     const registryDependencies = deriveRegistryDependencies(
@@ -538,10 +591,11 @@ export function generateRegistry() {
       name: slug,
       type: "registry:ui",
       title: meta.name,
-      description: meta.description,
+      description: overlay.registryDescription,
+      categories: [slugify(meta.category)],
       ...optionalList("dependencies", canonical.dependencies),
       ...optionalList("registryDependencies", registryDependencies),
-      docs: `${siteUrl}/docs/components/${slug}/`,
+      meta: buildUiItemMeta(meta, overlay, slug, siteUrl),
       files: [
         {
           path: `components/ui/${slug}.tsx`,
@@ -891,11 +945,36 @@ export function validateRegistry(registry) {
       if (item.title !== component.meta.name) {
         errors.push(`item "${item.name}" title must come from meta.json`);
       }
-      if (item.description !== component.meta.description) {
-        errors.push(`item "${item.name}" description must come from meta.json`);
+      if (item.description !== component.overlay.registryDescription) {
+        errors.push(
+          `item "${item.name}" description must match content/en/components.json registryDescription`,
+        );
       }
-      if (item.docs !== `${siteUrl}/docs/components/${item.name}/`) {
-        errors.push(`item "${item.name}" docs URL is incorrect`);
+      if (
+        typeof item.description !== "string" ||
+        item.description.trim().length === 0 ||
+        [...item.description].length > REGISTRY_DESCRIPTION_MAX_LENGTH
+      ) {
+        errors.push(
+          `item "${item.name}" description must be 1-${REGISTRY_DESCRIPTION_MAX_LENGTH} characters`,
+        );
+      }
+      if (!isDeepStrictEqual(item.categories, [slugify(component.meta.category)])) {
+        errors.push(`item "${item.name}" categories must be [${slugify(component.meta.category)}]`);
+      }
+      if (item.docs !== undefined) {
+        errors.push(`item "${item.name}" must not set top-level docs; use meta.links.docs`);
+      }
+      if (
+        !isDeepStrictEqual(
+          item.meta,
+          buildUiItemMeta(component.meta, component.overlay, item.name, siteUrl),
+        )
+      ) {
+        errors.push(`item "${item.name}" meta must derive from meta.json and the English overlay`);
+      }
+      if (item.meta?.links?.docs !== `${siteUrl}/docs/components/${item.name}/`) {
+        errors.push(`item "${item.name}" meta.links.docs URL is incorrect`);
       }
       const source = readFileSync(component.componentFile, "utf8");
       const fresh = canonicalizeImports(source, component.componentFile);

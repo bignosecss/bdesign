@@ -88,6 +88,8 @@ export type RoutesContent = {
 
 export type ComponentOverlay = {
   description: string;
+  /** One-line registry and catalog description; at most 80 characters. */
+  registryDescription: string;
   whenToUse: string;
   whenNotToUse: { case: string; useInstead: string }[];
   variants?: Record<string, string>;
@@ -532,17 +534,24 @@ export type ResourcesContent = {
   };
   registry: {
     cliHeading: string;
-    prereq: string;
-    registryLead: string;
+    lead: string;
     registriesTitle: string;
-    registryAddTitle: string;
-    addLead: string;
+    note: string;
     addTitle: string;
-    catalogLead: string;
-    installNote: string;
+    links: string;
     componentsHeading: string;
-    componentsLead: string;
+    entriesCount: string;
+    packageManager: string;
+    filterLabel: string;
+    filterPlaceholder: string;
+    componentLabel: string;
+    listAria: string;
+    defaultLabel: string;
+    installCommandLabel: string;
+    openDocs: string;
+    since: string;
+    noResults: string;
+    selectedStatus: string;
     copyCommandAria: string;
-    copyLabel: string;
   };
 };
