@@ -1,59 +1,65 @@
 {
+  "lead": "bdesign is a small design system for product interfaces. Every value and rule lives in one `DESIGN.md`; components expose roles instead of styles; one command verifies that nothing has drifted.",
+  "howItWorks": {
+    "heading": "How it works",
+    "lead": "One file holds the values and rules. Everything else is generated from it and checked.",
+    "sourceNote": "values, usage rules, rationale",
+    "componentsNote": "roles, never style props",
+    "checkNote": "Verifies structure, contrast, light/dark parity, and freshness. Any mismatch fails the build.",
+    "note": "Components expose roles, never style props, and take every color from a semantic or component token. This site is built the same way, with the components and tokens it documents."
+  },
   "liveDemo": {
     "heading": "Live components",
-    "lead": "Field, Toast, and Tabs run live below."
+    "lead": "This page is built with bdesign: Field, Toast, and Tabs below are the shipped components, rendered with the tokens on this page. Nothing here is a screenshot."
+  },
+  "introDemos": {
+    "field": {
+      "hint": "Field · Input",
+      "linkLabel": "Field docs"
+    },
+    "toast": {
+      "hint": "Toast",
+      "linkLabel": "Toast docs"
+    },
+    "tabs": {
+      "hint": "Tabs",
+      "linkLabel": "Tabs docs"
+    }
   },
   "start": {
     "heading": "Where to start",
-    "lead": "Pick the next page by goal; the left directory lists AI elements and the full catalog.",
+    "lead": "Pick the path that matches what you need to do.",
     "items": [
       {
         "href": "/docs/getting-started",
         "title": "Getting started",
-        "body": "Get source through the shadcn CLI, or install the compiled npm package, then import styles and components."
+        "body": "Install the npm package, or copy component source with the shadcn CLI."
       },
       {
         "href": "/docs/foundations",
         "title": "Foundations",
-        "body": "Six token foundation pages: color, typography, spacing, radius, elevation, and motion."
+        "body": "Color, typography, spacing, radius, elevation, and motion: six token pages generated from `tokens.json`."
       },
       {
         "href": "/docs/components",
         "title": "Components",
-        "body": "Semantic component usage, props tables, live demos, and accessibility notes."
+        "body": "Each component’s roles, props, live demos, and accessibility notes."
       },
       {
         "href": "/docs/components/chat",
         "title": "AI Elements",
-        "body": "32 Conversation components and vocabulary live demos spread across component pages."
+        "body": "32 Conversation components and their vocabulary, with live demos."
       },
       {
         "href": "/docs/resources/design-md",
         "title": "DESIGN.md",
-        "body": "The source of truth's structure, layout rule, and generation pipeline."
+        "body": "The single source of truth: values, usage rules, and rationale in one file."
       },
       {
         "href": "/docs/resources/registry",
         "title": "CLI registry",
-        "body": "Names and install commands for all {count} @bdesign component entries."
+        "body": "Names and install commands for all {count} `@bdesign` component entries."
       }
     ]
-  },
-  "introDemos": {
-    "field": {
-      "label": "Form",
-      "hint": "Field · Input",
-      "linkLabel": "Field docs →"
-    },
-    "toast": {
-      "label": "Overlay",
-      "hint": "Toast",
-      "linkLabel": "Toast docs →"
-    },
-    "tabs": {
-      "label": "Navigation",
-      "hint": "Tabs",
-      "linkLabel": "Tabs docs →"
-    }
   }
 }

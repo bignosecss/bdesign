@@ -649,26 +649,43 @@ test.describe("docs information architecture", () => {
     await expect(page).not.toHaveURL(/#/);
   });
 
-  test("docs introduction keeps live components and start links", async ({ page }) => {
+  test("docs introduction draws the pipeline and keeps live components and start links", async ({
+    page,
+  }) => {
     await page.goto("/docs/", { waitUntil: "networkidle" });
 
     await expect(page.getByRole("heading", { level: 1, name: "Introduction" })).toBeVisible();
     const toc = page.getByRole("navigation", { name: en.toc.navAria });
-    await expect(toc.getByRole("link")).toHaveCount(2);
-    for (const label of ["Live components", "Where to start"]) {
-      await expect(toc.getByRole("link", { name: label })).toBeVisible();
+    await expect(toc.getByRole("link")).toHaveCount(3);
+    for (const [label, href] of [
+      ["How it works", "#how-it-works"],
+      ["Live components", "#live-components"],
+      ["Where to start", "#where-to-start"],
+    ] as const) {
+      await expect(toc.getByRole("link", { name: label })).toHaveAttribute("href", href);
     }
 
     const main = page.getByRole("main");
     await expect(main).toContainText(
-      "Explore the bdesign design system: live components, token foundations, and the DESIGN.md specification.",
+      "bdesign is a small design system for product interfaces. Every value and rule lives in one DESIGN.md; components expose roles instead of styles; one command verifies that nothing has drifted.",
     );
+    for (const expected of [
+      "One file holds the values and rules. Everything else is generated from it and checked.",
+      "Verifies structure, contrast, light/dark parity, and freshness. Any mismatch fails the build.",
+      "This page is built with bdesign: Field, Toast, and Tabs below are the shipped components, rendered with the tokens on this page. Nothing here is a screenshot.",
+    ]) {
+      await expect(main).toContainText(expected);
+    }
+    const plate = main.locator("figure");
+    for (const label of ["DESIGN.md", "tokens.d.ts", "bdesign-react", "pnpm check"]) {
+      await expect(plate).toContainText(label);
+    }
     for (const removed of [
       "Four principles",
-      "How it works",
       "Where quality comes from",
       "full-bleed shell",
       "breakout",
+      "Explore the bdesign design system",
     ]) {
       await expect(main).not.toContainText(removed);
     }
@@ -679,9 +696,11 @@ test.describe("docs information architecture", () => {
       "/docs/components/",
       "/docs/components/chat/",
       "/docs/resources/design-md/",
+      "/docs/resources/registry/",
     ]) {
       await expect(main.locator(`a[href="${href}"]`).first()).toBeVisible();
     }
+    await expect(main).toContainText("/docs/resources/registry");
 
     await page.getByLabel("Project name").fill("Mobile redesign");
     await expect(page.getByLabel("Project name")).toHaveValue("Mobile redesign");
@@ -824,7 +843,7 @@ test.describe("docs information architecture", () => {
 
     // The landing page has no pagefind body. The query matches docs pages, but the
     // landing URL and the Chinese index must never appear in English results.
-    await input.fill("AI elements and the full catalog");
+    await input.fill("Pick the path that matches what you need to do");
     await expect
       .poll(async () => dialog.locator(".pagefind-ui__message").textContent(), { timeout: 10_000 })
       .toMatch(/[1-9]\d* results? for/);
@@ -878,7 +897,7 @@ test.describe("docs information architecture", () => {
     await expect(input).toHaveAttribute("placeholder", zh.search.translations.placeholder);
     const links = dialog.locator(".pagefind-ui__result-link");
 
-    await input.fill("AI 元素与完整目录");
+    await input.fill("按你要做的事选择入口");
     await expect
       .poll(async () => dialog.locator(".pagefind-ui__message").textContent(), { timeout: 10_000 })
       .toMatch(/找到\s*[1-9]\d*\s*条/);

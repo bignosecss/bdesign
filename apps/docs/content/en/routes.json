@@ -251,15 +251,19 @@
       "kind": "docs",
       "title": "Introduction",
       "heading": "Introduction",
-      "description": "Explore the bdesign design system: live components, token foundations, and the DESIGN.md specification.",
+      "description": "bdesign is a small design system for product interfaces. Every value and rule lives in one DESIGN.md; components expose roles instead of styles; one command verifies that nothing has drifted.",
       "navLabel": "Introduction",
       "toc": [
         {
-          "id": "live-demo",
+          "id": "how-it-works",
+          "label": "How it works"
+        },
+        {
+          "id": "live-components",
           "label": "Live components"
         },
         {
-          "id": "start",
+          "id": "where-to-start",
           "label": "Where to start"
         }
       ]
