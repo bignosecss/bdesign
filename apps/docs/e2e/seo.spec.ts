@@ -204,45 +204,47 @@ test.describe("crawl and machine-readable endpoints", () => {
     expect(body).toContain(`Sitemap: ${siteUrl}/sitemap.xml`);
   });
 
-  test("sitemap.xml lists exactly the 176 indexable URLs with en/zh-CN/x-default alternates", async ({
-    request,
-  }) => {
-    const response = await request.get("/sitemap.xml");
-    expect(response.status()).toBe(200);
-    expect(response.headers()["content-type"]).toContain("application/xml");
-    const xml = await response.text();
-    const blocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => match[1] ?? "");
-    expect(blocks).toHaveLength(LOGICAL_ROUTES.length * 2);
-    expect(blocks).toHaveLength(176);
+  test(
+    "sitemap.xml lists exactly the 176 indexable URLs with en/zh-CN/x-default alternates",
+    { tag: "@smoke" },
+    async ({ request }) => {
+      const response = await request.get("/sitemap.xml");
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toContain("application/xml");
+      const xml = await response.text();
+      const blocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => match[1] ?? "");
+      expect(blocks).toHaveLength(LOGICAL_ROUTES.length * 2);
+      expect(blocks).toHaveLength(176);
 
-    const byLoc = new Map<string, string>();
-    for (const block of blocks) {
-      const loc = /<loc>([^<]+)<\/loc>/.exec(block)?.[1];
-      expect(loc).toBeDefined();
-      if (!loc) continue;
-      expect(byLoc.has(loc)).toBe(false);
-      byLoc.set(loc, block);
-      expect(block).toContain("<lastmod>");
-    }
-
-    for (const logical of LOGICAL_ROUTES) {
-      for (const locale of LOCALES) {
-        const url = absoluteLocaleUrl(locale, logical);
-        const block = byLoc.get(url);
-        expect(block, url).toBeDefined();
-        if (!block) continue;
-        const expected = alternatesFor(logical);
-        for (const [hreflang, href] of Object.entries(expected)) {
-          expect(block, `${url} ${hreflang}`).toContain(
-            `<xhtml:link rel="alternate" hreflang="${hreflang}" href="${href}" />`,
-          );
-        }
-        const links = [...block.matchAll(/<xhtml:link /g)];
-        expect(links, url).toHaveLength(3);
+      const byLoc = new Map<string, string>();
+      for (const block of blocks) {
+        const loc = /<loc>([^<]+)<\/loc>/.exec(block)?.[1];
+        expect(loc).toBeDefined();
+        if (!loc) continue;
+        expect(byLoc.has(loc)).toBe(false);
+        byLoc.set(loc, block);
+        expect(block).toContain("<lastmod>");
       }
-    }
-    expect(byLoc.size).toBe(176);
-  });
+
+      for (const logical of LOGICAL_ROUTES) {
+        for (const locale of LOCALES) {
+          const url = absoluteLocaleUrl(locale, logical);
+          const block = byLoc.get(url);
+          expect(block, url).toBeDefined();
+          if (!block) continue;
+          const expected = alternatesFor(logical);
+          for (const [hreflang, href] of Object.entries(expected)) {
+            expect(block, `${url} ${hreflang}`).toContain(
+              `<xhtml:link rel="alternate" hreflang="${hreflang}" href="${href}" />`,
+            );
+          }
+          const links = [...block.matchAll(/<xhtml:link /g)];
+          expect(links, url).toHaveLength(3);
+        }
+      }
+      expect(byLoc.size).toBe(176);
+    },
+  );
 
   test("llms.txt and llms-full.txt expose every Markdown endpoint in both locales", async ({
     request,

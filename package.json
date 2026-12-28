@@ -17,6 +17,7 @@
     "format:check": "prettier --check .",
     "test:architecture": "node --test docs/architecture/drawing.test.mjs",
     "test:e2e": "pnpm --filter @pterosaurscannotfly/docs run test:e2e",
+    "test:e2e:smoke": "pnpm --filter @pterosaurscannotfly/docs run test:e2e:smoke",
     "docs:dev": "pnpm --filter @pterosaurscannotfly/docs run dev",
     "docs:build": "pnpm --filter @pterosaurscannotfly/docs run build",
     "deploy:docs": "node scripts/deploy-docs.mjs",

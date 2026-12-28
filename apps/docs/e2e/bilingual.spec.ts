@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { absoluteLocaleUrl } from "../lib/i18n";
 import { siteUrl } from "../lib/site";
 import { EN, ZH, languageItem, openLanguageMenu, routeIn } from "./helpers";
@@ -33,7 +33,7 @@ const PARITY_ROUTES = [
 ] as const;
 
 for (const logical of PARITY_ROUTES) {
-  test(`${logical} switches between English root and Chinese mirror`, async ({ page }) => {
+  const switchLocale = async ({ page }: { page: Page }) => {
     const enPath = routeIn("en", logical);
     const zhPath = routeIn("zh-CN", logical);
 
@@ -70,7 +70,16 @@ for (const logical of PARITY_ROUTES) {
 
     await expect(page).toHaveURL(`${BASE_URL}${enPath}`);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  });
+  };
+  if (logical === "/docs/components/button") {
+    test(
+      `${logical} switches between English root and Chinese mirror`,
+      { tag: "@smoke" },
+      switchLocale,
+    );
+  } else {
+    test(`${logical} switches between English root and Chinese mirror`, switchLocale);
+  }
 }
 
 test.describe("no automatic locale redirect", () => {
