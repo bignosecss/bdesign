@@ -16,6 +16,7 @@ const ruleTester = new RuleTester({
 });
 
 const tsx = (code) => ({ code, filename: "fixture.tsx" });
+const patternFile = "apps/docs/components/pattern-demos/ai-demo.demo.tsx";
 const component = (code, filename = "packages/react/src/components/Demo/Demo.tsx") => ({
   code,
   filename,
@@ -345,6 +346,249 @@ describe("bdesign/reduced-motion", () => {
           }`,
         ),
         errors: [{ message: /without motion-reduce:transition-none/ }],
+      },
+    ],
+  });
+});
+
+describe("bdesign/no-raw-color", () => {
+  ruleTester.run("no-raw-color", plugin.rules["no-raw-color"], {
+    valid: [
+      tsx(
+        `export const styles = { wrap: "text-content-primary bg-surface-default border-border-default" };`,
+      ),
+      tsx(`// #ff0000 and rgb(0 0 0) in a comment are ignored
+        export const token = "var(--content-primary)";`),
+    ],
+    invalid: [
+      {
+        ...tsx(`export const styles = { color: "#ff0000", shadow: "rgba(0, 0, 0, 0.4)" };`),
+        errors: [
+          { message: /no-raw-color: raw color "#ff0000".*DESIGN\.md/ },
+          { message: /raw color "rgba\("/ },
+        ],
+      },
+      {
+        ...tsx(`export const accents = ["hsl(300 50% 50%)", "oklch(0.6 0.1 300)"];`),
+        errors: [{ message: /raw color "hsl\("/ }, { message: /raw color "oklch\("/ }],
+      },
+      {
+        ...tsx(`export function Swatch() {
+          return <span style={{ background: "#fff" }} />;
+        }`),
+        errors: [{ message: /no-raw-color: raw color "#fff".*semantic token for that role/ }],
+      },
+    ],
+  });
+});
+
+describe("bdesign/no-style-props", () => {
+  ruleTester.run("no-style-props", plugin.rules["no-style-props"], {
+    valid: [
+      component(`export type DemoProps = ComponentProps<"button"> & {
+        variant?: "filled" | "text";
+        size?: "sm" | "md";
+        className?: string;
+      };`),
+      component(`export interface DemoProps extends ComponentProps<"button"> { label: string }`),
+      component(`export type DemoStyle = { color: string; padding: number };`),
+      component(
+        `export type DemoProps = { color: string };`,
+        "packages/react/src/components/Demo/Demo.demo.tsx",
+      ),
+      component(`export type DemoProps = { color: string };`, "packages/react/src/lib/Helper.tsx"),
+    ],
+    invalid: [
+      {
+        ...component(`export type DemoProps = ComponentProps<"button"> & {
+          color?: string;
+          paddingX?: number;
+          fontSize?: string;
+          variant?: "filled";
+        };`),
+        errors: [
+          {
+            message: /no-style-props: style prop "color".*DESIGN\.md Components.*expose a role/,
+          },
+          { message: /style prop "paddingX"/ },
+          { message: /style prop "fontSize"/ },
+        ],
+      },
+      {
+        ...component(
+          `export type DemoProps = ({ backgroundColor: string }) & { lineHeight: number };`,
+        ),
+        errors: [
+          { message: /style prop "backgroundColor"/ },
+          { message: /style prop "lineHeight"/ },
+        ],
+      },
+      {
+        ...component(
+          `export interface DemoProps { borderRadius: string; marginTop: number; label: string }`,
+        ),
+        errors: [{ message: /style prop "borderRadius"/ }, { message: /style prop "marginTop"/ }],
+      },
+      {
+        ...component(`export type DemoProps = { "margin": number };`),
+        errors: [{ message: /style prop "margin"/ }],
+      },
+    ],
+  });
+});
+
+describe("bdesign/control-shape", () => {
+  ruleTester.run("control-shape", plugin.rules["control-shape"], {
+    valid: [
+      component(`export function Demo() { return <Button>Save</Button>; }`),
+      component(
+        `export function Demo() { return <IconButton aria-label="Copy" className="size-7" />; }`,
+      ),
+      component(`export function Demo() { return <button className="rounded-full px-3" />; }`),
+      component(
+        `export function Demo() {
+          return (
+            <button data-shape="surface" className="rounded-sm p-2">
+              <span>Swatch</span>
+            </button>
+          );
+        }`,
+      ),
+      component(
+        `export function Demo() {
+          return (
+            <Button className={cn("px-2", active && "md:px-4")}>Save</Button>
+          );
+        }`,
+      ),
+      component(
+        `export function Demo() { return <Button className="rounded-md">Save</Button>; }`,
+        "packages/react/src/components/Demo/Demo.test.tsx",
+      ),
+    ],
+    invalid: [
+      {
+        ...component(
+          `export function Demo() { return <Button className="rounded-md px-2">Save</Button>; }`,
+        ),
+        errors: [
+          {
+            message:
+              /control-shape: Button cannot override control shape with "rounded-md".*DESIGN\.md Shapes/,
+          },
+        ],
+      },
+      {
+        ...component(
+          `export function Demo() {
+            return (
+              <IconButton
+                aria-label="Copy"
+                className={cn("size-7", active && "sm:rounded-sm")}
+              />
+            );
+          }`,
+        ),
+        errors: [
+          {
+            message: /control-shape: IconButton cannot override control shape with "rounded-sm"/,
+          },
+        ],
+      },
+      {
+        ...component(
+          `export function Demo() { return <button className="rounded-md px-2">Expand</button>; }`,
+        ),
+        errors: [
+          {
+            message: /control-shape: raw <button> uses "rounded-md".*DESIGN\.md Shapes/,
+          },
+        ],
+      },
+      {
+        ...component(
+          `export function Page() { return <button className="rounded-lg">Go</button>; }`,
+          "apps/docs/app/page.tsx",
+        ),
+        errors: [{ message: /raw <button> uses "rounded-lg"/ }],
+      },
+    ],
+  });
+});
+
+describe("bdesign/ai-pattern-streaming", () => {
+  const pattern = (code, filename = patternFile) => ({ code, filename });
+  ruleTester.run("ai-pattern-streaming", plugin.rules["ai-pattern-streaming"], {
+    valid: [
+      pattern(
+        `export function Demo() { return <Markdown streaming={streaming} caret={false}>Hi</Markdown>; }`,
+      ),
+      pattern(`export function Demo() { return <Markdown streaming={false}>Hi</Markdown>; }`),
+      pattern(
+        `export function Demo() { return <StreamingText variant="blur-in" streaming={segments} caret={false} />; }`,
+      ),
+      pattern(`export function Demo() { return <StreamingText variant="blur-in" text="Hi" />; }`),
+      pattern(
+        `export function Demo() { return <Reasoning streaming={false}>Thinking</Reasoning>; }`,
+      ),
+      pattern(`export function Demo() { return <Terminal streaming={false} lines={lines} />; }`),
+      pattern(
+        `export function Demo() { return <Markdown streaming>Hi</Markdown>; }`,
+        "packages/react/src/components/Markdown/Markdown.demo.tsx",
+      ),
+      pattern(
+        `export function Demo() { return <StreamingText variant="typewriter" text="Hi" />; }`,
+        "apps/docs/components/pattern-demos/other.demo.tsx",
+      ),
+    ],
+    invalid: [
+      {
+        ...pattern(
+          `export function Demo() { return <Markdown streaming={streaming}>Hi</Markdown>; }`,
+        ),
+        errors: [
+          {
+            message:
+              /ai-pattern-streaming: AI Pattern demo streams Markdown without caret=\{false\}.*DESIGN\.md/,
+          },
+        ],
+      },
+      {
+        ...pattern(
+          `export function Demo() { return <StreamingText variant="blur-in" streaming={segments} />; }`,
+        ),
+        errors: [{ message: /streams StreamingText without caret=\{false\}/ }],
+      },
+      {
+        ...pattern(
+          `export function Demo() { return <StreamingText variant="typewriter" text="Hi" />; }`,
+        ),
+        errors: [{ message: /variant="typewriter".*DESIGN\.md/ }],
+      },
+      {
+        ...pattern(
+          `export function Demo() { return <StreamingText variant="caret" text="Hi" />; }`,
+        ),
+        errors: [{ message: /variant="caret"/ }],
+      },
+      {
+        ...pattern(
+          `export function Demo() { return <Reasoning streaming={active}>Thinking</Reasoning>; }`,
+        ),
+        errors: [{ message: /Reasoning without streaming=\{false\}/ }],
+      },
+      {
+        ...pattern(
+          `export function Demo() { return <Terminal streaming={visible} lines={lines} />; }`,
+        ),
+        errors: [{ message: /streams Terminal output with a caret/ }],
+      },
+      {
+        ...pattern(
+          `export function Demo() { return <Reasoning>Thinking</Reasoning>; }`,
+          "apps/docs/components/pattern-demos/ai-demo.demo.en.tsx",
+        ),
+        errors: [{ message: /Reasoning without streaming=\{false\}/ }],
       },
     ],
   });

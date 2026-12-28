@@ -6,19 +6,22 @@
  *   Component.tsx, Component.meta.json, Component.demo.tsx, Component.test.tsx, index.ts
  *
  * It also enforces the rules that are cheap to verify from source:
- *   - required meta fields, and a named alternative for every "don't use" case
- *   - meta.variants keys exist in the component source
- *   - meta.tokens resolve to generated CSS variables
- *   - no raw colors, no primitive tokens in component code
- *   - components expose roles (variant/size/tone); style props such as color or padding are
- *     rejected when declared directly on their `*Props` types (inherited HTML attributes not checked)
+ *   - meta.json matches scripts/meta.schema.json (required fields, field types, exact key set,
+ *     and a named alternative for every "don't use" case), validated by meta-schema.mjs
+ *   - meta.name matches the directory
+ *   - meta.variants/sizes/tones keys exist in the component source in both directions
+ *   - meta.defaults values are documented options and meta.tokens resolve to generated CSS variables
  *   - the documented example only uses declared variants
  *   - active source, docs, tests and generated files use native Base UI composition only
+ *
+ * Per-file TS/TSX source rules (style props on *Props, raw colors, primitive utilities, raw
+ * typography, shape/AI-pattern contracts and motion rules) are enforced by the repo-local ESLint
+ * plugin in tools/eslint-plugin-bdesign through `pnpm lint`.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import ts from "typescript";
+import { validateComponentMeta } from "./meta-schema.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PKG_DIR = join(HERE, "..");
@@ -65,84 +68,7 @@ for (const name of Object.keys(tokensJson.motion ?? {})) {
   knownVars.add(`--motion-${name}-timing-function`);
 }
 
-const REQUIRED_META = [
-  "name",
-  "category",
-  "status",
-  "whenToUse",
-  "whenNotToUse",
-  "limits",
-  "example",
-  "tokens",
-];
-
-const RAW_COLOR = /(#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\()/;
-const PRIMITIVE_UTILITY = /\b(?:bg|text|border|ring|outline|fill|stroke)-primitive-/;
-const STYLE_PROPS = new Set([
-  "background",
-  "backgroundColor",
-  "borderRadius",
-  "color",
-  "fontFamily",
-  "fontSize",
-  "fontWeight",
-  "gap",
-  "letterSpacing",
-  "lineHeight",
-  "margin",
-  "marginBottom",
-  "marginLeft",
-  "marginRight",
-  "marginTop",
-  "marginX",
-  "marginY",
-  "padding",
-  "paddingBottom",
-  "paddingLeft",
-  "paddingRight",
-  "paddingTop",
-  "paddingX",
-  "paddingY",
-]);
-
-/** Style props declared directly on exported `*Props` types (intersection members included). */
-function declaredStyleProps(file, source) {
-  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  const found = [];
-
-  const collect = (type, out) => {
-    if (ts.isParenthesizedTypeNode(type)) collect(type.type, out);
-    else if (ts.isIntersectionTypeNode(type)) for (const part of type.types) collect(part, out);
-    else if (ts.isTypeLiteralNode(type)) {
-      for (const member of type.members) {
-        if (!ts.isPropertySignature(member)) continue;
-        const name =
-          ts.isIdentifier(member.name) || ts.isStringLiteral(member.name) ? member.name.text : null;
-        if (name && STYLE_PROPS.has(name)) out.push(name);
-      }
-    }
-  };
-
-  for (const statement of sf.statements) {
-    if (!(ts.isTypeAliasDeclaration(statement) || ts.isInterfaceDeclaration(statement))) continue;
-    if (!statement.name.text.endsWith("Props")) continue;
-    const names = [];
-    if (ts.isTypeAliasDeclaration(statement)) collect(statement.type, names);
-    else {
-      for (const member of statement.members) {
-        if (
-          ts.isPropertySignature(member) &&
-          ts.isIdentifier(member.name) &&
-          STYLE_PROPS.has(member.name.text)
-        ) {
-          names.push(member.name.text);
-        }
-      }
-    }
-    found.push(...names);
-  }
-  return found;
-}
+const META_SCHEMA = JSON.parse(readFileSync(join(HERE, "meta.schema.json"), "utf8"));
 
 for (const dir of dirs) {
   const base = join(COMPONENTS_DIR, dir);
@@ -167,26 +93,14 @@ for (const dir of dirs) {
     continue;
   }
 
-  for (const field of REQUIRED_META) {
-    if (!(field in meta)) errors.push(`${dir}: meta.json is missing "${field}"`);
+  const schemaErrors = validateComponentMeta(meta, META_SCHEMA);
+  if (schemaErrors.length > 0) {
+    for (const error of schemaErrors) errors.push(`${dir}: meta.json: ${error}`);
+    continue;
   }
 
   if (meta.name !== dir)
     errors.push(`${dir}: meta.name "${meta.name}" does not match the directory`);
-
-  if (!Array.isArray(meta.whenNotToUse) || meta.whenNotToUse.length === 0) {
-    errors.push(`${dir}: whenNotToUse must contain at least one case`);
-  } else {
-    for (const [index, entry] of meta.whenNotToUse.entries()) {
-      if (!entry.case || !entry.useInstead) {
-        errors.push(`${dir}: whenNotToUse[${index}] must name both "case" and "useInstead"`);
-      }
-    }
-  }
-
-  if (!meta.limits || Object.keys(meta.limits).length === 0) {
-    errors.push(`${dir}: limits must not be empty`);
-  }
 
   const source = readFileSync(files.tsx, "utf8");
 
@@ -247,20 +161,6 @@ for (const dir of dirs) {
     }
   }
 
-  if (RAW_COLOR.test(source)) {
-    const match = source.match(RAW_COLOR)?.[0];
-    errors.push(`${dir}: raw color "${match}" in component source; use a semantic token`);
-  }
-  if (PRIMITIVE_UTILITY.test(source)) {
-    errors.push(`${dir}: primitive utility in component source; use a semantic token`);
-  }
-
-  for (const prop of declaredStyleProps(files.tsx, source)) {
-    errors.push(
-      `${dir}: style prop "${prop}" in ${dir}.tsx — expose a role (variant/size/tone) instead`,
-    );
-  }
-
   const exampleVariants = [...String(meta.example).matchAll(/variant="([^"]+)"/g)].map(
     (match) => match[1],
   );
@@ -273,9 +173,6 @@ for (const dir of dirs) {
   if (files.demo && existsSync(files.demo)) {
     const demo = readFileSync(files.demo, "utf8");
     if (!/export const/.test(demo)) errors.push(`${dir}: demo.tsx exports no examples`);
-    if (PRIMITIVE_UTILITY.test(demo)) {
-      errors.push(`${dir}: demo.tsx uses a primitive utility`);
-    }
   }
 }
 

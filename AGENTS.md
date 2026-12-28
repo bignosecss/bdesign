@@ -16,13 +16,14 @@ decisions and skills live in [docs/README.md](docs/README.md).
 
 ## Verification
 
-[docs/verification.md](docs/verification.md) is the canonical verification matrix, command table,
-change-path checks and rule-to-gate mapping. Run `pnpm verify:edit` (T0; `--staged` for staged
-files) after every edit, `pnpm verify:fast` (T1) before committing or pushing, `pnpm verify:pr`
-(T2) before a PR, and `pnpm verify:release` (T3) before a release. A change is done when T0/T1 pass
-locally, T2 passes before the PR, CI full gate including full e2e passes before merge, and release
-adds `pnpm seo:gate --validator-ssh <host>` with a reachable validator host. Never use `test.skip`
-to get a green run; when a gate fails, fix the source, never the gate.
+[docs/verification.md](docs/verification.md) is the canonical matrix, command table, hook/CI
+contract and rule-to-gate mapping. Run `pnpm verify:edit` (T0; `--staged` for staged files) after
+every edit, `pnpm verify:fast` (T1) before committing or pushing, `pnpm verify:pr` (T2) before a PR,
+and `pnpm verify:release` (T3) before a release. `pnpm hooks:install` enables the native pre-commit
+hook; CI is authoritative. A change is done when T0/T1 pass locally, T2 passes before the PR, and
+CI's full gate including full e2e passes before merge; release adds
+`pnpm seo:gate --validator-ssh <host>` with a reachable validator host. Never use `test.skip` to get
+a green run; when a gate fails, fix the source, never the gate.
 
 ## Invariants
 
@@ -30,15 +31,12 @@ to get a green run; when a gate fails, fix the source, never the gate.
   and run `pnpm build`.
 - Generated docs files `apps/docs/lib/registry.ts`, `demo-map.ts` and `pattern-registry.ts` are
   refreshed with `pnpm --filter @pterosaurscannotfly/docs registry`; never hand-edit them.
-- Components expose roles (`variant`, `size`, `tone`, `state`), never style props such as `color`,
-  `padding` or `fontSize` declared on `*Props`; inherited HTML attributes are not checked.
 - Every component directory ships `Component.tsx`, `Component.meta.json`, `Component.demo.tsx`,
-  `Component.test.tsx`, `index.ts`; metadata and source agree in both directions.
-- Consume colors, typography and motion through semantic or component tokens and bdesign role
-  utilities; never use raw colors (`#hex`, `rgb()`, `hsl()`, `oklch()`) in app or component source.
-  The per-file Tailwind rules — primitive utilities, raw typography, Tailwind v4 transition
-  properties and `prefers-reduced-motion` neutralisers — live in the repo-local ESLint plugin
-  (`pnpm lint`) and the `.css` scans in `pnpm check`; see [docs/verification.md](docs/verification.md).
+  `Component.test.tsx`, `index.ts`; metadata satisfies `packages/react/scripts/meta.schema.json`
+  and agrees with source in both directions.
+- Consume colors, typography and motion through semantic or component tokens; per-file TS/TSX rules
+  live in the repo-local ESLint plugin (`pnpm lint`), with the rule-to-gate map in
+  [docs/verification.md](docs/verification.md).
 - Durable docs belong in the [docs map](docs/README.md), one fact per home. Plans, phase reports
   and status notes stay in git history and issues, not in tracked docs.
 

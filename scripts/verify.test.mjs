@@ -9,6 +9,7 @@ test("planFast maps changed paths to the documented package/rule groups", () => 
     "packages/react/src/components/Button/Button.tsx",
     "apps/docs/content/en/home.json",
     "scripts/check-context.mjs",
+    ".githooks/pre-commit",
     "tools/eslint-plugin-bdesign/index.mjs",
     "README.md",
   ]);
