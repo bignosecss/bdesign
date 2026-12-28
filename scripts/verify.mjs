@@ -459,17 +459,24 @@ export function runFast({ files } = {}) {
   const editStatus = runEdit({ files: changed });
   if (editStatus !== 0) return editStatus;
   const plan = planFast(changed);
-  console.log(
-    `\nverify:fast — affected: ${plan.map((group) => `${group.id} (${group.files.length})`).join(", ")}`,
-  );
+  const steps = [];
+  const seen = new Set();
   for (const group of plan) {
-    console.log(`\nverify:fast · ${group.label}: ${formatFileList(group.files)}`);
     for (const step of group.commands) {
-      const status = runStep(step);
-      if (status !== 0) {
-        console.error(`verify:fast failed in ${group.id} at \`${step.label}\` (exit ${status}).`);
-        return status;
-      }
+      const key = step.argv.join("\u0000");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      steps.push(step);
+    }
+  }
+  console.log(
+    `\nverify:fast — affected: ${plan.map((group) => `${group.id} (${group.files.length})`).join(", ")}; ${steps.length} command(s)`,
+  );
+  for (const step of steps) {
+    const status = runStep(step);
+    if (status !== 0) {
+      console.error(`verify:fast failed at \`${step.label}\` (exit ${status}).`);
+      return status;
     }
   }
   console.log("\nverify:fast passed.");
