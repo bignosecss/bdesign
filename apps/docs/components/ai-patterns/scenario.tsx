@@ -211,7 +211,7 @@ export function useScriptedScenario(transitions: ScenarioTransition[]): Scenario
  * gate and motion state for tests and reduced-motion CSS. Under reduced motion
  * the strip adds Play before the first step and Next step while stepping; at a
  * manual gate the scenario's own decision controls take over, and the
- * DemoPreview frame owns the always-visible Replay control.
+ * DemoPreview frame owns the Replay control.
  */
 export function ScenarioStage({
   slug,

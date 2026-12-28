@@ -1398,7 +1398,7 @@ test.describe("docs information architecture", () => {
     await expect(previews).toHaveCount(3);
     const inline = previews.filter({ hasText: "Waiting for review" });
     await expect(inline.getByRole("img", { name: "Waiting for review" })).toHaveCount(0);
-    await expect(inline.locator('[aria-hidden="true"]')).toHaveCount(1);
+    await expect(inline.locator('span[aria-hidden="true"]')).toHaveCount(1);
     await expect(inline.getByText("Waiting for review", { exact: true })).toHaveCount(1);
     await expect(previews.getByRole("img", { name: "Online" })).toBeVisible();
   });

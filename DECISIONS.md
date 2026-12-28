@@ -720,7 +720,39 @@ loop, or a third consumer package needs shared pipelines.
   `0.5.1` link to their `CHANGELOG.md` anchors because they have no `v0.5.x` tags. Search, filters,
   RSS and embedded demos remain out of scope until the release volume justifies them.
 
-## D45 — Docs search is a bdesign index panel over a cleaned static Pagefind index (2026-12-28)
+## D45 — Demo preview is one framed panel with Preview / Code tabs above it (2026-12-28)
+
+- **Choice:** `DemoPreview` stacks an H3 title, a text-only Preview / Code tab row and one
+  bordered frame: the preview stage is centred with `min-h-48` (192px), `pt-16 pb-8` and its actions
+  floating in the top-right corner; the copy action is a `ghost` toolbar `Button` with its
+  icon and label swapped in place (stacked labels hold the width) and reset is an icon-only
+  `IconButton` (a labelled text `Button` when pattern stages pass a replay label). The
+  code view shares the frame: a 44px header carries a `TS` badge, the demo's repository path and a
+  copy `IconButton`, and the source renders on `surface.default` with CSS-counter line numbers and a
+  288px scroll cap. Both panels stay mounted so preview state survives a tab switch. `data-md-code`
+  sits on the code-only scroll region, and `data-demo-code` scopes the numbered-source CSS.
+  Examples sit 40px apart. `DemoRenderer`, `PatternView` and `AiPatternView` pass the repository path
+  derived from the component or pattern file naming convention.
+- **Alternative:** prototype directions rejected: Peek (3-line code peek under the stage), Footer
+  (44px disclosure bar with no code preview), Open (code always visible below the preview), Split
+  (two-column desktop with code beside the preview) and Bare (frameless stage with ghost icon
+  controls and a separate code panel); keep the old in-card header with underlined tabs, a measured
+  equal-height code panel and a text `Copy code` / `Reset` row.
+- **Reason:** the chosen direction mirrors the reference docs pattern and won the prototype review:
+  one border frames the work, tabs read as view labels rather than toolbar chrome, actions stay
+  inside the frame without a header bar, and the code view reads like a file with its path and line
+  numbers. The preview actions are toolbar chrome, so both use `ghost`; a `tonal` or `filled`
+  action would fill every example with accent color and compete with the demo itself. The centred
+  minimum-height stage fits small buttons and taller form demos without a 384px empty canvas, and
+  keeping panels mounted preserves input state across tabs.
+- **Cost:** switching to Code can grow the frame when source exceeds the 192px minimum (long demos
+  scroll inside 288px), pushing following content down; every example shows the reset icon even
+  when its demo is stateless; the tab row adds 40px per example; the two preview copy controls use
+  `useCopyState` directly instead of rendering the shared `CopyButton`; line numbers are generated
+  content, not selectable text; and renaming a demo file requires updating the path convention in
+  the three callers.
+
+## D46 — Docs search is a bdesign index panel over a cleaned static Pagefind index (2026-12-28)
 
 - **Choice:** the docs header opens a custom search panel (not Pagefind's legacy UI) built on Base UI
   `Dialog`, `Button`, `IconButton` and bdesign tokens: 40rem input-first palette, sr-only dialog
