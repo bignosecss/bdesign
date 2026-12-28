@@ -883,6 +883,7 @@ if (!existsSync(searchSitePath)) {
   for (const selector of [
     "[hidden]",
     "[data-demo-preview]",
+    "[data-demo]",
     "[data-registry-list]",
     "[data-registry-detail]",
   ]) {

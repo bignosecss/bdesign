@@ -97,7 +97,7 @@ const PAGES = [
 /** @type {Record<string, string>} */
 const CONTENT = {
   "/docs/components/button/":
-    "Button. Triggers an action; use a link for navigation. Installation. pnpm dlx shadcn@latest add @bdesign/button. Props. variant, size, render.",
+    "Button. Triggers an action; use a link for navigation. Example. Installation. pnpm dlx shadcn@latest add @bdesign/button. Props. variant, size, render.",
   "/docs/components/dialog/":
     "Dialog. Modal dialog whose focus trap, Escape, scroll lock and aria-modal come from the base component. Props. trap-focus keeps focus trapped inside the dialog. Accessibility. Focus returns to the trigger.",
   "/docs/components/toast/":
@@ -105,7 +105,7 @@ const CONTENT = {
   "/docs/components/card/": "Card. Groups related content. Tokens. --card-radius.",
   "/docs/components/prompt-input/":
     "PromptInput. Agent composer with queued follow-ups and attachments.",
-  "/docs/components/": "Components. Browse all components.",
+  "/docs/components/": "Components. Example docs pages. Browse all components.",
   "/docs/foundations/radius/": "Radius. Radius steps named by size and their nesting rules.",
   "/docs/resources/changelog/":
     "Changelog. v0.7.0 Role names for agent chat. Reduced motion and motion easing changes.",
@@ -338,6 +338,77 @@ test("CJK phrase queries match adjacent bigrams when the exact phrase is not con
   assert.equal(response.results[0]?.url, "/zh/docs/components/chat/");
   const nonsense = await engine.search("天马行空");
   assert.equal(nonsense.results.length, 0);
+});
+
+test("stopword-only and single-character queries still search", async () => {
+  const en = engineFor({ pages: PAGES, content: CONTENT });
+  for (const query of ["how to use", "use", "example", "docs"]) {
+    const response = await en.search(query);
+    assert.ok(response.results.length > 0, `expected results for ${query}`);
+  }
+  const zh = engineFor({ pages: ZH_PAGES, content: ZH_CONTENT });
+  const single = await zh.search("圆");
+  assert.ok(single.results.length > 0, "expected results for a single Han character");
+  assert.equal(single.results[0]?.url, "/zh/docs/foundations/radius/");
+});
+
+test("CJK typo correction does not rewrite valid short words or different first characters", async () => {
+  const en = engineFor({ pages: PAGES, content: CONTENT });
+  assert.equal((await en.search("浅色模式")).fuzzy, null);
+  assert.equal((await en.search("表格")).fuzzy, null);
+  const zh = engineFor({ pages: ZH_PAGES, content: ZH_CONTENT });
+  assert.equal((await zh.search("对化框")).fuzzy, "对话框");
+});
+
+test("section snippets decode HTML entities", async () => {
+  const engine = engineFor({
+    pages: PAGES,
+    content: CONTENT,
+    sections: {
+      "/docs/components/dialog/": [
+        {
+          id: "props",
+          title: "Props",
+          excerpt: "Dialog focus trap uses &lt;Dialog&gt; &amp; &quot;Save&quot;.",
+        },
+      ],
+    },
+  });
+  const response = await engine.search("dialog focus trap");
+  assert.equal(
+    response.results[0]?.sections[0]?.snippet,
+    'Dialog focus trap uses <Dialog> & "Save".',
+  );
+});
+
+test("search and fragment failures reject instead of resolving as zero results", async () => {
+  const failingSearch = {
+    options: () => null,
+    init: () => null,
+    search: async () => {
+      throw new Error("offline");
+    },
+  };
+  const searchEngine = createSearchEngine({ pf: failingSearch, pages: PAGES });
+  await assert.rejects(searchEngine.search("button"), /Search is unavailable/);
+
+  const failingData = {
+    options: () => null,
+    init: () => null,
+    search: async () => ({
+      results: [
+        {
+          id: "button",
+          score: 1,
+          data: async () => {
+            throw new Error("fragment missing");
+          },
+        },
+      ],
+    }),
+  };
+  const dataEngine = createSearchEngine({ pf: failingData, pages: PAGES });
+  await assert.rejects(dataEngine.search("button"), /could not be loaded/);
 });
 
 test("result groups preserve the ranking order", async () => {

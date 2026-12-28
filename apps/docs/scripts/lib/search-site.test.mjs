@@ -56,7 +56,7 @@ test("transformSearchHtml adds weights, metadata and strips generated ids in the
     <div data-pagefind-body>
       <article>
         <header><h1>Button</h1><p>Triggers an action; use a link for navigation.</p></header>
-        <section><h2 id="usage">Usage</h2><p>Body.</p><button id="base-ui-_R_1">Copy</button><div id="_R_2abc"></div></section>
+        <section><h2 id="usage">Usage</h2><h3 id="_R_heading">Generated heading</h3><p>Body.</p><button id="base-ui-_R_1">Copy</button><div id="_R_2abc"></div></section>
       </article>
     </div>
   </body></html>`;
@@ -69,6 +69,7 @@ test("transformSearchHtml adds weights, metadata and strips generated ids in the
   assert.ok(out.includes('id="usage"'), "authored heading anchors survive");
   assert.ok(!out.includes('id="base-ui-_R_1"'));
   assert.ok(!out.includes('id="_R_2abc"'));
+  assert.ok(!out.includes('id="_R_heading"'), "generated heading ids are removed too");
   assert.ok(out.includes('id="base-ui-keep"'), "ids outside the indexed root are left alone");
   assert.ok(html.includes('id="base-ui-_R_1"'), "the source string is not mutated");
   assert.deepEqual(page, {
@@ -90,9 +91,11 @@ test("exclude selectors remove hidden panels, workbench lists and UI buttons", (
   for (const selector of [
     "[hidden]",
     "[data-demo-preview]",
+    "[data-demo]",
     "[data-registry-list]",
     "[data-registry-detail]",
     "button",
+    "select",
   ]) {
     assert.ok(SEARCH_EXCLUDE_SELECTORS.includes(selector), selector);
   }

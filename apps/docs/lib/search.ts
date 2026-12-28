@@ -146,12 +146,57 @@ const normalizeText = (value: unknown): string =>
     .replace(/[\u200b\u200c\u200d]/g, "")
     .replace(/\s+/g, " ");
 
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+};
+
+/** Decode the HTML entities Pagefind leaves in plain excerpts and content. */
+function decodeEntities(value: string): string {
+  return value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, body: string) => {
+    if (body.startsWith("#x") || body.startsWith("#X")) {
+      const code = Number.parseInt(body.slice(2), 16);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff
+        ? String.fromCodePoint(code)
+        : match;
+    }
+    if (body.startsWith("#")) {
+      const code = Number.parseInt(body.slice(1), 10);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff
+        ? String.fromCodePoint(code)
+        : match;
+    }
+    return NAMED_ENTITIES[body.toLowerCase()] ?? match;
+  });
+}
+
 const cleanDisplay = (value: unknown): string =>
-  String(value ?? "")
-    .normalize("NFKC")
-    .replace(/[\u200b\u200c\u200d]/g, "")
+  decodeEntities(
+    String(value ?? "")
+      .normalize("NFKC")
+      .replace(/[\u200b\u200c\u200d]/g, ""),
+  )
     .replace(/\s+/g, " ")
     .trim();
+
+/** Slice without splitting a surrogate pair at either edge. */
+function safeSlice(text: string, start: number, end: number): string {
+  let from = Math.max(0, Math.min(start, text.length));
+  let to = Math.max(from, Math.min(end, text.length));
+  if (from > 0 && from < text.length) {
+    const code = text.charCodeAt(from);
+    if (code >= 0xdc00 && code <= 0xdfff) from -= 1;
+  }
+  if (to > from && to < text.length) {
+    const code = text.charCodeAt(to);
+    if (code >= 0xdc00 && code <= 0xdfff) to += 1;
+  }
+  return text.slice(from, to);
+}
 
 const compact = (value: string): string => normalize(value).replace(/[^\p{L}\p{N}]/gu, "");
 const stripZhSuffix = (value: string): string =>
@@ -167,9 +212,9 @@ const stem = (token: string): string => {
 
 /**
  * How much of a term appears in normalized text (0–1). Latin terms and exact
- * CJK phrases score 1; longer CJK terms also match when at least half of their
+ * CJK phrases score 1; longer CJK terms also match when at least 60% of their
  * adjacent bigrams appear, so "对话布局" finds "对话的布局" without requiring
- * whitespace segmentation.
+ * whitespace segmentation, while a 3-character term needs both bigrams.
  */
 function textCoverage(text: string, term: string): number {
   if (!text || !term) return 0;
@@ -182,7 +227,7 @@ function textCoverage(text: string, term: string): number {
     }
     const hits = bigrams.filter((bigram) => text.includes(bigram)).length;
     const ratio = hits / bigrams.length;
-    return ratio >= 0.5 ? ratio : 0;
+    return ratio >= 0.6 ? ratio : 0;
   }
   return 0;
 }
@@ -349,7 +394,9 @@ export function createSearchEngine({
   function correctToken(token: string): string | null {
     if (/\d/.test(token)) return null;
     const isCjk = HAS_CJK(token);
-    const minLength = isCjk ? 2 : 4;
+    // CJK typos need three characters and the same first character so valid short
+    // words (表格 vs 表单, 浅色模式 vs 深色模式) are never rewritten.
+    const minLength = isCjk ? 3 : 4;
     if (token.length < minLength) return null;
     const list = isCjk ? vocabCjk : vocabLatin;
     if (list.includes(token)) return token;
@@ -364,7 +411,7 @@ export function createSearchEngine({
       }
     }
     if (best && bestDistance === 1) {
-      if (!isCjk && token[0] !== best[0]) return null;
+      if (token[0] !== best[0] || token.at(-1) !== best.at(-1)) return null;
       return best;
     }
     return null;
@@ -411,6 +458,19 @@ export function createSearchEngine({
       corrected ? expandAliases(corrected) : "",
     );
     const groups = [originalTerms, canonicalTerms].filter((group) => group.length > 0);
+    if (groups.length === 0) {
+      // Queries made only of filler words ("how to use") or one Han character
+      // ("圆") still need a term group; otherwise every candidate is filtered out
+      // as a nonsense match and the panel reports "No results".
+      const fallback = [
+        ...new Set([
+          ...tokenize(original),
+          ...tokenize(expanded),
+          ...(corrected ? tokenize(corrected) : []),
+        ]),
+      ];
+      if (fallback.length > 0) groups.push(fallback);
+    }
     const cjkOriginal = originalTerms.filter((token) => HAS_CJK(token));
     if (cjkOriginal.length > 0 && canonicalTerms.length > 0) {
       groups.push([...cjkOriginal, ...canonicalTerms]);
@@ -625,7 +685,7 @@ export function createSearchEngine({
       const space = text.lastIndexOf(" ", end);
       if (space > 100) end = space;
     }
-    let out = text.slice(start, end).trim();
+    let out = safeSlice(text, start, end).trim();
     if (start > 0) out = `…${out}`;
     if (end < text.length) out = `${out}…`;
     return out;
@@ -633,7 +693,7 @@ export function createSearchEngine({
 
   function cleanPlainExcerpt(raw: string): string {
     const text = cleanDisplay(String(raw || "").replace(/<[^>]+>/g, ""));
-    return text.slice(0, 150);
+    return safeSlice(text, 0, 150);
   }
 
   async function search(
@@ -717,12 +777,17 @@ export function createSearchEngine({
       variants.map(async (variant) => {
         try {
           const response = await pf.search(variant.text);
-          return { variant, results: response.results.slice(0, variant.take) };
+          return { variant, results: response.results.slice(0, variant.take), failed: false };
         } catch {
-          return { variant, results: [] };
+          return { variant, results: [], failed: true };
         }
       }),
     );
+    if (searches.length > 0 && searches.every((search) => search.failed)) {
+      // A broken Pagefind runtime must surface as the retryable error state, not
+      // as a silent "No results" for every query.
+      throw new Error("Search is unavailable.");
+    }
     for (const { variant, results } of searches) {
       for (const result of results) {
         let entry = found.get(result.id);
@@ -745,6 +810,9 @@ export function createSearchEngine({
         }
       }),
     );
+    if (found.size > 0 && loaded.every((entry) => entry === null)) {
+      throw new Error("Search results could not be loaded.");
+    }
     const byUrl = new Map<string, Candidate>();
     for (const entry of loaded) {
       if (!entry?.data?.url) continue;
@@ -771,6 +839,8 @@ export function createSearchEngine({
       // or cleaned body; leave nonsense queries in the zero-results state.
       .filter(
         (entry) =>
+          entry.parts.exactRaw ||
+          entry.parts.exactCompact ||
           entry.parts.titleCov > 0 ||
           entry.parts.slugCov > 0 ||
           entry.parts.slugExact ||

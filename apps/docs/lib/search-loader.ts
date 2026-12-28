@@ -14,6 +14,7 @@ export type SearchBundle = {
 };
 
 const PAGEFIND_BASE = "/pagefind/";
+const PRELOAD_TIMEOUT_MS = 1200;
 const pagesFiles: Record<Locale, string> = {
   en: "/search-pages-en.json",
   "zh-CN": "/search-pages-zh.json",
@@ -37,7 +38,7 @@ function loadPagefind(): Promise<PagefindModule> {
       pagefindAttempt === 1
         ? `${PAGEFIND_BASE}pagefind.js`
         : `${PAGEFIND_BASE}pagefind.js?retry=${pagefindAttempt}`;
-    pagefindPromise = (async () => {
+    const attempt = (async () => {
       const runtimeImport = (path: string): Promise<unknown> =>
         import(/* webpackIgnore: true */ /* turbopackIgnore: true */ path);
       const mod = (await runtimeImport(url)) as Partial<PagefindModule> | null;
@@ -51,24 +52,37 @@ function loadPagefind(): Promise<PagefindModule> {
       }
       await mod.options({ basePath: PAGEFIND_BASE });
       await mod.init();
-      // Warm the index while the trigger is hovered/focused or the page is idle;
-      // the first keystroke otherwise pays the index load.
-      try {
-        await mod.preload?.("button");
-      } catch {
-        // Preloading is an optimisation only.
+      // Warm the index while the trigger is hovered or focused; the first
+      // keystroke otherwise pays the index load. Race a stalled preload so the
+      // panel can still open and surface a search error instead of hanging.
+      if (typeof mod.preload === "function") {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        try {
+          await Promise.race([
+            Promise.resolve(mod.preload("button")),
+            new Promise<void>((resolve) => {
+              timer = setTimeout(resolve, PRELOAD_TIMEOUT_MS);
+            }),
+          ]);
+        } catch {
+          // Preloading is an optimisation only; the search call reports failures.
+        } finally {
+          if (timer !== undefined) clearTimeout(timer);
+        }
       }
       return mod as PagefindModule;
     })().catch((error: unknown) => {
-      pagefindPromise = null;
+      if (pagefindPromise === attempt) pagefindPromise = null;
       throw error;
     });
+    pagefindPromise = attempt;
   }
   return pagefindPromise;
 }
 
 async function loadPages(locale: Locale): Promise<SearchPage[]> {
-  const response = await fetch(pagesFiles[locale], { cache: "force-cache" });
+  // Catalogs are unhashed build outputs: revalidate instead of pinning a stale copy.
+  const response = await fetch(pagesFiles[locale], { cache: "no-cache" });
   if (!response.ok) throw new Error("Search pages did not load.");
   const pages = (await response.json()) as unknown;
   if (!Array.isArray(pages)) throw new Error("Search pages are invalid.");
@@ -81,22 +95,27 @@ async function loadPages(locale: Locale): Promise<SearchPage[]> {
  * attempt is evicted so Retry can run again.
  */
 export function loadSearch(locale: Locale, { force = false } = {}): Promise<SearchBundle> {
-  if (force) bundles.delete(locale);
-  let bundle = bundles.get(locale);
-  if (!bundle) {
-    bundle = (async () => {
-      const [pages, pf] = await Promise.all([loadPages(locale), loadPagefind()]);
-      return { pages, engine: createSearchEngine({ pf, pages }) };
-    })().catch((error: unknown) => {
-      bundles.delete(locale);
-      throw error;
-    });
-    bundles.set(locale, bundle);
+  if (force) {
+    bundles.delete(locale);
+    // A failed search can leave Pagefind's worker with a broken index/fragment
+    // fetch; a retry re-imports the module at a fresh URL.
+    pagefindPromise = null;
   }
+  const cached = bundles.get(locale);
+  if (cached) return cached;
+  const bundle = (async () => {
+    const [pages, pf] = await Promise.all([loadPages(locale), loadPagefind()]);
+    return { pages, engine: createSearchEngine({ pf, pages }) };
+  })().catch((error: unknown) => {
+    // A stale failed attempt must not evict a newer Retry attempt.
+    if (bundles.get(locale) === bundle) bundles.delete(locale);
+    throw error;
+  });
+  bundles.set(locale, bundle);
   return bundle;
 }
 
-/** Fire-and-forget warm-up used by trigger hover/focus and the idle timer. */
+/** Fire-and-forget warm-up used by trigger hover/focus. */
 export function preloadSearch(locale: Locale): void {
   void loadSearch(locale).catch(() => {
     // The open/search paths surface the error state; warming is silent.

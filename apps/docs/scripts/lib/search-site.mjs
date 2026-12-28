@@ -21,9 +21,11 @@ export const SEARCH_EXCLUDE_SELECTORS = [
   '[role="tablist"]',
   '[role="tab"]',
   "[data-demo-preview]",
+  "[data-demo]",
   "[data-registry-list]",
   "[data-registry-detail]",
   "button",
+  "select",
   "svg",
 ].join(", ");
 
@@ -162,7 +164,7 @@ export function transformSearchHtml(html, url) {
       }
     }
     const id = attr(node, "id");
-    if (id && GENERATED_ID.test(id) && !/^h[1-6]$/.test(node.tagName ?? "")) {
+    if (id && GENERATED_ID.test(id)) {
       removeIds.push(node);
     }
   });
@@ -194,7 +196,7 @@ export function transformSearchHtml(html, url) {
 }
 
 function htmlFiles(dir, out = []) {
-  for (const name of readdirSync(dir)) {
+  for (const name of readdirSync(dir).sort()) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) htmlFiles(path, out);
     else if (path.endsWith(".html")) out.push(path);
@@ -222,7 +224,7 @@ export function buildSearchSite({ outDir, siteDir }) {
       pages[locale].push(page);
     }
   }
-  const byUrl = (a, b) => a.url.localeCompare(b.url, "en");
+  const byUrl = (a, b) => (a.url < b.url ? -1 : a.url > b.url ? 1 : 0);
   pages.en.sort(byUrl);
   pages.zh.sort(byUrl);
   return pages;

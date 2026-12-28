@@ -108,13 +108,21 @@ function isSearchPage(value: unknown): value is SearchPage {
   );
 }
 
+function isAllowedPageUrl(url: string, locale: Locale): boolean {
+  if (!url.startsWith("/") || url.startsWith("//")) return false;
+  return locale === "zh-CN" ? url.startsWith("/zh/") : url.startsWith("/docs/");
+}
+
 function readRecents(locale: Locale): SearchPage[] {
   try {
     const raw = JSON.parse(
       window.localStorage.getItem(recentStorageKey(locale)) ?? "[]",
     ) as unknown;
     if (!Array.isArray(raw)) return [];
-    return raw.filter(isSearchPage).slice(0, RECENT_LIMIT);
+    return raw
+      .filter(isSearchPage)
+      .filter((page) => isAllowedPageUrl(page.url, locale))
+      .slice(0, RECENT_LIMIT);
   } catch {
     return [];
   }
@@ -163,7 +171,10 @@ function buildSearchView({
 
   if (status === "home") {
     const byUrl = new Map(pages.map((page) => [page.url, page]));
-    const recentPages = recents.filter((page) => byUrl.has(page.url)).slice(0, RECENT_VISIBLE);
+    const recentPages = recents
+      .map((page) => byUrl.get(page.url))
+      .filter((page): page is SearchPage => Boolean(page))
+      .slice(0, RECENT_VISIBLE);
     if (recentPages.length > 0) {
       const group = makeGroup("recent", copy.groups.recent, pad2(recentPages.length));
       for (const page of recentPages) {
@@ -533,6 +544,7 @@ export function SearchDialog() {
   const slowRef = useRef<number | undefined>(undefined);
   const searchSeqRef = useRef(0);
   const composingRef = useRef(false);
+  const compositionEndRef = useRef(0);
 
   const view = useMemo(
     () =>
@@ -607,17 +619,18 @@ export function SearchDialog() {
       setLoadingIndex(true);
     }
     setOpen(true);
+    const openSeq = searchSeqRef.current;
     void loadSearch(locale)
       .then((bundle) => {
         syncBundle(bundle);
-        if (!openRef.current) return;
+        if (!openRef.current || openSeq !== searchSeqRef.current) return;
         if (!queryRef.current.trim() && activeCategoryRef.current === null) {
           applyHome();
           setLoadingIndex(false);
         }
       })
       .catch(() => {
-        if (openRef.current) {
+        if (openRef.current && openSeq === searchSeqRef.current) {
           setStatus("error");
           setLoadingIndex(false);
           setPending(false);
@@ -655,7 +668,13 @@ export function SearchDialog() {
 
   const keyHandlerRef = useRef<(event: globalThis.KeyboardEvent) => void>(() => {});
   keyHandlerRef.current = (event) => {
-    if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "k") {
+    if (
+      (event.metaKey || event.ctrlKey) &&
+      !event.altKey &&
+      !event.shiftKey &&
+      !event.repeat &&
+      event.key.toLowerCase() === "k"
+    ) {
       event.preventDefault();
       if (openRef.current) {
         closePanel();
@@ -710,6 +729,8 @@ export function SearchDialog() {
       clearTimers();
       setPending(false);
       setLoadingIndex(false);
+      activeCategoryRef.current = null;
+      setActiveCategory(null);
       setResponse(result);
       if (result.results.length === 0) {
         setStatus("zero");
@@ -723,6 +744,9 @@ export function SearchDialog() {
         clearTimers();
         setPending(false);
         setLoadingIndex(false);
+        activeCategoryRef.current = null;
+        setActiveCategory(null);
+        setResponse(null);
         setStatus("error");
         setActiveIndex(-1);
       }
@@ -734,24 +758,37 @@ export function SearchDialog() {
     setQuery(value);
     const trimmed = value.trim();
     const seq = invalidateSearch();
-    activeCategoryRef.current = null;
-    setActiveCategory(null);
-    setResponse(null);
     setActiveIndex(-1);
     setPending(false);
     if (!trimmed) {
+      if (status === "error" && !bundleRef.current) {
+        // Clearing the query must not turn an unreachable index into a fake
+        // "0 pages" home screen; keep the error and its Retry/Browse actions.
+        activeCategoryRef.current = null;
+        setActiveCategory(null);
+        setResponse(null);
+        setLoadingIndex(false);
+        return;
+      }
       applyHome();
       return;
     }
     if (!bundleRef.current) {
+      activeCategoryRef.current = null;
+      setActiveCategory(null);
+      setResponse(null);
       setLoadingIndex(true);
       setStatus("loading");
     } else {
-      // Keep the previous list visible but with no active option; only show
-      // the skeleton if the local search takes longer than 150ms.
+      // Keep the previous view (home groups, results or category pages) visible
+      // with no active option; only show the skeleton if the local search takes
+      // longer than 150ms.
       setPending(true);
       slowRef.current = window.setTimeout(() => {
         if (seq === searchSeqRef.current && openRef.current) {
+          activeCategoryRef.current = null;
+          setActiveCategory(null);
+          setResponse(null);
           setLoadingIndex(false);
           setStatus("loading");
           setPending(false);
@@ -795,8 +832,9 @@ export function SearchDialog() {
   }
 
   function navigate(url: string): void {
-    recordRecent(url);
     const [pathPart = "", hash = ""] = url.split("#");
+    if (!isAllowedPageUrl(pathPart, locale)) return;
+    recordRecent(url);
     const normalize = (value: string) => {
       const trimmed = value.replace(/\/+$/, "");
       return trimmed === "" ? "/" : trimmed;
@@ -806,7 +844,13 @@ export function SearchDialog() {
     if (hash && samePage) {
       window.setTimeout(() => {
         window.history.pushState(null, "", `#${hash}`);
-        const target = document.getElementById(hash);
+        let decoded = hash;
+        try {
+          decoded = decodeURIComponent(hash);
+        } catch {
+          // Keep the literal fragment when it is not valid percent-encoding.
+        }
+        const target = document.getElementById(decoded);
         target?.scrollIntoView({
           behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
             ? "auto"
@@ -840,6 +884,7 @@ export function SearchDialog() {
 
   async function handleRetry(): Promise<void> {
     const seq = invalidateSearch();
+    inputRef.current?.focus({ preventScroll: true });
     setActiveIndex(-1);
     setPending(false);
     setLoadingIndex(true);
@@ -864,7 +909,23 @@ export function SearchDialog() {
   }
 
   function onInputKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
-    if (event.nativeEvent.isComposing || composingRef.current) return;
+    const native = event.nativeEvent;
+    if (
+      native.isComposing ||
+      composingRef.current ||
+      native.keyCode === 229 ||
+      event.which === 229
+    ) {
+      return;
+    }
+    // Safari fires compositionend before the Enter that commits the candidate.
+    if (
+      event.key === "Enter" &&
+      (event.repeat || performance.now() - compositionEndRef.current < 20)
+    ) {
+      event.preventDefault();
+      return;
+    }
     switch (event.key) {
       case "ArrowDown":
         if (view.options.length > 0) {
@@ -1050,7 +1111,9 @@ export function SearchDialog() {
       >
         <SearchIcon />
         <span>{copy.triggerLabel}</span>
-        <kbd className="font-mono text-caption text-content-tertiary">⌘K</kbd>
+        <kbd aria-hidden="true" className="font-mono text-caption text-content-tertiary">
+          ⌘K
+        </kbd>
       </Dialog.Trigger>
       <Dialog.Trigger
         data-search-trigger="mobile"
@@ -1091,7 +1154,7 @@ export function SearchDialog() {
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={view.options.length > 0}
-            aria-controls={listboxId}
+            aria-controls={view.options.length > 0 ? listboxId : undefined}
             aria-activedescendant={activeDescendant}
             aria-labelledby={titleId}
             aria-busy={pending || undefined}
@@ -1109,6 +1172,7 @@ export function SearchDialog() {
             }}
             onCompositionEnd={() => {
               composingRef.current = false;
+              compositionEndRef.current = performance.now();
             }}
             className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 font-sans text-body-lg text-content-primary outline-none placeholder:text-content-secondary"
           />
@@ -1116,7 +1180,6 @@ export function SearchDialog() {
             <Button
               variant="ghost"
               size="xs"
-              tabIndex={-1}
               aria-label={activeCategory ? copy.back : copy.clearAria}
               onClick={() => {
                 if (activeCategory) returnHome();
@@ -1290,13 +1353,14 @@ export function SearchDialog() {
             </span>
           </div>
           <div
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
+            aria-hidden="true"
             className="font-mono text-caption text-content-secondary tabular-nums"
           >
             {view.count}
           </div>
+        </div>
+        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+          {view.count}
         </div>
       </Dialog.Content>
     </Dialog>

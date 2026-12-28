@@ -174,6 +174,12 @@ test.describe("search panel", () => {
     await expect(dialog.getByRole("status")).toHaveText(EN.search.noResultsCount);
     await expect(input).toHaveAttribute("aria-expanded", "false");
 
+    for (const demoText of ["Approved — drafts are live", "HeadingTextButtonIconButton"]) {
+      await input.fill(demoText);
+      await expect(dialog.getByText(fill(EN.search.zeroTitle, { query: demoText }))).toBeVisible();
+      await expect(dialog.getByRole("option")).toHaveCount(0);
+    }
+
     await input.fill("qxzjvkwp");
     await expect(dialog.getByText(fill(EN.search.zeroTitle, { query: "qxzjvkwp" }))).toBeVisible();
     await expect(dialog.getByRole("button", { name: EN.search.zeroBrowse })).toBeVisible();
@@ -260,11 +266,70 @@ test.describe("search panel", () => {
 
     await input.focus();
     await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("button", { name: EN.search.clearAria })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(dialog.getByRole("button", { name: EN.search.closeAria })).toBeFocused();
     await page.keyboard.press("Tab");
     expect(await page.evaluate(() => document.activeElement?.getAttribute("role"))).toBe("group");
     await page.keyboard.press("Tab");
     await expect(input).toBeFocused();
+  });
+
+  test("stopword-only and single-character queries still return results", async ({ page }) => {
+    await page.goto("/docs/", { waitUntil: "networkidle" });
+    let { dialog, input } = await openSearch(page, EN.search);
+    for (const query of ["how to use", "use", "example"]) {
+      await input.fill(query);
+      await expect
+        .poll(async () => dialog.locator('[role="option"][data-search-option="page"]').count(), {
+          timeout: 5_000,
+        })
+        .toBeGreaterThan(0);
+    }
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+
+    await page.goto("/zh/docs/", { waitUntil: "networkidle" });
+    ({ dialog, input } = await openSearch(page, ZH.search));
+    await input.fill("圆");
+    await expect(firstPageOption(dialog)).toHaveAttribute(
+      "data-url",
+      "/zh/docs/foundations/radius/",
+    );
+  });
+
+  test("Enter while composing or right after compositionend does not open a result", async ({
+    page,
+  }) => {
+    await page.goto("/docs/", { waitUntil: "networkidle" });
+    const { dialog, input } = await openSearch(page, EN.search);
+    await input.fill("dialog focus trap");
+    await expect(firstPageOption(dialog)).toHaveAttribute("data-url", "/docs/components/dialog/");
+
+    await page.evaluate(() => {
+      const node = document.querySelector('[role="dialog"] [role="combobox"]');
+      if (!node) throw new Error("missing combobox");
+      const fire = (type: string, init: Record<string, unknown>) => {
+        node.dispatchEvent(
+          new KeyboardEvent(type, {
+            bubbles: true,
+            cancelable: true,
+            ...init,
+          } as KeyboardEventInit),
+        );
+      };
+      node.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      fire("keydown", { key: "Enter", code: "Enter", keyCode: 229, which: 229 });
+      node.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+      fire("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13 });
+    });
+    await page.waitForTimeout(50);
+    await expect(dialog).toBeVisible();
+    expect(page.url()).not.toContain("/docs/components/dialog/");
+
+    await page.waitForTimeout(40);
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/docs\/components\/dialog\/$/);
   });
 
   test("Escape and the shortcut return focus to the trigger", async ({ page }) => {
@@ -315,7 +380,7 @@ test.describe("search panel", () => {
 test.describe("search panel on mobile", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test("fits the viewport, keeps 16px input text and 48px result targets", async ({ page }) => {
+  test("fits the viewport with 16px input text and accessible touch targets", async ({ page }) => {
     await page.goto("/zh/docs/", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: ZH.search.triggerAria }).click();
     const dialog = page.getByRole("dialog", { name: ZH.search.title });
@@ -343,7 +408,7 @@ test.describe("search panel on mobile", () => {
     const button = pageOption(dialog, "/zh/docs/components/button/");
     await expect(button).toBeVisible();
     expect((await button.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(48);
-    await expect(dialog.getByRole("status")).toBeHidden();
+    await expect(dialog.getByRole("status")).toContainText("条结果");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/zh\/docs\/components\/button\/$/);
     await expect(dialog).toBeHidden();
