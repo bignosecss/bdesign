@@ -22,11 +22,11 @@
   "variants": {},
   "states": {
     "stacked": "默认：children 与 composer 都在正常流中，按顺序排列并沿用 gap-3；不给 composerPlacement 时保持原有用法。",
-    "overlay": "覆盖：根元素为 relative，children 留在正常流中，composer 位于底部 inset-x-0 bottom-0 z-20 的绝对定位通道；通道 pointer-events-none，只有 composer 容器接收指针事件。"
+    "overlay": "覆盖：根元素为 relative；composer 通道在测到非零高度前留在正常流中（服务端与首帧不会盖住内容），测量后位于底部 inset-x-0 bottom-0 z-20 的绝对定位通道；通道 pointer-events-none，只有 composer 容器接收指针事件。"
   },
   "limits": {
-    "layout": "默认 stacked 仅提供 flex min-h-0 flex-col gap-3 的布局语义；overlay 时增加 relative 并把 composer 移出正常流；消息、滚动、输入与产物行为由各自组件负责。",
-    "inset": "overlay 模式用 ResizeObserver 测量 composer 通道高度并写入根元素的 --chat-composer-inset（px）；缺少 ResizeObserver 时立即测量一次；服务端与未测量时默认为 0px；卸载时断开 observer。",
+    "layout": "默认 stacked 仅提供 flex min-h-0 flex-col gap-3 的布局语义；overlay 在测量前按 stacked 排版，测量后把 composer 移出正常流；消息、滚动、输入与产物行为由各自组件负责。",
+    "inset": "overlay 模式在 layout effect 中测量 composer 通道高度并写入根元素的 --chat-composer-inset（px）；缺少 ResizeObserver 时只立即测量一次；服务端、首帧与未测量时变量为 0px 且 composer 留在正常流中；卸载时断开 observer。",
     "accessibility": "overlay 的 composer 仍位于 children 之后的 DOM 中，键盘焦点顺序从对话区域到 composer；不额外创建 landmark。",
     "type": "继承 font-sans、text-body-md 与 text-content-primary；不渲染额外容器。"
   },

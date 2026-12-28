@@ -63,14 +63,17 @@ for (const theme of THEMES) {
   });
 }
 
-test("landing page — mobile light", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
-  await page.goto("/", { waitUntil: "networkidle" });
-  await settlePage(page);
-  await expect(page).toHaveScreenshot("landing-mobile-light.png", {
-    fullPage: true,
-    timeout: 20_000,
+test.describe("landing page — mobile light", () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+  test("matches the touch layout baseline", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await settlePage(page);
+    await expect(page).toHaveScreenshot("landing-mobile-light.png", {
+      fullPage: true,
+      timeout: 20_000,
+    });
   });
 });
 

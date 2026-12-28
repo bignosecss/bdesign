@@ -105,14 +105,21 @@ html.dark .shiki span {
 
 /* Home prompt composer: the lane stays transparent above the composer so
    transcript text runs directly under its border, while the bottom strip keeps
-   text from leaking below the shell and the inner scroller stays clean. */
+   text from leaking below the shell and the inner scroller stays clean. The
+   left gutter belongs to the message rail, which is hidden on coarse pointers,
+   so it is reserved only on fine pointers. */
 .bd-composer-lane {
-  padding: 0.5rem 0.75rem 0.75rem 3.5rem;
+  padding: 0.5rem 0.75rem 0.75rem;
   background: linear-gradient(
     to bottom,
     transparent calc(100% - 0.75rem),
     var(--surface-default) calc(100% - 0.75rem)
   );
+}
+@media (pointer: fine) {
+  .bd-composer-lane {
+    padding-left: 3.5rem;
+  }
 }
 .bd-composer-scroller {
   scrollbar-width: none;

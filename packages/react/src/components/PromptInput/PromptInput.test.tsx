@@ -511,6 +511,8 @@ describe("PromptInput", () => {
     const send = screen.getByRole("button", { name: "Send" });
     expect(form).toContainElement(toolbar);
     expect(toolbar.compareDocumentPosition(send) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The flexible toolbar keeps a full 40px control width instead of collapsing to zero.
+    expect(toolbar.parentElement).toHaveClass("min-w-10", "flex-1", "overflow-x-auto");
   });
 
   it("renders toolbarEnd between the flexible toolbar and the primary action", () => {

@@ -371,3 +371,154 @@ test.describe("landing mobile", () => {
     }
   });
 });
+
+test.describe("landing mobile touch", () => {
+  test.use({ viewport: { width: 409, height: 900 }, hasTouch: true, isMobile: true });
+
+  test("prompt composer keeps toolbar controls visible and stacks clear of the transcript", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const prompt = page.locator('[data-showcase="prompt-composer"]');
+    await prompt.scrollIntoViewIfNeeded();
+    await expect(prompt.getByRole("button", { name: "Shorter subject line" })).toBeVisible();
+
+    const readGeometry = () =>
+      prompt.evaluate((tile) => {
+        const region = tile.querySelector<HTMLElement>('[role="region"]');
+        const shell = tile.querySelector<HTMLElement>('[data-part="shell"]');
+        const toolbar = shell?.querySelector<HTMLElement>(".overflow-x-auto");
+        const attach = tile.querySelector<HTMLElement>('button[aria-label="Add attachment"]');
+        const icon = attach?.querySelector("svg");
+        const suggestion = [...tile.querySelectorAll("button")].find(
+          (button) => button.textContent?.trim() === "Shorter subject line",
+        );
+        const lane = tile.querySelector<HTMLElement>('[data-part="composer-lane"]');
+        const rail = tile.querySelector<HTMLElement>("[data-message-rail-group]");
+        const scroller = region?.parentElement;
+        if (!region || !shell || !toolbar || !attach || !icon || !suggestion) return null;
+        const rect = (node: Element) => {
+          const box = node.getBoundingClientRect();
+          return {
+            top: box.top,
+            bottom: box.bottom,
+            left: box.left,
+            right: box.right,
+            width: box.width,
+          };
+        };
+        return {
+          region: rect(region),
+          shell: rect(shell),
+          toolbar: rect(toolbar),
+          attach: rect(attach),
+          icon: rect(icon),
+          suggestion: rect(suggestion),
+          lanePosition: lane ? getComputedStyle(lane).position : null,
+          railDisplay: rail ? getComputedStyle(rail).display : null,
+          scrollerPaddingLeft: scroller ? getComputedStyle(scroller).paddingLeft : null,
+          scrollTop: region.scrollTop,
+          scrollHeight: region.scrollHeight,
+          clientHeight: region.clientHeight,
+          coarse: matchMedia("(pointer: coarse)").matches,
+          pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      });
+
+    const geometry = await readGeometry();
+    expect(geometry).not.toBeNull();
+    if (!geometry) return;
+    expect(geometry.coarse).toBe(true);
+    // The rail is hidden on coarse pointers and its gutter collapses with it.
+    expect(geometry.railDisplay).toBe("none");
+    expect(geometry.scrollerPaddingLeft).toBe("12px");
+    // The rail is hidden on coarse pointers, so the composer stacks under the transcript instead
+    // of letting a touch-scrolled message pass under the overlay lane.
+    expect(geometry.lanePosition).toBeNull();
+    expect(geometry.shell.top).toBeGreaterThanOrEqual(geometry.region.bottom - 0.5);
+    // The toolbar keeps room for its 40px control and the paperclip icon is not clipped.
+    expect(geometry.toolbar.width).toBeGreaterThanOrEqual(40 - 0.5);
+    expect(geometry.attach.width).toBeGreaterThanOrEqual(40 - 0.5);
+    expect(geometry.attach.right).toBeLessThanOrEqual(geometry.shell.right + 0.5);
+    expect(geometry.icon.left).toBeGreaterThanOrEqual(geometry.toolbar.left - 0.5);
+    expect(geometry.icon.right).toBeLessThanOrEqual(geometry.toolbar.right + 0.5);
+    // The first view starts at the newest turn and the suggestions sit above the composer.
+    expect(geometry.scrollTop + geometry.clientHeight).toBeGreaterThanOrEqual(
+      geometry.scrollHeight - 2,
+    );
+    expect(geometry.suggestion.top).toBeGreaterThanOrEqual(geometry.region.top - 0.5);
+    expect(geometry.suggestion.bottom).toBeLessThanOrEqual(geometry.region.bottom + 0.5);
+    expect(geometry.pageOverflow).toBeLessThanOrEqual(0);
+
+    // Scrolling the transcript back to the top never puts content under the composer.
+    const afterScroll = await prompt.evaluate((tile) => {
+      const region = tile.querySelector<HTMLElement>('[role="region"]');
+      const shell = tile.querySelector<HTMLElement>('[data-part="shell"]');
+      if (!region || !shell) return null;
+      region.scrollTop = 0;
+      return {
+        shellTop: shell.getBoundingClientRect().top,
+        regionBottom: region.getBoundingClientRect().bottom,
+        scrollTop: region.scrollTop,
+      };
+    });
+    expect(afterScroll).not.toBeNull();
+    if (!afterScroll) return;
+    expect(afterScroll.scrollTop).toBe(0);
+    expect(afterScroll.shellTop).toBeGreaterThanOrEqual(afterScroll.regionBottom - 0.5);
+  });
+});
+
+test.describe("landing first paint without JavaScript", () => {
+  test.use({
+    viewport: { width: 409, height: 900 },
+    hasTouch: true,
+    isMobile: true,
+    javaScriptEnabled: false,
+  });
+
+  test("server-rendered overlay composer stays in flow and keeps the toolbar visible", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const prompt = page.locator('[data-showcase="prompt-composer"]');
+    await prompt.scrollIntoViewIfNeeded();
+
+    const geometry = await prompt.evaluate((tile) => {
+      const region = tile.querySelector<HTMLElement>('[role="region"]');
+      const shell = tile.querySelector<HTMLElement>('[data-part="shell"]');
+      const toolbar = shell?.querySelector<HTMLElement>(".overflow-x-auto");
+      const icon = tile.querySelector<HTMLElement>('button[aria-label="Add attachment"] svg');
+      const suggestion = [...tile.querySelectorAll("button")].find(
+        (button) => button.textContent?.trim() === "Shorter subject line",
+      );
+      if (!region || !shell || !toolbar || !icon || !suggestion) return null;
+      const rect = (node: Element) => {
+        const box = node.getBoundingClientRect();
+        return { top: box.top, bottom: box.bottom, left: box.left, right: box.right };
+      };
+      return {
+        region: rect(region),
+        shell: rect(shell),
+        toolbar: rect(toolbar),
+        icon: rect(icon),
+        suggestion: rect(suggestion),
+        scrollTop: region.scrollTop,
+        scrollHeight: region.scrollHeight,
+        clientHeight: region.clientHeight,
+      };
+    });
+
+    expect(geometry).not.toBeNull();
+    if (!geometry) return;
+    expect(geometry.shell.top).toBeGreaterThanOrEqual(geometry.region.bottom - 0.5);
+    expect(geometry.icon.left).toBeGreaterThanOrEqual(geometry.toolbar.left - 0.5);
+    expect(geometry.icon.right).toBeLessThanOrEqual(geometry.toolbar.right + 0.5);
+    // `scroll-initial-target` brings the last block into view during initial layout without JS.
+    expect(geometry.scrollTop + geometry.clientHeight).toBeGreaterThanOrEqual(
+      geometry.scrollHeight - 2,
+    );
+    expect(geometry.suggestion.top).toBeGreaterThanOrEqual(geometry.region.top - 0.5);
+    expect(geometry.suggestion.bottom).toBeLessThanOrEqual(geometry.region.bottom + 0.5);
+  });
+});

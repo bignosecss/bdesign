@@ -1595,11 +1595,11 @@ export const registry: RegistryEntry[] = [
       "variants": {},
       "states": {
         "stacked": "默认：children 与 composer 都在正常流中，按顺序排列并沿用 gap-3；不给 composerPlacement 时保持原有用法。",
-        "overlay": "覆盖：根元素为 relative，children 留在正常流中，composer 位于底部 inset-x-0 bottom-0 z-20 的绝对定位通道；通道 pointer-events-none，只有 composer 容器接收指针事件。"
+        "overlay": "覆盖：根元素为 relative；composer 通道在测到非零高度前留在正常流中（服务端与首帧不会盖住内容），测量后位于底部 inset-x-0 bottom-0 z-20 的绝对定位通道；通道 pointer-events-none，只有 composer 容器接收指针事件。"
       },
       "limits": {
-        "layout": "默认 stacked 仅提供 flex min-h-0 flex-col gap-3 的布局语义；overlay 时增加 relative 并把 composer 移出正常流；消息、滚动、输入与产物行为由各自组件负责。",
-        "inset": "overlay 模式用 ResizeObserver 测量 composer 通道高度并写入根元素的 --chat-composer-inset（px）；缺少 ResizeObserver 时立即测量一次；服务端与未测量时默认为 0px；卸载时断开 observer。",
+        "layout": "默认 stacked 仅提供 flex min-h-0 flex-col gap-3 的布局语义；overlay 在测量前按 stacked 排版，测量后把 composer 移出正常流；消息、滚动、输入与产物行为由各自组件负责。",
+        "inset": "overlay 模式在 layout effect 中测量 composer 通道高度并写入根元素的 --chat-composer-inset（px）；缺少 ResizeObserver 时只立即测量一次；服务端、首帧与未测量时变量为 0px 且 composer 留在正常流中；卸载时断开 observer。",
         "accessibility": "overlay 的 composer 仍位于 children 之后的 DOM 中，键盘焦点顺序从对话区域到 composer；不额外创建 landmark。",
         "type": "继承 font-sans、text-body-md 与 text-content-primary；不渲染额外容器。"
       },
@@ -1631,7 +1631,7 @@ export const registry: RegistryEntry[] = [
         "type": "undefined | \"stacked\" | \"overlay\"",
         "required": false,
         "defaultValue": "stacked",
-        "description": "How `composer` is placed. `\"stacked\"` keeps the original column layout; `\"overlay\"`\nanchors the composer above the transcript and publishes its height as\n`--chat-composer-inset` on the root. Defaults to `\"stacked\"`."
+        "description": "How `composer` is placed. `\"stacked\"` keeps the original column layout; `\"overlay\"`\nanchors the composer above the transcript and publishes its height as\n`--chat-composer-inset` on the root once measured; until then, including the server\nrender, the composer stays in normal flow. Defaults to `\"stacked\"`."
       }
     ],
     "demos": [
@@ -3508,7 +3508,7 @@ export const registry: RegistryEntry[] = [
         "send": "发送/停止共用一个 40px filled IconButton，label 随状态在 submitLabel 与 stopLabel 间切换；提交后以 preventScroll 恢复 textarea 焦点。",
         "attachments": "移除按钮的无障碍名称固定为 Remove <label>；仅附件也可发送。",
         "shell": "单层外壳为 rounded-2xl、bg-surface-raised、border-border-control 与 shadow-sm；聚焦 textarea 时显示 focus ring，错误时外壳边框改为 border-error-base。",
-        "toolbar": "toolbar 渲染在底部工具行左侧的 min-w-0 flex-1 overflow-x-auto 容器；toolbarEnd 在同一行紧邻发送/停止按钮左侧；未提供 toolbarEnd 时保持原有布局；禁用与溢出由调用方同步处理。",
+        "toolbar": "toolbar 渲染在底部工具行左侧的 min-w-10 flex-1 overflow-x-auto 容器：至少保留一个 40px 控件宽度，更多内容横向滚动，窄宽度下不把控件裁成碎片；toolbarEnd 在同一行紧邻发送/停止按钮左侧，空间不足时先收缩其可截断内容；未提供 toolbarEnd 时保持原有布局；禁用与溢出由调用方同步处理。",
         "hint": "keyboardHint 为本地化文案，经 aria-describedby 关联到 textarea；传空字符串可省略。",
         "error": "错误文案由调用方提供，同时设置 aria-invalid 与 aria-describedby。"
       },
