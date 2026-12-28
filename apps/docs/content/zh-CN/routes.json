@@ -272,9 +272,13 @@
       "kind": "docs",
       "title": "快速开始",
       "heading": "快速开始",
-      "description": "通过 shadcn CLI 获取组件源码，或安装编译后的 npm 包。当前版本 v{version}。",
+      "description": "安装 bdesign 并渲染第一个组件。两条路径：用 shadcn CLI 复制可编辑的源码，或安装编译后的 npm 包。",
       "navLabel": "快速开始",
       "toc": [
+        {
+          "id": "before",
+          "label": "开始之前"
+        },
         {
           "id": "cli-install",
           "label": "通过 shadcn CLI 安装"
@@ -284,8 +288,8 @@
           "label": "通过 npm 安装"
         },
         {
-          "id": "tailwind",
-          "label": "Tailwind（可选）"
+          "id": "optional",
+          "label": "可选"
         },
         {
           "id": "next-steps",

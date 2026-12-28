@@ -1,46 +1,161 @@
 {
-  "chooser": {
-    "aria": "Installation methods",
+  "before": {
+    "heading": "Before you start",
+    "items": [
+      {
+        "label": "Runtime",
+        "body": "React and React DOM 19 or later are required on both paths."
+      },
+      {
+        "label": "Source path",
+        "body": "Tailwind v4 and an initialized shadcn project (`components.json`, `@/*` alias)."
+      },
+      {
+        "label": "npm package",
+        "body": "No Tailwind. `styles.css` includes the tokens."
+      }
+    ]
+  },
+  "pathsAria": "Installation paths",
+  "channelNote": "Source distribution is the primary channel. Use the npm package when the project does not use Tailwind or needs versioned compiled CSS.",
+  "paths": {
     "cli": {
-      "title": "Source distribution (shadcn CLI)",
-      "description": "Editable component source copied into your project."
+      "id": "cli-install",
+      "tab": "CLI source",
+      "sectionTitle": "Install with the shadcn CLI",
+      "requirement": "Requires Tailwind v4 and an initialized shadcn project.",
+      "intro": "The CLI copies `@bdesign/<slug>` source into your project. The code is yours to edit; token CSS is installed from npm and imported for you.",
+      "steps": [
+        {
+          "id": "configure",
+          "label": "Configure the @bdesign namespace",
+          "body": "Add `@bdesign` to `registries` in `components.json`, or run:",
+          "codes": [
+            {
+              "key": "registries",
+              "title": "components.json"
+            },
+            {
+              "key": "registryAdd",
+              "title": "Terminal"
+            }
+          ]
+        },
+        {
+          "id": "add",
+          "label": "Add a component",
+          "body": "Replace `button` with any slug. The full list is in the [CLI registry](/docs/resources/registry); the catalog is `https://bdesign.bignose.xyz/r/registry.json`.",
+          "codes": [
+            {
+              "key": "addComponent",
+              "title": "Terminal"
+            }
+          ],
+          "after": "The CLI writes the component to your configured alias, installs `@pterosaurscannotfly/bdesign`, and adds the token CSS imports to your stylesheet. Tokens themselves are never copied."
+        },
+        {
+          "id": "render",
+          "label": "Import and render",
+          "body": "Import the component from the copied file.",
+          "codes": [
+            {
+              "key": "usageSource",
+              "title": "SaveButton.tsx"
+            }
+          ]
+        },
+        {
+          "id": "verify",
+          "label": "Verify",
+          "verify": true,
+          "body": "Render `SaveButton`. It appears as a filled Button in brand pink. Plain unstyled markup means the token CSS was not imported."
+        }
+      ]
     },
     "npm": {
-      "title": "npm package",
-      "description": "Compiled components and CSS; no Tailwind required."
+      "id": "install",
+      "tab": "npm package",
+      "sectionTitle": "Install from npm",
+      "requirement": "Requires React 19 or later.",
+      "intro": "For apps without Tailwind, or when you prefer versioned compiled CSS. Install `@pterosaurscannotfly/bdesign-react`; it depends on `@pterosaurscannotfly/bdesign`, and both share version v{version}.",
+      "steps": [
+        {
+          "id": "install-package",
+          "label": "Install the package",
+          "codes": [
+            {
+              "key": "installNpm",
+              "title": "Terminal"
+            }
+          ],
+          "note": "React and React DOM 19 or later are peer dependencies."
+        },
+        {
+          "id": "import-styles",
+          "label": "Import styles and render",
+          "body": "Import `styles.css` once at the app root. It includes the tokens; Tailwind is not required.",
+          "codes": [
+            {
+              "key": "usageNpm",
+              "title": "SaveForm.tsx"
+            }
+          ]
+        },
+        {
+          "id": "verify",
+          "label": "Verify",
+          "verify": true,
+          "body": "Render `SaveForm`. The `Save` Button appears in brand pink, with the Input styled by the same tokens."
+        }
+      ]
     }
-  },
-  "cli": {
-    "heading": "Install with the shadcn CLI (source distribution)",
-    "intro": "CLI copies @bdesign/<slug> source into your project, yours to edit.",
-    "prereq": "Requires React 19, Tailwind v4, and an initialized shadcn project (`components.json`, `@/*` alias).",
-    "registryHeading": "Configure the @bdesign namespace",
-    "registryLead": "Add @bdesign to registries in components.json, or use the CLI:",
-    "registriesTitle": "components.json",
-    "registryAddTitle": "bash · Add namespace",
-    "addHeading": "Add a component",
-    "addLead": "Replace button with any slug; full list in the [CLI registry](/docs/resources/registry), catalog: `https://bdesign.bignose.xyz/r/registry.json`.",
-    "addTitle": "bash · Add component",
-    "importNote": "Import from the copied file.",
-    "cliTitle": "SaveButton.tsx · copied source"
-  },
-  "npm": {
-    "heading": "Install from npm",
-    "body": "For apps without Tailwind or needing versioned compiled CSS, install @pterosaurscannotfly/bdesign-react (React and React DOM 19 or later); it depends on @pterosaurscannotfly/bdesign, and both share version v{version}. styles.css already includes tokens; Tailwind is not required.",
-    "installTitle": "bash · Install npm package",
-    "npmTitle": "SaveForm.tsx · compiled package"
   },
   "usage": {
     "usageSourceCode": "import { Button } from \"@/components/ui/button\";\n\nexport function SaveButton() {\n  return <Button variant=\"filled\">Save</Button>;\n}",
     "usageCode": "import \"@pterosaurscannotfly/bdesign-react/styles.css\";\nimport { Button, Field, Input } from \"@pterosaurscannotfly/bdesign-react\";\n\nexport function SaveForm() {\n  return (\n    <form>\n      <Field label=\"Project name\" description=\"Shown on the board\">\n        <Input placeholder=\"e.g. Mobile redesign\" />\n      </Field>\n      <Button variant=\"filled\">Save</Button>\n    </form>\n  );\n}"
   },
-  "tailwind": {
-    "heading": "Tailwind (optional)",
-    "body": "Import `@pterosaurscannotfly/bdesign/tailwind.css` after `@import \"tailwindcss\"` to map DESIGN.md tokens to Tailwind v4. The shadcn CLI injects it automatically.",
-    "title": "app.css"
+  "optional": {
+    "heading": "Optional",
+    "items": [
+      {
+        "id": "tailwind",
+        "title": "Tailwind bridge",
+        "body": "Import `@pterosaurscannotfly/bdesign/tailwind.css` after `@import \"tailwindcss\"` to map DESIGN.md tokens to Tailwind v4. The shadcn CLI injects it automatically.",
+        "code": {
+          "key": "tailwind",
+          "title": "app.css"
+        }
+      },
+      {
+        "id": "dark",
+        "title": "Dark mode",
+        "body": "Add `class=\"dark\"` to the root `<html>` element to switch the token roles to their dark values. Components follow."
+      }
+    ]
   },
-  "nextSteps": {
+  "next": {
     "heading": "Next steps",
-    "lead": "Render the snippet; seeing the button means installation succeeded. Next: [Component catalog](/docs/components), [CLI registry](/docs/resources/registry), [Foundations](/docs/foundations)."
+    "items": [
+      {
+        "href": "/docs/components",
+        "title": "Components",
+        "body": "Live demos, props, tokens, and accessibility notes for each component."
+      },
+      {
+        "href": "/docs/foundations",
+        "title": "Foundations",
+        "body": "Color, typography, spacing, radius, elevation, and motion, generated from the tokens."
+      },
+      {
+        "href": "/docs/resources/design-md",
+        "title": "DESIGN.md spec",
+        "body": "How the spec is structured, compiled into tokens, and checked."
+      },
+      {
+        "href": "/docs/resources/registry",
+        "title": "CLI registry",
+        "body": "Every `@bdesign` entry, its dependencies, and its install command."
+      }
+    ]
   }
 }

@@ -272,9 +272,13 @@
       "kind": "docs",
       "title": "Getting started",
       "heading": "Getting started",
-      "description": "Get component source through the shadcn CLI or install the compiled npm package. Current version v{version}.",
+      "description": "Install bdesign and render the first component. Two paths: copy editable source with the shadcn CLI, or install the compiled npm package.",
       "navLabel": "Getting started",
       "toc": [
+        {
+          "id": "before",
+          "label": "Before you start"
+        },
         {
           "id": "cli-install",
           "label": "Install with the shadcn CLI"
@@ -284,8 +288,8 @@
           "label": "Install from npm"
         },
         {
-          "id": "tailwind",
-          "label": "Tailwind (optional)"
+          "id": "optional",
+          "label": "Optional"
         },
         {
           "id": "next-steps",

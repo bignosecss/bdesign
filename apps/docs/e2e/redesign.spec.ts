@@ -475,8 +475,7 @@ test.describe("Markdown endpoints and llms.txt", () => {
     expect(intro).not.toContain("data-demo");
 
     const gettingStarted = await (await request.get("/docs/getting-started.md")).text();
-    expect(gettingStarted).toContain("@bdesign/\\<slug>");
-    expect(gettingStarted).not.toContain("@bdesign/<slug>");
+    expect(gettingStarted).toContain("The CLI copies `@bdesign/<slug>` source");
 
     const auq = await (await request.get("/docs/components/questionnaire.md")).text();
     expect(auq).toContain("### SingleChoice");

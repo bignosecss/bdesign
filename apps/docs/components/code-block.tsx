@@ -10,7 +10,17 @@ import { CopyButton } from "./copy-button";
  * carries the label and a fixed-width copy control; code wider than the reading
  * column scrolls horizontally inside the block.
  */
-export function CodeBlock({ html, code, title }: { html: string; code: string; title?: string }) {
+export function CodeBlock({
+  html,
+  code,
+  title,
+  copyLabel,
+}: {
+  html: string;
+  code: string;
+  title?: string;
+  copyLabel?: string;
+}) {
   const locale = useLocale();
   const ui = getUi(locale);
   const label = title ?? "tsx";
@@ -26,7 +36,7 @@ export function CodeBlock({ html, code, title }: { html: string; code: string; t
         <CopyButton
           text={code}
           label={ui.copy.copy}
-          ariaLabel={formatMessage(ui.copy.copyCodeAria, { title: label })}
+          ariaLabel={formatMessage(ui.copy.copyCodeAria, { title: copyLabel ?? label })}
         />
       </div>
       <div dangerouslySetInnerHTML={{ __html: html }} />

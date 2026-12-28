@@ -640,3 +640,26 @@ loop, or a third consumer package needs shared pipelines.
   route index sizes its path column to the longest localized path so long `/zh/docs/...` paths
   stay on one line; the Markdown endpoint and e2e assertions change with the copy; both locales
   must keep the plate notes in sync.
+
+## D42 — Getting started is a guided path switch with observable verification (2026-12-28)
+
+- **Choice:** `/docs/getting-started` opens with the runtime and per-path requirements, then a
+  filled segmented `Tabs` switch between **CLI source** and **npm package** that shows one path at
+  a time. Each path is a numbered step list ending in a raised **Verify** card that states what the
+  rendered component looks like and what plain markup means. Tailwind bridge and dark mode sit
+  under one **Optional** section, followed by four next-step link cards. Both panels stay mounted
+  so the static Markdown endpoint contains both paths, but only the active panel carries its
+  `#cli-install` or `#install` anchor; TOC and hash clicks switch tabs before scrolling. Code block
+  titles are file names or `Terminal`; copy-button accessible names append the step label so every
+  copy control is unique. The package version appears once in the npm intro.
+- **Alternative:** keep both paths stacked on one page (Baseline), use a single-column drafting
+  sheet with hairlines and a title block (Plate), or put a comparison table above side-rail steps
+  (Ledger). The research round also considered package-manager tabs and a persistent checklist.
+- **Reason:** a prototype comparison of Baseline, Plate, Ledger and Guided was settled on Guided:
+  the segmented switch shortens the page from 3749px to 2694px at 1280px, keeps the facts that
+  decide the path visible in one place, and ends each path with the system's own verifiable
+  outcome. Keeping both panels mounted preserves the Markdown, Pagefind and copy-page output.
+- **Cost:** the inactive path is not in the default view or in-page find until switched; deep
+  links to `#install` activate the npm tab only after hydration, and the route TOC ids must stay
+  `before`, `cli-install`, `install`, `optional`, `next-steps`. Changing copy now touches two path
+  JSON objects and the TOC labels together.
