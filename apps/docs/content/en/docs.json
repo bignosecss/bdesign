@@ -53,7 +53,7 @@
       {
         "href": "/docs/resources/design-md",
         "title": "DESIGN.md",
-        "body": "The single source of truth: values, usage rules, and rationale in one file."
+        "body": "The source of truth: its ten sections read from the file, what it compiles to, and how it is checked."
       },
       {
         "href": "/docs/resources/registry",

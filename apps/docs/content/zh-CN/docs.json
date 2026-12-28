@@ -53,7 +53,7 @@
       {
         "href": "/docs/resources/design-md",
         "title": "DESIGN.md",
-        "body": "单一事实源：值、用法规则与理由都在同一份文件里。"
+        "body": "唯一事实源：直接读取文件里的十节，以及它编译成什么、如何校验。"
       },
       {
         "href": "/docs/resources/registry",

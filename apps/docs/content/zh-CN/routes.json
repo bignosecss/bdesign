@@ -694,20 +694,24 @@
       "kind": "resource",
       "title": "DESIGN.md 规范",
       "heading": "DESIGN.md",
-      "description": "唯一事实源：值、用法与理由写在同一处。构建脚本编译出 CSS、Tailwind bridge、JSON 和类型；校验器重新生成一遍并比对磁盘。",
+      "description": "一份文件写清界面由什么构成、如何使用，以及为什么这样定。构建把它编译成 CSS、Tailwind bridge、JSON 与类型；一条命令证明没有发生漂移。",
       "navLabel": "DESIGN.md",
       "toc": [
         {
-          "id": "token-overview",
-          "label": "Token 概览"
+          "id": "sections",
+          "label": "十个章节"
         },
         {
-          "id": "layout",
-          "label": "布局规则"
+          "id": "compiles",
+          "label": "编译成什么"
         },
         {
-          "id": "pipeline",
-          "label": "生成管线"
+          "id": "checked",
+          "label": "如何校验"
+        },
+        {
+          "id": "agents",
+          "label": "与 agent 一起用"
         }
       ]
     },

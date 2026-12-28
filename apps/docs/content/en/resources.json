@@ -3,26 +3,53 @@
     "fallback": "CHANGELOG.md has not been generated yet. Its contents will appear here after Changesets runs."
   },
   "designMd": {
-    "overviewHeading": "Token overview",
-    "counts": {
-      "palette": "Palette",
-      "semanticRoles": "Semantic roles (per theme)",
-      "componentTokens": "Component tokens",
-      "typeScale": "Type scale",
-      "spacing": "Spacing",
-      "rounded": "Rounded",
-      "motion": "Motion"
+    "meta": "v{version} · format {format} · {lines} lines",
+    "copyFile": "Copy DESIGN.md",
+    "rawLink": "Read raw DESIGN.md",
+    "character": "It reads like a proof sheet bound into a technical manual: numbered stages, hairline rules, mono captions, and one pink mark where the action is.",
+    "sectionsHeading": "The ten sections",
+    "sectionsIntro": "The format lists ten sections in this order. Six carry YAML tokens: Colors, Typography, Layout, Shapes, Motion & Micro-interaction, and Components. The rest are prose. Our file adds an appendix of canonical token names.",
+    "sectionShort": {
+      "overview": "Overview",
+      "colors": "Colors",
+      "typography": "Typography",
+      "layout": "Layout",
+      "elevation": "Elevation",
+      "shapes": "Shapes",
+      "motion": "Motion",
+      "voice": "Voice",
+      "components": "Components",
+      "dos": "Do's and Don'ts",
+      "appendix": "Appendix"
     },
-    "layoutHeading": "Layout rule",
-    "pipelineHeading": "Generation pipeline",
-    "pipeline": [
-      "build.mjs parses front matter and fenced YAML and merges top-level sections.",
-      "It resolves {colors.*} references, converts each color to OKLCH, and asserts a round-trip.",
-      "It outputs styles.css, tailwind.css, tokens.json, and tokens.d.ts.",
-      "check.mjs regenerates in memory and compares against disk, while also running structure, parity, contrast, and prose coverage checks."
+    "readerFileLabel": "10 sections + appendix",
+    "readerAria": "Sections of DESIGN.md",
+    "yamlShort": "YAML",
+    "yamlLong": "YAML tokens",
+    "yamlSr": " includes YAML tokens",
+    "appendixNote": "{appendix} sits outside the ten and lists every canonical name. The format accepts sections beyond its own.",
+    "compilesHeading": "What it compiles to",
+    "compilesBody": "One source, four outputs: `styles.css`, `tailwind.css`, `tokens.json`, and `tokens.d.ts`. The counts are read from tokens.json when this page builds.",
+    "counts": {
+      "palette": "Palette colors",
+      "semanticRoles": "Semantic roles per theme",
+      "componentTokens": "Component tokens",
+      "typeScale": "Type roles",
+      "spacing": "Spacing steps",
+      "rounded": "Radii",
+      "motion": "Motion tokens"
+    },
+    "checkedHeading": "How it is checked",
+    "checkedBody": "The build and the check run on every change. The checker regenerates in memory and fails when anything on disk differs.",
+    "steps": [
+      "Parse the front matter and fenced YAML blocks, then merge the top-level sections (`build.mjs`).",
+      "Resolve `{colors.*}` references, convert every color to OKLCH, and assert an exact round-trip to the authored hex.",
+      "Write `styles.css`, `tailwind.css`, `tokens.json`, and `tokens.d.ts`.",
+      "Regenerate in memory and compare with disk, then run the structure, contrast, parity, and prose coverage checks (`check.mjs`)."
     ],
-    "sectionsNote": "The repository's DESIGN.md contains the sections Overview, Colors, Typography, Layout, Elevation & Depth, Shapes, Motion & Micro-interaction, Voice & Content Strategy, Components, and Do's and Don'ts; Colors, Typography, Layout, Shapes, Motion & Micro-interaction, and Components define YAML tokens, and the Appendix — Token naming at the end lists the canonical token names.",
-    "spacingNote": "See the [spacing foundation page](/docs/foundations/spacing) for token values and full descriptions."
+    "spacingNote": "See [Spacing tokens and values](/docs/foundations/spacing) for token values and full descriptions.",
+    "agentsHeading": "Use it with agents",
+    "agentsBody": "The file is versioned with the packages and published raw at [bdesign.bignose.xyz/design.md](https://bdesign.bignose.xyz/design.md). Every docs page also has a Markdown endpoint: this page at `/docs/resources/design-md.md`, and its Chinese sibling under `/zh`. Copy page copies this page. Copy DESIGN.md copies the whole system."
   },
   "registry": {
     "cliHeading": "Installation",
