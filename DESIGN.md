@@ -420,7 +420,7 @@ component code can talk about "large" and "extra large" without introducing a fo
 
 `Button` and `IconButton` own their radius: callers never pass `rounded-*` overrides. Raw
 `<button>` action controls use `rounded-full`; only clickable surface tiles (for example swatch
-tiles) may use container or nested radius and mark themselves `data-shape="surface"`. `pnpm check`
+tiles) may use container or nested radius and mark themselves `data-shape="surface"`. `pnpm lint`
 enforces both.
 
 ### Design Tokens
@@ -477,7 +477,7 @@ Motion carries state, not decoration.
 - **Caret blink** marks the end of streamed text. It uses a stepped blink, appears only while
   text is streaming, and stays visible but still under reduced motion.
   AI Patterns keep blur-in and omit the caret: `Markdown` and `StreamingText` accept
-  `caret={false}`, and `pnpm check` rejects pattern demos that stream without it, use
+  `caret={false}`, and `pnpm lint` rejects pattern demos that stream without it, use
   `typewriter`/`caret` variants, or stream `Reasoning` and `Terminal`.
 - **Typewriter** reveals short copy one character at a time at a fixed cadence. It is an aesthetic
   choice for short non-AI intros, never for long answers and never for AI or assistant answers;

@@ -158,10 +158,12 @@ Working on the repository requires Node >= 22 and pnpm 12.
 
 ```bash
 pnpm install
+pnpm hooks:install  # optional: native pre-commit hook runs verify:edit --staged
 pnpm dev            # landing at http://localhost:3000/, docs at /docs/ (Chinese at /zh/docs/)
 ```
 
-See [`docs/verification.md`](docs/verification.md) for the verification tiers and command table, and [`AGENTS.md`](AGENTS.md) for the rules agents follow.
+`pnpm hooks:install` sets `git config core.hooksPath .githooks`; there is no auto-install via
+`prepare`, and CI remains authoritative. See [`docs/verification.md`](docs/verification.md) for the verification tiers, hooks, e2e smoke guidance and command table, and [`AGENTS.md`](AGENTS.md) for the rules agents follow.
 
 ## Components
 
@@ -197,28 +199,31 @@ DESIGN.md
 
 `check.mjs` regenerates every output in memory and compares it with disk. It also enforces
 identical light/dark role sets, a WCAG contrast matrix (4.5:1 text, 3:1 UI) and prose for every
-semantic role. `check-components.mjs` requires metadata, a demo, a test and an index for every
+semantic role. `check-components.mjs` validates each component's `meta.json` against
+`packages/react/scripts/meta.schema.json`, requires metadata, a demo, a test and an index for every
 component, cross-checks the documented `variant`, `size` and `tone` sets against the source, and
 verifies that every listed token exists; `check-docs.mjs` keeps the docs registry and the `@bdesign`
-shadcn registry fresh (schema, dependency graph and styles), links resolving and raw colors out of
-app source. `pnpm test` runs the official shadcn CLI against the generated registry, and
-`pnpm build` verifies the packed npm artifacts. Changesets versions both packages together and
-publishes them with `pnpm publish`; a bare `npm publish` does not rewrite the `workspace:*`
-dependency.
+shadcn registry fresh (schema, dependency graph and styles), links resolving, and raw colors out of
+docs CSS and brand SVGs. `pnpm lint` enforces the per-file TS/TSX design rules from
+`tools/eslint-plugin-bdesign` (raw colors, primitive utilities, raw typography, style props, control
+shapes, AI-pattern streaming and motion contracts). `pnpm test` runs the official shadcn CLI against
+the generated registry, and `pnpm build` verifies the packed npm artifacts. Changesets versions both
+packages together and publishes them with `pnpm publish`; a bare `npm publish` does not rewrite the
+`workspace:*` dependency.
 
 ## Repository guide
 
 - [`DESIGN.md`](DESIGN.md) — the normative design spec and the only token source.
 - [`DECISIONS.md`](DECISIONS.md) — architecture decisions and the risk log.
 - [`AGENTS.md`](AGENTS.md) — the rules coding agents follow.
-- [`docs/verification.md`](docs/verification.md) — verification tiers, command table and rule-to-gate mapping.
+- [`docs/verification.md`](docs/verification.md) — verification tiers, command table, hooks, e2e smoke guidance and rule-to-gate mapping.
 - [`docs/README.md`](docs/README.md) — the map of docs, decision records, skills and release
   history, with when to read each.
 
 ## Contributing
 
 A component is a directory under `packages/react/src/components/` with five files: implementation,
-`meta.json`, demo, test and index. Add the directory, run `pnpm check && pnpm test`, then
+`meta.json`, demo, test and index. Add the directory, run `pnpm check && pnpm lint && pnpm test`, then
 `pnpm docs:build`. If you change a token, edit `DESIGN.md` and run `pnpm build`; never edit
 generated files.
 
@@ -227,6 +232,8 @@ Visual tests run Playwright's bundled Chromium on Linux; committed baselines use
 `fonts-dejavu-core`, `fonts-dejavu-mono` and `fonts-urw-base35`, matching the CI visual job.
 After `pnpm build && pnpm docs:build`, update them with
 `pnpm --filter @pterosaurscannotfly/docs exec playwright test e2e/visual.spec.ts --update-snapshots`.
+For fast local feedback after docs changes, `pnpm test:e2e:smoke` runs the tagged smoke subset
+against the exported site; full `pnpm test:e2e` remains the CI merge gate.
 
 ## License
 

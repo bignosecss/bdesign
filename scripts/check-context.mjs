@@ -54,7 +54,7 @@ import {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
-const AGENTS_BUDGET = 5000; // bytes; always-loaded context is paid on every turn
+const AGENTS_BUDGET = 3500; // bytes; always-loaded context is paid on every turn
 
 const SKIP_DIRS = new Set([
   ".git",
