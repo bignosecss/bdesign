@@ -67,6 +67,31 @@ test.describe("site shell", () => {
     await expect(footer.getByRole("navigation")).toHaveCount(0);
   });
 
+  test("desktop header controls share the 40px touch target and center line", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    const header = page.getByRole("banner");
+    const controls = [
+      header.getByRole("button", { name: EN.search.triggerLabel }),
+      languageTrigger(page, EN, "en"),
+      header.getByRole("button", { name: /^Theme: / }),
+      header.getByRole("link", { name: EN.header.githubAria }),
+    ];
+    const boxes = [];
+    for (const control of controls) {
+      const box = await control.boundingBox();
+      expect(box).not.toBeNull();
+      expect(Math.round(box!.height)).toBe(40);
+      boxes.push(box!);
+    }
+    // Icon-only controls are square; the search and language pills are 40px tall.
+    expect(Math.round(boxes[2]!.width)).toBe(40);
+    expect(Math.round(boxes[3]!.width)).toBe(40);
+
+    const centers = boxes.map((box) => box.y + box.height / 2);
+    expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1);
+  });
+
   test("Chinese root header and minimal footer use the localized shell", async ({ page }) => {
     await page.goto("/zh/", { waitUntil: "networkidle" });
 
@@ -240,6 +265,35 @@ test.describe("mobile shell", () => {
     );
     await dialog.getByRole("link", { name: ZH.mobileMenu.quickStart, exact: true }).click();
     await expect(page).toHaveURL(/\/zh\/docs\/getting-started\/$/);
+  });
+
+  test("mobile header icon controls are 40px square, aligned and non-overlapping", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    const header = page.getByRole("banner");
+    const controls = [
+      header.getByRole("button", { name: EN.search.triggerAria }),
+      languageTrigger(page, EN, "en"),
+      header.getByRole("button", { name: /^Theme: / }),
+      header.getByRole("button", { name: EN.mobileMenu.open }),
+    ];
+    const boxes = [];
+    for (const control of controls) {
+      const box = await control.boundingBox();
+      expect(box).not.toBeNull();
+      expect(Math.round(box!.width)).toBe(40);
+      expect(Math.round(box!.height)).toBe(40);
+      boxes.push(box!);
+    }
+
+    const centers = boxes.map((box) => box.y + box.height / 2);
+    expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1);
+    for (let i = 1; i < boxes.length; i += 1) {
+      expect(boxes[i]!.x).toBeGreaterThanOrEqual(boxes[i - 1]!.x + boxes[i - 1]!.width);
+    }
+    expect(boxes.at(-1)!.x + boxes.at(-1)!.width).toBeLessThanOrEqual(375);
   });
 
   test("header fits 375px without horizontal overflow", async ({ page }) => {

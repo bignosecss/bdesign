@@ -77,7 +77,7 @@ export function LanguageMenu({ locale, items }: { locale: Locale; items: Languag
             variant="ghost"
             size="sm"
             aria-label={triggerLabel}
-            className="h-9 w-9 shrink-0 gap-1.5 px-0 text-label-sm text-content-secondary hover:text-content-primary sm:w-auto sm:px-2.5"
+            className="w-10 shrink-0 gap-1.5 px-0 text-label-sm text-content-secondary hover:text-content-primary sm:w-auto sm:px-2.5"
           />
         }
       >
