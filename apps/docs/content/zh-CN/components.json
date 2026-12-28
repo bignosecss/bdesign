@@ -1,6 +1,7 @@
 {
   "heading": {
     "description": "区块与页面标题；层级结构与视觉字号分开控制。",
+    "registryDescription": "区块与页面标题；层级结构与视觉字号分开控制。",
     "whenToUse": "页面标题、区块标题，需要进入文档大纲的位置。",
     "whenNotToUse": [
       {
@@ -28,6 +29,7 @@
   },
   "text": {
     "description": "正文与辅助文字的语义包装。",
+    "registryDescription": "正文与辅助文字的语义包装。",
     "whenToUse": "正文、说明、标签等成段或成行的文字。",
     "whenNotToUse": [
       {
@@ -61,6 +63,7 @@
   },
   "button": {
     "description": "触发一个动作；导航请用链接。",
+    "registryDescription": "触发一个动作；导航请用链接。",
     "whenToUse": "提交表单、确认操作，或触发一个明确的状态变化。",
     "whenNotToUse": [
       {
@@ -94,6 +97,7 @@
   },
   "icon-button": {
     "description": "只有图标的动作按钮，必须提供无障碍名称。",
+    "registryDescription": "只有图标的动作按钮，必须提供无障碍名称。",
     "whenToUse": "工具栏、头部、卡片角落等空间很窄的动作。",
     "whenNotToUse": [
       {
@@ -125,6 +129,7 @@
   },
   "field": {
     "description": "把 label、description、error 与一个表单控件关联起来。",
+    "registryDescription": "把 label、description、error 与一个表单控件关联起来。",
     "whenToUse": "任何需要可见标签的 Input、Textarea 或 Select。",
     "whenNotToUse": [
       {
@@ -146,6 +151,7 @@
   },
   "input": {
     "description": "单行文本输入。",
+    "registryDescription": "单行文本输入。",
     "whenToUse": "一行的文本、数字、邮箱、密码等输入。",
     "whenNotToUse": [
       {
@@ -170,6 +176,7 @@
   },
   "select": {
     "description": "从固定选项中选择一个值；列表导航、typeahead 与 portal 由底座负责。",
+    "registryDescription": "从固定选项中选择一个值；列表导航、typeahead 与 portal 由底座负责。",
     "whenToUse": "5 个以上固定选项，或需要保持表单行高一致。",
     "whenNotToUse": [
       {
@@ -198,6 +205,7 @@
   },
   "textarea": {
     "description": "多行文本输入。",
+    "registryDescription": "多行文本输入。",
     "whenToUse": "描述、备注、评论等多行输入。",
     "whenNotToUse": [
       {
@@ -218,6 +226,7 @@
   },
   "avatar": {
     "description": "人物或实体的身份标识，缺图时回退到首字母。",
+    "registryDescription": "人物或实体的身份标识，缺图时回退到首字母。",
     "whenToUse": "用户、团队、项目所有者的身份展示。",
     "whenNotToUse": [
       {
@@ -244,6 +253,7 @@
   },
   "badge": {
     "description": "不可交互的短状态标签。",
+    "registryDescription": "不可交互的短状态标签。",
     "whenToUse": "一两个词的状态：进行中、已归档、需要确认。",
     "whenNotToUse": [
       {
@@ -277,6 +287,7 @@
   },
   "card": {
     "description": "把相关内容放进一个有边界的表面；结构由 compound 部件表达。",
+    "registryDescription": "把相关内容放进一个有边界的表面；结构由 compound 部件表达。",
     "whenToUse": "一组需要被看成整体的内容：项目、设置分组、摘要。",
     "whenNotToUse": [
       {
@@ -304,6 +315,7 @@
   },
   "chip": {
     "description": "可选中、可选移除的筛选标记。",
+    "registryDescription": "可选中、可选移除的筛选标记。",
     "whenToUse": "筛选条件、已选标签、可切换的短选项。",
     "whenNotToUse": [
       {
@@ -332,6 +344,7 @@
   },
   "dot": {
     "description": "极小的状态圆点，默认纯装饰。",
+    "registryDescription": "极小的状态圆点，默认纯装饰。",
     "whenToUse": "列表行、时间线、在线状态等需要一个小色点的地方。",
     "whenNotToUse": [
       {
@@ -365,6 +378,7 @@
   },
   "questionnaire": {
     "description": "Agent 对话中的提问卡片：逐题呈现单选、多选与自由输入，带进度、跳过、收起和显式提交。",
+    "registryDescription": "Agent 对话中的提问卡片：逐题呈现单选、多选与自由输入，带进度、跳过、收起和显式提交。",
     "whenToUse": "Agent 需要用户确认方向、偏好或补充信息，并希望把答案作为一次批量回复提交时。",
     "whenNotToUse": [
       {
@@ -430,6 +444,7 @@
   },
   "chat": {
     "description": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列，也可通过 composer 插槽把输入区覆盖在对话底部的同一表面上。",
+    "registryDescription": "Agent 对话的布局根：把消息列表、输入区与产物面板排成一列，也可通过 composer 插槽把输入区覆盖在对话底部的同一表面上。",
     "whenToUse": "组装 agent 对话界面时作为外层容器，内部放 MessageScroller、PromptInput 等独立组件；需要 composer 浮在 transcript 上方时使用 composer 与 composerPlacement=\"overlay\"。",
     "whenNotToUse": [
       {
@@ -461,6 +476,7 @@
   },
   "confirmation": {
     "description": "内联授权卡：保留对话上下文，用 Allow / Deny 两个对等动作询问许可，并把结果以 role=status 播报。",
+    "registryDescription": "内联授权卡：保留对话上下文，用 Allow / Deny 两个对等动作询问许可，并把结果以 role=status 播报。",
     "whenToUse": "agent 准备执行有副作用的动作，需要用户在对话流里就地允许或拒绝时。",
     "whenNotToUse": [
       {
@@ -494,6 +510,7 @@
   },
   "artifact-panel": {
     "description": "产物侧栏：push 模式挤压对话主列、保留上下文，面板用 translate 从右侧滑入；支持时用元素级 View Transition 重排。",
+    "registryDescription": "产物侧栏：push 模式挤压对话主列、保留上下文，面板用 translate 从右侧滑入；支持时用元素级 View Transition 重排。",
     "whenToUse": "对话旁边的文档、代码或图片等产物需要打开查看，同时希望保留对话上下文时。",
     "whenNotToUse": [
       {
@@ -528,6 +545,7 @@
   },
   "inline-citation": {
     "description": "安静的行内引用文字触发器；无描边圆形徽章，悬停或聚焦时弹出带 overlay 层级的来源卡。",
+    "registryDescription": "安静的行内引用文字触发器；无描边圆形徽章，悬停或聚焦时弹出带 overlay 层级的来源卡。",
     "whenToUse": "在回答正文里标注来源，并让读者就地从简短引用查看来源标题与域名。",
     "whenNotToUse": [
       {
@@ -559,6 +577,7 @@
   },
   "prompt-input": {
     "description": "Agent 对话的单层输入区：圆角外壳内包含队列中的后续消息行、受控自适应多行 textarea、可移除附件 Chip、左右分组的底部工具栏，以及随生成态切换的发送/停止按钮。",
+    "registryDescription": "Agent 对话的单层输入区：圆角外壳内包含队列中的后续消息行、受控自适应多行 textarea、可移除附件 Chip、左右分组的底部工具栏，以及随生成态切换的发送/停止按钮。",
     "whenToUse": "在 agent 对话底部收集多行受控输入，附带可移除附件、排队或插队后续消息与模型等工具控件，并在生成中提供停止动作。",
     "whenNotToUse": [
       {
@@ -603,6 +622,7 @@
   },
   "message": {
     "description": "一条对话轮次行：按 from 决定对齐，承载 state 的流式/失败语义、操作栏与行内重试；本身不绘制气泡表面。",
+    "registryDescription": "一条对话轮次行：按 from 决定对齐，承载 state 的流式/失败语义、操作栏与行内重试；本身不绘制气泡表面。",
     "whenToUse": "在对话记录里渲染单条用户、助手或系统轮次，并提供悬停/聚焦操作与错误重试；用户气泡用 Bubble 组合，助手回答用 Markdown 组合。",
     "whenNotToUse": [
       {
@@ -645,6 +665,7 @@
   },
   "message-scroller": {
     "description": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest；底部会预留 --chat-composer-inset 以避开浮层 composer。",
+    "registryDescription": "消息的可聚焦滚动区域；stickToBottom 时贴住最新消息，离开底部后提供 Jump to latest；底部会预留 --chat-composer-inset 以避开浮层 composer。",
     "whenToUse": "承载一条对话的多条消息，需要键盘可滚动的命名区域与可选的新消息跟随。",
     "whenNotToUse": [
       {
@@ -678,6 +699,7 @@
   },
   "message-rail": {
     "description": "AI 对话的消息迷你地图：每条用户消息一个刻度，悬停或键盘预览后跳转。",
+    "registryDescription": "AI 对话的消息迷你地图：每条用户消息一个刻度，悬停或键盘预览后跳转。",
     "whenToUse": "长对话需要快速定位历史用户消息时，叠加在消息滚动区的起始侧。",
     "whenNotToUse": [
       {
@@ -721,6 +743,7 @@
   },
   "status-indicator": {
     "description": "状态词加上适合等待时长的循环：三点、扫光、计时器或阶段名交叉淡化；状态词必填。",
+    "registryDescription": "状态词加上适合等待时长的循环：三点、扫光、计时器或阶段名交叉淡化；状态词必填。",
     "whenToUse": "模型正在思考或工具正在执行、完成度不可测量时，用一句具体状态词说明在做什么。",
     "whenNotToUse": [
       {
@@ -760,6 +783,7 @@
   },
   "streaming-text": {
     "description": "五种流式文本呈现：新块淡入、末尾方块光标、逐字打字机、流式纯文本逐词模糊浮现，以及已提交的 markdown 片段。",
+    "registryDescription": "五种流式文本呈现：新块淡入、末尾方块光标、逐字打字机、流式纯文本逐词模糊浮现，以及已提交的 markdown 片段。",
     "whenToUse": "回答正在流式到达时，用与出现方式匹配的变体把 token 变成可读的文本。",
     "whenNotToUse": [
       {
@@ -803,6 +827,7 @@
   },
   "tool-call": {
     "description": "共享扁平 Trace 行上的单次工具调用：折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
+    "registryDescription": "共享扁平 Trace 行上的单次工具调用：折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
     "whenToUse": "把一次工具调用收成可展开的一行，在对话里保留 input / output 证据而不倾倒原始 JSON。",
     "whenNotToUse": [
       {
@@ -838,6 +863,7 @@
   },
   "tool-timeline": {
     "description": "扁平的有序工具行：每行使用裸状态图标或工具图标，运行中标题展示 shimmer；新行用 row-in 进入，不再使用竖轨或圆底。",
+    "registryDescription": "扁平的有序工具行：每行使用裸状态图标或工具图标，运行中标题展示 shimmer；新行用 row-in 进入，不再使用竖轨或圆底。",
     "whenToUse": "一次回答包含多个工具调用，需要按顺序展示进度与结果，并给出计数标题时。",
     "whenNotToUse": [
       {
@@ -873,6 +899,7 @@
   },
   "menu": {
     "description": "附加在触发控件上的命令菜单；键盘导航与 typeahead 由底座负责。",
+    "registryDescription": "附加在触发控件上的命令菜单；键盘导航与 typeahead 由底座负责。",
     "whenToUse": "一组针对当前对象的次要动作，例如“重命名 / 复制 / 删除”；也用于紧凑的链接菜单，例如页头的语言切换。",
     "whenNotToUse": [
       {
@@ -902,6 +929,7 @@
   },
   "tabs": {
     "description": "在同级视图之间切换；roving tabindex 与 aria-controls 由底座负责。",
+    "registryDescription": "在同级视图之间切换；roving tabindex 与 aria-controls 由底座负责。",
     "whenToUse": "同一对象下的并列视图，例如“日常 / 周报”。",
     "whenNotToUse": [
       {
@@ -930,6 +958,7 @@
   },
   "dialog": {
     "description": "模态对话框：焦点陷阱、Escape、滚动锁定与 aria-modal 由底座负责。",
+    "registryDescription": "模态对话框：焦点陷阱、Escape、滚动锁定与 aria-modal 由底座负责。",
     "whenToUse": "需要用户确认、补充信息或完成一个打断式任务。",
     "whenNotToUse": [
       {
@@ -959,6 +988,7 @@
   },
   "hover-card": {
     "description": "悬停、聚焦或点击触发器时出现的浮动卡片：可承载链接、按钮或选项组，支持键盘进入、Escape 与焦点离开关闭。",
+    "registryDescription": "悬停、聚焦或点击触发器时出现的浮动卡片：可承载链接、按钮或选项组，支持键盘进入、Escape 与焦点离开关闭。",
     "whenToUse": "需要在不离开当前上下文的情况下预览补充信息，并让用户直接操作卡片里的链接、按钮或选项。",
     "whenNotToUse": [
       {
@@ -1003,6 +1033,7 @@
   },
   "progress": {
     "description": "可测量的确定进度环或进度条；value 与 label 必填。",
+    "registryDescription": "可测量的确定进度环或进度条；value 与 label 必填。",
     "whenToUse": "任务有真实的完成比例，并且这个比例会更新，例如索引来源或上传文件。",
     "whenNotToUse": [
       {
@@ -1033,6 +1064,7 @@
   },
   "skeleton": {
     "description": "结构已知时的占位块；扫光来自 skeleton motion token。",
+    "registryDescription": "结构已知时的占位块；扫光来自 skeleton motion token。",
     "whenToUse": "列表、卡片或固定布局正在加载，形状已经可以预测时。",
     "whenNotToUse": [
       {
@@ -1063,6 +1095,7 @@
   },
   "toast": {
     "description": "非阻塞的短暂通知；最多同时显示 limit 条（默认 3），超出时关闭最早的一条；live region、暂停与滑动关闭由底座负责。",
+    "registryDescription": "非阻塞的短暂通知；最多同时显示 limit 条（默认 3），超出时关闭最早的一条；live region、暂停与滑动关闭由底座负责。",
     "whenToUse": "动作完成后的一次性确认，或不需要用户立即处理的问题。",
     "whenNotToUse": [
       {
@@ -1088,6 +1121,7 @@
   },
   "bubble": {
     "description": "显式的消息表面：raised 填充承载用户发言，outlined 表面带默认边框；宽度封顶但不再自动包住整条消息行。",
+    "registryDescription": "显式的消息表面：raised 填充承载用户发言，outlined 表面带默认边框；宽度封顶但不再自动包住整条消息行。",
     "whenToUse": "在 Message 行内为短消息提供独立的表面，典型是用户发言；需要单一明确表面对比于裸文本时使用。",
     "whenNotToUse": [
       {
@@ -1121,6 +1155,7 @@
   },
   "code-block": {
     "description": "带语言标签与复制按钮的代码块表面：固定宽度反馈、role=status 播报，可选行号，全部样式来自语义与排版 token。",
+    "registryDescription": "带语言标签与复制按钮的代码块表面：固定宽度反馈、role=status 播报，可选行号，全部样式来自语义与排版 token。",
     "whenToUse": "在回答或文档里展示一段围栏代码，并让读者复制原始代码不带上行号。",
     "whenNotToUse": [
       {
@@ -1154,6 +1189,7 @@
   },
   "markdown": {
     "description": "把助手回答渲染为 GFM：标题、列表、表格、引用、链接、行内 code 与围栏代码；默认忽略原始 HTML、校验链接协议，围栏代码交给 CodeBlock，流式回答中新到达的词会模糊浮现。",
+    "registryDescription": "把助手回答渲染为 GFM：标题、列表、表格、引用、链接、行内 code 与围栏代码；默认忽略原始 HTML、校验链接协议，围栏代码交给 CodeBlock，流式回答中新到达的词会模糊浮现。",
     "whenToUse": "渲染助手回答、文档片段或任何作者编写的 Markdown 正文，需要 bdesign 排版、安全链接与引用胶囊时使用。",
     "whenNotToUse": [
       {
@@ -1187,6 +1223,7 @@
   },
   "trace": {
     "description": "共享的扁平 Agent 步骤行：裸状态图标或自定义图标、标题、可选 meta、尾部动作和可折叠详情；展开内容缩进在左侧细线下，仅 opacity / translate 过渡。",
+    "registryDescription": "共享的扁平 Agent 步骤行：裸状态图标或自定义图标、标题、可选 meta、尾部动作和可折叠详情；展开内容缩进在左侧细线下，仅 opacity / translate 过渡。",
     "whenToUse": "展示 Agent 工作流里的单个步骤（推理、计划、终端命令等），并让 Reasoning、Plan、Terminal 共享同一套扁平行、运行中标题 shimmer 与折叠交互时。",
     "whenNotToUse": [
       {
@@ -1227,6 +1264,7 @@
   },
   "reasoning": {
     "description": "模型思考时展示的可折叠推理内容：扁平 Trace 行承载状态与运行中标题 shimmer，展开后显示无编号圆点的有序步骤或自由文本、流式光标。",
+    "registryDescription": "模型思考时展示的可折叠推理内容：扁平 Trace 行承载状态与运行中标题 shimmer，展开后显示无编号圆点的有序步骤或自由文本、流式光标。",
     "whenToUse": "模型还在推理、回答尚未开始时，把思考步骤或推理文本收成可展开的一段，并在结束后保留“思考了多久”的结论行。",
     "whenNotToUse": [
       {
@@ -1261,6 +1299,7 @@
   },
   "plan": {
     "description": "有序的计划步骤列表：复用扁平 Trace 摘要行展示进度摘要与运行中标题 shimmer，展开后每步使用裸状态图标，不套卡片。",
+    "registryDescription": "有序的计划步骤列表：复用扁平 Trace 摘要行展示进度摘要与运行中标题 shimmer，展开后每步使用裸状态图标，不套卡片。",
     "whenToUse": "Agent 在动手前或执行中列出分步计划，需要让读者看到每步状态和整体进度摘要时。",
     "whenNotToUse": [
       {
@@ -1296,6 +1335,7 @@
   },
   "terminal": {
     "description": "带流式等宽输出、状态词与命令复制反馈的终端命令块，复制行为沿用 CodeBlock 的剪贴板契约。",
+    "registryDescription": "带流式等宽输出、状态词与命令复制反馈的终端命令块，复制行为沿用 CodeBlock 的剪贴板契约。",
     "whenToUse": "Agent 执行一条 shell 命令并逐行返回输出时，展示命令、状态和可复制的命令文本。",
     "whenNotToUse": [
       {
@@ -1331,6 +1371,7 @@
   },
   "sources": {
     "description": "折叠为单条扁平 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接，不再使用编号圆底。",
+    "registryDescription": "折叠为单条扁平 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接，不再使用编号圆底。",
     "whenToUse": "回答中引用了来源后，在正文下方以“Used N sources”或自定义标题收成一行，需要时再展开逐条打开。",
     "whenNotToUse": [
       {
@@ -1366,6 +1407,7 @@
   },
   "model-selector": {
     "description": "受控的模型与推理强度选择器：一个合并的“模型 · 强度”触发按钮打开分组单选菜单，调用对应回调且不保存状态。",
+    "registryDescription": "受控的模型与推理强度选择器：一个合并的“模型 · 强度”触发按钮打开分组单选菜单，调用对应回调且不保存状态。",
     "whenToUse": "在 PromptInput 的 toolbar 插槽或紧凑工具栏里切换模型与推理强度，且两者可以合并成一个触发标签时。",
     "whenNotToUse": [
       {
@@ -1400,6 +1442,7 @@
   },
   "context": {
     "description": "紧凑的上下文窗口用量控件：触发按钮显示标题与百分比，悬停或聚焦弹出确定进度条和可选 token 分类。",
+    "registryDescription": "紧凑的上下文窗口用量控件：触发按钮显示标题与百分比，悬停或聚焦弹出确定进度条和可选 token 分类。",
     "whenToUse": "在 composer 工具栏或对话页脚显示真实上下文占用，并让读者悬停或聚焦查看 token 总量与分类明细时。",
     "whenNotToUse": [
       {
@@ -1433,6 +1476,7 @@
   },
   "diff": {
     "description": "只读统一 Diff 表面：可选路径头、旧/新行号栏、无障碍隐藏的 +/− 标记与行内容；增删行使用 success/error 容器色。",
+    "registryDescription": "只读统一 Diff 表面：可选路径头、旧/新行号栏、无障碍隐藏的 +/− 标记与行内容；增删行使用 success/error 容器色。",
     "whenToUse": "在 FileTree 或改动摘要旁展示选中文件的增删行，不需要离开对话。",
     "whenNotToUse": [
       {
@@ -1468,6 +1512,7 @@
   },
   "file-tree": {
     "description": "按路径分组的改动文件树：文件夹原地折叠，文件行显示状态字母、可选统计与选中状态。",
+    "registryDescription": "按路径分组的改动文件树：文件夹原地折叠，文件行显示状态字母、可选统计与选中状态。",
     "whenToUse": "Agent 修改多个文件后，用紧凑树展示新增、修改、删除与重命名文件，并允许选择文件查看对应 Diff。",
     "whenNotToUse": [
       {
@@ -1503,6 +1548,7 @@
   },
   "subagent": {
     "description": "子 Agent 任务的扁平 Trace 行：分叉图标、状态、标题、agent meta、可选动作与可折叠的返回工作或结果。",
+    "registryDescription": "子 Agent 任务的扁平 Trace 行：分叉图标、状态、标题、agent meta、可选动作与可折叠的返回工作或结果。",
     "whenToUse": "主线程把独立任务委派给子 Agent 时，用一行显示任务、状态、角色或工具数，展开查看子线程工作或结果。",
     "whenNotToUse": [
       {
@@ -1539,6 +1585,7 @@
   },
   "test-results": {
     "description": "扁平的测试结果列表：可选标题、摘要与重跑动作；每行裸状态图标 + sr-only 状态词、测试名、耗时与失败输出。",
+    "registryDescription": "扁平的测试结果列表：可选标题、摘要与重跑动作；每行裸状态图标 + sr-only 状态词、测试名、耗时与失败输出。",
     "whenToUse": "Agent 运行测试后，用紧凑列表展示通过、失败、跳过与运行中的测试，并在对应行下方展示失败详情。",
     "whenNotToUse": [
       {
@@ -1575,6 +1622,7 @@
   },
   "suggestion": {
     "description": "起始提示或后续建议列表：把建议渲染为可换行的全圆角 outlined Button，点击后把选中项交给调用方。",
+    "registryDescription": "起始提示或后续建议列表：把建议渲染为可换行的全圆角 outlined Button，点击后把选中项交给调用方。",
     "whenToUse": "空白对话需要几个可点击的起始提示，或回答后提供简短后续建议时。",
     "whenNotToUse": [
       {
@@ -1609,6 +1657,7 @@
   },
   "stack-trace": {
     "description": "可折叠的错误行与有序堆栈帧：复用 Trace 的扁平错误行、error 色调与展开动效，每帧以裸序号加等宽函数名、文件与行列号展示。",
+    "registryDescription": "可折叠的错误行与有序堆栈帧：复用 Trace 的扁平错误行、error 色调与展开动效，每帧以裸序号加等宽函数名、文件与行列号展示。",
     "whenToUse": "工具或测试抛出异常时，在对话里保留错误摘要和可展开调用帧。",
     "whenNotToUse": [
       {
@@ -1643,6 +1692,7 @@
   },
   "checkpoint": {
     "description": "扁平对话检查点行：旗帜图标、标题、可选 meta 与恢复前 Restore Button；恢复后显示成功色图标与已恢复文字。",
+    "registryDescription": "扁平对话检查点行：旗帜图标、标题、可选 meta 与恢复前 Restore Button；恢复后显示成功色图标与已恢复文字。",
     "whenToUse": "Agent 改动文件或进入有风险分支前保存可回退点，并让读者一键恢复。",
     "whenNotToUse": [
       {
@@ -1677,6 +1727,7 @@
   },
   "task": {
     "description": "可折叠的具体任务清单：复用 Trace 扁平行显示进度摘要与 shimmer，清单项以裸状态图标、可选文件 chip 与 meta 列出。",
+    "registryDescription": "可折叠的具体任务清单：复用 Trace 扁平行显示进度摘要与 shimmer，清单项以裸状态图标、可选文件 chip 与 meta 列出。",
     "whenToUse": "Agent 执行与文件关联的具体工作清单，读者需要逐项状态与整体进度摘要时。",
     "whenNotToUse": [
       {
@@ -1713,6 +1764,7 @@
   },
   "permission-mode": {
     "description": "Composer 内的权限模式选择器：触发按钮显示当前模式图标与名称，菜单用胶囊分段单选切换模式，并在下方预览模式说明或禁用原因。",
+    "registryDescription": "Composer 内的权限模式选择器：触发按钮显示当前模式图标与名称，菜单用胶囊分段单选切换模式，并在下方预览模式说明或禁用原因。",
     "whenToUse": "Agent 在命令、文件改动或外部动作前使用不同的审批策略，用户需要在 Composer 工具栏切换权限模式时。",
     "whenNotToUse": [
       {

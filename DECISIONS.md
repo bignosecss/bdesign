@@ -663,3 +663,32 @@ loop, or a third consumer package needs shared pipelines.
   links to `#install` activate the npm tab only after hydration, and the route TOC ids must stay
   `before`, `cli-install`, `install`, `optional`, `next-steps`. Changing copy now touches two path
   JSON objects and the TOC labels together.
+
+## D43 — CLI registry page is a two-pane workbench; items carry categories and contract meta (2026-12-28)
+
+- **Choice:** `/docs/resources/registry/` renders a compact install block followed by a two-pane
+  workbench: a grouped, filterable component list (Components then AI Elements) beside the selected
+  entry's one-line description, role spec with named defaults, package-manager switch, install
+  command and docs link. The detail pane sticks at `md+`; below `md` a native select replaces the
+  list. Filtering auto-selects the first match when it hides the current entry. The client island
+  owns only selection, filter and package-manager state; entries come from the server projection
+  `buildRegistryEntries(locale)`. `registry:ui` items now take `description` from the English
+  overlay's new `registryDescription` (at most 80 characters), `categories: [slugify(meta.category)]`
+  and a `meta` object (`since`, `status`, optional `defaults` and role-name arrays, English
+  `whenNotToUse`, `links.docs`); the top-level `docs` URL is removed. Installation copy is
+  shortened to the namespace snippet, one add example and links to Getting started, npm and
+  `registry.json`; the package-manager switch and `addCommand` are shared with component pages.
+- **Alternative:** a flat grouped ledger (Sheet) or a numbered editorial proof sheet (Plates); keep
+  the old long install notes and flat 52-row command list; keep the docs URL in top-level `docs`;
+  reuse the longer component-page descriptions in the registry.
+- **Reason:** three prototypes tested the catalog: Sheet was fastest to scan but 9.7kpx tall and
+  characterless, Plates matched the home drafting language but topped 11kpx, and Workbench keeps one
+  entry's roles and command in focus while the filter covers all 52. The shadcn CLI renders only
+  `description` in list/search output and truncates it at 80 characters, so the registry needs its
+  own short line rather than the longer page intro; `categories` and `meta` follow the registry
+  schema and make each item self-describing without a URL in a Markdown-typed field.
+- **Cost:** each component now has two English descriptions (page intro and `registryDescription`)
+  whose length limit is enforced by the generator; the workbench is a client island with filter and
+  selection state; the registry page's visible copy and e2e assertions change, and the old
+  all-commands-on-one-page test is replaced by selection, filter, copy, package-manager and mobile
+  select checks.

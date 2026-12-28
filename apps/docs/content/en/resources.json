@@ -53,17 +53,24 @@
   },
   "registry": {
     "cliHeading": "Installation",
-    "prereq": "Prerequisites: React 19, Tailwind v4, and an initialized shadcn project (components.json and the `@/*` path alias). See [Getting started · Install with the shadcn CLI](/docs/getting-started/#cli-install) for the setup walkthrough.",
-    "registryLead": "Add @bdesign to registries in components.json. The hand-written JSON is the authoritative configuration, or you can add the same entry with the CLI:",
+    "lead": "Add `@bdesign` to `registries` in `components.json`, then add an entry by slug.",
     "registriesTitle": "components.json",
-    "registryAddTitle": "bash · Add namespace",
-    "addLead": "Add an entry's source, for example:",
+    "note": "Source is written to your aliases and is yours to edit. Tokens stay a dependency of `@pterosaurscannotfly/bdesign`.",
     "addTitle": "bash · Add component",
-    "catalogLead": "The catalog at [https://bdesign.bignose.xyz/r/registry.json](https://bdesign.bignose.xyz/r/registry.json) is the authoritative list of entries. If your project does not use Tailwind or only needs versioned compiled CSS, use the npm package @pterosaurscannotfly/bdesign-react instead; see [Getting started · Install from npm](/docs/getting-started/#install).",
-    "installNote": "Source files follow the aliases in components.json (by default `@/components/ui/<slug>.tsx` and `@/lib/*`) and add the `@pterosaurscannotfly/bdesign` dependency. The CLI injects `@import \"@pterosaurscannotfly/bdesign/tailwind.css\"`, `@import \"@pterosaurscannotfly/bdesign/styles.css\"`, md-state, and Chat shared styles into the CSS file specified in components.json. Tokens always come from the npm package and are never copied into the project. `@bdesign` is the registry namespace in components.json, independent of the npm package name.",
+    "links": "Setup: [Getting started · CLI install](/docs/getting-started/#cli-install). Without Tailwind: [install from npm](/docs/getting-started/#install). Catalog: [registry.json](https://bdesign.bignose.xyz/r/registry.json).",
     "componentsHeading": "Component commands",
-    "componentsLead": "All {count} component entries; source is written to the aliases in components.json (by default @/components/ui/<slug>.tsx), is yours, and can be modified directly.",
-    "copyCommandAria": "Copy install command: {name}",
-    "copyLabel": "Copy"
+    "entriesCount": "{count} entries",
+    "packageManager": "Package manager",
+    "filterLabel": "Filter",
+    "filterPlaceholder": "Name or slug",
+    "componentLabel": "Component",
+    "listAria": "Component list",
+    "defaultLabel": "(default)",
+    "installCommandLabel": "Install command",
+    "openDocs": "Open {name} docs",
+    "since": "since {version}",
+    "noResults": "No component matches “{query}”.",
+    "selectedStatus": "{name} selected",
+    "copyCommandAria": "Copy install command: {name}"
   }
 }

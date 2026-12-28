@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { packageManagers, type InstallationData, type PackageManager } from "./install";
+import { addCommand, packageManagers, type InstallationData, type PackageManager } from "./install";
 
 type RegistryItemType = "registry:ui" | "registry:lib" | "registry:style";
 
@@ -25,10 +25,10 @@ const MD_STATE_CSS = resolve(REACT_SOURCE_DIR, "md-state.css");
 const CHAT_CSS = resolve(REACT_SOURCE_DIR, "chat.css");
 
 const CLI_COMMANDS: Record<PackageManager, (slug: string) => string> = {
-  pnpm: (slug) => `pnpm dlx shadcn@latest add @bdesign/${slug}`,
-  npm: (slug) => `npx shadcn@latest add @bdesign/${slug}`,
-  yarn: (slug) => `yarn dlx shadcn@latest add @bdesign/${slug}`,
-  bun: (slug) => `bunx --bun shadcn@latest add @bdesign/${slug}`,
+  pnpm: (slug) => addCommand("pnpm", slug),
+  npm: (slug) => addCommand("npm", slug),
+  yarn: (slug) => addCommand("yarn", slug),
+  bun: (slug) => addCommand("bun", slug),
 };
 
 const DEPENDENCY_COMMANDS: Record<PackageManager, (packages: string) => string> = {
