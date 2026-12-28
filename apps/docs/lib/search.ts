@@ -411,7 +411,10 @@ export function createSearchEngine({
       }
     }
     if (best && bestDistance === 1) {
-      if (token[0] !== best[0] || token.at(-1) !== best.at(-1)) return null;
+      if (token[0] !== best[0]) return null;
+      // CJK swaps inside a word are likelier to hit a different real word; also
+      // require the ending character there. Latin typos may add/drop a final letter.
+      if (isCjk && token.at(-1) !== best.at(-1)) return null;
       return best;
     }
     return null;
@@ -661,12 +664,15 @@ export function createSearchEngine({
       text = text.slice(title.length).replace(/^[\s.·:—-]+/, "");
     }
     if (!text) return "";
-    const searchable = text.toLowerCase();
     let matchIndex = -1;
     for (const term of terms) {
       const needle = normalizeText(term);
-      const index = searchable.indexOf(needle);
-      if (index >= 0 && (matchIndex < 0 || index < matchIndex)) matchIndex = index;
+      if (!needle) continue;
+      // Search the original string case-insensitively so lowercasing/NFKC
+      // length changes cannot shift the slice offset.
+      const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const found = new RegExp(escaped, "iu").exec(text);
+      if (found && (matchIndex < 0 || found.index < matchIndex)) matchIndex = found.index;
     }
     let start = 0;
     let end = Math.min(text.length, 190);

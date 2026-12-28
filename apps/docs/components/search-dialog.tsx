@@ -323,7 +323,7 @@ function buildSearchView({
     options: [],
     groupLabel: copy.listLabel,
     listLabel: copy.listLabel,
-    count: status === "zero" ? copy.noResultsCount : status === "loading" ? "…" : "—",
+    count: status === "zero" ? copy.noResultsCount : status === "loading" ? copy.searching : "",
     passive: true,
   };
 }
@@ -630,7 +630,10 @@ export function SearchDialog() {
         }
       })
       .catch(() => {
-        if (openRef.current && openSeq === searchSeqRef.current) {
+        if (!openRef.current) return;
+        // Show the error when this open is still current, or when the user
+        // cleared the query while loading and no search owns the failure path.
+        if (openSeq === searchSeqRef.current || (!bundleRef.current && !queryRef.current.trim())) {
           setStatus("error");
           setLoadingIndex(false);
           setPending(false);
@@ -921,7 +924,7 @@ export function SearchDialog() {
     // Safari fires compositionend before the Enter that commits the candidate.
     if (
       event.key === "Enter" &&
-      (event.repeat || performance.now() - compositionEndRef.current < 20)
+      (event.repeat || performance.now() - compositionEndRef.current < 50)
     ) {
       event.preventDefault();
       return;
@@ -939,18 +942,6 @@ export function SearchDialog() {
           event.preventDefault();
           if (activeIndex < 0) setActiveIndex(view.options.length - 1);
           else moveActive(-1);
-        }
-        break;
-      case "Home":
-        if (view.options.length > 0) {
-          event.preventDefault();
-          setActiveIndex(0);
-        }
-        break;
-      case "End":
-        if (view.options.length > 0) {
-          event.preventDefault();
-          setActiveIndex(view.options.length - 1);
         }
         break;
       case "Enter":

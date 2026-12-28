@@ -886,6 +886,7 @@ if (!existsSync(searchSitePath)) {
     "[data-demo]",
     "[data-registry-list]",
     "[data-registry-detail]",
+    '"select"',
   ]) {
     if (!source.includes(selector)) {
       errors.push(`scripts/lib/search-site.mjs: exclude selectors lost ${selector}`);

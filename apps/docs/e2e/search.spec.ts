@@ -40,20 +40,19 @@ test.describe("search panel", () => {
     expect(firstId).toBeTruthy();
     await expect(dialog.locator(`#${firstId}`)).toHaveAttribute("aria-selected", "true");
 
-    await page.keyboard.press("End");
+    await page.keyboard.press("ArrowUp");
     const lastId = await input.getAttribute("aria-activedescendant");
     expect(lastId).not.toBe(firstId);
     await expect(dialog.locator(`#${lastId}`)).toHaveAttribute("aria-selected", "true");
 
-    await page.keyboard.press("Home");
+    await page.keyboard.press("ArrowDown");
     await expect(input).toHaveAttribute("aria-activedescendant", firstId ?? "");
     await page.keyboard.press("ArrowDown");
     const secondId = await input.getAttribute("aria-activedescendant");
     expect(secondId).not.toBe(firstId);
     await expect(input).toBeFocused();
 
-    await page.keyboard.press("End");
-    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowUp");
     await expect(input).toHaveAttribute("aria-activedescendant", firstId ?? "");
   });
 
@@ -186,6 +185,23 @@ test.describe("search panel", () => {
     await dialog.getByRole("button", { name: EN.search.zeroBrowse }).click();
     await expect(page).toHaveURL(/\/docs\/components\/$/);
     await expect(dialog).toBeHidden();
+  });
+
+  test("post-load Pagefind failure shows the error state and Retry recovers", async ({ page }) => {
+    // Pagefind swallows index fetch failures as an empty result set; a failed
+    // fragment fetch is what tests the retryable error state after load.
+    const assetRoute = /\/pagefind\/fragment\//;
+    await page.route(assetRoute, (route) => route.abort());
+    await page.goto("/docs/", { waitUntil: "networkidle" });
+    const { dialog, input } = await openSearch(page, EN.search);
+    await input.fill("dialog focus trap");
+
+    const alert = dialog.getByRole("alert");
+    await expect(alert).toContainText(EN.search.errorTitle, { timeout: 15_000 });
+    await page.unroute(assetRoute);
+    await alert.getByRole("button", { name: EN.search.retry }).click();
+    await expect(dialog.getByRole("alert")).toBeHidden({ timeout: 15_000 });
+    await expect(firstPageOption(dialog)).toHaveAttribute("data-url", "/docs/components/dialog/");
   });
 
   test("recent pages persist, reopen clears the query, and Enter reopens the recent page", async ({
@@ -323,7 +339,7 @@ test.describe("search panel", () => {
       node.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
       fire("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13 });
     });
-    await page.waitForTimeout(50);
+    await page.waitForTimeout(60);
     await expect(dialog).toBeVisible();
     expect(page.url()).not.toContain("/docs/components/dialog/");
 
@@ -409,6 +425,15 @@ test.describe("search panel on mobile", () => {
     await expect(button).toBeVisible();
     expect((await button.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(48);
     await expect(dialog.getByRole("status")).toContainText("条结果");
+    expect(
+      await dialog
+        .getByRole("status")
+        .evaluate(
+          (element) =>
+            element.closest('[aria-hidden="true"]') === null &&
+            getComputedStyle(element).display !== "none",
+        ),
+    ).toBe(true);
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/zh\/docs\/components\/button\/$/);
     await expect(dialog).toBeHidden();
