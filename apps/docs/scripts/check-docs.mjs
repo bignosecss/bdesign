@@ -30,6 +30,8 @@
  *     steps with installed commands, optional setup and next-steps cards, and next steps link
  *     the component catalog, CLI registry, foundations and DESIGN.md spec
  *   - Pagefind scope markers stay on the docs shell and chrome and out of the home route groups
+ *   - the search panel keeps its APG combobox/listbox contract, loads Pagefind through the
+ *     runtime module (never the legacy PagefindUI), and the postbuild step excludes UI noise
  *   - the tracked nginx redirect snippet matches the generated 301 manifest and covers every
  *     legacy alias, removed ai-chat case and renamed component case from seo/redirects.json
  *
@@ -848,6 +850,58 @@ for (const homeDir of ["app/(en)/(home)", "app/(zh)/zh/(home)"]) {
       errors.push(`${rel(file)}: home pages must not render data-pagefind-body`);
     }
   }
+}
+
+// Search panel contract: APG combobox/listbox roles, runtime Pagefind module,
+// postbuild noise exclusions, and no legacy PagefindUI CSS or loader.
+const searchDialogPath = join(APP_DIR, "components/search-dialog.tsx");
+if (!existsSync(searchDialogPath)) {
+  errors.push("components/search-dialog.tsx is missing");
+} else {
+  const source = readFileSync(searchDialogPath, "utf8");
+  for (const marker of [
+    'role="combobox"',
+    "aria-activedescendant",
+    "aria-controls",
+    'role="listbox"',
+    'role="option"',
+    "motion-reduce:transition-none",
+  ]) {
+    if (!source.includes(marker)) {
+      errors.push(`components/search-dialog.tsx: missing search contract "${marker}"`);
+    }
+  }
+  if (source.includes("pagefind-ui") || source.includes("PagefindUI")) {
+    errors.push("components/search-dialog.tsx: legacy PagefindUI must not return");
+  }
+}
+const searchSitePath = join(APP_DIR, "scripts/lib/search-site.mjs");
+if (!existsSync(searchSitePath)) {
+  errors.push("scripts/lib/search-site.mjs is missing");
+} else {
+  const source = readFileSync(searchSitePath, "utf8");
+  for (const selector of [
+    "[hidden]",
+    "[data-demo-preview]",
+    "[data-demo]",
+    "[data-registry-list]",
+    "[data-registry-detail]",
+    '"select"',
+  ]) {
+    if (!source.includes(selector)) {
+      errors.push(`scripts/lib/search-site.mjs: exclude selectors lost ${selector}`);
+    }
+  }
+}
+const postbuildPath = join(APP_DIR, "scripts/postbuild.mjs");
+if (
+  !existsSync(postbuildPath) ||
+  !readFileSync(postbuildPath, "utf8").includes("SEARCH_EXCLUDE_SELECTORS")
+) {
+  errors.push("scripts/postbuild.mjs: Pagefind must run with SEARCH_EXCLUDE_SELECTORS");
+}
+if (readFileSync(join(APP_DIR, "app/globals.css"), "utf8").includes(".pagefind-ui")) {
+  errors.push("app/globals.css: legacy .pagefind-ui styles must not return");
 }
 
 /* 6. Redirect manifest + tracked nginx snippet ----------------------------- */

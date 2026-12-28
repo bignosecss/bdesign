@@ -134,22 +134,23 @@ test.describe("site shell", () => {
     await expect(footer.getByRole("navigation")).toHaveCount(0);
   });
 
-  test("search capsule and Cmd+K open the Pagefind dialog", async ({ page }) => {
+  test("search capsule and Cmd+K open the search dialog", async ({ page }) => {
     await page.goto("/docs/", { waitUntil: "networkidle" });
 
     await page.getByRole("button", { name: EN.search.triggerLabel }).click();
     const dialog = page.getByRole("dialog", { name: EN.search.title });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText(EN.search.description)).toBeVisible();
-    const input = dialog.locator(".pagefind-ui__search-input");
-    await expect(input).toBeVisible({ timeout: 10_000 });
+    const input = dialog.getByRole("combobox", { name: EN.search.title });
+    await expect(input).toBeVisible();
     await expect(input).toBeFocused();
+    await expect(input).toHaveAttribute("placeholder", EN.search.placeholder);
+    await expect(dialog.getByRole("option", { name: /Getting started/ }).first()).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
+    await expect(page.getByRole("button", { name: EN.search.triggerLabel })).toBeFocused();
 
     await page.keyboard.press("Meta+k");
     await expect(dialog).toBeVisible();
-    await expect(input).toBeVisible({ timeout: 10_000 });
     await expect(input).toBeFocused();
     await dialog.getByRole("button", { name: EN.search.closeAria }).click();
     await expect(dialog).toBeHidden();
@@ -161,65 +162,68 @@ test.describe("site shell", () => {
     await page.getByRole("button", { name: ZH.search.triggerLabel }).click();
     const dialog = page.getByRole("dialog", { name: ZH.search.title });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText(ZH.search.description)).toBeVisible();
-    const input = dialog.locator(".pagefind-ui__search-input");
-    await expect(input).toBeVisible({ timeout: 10_000 });
-    await expect(input).toHaveAttribute("placeholder", ZH.search.translations.placeholder);
+    const input = dialog.getByRole("combobox", { name: ZH.search.title });
+    await expect(input).toBeVisible();
+    await expect(input).toHaveAttribute("placeholder", ZH.search.placeholder);
     await expect(input).toBeFocused();
+    await expect(dialog.getByRole("option", { name: /快速开始/ }).first()).toBeVisible();
     await dialog.getByRole("button", { name: ZH.search.closeAria }).click();
     await expect(dialog).toBeHidden();
   });
 
-  test("search retries after a failed Pagefind load", async ({ page }) => {
+  test("search shows an error and retries after a failed Pagefind load", async ({ page }) => {
+    let fail = true;
+    await page.route(/\/pagefind\/pagefind\.js(?:\?.*)?$/, (route) =>
+      fail ? route.abort() : route.continue(),
+    );
     await page.goto("/docs/", { waitUntil: "networkidle" });
-    let failOnce = true;
-    await page.route("**/pagefind/pagefind-ui.js", (route) => {
-      if (failOnce) {
-        failOnce = false;
-        return route.abort();
-      }
-      return route.continue();
-    });
 
     await page.getByRole("button", { name: EN.search.triggerLabel }).click();
     const dialog = page.getByRole("dialog", { name: EN.search.title });
-    await expect(dialog.getByRole("alert")).toContainText("pnpm docs:build", { timeout: 10_000 });
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
+    const alert = dialog.getByRole("alert");
+    await expect(alert).toContainText(EN.search.errorTitle, { timeout: 10_000 });
+    await expect(alert).toContainText(EN.search.errorText);
 
-    await page.getByRole("button", { name: EN.search.triggerLabel }).click();
-    await expect(dialog.locator(".pagefind-ui__search-input")).toBeVisible({ timeout: 10_000 });
+    fail = false;
+    await dialog.getByRole("button", { name: EN.search.retry }).click();
+    await expect(dialog.getByRole("option", { name: /Getting started/ }).first()).toBeVisible({
+      timeout: 15_000,
+    });
   });
 
-  test("search retries when the Pagefind script loads without PagefindUI", async ({ page }) => {
-    await page.goto("/docs/", { waitUntil: "networkidle" });
+  test("search retries when the Pagefind module loads without exports", async ({ page }) => {
     let serveEmpty = true;
-    await page.route("**/pagefind/pagefind-ui.js", (route) => {
+    await page.route(/\/pagefind\/pagefind\.js(?:\?.*)?$/, (route) => {
       if (serveEmpty) {
-        serveEmpty = false;
         return route.fulfill({ status: 200, contentType: "text/javascript", body: "" });
       }
       return route.continue();
     });
+    await page.goto("/docs/", { waitUntil: "networkidle" });
 
     await page.getByRole("button", { name: EN.search.triggerLabel }).click();
     const dialog = page.getByRole("dialog", { name: EN.search.title });
-    await expect(dialog.getByRole("alert")).toContainText("pnpm docs:build", { timeout: 10_000 });
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
+    await expect(dialog.getByRole("alert")).toContainText(EN.search.errorTitle, {
+      timeout: 10_000,
+    });
 
-    await page.getByRole("button", { name: EN.search.triggerLabel }).click();
+    serveEmpty = false;
+    await dialog.getByRole("button", { name: EN.search.retry }).click();
     await expect(dialog.getByRole("alert")).toBeHidden();
-    await expect(dialog.locator(".pagefind-ui__search-input")).toBeVisible({ timeout: 10_000 });
+    await expect(dialog.getByRole("option", { name: /Getting started/ }).first()).toBeVisible({
+      timeout: 15_000,
+    });
   });
 
   test("error alert uses the localized search copy on the Chinese shell", async ({ page }) => {
+    await page.route(/\/pagefind\/pagefind\.js(?:\?.*)?$/, (route) => route.abort());
     await page.goto("/zh/docs/", { waitUntil: "networkidle" });
-    await page.route("**/pagefind/pagefind-ui.js", (route) => route.abort());
 
     await page.getByRole("button", { name: ZH.search.triggerLabel }).click();
     const dialog = page.getByRole("dialog", { name: ZH.search.title });
-    await expect(dialog.getByRole("alert")).toHaveText(ZH.search.error, { timeout: 10_000 });
+    const alert = dialog.getByRole("alert");
+    await expect(alert).toContainText(ZH.search.errorTitle, { timeout: 10_000 });
+    await expect(alert).toContainText(ZH.search.errorText);
   });
 });
 

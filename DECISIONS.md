@@ -751,3 +751,41 @@ loop, or a third consumer package needs shared pipelines.
   `useCopyState` directly instead of rendering the shared `CopyButton`; line numbers are generated
   content, not selectable text; and renaming a demo file requires updating the path convention in
   the three callers.
+
+## D46 — Docs search is a bdesign index panel over a cleaned static Pagefind index (2026-12-28)
+
+- **Choice:** the docs header opens a custom search panel (not Pagefind's legacy UI) built on Base UI
+  `Dialog`, `Button`, `IconButton` and bdesign tokens: 40rem input-first palette, sr-only dialog
+  title, no visible count header. Before typing it shows up to three recently opened pages, four
+  jump links and five browse categories; typing shows up to ten ranked pages grouped consecutively
+  by category, each with up to two in-page `#anchor` options, clean case-preserving snippets and
+  `accent.container` highlights. The input is an APG combobox (`aria-expanded`, `aria-controls`,
+  `aria-activedescendant`) with focus staying in the input, arrow-key selection (Home/End keep
+  native caret movement), Enter to open, Escape returning focus to the trigger, and a client-side
+  `router.push`. `postbuild.mjs` indexes a
+  temporary copy of the built HTML with `--exclude-selectors` for hidden panels, demo previews and
+  workbench demos (`[data-demo]`), registry workbench rows, selects and UI buttons, adds
+  `category`/`kind` metadata and H1/lead/H2 weights, and removes generated Base UI ids from every
+  element including headings; the deployed DOM is untouched. A pure query layer adds
+  bilingual aliases, Levenshtein-1 typo correction, multi-query fallback, title/slug/heading/body
+  re-ranking, CJK bigram coverage and plain-text snippets over Pagefind's JS API. Search page
+  records live in `out/search-pages-{en,zh}.json`. This supersedes the PagefindUI/bundlePath detail
+  in D24; the rest of D24 stands.
+- **Alternative:** keep PagefindUI with `processResult`/`processTerm`; migrate to Pagefind's
+  Component UI; switch to Orama, FlexSearch or a hosted Meilisearch/Algolia index; show a full-site
+  index or blank prompt before typing; add thumbnail preview cards (prototype B). The research
+  round measured 60 bilingual queries plus 20 held-out queries and compared four reference sites.
+- **Reason:** the default UI returned wrong-but-nonempty results for 31.7% of queries, could not be
+  navigated with arrow keys, put 18 Tabs between the input and a fifth-ranked result, reloaded the
+  page on click, leaked code/hidden tabs/registry rows into the index and left axe `label-title-only`.
+  Cleaning the index alone barely moved ranking; ad-hoc runs of the 60-query set and the 20-query
+  held-out set reached 100% Top-1 after CJK bigram coverage (the query sets and run scripts are not
+  tracked in the repo). The custom panel measured 2.4–3× faster to first result (70ms debounce and a
+  warmed index vs 300ms), and an ad-hoc axe-core scan reported zero violations on home, results,
+  zero, error, category and mobile states (no axe dependency was added to the docs app). Thumbnail
+  prototype B gave no task-speed gain and added 16px per mobile row.
+- **Cost:** `search-aliases.ts` and the ranking weights need maintenance and unit/e2e coverage; the
+  postbuild step now writes a temporary search copy and two page catalogs; recents are stored in
+  `localStorage`; CJK phrase matching uses a bigram heuristic instead of a full segmenter; search
+  results open in the current tab (options are not native links). No new runtime dependency or
+  hosted service was added.
