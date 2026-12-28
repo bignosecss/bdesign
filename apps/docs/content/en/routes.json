@@ -694,20 +694,24 @@
       "kind": "resource",
       "title": "DESIGN.md",
       "heading": "DESIGN.md",
-      "description": "The single source of truth: values, usage, and rationale live together. The build script compiles CSS, the Tailwind bridge, JSON, and types; the checker regenerates everything and compares it with disk.",
+      "description": "One file holds what the interface is made of, the rules for using it, and why. The build compiles it into CSS, a Tailwind bridge, JSON, and types. One command proves nothing drifted.",
       "navLabel": "DESIGN.md",
       "toc": [
         {
-          "id": "token-overview",
-          "label": "Token overview"
+          "id": "sections",
+          "label": "The ten sections"
         },
         {
-          "id": "layout",
-          "label": "Layout rule"
+          "id": "compiles",
+          "label": "What it compiles to"
         },
         {
-          "id": "pipeline",
-          "label": "Generation pipeline"
+          "id": "checked",
+          "label": "How it is checked"
+        },
+        {
+          "id": "agents",
+          "label": "Use it with agents"
         }
       ]
     },

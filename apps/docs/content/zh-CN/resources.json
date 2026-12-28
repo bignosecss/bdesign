@@ -3,26 +3,53 @@
     "fallback": "CHANGELOG.md 还没有生成。运行 Changesets 后这里会显示内容。"
   },
   "designMd": {
-    "overviewHeading": "Token 概览",
-    "counts": {
-      "palette": "Palette",
-      "semanticRoles": "语义角色（每套）",
-      "componentTokens": "组件 token",
-      "typeScale": "Type scale",
-      "spacing": "Spacing",
-      "rounded": "Rounded",
-      "motion": "Motion"
+    "meta": "v{version} · 格式 {format} · {lines} 行",
+    "copyFile": "复制 DESIGN.md",
+    "rawLink": "读取原始 DESIGN.md",
+    "character": "它读起来像一张装订进技术手册的校样纸：编号的阶段、细如发丝的标线、等宽图注，以及唯一一处落在动作上的粉色。",
+    "sectionsHeading": "十个章节",
+    "sectionsIntro": "规范按这个顺序列出十节。其中六节带 YAML token：Colors、Typography、Layout、Shapes、Motion & Micro-interaction 与 Components；其余是文字说明。我们的文件另加一个附录，列出全部规范 token 名。",
+    "sectionShort": {
+      "overview": "概览",
+      "colors": "颜色",
+      "typography": "字体",
+      "layout": "布局",
+      "elevation": "层级",
+      "shapes": "形状",
+      "motion": "动效",
+      "voice": "语气",
+      "components": "组件",
+      "dos": "宜与忌",
+      "appendix": "附录"
     },
-    "layoutHeading": "布局规则",
-    "pipelineHeading": "生成管线",
-    "pipeline": [
-      "build.mjs 解析 front matter 与 fenced yaml，合并顶层 section。",
-      "解析 {colors.*} 引用，把每个颜色转成 OKLCH 并断言 round-trip。",
-      "输出 styles.css、tailwind.css、tokens.json、tokens.d.ts。",
-      "check.mjs 在内存里重新生成并比对磁盘，同时跑结构、一致性、对比度与文案覆盖。"
+    "readerFileLabel": "10 节 + 附录",
+    "readerAria": "DESIGN.md 的章节",
+    "yamlShort": "YAML",
+    "yamlLong": "YAML token",
+    "yamlSr": " 包含 YAML token",
+    "appendixNote": "{appendix} 不在十节之内，列出全部规范 token 名。规范允许在十节之外增加章节。",
+    "compilesHeading": "编译成什么",
+    "compilesBody": "一份源文件，四个输出：`styles.css`、`tailwind.css`、`tokens.json` 与 `tokens.d.ts`。计数在本页构建时从 tokens.json 读取。",
+    "counts": {
+      "palette": "调色板颜色",
+      "semanticRoles": "每套主题的语义角色",
+      "componentTokens": "组件 token",
+      "typeScale": "字级角色",
+      "spacing": "间距刻度",
+      "rounded": "圆角",
+      "motion": "动效 token"
+    },
+    "checkedHeading": "如何校验",
+    "checkedBody": "每次改动都会运行构建与校验。校验器在内存里重新生成一遍，只要与磁盘不一致就失败。",
+    "steps": [
+      "解析 front matter 与 YAML 围栏代码块，再合并顶层章节（`build.mjs`）。",
+      "解析 `{colors.*}` 引用，把每个颜色转成 OKLCH，并断言与作者写入的 hex 精确往返一致。",
+      "写出 `styles.css`、`tailwind.css`、`tokens.json` 与 `tokens.d.ts`。",
+      "在内存里重新生成并与磁盘比对，同时运行结构、对比度、主题一致性、文案覆盖检查（`check.mjs`）。"
     ],
-    "sectionsNote": "仓库内的 DESIGN.md 包含 Overview、Colors、Typography、Layout、Elevation & Depth、Shapes、Motion & Micro-interaction、Voice & Content Strategy、Components、Do's and Don'ts 各节；其中 Colors、Typography、Layout、Shapes、Motion & Micro-interaction 与 Components 给出 YAML token，文末 Appendix — Token naming 列出规范 token 名。",
-    "spacingNote": "Token 值与完整说明见 [间距基础页](/docs/foundations/spacing)。"
+    "spacingNote": "间距刻度与 token 值见 [间距基础页](/docs/foundations/spacing)。",
+    "agentsHeading": "与 agent 一起用",
+    "agentsBody": "这份文件随包版本发布，原始文件位于 [bdesign.bignose.xyz/design.md](https://bdesign.bignose.xyz/design.md)。每个文档页也有 Markdown 端点，本页为 `/docs/resources/design-md.md`，中文页在 `/zh` 下。复制页面只复制这一页；复制 DESIGN.md 复制整个系统。"
   },
   "registry": {
     "cliHeading": "安装方式",

@@ -20,6 +20,9 @@ bdesign is a small, opinionated design system for product interfaces. It should 
 precise and warm**: calm because most of the interface is neutral, precise because spacing and
 type follow a single scale, and warm because one brand pink carries every primary action.
 
+It reads like a proof sheet bound into a technical manual: numbered stages, hairline rules, mono
+captions, and one pink mark where the action is.
+
 The audience is people doing focused work — reviewing projects, triaging tasks, reading status —
 often for long stretches. The interface should recede behind the work, never compete with it.
 

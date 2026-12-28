@@ -794,17 +794,70 @@ test.describe("docs information architecture", () => {
     expect(styles.overlay?.shadow).not.toBe("none");
   });
 
-  test("DESIGN.md resource documents layout rules and canonical token naming", async ({ page }) => {
+  test("DESIGN.md resource reads the source, compiled facts and checks", async ({
+    page,
+    context,
+    request,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/docs/resources/design-md/", { waitUntil: "networkidle" });
 
-    await expect(page.getByRole("heading", { level: 2, name: "Layout rule" })).toBeVisible();
-    const toc = page.getByRole("navigation", { name: en.toc.navAria });
-    const tocLabels = await toc.getByRole("link").allTextContents();
-    expect(tocLabels).toEqual(["Token overview", "Layout rule", "Generation pipeline"]);
-    await expect(toc.getByRole("link", { name: "Layout rule" })).toHaveAttribute("href", "#layout");
+    await expect(page.getByRole("heading", { level: 1, name: "DESIGN.md" })).toBeVisible();
+    const main = page.getByRole("main");
+    await expect(main).toContainText(
+      "It reads like a proof sheet bound into a technical manual: numbered stages, hairline rules, mono captions, and one pink mark where the action is.",
+    );
 
-    const section = page.locator("section").filter({ has: page.locator("#layout") });
-    await expect(section).toHaveCount(1);
+    const toc = page.getByRole("navigation", { name: en.toc.navAria });
+    expect(await toc.getByRole("link").allTextContents()).toEqual([
+      "The ten sections",
+      "What it compiles to",
+      "How it is checked",
+      "Use it with agents",
+    ]);
+    await expect(toc.getByRole("link", { name: "How it is checked" })).toHaveAttribute(
+      "href",
+      "#checked",
+    );
+
+    const sections = page.locator("section").filter({ has: page.locator("#sections") });
+    await expect(sections).toHaveCount(1);
+    const reader = sections.getByRole("navigation", { name: "Sections of DESIGN.md" });
+    for (const label of [
+      "Overview",
+      "Colors",
+      "Typography",
+      "Layout",
+      "Elevation",
+      "Shapes",
+      "Motion",
+      "Voice",
+      "Components",
+      "Do's and Don'ts",
+      "Appendix",
+    ]) {
+      const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      await expect(reader.getByRole("button", { name: new RegExp(`^${escaped}`) })).toBeVisible();
+    }
+    const overview = reader.getByRole("button", { name: /^Overview$/ });
+    const colors = reader.getByRole("button", { name: /^Colors/ });
+    await expect(overview).toHaveAttribute("aria-pressed", "true");
+    const source = page.locator("#design-md-section-source");
+    await expect(source).toContainText(
+      "bdesign is a small, opinionated design system for product interfaces.",
+    );
+    await colors.click();
+    await expect(colors).toHaveAttribute("aria-pressed", "true");
+    await expect(overview).toHaveAttribute("aria-pressed", "false");
+    await expect(source).toContainText("The palette is built from one saturated brand pink");
+    await expect(sections).toContainText("YAML tokens");
+    await expect(sections).toContainText("Appendix — Token naming sits outside the ten");
+
+    const compiles = page.locator("section").filter({ has: page.locator("#compiles") });
+    await expect(compiles).toContainText("Palette colors");
+    await expect(compiles).toContainText("Motion tokens");
+
+    const checked = page.locator("section").filter({ has: page.locator("#checked") });
     for (const text of [
       "no maximum width",
       "spacing.page-gutter",
@@ -816,19 +869,31 @@ test.describe("docs information architecture", () => {
       "reading column",
       "scroll horizontally",
     ]) {
-      await expect(section, text).toContainText(text);
+      await expect(checked, text).toContainText(text);
     }
-    await expect(section).not.toContainText("breakout");
-    await expect(section.getByRole("link", { name: "spacing foundation page" })).toHaveAttribute(
+    await expect(checked).not.toContainText("breakout");
+    await expect(checked.getByRole("link", { name: "Spacing tokens and values" })).toHaveAttribute(
       "href",
       "/docs/foundations/spacing/",
     );
 
-    const main = page.getByRole("main");
-    await expect(main).toContainText("Appendix — Token naming");
-    await expect(main).toContainText("define YAML tokens");
-    await expect(main).not.toContainText("migration table");
-    await expect(main).not.toContainText("every section also gives");
+    const raw = await request.get("/design.md");
+    expect(raw.status()).toBe(200);
+    const rawText = await raw.text();
+    await expect(main.getByRole("link", { name: /Read raw DESIGN\.md/ })).toHaveAttribute(
+      "href",
+      "/design.md",
+    );
+    await main.getByRole("button", { name: "Copy DESIGN.md", exact: true }).click();
+    await expect(main.getByRole("button", { name: "Copied", exact: true })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(rawText);
+
+    const markdown = await request.get("/docs/resources/design-md.md");
+    expect(markdown.status()).toBe(200);
+    expect(await markdown.text()).toContain("a proof sheet bound into a technical manual");
+
+    const agents = page.locator("section").filter({ has: page.locator("#agents") });
+    await expect(agents).toContainText("/docs/resources/design-md.md");
   });
 
   test("English search indexes docs content only and result links resolve", async ({ page }) => {

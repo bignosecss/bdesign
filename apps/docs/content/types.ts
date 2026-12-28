@@ -457,10 +457,37 @@ export type FoundationsContent = {
   };
 };
 
+export type DesignMdSectionKey =
+  | "overview"
+  | "colors"
+  | "typography"
+  | "layout"
+  | "elevation"
+  | "shapes"
+  | "motion"
+  | "voice"
+  | "components"
+  | "dos"
+  | "appendix";
+
 export type ResourcesContent = {
   changelog: { fallback: string };
   designMd: {
-    overviewHeading: string;
+    meta: string;
+    copyFile: string;
+    rawLink: string;
+    character: string;
+    sectionsHeading: string;
+    sectionsIntro: string;
+    sectionShort: Record<DesignMdSectionKey, string>;
+    readerFileLabel: string;
+    readerAria: string;
+    yamlShort: string;
+    yamlLong: string;
+    yamlSr: string;
+    appendixNote: string;
+    compilesHeading: string;
+    compilesBody: string;
     counts: {
       palette: string;
       semanticRoles: string;
@@ -470,11 +497,12 @@ export type ResourcesContent = {
       rounded: string;
       motion: string;
     };
-    layoutHeading: string;
+    checkedHeading: string;
+    checkedBody: string;
+    steps: string[];
     spacingNote: string;
-    pipelineHeading: string;
-    pipeline: string[];
-    sectionsNote: string;
+    agentsHeading: string;
+    agentsBody: string;
   };
   registry: {
     cliHeading: string;
