@@ -29,7 +29,8 @@
     "verify:edit": "node scripts/verify.mjs edit",
     "verify:fast": "node scripts/verify.mjs fast",
     "verify:pr": "node scripts/verify.mjs pr",
-    "verify:release": "node scripts/verify.mjs release"
+    "verify:release": "node scripts/verify.mjs release",
+    "hooks:install": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.0",

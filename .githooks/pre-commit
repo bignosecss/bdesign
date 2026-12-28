@@ -1,0 +1,8 @@
+#!/bin/sh
+# Native pre-commit hook: check staged files with the T0 edit gate.
+# Enable once per clone with `pnpm hooks:install` (git config core.hooksPath .githooks);
+# CI remains authoritative. No pre-push or heavy hook is installed.
+set -eu
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+exec node scripts/verify.mjs edit --staged
