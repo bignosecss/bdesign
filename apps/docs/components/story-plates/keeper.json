@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "name": "drafting-keeper",
+  "mode": "drafting",
+  "seed": 4821,
+  "knobs": {
+    "stroke": 1,
+    "grid": 0.55,
+    "density": 1,
+    "accent": 1,
+    "jitter": 1,
+    "marks": 1,
+    "labels": 1
+  }
+}
