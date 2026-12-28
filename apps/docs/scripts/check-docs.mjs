@@ -24,8 +24,9 @@
  *     mirror and every resources entry has a page
  *   - content/{en,zh-CN}/changelog.json lists CHANGELOG.md versions in order with matching
  *     release metadata across locales, valid dates and resolvable internal links
- *   - every `pnpm <name>` command in the AGENTS.md Commands table exists in root package.json
- *     scripts
+ *   - every `pnpm <name>` command in the docs/verification.md Command table exists in root
+ *     package.json scripts, the T0–T3 verify commands are listed, and AGENTS.md links
+ *     docs/verification.md without duplicating the table
  *   - each locale's getting-started quick start has its before, channel note, two path
  *     steps with installed commands, optional setup and next-steps cards, and next steps link
  *     the component catalog, CLI registry, foundations and DESIGN.md spec
@@ -656,7 +657,7 @@ if (resourcesBlock === undefined) {
   }
 }
 
-/* 4c. AGENTS.md Commands exist in root package.json ------------------------ */
+/* 4c. docs/verification.md Command table + AGENTS.md routing --------------- */
 const rootPackagePath = join(REPO_DIR, "package.json");
 const rootScripts = new Set();
 if (!existsSync(rootPackagePath)) {
@@ -669,53 +670,86 @@ if (!existsSync(rootPackagePath)) {
     errors.push(`could not parse root package.json (${error.message})`);
   }
 }
-const agentsFile = join(REPO_DIR, "AGENTS.md");
-if (!existsSync(agentsFile)) {
-  errors.push("AGENTS.md is missing");
+
+const verificationFile = join(REPO_DIR, "docs/verification.md");
+const verificationCommands = new Set();
+if (!existsSync(verificationFile)) {
+  errors.push("docs/verification.md is missing — it owns the canonical command table");
 } else {
-  const agentsSource = readFileSync(agentsFile, "utf8");
-  const commandsHeading = agentsSource.match(/^## Commands[ \t]*$/m);
+  const verificationSource = readFileSync(verificationFile, "utf8");
+  const commandsHeading = verificationSource.match(/^## Command table[ \t]*$/m);
   if (!commandsHeading) {
-    errors.push("AGENTS.md is missing the ## Commands table");
+    errors.push("docs/verification.md is missing the ## Command table");
   } else {
-    const afterHeading = agentsSource.slice(commandsHeading.index + commandsHeading[0].length);
+    const afterHeading = verificationSource.slice(
+      commandsHeading.index + commandsHeading[0].length,
+    );
     const nextHeading = afterHeading.search(/^## /m);
     const commandsSection = nextHeading === -1 ? afterHeading : afterHeading.slice(0, nextHeading);
     const tableLines = commandsSection
       .split(/\r?\n/)
       .map((line) => line.trim())
       .filter((line) => line.startsWith("|"));
-    if (tableLines.length === 0) {
-      errors.push("AGENTS.md ## Commands section has no Markdown table");
-    } else if (!/^\|[\s:|-]+\|$/.test(tableLines[1] ?? "")) {
-      errors.push("AGENTS.md ## Commands table is missing its header separator row");
+    const cellsOf = (line) =>
+      line
+        .replace(/^\|/, "")
+        .replace(/\|$/, "")
+        .split("|")
+        .map((cell) => cell.trim());
+    if (tableLines.length < 3) {
+      errors.push("docs/verification.md ## Command table has no data rows");
+    } else if (!/^\|[\s:|-]+\|$/.test(tableLines[1])) {
+      errors.push("docs/verification.md Command table is missing its header separator row");
     } else {
-      const commandRows = tableLines.slice(2);
-      if (commandRows.length === 0) {
-        errors.push("AGENTS.md ## Commands table lists no commands");
-      }
-      for (const line of commandRows) {
-        const commandMatch = line.match(/^\|\s*`([^`]+)`\s*\|/);
-        if (!commandMatch) {
-          errors.push(
-            `AGENTS.md Commands row "${line}" must start with a backticked command, e.g. | \`pnpm check\` | ... |`,
-          );
-          continue;
+      const header = cellsOf(tableLines[0]).map((cell) => cell.toLowerCase());
+      const commandColumn = header.indexOf("command");
+      if (commandColumn === -1) {
+        errors.push('docs/verification.md Command table needs a "Command" column');
+      } else {
+        for (const line of tableLines.slice(2)) {
+          const cells = cellsOf(line);
+          const raw = cells[commandColumn] ?? "";
+          const match = raw.match(/^`pnpm ([\w:.-]+)`$/);
+          if (!match) {
+            errors.push(
+              `docs/verification.md Command table row "${line}" must hold a backticked bare "pnpm <script>" command in its Command column`,
+            );
+            continue;
+          }
+          const command = match[1];
+          verificationCommands.add(command);
+          if (!rootScripts.has(command)) {
+            errors.push(
+              `docs/verification.md Command table lists "pnpm ${command}" but root package.json has no "${command}" script`,
+            );
+          }
         }
-        const raw = commandMatch[1];
-        const match = raw.match(/^pnpm ([\w:.-]+)$/);
-        if (!match) {
-          errors.push(`AGENTS.md Commands entry "${raw}" must be a bare "pnpm <script>" command`);
-          continue;
-        }
-        const command = match[1];
-        if (!rootScripts.has(command)) {
-          errors.push(
-            `AGENTS.md Commands lists "pnpm ${command}" but root package.json has no "${command}" script`,
-          );
+        for (const required of ["verify:edit", "verify:fast", "verify:pr", "verify:release"]) {
+          if (!verificationCommands.has(required)) {
+            errors.push(`docs/verification.md Command table is missing "pnpm ${required}"`);
+          }
         }
       }
     }
+  }
+}
+
+const agentsFile = join(REPO_DIR, "AGENTS.md");
+if (!existsSync(agentsFile)) {
+  errors.push("AGENTS.md is missing");
+} else {
+  const agentsSource = readFileSync(agentsFile, "utf8");
+  const linksVerification = [
+    ...agentsSource.matchAll(/\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g),
+  ].some((match) => {
+    const target = match[1].split("#")[0].split("?")[0];
+    return target === "docs/verification.md" || target === "./docs/verification.md";
+  });
+  if (!linksVerification) {
+    errors.push("AGENTS.md must link docs/verification.md (the canonical command table)");
+  }
+  if (/^## Commands[ \t]*$/m.test(agentsSource)) {
+    errors.push("AGENTS.md must not duplicate the command table; route to docs/verification.md");
   }
 }
 
@@ -1130,7 +1164,7 @@ console.log(
   `docs check passed: registry fresh, ${scanned} files free of raw colors and the removed ` +
     `bd-breakout and max-w-[42rem] utilities (brand SVGs use token values and match the wordmark and favicon), ` +
     `${routes.size} routes derived (${enRouteCount} en + ${zhRouteCount} zh) and links resolve, ` +
-    `resources nav complete, changelog content matches CHANGELOG.md, AGENTS.md commands and ` +
+    `resources nav complete, changelog content matches CHANGELOG.md, verification commands and AGENTS.md routing exist, ` +
     `quick-start links exist, Pagefind scope ` +
     `intact, ${aiPatterns.en?.patterns?.length ?? 0} AI patterns cover ` +
     `${conversationNames.size} Conversation components, redirects (${manifest.cases.length} cases) and nginx snippet fresh`,

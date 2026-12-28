@@ -220,7 +220,7 @@ The stack leads with the system UI font and names Chinese fallbacks before the g
 so CJK text renders with PingFang on macOS and YaHei on Windows instead of a serif default.
 Consume type through role utilities (`text-display-lg` through `text-code`); raw weight
 (`font-semibold`), `leading-*`, `tracking-*` and raw size (`text-sm`) utilities are rejected by
-`pnpm check`. Line-heights are unitless ratios, not pixel values: each role keeps its
+`pnpm lint` in TS/TSX source and `pnpm check` in CSS. Line-heights are unitless ratios, not pixel values: each role keeps its
 line-height proportion if a consumer scales the font size, and the ratio reproduces the same
 rendered line-height at the role's authored size (for example `display-lg` 64 × 1.0625 = 68).
 Tracking is script-specific: an optional `letterSpacing` em value is intended for Latin type and
