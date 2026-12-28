@@ -298,8 +298,10 @@ test("matching sections become anchor sub-results with clean snippets", async ()
 });
 
 test("case-fold normalization keeps snippet slices on word boundaries", async () => {
-  // The match sits at index 65 in the NFKC-normalized text, so the snippet
-  // window starts at index 17 (a space) and keeps the whole "klmnop" word.
+  // Each İ grows by one code unit when lowercased, so the old lowercased-index
+  // calculation put the button match at 65 instead of 61 and the snippet window
+  // started inside "klmnop". Matching the original text starts at index 13
+  // (a space) and keeps the whole word.
   const content = "İİİİ abcdefgh klmnop " + "q".repeat(39) + " button semantic action.";
   const engine = engineFor({
     pages: [PAGES[0]],

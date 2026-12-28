@@ -352,15 +352,7 @@ function asCategory(value: unknown): SearchCategory {
 }
 
 function isKind(value: unknown): value is SearchKind {
-  return [
-    "component",
-    "foundation",
-    "pattern",
-    "ai-pattern",
-    "resource",
-    "guide",
-    "index",
-  ].includes(String(value));
+  return (SEARCH_KINDS as readonly string[]).includes(String(value));
 }
 
 type ScoredSection = PagefindSubResult & { url: string };

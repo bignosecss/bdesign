@@ -541,6 +541,16 @@ export function SearchDialog() {
   const searchSeqRef = useRef(0);
   const composingRef = useRef(false);
   const compositionEndRef = useRef(-Infinity);
+  const pendingLoadsRef = useRef(0);
+
+  async function waitForBundle(options?: { force?: boolean }): Promise<SearchBundle> {
+    pendingLoadsRef.current += 1;
+    try {
+      return await loadSearch(locale, options);
+    } finally {
+      pendingLoadsRef.current -= 1;
+    }
+  }
 
   const view = useMemo(
     () =>
@@ -617,7 +627,7 @@ export function SearchDialog() {
     }
     setOpen(true);
     const openSeq = searchSeqRef.current;
-    void loadSearch(locale)
+    void waitForBundle()
       .then((bundle) => {
         syncBundle(bundle);
         if (!openRef.current) return;
@@ -722,7 +732,7 @@ export function SearchDialog() {
 
   async function runSearch(value: string, seq: number): Promise<void> {
     try {
-      const bundle = await loadSearch(locale);
+      const bundle = await waitForBundle();
       if (!openRef.current) return;
       syncBundle(bundle);
       if (seq !== searchSeqRef.current) {
@@ -777,16 +787,20 @@ export function SearchDialog() {
       setResponse(null);
       if (!bundleRef.current) {
         // Clearing the query must not turn an unreachable or pending index into
-        // a fake "0 pages" home screen; keep the error, or stay loading until
-        // the in-flight load settles and lands on home/error.
-        if (status === "error") {
+        // a fake "0 pages" home screen. Keep the error, stay loading only while
+        // a load is actually in flight, and otherwise return to the error state
+        // (a query typed after an error can be cleared before its debounce fires).
+        if (status === "error" || pendingLoadsRef.current === 0) {
           setLoadingIndex(false);
+          setStatus("error");
+          setActiveIndex(-1);
           return;
         }
         setLoadingIndex(true);
         setStatus("loading");
         return;
       }
+      setLoadingIndex(false);
       applyHome();
       return;
     }
@@ -907,7 +921,7 @@ export function SearchDialog() {
     setLoadingIndex(true);
     setStatus("loading");
     try {
-      const bundle = await loadSearch(locale, { force: true });
+      const bundle = await waitForBundle({ force: true });
       syncBundle(bundle);
       if (!openRef.current) return;
       if (seq !== searchSeqRef.current) {
