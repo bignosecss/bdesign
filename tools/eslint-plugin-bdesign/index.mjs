@@ -1,6 +1,10 @@
+import aiPatternStreaming from "./rules/ai-pattern-streaming.mjs";
+import controlShape from "./rules/control-shape.mjs";
 import noPrimitiveUtility from "./rules/no-primitive-utility.mjs";
+import noRawColor from "./rules/no-raw-color.mjs";
 import noRawTypography from "./rules/no-raw-typography.mjs";
-import roundedMotion from "./rules/reduced-motion.mjs";
+import noStyleProps from "./rules/no-style-props.mjs";
+import reducedMotion from "./rules/reduced-motion.mjs";
 import transitionProperty from "./rules/transition-property.mjs";
 
 /**
@@ -13,9 +17,13 @@ export default {
     version: "0.0.0",
   },
   rules: {
+    "ai-pattern-streaming": aiPatternStreaming,
+    "control-shape": controlShape,
     "no-primitive-utility": noPrimitiveUtility,
+    "no-raw-color": noRawColor,
     "no-raw-typography": noRawTypography,
+    "no-style-props": noStyleProps,
+    "reduced-motion": reducedMotion,
     "transition-property": transitionProperty,
-    "reduced-motion": roundedMotion,
   },
 };

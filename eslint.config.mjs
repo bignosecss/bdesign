@@ -17,6 +17,16 @@ const GENERATED_DOCS = [
   "apps/docs/lib/demo-map.ts",
   "apps/docs/lib/pattern-registry.ts",
 ];
+const BDESIGN_RULES = {
+  "bdesign/ai-pattern-streaming": "error",
+  "bdesign/control-shape": "error",
+  "bdesign/no-primitive-utility": "error",
+  "bdesign/no-raw-color": "error",
+  "bdesign/no-raw-typography": "error",
+  "bdesign/no-style-props": "error",
+  "bdesign/reduced-motion": "error",
+  "bdesign/transition-property": "error",
+};
 
 export default tseslint.config(
   {
@@ -50,20 +60,10 @@ export default tseslint.config(
   {
     files: SCANNED_TS,
     plugins: { bdesign },
-    rules: {
-      "bdesign/no-primitive-utility": "error",
-      "bdesign/no-raw-typography": "error",
-      "bdesign/transition-property": "error",
-      "bdesign/reduced-motion": "error",
-    },
+    rules: BDESIGN_RULES,
   },
   {
     files: GENERATED_DOCS,
-    rules: {
-      "bdesign/no-primitive-utility": "off",
-      "bdesign/no-raw-typography": "off",
-      "bdesign/transition-property": "off",
-      "bdesign/reduced-motion": "off",
-    },
+    rules: Object.fromEntries(Object.keys(BDESIGN_RULES).map((rule) => [rule, "off"])),
   },
 );

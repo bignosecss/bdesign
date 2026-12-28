@@ -3,9 +3,10 @@
  * Verification tier runner for the local edit → PR → release loop.
  *
  * Tiers:
- *   edit    (T0) changed-file fast loop: ESLint with cache, Prettier check and
- *               the per-file rules (CSS source rules and TSX design norms);
- *               `--staged` limits the file set to staged additions/modifications
+ *   edit    (T0) changed-file fast loop: ESLint with cache (including the
+ *               repo-local bdesign TS/TSX rules), Prettier check and the
+ *               per-file CSS source rules; `--staged` limits the file set to
+ *               staged additions/modifications
  *   fast    (T1) edit plus affected package checks, unit tests and typecheck
  *               from the path → package/rule mapping in this script
  *   pr      (T2) lint, format:check, check, test, build and docs:build
@@ -29,7 +30,6 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sourceRuleOffences } from "./check-context.mjs";
-import { scanSource } from "./check-design-norms.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -71,12 +71,11 @@ const ESLINT_IGNORED_DIRS = new Set([
   ".agents",
   ".turbo",
 ]);
-const DESIGN_NORM_ROOTS = ["packages/react/src/", "apps/docs/app/", "apps/docs/components/"];
 
 const HELP = `Usage: pnpm verify:<tier> [options]
 
 Tiers:
-  pnpm verify:edit [--staged]   T0 changed-file loop (lint --cache, Prettier, per-file rules)
+  pnpm verify:edit [--staged]   T0 changed-file loop (lint --cache, Prettier, CSS rules)
   pnpm verify:fast              T1 T0 plus affected package checks, unit tests and typecheck
   pnpm verify:pr                T2 lint, format:check, check, test, build, docs:build
   pnpm verify:release           T3 verify:pr plus test:e2e and test:architecture
@@ -279,7 +278,7 @@ export function runEdit({ files, staged = false } = {}) {
 
   console.log(
     `verify:edit — checking ${changed.length} ${label} file(s) ` +
-      `(${lintFiles.length} lint, ${prettierFiles.length} format, per-file rules).`,
+      `(${lintFiles.length} lint, ${prettierFiles.length} format, CSS rules).`,
   );
 
   if (lintFiles.length > 0) {
@@ -320,16 +319,10 @@ export function runEdit({ files, staged = false } = {}) {
     if (extname(rel).toLowerCase() === ".css") {
       const source = readFileSync(absolute, "utf8");
       ruleErrors.push(...sourceRuleOffences(rel, source));
-    } else if (rel.endsWith(".tsx") && !rel.endsWith(".test.tsx")) {
-      if (!DESIGN_NORM_ROOTS.some((root) => rel.startsWith(root))) continue;
-      const source = readFileSync(absolute, "utf8");
-      for (const error of scanSource(rel, source)) {
-        ruleErrors.push(`${error.file}:${error.line}: ${error.message}`);
-      }
     }
   }
   if (ruleErrors.length > 0) {
-    console.error(`verify:edit failed: per-file rules found ${ruleErrors.length} issue(s):`);
+    console.error(`verify:edit failed: CSS rules found ${ruleErrors.length} issue(s):`);
     for (const error of ruleErrors) console.error(`  - ${error}`);
     return 1;
   }
@@ -403,6 +396,7 @@ const FAST_RULES = [
       /^(?:scripts|tools)\//.test(rel) ||
       rel.startsWith("docs/architecture/") ||
       rel.startsWith(".github/") ||
+      rel.startsWith(".githooks/") ||
       rel === "eslint.config.mjs" ||
       rel === "package.json" ||
       rel === "pnpm-workspace.yaml" ||
@@ -412,12 +406,11 @@ const FAST_RULES = [
     commands: (paths) => [
       {
         label:
-          "node --test scripts/check-context.test.mjs scripts/check-design-norms.test.mjs scripts/verify.test.mjs tools/eslint-plugin-bdesign/rules.test.mjs",
+          "node --test scripts/check-context.test.mjs scripts/verify.test.mjs tools/eslint-plugin-bdesign/rules.test.mjs",
         argv: [
           process.execPath,
           "--test",
           "scripts/check-context.test.mjs",
-          "scripts/check-design-norms.test.mjs",
           "scripts/verify.test.mjs",
           "tools/eslint-plugin-bdesign/rules.test.mjs",
         ],

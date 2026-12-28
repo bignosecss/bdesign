@@ -3,8 +3,9 @@
  * Docs gate:
  *   - the generated registry, demo maps and pattern locale files are fresh
  *   - the shadcn registry passes official schema, graph, dependency, and style validation
- *   - no raw colors in docs source or CSS; brand SVGs under app/ may use hexes only when every
- *     hex is a current value in tokens.json, so a palette change without a favicon update fails
+ *   - no raw colors in docs CSS (TS/TSX raw colors are enforced by the ESLint bdesign/no-raw-color
+ *     rule through `pnpm lint`); brand SVGs under app/ may use hexes only when every hex is a
+ *     current value in tokens.json, so a palette change without a favicon update fails
  *   - the site wordmark and the light/dark brand SVGs share one geometric b mark, and app/icon.svg
  *     keeps its stem-and-bowl geometry, so the header logo cannot drift from the favicon
  *   - the removed `bd-breakout` utility never returns to docs source or CSS; every docs section
@@ -42,6 +43,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { basename, dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { RAW_COLOR } from "../../../tools/eslint-plugin-bdesign/lib/color.mjs";
 import {
   buildRedirectManifest,
   renderNginxConf,
@@ -74,7 +76,6 @@ if (shadcnRegistryCheck.status !== 0) {
 }
 
 /* 2. Raw colors ------------------------------------------------------------ */
-const RAW_COLOR = /(#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\()/;
 const ROOTS = ["app", "components", "lib"];
 
 function walk(dir, out = []) {
@@ -89,10 +90,9 @@ function walk(dir, out = []) {
 const files = ROOTS.flatMap((root) =>
   existsSync(join(APP_DIR, root)) ? walk(join(APP_DIR, root)) : [],
 );
-for (const file of files.filter((path) => /\.(?:tsx?|css)$/.test(path))) {
-  // Generated registry data mirrors meta.json, including documented counter-examples
-  // that intentionally show a raw color as the wrong thing to do.
-  if (file.endsWith("lib/registry.ts")) continue;
+// TS/TSX raw colors are enforced by the ESLint bdesign/no-raw-color rule (`pnpm lint`), which
+// also skips the generated registry that mirrors documented meta.json counter-examples.
+for (const file of files.filter((path) => path.endsWith(".css"))) {
   const source = readFileSync(file, "utf8");
   const match = source.match(RAW_COLOR);
   if (match) {
@@ -1161,7 +1161,7 @@ if (errors.length > 0) {
 
 const scanned = files.filter((path) => /\.(?:tsx?|css|svg)$/.test(path)).length + brandSvgs.length;
 console.log(
-  `docs check passed: registry fresh, ${scanned} files free of raw colors and the removed ` +
+  `docs check passed: registry fresh, docs CSS free of raw colors, ${scanned} files free of the removed ` +
     `bd-breakout and max-w-[42rem] utilities (brand SVGs use token values and match the wordmark and favicon), ` +
     `${routes.size} routes derived (${enRouteCount} en + ${zhRouteCount} zh) and links resolve, ` +
     `resources nav complete, changelog content matches CHANGELOG.md, verification commands and AGENTS.md routing exist, ` +
