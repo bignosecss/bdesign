@@ -64,11 +64,6 @@
     "back": "Back",
     "listLabel": "Search results",
     "suggestLabel": "Search suggestions",
-    "hints": {
-      "navigate": "Navigate",
-      "open": "Open",
-      "close": "Close"
-    },
     "groups": {
       "recent": "Recent",
       "jumpTo": "Jump to",
