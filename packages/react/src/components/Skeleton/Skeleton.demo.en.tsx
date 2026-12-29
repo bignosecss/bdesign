@@ -56,7 +56,7 @@ export const Circle = () => (
 
 export const Composition = () => (
   <SkeletonPlayback>
-    <div className="flex w-full flex-col gap-3 rounded-lg border border-border-default bg-surface-default p-4">
+    <div className="flex w-full flex-col gap-3">
       <div className="flex items-center gap-3">
         <Skeleton variant="circle" className="size-10" />
         <div className="flex flex-1 flex-col gap-2">

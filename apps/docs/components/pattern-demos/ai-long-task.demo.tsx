@@ -48,7 +48,7 @@ export const LongTaskWithArtifact = () => {
         onOpenChange={setOpen}
         label="清单产物"
         mode="push"
-        className="h-[34rem] w-full min-w-0 sm:h-[36rem]"
+        className="h-[34rem] w-full min-w-0 rounded-none border-0 sm:h-[36rem]"
         panel={<ArtifactPreview />}
       >
         <Chat

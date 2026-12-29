@@ -58,7 +58,7 @@ export const ConversationRail = () => {
   };
 
   return (
-    <div className="relative h-72 w-full max-w-md rounded-lg border border-border-default bg-surface-default">
+    <div className="relative h-72 w-full max-w-md">
       <MessageScroller
         ref={listRef}
         label="Demo conversation"

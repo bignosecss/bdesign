@@ -268,7 +268,7 @@ export function StageSurface({ children, className }: { children: ReactNode; cla
   return (
     <div
       className={cn(
-        "flex h-[34rem] w-full min-w-0 flex-col overflow-hidden rounded-lg border border-border-default bg-surface-default sm:h-[36rem]",
+        "flex h-[34rem] w-full min-w-0 flex-col overflow-hidden sm:h-[36rem]",
         className,
       )}
     >
