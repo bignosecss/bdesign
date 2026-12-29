@@ -4,15 +4,12 @@ import zhPatterns from "../content/zh-CN/ai-patterns.json" with { type: "json" }
 import type { AiPatternsContent } from "../content/types";
 import { absoluteLocaleUrl, markdownPathFor } from "../lib/i18n";
 import { registry } from "../lib/registry";
-import { fill, routeContent, routeIn } from "./helpers";
+import { routeContent, routeIn } from "./helpers";
 
 const EN = enPatterns as unknown as AiPatternsContent;
 const ZH = zhPatterns as unknown as AiPatternsContent;
 const PATTERNS = EN.patterns;
-const AI_PATTERN_ROUTES = [
-  "/docs/patterns/ai",
-  ...PATTERNS.map((pattern) => `/docs/patterns/ai/${pattern.slug}`),
-];
+const AI_PATTERN_ROUTES = PATTERNS.map((pattern) => `/docs/patterns/ai/${pattern.slug}`);
 const CJK = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
 
 const conversationNames = registry
@@ -67,7 +64,7 @@ function stageHasNoMotion(target: ReturnType<typeof stage>) {
 
 test.describe("AI pattern routes and information architecture", () => {
   for (const locale of ["en", "zh-CN"] as const) {
-    test(`${locale} hub and every pattern has localized metadata and Markdown endpoints`, async ({
+    test(`${locale} every pattern has localized metadata and Markdown endpoints`, async ({
       page,
       request,
     }) => {
@@ -111,313 +108,6 @@ test.describe("AI pattern routes and information architecture", () => {
       }
     });
   }
-
-  test("hub shows the overview, pattern cards and filter rail derived from the manifest", async ({
-    page,
-  }) => {
-    await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { level: 1, name: "AI Patterns" })).toBeVisible();
-    const meta = routeContent("en", "/docs/patterns/ai");
-    await expect(page.getByRole("main")).toContainText(meta.description);
-
-    const toc = page.getByRole("navigation", { name: "On this page navigation" });
-    const expectedToc = meta.toc ?? [];
-    expect(expectedToc).toHaveLength(3);
-    expect(await toc.getByRole("link").allTextContents()).toEqual(
-      expectedToc.map((item) => item.label),
-    );
-    for (const item of expectedToc) {
-      await expect(toc.getByRole("link", { name: item.label, exact: true })).toHaveAttribute(
-        "href",
-        `#${item.id}`,
-      );
-      await expect(page.locator(`#${item.id}`)).toBeVisible();
-    }
-
-    const overview = page.locator("#layers");
-    await expect(
-      overview.getByRole("heading", { level: 2, name: EN.hub.layers.heading }),
-    ).toBeVisible();
-    await expect(overview).toContainText(EN.hub.layers.lead);
-    for (const item of [EN.hub.layers.items.patterns, EN.hub.layers.items.elements]) {
-      await expect(overview).toContainText(item.title);
-      await expect(overview).toContainText(item.body);
-    }
-
-    const patternsSection = page.locator("#patterns");
-    await expect(
-      patternsSection.getByRole("heading", { level: 2, name: EN.hub.patternList.heading }),
-    ).toBeVisible();
-    await expect(patternsSection).toContainText(EN.hub.patternList.lead);
-
-    const elements = page.locator("#elements");
-    await expect(
-      elements.getByRole("heading", { level: 3, name: EN.hub.elementList.heading }),
-    ).toBeVisible();
-    await expect(elements).toContainText(EN.hub.elementList.lead);
-    const group = elements.getByRole("group", { name: EN.labels.filterGroupAria });
-    const chips = group.getByRole("button");
-    const allChip = group.getByRole("button", { name: EN.labels.filterAll, exact: true });
-    await expect(allChip).toHaveAttribute("aria-pressed", "true");
-    await expect(allChip).toHaveAttribute("aria-controls", "lens-results");
-
-    const expectedComponents = [
-      ...new Set(PATTERNS.flatMap((pattern) => pattern.elements.map((entry) => entry.component))),
-    ].sort((a, b) => a.localeCompare(b, "en"));
-    expect(expectedComponents).toEqual(patternElementNames);
-    await expect(chips).toHaveCount(patternElementNames.length + 1);
-    for (const component of patternElementNames) {
-      const chip = group.getByRole("button", { name: component, exact: true });
-      await expect(chip).toBeVisible();
-      await expect(chip).toHaveAttribute("aria-pressed", "false");
-      await expect(chip).toHaveAttribute("aria-controls", "lens-results");
-    }
-
-    const status = patternsSection.getByRole("status");
-    await expect(status).toHaveText(fill(EN.labels.showingAll, { count: PATTERNS.length }));
-    await expect(page.locator("#lens-results > li")).toHaveCount(PATTERNS.length);
-    for (const pattern of PATTERNS) {
-      const card = page.locator(`[data-hub-pattern="${pattern.slug}"]`);
-      await expect(card).toBeVisible();
-      const link = card.getByRole("link", {
-        name: fill(EN.labels.openPatternAria, { name: pattern.title }),
-      });
-      await expect(link).toHaveAttribute("href", `/docs/patterns/ai/${pattern.slug}/`);
-      await expect(link).toHaveText(pattern.title);
-      await expect(card).toContainText(pattern.category);
-      await expect(card).toContainText(pattern.summary);
-      const badges = card.getByRole("list", { name: EN.labels.elementsHeading });
-      await expect(badges.getByRole("listitem")).toHaveCount(pattern.elements.length);
-      for (const element of pattern.elements) {
-        await expect(badges).toContainText(element.component);
-      }
-      await expect(card.locator('[role="note"]')).toHaveCount(0);
-    }
-    await expect(patternsSection.getByRole("link", { name: /component page/i })).toHaveCount(0);
-  });
-
-  test("element filter narrows cards, shows the role on matching cards and resets", async ({
-    page,
-  }) => {
-    await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
-    const group = page.locator("#elements").getByRole("group", {
-      name: EN.labels.filterGroupAria,
-    });
-    const allChip = group.getByRole("button", { name: EN.labels.filterAll, exact: true });
-    const patternsSection = page.locator("#patterns");
-    const status = patternsSection.getByRole("status");
-    const results = page.locator("#lens-results > li");
-
-    const element = "Trace";
-    const chip = group.getByRole("button", { name: element, exact: true });
-    await chip.click();
-    await expect(chip).toHaveAttribute("aria-pressed", "true");
-    await expect(allChip).toHaveAttribute("aria-pressed", "false");
-
-    const matching = PATTERNS.filter((pattern) =>
-      pattern.elements.some((entry) => entry.component === element),
-    );
-    await expect(results).toHaveCount(matching.length);
-    await expect(status).toHaveText(
-      fill(EN.labels.showingFiltered, {
-        shown: matching.length,
-        total: PATTERNS.length,
-        element,
-      }),
-    );
-
-    const componentLink = patternsSection.getByRole("link", {
-      name: fill(EN.labels.openComponentAria, { name: element }),
-    });
-    await expect(componentLink).toBeVisible();
-    await expect(componentLink).toHaveAttribute(
-      "href",
-      `/docs/components/${componentSlug(element)}/`,
-    );
-    await expect(componentLink).toContainText(fill(EN.labels.componentPageLink, { name: element }));
-
-    for (const pattern of PATTERNS) {
-      const card = page.locator(`[data-hub-pattern="${pattern.slug}"]`);
-      const match = matching.find((entry) => entry.slug === pattern.slug);
-      if (!match) {
-        await expect(card).toHaveCount(0);
-        continue;
-      }
-      const role = match.elements.find((entry) => entry.component === element)?.role ?? "";
-      await expect(card).toBeVisible();
-      const note = card.locator('[role="note"]');
-      await expect(note).toHaveCount(1);
-      await expect(note).toHaveAttribute(
-        "aria-label",
-        fill(EN.labels.roleInPattern, { name: element }),
-      );
-      await expect(note).toContainText(role);
-      const badge = card
-        .getByRole("list", { name: EN.labels.elementsHeading })
-        .getByText(element, { exact: true });
-      await expect(badge).toHaveClass(/bg-accent-container/);
-    }
-
-    // A single-match element narrows to one card and reports the count.
-    const single = "ArtifactPanel";
-    await group.getByRole("button", { name: single, exact: true }).click();
-    const singleMatching = PATTERNS.filter((pattern) =>
-      pattern.elements.some((entry) => entry.component === single),
-    );
-    expect(singleMatching).toHaveLength(1);
-    await expect(results).toHaveCount(singleMatching.length);
-    await expect(status).toHaveText(
-      fill(EN.labels.showingFiltered, {
-        shown: singleMatching.length,
-        total: PATTERNS.length,
-        element: single,
-      }),
-    );
-    await expect(page.locator(`[data-hub-pattern="${singleMatching[0]!.slug}"]`)).toBeVisible();
-
-    // Clicking the active chip again returns to all elements.
-    await group.getByRole("button", { name: single, exact: true }).click();
-    await expect(allChip).toHaveAttribute("aria-pressed", "true");
-    await expect(results).toHaveCount(PATTERNS.length);
-    await expect(status).toHaveText(fill(EN.labels.showingAll, { count: PATTERNS.length }));
-    await expect(page.locator('[role="note"]')).toHaveCount(0);
-    await expect(patternsSection.getByRole("link", { name: /component page/i })).toHaveCount(0);
-
-    // The All elements chip also resets an active filter.
-    await chip.click();
-    await expect(results).toHaveCount(matching.length);
-    await allChip.click();
-    await expect(allChip).toHaveAttribute("aria-pressed", "true");
-    await expect(results).toHaveCount(PATTERNS.length);
-    await expect(status).toHaveText(fill(EN.labels.showingAll, { count: PATTERNS.length }));
-  });
-
-  test("every element chip filters to its patterns and links to its component page", async ({
-    page,
-    request,
-  }) => {
-    await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
-    const group = page.locator("#elements").getByRole("group", {
-      name: EN.labels.filterGroupAria,
-    });
-    const patternsSection = page.locator("#patterns");
-    const status = patternsSection.getByRole("status");
-    const results = page.locator("#lens-results > li");
-
-    for (const component of patternElementNames) {
-      await group.getByRole("button", { name: component, exact: true }).click();
-      const matching = PATTERNS.filter((pattern) =>
-        pattern.elements.some((entry) => entry.component === component),
-      );
-      expect(matching.length, component).toBeGreaterThan(0);
-      await expect(results).toHaveCount(matching.length);
-      await expect(status).toHaveText(
-        fill(EN.labels.showingFiltered, {
-          shown: matching.length,
-          total: PATTERNS.length,
-          element: component,
-        }),
-      );
-      const slug = componentSlug(component);
-      const link = patternsSection.getByRole("link", {
-        name: fill(EN.labels.openComponentAria, { name: component }),
-      });
-      await expect(link).toHaveAttribute("href", `/docs/components/${slug}/`);
-      expect((await request.get(`/docs/components/${slug}/`)).status(), component).toBe(200);
-
-      const first = matching[0]!;
-      const role = first.elements.find((entry) => entry.component === component)?.role ?? "";
-      const card = page.locator(`[data-hub-pattern="${first.slug}"]`);
-      await expect(card.locator('[role="note"]')).toContainText(role);
-      await expect(card.locator('[role="note"]')).toContainText(component);
-    }
-
-    await group.getByRole("button", { name: EN.labels.filterAll, exact: true }).click();
-    await expect(results).toHaveCount(PATTERNS.length);
-    await expect(status).toHaveText(fill(EN.labels.showingAll, { count: PATTERNS.length }));
-  });
-
-  test("element filter is keyboard operable with a visible focus ring", async ({ page }) => {
-    await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
-    const group = page.locator("#elements").getByRole("group", {
-      name: EN.labels.filterGroupAria,
-    });
-    const allChip = group.getByRole("button", { name: EN.labels.filterAll, exact: true });
-    const status = page.locator("#patterns").getByRole("status");
-    const results = page.locator("#lens-results > li");
-    const firstComponent = patternElementNames[0]!;
-    const firstChip = group.getByRole("button", { name: firstComponent, exact: true });
-
-    await allChip.focus();
-    await page.keyboard.press("Tab");
-    await expect(firstChip).toBeFocused();
-    const outline = await firstChip.evaluate((node) => {
-      const style = getComputedStyle(node);
-      return { style: style.outlineStyle, width: style.outlineWidth };
-    });
-    expect(outline).toEqual({ style: "solid", width: "2px" });
-
-    await page.keyboard.press("Enter");
-    await expect(firstChip).toHaveAttribute("aria-pressed", "true");
-    const matching = PATTERNS.filter((pattern) =>
-      pattern.elements.some((entry) => entry.component === firstComponent),
-    );
-    await expect(results).toHaveCount(matching.length);
-    await expect(status).toHaveText(
-      fill(EN.labels.showingFiltered, {
-        shown: matching.length,
-        total: PATTERNS.length,
-        element: firstComponent,
-      }),
-    );
-
-    await page.keyboard.press("Space");
-    await expect(firstChip).toHaveAttribute("aria-pressed", "false");
-    await expect(results).toHaveCount(PATTERNS.length);
-    await expect(status).toHaveText(fill(EN.labels.showingAll, { count: PATTERNS.length }));
-  });
-
-  test("Chinese hub is localized with the manifest-driven filter", async ({ page }) => {
-    await page.goto("/zh/docs/patterns/ai/", { waitUntil: "networkidle" });
-    const meta = routeContent("zh-CN", "/docs/patterns/ai");
-    await expect(
-      page.getByRole("heading", { level: 1, name: meta.heading ?? meta.title }),
-    ).toBeVisible();
-    const toc = page.getByRole("navigation", { name: "本页目录导航" });
-    expect(await toc.getByRole("link").allTextContents()).toEqual(
-      (meta.toc ?? []).map((item) => item.label),
-    );
-    const overview = page.locator("#layers");
-    await expect(
-      overview.getByRole("heading", { level: 2, name: ZH.hub.layers.heading }),
-    ).toBeVisible();
-    const group = page.locator("#elements").getByRole("group", {
-      name: ZH.labels.filterGroupAria,
-    });
-    const allChip = group.getByRole("button", { name: ZH.labels.filterAll, exact: true });
-    await expect(allChip).toHaveAttribute("aria-pressed", "true");
-
-    const element = "Markdown";
-    await group.getByRole("button", { name: element, exact: true }).click();
-    const matching = ZH.patterns.filter((pattern) =>
-      pattern.elements.some((entry) => entry.component === element),
-    );
-    await expect(page.locator("#patterns").getByRole("status")).toHaveText(
-      fill(ZH.labels.showingFiltered, {
-        shown: matching.length,
-        total: ZH.patterns.length,
-        element,
-      }),
-    );
-    await expect(page.locator("#lens-results > li")).toHaveCount(matching.length);
-    const link = page.locator("#patterns").getByRole("link", {
-      name: fill(ZH.labels.openComponentAria, { name: element }),
-    });
-    await expect(link).toHaveAttribute("href", `/zh/docs/components/${componentSlug(element)}/`);
-    const first = matching[0]!;
-    const role = first.elements.find((entry) => entry.component === element)?.role ?? "";
-    await expect(page.locator(`[data-hub-pattern="${first.slug}"]`)).toContainText(role);
-  });
 
   test("component pages render Used in patterns backlinks and TOC entries", async ({ page }) => {
     const covered = new Set<string>();
@@ -854,7 +544,7 @@ test.describe("scripted stages", () => {
     await expect(jump).toHaveAttribute("inert", "");
   });
 
-  test("hub and every pattern load without console errors or unnamed buttons", async ({ page }) => {
+  test("every pattern loads without console errors or unnamed buttons", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
@@ -890,11 +580,17 @@ test.describe("conversation surface and composer overlay", () => {
           const chat = lane?.parentElement as HTMLElement | null;
           const region = node.querySelector<HTMLElement>('[role="region"]');
           const content = region?.firstElementChild as HTMLElement | null;
-          if (!lane || !chat || !region || !content) return null;
+          const composerLane = node.querySelector<HTMLElement>("[data-composer-lane]");
+          const shell = composerLane?.querySelector<HTMLElement>('[data-part="shell"]');
+          if (!lane || !chat || !region || !content || !composerLane || !shell) return null;
           const laneRect = lane.getBoundingClientRect();
           const regionRect = region.getBoundingClientRect();
           const stageRect = node.getBoundingClientRect();
+          const slotRect = node.parentElement?.getBoundingClientRect();
+          const composerLaneRect = composerLane.getBoundingClientRect();
+          const shellRect = shell.getBoundingClientRect();
           const laneStyle = getComputedStyle(lane);
+          const composerStyle = getComputedStyle(composerLane);
           return {
             lanePosition: laneStyle.position,
             laneBottom: laneStyle.bottom,
@@ -910,6 +606,13 @@ test.describe("conversation surface and composer overlay", () => {
             stageBottom: stageRect.bottom,
             stageLeft: stageRect.left,
             stageRight: stageRect.right,
+            stageWidth: stageRect.width,
+            slotWidth: slotRect?.width ?? 0,
+            composerLaneTop: composerLaneRect.top,
+            composerPaddingTop: Number.parseFloat(composerStyle.paddingTop),
+            composerBackgroundColor: composerStyle.backgroundColor,
+            composerBackgroundImage: composerStyle.backgroundImage,
+            shellTop: shellRect.top,
             inset: Number.parseFloat(chat.style.getPropertyValue("--chat-composer-inset")),
             paddingBottom: Number.parseFloat(getComputedStyle(content).paddingBottom),
             laneIsInsideStage: node.contains(lane),
@@ -933,11 +636,43 @@ test.describe("conversation surface and composer overlay", () => {
       expect(geometry.regionTop, pattern.slug).toBeGreaterThanOrEqual(geometry.stageTop - 1);
       expect(geometry.regionLeft, pattern.slug).toBeGreaterThanOrEqual(geometry.stageLeft - 1);
       expect(geometry.regionRight, pattern.slug).toBeLessThanOrEqual(geometry.stageRight + 1);
+      // The stage fills its preview slot instead of shrinking to its content width.
+      expect(geometry.slotWidth, pattern.slug).toBeGreaterThan(400);
+      expect(geometry.stageWidth, pattern.slug).toBeCloseTo(geometry.slotWidth, 0);
+      // The composer lane is transparent above the shell: only the shell itself and the
+      // opaque bottom strip may cover transcript text.
+      expect(geometry.composerBackgroundColor, pattern.slug).toBe("rgba(0, 0, 0, 0)");
+      expect(geometry.composerBackgroundImage, pattern.slug).toContain("linear-gradient");
+      expect(geometry.composerBackgroundImage, pattern.slug).toContain("rgba(0, 0, 0, 0)");
+      expect(geometry.composerPaddingTop, pattern.slug).toBeCloseTo(8, 0);
+      expect(geometry.shellTop, pattern.slug).toBeGreaterThanOrEqual(
+        geometry.composerLaneTop + geometry.composerPaddingTop - 1,
+      );
       if (pattern.slug === "composer") {
         // Stick-to-bottom transcripts clear the lane plus its 3rem breathing room.
         expect(geometry.paddingBottom, pattern.slug).toBeGreaterThanOrEqual(geometry.inset + 47);
       }
     }
+  });
+
+  test("pattern stages keep the preview slot width through the scripted timeline", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const target = await openPattern(page, "research-answer");
+    const readWidths = () =>
+      target.evaluate((node) => ({
+        stage: node.getBoundingClientRect().width,
+        slot: node.parentElement?.getBoundingClientRect().width ?? 0,
+      }));
+    await expect(target).toHaveAttribute("data-scenario-phase", "playing", { timeout: 5_000 });
+    const early = await readWidths();
+    await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 12_000 });
+    const late = await readWidths();
+    expect(early.slot).toBeGreaterThan(600);
+    expect(early.stage).toBeCloseTo(early.slot, 0);
+    expect(late.stage).toBeCloseTo(late.slot, 0);
+    expect(late.stage).toBeCloseTo(early.stage, 0);
   });
 
   test("composer toolbar keeps attachments left, the model menu right and opens upward from bottom-left", async ({
@@ -1005,33 +740,6 @@ test.describe("conversation surface and composer overlay", () => {
 });
 
 test.describe("prefers-reduced-motion", () => {
-  test("hub filter works without transitions or motion under reduced motion", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
-    const group = page.locator("#elements").getByRole("group", {
-      name: EN.labels.filterGroupAria,
-    });
-    const chip = group.getByRole("button", { name: "ArtifactPanel", exact: true });
-    await expect(chip).toHaveCSS("transition-property", "none");
-    await chip.click();
-    await expect(page.locator("#lens-results > li")).toHaveCount(1);
-    await expect(page.locator("#patterns").getByRole("status")).toHaveText(
-      fill(EN.labels.showingFiltered, {
-        shown: 1,
-        total: PATTERNS.length,
-        element: "ArtifactPanel",
-      }),
-    );
-    // Scope to the article: the TOC scroll-spy runs its own color transition.
-    const running = await page.evaluate(
-      () =>
-        (document.querySelector("article")?.getAnimations({ subtree: true }) ?? []).filter(
-          (animation) => animation.playState === "running",
-        ).length,
-    );
-    expect(running).toBe(0);
-  });
-
   test("stages do not auto-start and expose a visible Play control", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const pattern of PATTERNS) {
@@ -1164,113 +872,46 @@ test.describe("prefers-reduced-motion", () => {
 });
 
 test.describe("responsive layout", () => {
-  test("hub and pattern pages have no horizontal overflow at 320px", async ({ page }) => {
+  test("pattern pages have no horizontal overflow at 320px", async ({ page }) => {
     test.setTimeout(180_000);
     await page.setViewportSize({ width: 320, height: 800 });
     for (const locale of ["en", "zh-CN"] as const) {
       for (const logical of AI_PATTERN_ROUTES) {
         await page.goto(routeIn(locale, logical), { waitUntil: "networkidle" });
-        if (logical !== "/docs/patterns/ai") {
-          const slug = logical.split("/").pop() ?? "";
-          const target = stage(page, slug);
-          await target.scrollIntoViewIfNeeded();
-          if (
-            slug === "research-answer" ||
-            slug === "long-task" ||
-            slug === "long-conversation" ||
-            slug === "basic-answer" ||
-            slug === "queue" ||
-            slug === "subagent" ||
-            slug === "context" ||
-            slug === "file-changes" ||
-            slug === "test-results" ||
-            slug === "suggestion" ||
-            slug === "stack-trace" ||
-            slug === "checkpoint" ||
-            slug === "task"
-          ) {
-            await expect(target).toHaveAttribute("data-scenario-phase", "done", {
-              timeout: 12_000,
-            });
-          } else {
-            await expect(target).toHaveAttribute("data-scenario-phase", "waiting", {
-              timeout: 10_000,
-            });
-          }
-          if (slug === "long-task") {
-            await expect(target.locator("[data-artifact-panel]")).toBeVisible();
-          }
+        const slug = logical.split("/").pop() ?? "";
+        const target = stage(page, slug);
+        await target.scrollIntoViewIfNeeded();
+        if (
+          slug === "research-answer" ||
+          slug === "long-task" ||
+          slug === "long-conversation" ||
+          slug === "basic-answer" ||
+          slug === "queue" ||
+          slug === "subagent" ||
+          slug === "context" ||
+          slug === "file-changes" ||
+          slug === "test-results" ||
+          slug === "suggestion" ||
+          slug === "stack-trace" ||
+          slug === "checkpoint" ||
+          slug === "task"
+        ) {
+          await expect(target).toHaveAttribute("data-scenario-phase", "done", {
+            timeout: 12_000,
+          });
+        } else {
+          await expect(target).toHaveAttribute("data-scenario-phase", "waiting", {
+            timeout: 10_000,
+          });
+        }
+        if (slug === "long-task") {
+          await expect(target.locator("[data-artifact-panel]")).toBeVisible();
         }
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );
         expect(overflow, `${logical} (${locale}) @ 320px`).toBeLessThanOrEqual(0);
       }
-    }
-  });
-
-  test("hub filter works at 390px and 320px with coarse 44px targets and no overflow", async ({
-    browser,
-  }) => {
-    const context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      isMobile: true,
-      hasTouch: true,
-      deviceScaleFactor: 2,
-      colorScheme: "light",
-    });
-    const page = await context.newPage();
-    try {
-      for (const width of [390, 320]) {
-        await page.setViewportSize({ width, height: 844 });
-        for (const locale of ["en", "zh-CN"] as const) {
-          const copy = locale === "en" ? EN : ZH;
-          await page.goto(routeIn(locale, "/docs/patterns/ai"), { waitUntil: "networkidle" });
-          const group = page.locator("#elements").getByRole("group", {
-            name: copy.labels.filterGroupAria,
-          });
-          const chips = group.getByRole("button");
-          await expect(chips).toHaveCount(patternElementNames.length + 1);
-          const heights = await chips.evaluateAll((nodes) =>
-            nodes.map((node) => node.getBoundingClientRect().height),
-          );
-          expect(Math.min(...heights), `${locale} chips @ ${width}px`).toBeGreaterThanOrEqual(44);
-
-          const element = "MessageScroller";
-          await group.getByRole("button", { name: element, exact: true }).click();
-          const matching = copy.patterns.filter((pattern) =>
-            pattern.elements.some((entry) => entry.component === element),
-          );
-          await expect(page.locator("#lens-results > li")).toHaveCount(matching.length);
-          const link = page.locator("#patterns").getByRole("link", {
-            name: fill(copy.labels.openComponentAria, { name: element }),
-          });
-          await expect(link).toBeVisible();
-          const box = await link.boundingBox();
-          expect(box?.height ?? 0, `${locale} component link @ ${width}px`).toBeGreaterThanOrEqual(
-            44,
-          );
-
-          const overflow = await page.evaluate(
-            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          );
-          expect(overflow, `${locale} hub filtered @ ${width}px`).toBeLessThanOrEqual(0);
-          for (const result of await page.locator("#lens-results > li").all()) {
-            const cardOverflow = await result.evaluate(
-              (node) => node.scrollWidth - node.clientWidth,
-            );
-            expect(cardOverflow, `${locale} card @ ${width}px`).toBeLessThanOrEqual(0);
-          }
-          await group.getByRole("button", { name: copy.labels.filterAll, exact: true }).click();
-          await expect(page.locator("#lens-results > li")).toHaveCount(copy.patterns.length);
-          const allOverflow = await page.evaluate(
-            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          );
-          expect(allOverflow, `${locale} hub all @ ${width}px`).toBeLessThanOrEqual(0);
-        }
-      }
-    } finally {
-      await context.close();
     }
   });
 });

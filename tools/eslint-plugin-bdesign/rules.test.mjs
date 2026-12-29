@@ -604,6 +604,117 @@ describe("bdesign/ai-pattern-streaming", () => {
   });
 });
 
+describe("bdesign/composer-lane", () => {
+  const docsFile = (code, filename = "apps/docs/components/Demo.tsx") => ({ code, filename });
+  ruleTester.run("composer-lane", plugin.rules["composer-lane"], {
+    valid: [
+      docsFile(`export function Demo() {
+        return (
+          <Chat
+            composerPlacement="overlay"
+            composer={
+              <ComposerLane rail>
+                <PromptInput label="Message" value="" onValueChange={() => {}} onSubmit={() => {}} />
+              </ComposerLane>
+            }
+          />
+        );
+      }`),
+      docsFile(`export function Demo() {
+        return <Chat><MessageScroller label="Conversation" /></Chat>;
+      }`),
+      docsFile(
+        `export function Demo() {
+          return <Chat composer={<div className="bg-surface-default pt-3"><PromptInput /></div>} />;
+        }`,
+        "packages/react/src/components/Chat/Chat.demo.tsx",
+      ),
+    ],
+    invalid: [
+      {
+        ...docsFile(`export function Demo() {
+          return (
+            <Chat
+              composerPlacement="overlay"
+              composer={
+                <div className="bg-surface-default px-2 pb-2 pt-3">
+                  <PromptInput label="Message" value="" onValueChange={() => {}} onSubmit={() => {}} />
+                </div>
+              }
+            />
+          );
+        }`),
+        errors: [
+          {
+            message:
+              /composer-lane: docs Chat composer must render <ComposerLane> directly.*transparent/,
+          },
+        ],
+      },
+      {
+        ...docsFile(`export function Demo() {
+          const composer = <div className="bg-surface-default pt-3"><PromptInput /></div>;
+          return <Chat composer={composer} />;
+        }`),
+        errors: [{ message: /must render <ComposerLane> directly/ }],
+      },
+    ],
+  });
+});
+
+describe("bdesign/demo-preview-slot", () => {
+  const previewFile = (code, filename = "apps/docs/components/demo-preview.tsx") => ({
+    code,
+    filename,
+  });
+  ruleTester.run("demo-preview-slot", plugin.rules["demo-preview-slot"], {
+    valid: [
+      previewFile(`export function DemoPreview({ children, replayKey }) {
+        return (
+          <Tabs>
+            <TabsContent value="preview">
+              <div className="absolute right-3 top-3" />
+              <div key={replayKey} className="flex w-full min-w-0 justify-center [&>*]:min-w-0">
+                {children}
+              </div>
+            </TabsContent>
+            <TabsContent value="code" keepMounted>
+              <div key="code" className="min-w-0">{children}</div>
+            </TabsContent>
+          </Tabs>
+        );
+      }`),
+      previewFile(
+        `<TabsContent value="preview"><div key={k} className="min-w-0">{children}</div></TabsContent>`,
+        "apps/docs/components/other.tsx",
+      ),
+    ],
+    invalid: [
+      {
+        ...previewFile(`export function DemoPreview({ children, replayKey }) {
+          return (
+            <TabsContent value="preview">
+              <div key={replayKey} className="min-w-0">{children}</div>
+            </TabsContent>
+          );
+        }`),
+        errors: [
+          {
+            message:
+              /demo-preview-slot: preview slot wrapper is missing "flex, w-full, justify-center, \[&>\*\]:min-w-0".*fill the panel/,
+          },
+        ],
+      },
+      {
+        ...previewFile(`export function DemoPreview({ children }) {
+          return <TabsContent value="preview">{children}</TabsContent>;
+        }`),
+        errors: [{ message: /preview TabsContent has no keyed content wrapper/ }],
+      },
+    ],
+  });
+});
+
 describe("bdesign/no-legacy-namespace-api", () => {
   const implementation = (code) => ({
     code,

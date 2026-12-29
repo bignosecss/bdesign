@@ -14,9 +14,9 @@
  *     `bd-measure-prose` class backed by spacing.measure-prose / measure-prose-cjk
  *   - lib/nav.ts conversationPaths matches every category "Conversation" component slug in
  *     lib/registry.ts in both directions
- *   - the app route tree (route groups removed) yields 88 English + 88 Chinese routes with
+ *   - the app route tree (route groups removed) yields 87 English + 87 Chinese routes with
  *     locale parity; every route has routes.json metadata in both locales; every literal internal
- *     link, navigation table entry and README site URL resolves to one of the 176 routes, with
+ *     link, navigation table entry and README site URL resolves to one of the 174 routes, with
  *     README.md pointing at English default URLs and README.zh-CN.md at /zh/ URLs
  *   - the bilingual AI pattern manifest has identical structure, every element is a Conversation
  *     component, all 32 Conversation components are covered, and related and whenNotToUse links
@@ -393,8 +393,8 @@ for (const template of DYNAMIC_ROUTES.keys()) {
 if (!routes.has("/") || !routes.has("/docs")) {
   errors.push("derived route set is missing / or /docs — the app directory changed unexpectedly");
 }
-if (routes.size !== 176) {
-  errors.push(`derived ${routes.size} routes; expected 176 (88 en + 88 zh)`);
+if (routes.size !== 174) {
+  errors.push(`derived ${routes.size} routes; expected 174 (87 en + 87 zh)`);
 }
 let enRouteCount = 0;
 let zhRouteCount = 0;
@@ -409,8 +409,8 @@ for (const route of routes) {
         : `/zh${route}`;
   if (!routes.has(mirror)) errors.push(`locale parity: missing ${mirror} mirror for ${route}`);
 }
-if (enRouteCount !== 88 || zhRouteCount !== 88) {
-  errors.push(`locale parity: ${enRouteCount} en / ${zhRouteCount} zh routes; expected 88 / 88`);
+if (enRouteCount !== 87 || zhRouteCount !== 87) {
+  errors.push(`locale parity: ${enRouteCount} en / ${zhRouteCount} zh routes; expected 87 / 87`);
 }
 
 const routesJson = JSON.parse(readFileSync(join(APP_DIR, "content/en/routes.json"), "utf8")).routes;
@@ -418,8 +418,8 @@ const zhRoutesJson = JSON.parse(
   readFileSync(join(APP_DIR, "content/zh-CN/routes.json"), "utf8"),
 ).routes;
 const logicalRoutes = Object.keys(routesJson);
-if (logicalRoutes.length !== 88) {
-  errors.push(`content/en/routes.json has ${logicalRoutes.length} routes; expected 88`);
+if (logicalRoutes.length !== 87) {
+  errors.push(`content/en/routes.json has ${logicalRoutes.length} routes; expected 87`);
 }
 for (const logical of logicalRoutes) {
   const mirror = logical === "/" ? "/zh" : `/zh${logical}`;
@@ -1201,27 +1201,15 @@ if (aiPatterns.en && aiPatterns["zh-CN"]) {
     { label: "content/zh-CN/routes.json", table: zhRoutesJson },
   ];
   for (const { label, table } of routeTables) {
-    for (const route of [
-      "/docs/patterns/ai",
-      ...manifestSlugs.map((slug) => `/docs/patterns/ai/${slug}`),
-    ]) {
+    for (const slug of manifestSlugs) {
+      const route = `/docs/patterns/ai/${slug}`;
       const meta = table[route];
       if (!meta) continue;
-      const expectedKind = route === "/docs/patterns/ai" ? "ai-pattern-index" : "ai-pattern";
-      if (meta.kind !== expectedKind) {
-        errors.push(`${label} ${route} kind is "${meta.kind}", expected "${expectedKind}"`);
+      if (meta.kind !== "ai-pattern") {
+        errors.push(`${label} ${route} kind is "${meta.kind}", expected "ai-pattern"`);
       }
     }
 
-    const hubMeta = table["/docs/patterns/ai"];
-    if (hubMeta) {
-      const hubTocIds = new Set((hubMeta.toc ?? []).map((item) => item.id));
-      for (const required of ["layers", "patterns", "elements"]) {
-        if (!hubTocIds.has(required)) {
-          errors.push(`${label} /docs/patterns/ai TOC is missing "${required}"`);
-        }
-      }
-    }
     for (const pattern of enPatterns) {
       const meta = table[`/docs/patterns/ai/${pattern.slug}`];
       if (!meta) continue;

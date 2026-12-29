@@ -12,6 +12,7 @@ import { Text } from "@bdesign-react/Text";
 import { ToolTimeline, type ToolTimelineItem } from "@bdesign-react/ToolTimeline";
 import { useEffect, useRef, useState } from "react";
 import { ScenarioStage, useScriptedScenario } from "@/components/ai-patterns/scenario";
+import { ComposerLane } from "@/components/composer-lane";
 
 export const LongTaskWithArtifact = () => {
   const controller = useScriptedScenario(TRANSITIONS);
@@ -54,7 +55,7 @@ export const LongTaskWithArtifact = () => {
           className="h-full min-h-0 flex-1"
           composerPlacement="overlay"
           composer={
-            <div className="bg-surface-default px-2 pb-2 pt-3">
+            <ComposerLane>
               <PromptInput
                 label="消息"
                 placeholder="继续提问…"
@@ -64,7 +65,7 @@ export const LongTaskWithArtifact = () => {
                 onValueChange={setValue}
                 onSubmit={() => setValue("")}
               />
-            </div>
+            </ComposerLane>
           }
         >
           <div className="flex shrink-0 justify-end px-2 pt-2">

@@ -7,7 +7,7 @@ import { Input } from "@bdesign-react/Input";
 import { Textarea } from "@bdesign-react/Textarea";
 
 export const NewProjectForm = () => (
-  <Card className="max-w-xl">
+  <Card className="w-full max-w-xl">
     <CardHeader>
       <CardTitle>New project</CardTitle>
     </CardHeader>
@@ -34,7 +34,7 @@ export const NewProjectForm = () => (
 );
 
 export const InvalidEmailForm = () => (
-  <Card className="max-w-xl">
+  <Card className="w-full max-w-xl">
     <CardHeader>
       <CardTitle>Validation failed</CardTitle>
     </CardHeader>

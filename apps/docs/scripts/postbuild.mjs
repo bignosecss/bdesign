@@ -6,13 +6,13 @@
  *     per-locale `search-pages-*.json` records used by the client search panel
  *   - run the translation gate against the built HTML (English visible text free of CJK,
  *     Chinese pages present and localized)
- *   - generate `<route>.md` for all 88 routes in both locales plus mds/llms manifests
+ *   - generate `<route>.md` for all 87 routes in both locales plus mds/llms manifests
  *   - copy DESIGN.md to out/design.md and verify every endpoint, front matter field,
  *     llms.txt listing, llms-full.txt body and raw source
  *   - emit the 301 redirect manifest (out/_redirects.json) and nginx snippet
  *     (out/nginx-redirects.conf) covering legacy /components|foundations|patterns|
- *     resources aliases, removed ai-chat pages and renamed component pages;
- *     indexable /docs/... pages never redirect
+ *     resources aliases, removed ai-chat pages, the removed AI Patterns hub and
+ *     renamed component pages; indexable /docs/... pages never redirect
  *   - verify out/r/ contains the exact fresh registry catalog and item JSON files
  */
 import { spawnSync } from "node:child_process";
@@ -129,8 +129,8 @@ if (pagefindEntry) {
     (sum, entry) => sum + (entry.page_count ?? 0),
     0,
   );
-  if (indexed !== 174) {
-    pagefindProblems.push(`Pagefind indexed ${indexed} pages; expected 174 (87 per locale)`);
+  if (indexed !== 172) {
+    pagefindProblems.push(`Pagefind indexed ${indexed} pages; expected 172 (86 per locale)`);
   }
 }
 if (pagefindProblems.length > 0) {
@@ -276,8 +276,8 @@ if (
 }
 
 const discovered = discoverMarkdownRoutes(OUT);
-if (discovered.length !== 176) {
-  markdownProblems.push(`discovered ${discovered.length} Markdown routes; expected 176`);
+if (discovered.length !== 174) {
+  markdownProblems.push(`discovered ${discovered.length} Markdown routes; expected 174`);
 }
 
 if (markdownProblems.length > 0) {
@@ -348,6 +348,6 @@ console.log(
   `docs: ${markdown.entries.length} Markdown endpoint(s), llms.txt, zh/llms.txt, llms-full.txt, zh/llms-full.txt and design.md verified`,
 );
 console.log(
-  `docs: redirect manifest verified (${manifest.cases.length} cases; ${manifest.counts["legacy-section"]} legacy, ${manifest.counts["renamed-page"]} renamed, ${manifest.counts["removed-page"]} removed)`,
+  `docs: redirect manifest verified (${manifest.cases.length} cases; ${manifest.counts["legacy-section"]} legacy, ${manifest.counts["renamed-page"]} renamed, ${manifest.counts["removed-page"]} removed, ${manifest.counts["removed-page-localized"]} localized removed)`,
 );
 console.log(`docs: out/r verified (${registry.files.size} files match fresh generation)`);

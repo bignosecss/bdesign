@@ -4,10 +4,11 @@ import { routeContent, routeIn } from "./helpers";
 /**
  * The static server applies the generated 301 redirect manifest before reading
  * files: legacy `/components|foundations|patterns|resources/...` paths, the
- * removed ai-chat pages and renamed Conversation components permanently
- * redirect in one hop. Legacy and removed pages land on `/zh/docs/...`;
- * renamed pages stay within their own locale. Indexable `/docs/...` pages must
- * serve 200 without redirecting.
+ * removed ai-chat pages, the removed AI Patterns hub and renamed Conversation
+ * components permanently redirect in one hop. Legacy pages and removed ai-chat
+ * pages land on `/zh/docs/...`; renamed pages and the removed hub stay within
+ * their own locale. Indexable `/docs/...` pages must serve 200 without
+ * redirecting.
  */
 const LEGACY_REDIRECTS = [
   ["/components", "/zh/docs/components/"],
@@ -19,7 +20,7 @@ const LEGACY_REDIRECTS = [
   ["/components/chat-composer/", "/zh/docs/components/prompt-input/"],
   ["/foundations/color/", "/zh/docs/foundations/color/"],
   ["/patterns/forms/", "/zh/docs/patterns/forms/"],
-  ["/patterns/ai/", "/zh/docs/patterns/ai/"],
+  ["/patterns/ai/", "/zh/docs/components/"],
   ["/patterns/ai/permission/", "/zh/docs/patterns/ai/permission/"],
   ["/resources/design-md/", "/zh/docs/resources/design-md/"],
   ["/patterns/ai-chat", "/zh/docs/components/chat/"],
@@ -51,7 +52,6 @@ const ENGLISH_OWNED_ROUTES = [
   "/docs/components/chat/",
   "/docs/foundations/color/",
   "/docs/patterns/forms/",
-  "/docs/patterns/ai/",
   "/docs/patterns/ai/research-answer/",
   "/docs/resources/design-md/",
 ] as const;
@@ -111,6 +111,38 @@ test.describe("permanent redirects from legacy paths", () => {
         expect(destination.status(), target).toBe(200);
       }
     }
+  });
+
+  test("the removed AI Patterns hub redirects each locale to its Components catalog", async ({
+    request,
+  }) => {
+    for (const [source, target] of [
+      ["/docs/patterns/ai", "/docs/components/"],
+      ["/docs/patterns/ai/", "/docs/components/"],
+      ["/zh/docs/patterns/ai", "/zh/docs/components/"],
+      ["/zh/docs/patterns/ai/", "/zh/docs/components/"],
+      ["/patterns/ai", "/zh/docs/components/"],
+      ["/patterns/ai/", "/zh/docs/components/"],
+    ] as const) {
+      const response = await request.get(source, { maxRedirects: 0 });
+      expect(response.status(), source).toBe(301);
+      expect(response.headers().location, source).toBe(target);
+      expect((await request.get(target, { maxRedirects: 0 })).status(), target).toBe(200);
+    }
+  });
+
+  test("an old hub URL lands on the localized Components catalog", async ({ page }) => {
+    await page.goto("/docs/patterns/ai/");
+    await expect(page).toHaveURL(/\/docs\/components\/$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { level: 1, name: "Components" })).toBeVisible();
+    await expect(page.locator("#ai-patterns")).toBeVisible();
+
+    await page.goto("/zh/docs/patterns/ai/");
+    await expect(page).toHaveURL(/\/zh\/docs\/components\/$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await expect(page.getByRole("heading", { level: 1, name: "组件" })).toBeVisible();
+    await expect(page.locator("#ai-patterns")).toBeVisible();
   });
 
   test("old English and Chinese component URLs land on the renamed pages", async ({ page }) => {

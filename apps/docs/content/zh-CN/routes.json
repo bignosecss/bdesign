@@ -3,6 +3,7 @@
     "docs": "文档",
     "components": "组件",
     "aiElements": "AI 元素",
+    "aiPatterns": "AI 场景",
     "foundations": "基础",
     "resources": "资源"
   },
@@ -61,7 +62,6 @@
       "id": "ai-patterns",
       "label": "AI 场景",
       "routes": [
-        "/docs/patterns/ai",
         "/docs/patterns/ai/research-answer",
         "/docs/patterns/ai/permission",
         "/docs/patterns/ai/clarify",
@@ -196,7 +196,6 @@
     "/docs/components/toast",
     "/docs/patterns/forms",
     "/docs/patterns/feedback",
-    "/docs/patterns/ai",
     "/docs/patterns/ai/research-answer",
     "/docs/patterns/ai/permission",
     "/docs/patterns/ai/clarify",
@@ -338,27 +337,6 @@
       "heading": "反馈",
       "description": "Badge 说状态，Dot 说存在；颜色永远不是唯一信息。错误用 error，需要留意但没失败用 warning。",
       "navLabel": "反馈"
-    },
-    "/docs/patterns/ai": {
-      "kind": "ai-pattern-index",
-      "title": "AI 场景",
-      "heading": "AI 场景",
-      "description": "由 Conversation 组件组合而成的 Agent 场景，含脚本演示：基础回答、研究、编码、执行前授权、澄清、产物、输入区、重试、长对话、排队、子代理、上下文、文件改动、测试结果、建议、堆栈、检查点、任务与权限模式。",
-      "navLabel": "AI 场景",
-      "toc": [
-        {
-          "id": "layers",
-          "label": "场景与元素"
-        },
-        {
-          "id": "patterns",
-          "label": "场景"
-        },
-        {
-          "id": "elements",
-          "label": "元素"
-        }
-      ]
     },
     "/docs/patterns/ai/research-answer": {
       "kind": "ai-pattern",

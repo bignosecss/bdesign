@@ -3,6 +3,7 @@
     "docs": "Documentation",
     "components": "Components",
     "aiElements": "AI Elements",
+    "aiPatterns": "AI Patterns",
     "foundations": "Foundations",
     "resources": "Resources"
   },
@@ -61,7 +62,6 @@
       "id": "ai-patterns",
       "label": "AI Patterns",
       "routes": [
-        "/docs/patterns/ai",
         "/docs/patterns/ai/research-answer",
         "/docs/patterns/ai/permission",
         "/docs/patterns/ai/clarify",
@@ -196,7 +196,6 @@
     "/docs/components/toast",
     "/docs/patterns/forms",
     "/docs/patterns/feedback",
-    "/docs/patterns/ai",
     "/docs/patterns/ai/research-answer",
     "/docs/patterns/ai/permission",
     "/docs/patterns/ai/clarify",
@@ -338,27 +337,6 @@
       "heading": "Feedback",
       "description": "Badge names the status and Dot marks presence; color is never the only information. Use error for failures and warning for things that need attention without failing.",
       "navLabel": "Feedback"
-    },
-    "/docs/patterns/ai": {
-      "kind": "ai-pattern-index",
-      "title": "AI Patterns",
-      "heading": "AI Patterns",
-      "description": "Agent patterns built from Conversation components, with scripted demos for a basic answer, research, coding, permission, clarification, artifacts, a composer, retry, long threads, queueing, subagents, context, file changes, test results, suggestions, stack traces, checkpoints, tasks, and permission modes.",
-      "navLabel": "AI Patterns",
-      "toc": [
-        {
-          "id": "layers",
-          "label": "Patterns and elements"
-        },
-        {
-          "id": "patterns",
-          "label": "Patterns"
-        },
-        {
-          "id": "elements",
-          "label": "Elements"
-        }
-      ]
     },
     "/docs/patterns/ai/research-answer": {
       "kind": "ai-pattern",

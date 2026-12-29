@@ -2,7 +2,7 @@ import { Button } from "../Button/Button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./Card";
 
 export const Basic = () => (
-  <Card className="max-w-sm">
+  <Card className="w-full max-w-sm">
     <CardHeader>
       <CardTitle>移动端改版</CardTitle>
       <CardDescription>最近更新 3&nbsp;分钟前</CardDescription>
@@ -12,7 +12,7 @@ export const Basic = () => (
 );
 
 export const WithFooter = () => (
-  <Card className="max-w-sm">
+  <Card className="w-full max-w-sm">
     <CardHeader>
       <CardTitle>项目设置</CardTitle>
       <CardDescription>修改后立即生效。</CardDescription>

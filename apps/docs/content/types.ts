@@ -25,7 +25,6 @@ export type RouteKind =
   | "component-index"
   | "component"
   | "pattern"
-  | "ai-pattern-index"
   | "ai-pattern"
   | "resource";
 
@@ -53,6 +52,7 @@ export type RoutesContent = {
     docs: string;
     components: string;
     aiElements: string;
+    aiPatterns: string;
     foundations: string;
     resources: string;
   };
@@ -190,29 +190,9 @@ export type AiPattern = {
 };
 
 export type AiPatternsContent = {
-  hub: {
-    layers: {
-      heading: string;
-      lead: string;
-      items: {
-        patterns: { title: string; body: string };
-        elements: { title: string; body: string };
-      };
-    };
-    patternList: { heading: string; lead: string };
-    elementList: { heading: string; lead: string };
-  };
   labels: {
-    usedIn: string;
     openPattern: string;
     openPatternAria: string;
-    filterAll: string;
-    filterGroupAria: string;
-    showingAll: string;
-    showingFiltered: string;
-    componentPageLink: string;
-    openComponentAria: string;
-    roleInPattern: string;
     demoHeading: string;
     elementsHeading: string;
     statesHeading: string;

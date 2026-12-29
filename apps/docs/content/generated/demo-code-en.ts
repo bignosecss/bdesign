@@ -66,33 +66,33 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
   "Field": [
     {
       "name": "Basic",
-      "code": "export const Basic = () => (\n  <Field label=\"Project name\" description={\"Shown on the board, 24\\u00a0characters max.\"}>\n    <Input placeholder=\"e.g. Mobile redesign\" />\n  </Field>\n);"
+      "code": "export const Basic = () => (\n  <Field\n    className=\"w-full max-w-sm\"\n    label=\"Project name\"\n    description={\"Shown on the board, 24\\u00a0characters max.\"}\n  >\n    <Input placeholder=\"e.g. Mobile redesign\" />\n  </Field>\n);"
     },
     {
       "name": "Required",
-      "code": "export const Required = () => (\n  <Field label=\"Owner\" required>\n    <Input placeholder=\"Enter a name\" />\n  </Field>\n);"
+      "code": "export const Required = () => (\n  <Field className=\"w-full max-w-sm\" label=\"Owner\" required>\n    <Input placeholder=\"Enter a name\" />\n  </Field>\n);"
     },
     {
       "name": "Invalid",
-      "code": "export const Invalid = () => (\n  <Field label=\"Email\" error=\"Enter a valid email address\">\n    <Input type=\"email\" defaultValue=\"not-an-email\" />\n  </Field>\n);"
+      "code": "export const Invalid = () => (\n  <Field className=\"w-full max-w-sm\" label=\"Email\" error=\"Enter a valid email address\">\n    <Input type=\"email\" defaultValue=\"not-an-email\" />\n  </Field>\n);"
     }
   ],
   "Input": [
     {
       "name": "Basic",
-      "code": "export const Basic = () => (\n  <Field label=\"Project name\">\n    <Input placeholder=\"e.g. Mobile redesign\" />\n  </Field>\n);"
+      "code": "export const Basic = () => (\n  <Field className=\"w-full max-w-sm\" label=\"Project name\">\n    <Input placeholder=\"e.g. Mobile redesign\" />\n  </Field>\n);"
     },
     {
       "name": "Sizes",
-      "code": "export const Sizes = () => (\n  <div className=\"flex flex-col gap-3\">\n    <Input size=\"sm\" aria-label=\"Small\" placeholder=\"Small\" />\n    <Input size=\"md\" aria-label=\"Default\" placeholder=\"Default\" />\n  </div>\n);"
+      "code": "export const Sizes = () => (\n  <div className=\"flex w-full max-w-sm flex-col gap-3\">\n    <Input size=\"sm\" aria-label=\"Small\" placeholder=\"Small\" />\n    <Input size=\"md\" aria-label=\"Default\" placeholder=\"Default\" />\n  </div>\n);"
     },
     {
       "name": "Invalid",
-      "code": "export const Invalid = () => (\n  <Field label=\"Email\" error=\"Enter a valid email address\">\n    <Input type=\"email\" defaultValue=\"not-an-email\" />\n  </Field>\n);"
+      "code": "export const Invalid = () => (\n  <Field className=\"w-full max-w-sm\" label=\"Email\" error=\"Enter a valid email address\">\n    <Input type=\"email\" defaultValue=\"not-an-email\" />\n  </Field>\n);"
     },
     {
       "name": "Disabled",
-      "code": "export const Disabled = () => (\n  <Field label=\"Read-only field\">\n    <Input disabled defaultValue=\"Not editable\" />\n  </Field>\n);"
+      "code": "export const Disabled = () => (\n  <Field className=\"w-full max-w-sm\" label=\"Read-only field\">\n    <Input disabled defaultValue=\"Not editable\" />\n  </Field>\n);"
     }
   ],
   "Select": [
@@ -108,11 +108,11 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
   "Textarea": [
     {
       "name": "Basic",
-      "code": "export const Basic = () => (\n  <Field label=\"Notes\" description={\"500\\u00a0characters max.\"}>\n    <Textarea rows={4} placeholder=\"Add more detail…\" />\n  </Field>\n);"
+      "code": "export const Basic = () => (\n  <Field className=\"w-full max-w-sm\" label=\"Notes\" description={\"500\\u00a0characters max.\"}>\n    <Textarea rows={4} placeholder=\"Add more detail…\" />\n  </Field>\n);"
     },
     {
       "name": "Invalid",
-      "code": "export const Invalid = () => (\n  <Field label=\"Notes\" error=\"Content exceeds the length limit\">\n    <Textarea rows={3} defaultValue=\"This note is over the limit.\" />\n  </Field>\n);"
+      "code": "export const Invalid = () => (\n  <Field className=\"w-full max-w-sm\" label=\"Notes\" error=\"Content exceeds the length limit\">\n    <Textarea rows={3} defaultValue=\"This note is over the limit.\" />\n  </Field>\n);"
     }
   ],
   "Avatar": [
@@ -142,11 +142,11 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
   "Card": [
     {
       "name": "Basic",
-      "code": "export const Basic = () => (\n  <Card className=\"max-w-sm\">\n    <CardHeader>\n      <CardTitle>Mobile redesign</CardTitle>\n      <CardDescription>Updated 3&nbsp;minutes ago</CardDescription>\n    </CardHeader>\n    <CardContent>Three tasks in progress, due this Friday.</CardContent>\n  </Card>\n);"
+      "code": "export const Basic = () => (\n  <Card className=\"w-full max-w-sm\">\n    <CardHeader>\n      <CardTitle>Mobile redesign</CardTitle>\n      <CardDescription>Updated 3&nbsp;minutes ago</CardDescription>\n    </CardHeader>\n    <CardContent>Three tasks in progress, due this Friday.</CardContent>\n  </Card>\n);"
     },
     {
       "name": "WithFooter",
-      "code": "export const WithFooter = () => (\n  <Card className=\"max-w-sm\">\n    <CardHeader>\n      <CardTitle>Project settings</CardTitle>\n      <CardDescription>Changes apply immediately.</CardDescription>\n    </CardHeader>\n    <CardContent>Members, notifications, and permissions.</CardContent>\n    <CardFooter>\n      <Button variant=\"tonal\" size=\"sm\">\n        View\n      </Button>\n      <Button variant=\"text\" size=\"sm\">\n        Cancel\n      </Button>\n    </CardFooter>\n  </Card>\n);"
+      "code": "export const WithFooter = () => (\n  <Card className=\"w-full max-w-sm\">\n    <CardHeader>\n      <CardTitle>Project settings</CardTitle>\n      <CardDescription>Changes apply immediately.</CardDescription>\n    </CardHeader>\n    <CardContent>Members, notifications, and permissions.</CardContent>\n    <CardFooter>\n      <Button variant=\"tonal\" size=\"sm\">\n        View\n      </Button>\n      <Button variant=\"text\" size=\"sm\">\n        Cancel\n      </Button>\n    </CardFooter>\n  </Card>\n);"
     }
   ],
   "Chip": [
@@ -246,7 +246,7 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
   "InlineCitation": [
     {
       "name": "Citations",
-      "code": "export const Citations = () => (\n  <p className=\"max-w-md text-body-md text-content-primary\">\n    Battery life{\" \"}\n    <InlineCitation\n      label=\"Source 1: wrenfield.com\"\n      domain=\"wrenfield.com\"\n      title=\"E-bike battery life and health: the 2026 buyer guide\"\n    >\n      1\n    </InlineCitation>{\" \"}\n    is the strongest angle for Wrenfield.\n  </p>\n);"
+      "code": "export const Citations = () => (\n  <p className=\"w-full max-w-md text-body-md text-content-primary\">\n    Battery life{\" \"}\n    <InlineCitation\n      label=\"Source 1: wrenfield.com\"\n      domain=\"wrenfield.com\"\n      title=\"E-bike battery life and health: the 2026 buyer guide\"\n    >\n      1\n    </InlineCitation>{\" \"}\n    is the strongest angle for Wrenfield.\n  </p>\n);"
     }
   ],
   "Markdown": [

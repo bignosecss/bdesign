@@ -14,6 +14,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
+import { ComposerLane } from "@/components/composer-lane";
 
 export const LongConversation = () => {
   const controller = useScriptedScenario(TRANSITIONS);
@@ -61,7 +62,7 @@ export const LongConversation = () => {
           className="h-full min-h-0 flex-1"
           composerPlacement="overlay"
           composer={
-            <div className="bg-surface-default pt-3 pb-2 ps-4 pe-4 pointer-fine:ps-14 pointer-fine:sm:pe-14">
+            <ComposerLane rail railEnd>
               <PromptInput
                 label="消息"
                 placeholder="继续提问…"
@@ -71,7 +72,7 @@ export const LongConversation = () => {
                 onValueChange={setValue}
                 onSubmit={() => setValue("")}
               />
-            </div>
+            </ComposerLane>
           }
         >
           <div className="relative min-h-0 flex-1">

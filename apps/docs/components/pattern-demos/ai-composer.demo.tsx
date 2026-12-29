@@ -20,6 +20,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
+import { ComposerLane } from "@/components/composer-lane";
 
 function PaperclipIcon() {
   return (
@@ -250,7 +251,7 @@ export const Composer = () => {
           className="h-full min-h-0 flex-1"
           composerPlacement="overlay"
           composer={
-            <div className="bg-surface-default px-2 pb-2 pt-3">
+            <ComposerLane>
               <PromptInput
                 label="消息"
                 placeholder="继续提问…"
@@ -304,7 +305,7 @@ export const Composer = () => {
                   />
                 }
               />
-            </div>
+            </ComposerLane>
           }
         >
           <MessageScroller

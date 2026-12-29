@@ -1,39 +1,7 @@
 {
-  "hub": {
-    "layers": {
-      "heading": "Patterns and elements",
-      "lead": "AI Patterns show how Conversation components work together in real tasks. Each pattern has a scripted demo, and each element page links back to the patterns that use it.",
-      "items": {
-        "patterns": {
-          "title": "AI Patterns",
-          "body": "Task recipes with a scripted demo. Each one sets the order of steps, the manual decision it pauses for, and the states and copy it covers."
-        },
-        "elements": {
-          "title": "AI Elements",
-          "body": "Conversation components with their own props, states, and accessibility contracts. Each component page links to the patterns that use it."
-        }
-      }
-    },
-    "patternList": {
-      "heading": "Patterns",
-      "lead": "Open a pattern for its scripted demo, elements, states and copy, decision points, and when to use it."
-    },
-    "elementList": {
-      "heading": "Elements",
-      "lead": "Choose an element to see which patterns use it and what it does in each one."
-    }
-  },
   "labels": {
-    "usedIn": "Used in",
     "openPattern": "View pattern",
     "openPatternAria": "View {name} pattern",
-    "filterAll": "All elements",
-    "filterGroupAria": "Filter patterns by element",
-    "showingAll": "Showing all {count} patterns",
-    "showingFiltered": "Showing {shown} of {total} patterns that use {element}",
-    "componentPageLink": "{name} component page",
-    "openComponentAria": "Open the {name} component page",
-    "roleInPattern": "What {name} does in this pattern",
     "demoHeading": "Live demo",
     "elementsHeading": "Elements used",
     "statesHeading": "States & copy",
