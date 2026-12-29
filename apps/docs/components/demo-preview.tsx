@@ -163,7 +163,7 @@ export function DemoPreview({
                 onReset={() => setReplayKey((key) => key + 1)}
               />
             </div>
-            <div key={replayKey} className="min-w-0">
+            <div key={replayKey} className="flex w-full min-w-0 justify-center [&>*]:min-w-0">
               {children}
             </div>
           </TabsContent>

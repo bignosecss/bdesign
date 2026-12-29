@@ -72,9 +72,8 @@ test.describe("docs information architecture", () => {
       await expect(components.getByRole("link", { name, exact: true })).toHaveCount(0);
     }
     const aiPatterns = sidebar.getByRole("list", { name: "AI Patterns" });
-    await expect(aiPatterns.getByRole("link")).toHaveCount(20);
+    await expect(aiPatterns.getByRole("link")).toHaveCount(19);
     expect(await aiPatterns.getByRole("link").allInnerTexts()).toEqual([
-      "AI Patterns",
       "Research and answer",
       "Permission before action",
       "Clarify before acting",
@@ -95,9 +94,6 @@ test.describe("docs information architecture", () => {
       "Task",
       "Permission mode",
     ]);
-    await expect(
-      aiPatterns.getByRole("link", { name: "AI Patterns", exact: true }),
-    ).toHaveAttribute("href", "/docs/patterns/ai/");
     for (const [label, href] of [
       ["Research and answer", "/docs/patterns/ai/research-answer/"],
       ["Permission before action", "/docs/patterns/ai/permission/"],
@@ -1138,37 +1134,6 @@ test.describe("docs information architecture", () => {
     await expect(page.locator("#palette")).toBeInViewport();
   });
 
-  test("AI pattern hub highlights Components and AI Patterns in the header and breadcrumb", async ({
-    page,
-  }) => {
-    await page.goto("/docs/patterns/ai/", { waitUntil: "networkidle" });
-
-    const headerNav = page.getByRole("banner").getByRole("navigation", { name: en.header.navAria });
-    await expect(headerNav.getByRole("link", { name: "Components" })).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
-    await expect(headerNav.getByRole("link", { name: "Documentation" })).not.toHaveAttribute(
-      "aria-current",
-      /.+/,
-    );
-    await expect(headerNav.getByRole("link", { name: "AI Elements" })).toHaveCount(0);
-
-    const breadcrumb = page.getByRole("navigation", { name: en.breadcrumbs.aria });
-    await expect(breadcrumb.getByRole("link", { name: "Documentation" })).toHaveAttribute(
-      "href",
-      "/docs/",
-    );
-    await expect(breadcrumb.getByRole("link", { name: "Components" })).toHaveAttribute(
-      "href",
-      "/docs/components/",
-    );
-    await expect(breadcrumb.getByRole("link", { name: "AI Patterns" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-  });
-
   test("AI element pages highlight Components in the header", async ({ page }) => {
     await page.goto("/docs/components/chat/", { waitUntil: "networkidle" });
 
@@ -1201,11 +1166,6 @@ test.describe("docs information architecture", () => {
         path: "/docs/components/",
         breadcrumbs: ["Documentation", "Components"],
         current: "Components",
-      },
-      {
-        path: "/docs/patterns/ai/",
-        breadcrumbs: ["Documentation", "Components", "AI Patterns"],
-        current: "AI Patterns",
       },
       {
         path: "/docs/patterns/ai/research-answer/",
@@ -1252,6 +1212,9 @@ test.describe("docs information architecture", () => {
           await expect(link).toHaveAttribute("aria-current", "page");
         } else {
           await expect(link).not.toHaveAttribute("aria-current", /.+/);
+        }
+        if (label === "AI Patterns") {
+          await expect(link).toHaveAttribute("href", "/docs/components/");
         }
       }
       await expect(breadcrumb.getByRole("link").last()).toHaveText(current);
@@ -1441,7 +1404,14 @@ test.describe("docs sidebar scroll persistence", () => {
     const codingAgent = sidebar.getByRole("link", { name: "Coding agent", exact: true });
 
     const beforeTop = await sidebar.evaluate((nav) => {
-      nav.scrollTop = 1092;
+      const target = nav.querySelector<HTMLElement>('a[href="/docs/patterns/ai/coding-agent/"]');
+      if (!target) return 0;
+      const navRect = nav.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      // Park the destination link mid-viewport so the click never needs to
+      // auto-scroll the sidebar before navigation.
+      const next = nav.scrollTop + (targetRect.top - navRect.top) - nav.clientHeight / 2;
+      nav.scrollTop = Math.max(0, Math.round(next));
       return nav.scrollTop;
     });
     expect(beforeTop).toBeGreaterThan(0);
@@ -1540,11 +1510,7 @@ test.describe("Chinese docs structure", () => {
     await expect(aiElements.getByRole("link")).toHaveCount(32);
     expect(await aiElements.getByRole("link").allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
     const aiPatterns = sidebar.getByRole("list", { name: "AI 场景" });
-    await expect(aiPatterns.getByRole("link")).toHaveCount(20);
-    await expect(aiPatterns.getByRole("link", { name: "AI 场景", exact: true })).toHaveAttribute(
-      "href",
-      "/zh/docs/patterns/ai/",
-    );
+    await expect(aiPatterns.getByRole("link")).toHaveCount(19);
     await expect(aiPatterns.getByRole("link", { name: "执行前授权", exact: true })).toHaveAttribute(
       "href",
       "/zh/docs/patterns/ai/permission/",

@@ -14,6 +14,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
+import { ComposerLane } from "@/components/composer-lane";
 
 const ITEMS: SuggestionItem[] = [
   {
@@ -89,7 +90,7 @@ export const SuggestionPrompts = () => {
           className="h-full min-h-0 flex-1"
           composerPlacement="overlay"
           composer={
-            <div className="bg-surface-default px-2 pb-2 pt-3">
+            <ComposerLane>
               <PromptInput
                 label="Message"
                 placeholder="Ask anything…"
@@ -99,7 +100,7 @@ export const SuggestionPrompts = () => {
                 onValueChange={setValue}
                 onSubmit={submit}
               />
-            </div>
+            </ComposerLane>
           }
         >
           <MessageScroller

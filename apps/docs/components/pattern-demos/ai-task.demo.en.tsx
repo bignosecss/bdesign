@@ -13,6 +13,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
+import { ComposerLane } from "@/components/composer-lane";
 
 const TASKS: Omit<TaskItem, "status">[] = [
   { id: "read", title: "Read the sync helper", file: "src/lib/sync.ts" },
@@ -46,7 +47,7 @@ export const TaskFlow = () => {
           className="h-full min-h-0 flex-1"
           composerPlacement="overlay"
           composer={
-            <div className="bg-surface-default px-2 pb-2 pt-3">
+            <ComposerLane>
               <PromptInput
                 label="Message"
                 placeholder="Ask a follow-up…"
@@ -56,7 +57,7 @@ export const TaskFlow = () => {
                 onValueChange={setValue}
                 onSubmit={() => setValue("")}
               />
-            </div>
+            </ComposerLane>
           }
         >
           <MessageScroller

@@ -133,22 +133,29 @@ html.dark .shiki span {
   max-width: var(--spacing-measure-prose-cjk);
 }
 
-/* Home prompt composer: the lane stays transparent above the composer so
-   transcript text runs directly under its border, while the bottom strip keeps
-   text from leaking below the shell and the inner scroller stays clean. The
-   left gutter belongs to the message rail, which is hidden on coarse pointers,
-   so it is reserved only on fine pointers. */
+/* Overlay composer lane shared by the landing showcase and scripted pattern
+   stages: the lane stays transparent above the composer shell so transcript
+   text runs directly under its border, while the bottom strip keeps text from
+   leaking below the shell. The start gutter belongs to the message rail, which
+   is hidden on coarse pointers, so `ComposerLane` opts into it on fine pointers;
+   `railEnd` mirrors that gutter when the transcript keeps symmetric insets. */
 .bd-composer-lane {
-  padding: 0.5rem 0.75rem 0.75rem;
+  --bd-composer-lane-pad-block-end: 0.75rem;
+  padding: 0.5rem 0.75rem var(--bd-composer-lane-pad-block-end);
   background: linear-gradient(
     to bottom,
-    transparent calc(100% - 0.75rem),
-    var(--surface-default) calc(100% - 0.75rem)
+    transparent calc(100% - var(--bd-composer-lane-pad-block-end)),
+    var(--surface-default) calc(100% - var(--bd-composer-lane-pad-block-end))
   );
 }
 @media (pointer: fine) {
-  .bd-composer-lane {
+  .bd-composer-lane[data-rail="true"] {
     padding-left: 3.5rem;
+  }
+}
+@media (pointer: fine) and (min-width: 40rem) {
+  .bd-composer-lane[data-rail-end="true"] {
+    padding-right: 3.5rem;
   }
 }
 .bd-composer-scroller {

@@ -205,7 +205,7 @@
               "object": "AI Chat",
               "mono": false,
               "body": "Split into standalone components: `ChatComposer`, `ChatMessageList`, `ChatMessage`, `ChatCitation`, `ChatToolCall`, `ChatToolTimeline`, `ChatApproval`, `ChatStatus`, `ChatStreamingText` and `ChatArtifactPanel`. Each has its own metadata, demo, tests and docs page; public named exports are unchanged.",
-              "href": "/docs/patterns/ai"
+              "href": "/docs/components"
             },
             {
               "object": "Skeleton",
@@ -323,7 +323,7 @@
               "object": "AI chat pattern",
               "mono": false,
               "body": "The pattern page now composes the published Chat components and uses the new motion tokens for every loop and transition.",
-              "href": "/docs/patterns/ai"
+              "href": "/docs/components"
             }
           ]
         }

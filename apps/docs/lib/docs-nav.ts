@@ -64,9 +64,10 @@ export function getDocPages(locale: Locale): PagerEntry[] {
 /**
  * Flat sidebar sections: Start, Components, AI Patterns, AI Elements, Resources.
  * Component and AI-element lists are flat (no category subheads); guide pages
- * (forms/feedback) live in Components, AI Patterns holds the hub and six
- * scenarios, every Conversation component is a real AI Elements page, and
- * Foundations is one item whose page hierarchy lives in the right-hand TOC.
+ * (forms/feedback) live in Components, AI Patterns lists the nineteen scenarios
+ * under the Components catalog, every Conversation component is a real AI
+ * Elements page, and Foundations is one item whose page hierarchy lives in the
+ * right-hand TOC.
  */
 export function getSidebarGroups(locale: Locale): SidebarGroup[] {
   return getRoutes(locale).sidebar.map((group) => ({
@@ -134,14 +135,12 @@ export function getBreadcrumbs(pathname: string): Crumb[] {
       label: routeLabel(locale, "/docs/components", labels.components),
       href: "/docs/components",
     };
-    const aiPatterns = routeLabel(locale, "/docs/patterns/ai", labels.aiElements);
-    if (!parts[3]) return [root, components, { label: aiPatterns }];
-    return [
-      root,
-      components,
-      { label: aiPatterns, href: "/docs/patterns/ai" },
-      { label: routeLabel(locale, path, parts[3]) },
-    ];
+    const aiPatterns: Crumb = {
+      label: labels.aiPatterns,
+      href: "/docs/components",
+    };
+    if (!parts[3]) return [root, components];
+    return [root, components, aiPatterns, { label: routeLabel(locale, path, parts[3]) }];
   }
 
   if (parts[1] === "patterns") {

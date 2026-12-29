@@ -63,7 +63,7 @@ export function classifySearchPath(url) {
     };
   }
   if (logical.startsWith("/docs/patterns/")) {
-    if (logical === "/docs/patterns/" || logical === "/docs/patterns/ai/") {
+    if (logical === "/docs/patterns/") {
       return { category: "Patterns", kind: "index" };
     }
     return {
@@ -230,5 +230,5 @@ export function buildSearchSite({ outDir, siteDir }) {
   return pages;
 }
 
-/** Expected page count per locale (matches Pagefind's 87 + 87). */
-export const SEARCH_PAGE_COUNT_PER_LOCALE = 87;
+/** Expected page count per locale (matches Pagefind's 86 + 86). */
+export const SEARCH_PAGE_COUNT_PER_LOCALE = 86;

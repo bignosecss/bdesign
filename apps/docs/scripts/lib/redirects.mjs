@@ -30,8 +30,9 @@ export const RENAMED_COMPONENTS = {
  * Legacy English aliases served by the old Chinese site:
  * /components|foundations|patterns|resources/... -> /zh/docs/...
  * plus the removed /patterns/ai-chat pages -> /zh/docs/components/chat/,
- * plus single-hop renamed component pages in both locales.
- * English owns unprefixed /docs/... paths, so indexable pages never redirect.
+ * plus single-hop renamed component pages in both locales, plus the removed
+ * locale-scoped AI Patterns hub pages -> the Components catalog. English owns
+ * unprefixed /docs/... paths, so indexable pages never redirect.
  */
 export function buildRedirectManifest(appDir = APP_DIR) {
   const routesSource = JSON.parse(readFileSync(join(appDir, "content/en/routes.json"), "utf8"));
@@ -69,6 +70,18 @@ export function buildRedirectManifest(appDir = APP_DIR) {
       cases.push({ source, target: "/zh/docs/components/chat/", kind: "removed-page" });
     }
   }
+  // The AI Patterns hub was retired in favor of the single /docs/components
+  // catalog: each locale's old hub URL lands on its own catalog, while the
+  // unprefixed legacy alias keeps pointing at Chinese docs.
+  for (const source of ["/docs/patterns/ai", "/docs/patterns/ai/"]) {
+    cases.push({ source, target: "/docs/components/", kind: "removed-page-localized" });
+  }
+  for (const source of ["/zh/docs/patterns/ai", "/zh/docs/patterns/ai/"]) {
+    cases.push({ source, target: "/zh/docs/components/", kind: "removed-page-localized" });
+  }
+  for (const source of ["/patterns/ai", "/patterns/ai/"]) {
+    cases.push({ source, target: "/zh/docs/components/", kind: "legacy-section" });
+  }
   cases.sort((a, b) => a.source.localeCompare(b.source, "en"));
   const counts = cases.reduce((acc, item) => {
     acc[item.kind] = (acc[item.kind] ?? 0) + 1;
@@ -99,11 +112,11 @@ export function validateRedirectManifest(manifest, appDir = APP_DIR) {
     seen.add(item.source);
     if (indexable.has(item.source))
       errors.push(`redirect source shadows an indexable URL: ${item.source}`);
-    if (item.kind === "renamed-page") {
+    if (item.kind === "renamed-page" || item.kind === "removed-page-localized") {
       const sourceIsZh = item.source === "/zh" || item.source.startsWith("/zh/");
       const targetIsZh = item.target.startsWith("/zh/");
       if (sourceIsZh !== targetIsZh) {
-        errors.push(`renamed-page redirect must keep its locale: ${item.source} -> ${item.target}`);
+        errors.push(`${item.kind} redirect must keep its locale: ${item.source} -> ${item.target}`);
       }
     } else if (!item.target.startsWith("/zh/")) {
       errors.push(`redirect target must be Chinese: ${item.target}`);

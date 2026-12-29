@@ -17,7 +17,6 @@ const PARITY_ROUTES = [
   "/docs/components/prompt-input",
   "/docs/components/model-selector",
   "/docs/patterns/forms",
-  "/docs/patterns/ai",
   "/docs/patterns/ai/research-answer",
   "/docs/patterns/ai/permission",
   "/docs/patterns/ai/clarify",

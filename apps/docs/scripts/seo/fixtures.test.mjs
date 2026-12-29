@@ -54,13 +54,13 @@ test("urls.current.json is the 49-route current production set", () => {
   assert.ok(current.urls.includes("/docs/patterns/forms/"));
 });
 
-test("urls.target.json is the 176-URL en root + /zh mirror set with renamed components", () => {
+test("urls.target.json is the 174-URL en root + /zh mirror set with renamed components", () => {
   assert.equal(validateUrlSet(target).valid, true);
   assert.equal(target.name, "target");
   assert.equal(target.requireHreflang, true);
   assert.equal(target.requireRobotsTxt, true);
-  assert.equal(target.urls.length, 176);
-  assert.equal(new Set(target.urls).size, 176);
+  assert.equal(target.urls.length, 174);
+  assert.equal(new Set(target.urls).size, 174);
   const renamedCurrent = current.urls.map((path) => {
     for (const [oldSlug, newSlug] of Object.entries(RENAMED_COMPONENTS)) {
       if (path === `/docs/components/${oldSlug}/`) return `/docs/components/${newSlug}/`;
@@ -68,7 +68,6 @@ test("urls.target.json is the 176-URL en root + /zh mirror set with renamed comp
     return path;
   });
   const aiPatterns = [
-    "/docs/patterns/ai/",
     "/docs/patterns/ai/research-answer/",
     "/docs/patterns/ai/permission/",
     "/docs/patterns/ai/clarify/",
@@ -120,8 +119,8 @@ test("urls.target.json is the 176-URL en root + /zh mirror set with renamed comp
     ],
   );
   expectedEnglish.splice(expectedEnglish.indexOf("/docs/resources/design-md/"), 0, ...aiPatterns);
-  assert.deepEqual(target.urls.slice(0, 88), expectedEnglish);
-  assert.deepEqual(target.urls.slice(88), mirrorPaths(expectedEnglish, "/zh"));
+  assert.deepEqual(target.urls.slice(0, 87), expectedEnglish);
+  assert.deepEqual(target.urls.slice(87), mirrorPaths(expectedEnglish, "/zh"));
   const count = (pattern) => target.urls.filter((path) => pattern.test(path)).length;
   assert.equal(count(/^\/docs\/components\/[^/]+\/$/), 52);
   assert.equal(count(/^\/zh\/docs\/components\/[^/]+\/$/), 52);
@@ -228,14 +227,15 @@ test("unknown-paths.txt has >=100 unique, versioned, non-colliding paths", () =>
   assert.ok(unknownPaths.some((path) => /%[0-9A-F]{2}/.test(path)));
 });
 
-test("redirects.json covers legacy aliases, renamed pages and ai-chat; indexable URLs never redirect", () => {
+test("redirects.json covers legacy aliases, renamed pages, ai-chat and the removed hub; indexable URLs never redirect", () => {
   assert.equal(validateRedirectFixture(redirects, target.urls).valid, true);
   assert.deepEqual(redirects.counts, {
-    "legacy-section": 116,
+    "legacy-section": 118,
     "renamed-page": 48,
+    "removed-page-localized": 4,
     "removed-page": 4,
   });
-  assert.equal(redirects.cases.length, 168);
+  assert.equal(redirects.cases.length, 174);
   const targetSet = new Set(target.urls);
   const bySource = new Map(redirects.cases.map((item) => [item.source, item]));
   for (const source of target.urls) {
@@ -282,7 +282,20 @@ test("redirects.json covers legacy aliases, renamed pages and ai-chat; indexable
   ]) {
     assert.equal(bySource.get(source)?.target, "/zh/docs/components/chat/");
   }
-  assert.equal(new Set(redirects.cases.map((item) => item.source)).size, 168);
+  for (const source of ["/patterns/ai", "/patterns/ai/"]) {
+    assert.equal(bySource.get(source)?.target, "/zh/docs/components/", source);
+    assert.equal(bySource.get(source)?.kind, "legacy-section", source);
+  }
+  for (const [source, target] of [
+    ["/docs/patterns/ai", "/docs/components/"],
+    ["/docs/patterns/ai/", "/docs/components/"],
+    ["/zh/docs/patterns/ai", "/zh/docs/components/"],
+    ["/zh/docs/patterns/ai/", "/zh/docs/components/"],
+  ]) {
+    assert.equal(bySource.get(source)?.target, target, source);
+    assert.equal(bySource.get(source)?.kind, "removed-page-localized", source);
+  }
+  assert.equal(new Set(redirects.cases.map((item) => item.source)).size, 174);
   for (const item of redirects.cases) assert.ok(targetSet.has(item.target), item.target);
 });
 

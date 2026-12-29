@@ -205,7 +205,7 @@
               "object": "AI Chat",
               "mono": false,
               "body": "拆成独立组件：`ChatComposer`、`ChatMessageList`、`ChatMessage`、`ChatCitation`、`ChatToolCall`、`ChatToolTimeline`、`ChatApproval`、`ChatStatus`、`ChatStreamingText` 与 `ChatArtifactPanel`。每个都有自己的 metadata、演示、测试和文档页；公开的具名导出保持不变。",
-              "href": "/docs/patterns/ai"
+              "href": "/docs/components"
             },
             {
               "object": "Skeleton",
@@ -323,7 +323,7 @@
               "object": "AI chat 模式",
               "mono": false,
               "body": "模式页现在用已发布的 Chat 组件，并让每个循环和过渡使用新的动效 token。",
-              "href": "/docs/patterns/ai"
+              "href": "/docs/components"
             }
           ]
         }

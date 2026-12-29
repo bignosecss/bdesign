@@ -14,7 +14,7 @@ export const ProjectStatusList = () => {
   ];
 
   return (
-    <Card className="max-w-xl">
+    <Card className="w-full max-w-xl">
       <CardHeader>
         <CardTitle>项目状态</CardTitle>
       </CardHeader>

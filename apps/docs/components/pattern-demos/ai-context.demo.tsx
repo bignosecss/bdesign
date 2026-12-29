@@ -14,6 +14,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
+import { ComposerLane } from "@/components/composer-lane";
 
 const LIMIT = 128000;
 
@@ -64,7 +65,7 @@ export const ContextBudget = () => {
           className="h-full min-h-0 flex-1"
           composerPlacement="overlay"
           composer={
-            <div className="bg-surface-default px-2 pb-2 pt-3">
+            <ComposerLane>
               <PromptInput
                 label="消息"
                 placeholder="继续提问…"
@@ -85,7 +86,7 @@ export const ContextBudget = () => {
                   />
                 }
               />
-            </div>
+            </ComposerLane>
           }
         >
           <MessageScroller

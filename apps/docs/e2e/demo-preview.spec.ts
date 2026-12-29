@@ -1,4 +1,15 @@
 import { expect, test } from "@playwright/test";
+import enPatterns from "../content/en/ai-patterns.json" with { type: "json" };
+import type { AiPatternsContent } from "../content/types";
+import { registry } from "../lib/registry";
+
+const PATTERNS = enPatterns as unknown as AiPatternsContent;
+const PREVIEW_ROUTES = [
+  ...registry.map((entry) => `/docs/components/${entry.slug}/`),
+  "/docs/patterns/forms/",
+  "/docs/patterns/feedback/",
+  ...PATTERNS.patterns.map((pattern) => `/docs/patterns/ai/${pattern.slug}/`),
+];
 
 test.describe("DemoPreview", () => {
   test("switches preview and code tabs, copies code and supports arrow keys", async ({
@@ -177,5 +188,59 @@ test.describe("DemoPreview Chinese locale", () => {
     await page.goto("/zh/docs/patterns/forms/", { waitUntil: "networkidle" });
     await expect(page.locator('[data-demo-preview="新建项目"]')).toBeVisible();
     await expect(page.locator('[data-demo-preview="校验失败"]')).toBeVisible();
+  });
+});
+
+test.describe("DemoPreview slot width", () => {
+  test("every preview slot spans the panel and max-width demo roots fill up to their bound", async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const path of PREVIEW_ROUTES) {
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      const previews = await page.evaluate(() =>
+        [...document.querySelectorAll("[data-demo-preview]")]
+          .map((preview) => {
+            const panel = preview.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])');
+            if (!panel) return null;
+            const slot = [...panel.children].find(
+              (child) => getComputedStyle(child).position !== "absolute",
+            ) as HTMLElement | undefined;
+            const root = slot?.firstElementChild as HTMLElement | null;
+            if (!slot || !root) return null;
+            const panelStyle = getComputedStyle(panel);
+            const rootStyle = getComputedStyle(root);
+            const maxWidth = /^\d+(?:\.\d+)?px$/.test(rootStyle.maxWidth)
+              ? Number.parseFloat(rootStyle.maxWidth)
+              : null;
+            return {
+              name: preview.getAttribute("data-demo-preview") ?? "",
+              slotWidth: slot.getBoundingClientRect().width,
+              availableWidth:
+                panel.getBoundingClientRect().width -
+                Number.parseFloat(panelStyle.paddingLeft) -
+                Number.parseFloat(panelStyle.paddingRight),
+              rootWidth: root.getBoundingClientRect().width,
+              maxWidth,
+            };
+          })
+          .filter((item): item is NonNullable<typeof item> => item !== null),
+      );
+      expect(previews.length, path).toBeGreaterThan(0);
+      for (const preview of previews) {
+        expect(preview.slotWidth, `${path} :: ${preview.name} slot`).toBeCloseTo(
+          preview.availableWidth,
+          0,
+        );
+        if (preview.maxWidth !== null) {
+          const expected = Math.min(preview.maxWidth, preview.availableWidth);
+          expect(
+            preview.rootWidth,
+            `${path} :: ${preview.name} max-width root`,
+          ).toBeGreaterThanOrEqual(expected - 1);
+        }
+      }
+    }
   });
 });

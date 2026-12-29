@@ -1,5 +1,7 @@
 import aiPatternStreaming from "./rules/ai-pattern-streaming.mjs";
+import composerLane from "./rules/composer-lane.mjs";
 import controlShape from "./rules/control-shape.mjs";
+import demoPreviewSlot from "./rules/demo-preview-slot.mjs";
 import noLegacyNamespaceApi from "./rules/no-legacy-namespace-api.mjs";
 import noPrimitiveUtility from "./rules/no-primitive-utility.mjs";
 import noRawColor from "./rules/no-raw-color.mjs";
@@ -19,7 +21,9 @@ export default {
   },
   rules: {
     "ai-pattern-streaming": aiPatternStreaming,
+    "composer-lane": composerLane,
     "control-shape": controlShape,
+    "demo-preview-slot": demoPreviewSlot,
     "no-legacy-namespace-api": noLegacyNamespaceApi,
     "no-primitive-utility": noPrimitiveUtility,
     "no-raw-color": noRawColor,

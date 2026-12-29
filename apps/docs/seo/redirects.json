@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "reviewedAt": "2026-12-25",
-  "description": "Expected permanent redirects (301 or 308, at most one hop): free legacy section aliases, removed ai-chat pages, and renamed Conversation component pages in both locales (/docs/... within English, /zh/docs/... within Chinese). Every target is a member of urls.target.json.",
+  "reviewedAt": "2026-12-29",
+  "description": "Expected permanent redirects (301 or 308, at most one hop): free legacy section aliases, removed ai-chat pages, the removed AI Patterns hub (each locale lands on its own /docs/components catalog), and renamed Conversation component pages in both locales. Every target is a member of urls.target.json.",
   "counts": {
-    "legacy-section": 116,
+    "legacy-section": 118,
     "renamed-page": 48,
+    "removed-page-localized": 4,
     "removed-page": 4
   },
   "cases": [
@@ -589,6 +590,11 @@
       "kind": "renamed-page"
     },
     {
+      "source": "/docs/patterns/ai",
+      "target": "/docs/components/",
+      "kind": "removed-page-localized"
+    },
+    {
       "source": "/docs/patterns/ai-chat",
       "target": "/zh/docs/components/chat/",
       "kind": "removed-page"
@@ -597,6 +603,11 @@
       "source": "/docs/patterns/ai-chat/",
       "target": "/zh/docs/components/chat/",
       "kind": "removed-page"
+    },
+    {
+      "source": "/docs/patterns/ai/",
+      "target": "/docs/components/",
+      "kind": "removed-page-localized"
     },
     {
       "source": "/foundations",
@@ -669,6 +680,11 @@
       "kind": "legacy-section"
     },
     {
+      "source": "/patterns/ai",
+      "target": "/zh/docs/components/",
+      "kind": "legacy-section"
+    },
+    {
       "source": "/patterns/ai-chat",
       "target": "/zh/docs/components/chat/",
       "kind": "removed-page"
@@ -677,6 +693,11 @@
       "source": "/patterns/ai-chat/",
       "target": "/zh/docs/components/chat/",
       "kind": "removed-page"
+    },
+    {
+      "source": "/patterns/ai/",
+      "target": "/zh/docs/components/",
+      "kind": "legacy-section"
     },
     {
       "source": "/patterns/feedback",
@@ -847,6 +868,16 @@
       "source": "/zh/docs/components/chat-tool-timeline/",
       "target": "/zh/docs/components/tool-timeline/",
       "kind": "renamed-page"
+    },
+    {
+      "source": "/zh/docs/patterns/ai",
+      "target": "/zh/docs/components/",
+      "kind": "removed-page-localized"
+    },
+    {
+      "source": "/zh/docs/patterns/ai/",
+      "target": "/zh/docs/components/",
+      "kind": "removed-page-localized"
     }
   ]
 }

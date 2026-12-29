@@ -27,10 +27,6 @@ test("classifySearchPath separates docs categories and index pages", () => {
     category: "Foundations",
     kind: "foundation",
   });
-  assert.deepEqual(classifySearchPath("/docs/patterns/ai/"), {
-    category: "Patterns",
-    kind: "index",
-  });
   assert.deepEqual(classifySearchPath("/docs/patterns/ai/permission/"), {
     category: "Patterns",
     kind: "ai-pattern",

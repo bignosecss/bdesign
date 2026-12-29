@@ -13,6 +13,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
+import { ComposerLane } from "@/components/composer-lane";
 
 const TRANSITIONS = [{ delay: 900 }, { delay: 1900 }, { delay: 1800 }];
 
@@ -99,7 +100,7 @@ export const QueueFlow = () => {
           className="h-full min-h-0 flex-1"
           composerPlacement="overlay"
           composer={
-            <div className="bg-surface-default px-2 pb-2 pt-3">
+            <ComposerLane>
               <PromptInput
                 label="Message"
                 placeholder="Ask a follow-up…"
@@ -122,7 +123,7 @@ export const QueueFlow = () => {
                 removeLabel="Remove queued message"
                 queuedAddLabel="Press Enter to queue the next message while generating."
               />
-            </div>
+            </ComposerLane>
           }
         >
           <MessageScroller

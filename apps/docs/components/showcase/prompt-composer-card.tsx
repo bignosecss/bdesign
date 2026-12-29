@@ -12,6 +12,7 @@ import { ModelSelector } from "@bdesign-react/ModelSelector";
 import { PromptInput, type PromptInputAttachment } from "@bdesign-react/PromptInput";
 import { Suggestion, type SuggestionItem } from "@bdesign-react/Suggestion";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ComposerLane } from "@/components/composer-lane";
 import { getShowcase } from "@/lib/content/showcase";
 import { formatMessage, localePath } from "@/lib/i18n";
 import { useCoarsePointer } from "@/lib/use-coarse-pointer";
@@ -173,7 +174,7 @@ export function PromptComposerCard() {
         // transcript can never pass under the floating composer; fine pointers get the overlay.
         composerPlacement={coarsePointer ? "stacked" : "overlay"}
         composer={
-          <div className="bd-composer-lane">
+          <ComposerLane rail>
             <PromptInput
               label={copy.input.label}
               placeholder={copy.input.placeholder}
@@ -226,7 +227,7 @@ export function PromptComposerCard() {
                 </>
               }
             />
-          </div>
+          </ComposerLane>
         }
       >
         <div className="relative min-h-0 flex-1">

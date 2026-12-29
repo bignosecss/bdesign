@@ -14,6 +14,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
+import { ComposerLane } from "@/components/composer-lane";
 
 const TRANSITIONS = [{ delay: 1000 }, { delay: 2400 }];
 
@@ -41,7 +42,7 @@ export const CheckpointFlow = () => {
           className="h-full min-h-0 flex-1"
           composerPlacement="overlay"
           composer={
-            <div className="bg-surface-default px-2 pb-2 pt-3">
+            <ComposerLane>
               <PromptInput
                 label="Message"
                 placeholder="Ask a follow-up…"
@@ -51,7 +52,7 @@ export const CheckpointFlow = () => {
                 onValueChange={setValue}
                 onSubmit={() => setValue("")}
               />
-            </div>
+            </ComposerLane>
           }
         >
           <MessageScroller

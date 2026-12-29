@@ -515,15 +515,15 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Basic",
-        "code": "export const Basic = () => (\n  <Field label=\"项目名称\" description={\"用于看板展示，最多 24\\u00a0个字。\"}>\n    <Input placeholder=\"例如：移动端改版\" />\n  </Field>\n);"
+        "code": "export const Basic = () => (\n  <Field\n    className=\"w-full max-w-sm\"\n    label=\"项目名称\"\n    description={\"用于看板展示，最多 24\\u00a0个字。\"}\n  >\n    <Input placeholder=\"例如：移动端改版\" />\n  </Field>\n);"
       },
       {
         "name": "Required",
-        "code": "export const Required = () => (\n  <Field label=\"负责人\" required>\n    <Input placeholder=\"输入姓名\" />\n  </Field>\n);"
+        "code": "export const Required = () => (\n  <Field className=\"w-full max-w-sm\" label=\"负责人\" required>\n    <Input placeholder=\"输入姓名\" />\n  </Field>\n);"
       },
       {
         "name": "Invalid",
-        "code": "export const Invalid = () => (\n  <Field label=\"邮箱\" error=\"请输入有效的邮箱地址\">\n    <Input type=\"email\" defaultValue=\"not-an-email\" />\n  </Field>\n);"
+        "code": "export const Invalid = () => (\n  <Field className=\"w-full max-w-sm\" label=\"邮箱\" error=\"请输入有效的邮箱地址\">\n    <Input type=\"email\" defaultValue=\"not-an-email\" />\n  </Field>\n);"
       }
     ]
   },
@@ -595,19 +595,19 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Basic",
-        "code": "export const Basic = () => (\n  <Field label=\"项目名称\">\n    <Input placeholder=\"例如：移动端改版\" />\n  </Field>\n);"
+        "code": "export const Basic = () => (\n  <Field className=\"w-full max-w-sm\" label=\"项目名称\">\n    <Input placeholder=\"例如：移动端改版\" />\n  </Field>\n);"
       },
       {
         "name": "Sizes",
-        "code": "export const Sizes = () => (\n  <div className=\"flex flex-col gap-3\">\n    <Input size=\"sm\" aria-label=\"小号\" placeholder=\"小号\" />\n    <Input size=\"md\" aria-label=\"默认\" placeholder=\"默认\" />\n  </div>\n);"
+        "code": "export const Sizes = () => (\n  <div className=\"flex w-full max-w-sm flex-col gap-3\">\n    <Input size=\"sm\" aria-label=\"小号\" placeholder=\"小号\" />\n    <Input size=\"md\" aria-label=\"默认\" placeholder=\"默认\" />\n  </div>\n);"
       },
       {
         "name": "Invalid",
-        "code": "export const Invalid = () => (\n  <Field label=\"邮箱\" error=\"请输入有效的邮箱地址\">\n    <Input type=\"email\" defaultValue=\"not-an-email\" />\n  </Field>\n);"
+        "code": "export const Invalid = () => (\n  <Field className=\"w-full max-w-sm\" label=\"邮箱\" error=\"请输入有效的邮箱地址\">\n    <Input type=\"email\" defaultValue=\"not-an-email\" />\n  </Field>\n);"
       },
       {
         "name": "Disabled",
-        "code": "export const Disabled = () => (\n  <Field label=\"只读字段\">\n    <Input disabled defaultValue=\"不可编辑\" />\n  </Field>\n);"
+        "code": "export const Disabled = () => (\n  <Field className=\"w-full max-w-sm\" label=\"只读字段\">\n    <Input disabled defaultValue=\"不可编辑\" />\n  </Field>\n);"
       }
     ]
   },
@@ -901,11 +901,11 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Basic",
-        "code": "export const Basic = () => (\n  <Field label=\"备注\" description={\"最多 500\\u00a0字。\"}>\n    <Textarea rows={4} placeholder=\"补充说明…\" />\n  </Field>\n);"
+        "code": "export const Basic = () => (\n  <Field className=\"w-full max-w-sm\" label=\"备注\" description={\"最多 500\\u00a0字。\"}>\n    <Textarea rows={4} placeholder=\"补充说明…\" />\n  </Field>\n);"
       },
       {
         "name": "Invalid",
-        "code": "export const Invalid = () => (\n  <Field label=\"备注\" error=\"内容超出长度限制\">\n    <Textarea rows={3} defaultValue=\"这是一段超出限制的说明。\" />\n  </Field>\n);"
+        "code": "export const Invalid = () => (\n  <Field className=\"w-full max-w-sm\" label=\"备注\" error=\"内容超出长度限制\">\n    <Textarea rows={3} defaultValue=\"这是一段超出限制的说明。\" />\n  </Field>\n);"
       }
     ]
   },
@@ -1157,11 +1157,11 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Basic",
-        "code": "export const Basic = () => (\n  <Card className=\"max-w-sm\">\n    <CardHeader>\n      <CardTitle>移动端改版</CardTitle>\n      <CardDescription>最近更新 3&nbsp;分钟前</CardDescription>\n    </CardHeader>\n    <CardContent>三个进行中的任务，预计本周五完成。</CardContent>\n  </Card>\n);"
+        "code": "export const Basic = () => (\n  <Card className=\"w-full max-w-sm\">\n    <CardHeader>\n      <CardTitle>移动端改版</CardTitle>\n      <CardDescription>最近更新 3&nbsp;分钟前</CardDescription>\n    </CardHeader>\n    <CardContent>三个进行中的任务，预计本周五完成。</CardContent>\n  </Card>\n);"
       },
       {
         "name": "WithFooter",
-        "code": "export const WithFooter = () => (\n  <Card className=\"max-w-sm\">\n    <CardHeader>\n      <CardTitle>项目设置</CardTitle>\n      <CardDescription>修改后立即生效。</CardDescription>\n    </CardHeader>\n    <CardContent>成员、通知与权限。</CardContent>\n    <CardFooter>\n      <Button variant=\"tonal\" size=\"sm\">\n        查看\n      </Button>\n      <Button variant=\"text\" size=\"sm\">\n        取消\n      </Button>\n    </CardFooter>\n  </Card>\n);"
+        "code": "export const WithFooter = () => (\n  <Card className=\"w-full max-w-sm\">\n    <CardHeader>\n      <CardTitle>项目设置</CardTitle>\n      <CardDescription>修改后立即生效。</CardDescription>\n    </CardHeader>\n    <CardContent>成员、通知与权限。</CardContent>\n    <CardFooter>\n      <Button variant=\"tonal\" size=\"sm\">\n        查看\n      </Button>\n      <Button variant=\"text\" size=\"sm\">\n        取消\n      </Button>\n    </CardFooter>\n  </Card>\n);"
       }
     ]
   },
@@ -2535,7 +2535,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Citations",
-        "code": "export const Citations = () => (\n  <p className=\"max-w-md text-body-md text-content-primary\">\n    Battery life{\" \"}\n    <InlineCitation\n      label=\"Source 1: wrenfield.com\"\n      domain=\"wrenfield.com\"\n      title=\"E-bike battery life and health: the 2026 buyer guide\"\n    >\n      1\n    </InlineCitation>{\" \"}\n    is the strongest angle for Wrenfield.\n  </p>\n);"
+        "code": "export const Citations = () => (\n  <p className=\"w-full max-w-md text-body-md text-content-primary\">\n    Battery life{\" \"}\n    <InlineCitation\n      label=\"Source 1: wrenfield.com\"\n      domain=\"wrenfield.com\"\n      title=\"E-bike battery life and health: the 2026 buyer guide\"\n    >\n      1\n    </InlineCitation>{\" \"}\n    is the strongest angle for Wrenfield.\n  </p>\n);"
       }
     ]
   },

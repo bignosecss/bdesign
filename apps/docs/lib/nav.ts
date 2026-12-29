@@ -56,7 +56,7 @@ const conversationPaths = [
 
 export const conversationComponentPaths: readonly string[] = conversationPaths;
 
-/** AI Patterns hub and its scenarios, grouped under Components navigation. */
+/** AI Patterns scenarios route prefix, grouped under Components navigation. */
 const aiPatternPaths = ["/docs/patterns/ai"];
 
 /** Path matches per primary-nav id; Components owns the catalog and pattern guides. */
