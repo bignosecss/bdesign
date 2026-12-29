@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.8.0
+
+### Minor Changes
+
+- **Breaking:** Replace namespace component exports with flat named exports only, matching the
+  shadcn source-copy model and removing all compatibility aliases (DECISIONS D48). `Dialog.Trigger`
+  → `DialogTrigger`, `Menu.Item` → `MenuItem`, `Tabs.Tab` → `TabsTrigger`, `Tabs.Panel` →
+  `TabsContent`, `Toast.Provider` → `ToastProvider`, `Toast.useToast` → `useToast`; `DialogRoot`,
+  `MenuRoot`, `SelectRoot`, `HoverCardRoot`, `TabsRoot`, `TabsTab`, `TabsRootProps` and
+  `HoverCardRootProps` are removed (`TabsProps` and `HoverCardProps` replace the root type names).
+  Component metadata, demos, docs and the shadcn registry move together, and the component contract
+  gate, ESLint rule and API-shape eval reject legacy namespace syntax.
+- Add ten Conversation components and their bilingual AI Patterns: `Context`, `Subagent`,
+  `FileTree`, `Diff`, `TestResults`, `Suggestion`, `StackTrace`, `Checkpoint`, `Task` and
+  `PermissionMode`. The docs site covers 52 components and 19 AI Patterns.
+- Add `motion.blur-in` (150ms ease-out) and ship streaming blur-in plus the flat agent-step
+  grammar: `StreamingText` gains a `blur-in` variant, `Markdown` blurs newly arrived words with an
+  optional `caret`, `Chat` adds `composer`/`composerPlacement` and measured composer inset,
+  `PromptInput` becomes a single-layer shell with queued follow-ups, `Sources` collapses by default,
+  and `Trace`, `ToolTimeline`, `ToolCall`, `Reasoning`, `Plan`, `Sources` and `InlineCitation` move
+  to flat step rows with round controls. `pnpm lint` adds the repo-local design-norm rules.
+- Widen `typography.display-lg` to 64/68 at 700 with Latin-only −0.03em tracking; the landing hero,
+  desktop navigation and foundations typography rows follow the new display role.
+
+### Patch Changes
+
+- Fix the mobile composer layout: `Chat` keeps an overlay composer in flow until measured,
+  `PromptInput` reserves toolbar space before clipping controls, and the docs landing composer
+  stacks on coarse pointers with the newest content initially visible.
+
 ## 0.7.0
 
 ### Minor Changes
