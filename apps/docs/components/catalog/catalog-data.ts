@@ -2,7 +2,7 @@ import { getAiPatternContent } from "@/lib/ai-patterns";
 import { getComponentOverlay } from "@/lib/content/components";
 import { getRoutes } from "@/lib/content/routes";
 import { getUi } from "@/lib/content/ui";
-import { formatMessage, localePath, type Locale } from "@/lib/i18n";
+import { localePath, type Locale } from "@/lib/i18n";
 import { registry } from "@/lib/registry";
 import { routeMetaFor } from "@/lib/seo";
 import type { CatalogData, CatalogEntryItem, CatalogPatternItem } from "./types";
@@ -27,9 +27,6 @@ export function buildCatalogData(locale: Locale): CatalogData {
     category: pattern.category,
     summary: pattern.summary,
     href: localePath(locale, `/docs/patterns/ai/${pattern.slug}`),
-    elementCountLabel: formatMessage(copy.counts.elements, {
-      count: pattern.elements.length,
-    }),
   }));
 
   const entries: CatalogEntryItem[] = registry.map((item) => {
@@ -51,12 +48,8 @@ export function buildCatalogData(locale: Locale): CatalogData {
   return {
     locale,
     patternsHeading: copy.patternsHeading,
-    patternsCount: formatMessage(copy.counts.scenarios, { count: patterns.length }),
     componentsHeading: componentsMeta.heading,
-    componentsCount: formatMessage(copy.counts.components, { count: components.length }),
     aiElementsHeading: routeLabels.aiElements,
-    aiElementsCount: formatMessage(copy.counts.elements, { count: aiElements.length }),
-    openPatternLabel: patternContent.labels.openPattern,
     densityLabel: copy.densityLabel,
     densityPreviewLabel: copy.density.preview,
     densityIndexLabel: copy.density.index,

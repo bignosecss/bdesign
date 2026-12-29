@@ -7,6 +7,81 @@
   },
   "releases": [
     {
+      "version": "0.8.0",
+      "date": "2026-12-29",
+      "title": "平铺组件导出与十个新智能体组件",
+      "lead": "组件现在只导出平铺命名部件，不再使用命名空间对象，与 shadcn 源码复制保持一致；本次还新增十个 Conversation 组件、新的动效 token 和更宽的展示字号角色。",
+      "migration": [
+        "用平铺导入替换命名空间成员（DECISIONS D48）：`Dialog.Trigger` → `DialogTrigger`，`Menu.Item` → `MenuItem`，`Tabs.Tab` → `TabsTrigger`，`Tabs.Panel` → `TabsContent`，`Toast.Provider` → `ToastProvider`，`Toast.useToast` → `useToast`。移除 `DialogRoot`、`MenuRoot`、`SelectRoot`、`HoverCardRoot`、`TabsRoot`、`TabsTab` 与 `TabsRootProps`；`TabsProps` 与 `HoverCardProps` 取代原来的根类型名。",
+        "所有多部件组件现在只导出平铺命名部件；请同步更新源码、测试和示例。`motion.blur-in` 为新增内容，既有 token 取值不变。"
+      ],
+      "groups": [
+        {
+          "label": "新增",
+          "items": [
+            {
+              "object": "Context、Subagent、FileTree、Diff、TestResults",
+              "body": "五个 Conversation 组件，用于上下文用量、子智能体、文件变更与测试结果，并配有双语 AI Patterns。",
+              "href": "/docs/components/context"
+            },
+            {
+              "object": "Suggestion、StackTrace、Checkpoint、Task、PermissionMode",
+              "body": "另外五个 Conversation 组件，用于起始提示、堆栈、检查点、任务清单与运行时权限模式，并配有对应 AI Patterns。",
+              "href": "/docs/components/suggestion"
+            },
+            {
+              "object": "motion.blur-in",
+              "body": "用于流式文本与 Markdown 的 150ms 缓出模糊进入 token；`StreamingText` 新增 blur-in 变体，`Markdown` 增加可选 caret。",
+              "href": "/docs/components/streaming-text"
+            }
+          ]
+        },
+        {
+          "label": "变更",
+          "items": [
+            {
+              "object": "Dialog、Menu、Select、HoverCard、Tabs、Toast",
+              "body": "破坏性变更：平铺命名导出取代命名空间对象与 `*Root` 别名（DECISIONS D48），由组件门禁、ESLint、文档检查与 API-shape eval 强制执行。",
+              "href": "/docs/components/dialog"
+            },
+            {
+              "object": "Trace、ToolTimeline、ToolCall、Reasoning、Plan、Sources、InlineCitation",
+              "body": "扁平步骤行语法，使用简洁状态图标、运行中标题微光与左侧细线详情；`Sources` 默认折叠。",
+              "href": "/docs/components/trace"
+            },
+            {
+              "object": "Chat、PromptInput、MessageScroller",
+              "body": "输入区布局位置与测量内边距、排队追问、单层 PromptInput 外壳，以及统一的圆形控件。",
+              "href": "/docs/components/chat"
+            },
+            {
+              "object": "Typography",
+              "body": "`display-lg` 放宽至 64/68、字重 700，并使用拉丁字距；落地页主视觉与主导航跟随新的展示字号角色。",
+              "href": "/docs/foundations/typography"
+            }
+          ]
+        },
+        {
+          "label": "修复",
+          "items": [
+            {
+              "object": "PromptInput",
+              "body": "移动端输入区布局让测量中的浮层保持在文档流内，并在裁切控件前先收缩工具栏末端。",
+              "href": "/docs/components/prompt-input"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.8.0",
+        "label": "Tag v0.8.0"
+      },
+      "compare": {
+        "href": "https://github.com/bignosecss/bdesign/compare/v0.7.0...v0.8.0",
+        "label": "比较 v0.7.0…v0.8.0"
+      }
+    },
+    {
       "version": "0.7.0",
       "date": "2026-12-26",
       "title": "智能体对话组件按角色命名",

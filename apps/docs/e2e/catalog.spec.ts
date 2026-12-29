@@ -3,7 +3,7 @@ import enPatterns from "../content/en/ai-patterns.json" with { type: "json" };
 import zhPatterns from "../content/zh-CN/ai-patterns.json" with { type: "json" };
 import type { AiPatternsContent } from "../content/types";
 import { registry } from "../lib/registry";
-import { fill, routeContent, routeIn, routesFor, uiFor, type Locale } from "./helpers";
+import { routeContent, routeIn, routesFor, uiFor, type Locale } from "./helpers";
 
 const PATTERNS: Record<Locale, AiPatternsContent> = {
   en: enPatterns as unknown as AiPatternsContent,
@@ -13,6 +13,8 @@ const PATTERNS: Record<Locale, AiPatternsContent> = {
 const COMPONENTS = registry.filter((entry) => entry.category !== "Conversation");
 const AI_ELEMENTS = registry.filter((entry) => entry.category === "Conversation");
 const CATALOG_PATH = "/docs/components";
+const READING_COLUMN_MAX_WIDTH = 48 * 16;
+const WIDE_COLUMN_MAX_WIDTH = 72 * 16;
 
 function section(page: Page, id: string): Locator {
   return page.locator(`#${id}`);
@@ -33,23 +35,6 @@ async function scrollThrough(page: Page) {
     window.scrollTo(0, 0);
   });
   await page.waitForTimeout(250);
-}
-
-/** Poll until the root scroll position stops changing after a smooth anchor jump. */
-async function waitForScrollIdle(page: Page) {
-  let last = await page.evaluate(() => window.scrollY);
-  let quiet = 0;
-  for (let attempt = 0; attempt < 120; attempt += 1) {
-    await page.waitForTimeout(50);
-    const current = await page.evaluate(() => window.scrollY);
-    if (current === last) quiet += 1;
-    else {
-      last = current;
-      quiet = 0;
-    }
-    if (quiet >= 6) return;
-  }
-  throw new Error("page scroll did not settle");
 }
 
 async function horizontalOverflow(page: Page): Promise<number> {
@@ -78,39 +63,30 @@ test.describe("catalog structure and copy", () => {
       await expect(page.getByRole("heading", { level: 1, name: meta.heading })).toBeVisible();
       await expect(page.getByRole("main")).toContainText(meta.description);
 
-      // Three sections in order with counts and section heading ids.
+      // Three sections in order, each heading followed directly by its list.
       const sectionIds = await page
         .locator("main section[id]")
         .evaluateAll((nodes) => nodes.map((node) => node.id));
       expect(sectionIds).toEqual(["ai-patterns", "components", "ai-elements"]);
       const expectedSections = [
-        {
-          id: "ai-patterns",
-          title: copy.patternsHeading,
-          count: fill(copy.counts.scenarios, { count: patterns.patterns.length }),
-        },
-        {
-          id: "components",
-          title: meta.heading,
-          count: fill(copy.counts.components, { count: COMPONENTS.length }),
-        },
-        {
-          id: "ai-elements",
-          title: routeLabels.aiElements,
-          count: fill(copy.counts.elements, { count: AI_ELEMENTS.length }),
-        },
+        { id: "ai-patterns", title: copy.patternsHeading },
+        { id: "components", title: meta.heading },
+        { id: "ai-elements", title: routeLabels.aiElements },
       ];
       for (const expected of expectedSections) {
         const node = section(page, expected.id);
         const heading = node.getByRole("heading", { level: 2, name: expected.title });
         await expect(heading).toHaveAttribute("id", `${expected.id}-title`);
         await expect(heading).toBeVisible();
-        await expect(node).toContainText(expected.count);
+        expect(
+          await heading.evaluate((element) => element.nextElementSibling?.tagName),
+          `${expected.id} keeps counts out of the section heading`,
+        ).toBe("UL");
       }
       expect(COMPONENTS).toHaveLength(20);
       expect(AI_ELEMENTS).toHaveLength(32);
 
-      // Every AI Pattern card carries localized category, summary, count and link.
+      // Every AI Pattern card carries localized category, link and inert preview.
       await expect(page.locator('#ai-patterns article[data-catalog-kind="pattern"]')).toHaveCount(
         19,
       );
@@ -127,11 +103,8 @@ test.describe("catalog structure and copy", () => {
         );
         await expect(item.getByRole("heading", { level: 3, name: pattern.title })).toBeVisible();
         await expect(item).toContainText(pattern.category);
-        await expect(item.locator("[data-catalog-description]")).toHaveText(pattern.summary);
-        await expect(item).toContainText(patterns.labels.openPattern);
-        await expect(item).toContainText(
-          fill(copy.counts.elements, { count: pattern.elements.length }),
-        );
+        await expect(item).toHaveAttribute("title", pattern.summary);
+        await expect(item.locator("[data-catalog-preview]")).toHaveCount(1);
       }
 
       // 20 component preview cards and 32 AI Element preview cards.
@@ -154,11 +127,11 @@ test.describe("catalog structure and copy", () => {
         await expect(item.locator("[data-catalog-category]")).toHaveText(
           categories[entry.category] ?? entry.category,
         );
-        const description = item.locator("[data-catalog-description]");
-        await expect(description).not.toBeEmpty();
-        await expect(item).toHaveAttribute("title", (await description.textContent()) ?? "");
+        expect((await item.getAttribute("title"))?.length ?? 0).toBeGreaterThan(0);
+        await expect(item.locator("[data-catalog-preview]")).toHaveCount(1);
       }
       await expect(page.locator("#components [data-catalog-category]")).toHaveCount(20);
+      await expect(page.locator("#ai-patterns [data-catalog-category]")).toHaveCount(0);
       await expect(page.locator("#ai-elements [data-catalog-category]")).toHaveCount(0);
       for (const entry of AI_ELEMENTS) {
         const item = card(page, "ai-elements", entry.slug);
@@ -170,16 +143,14 @@ test.describe("catalog structure and copy", () => {
           "href",
           routeIn(locale, `/docs/components/${entry.slug}`),
         );
-        const description = item.locator("[data-catalog-description]");
-        await expect(description).not.toBeEmpty();
-        await expect(item).toHaveAttribute("title", (await description.textContent()) ?? "");
+        expect((await item.getAttribute("title"))?.length ?? 0).toBeGreaterThan(0);
+        await expect(item.locator("[data-catalog-preview]")).toHaveCount(1);
       }
 
-      // All in-page links are real localized routes; the throwaway /proto surface never appears.
+      // All in-page links are real localized routes.
       const hrefs = await page
         .locator("main a[href]")
         .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
-      expect(hrefs.filter((href) => href.includes("/proto"))).toEqual([]);
       for (const href of hrefs) {
         expect(href.startsWith("#") || href.startsWith("/"), href).toBe(true);
         if (locale === "zh-CN" && href.startsWith("/")) {
@@ -187,7 +158,7 @@ test.describe("catalog structure and copy", () => {
         }
       }
 
-      // Sticky density control exposes the localized segmented group.
+      // Sticky density control keeps the localized segmented group.
       const bar = page.locator("[data-catalog-density-bar]");
       await expect(bar).toContainText(copy.densityLabel);
       const group = bar.getByRole("group", { name: copy.densityLabel });
@@ -198,19 +169,44 @@ test.describe("catalog structure and copy", () => {
         group.getByRole("button", { name: copy.density.index, exact: true }),
       ).toHaveAttribute("aria-pressed", "false");
 
-      // Right-hand "On this page" TOC mirrors routes.json.
-      const toc = page.getByRole("navigation", { name: ui.toc.navAria });
-      const expectedToc = meta.toc ?? [];
-      expect(expectedToc).toHaveLength(3);
-      expect(await toc.getByRole("link").allTextContents()).toEqual(
-        expectedToc.map((item) => item.label),
-      );
-      for (const item of expectedToc) {
-        await expect(toc.getByRole("link", { name: item.label, exact: true })).toHaveAttribute(
-          "href",
-          `#${item.id}`,
-        );
-      }
+      // The catalog has no right-hand "On this page" TOC.
+      await expect(page.getByRole("navigation", { name: ui.toc.navAria })).toHaveCount(0);
+      await expect(page.getByRole("complementary", { name: ui.toc.title })).toHaveCount(0);
+    });
+  }
+});
+
+test.describe("wide catalog layout", () => {
+  for (const width of [1440, 1920]) {
+    test(`catalog uses the wide column without a TOC at ${width}px`, async ({ page }) => {
+      test.setTimeout(60_000);
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(routeIn("en", CATALOG_PATH), { waitUntil: "networkidle" });
+      await expect(page.getByRole("navigation", { name: uiFor("en").toc.navAria })).toHaveCount(0);
+
+      const layout = await page.evaluate(() => {
+        const column = document.querySelector("[data-reading-column]")?.getBoundingClientRect();
+        const tops = (selector: string) =>
+          [...document.querySelectorAll(selector)]
+            .slice(0, 4)
+            .map((node) => Math.round(node.getBoundingClientRect().top));
+        return {
+          columnWidth: column ? Math.round(column.width) : 0,
+          patternTops: tops("#ai-patterns > ul > li"),
+          componentTops: tops("#components > ul > li"),
+          pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      });
+
+      expect(layout.columnWidth).toBeGreaterThan(READING_COLUMN_MAX_WIDTH);
+      expect(layout.columnWidth).toBeLessThanOrEqual(WIDE_COLUMN_MAX_WIDTH + 1);
+      if (width === 1920) expect(layout.columnWidth).toBe(WIDE_COLUMN_MAX_WIDTH);
+      expect(layout.pageOverflow).toBeLessThanOrEqual(0);
+      expect(layout.patternTops[0]).toBe(layout.patternTops[1]);
+      expect(layout.patternTops[2]).toBeGreaterThan(layout.patternTops[0] ?? 0);
+      expect(layout.componentTops[0]).toBe(layout.componentTops[1]);
+      expect(layout.componentTops[1]).toBe(layout.componentTops[2]);
+      expect(layout.componentTops[3]).toBeGreaterThan(layout.componentTops[0] ?? 0);
     });
   }
 });
@@ -322,7 +318,7 @@ test.describe("lazy previews", () => {
       await expect(item.locator("[data-catalog-skeleton]")).toHaveCount(0);
     }
 
-    // The research scenario auto-plays to its terminal state; its stage is inert and hidden.
+    // The research scenario auto-plays to its terminal state; its preview is inert.
     const researchCard = card(page, "patterns", "research-answer");
     await researchCard.scrollIntoViewIfNeeded();
     const researchStage = researchCard.locator('[data-ai-pattern-stage="research-answer"]');
@@ -330,10 +326,10 @@ test.describe("lazy previews", () => {
       timeout: 15_000,
     });
     await expect(researchStage).toContainText("Researched in 3 steps");
-    const stage = researchCard.locator("> div").first();
-    await expect(stage).toHaveAttribute("aria-hidden", "true");
-    expect(await stage.evaluate((node) => node.hasAttribute("inert"))).toBe(true);
-    expect(await stage.evaluate((node) => getComputedStyle(node).pointerEvents)).toBe("none");
+    const preview = researchCard.locator("[data-catalog-preview]");
+    await expect(preview).toHaveAttribute("aria-hidden", "true");
+    expect(await preview.evaluate((node) => node.hasAttribute("inert"))).toBe(true);
+    expect(await preview.evaluate((node) => getComputedStyle(node).pointerEvents)).toBe("none");
 
     // Offscreen stages pause their timeline and resume when back in view.
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -398,103 +394,68 @@ test.describe("lazy previews", () => {
 });
 
 test.describe("catalog card craft", () => {
-  test("descriptions are single-line truncated with the full text in DOM and title", async ({
+  test("soft tiles keep one overlay link, inert previews and no nested stage frame", async ({
     page,
   }) => {
     await page.goto(routeIn("en", CATALOG_PATH), { waitUntil: "networkidle" });
-    const descriptions = page.locator("[data-catalog-description]");
-    await expect(descriptions).toHaveCount(19 + 20 + 32);
+    const cards = page.locator("main article[data-catalog-card]");
+    await expect(cards).toHaveCount(71);
 
-    const rows = await descriptions.evaluateAll((nodes) =>
+    const rows = await cards.evaluateAll((nodes) =>
       nodes.map((node) => {
+        const preview = node.querySelector("[data-catalog-preview]");
         const style = getComputedStyle(node);
-        const item = node.closest("article");
-        const box = node.getBoundingClientRect();
         return {
-          whiteSpace: style.whiteSpace,
-          overflow: style.overflow,
-          overflowX: style.overflowX,
-          textOverflow: style.textOverflow,
-          height: box.height,
-          lineHeight: Number.parseFloat(style.lineHeight),
-          text: (node.textContent ?? "").trim(),
-          title: item?.getAttribute("title") ?? "",
-          truncated: node.scrollWidth > node.clientWidth,
+          links: node.querySelectorAll("a").length,
+          titleAttr: node.getAttribute("title") ?? "",
+          hasPreview: preview !== null,
+          previewHidden: preview?.getAttribute("aria-hidden"),
+          previewInert: preview?.hasAttribute("inert") ?? false,
+          previewPointer: preview ? getComputedStyle(preview).pointerEvents : "",
+          radius: style.borderRadius,
+          borderWidth: style.borderTopWidth,
         };
       }),
     );
-
     for (const row of rows) {
-      expect(row.whiteSpace).toBe("nowrap");
-      expect(row.overflow).toBe("hidden");
-      expect(row.overflowX).toBe("hidden");
-      expect(row.textOverflow).toBe("ellipsis");
-      expect(row.text.length).toBeGreaterThan(0);
-      expect(row.title).toBe(row.text);
-      expect(row.height).toBeLessThanOrEqual(
-        Number.isFinite(row.lineHeight) ? row.lineHeight + 1 : 20,
-      );
+      expect(row.links).toBe(1);
+      expect(row.titleAttr.length).toBeGreaterThan(0);
+      expect(row.hasPreview).toBe(true);
+      expect(row.previewHidden).toBe("true");
+      expect(row.previewInert).toBe(true);
+      expect(row.previewPointer).toBe("none");
+      expect(row.radius).toBe("24px");
+      expect(row.borderWidth).toBe("0px");
     }
-    expect(rows.filter((row) => row.truncated).length).toBeGreaterThanOrEqual(6);
-  });
+    await expect(page.locator("main [data-catalog-description]")).toHaveCount(0);
 
-  test("On this page TOC scrolls each anchor below the sticky bar and marks it active", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(routeIn("en", CATALOG_PATH), { waitUntil: "networkidle" });
-    const meta = routeContent("en", CATALOG_PATH);
-    const expected = meta.toc ?? [];
-    expect(expected.map((item) => item.id)).toEqual(["ai-patterns", "components", "ai-elements"]);
-
-    const toc = page.getByRole("navigation", { name: uiFor("en").toc.navAria });
-    await expect(toc).toBeVisible();
-    for (const item of expected) {
-      const link = toc.getByRole("link", { name: item.label, exact: true });
-      await expect(link).toHaveAttribute("href", `#${item.id}`);
-    }
-
-    for (const item of expected) {
-      const link = toc.getByRole("link", { name: item.label, exact: true });
-      await link.click();
-      await expect(page).toHaveURL(new RegExp(`#${item.id}$`));
-      await expect(page.locator(`#${item.id}`)).toBeInViewport();
-      await expect(link).toHaveAttribute("aria-current", "location");
-      await waitForScrollIdle(page);
-      const geometry = await page.evaluate((id) => {
-        const target = document.getElementById(id)!;
-        const bar = document.querySelector("[data-catalog-density-bar]")!;
-        const header = document.querySelector("header")!;
-        const barBox = bar.getBoundingClientRect();
-        const headerBottom = header.getBoundingClientRect().bottom;
+    // The scripted stage's own border is stripped inside the card preview well.
+    const researchCard = card(page, "patterns", "research-answer");
+    const stage = researchCard.locator('[data-ai-pattern-stage="research-answer"]');
+    await expect(stage).toHaveCount(1, { timeout: 15_000 });
+    const stageFrame = await stage
+      .locator("> *")
+      .first()
+      .evaluate((node) => {
+        const style = getComputedStyle(node);
         return {
-          top: target.getBoundingClientRect().top,
-          // The bar only overlaps a section once it has reached its sticky slot.
-          barStuck: Math.abs(barBox.top - headerBottom) <= 1,
-          barBottom: barBox.bottom,
-          headerBottom,
+          border: style.borderTopWidth,
+          radius: style.borderRadius,
         };
-      }, item.id);
-      expect(geometry.top, `${item.id} below header`).toBeGreaterThanOrEqual(geometry.headerBottom);
-      if (geometry.barStuck) {
-        expect(geometry.top, `${item.id} below sticky bar`).toBeGreaterThanOrEqual(
-          geometry.barBottom,
-        );
-      }
-      expect(geometry.top, `${item.id} near scroll margin`).toBeLessThanOrEqual(180);
-      await expect(link).toHaveAttribute("aria-current", "location");
-    }
+      });
+    expect(stageFrame).toEqual({ border: "0px", radius: "0px" });
 
-    // The Chinese catalog exposes its three localized anchors too.
-    await page.goto(routeIn("zh-CN", CATALOG_PATH), { waitUntil: "networkidle" });
-    const zhToc = page.getByRole("navigation", { name: uiFor("zh-CN").toc.navAria });
-    expect(await zhToc.getByRole("link").allTextContents()).toEqual(["AI 场景", "组件", "AI 元素"]);
-    await zhToc.getByRole("link", { name: "AI 元素", exact: true }).click();
-    await expect(page).toHaveURL(/#ai-elements$/);
-    await expect(zhToc.getByRole("link", { name: "AI 元素", exact: true })).toHaveAttribute(
-      "aria-current",
-      "location",
-    );
+    // Keyboard focus lands on the card wrapper, not only the title text.
+    const link = researchCard.getByRole("link");
+    await page.keyboard.press("Tab");
+    await link.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    const outline = await researchCard.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return { style: style.outlineStyle, width: style.outlineWidth, offset: style.outlineOffset };
+    });
+    expect(outline).toEqual({ style: "solid", width: "2px", offset: "2px" });
   });
 
   test("card, name and pattern links resolve to real docs routes", async ({ page, request }) => {
@@ -522,10 +483,18 @@ test.describe("catalog card craft", () => {
       );
     }
 
-    // Navigate through a pattern card and a component card to their real pages.
+    // Clicking the inert preview surface still follows the card link.
     const pattern = PATTERNS.en.patterns[0]!;
-    await card(page, "patterns", pattern.slug).scrollIntoViewIfNeeded();
-    await card(page, "patterns", pattern.slug).getByRole("link").click();
+    const patternCard = card(page, "patterns", pattern.slug);
+    await patternCard.scrollIntoViewIfNeeded();
+    const previewBox = await patternCard.locator("[data-catalog-preview]").boundingBox();
+    expect(previewBox).not.toBeNull();
+    if (previewBox) {
+      await page.mouse.click(
+        previewBox.x + previewBox.width / 2,
+        previewBox.y + previewBox.height / 2,
+      );
+    }
     await expect(page).toHaveURL(new RegExp(`/docs/patterns/ai/${pattern.slug}/$`));
     await expect(page.getByRole("heading", { level: 1, name: pattern.title })).toBeVisible();
 

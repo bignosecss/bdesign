@@ -1,5 +1,30 @@
 # @pterosaurscannotfly/bdesign
 
+## 0.8.0
+
+### Minor Changes
+
+- e4d3567: Add `motion.blur-in` (150ms ease-out) to the motion contract and token set, then ship the streaming blur-in and flat agent-step grammar:
+
+  - `StreamingText` adds a `blur-in` variant and `Markdown` blurs only newly arrived streamed words or graphemes (4px→0, 40ms stagger, 320ms backlog cap; `pre`, tables, `svg`, `math` skipped; reduced motion appears at full opacity). `Markdown` and `StreamingText` add `caret?: boolean` (default true) so streaming surfaces can keep blur-in without a trailing caret; AI Patterns pass `caret={false}`. Shimmer now sweeps one fixed-width band over a constant base and stays visible for most of the loop.
+  - `Trace`, `ToolTimeline`, `ToolCall`, `Reasoning`, `Plan`, `Sources` and `InlineCitation` move to flat step rows with bare status icons, running-title shimmer and a left-hairline detail body. `Sources` becomes collapsed-by-default and exposes additive `summary`, `defaultOpen`, `open` and `onOpenChange` props; `InlineCitation` becomes a quiet inline text trigger. Every `Button`, `IconButton` and copy/replay control returns to the design system's fully round (`full`) control shape; no per-instance square overrides.
+  - `Chat` adds `composer` and `composerPlacement` (`"stacked" | "overlay"`) with a measured `--chat-composer-inset`; `MessageScroller` consumes the inset and `PromptInput` becomes a single-layer shell with `toolbar` / `toolbarEnd` plus controlled queued follow-ups (`queued`, `onQueueAdd`, `onQueueEdit`, `onQueueSteer`, `onQueueRemove` and localized labels). Enter queues instead of ignoring when generating and `onQueueAdd` is provided.
+  - Spacing: `CodeBlock` and `Terminal` headers center the copy button with equal top/bottom padding and centered feedback labels (copy labels in demos stay width-matched so the fixed-width pill has no dead space); `Trace` and `ToolTimeline` marks align with the content column; `MessageRail` shrinks to a 48px rail and long-conversation transcript and composer share one centered content column.
+  - Design-norm gate: `pnpm lint` runs the repo-local ESLint rules (`tools/eslint-plugin-bdesign`), rejecting `rounded-*` overrides on `Button`/`IconButton`, square raw action buttons, and AI Pattern demos that use typewriter/caret streaming or stream without `caret={false}`.
+  - Docs: all nine AI Patterns are rewritten on the new grammar (bilingual demos, manifests, routes, a11y notes, copy, template/aria/e2e specs and visual baselines); typewriter stays in the component API and vocabulary but is removed from AI Patterns, and no AI Pattern shows a streaming caret (blur-in stays). Sidebar scroll memory preserves and reveals its active item across docs navigation.
+
+- 073e8df: Widen the landing hero display role and refine the docs home hero and primary navigation:
+
+  - `typography.display-lg` is now 64/68 at 700 with Latin-only −0.03em tracking; the React stylesheet
+    resets it under `:lang(zh)` so CJK tracking stays 0.
+  - The docs home hero drops the paper grid for a clean canvas: a filled pill eyebrow, an ink-only
+    single-line title, a one-sentence description and the filled/tonal action pair, using
+    `text-headline-xl` below `sm` and `text-display-lg` from `sm`.
+  - Desktop primary navigation follows `content.navigation` at rest and `content.primary` on
+    hover/active with no hover fill.
+  - Foundations typography rows stack label, metrics and sample so large samples never overflow
+    narrow viewports; Heading size copy, tokens and landing visual baselines follow the new role.
+
 ## 0.7.0
 
 ### Minor Changes

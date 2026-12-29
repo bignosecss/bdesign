@@ -58,6 +58,13 @@
   transition: none !important;
 }
 
+/* Catalog cards own the preview frame: strip the scripted stage's own border
+   and radius so the preview well is the only container. */
+[data-catalog-card] [data-ai-pattern-stage] > * {
+  border-width: 0;
+  border-radius: 0;
+}
+
 /* Shiki emits --shiki-light / --shiki-dark on every token. Code panels are
    unframed: a surface-raised fill carries the block without a border. */
 .shiki {
@@ -206,7 +213,9 @@ html.dark .arch-media-dark-motion {
   }
 }
 
-/* Skip link: visually hidden until focused, then docked above the sticky header. */
+/* Skip link: visually hidden until focused, then docked above the sticky header.
+   opacity: 0 keeps the clipped label out of first contentful paint so the visible
+   page content is the first paint; the link stays in the accessibility tree. */
 .bd-skip-link {
   position: fixed;
   top: 0.75rem;
@@ -216,6 +225,7 @@ html.dark .arch-media-dark-motion {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+  opacity: 0;
   white-space: nowrap;
   border: 1px solid var(--border-strong);
   border-radius: var(--rounded-md);
@@ -231,6 +241,7 @@ html.dark .arch-media-dark-motion {
   height: auto;
   overflow: visible;
   clip-path: none;
+  opacity: 1;
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
