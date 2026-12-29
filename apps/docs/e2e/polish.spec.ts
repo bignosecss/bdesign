@@ -172,11 +172,19 @@ test.describe("production polish", () => {
 
   test("skip link becomes visible on first Tab and focuses main", async ({ page }) => {
     await page.goto("/docs/", { waitUntil: "networkidle" });
-    await page.keyboard.press("Tab");
     const skip = page.getByRole("link", { name: "Skip to main content" });
+    const hiddenStyle = await skip.evaluate((node) => ({
+      clipPath: getComputedStyle(node).clipPath,
+      opacity: getComputedStyle(node).opacity,
+    }));
+    expect(hiddenStyle).toEqual({ clipPath: "inset(50%)", opacity: "0" });
+    await page.keyboard.press("Tab");
     await expect(skip).toBeFocused();
-    const clip = await skip.evaluate((node) => getComputedStyle(node).clipPath);
-    expect(clip).toBe("none");
+    const focusedStyle = await skip.evaluate((node) => ({
+      clipPath: getComputedStyle(node).clipPath,
+      opacity: getComputedStyle(node).opacity,
+    }));
+    expect(focusedStyle).toEqual({ clipPath: "none", opacity: "1" });
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#content$/);
     await expect(page.locator("#content")).toBeFocused();
