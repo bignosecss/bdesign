@@ -69,6 +69,10 @@ while [ "$#" -gt 0 ]; do
       usage
       exit 0
       ;;
+    --)
+      # pnpm 12 forwards a literal `--` separator to the script.
+      shift
+      ;;
     --dry-run)
       DRY_RUN=1
       shift
@@ -132,15 +136,28 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
+case "$REF" in
+  -*) usage_error "--ref must not start with '-': $REF" ;;
+esac
+
 worker_main() {
   [ -n "$REPO_ROOT" ] && [ -n "$REF" ] && [ -n "$COMMIT" ] && [ -n "$VALIDATOR" ] &&
     [ -n "$WORKTREE_DIR" ] && [ -n "$LOG_FILE" ] && [ -n "$LOCK_FILE" ] ||
     die "internal worker invocation is missing required arguments"
 
   local cache_dir lock_sha installed_sha repo_common wt_common status=0
+  local resolved_worktree resolved_repo
   trap 'status=$?; log "finished with status $status"; exit $status' EXIT
 
-  if [ "$(realpath -m -- "$WORKTREE_DIR")" = "$(realpath -m -- "$REPO_ROOT")" ]; then
+  resolved_worktree=$(realpath -m -- "$WORKTREE_DIR") || {
+    log "cannot resolve gate worktree path: $WORKTREE_DIR"
+    exit 1
+  }
+  resolved_repo=$(realpath -m -- "$REPO_ROOT") || {
+    log "cannot resolve repository root: $REPO_ROOT"
+    exit 1
+  }
+  if [ "$resolved_worktree" = "$resolved_repo" ]; then
     log "refusing to use the source checkout as the gate worktree: $WORKTREE_DIR"
     exit 1
   fi
@@ -181,7 +198,16 @@ worker_main() {
       log "cannot inspect git common dir for $WORKTREE_DIR"
       exit 1
     }
-    if [ "$(realpath -m -- "$wt_common")" != "$(realpath -m -- "$repo_common")" ]; then
+    local resolved_wt_common resolved_repo_common
+    resolved_wt_common=$(realpath -m -- "$wt_common") || {
+      log "cannot resolve gate worktree git common dir: $wt_common"
+      exit 1
+    }
+    resolved_repo_common=$(realpath -m -- "$repo_common") || {
+      log "cannot resolve repository git common dir: $repo_common"
+      exit 1
+    }
+    if [ "$resolved_wt_common" != "$resolved_repo_common" ]; then
       log "gate worktree belongs to a different repository: $WORKTREE_DIR"
       exit 1
     fi
@@ -201,7 +227,10 @@ worker_main() {
     exit 1
   else
     log "creating gate worktree at $WORKTREE_DIR for $REF ($COMMIT)"
-    git -C "$REPO_ROOT" worktree add --detach "$WORKTREE_DIR" "$COMMIT" || {
+    # --force recovers a stale prunable registration left after the cache
+    # directory was deleted, without pruning unrelated worktrees. Only used in
+    # this branch, where the target path does not exist.
+    git -C "$REPO_ROOT" worktree add --force --detach "$WORKTREE_DIR" "$COMMIT" || {
       log "git worktree add failed for $WORKTREE_DIR"
       exit 1
     }
@@ -267,18 +296,18 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || die "cannot
 script_path="$script_dir/$(basename -- "${BASH_SOURCE[0]}")"
 REPO_ROOT=$(git -C "$script_dir/.." rev-parse --show-toplevel 2>/dev/null) ||
   die "not inside a git checkout: $script_dir"
-REPO_ROOT=$(realpath -m -- "$REPO_ROOT")
+REPO_ROOT=$(realpath -m -- "$REPO_ROOT") || die "cannot resolve repository root path"
 
 CACHE_DIR=${SEO_GATE_BG_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/bdesign-seo-gate}
-CACHE_DIR=$(realpath -m -- "$CACHE_DIR")
-WORKTREE_DIR="$CACHE_DIR/worktree"
-LOCK_FILE="$CACHE_DIR/lock"
+CACHE_DIR=$(realpath -m -- "$CACHE_DIR") || die "cannot resolve cache directory path"
+WORKTREE_DIR=$(realpath -m -- "$CACHE_DIR/worktree") || die "cannot resolve gate worktree path"
+LOCK_FILE=$(realpath -m -- "$CACHE_DIR/lock") || die "cannot resolve lock file path"
 LOGS_DIR="$CACHE_DIR/logs"
 
-if [ "$(realpath -m -- "$WORKTREE_DIR")" = "$REPO_ROOT" ]; then
+if [ "$WORKTREE_DIR" = "$REPO_ROOT" ]; then
   die "gate worktree path equals source checkout: $WORKTREE_DIR"
 fi
-if [ "$(realpath -m -- "$LOCK_FILE")" = "$REPO_ROOT" ]; then
+if [ "$LOCK_FILE" = "$REPO_ROOT" ]; then
   die "invalid lock file path: $LOCK_FILE"
 fi
 

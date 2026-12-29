@@ -142,7 +142,8 @@ pnpm seo:gate:bg --dry-run --validator-ssh seoul-derp
   (override with `SEO_GATE_BG_CACHE`). `worktree/` is checked out detached at `--ref` (default
   `HEAD`); its ignored `node_modules` and `apps/docs/.seo-audit/` survive resets, and
   `pnpm install --frozen-lockfile` runs in that worktree only when `node_modules` is missing or
-  `pnpm-lock.yaml` changed. The current checkout is never built or written to. Artifacts land in
+  `pnpm-lock.yaml` changed. The current checkout's working tree is never built or written to (git
+  only updates repository metadata when registering the linked worktree). Artifacts land in
   `worktree/apps/docs/.seo-audit/<runId>/`.
 - **Single instance:** `<cache>/lock` is held with `flock -n` for the entire run. A second
   invocation exits non-zero immediately and prints the running job's lock metadata (PID, ref,
