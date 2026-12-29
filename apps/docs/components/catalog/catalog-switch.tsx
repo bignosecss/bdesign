@@ -1,7 +1,6 @@
 "use client";
 
 import { Heading } from "@bdesign-react/Heading";
-import { Text } from "@bdesign-react/Text";
 import Link from "next/link";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
@@ -17,27 +16,121 @@ const stateTransition =
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
+const focusWithinRing =
+  "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus-ring";
+
 const nameLink = `inline-flex min-h-11 items-center rounded-sm text-label-md text-content-primary no-underline decoration-[1.5px] underline-offset-4 hover:underline ${focusRing}`;
 
-const cardShell = `group relative flex h-full flex-col overflow-hidden rounded-lg border border-border-default bg-surface-default hover:border-border-strong ${stateTransition}`;
-
 /**
- * 144px decorative stage: inert, clipped and faded at the bottom edge. Content
- * is centered when it fits and safe-aligned to the top when a demo is taller
- * than the stage, so tall demos clip at the faded bottom edge, not the top.
+ * Soft preview tile: a borderless tonal card with an inset 16:10 preview well.
+ * The outer radius (24px) minus the 12px padding leaves the inner radius (12px).
+ * The whole card is one link; its preview is inert and the caption stays outside
+ * the preview surface.
  */
-const stageClass =
-  "pointer-events-none flex h-36 shrink-0 select-none items-center-safe justify-center overflow-hidden border-b border-border-default bg-surface-raised px-4 [mask-image:linear-gradient(to_bottom,black_82%,transparent)]";
+const tileClass = cn(
+  "group relative flex h-full min-w-0 flex-col gap-3 overflow-hidden rounded-3xl bg-surface-raised p-3 hover:bg-surface-raised-high",
+  stateTransition,
+  focusWithinRing,
+);
 
-function SectionHeading({ id, title, count }: { id: string; title: string; count: string }) {
+function ArrowUpRightIcon() {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      <Heading level={2} size="lg" id={`${id}-title`}>
-        {title}
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      className="size-3.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" />
+    </svg>
+  );
+}
+
+function SectionHeading({ id, title }: { id: string; title: string }) {
+  return (
+    <Heading level={2} size="lg" id={`${id}-title`}>
+      {title}
+    </Heading>
+  );
+}
+
+function Caption({
+  title,
+  href,
+  meta,
+  showCategoryAttr = false,
+}: {
+  title: string;
+  href: string;
+  meta?: string;
+  showCategoryAttr?: boolean;
+}) {
+  return (
+    <div className="flex min-w-0 items-center justify-between gap-3 px-2 pb-1 pt-0.5">
+      <Heading level={3} size="sm" className="min-w-0">
+        <Link
+          href={href}
+          className="rounded-sm text-inherit no-underline decoration-[1.5px] underline-offset-4 after:absolute after:inset-0 focus-visible:outline-none group-hover:underline"
+        >
+          {title}
+        </Link>
       </Heading>
-      <Text as="p" size="body-sm" tone="secondary" className="tabular-nums">
-        {count}
-      </Text>
+      <span className="flex shrink-0 items-center gap-2">
+        {meta ? (
+          <span
+            data-catalog-category={showCategoryAttr ? "" : undefined}
+            className="text-body-sm text-content-secondary"
+          >
+            {meta}
+          </span>
+        ) : null}
+        <span
+          aria-hidden="true"
+          className={cn(
+            "flex size-7 items-center justify-center rounded-full bg-surface-default text-content-secondary group-hover:text-content-primary",
+            stateTransition,
+          )}
+        >
+          <ArrowUpRightIcon />
+        </span>
+      </span>
+    </div>
+  );
+}
+
+function PatternPreview({ slug, locale }: { slug: string; locale: CatalogData["locale"] }) {
+  return (
+    <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-surface-default">
+      <div
+        aria-hidden="true"
+        inert
+        data-catalog-preview=""
+        className="pointer-events-none h-full w-full select-none overflow-hidden [mask-image:linear-gradient(to_bottom,black_88%,transparent)]"
+      >
+        {/* Narrow cards scale the 34rem scenario down; xl cards fit it at full size. */}
+        <div className="h-full w-[117.647%] origin-top-left scale-[0.85] xl:w-full xl:scale-100">
+          <PatternPreviewSlot slug={slug} locale={locale} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function EntryPreview({ entry }: { entry: CatalogEntryItem }) {
+  return (
+    <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-surface-default">
+      <div
+        aria-hidden="true"
+        inert
+        data-catalog-preview=""
+        className="pointer-events-none flex h-full w-full select-none items-center justify-center overflow-hidden"
+      >
+        <ComponentPreviewSlot component={entry.name} demo={entry.demoName} />
+      </div>
     </div>
   );
 }
@@ -45,104 +138,40 @@ function SectionHeading({ id, title, count }: { id: string; title: string; count
 function PatternCard({
   pattern,
   locale,
-  openPatternLabel,
 }: {
   pattern: CatalogPatternItem;
   locale: CatalogData["locale"];
-  openPatternLabel: string;
 }) {
   return (
     <article
       data-catalog-card={pattern.slug}
       data-catalog-kind="pattern"
-      className={cardShell}
       title={pattern.summary}
+      className={tileClass}
     >
-      <div aria-hidden="true" inert className={stageClass}>
-        <PatternPreviewSlot slug={pattern.slug} locale={locale} />
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4">
-        <div className="flex min-w-0 items-baseline justify-between gap-2">
-          <Heading level={3} size="sm" className="min-w-0 text-balance">
-            <Link
-              href={pattern.href}
-              className={`rounded-sm text-inherit no-underline decoration-[1.5px] underline-offset-4 after:absolute after:inset-0 group-hover:underline ${focusRing}`}
-            >
-              {pattern.title}
-            </Link>
-          </Heading>
-          <span className="shrink-0 text-body-sm text-content-secondary">{pattern.category}</span>
-        </div>
-        <Text
-          as="p"
-          size="body-sm"
-          tone="secondary"
-          data-catalog-description=""
-          className="truncate"
-        >
-          {pattern.summary}
-        </Text>
-        <div className="mt-auto flex items-center justify-between gap-2 pt-1.5">
-          <span className="text-label-sm text-accent-text">
-            {openPatternLabel} <span aria-hidden="true">→</span>
-          </span>
-          <span className="text-body-sm text-content-tertiary tabular-nums">
-            {pattern.elementCountLabel}
-          </span>
-        </div>
-      </div>
+      <PatternPreview slug={pattern.slug} locale={locale} />
+      <Caption title={pattern.title} href={pattern.href} meta={pattern.category} />
     </article>
   );
 }
 
 function EntryPreviewCard({ entry }: { entry: CatalogEntryItem }) {
+  const meta = entry.kind === "ai" ? undefined : entry.categoryLabel;
   return (
     <article
       data-catalog-card={entry.slug}
       data-catalog-kind={entry.kind}
-      className={cardShell}
       title={entry.description}
+      className={tileClass}
     >
-      <div aria-hidden="true" inert className={stageClass}>
-        <ComponentPreviewSlot component={entry.name} demo={entry.demoName} />
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4">
-        <div className="flex min-w-0 items-baseline justify-between gap-2">
-          <Link
-            href={entry.href}
-            className={`text-label-md text-content-primary no-underline decoration-[1.5px] underline-offset-4 after:absolute after:inset-0 group-hover:underline ${focusRing}`}
-          >
-            {entry.name}
-          </Link>
-          {entry.kind === "component" && entry.categoryLabel ? (
-            <span data-catalog-category="" className="shrink-0 text-body-sm text-content-secondary">
-              {entry.categoryLabel}
-            </span>
-          ) : null}
-        </div>
-        <Text
-          as="p"
-          size="body-sm"
-          tone="secondary"
-          data-catalog-description=""
-          className="truncate"
-        >
-          {entry.description}
-        </Text>
-      </div>
+      <EntryPreview entry={entry} />
+      <Caption
+        title={entry.name}
+        href={entry.href}
+        meta={meta}
+        showCategoryAttr={entry.kind === "component"}
+      />
     </article>
-  );
-}
-
-function PreviewGrid({ entries }: { entries: CatalogEntryItem[] }) {
-  return (
-    <ul className="grid gap-4 sm:grid-cols-2">
-      {entries.map((entry) => (
-        <li key={entry.slug} className="min-w-0">
-          <EntryPreviewCard entry={entry} />
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -161,10 +190,11 @@ function FlatIndex({ entries }: { entries: CatalogEntryItem[] }) {
 }
 
 /**
- * Catalog Switch: AI Patterns stay as a fixed 2-column card grid; a sticky
- * segmented control switches the 33 Components and AI Elements between live
- * preview cards and a flat names-only index without leaving the page. Copy and
- * links come from the server data; the density state is local and instant.
+ * Catalog Switch: AI Patterns, Components and AI Elements share one soft tile
+ * grid, two columns for the taller pattern and element scenes and three for
+ * compact components. A sticky segmented control keeps the names-only Index
+ * mode for the building blocks. Copy and links come from the server data; the
+ * density state is local and instant.
  */
 export function CatalogSwitch({ data }: { data: CatalogData }) {
   const [density, setDensity] = useState<Density>("preview");
@@ -178,23 +208,19 @@ export function CatalogSwitch({ data }: { data: CatalogData }) {
       <section
         id="ai-patterns"
         aria-labelledby="ai-patterns-title"
-        className="flex scroll-mt-12 flex-col gap-4"
+        className="flex scroll-mt-12 flex-col gap-5"
       >
-        <SectionHeading id="ai-patterns" title={data.patternsHeading} count={data.patternsCount} />
+        <SectionHeading id="ai-patterns" title={data.patternsHeading} />
         <ul className="grid gap-4 sm:grid-cols-2">
           {data.patterns.map((pattern) => (
             <li key={pattern.slug} className="min-w-0">
-              <PatternCard
-                pattern={pattern}
-                locale={data.locale}
-                openPatternLabel={data.openPatternLabel}
-              />
+              <PatternCard pattern={pattern} locale={data.locale} />
             </li>
           ))}
         </ul>
       </section>
 
-      {/* The bar's ::before bleeds 8px past the reading column for the sticky
+      {/* The bar's ::before bleeds 8px past the content column for the sticky
           surface while the element box itself stays inside the column. */}
       <div
         data-catalog-density-bar=""
@@ -234,15 +260,17 @@ export function CatalogSwitch({ data }: { data: CatalogData }) {
       <section
         id="components"
         aria-labelledby="components-title"
-        className="flex scroll-mt-12 flex-col gap-4"
+        className="flex scroll-mt-12 flex-col gap-5"
       >
-        <SectionHeading
-          id="components"
-          title={data.componentsHeading}
-          count={data.componentsCount}
-        />
+        <SectionHeading id="components" title={data.componentsHeading} />
         {density === "preview" ? (
-          <PreviewGrid entries={data.components} />
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {data.components.map((entry) => (
+              <li key={entry.slug} className="min-w-0">
+                <EntryPreviewCard entry={entry} />
+              </li>
+            ))}
+          </ul>
         ) : (
           <FlatIndex entries={data.components} />
         )}
@@ -251,15 +279,17 @@ export function CatalogSwitch({ data }: { data: CatalogData }) {
       <section
         id="ai-elements"
         aria-labelledby="ai-elements-title"
-        className="flex scroll-mt-12 flex-col gap-4"
+        className="flex scroll-mt-12 flex-col gap-5"
       >
-        <SectionHeading
-          id="ai-elements"
-          title={data.aiElementsHeading}
-          count={data.aiElementsCount}
-        />
+        <SectionHeading id="ai-elements" title={data.aiElementsHeading} />
         {density === "preview" ? (
-          <PreviewGrid entries={data.aiElements} />
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {data.aiElements.map((entry) => (
+              <li key={entry.slug} className="min-w-0">
+                <EntryPreviewCard entry={entry} />
+              </li>
+            ))}
+          </ul>
         ) : (
           <FlatIndex entries={data.aiElements} />
         )}

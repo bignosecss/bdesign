@@ -169,11 +169,6 @@
   },
   "catalog": {
     "patternsHeading": "AI Patterns",
-    "counts": {
-      "scenarios": "{count} scenarios",
-      "components": "{count} components",
-      "elements": "{count} elements"
-    },
     "densityLabel": "Show building blocks as",
     "density": {
       "preview": "Preview",

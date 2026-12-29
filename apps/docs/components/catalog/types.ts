@@ -7,8 +7,6 @@ export type CatalogPatternItem = {
   category: string;
   summary: string;
   href: string;
-  /** Localized "N elements" count for the card footer. */
-  elementCountLabel: string;
 };
 
 /** One building-block card or flat-index row. */
@@ -28,12 +26,8 @@ export type CatalogEntryItem = {
 export type CatalogData = {
   locale: Locale;
   patternsHeading: string;
-  patternsCount: string;
   componentsHeading: string;
-  componentsCount: string;
   aiElementsHeading: string;
-  aiElementsCount: string;
-  openPatternLabel: string;
   densityLabel: string;
   densityPreviewLabel: string;
   densityIndexLabel: string;
