@@ -61,7 +61,8 @@ const LAYOUT_PATHS = [
   "/docs/foundations/radius/",
   "/docs/foundations/elevation/",
   "/docs/foundations/motion/",
-  "/docs/components/",
+  // /docs/components/ is the documented wide catalog shell (72rem, no TOC);
+  // catalog.spec.ts covers its column and grid geometry.
   "/docs/components/button/",
   "/docs/components/icon-button/",
   "/docs/components/streaming-text/",

@@ -14,8 +14,9 @@ import { TableOfContents } from "./table-of-contents";
 /**
  * Docs route shell: full-bleed header with the inline gutter, and a full-bleed shell
  * with the gutter and docs block padding, flat sidebar / mobile directory dialog,
- * breadcrumb, Pagefind-scoped centered 48rem reading column, sticky right-hand TOC,
- * previous/next pager and footer. Server-rendered per route so route metadata,
+ * breadcrumb, Pagefind-scoped centered reading column, sticky right-hand TOC,
+ * previous/next pager and footer. `wide` widens the column to 72rem and omits the
+ * TOC for the components catalog. Server-rendered per route so route metadata,
  * registry data and content JSON never enter the client bundle; only the active
  * sidebar rows, TOC scroll-spy and mobile dialog are client islands.
  */
@@ -23,10 +24,12 @@ export function DocsShell({
   locale,
   path,
   children,
+  wide = false,
 }: {
   locale: Locale;
   path: string;
   children: ReactNode;
+  wide?: boolean;
 }) {
   const localizedPath = localePath(locale, path);
   const crumbs = getBreadcrumbs(localizedPath);
@@ -34,7 +37,8 @@ export function DocsShell({
   const tocTree = getTocTree(localizedPath);
   const pager = getPager(localizedPath);
   const sidebarGroups = getSidebarGroups(locale);
-  const hasToc = toc.length > 0 || Boolean(tocTree);
+  const hasToc = !wide && (toc.length > 0 || Boolean(tocTree));
+  const columnWidth = wide ? "max-w-[72rem]" : "max-w-[var(--spacing-content-max-width)]";
 
   return (
     <>
@@ -52,7 +56,10 @@ export function DocsShell({
           >
             <div className="bd-reading-area min-w-0">
               <div
-                className="mx-auto mb-5 flex w-full max-w-[var(--spacing-content-max-width)] flex-wrap items-center justify-between gap-3"
+                className={cn(
+                  "mx-auto mb-5 flex w-full flex-wrap items-center justify-between gap-3",
+                  columnWidth,
+                )}
                 data-pagefind-ignore
               >
                 <Breadcrumbs crumbs={crumbs} currentHref={localizedPath} locale={locale} />
@@ -61,15 +68,17 @@ export function DocsShell({
               <div
                 data-pagefind-body
                 data-reading-column
-                className="mx-auto min-w-0 w-full max-w-[var(--spacing-content-max-width)]"
+                className={cn("mx-auto min-w-0 w-full", columnWidth)}
               >
                 {children}
               </div>
-              <div className="mx-auto w-full max-w-[var(--spacing-content-max-width)]">
+              <div className={cn("mx-auto w-full", columnWidth)}>
                 <DocsPager prev={pager.prev} next={pager.next} locale={locale} />
               </div>
             </div>
-            <TableOfContents pathname={localizedPath} items={toc} tree={tocTree} />
+            {hasToc ? (
+              <TableOfContents pathname={localizedPath} items={toc} tree={tocTree} />
+            ) : null}
           </div>
         </main>
       </div>

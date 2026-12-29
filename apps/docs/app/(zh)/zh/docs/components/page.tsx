@@ -7,7 +7,7 @@ export const metadata: Metadata = metadataForPage("zh-CN", "/docs/components");
 
 export default function Page() {
   return (
-    <DocsShell locale="zh-CN" path="/docs/components">
+    <DocsShell locale="zh-CN" path="/docs/components" wide>
       <ComponentsIndexView locale="zh-CN" />
     </DocsShell>
   );
