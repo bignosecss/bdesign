@@ -603,3 +603,114 @@ describe("bdesign/ai-pattern-streaming", () => {
     ],
   });
 });
+
+describe("bdesign/no-legacy-namespace-api", () => {
+  const implementation = (code) => ({
+    code,
+    filename: "packages/react/src/components/Demo/Demo.tsx",
+  });
+  const usage = (code) => ({
+    code,
+    filename: "apps/docs/components/demo-usage.tsx",
+  });
+  ruleTester.run("no-legacy-namespace-api", plugin.rules["no-legacy-namespace-api"], {
+    valid: [
+      usage(`import { Dialog, DialogTrigger } from "@bdesign-react/Dialog";
+        export function Demo() {
+          return (
+            <Dialog>
+              <DialogTrigger>Open</DialogTrigger>
+            </Dialog>
+          );
+        }`),
+      usage(`import { ToastProvider, useToast } from "@bdesign-react/Toast";
+        export function Demo() {
+          const toast = useToast();
+          return <ToastProvider>{toast ? null : null}</ToastProvider>;
+        }`),
+      implementation(`export function Demo() { return null; }
+        export const demoVariants = "flat";`),
+      usage(
+        `export const copy = Object.assign({}, { label: "Allowed outside component source" });`,
+      ),
+    ],
+    invalid: [
+      {
+        ...usage(`import { Dialog } from "@bdesign-react/Dialog";
+          export function Demo() {
+            return <Dialog.Trigger />;
+          }`),
+        errors: [
+          {
+            message:
+              /bdesign\/no-legacy-namespace-api: "Dialog\.Trigger" is a removed namespace member \(DECISIONS D48\).*"DialogTrigger"/,
+          },
+        ],
+      },
+      {
+        ...usage(`import { Menu } from "@bdesign-react/Menu";
+          export function Demo() {
+            return Menu.Content;
+          }`),
+        errors: [
+          {
+            message:
+              /"Menu\.Content" is a removed namespace member \(DECISIONS D48\).*"MenuContent"/,
+          },
+        ],
+      },
+      {
+        ...usage(`import { Toast } from "@bdesign-react/Toast";
+          export function Demo() {
+            return Toast.useToast();
+          }`),
+        errors: [
+          {
+            message:
+              /"Toast\.useToast" is a removed namespace member \(DECISIONS D48\).*"useToast"/,
+          },
+        ],
+      },
+      {
+        ...usage(`import { DialogRoot } from "@bdesign-react/Dialog";
+          export type TabProps = TabsRootProps;`),
+        errors: [
+          { message: /"DialogRoot" was removed \(DECISIONS D48\).*"Dialog"/ },
+          { message: /"TabsRootProps" was removed \(DECISIONS D48\).*"TabsProps"/ },
+        ],
+      },
+      {
+        ...usage(`import { Menu } from "@bdesign-react/Menu";
+          export function Demo() {
+            return Menu.UnknownPart;
+          }`),
+        errors: [
+          {
+            message:
+              /dotted component member "Menu\.UnknownPart" is forbidden \(DECISIONS D48\).*"MenuUnknownPart"/,
+          },
+        ],
+      },
+      {
+        ...implementation(`import { Dialog } from "./Dialog";
+          export const Demo = Object.assign(Dialog, { Trigger: () => null });`),
+        errors: [
+          {
+            message:
+              /bdesign\/no-legacy-namespace-api: Object\.assign namespace construction is forbidden \(DECISIONS D48\)/,
+          },
+        ],
+      },
+      {
+        ...implementation(`function Provider() { return null; }
+          export const Demo = { Provider };`),
+        errors: [
+          {
+            message:
+              /bdesign\/no-legacy-namespace-api: an exported object-literal namespace is forbidden \(DECISIONS D48\)/,
+          },
+        ],
+      },
+    ],
+  });
+});

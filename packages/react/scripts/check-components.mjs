@@ -21,6 +21,8 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { findLegacyNamespace } from "../../../tools/eslint-plugin-bdesign/lib/api-shape.mjs";
+import { validateComponentApi } from "./component-contract.mjs";
 import { validateComponentMeta } from "./meta-schema.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -69,6 +71,7 @@ for (const name of Object.keys(tokensJson.motion ?? {})) {
 }
 
 const META_SCHEMA = JSON.parse(readFileSync(join(HERE, "meta.schema.json"), "utf8"));
+const rootSource = readFileSync(join(PKG_DIR, "src/index.ts"), "utf8");
 
 for (const dir of dirs) {
   const base = join(COMPONENTS_DIR, dir);
@@ -181,10 +184,23 @@ for (const dir of dirs) {
     const demo = readFileSync(files.demo, "utf8");
     if (!/export const/.test(demo)) errors.push(`${dir}: demo.tsx exports no examples`);
   }
+
+  if (existsSync(files.index)) {
+    const indexSource = readFileSync(files.index, "utf8");
+    errors.push(
+      ...validateComponentApi({
+        componentName: dir,
+        moduleSource: source,
+        indexSource,
+        rootSource,
+        meta,
+      }),
+    );
+  }
 }
 
 // Every component folder must be reachable from the package entry point.
-const entry = readFileSync(join(PKG_DIR, "src/index.ts"), "utf8");
+const entry = rootSource;
 for (const dir of dirs) {
   if (!entry.includes(`./components/${dir}`)) {
     errors.push(`${dir}: not exported from src/index.ts`);
@@ -320,6 +336,63 @@ for (const file of legacyScanFiles) {
   }
 }
 
+/* Flat named export contract (DECISIONS D48) -------------------------------- */
+const NAMESPACE_SCAN_ROOTS = [
+  "packages/react/src",
+  "apps/docs/app",
+  "apps/docs/components",
+  "apps/docs/lib",
+  "apps/docs/e2e",
+  "apps/docs/content/en",
+  "apps/docs/content/zh-CN",
+  "apps/docs/content/generated",
+];
+const NAMESPACE_SCAN_FILES = [
+  "packages/react/README.md",
+  "README.md",
+  "README.zh-CN.md",
+  "DESIGN.md",
+  "docs/README.md",
+  "docs/verification.md",
+];
+// Historical records keep the old API names so release history stays accurate.
+const NAMESPACE_EXEMPT_FILES = new Set([
+  "apps/docs/content/en/changelog.json",
+  "apps/docs/content/zh-CN/changelog.json",
+  // registry.ts mirrors third-party Base UI prop descriptions that name Base UI's own
+  // primitives (for example its Select.Root); check-docs.mjs scans only bdesign-owned
+  // meta/demo content in the generated registry plus every other generated file.
+  "apps/docs/lib/registry.ts",
+]);
+
+const namespaceScanFiles = [];
+for (const relRoot of NAMESPACE_SCAN_ROOTS) {
+  const full = join(REPO_DIR, relRoot);
+  if (existsSync(full)) collectTextFiles(full, namespaceScanFiles);
+  else errors.push(`${relRoot}: namespace API scan root is missing`);
+}
+for (const relFile of NAMESPACE_SCAN_FILES) {
+  const full = join(REPO_DIR, relFile);
+  if (existsSync(full)) namespaceScanFiles.push(full);
+  else errors.push(`${relFile}: namespace API scan file is missing`);
+}
+for (const file of namespaceScanFiles) {
+  const rel = repoPath(file);
+  if (NAMESPACE_EXEMPT_FILES.has(rel)) continue;
+  const content = readFileSync(file, "utf8");
+  const seen = new Set();
+  for (const finding of findLegacyNamespace(content)) {
+    if (seen.has(finding.token)) continue;
+    seen.add(finding.token);
+    const replacement = finding.replacement
+      ? `use flat named export "${finding.replacement}"`
+      : "use a flat named export (root Name or NamePart)";
+    errors.push(
+      `${rel}:${finding.line}: legacy namespace API "${finding.token}" — ${replacement} instead (DECISIONS D48)`,
+    );
+  }
+}
+
 if (errors.length > 0) {
   console.error(`component check failed with ${errors.length} error(s):`);
   for (const error of errors) console.error(`  - ${error}`);
@@ -330,4 +403,7 @@ console.log(`component check passed: ${dirs.length} components with meta, demo, 
 console.log(`  ${knownVars.size} token variables available to metadata`);
 console.log(
   `  native composition gate passed: ${legacyScanFiles.length} active files scanned; @base-ui/react declared; removed helpers absent`,
+);
+console.log(
+  `  flat export gate passed: ${dirs.length} component modules match D48 naming; meta.parts, index and root barrel agree; ${namespaceScanFiles.length} active files free of legacy namespace syntax`,
 );

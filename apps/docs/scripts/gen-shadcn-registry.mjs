@@ -26,6 +26,7 @@ import { isDeepStrictEqual } from "node:util";
 import postcss from "postcss";
 import { registryItemSchema, registrySchema } from "shadcn/schema";
 import ts from "typescript";
+import { findLegacyNamespace } from "../../../tools/eslint-plugin-bdesign/lib/api-shape.mjs";
 import { slugify } from "./lib/slugify.mjs";
 
 export { slugify };
@@ -759,6 +760,25 @@ export function validateRegistry(registry) {
       errors.push(
         `item "${item.name}" fails registryItemSchema: ${formatZodIssues(parsed.error.issues)}`,
       );
+    }
+    const ownedText = JSON.stringify({
+      title: item.title,
+      description: item.description,
+      meta: item.meta,
+      categories: item.categories,
+    });
+    for (const finding of findLegacyNamespace(ownedText)) {
+      errors.push(
+        `item "${item.name}" metadata contains legacy namespace API "${finding.token}" — use flat named export ${finding.replacement ?? "Name/NamePart"} (DECISIONS D48)`,
+      );
+    }
+    for (const file of item.files ?? []) {
+      if (typeof file.content !== "string") continue;
+      for (const finding of findLegacyNamespace(file.content)) {
+        errors.push(
+          `item "${item.name}" file ${file.path} contains legacy namespace API "${finding.token}" — use flat named export ${finding.replacement ?? "Name/NamePart"} (DECISIONS D48)`,
+        );
+      }
     }
   }
 

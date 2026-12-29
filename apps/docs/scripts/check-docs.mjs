@@ -46,6 +46,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { basename, dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { RAW_COLOR } from "../../../tools/eslint-plugin-bdesign/lib/color.mjs";
+import { findLegacyNamespace } from "../../../tools/eslint-plugin-bdesign/lib/api-shape.mjs";
 import {
   buildRedirectManifest,
   renderNginxConf,
@@ -59,6 +60,20 @@ const REPO_DIR = join(APP_DIR, "../..");
 
 const errors = [];
 const rel = (file) => relative(APP_DIR, file).split(sep).join("/");
+
+function reportLegacyNamespace(label, text) {
+  const seen = new Set();
+  for (const finding of findLegacyNamespace(text)) {
+    if (seen.has(finding.token)) continue;
+    seen.add(finding.token);
+    const fix = finding.replacement
+      ? `use the flat named export "${finding.replacement}"`
+      : "use a flat named export (root Name or NamePart)";
+    errors.push(
+      `${label}:${finding.line}: legacy namespace API "${finding.token}" — ${fix} instead (DECISIONS D48)`,
+    );
+  }
+}
 
 /* 1. Registry / generated locale freshness -------------------------------- */
 const registryCheck = spawnSync("node", [join(HERE, "gen-registry.mjs"), "--check"], {
@@ -272,6 +287,36 @@ if (registryStartIndex === -1 || registryEndIndex === -1) {
     errors.push(`could not parse registry entries from lib/registry.ts (${error.message})`);
   }
 }
+/* 1b. Flat component export contract in docs content and generated output (DECISIONS D48) */
+for (const entry of registryEntries) {
+  reportLegacyNamespace(
+    `lib/registry.ts (${entry.name})`,
+    JSON.stringify({ meta: entry.meta, demos: entry.demos }),
+  );
+}
+const legacyGeneratedFiles = [
+  "lib/demo-map.ts",
+  "lib/demo-map.en.ts",
+  "lib/pattern-registry.ts",
+  "lib/pattern-demo-map.ts",
+  "content/generated/demo-code-en.ts",
+  "content/generated/pattern-registry-en.ts",
+];
+for (const relFile of legacyGeneratedFiles) {
+  const full = join(APP_DIR, relFile);
+  if (existsSync(full)) reportLegacyNamespace(relFile, readFileSync(full, "utf8"));
+}
+for (const locale of ["en", "zh-CN"]) {
+  const contentDir = join(APP_DIR, "content", locale);
+  if (!existsSync(contentDir)) continue;
+  for (const file of walk(contentDir)) {
+    if (!file.endsWith(".json")) continue;
+    const relFile = rel(file);
+    if (relFile.endsWith("/changelog.json")) continue; // historical release notes
+    reportLegacyNamespace(relFile, readFileSync(file, "utf8"));
+  }
+}
+
 const conversationSlugs = registryEntries
   .filter((entry) => entry.category === "Conversation")
   .map((entry) => entry.slug);
