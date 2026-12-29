@@ -58,13 +58,6 @@
   transition: none !important;
 }
 
-/* Catalog cards own the preview frame: strip the scripted stage's own border
-   and radius so the preview well is the only container. */
-[data-catalog-card] [data-ai-pattern-stage] > * {
-  border-width: 0;
-  border-radius: 0;
-}
-
 /* Shiki emits --shiki-light / --shiki-dark on every token. Code panels are
    unframed: a surface-raised fill carries the block without a border. */
 .shiki {
