@@ -3,7 +3,7 @@
 import type { Ref } from "react";
 import { cn } from "../../lib/cn";
 import { Button } from "../Button/Button";
-import { HoverCard } from "../HoverCard/HoverCard";
+import { HoverCard, HoverCardTrigger, HoverCardContent } from "../HoverCard/HoverCard";
 import { Progress } from "../Progress/Progress";
 
 export type ContextBreakdownItem = {
@@ -96,7 +96,7 @@ export function Context({
   return (
     <div ref={ref} data-context="" className={cn("inline-flex", className)}>
       <HoverCard defaultOpen={defaultOpen}>
-        <HoverCard.Trigger
+        <HoverCardTrigger
           render={
             <Button
               variant="ghost"
@@ -109,8 +109,8 @@ export function Context({
           <ContextIcon />
           <span>{title}</span>
           <span className="tabular-nums text-content-primary">{percent}%</span>
-        </HoverCard.Trigger>
-        <HoverCard.Content side="top" align="end" sideOffset={8} className="w-64 p-3">
+        </HoverCardTrigger>
+        <HoverCardContent side="top" align="end" sideOffset={8} className="w-64 p-3">
           <div data-context-card="" role="group" aria-label={label} className="flex flex-col gap-3">
             <div className="flex items-baseline justify-between gap-2">
               <p className="text-label-sm text-content-primary">{title}</p>
@@ -135,7 +135,7 @@ export function Context({
               </ul>
             ) : null}
           </div>
-        </HoverCard.Content>
+        </HoverCardContent>
       </HoverCard>
     </div>
   );

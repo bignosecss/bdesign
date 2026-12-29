@@ -3,7 +3,15 @@
 import { useRef, useState } from "react";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
-import { Menu } from "../Menu/Menu";
+import {
+  Menu,
+  MenuTrigger,
+  MenuContent,
+  MenuItem,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuSeparator,
+} from "../Menu/Menu";
 import { Text } from "../Text/Text";
 import { PromptInput, type PromptInputAttachment, type PromptInputQueuedItem } from "./PromptInput";
 
@@ -135,28 +143,28 @@ export const ComposerToolbar = () => {
         toolbarEnd={
           <>
             <Menu>
-              <Menu.Trigger render={<Button variant="ghost" size="sm" />}>
+              <MenuTrigger render={<Button variant="ghost" size="sm" />}>
                 {`Model: ${model} · Effort: ${effort}`}
-              </Menu.Trigger>
-              <Menu.Content aria-label="Model and effort">
-                <Menu.Group>
-                  <Menu.GroupLabel>Model</Menu.GroupLabel>
+              </MenuTrigger>
+              <MenuContent aria-label="Model and effort">
+                <MenuGroup>
+                  <MenuGroupLabel>Model</MenuGroupLabel>
                   {MODELS.map((item) => (
-                    <Menu.Item key={item} onClick={() => setModel(item)}>
+                    <MenuItem key={item} onClick={() => setModel(item)}>
                       {item}
-                    </Menu.Item>
+                    </MenuItem>
                   ))}
-                </Menu.Group>
-                <Menu.Separator />
-                <Menu.Group>
-                  <Menu.GroupLabel>Effort</Menu.GroupLabel>
+                </MenuGroup>
+                <MenuSeparator />
+                <MenuGroup>
+                  <MenuGroupLabel>Effort</MenuGroupLabel>
                   {EFFORTS.map((item) => (
-                    <Menu.Item key={item} onClick={() => setEffort(item)}>
+                    <MenuItem key={item} onClick={() => setEffort(item)}>
                       {item}
-                    </Menu.Item>
+                    </MenuItem>
                   ))}
-                </Menu.Group>
-              </Menu.Content>
+                </MenuGroup>
+              </MenuContent>
             </Menu>
           </>
         }

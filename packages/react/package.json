@@ -33,7 +33,7 @@
     "build:js": "tsup",
     "build:css": "tailwindcss -i src/styles.css -o dist/styles.css",
     "check": "node scripts/check-components.mjs && tsc --noEmit",
-    "test": "vitest run && node --test scripts/meta-schema.test.mjs"
+    "test": "vitest run && node --test scripts/meta-schema.test.mjs scripts/check-components.test.mjs"
   },
   "peerDependencies": {
     "react": ">=19",

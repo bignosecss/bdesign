@@ -22,6 +22,7 @@ const GENERATED_DOCS = [
 const BDESIGN_RULES = {
   "bdesign/ai-pattern-streaming": "error",
   "bdesign/control-shape": "error",
+  "bdesign/no-legacy-namespace-api": "error",
   "bdesign/no-primitive-utility": "error",
   "bdesign/no-raw-color": "error",
   "bdesign/no-raw-typography": "error",

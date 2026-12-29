@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@bdesign-react/Button";
-import { Menu } from "@bdesign-react/Menu";
+import { Menu, MenuTrigger, MenuContent, MenuItem } from "@bdesign-react/Menu";
 import { getUi } from "@/lib/content/ui";
 import {
   formatMessage,
@@ -71,7 +71,7 @@ export function LanguageMenu({ locale, items }: { locale: Locale; items: Languag
 
   return (
     <Menu>
-      <Menu.Trigger
+      <MenuTrigger
         render={
           <Button
             variant="ghost"
@@ -84,8 +84,8 @@ export function LanguageMenu({ locale, items }: { locale: Locale; items: Languag
         <GlobeIcon />
         <span className="hidden sm:inline">{currentLabel}</span>
         <ChevronIcon />
-      </Menu.Trigger>
-      <Menu.Content
+      </MenuTrigger>
+      <MenuContent
         side="bottom"
         align="end"
         sideOffset={8}
@@ -98,7 +98,7 @@ export function LanguageMenu({ locale, items }: { locale: Locale; items: Languag
           const dir = localeDirByLocale[item.locale];
           if (item.current) {
             return (
-              <Menu.Item
+              <MenuItem
                 key={item.locale}
                 aria-current="page"
                 lang={lang}
@@ -107,11 +107,11 @@ export function LanguageMenu({ locale, items }: { locale: Locale; items: Languag
               >
                 <span className="min-w-0 flex-1">{label}</span>
                 <CheckIcon />
-              </Menu.Item>
+              </MenuItem>
             );
           }
           return (
-            <Menu.Item
+            <MenuItem
               key={item.locale}
               render={
                 <a
@@ -125,10 +125,10 @@ export function LanguageMenu({ locale, items }: { locale: Locale; items: Languag
               className="no-underline"
             >
               <span className="min-w-0 flex-1">{label}</span>
-            </Menu.Item>
+            </MenuItem>
           );
         })}
-      </Menu.Content>
+      </MenuContent>
     </Menu>
   );
 }

@@ -1,9 +1,17 @@
 "use client";
 
 import { Button } from "@bdesign-react/Button";
-import { Dialog } from "@bdesign-react/Dialog";
-import { Menu } from "@bdesign-react/Menu";
-import { Toast } from "@bdesign-react/Toast";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogClose,
+  DialogFooter,
+} from "@bdesign-react/Dialog";
+import { Menu, MenuTrigger, MenuContent, MenuItem, MenuSeparator } from "@bdesign-react/Menu";
+import { ToastProvider, useToast } from "@bdesign-react/Toast";
 import { useState } from "react";
 import { getShowcase } from "@/lib/content/showcase";
 import { formatMessage, localePath } from "@/lib/i18n";
@@ -17,7 +25,7 @@ function ToastButton({
   label: string;
   toastCopy: { title: string; description: string };
 }) {
-  const toast = Toast.useToast();
+  const toast = useToast();
   return (
     <Button
       variant="outlined"
@@ -41,36 +49,34 @@ export function OverlayCard() {
       href={localePath(locale, "/docs/components/dialog")}
       linkLabel={copy.linkLabel}
     >
-      <Toast.Provider>
+      <ToastProvider>
         <div className="flex min-h-0 flex-1 flex-col justify-center gap-5">
           <div className="flex flex-wrap items-center gap-2">
             <Dialog>
-              <Dialog.Trigger render={<Button variant="filled" size="sm" />}>
+              <DialogTrigger render={<Button variant="filled" size="sm" />}>
                 {copy.dialog.trigger}
-              </Dialog.Trigger>
-              <Dialog.Content>
-                <Dialog.Title>{copy.dialog.title}</Dialog.Title>
-                <Dialog.Description>{copy.dialog.description}</Dialog.Description>
-                <Dialog.Footer>
-                  <Dialog.Close render={<Button variant="text" />}>
-                    {copy.dialog.close}
-                  </Dialog.Close>
-                </Dialog.Footer>
-              </Dialog.Content>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogTitle>{copy.dialog.title}</DialogTitle>
+                <DialogDescription>{copy.dialog.description}</DialogDescription>
+                <DialogFooter>
+                  <DialogClose render={<Button variant="text" />}>{copy.dialog.close}</DialogClose>
+                </DialogFooter>
+              </DialogContent>
             </Dialog>
             <ToastButton label={copy.toastButton} toastCopy={copy.toast} />
             <Menu>
-              <Menu.Trigger render={<Button variant="ghost" size="sm" />}>
+              <MenuTrigger render={<Button variant="ghost" size="sm" />}>
                 {copy.menu.trigger}
-              </Menu.Trigger>
-              <Menu.Content>
-                <Menu.Item onClick={() => setLast(copy.menu.rename)}>{copy.menu.rename}</Menu.Item>
-                <Menu.Item onClick={() => setLast(copy.menu.copyLink)}>
+              </MenuTrigger>
+              <MenuContent>
+                <MenuItem onClick={() => setLast(copy.menu.rename)}>{copy.menu.rename}</MenuItem>
+                <MenuItem onClick={() => setLast(copy.menu.copyLink)}>
                   {copy.menu.copyLink}
-                </Menu.Item>
-                <Menu.Separator />
-                <Menu.Item onClick={() => setLast(copy.menu.remove)}>{copy.menu.remove}</Menu.Item>
-              </Menu.Content>
+                </MenuItem>
+                <MenuSeparator />
+                <MenuItem onClick={() => setLast(copy.menu.remove)}>{copy.menu.remove}</MenuItem>
+              </MenuContent>
             </Menu>
           </div>
 
@@ -78,7 +84,7 @@ export function OverlayCard() {
             {formatMessage(copy.lastSelected, { value: last })}
           </p>
         </div>
-      </Toast.Provider>
+      </ToastProvider>
     </ShowcaseTile>
   );
 }

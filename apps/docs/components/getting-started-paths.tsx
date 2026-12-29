@@ -1,7 +1,7 @@
 "use client";
 
 import { Heading } from "@bdesign-react/Heading";
-import { Tabs } from "@bdesign-react/Tabs";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@bdesign-react/Tabs";
 import { Text } from "@bdesign-react/Text";
 import { useEffect, useMemo, useState } from "react";
 import type {
@@ -147,15 +147,15 @@ export function GettingStartedPaths({
       variant="filled"
       className="flex flex-col"
     >
-      <Tabs.List aria-label={content.pathsAria} className="self-start">
+      <TabsList aria-label={content.pathsAria} className="self-start">
         {paths.map((path) => (
-          <Tabs.Tab key={path.id} value={path.id}>
+          <TabsTrigger key={path.id} value={path.id}>
             {path.tab}
-          </Tabs.Tab>
+          </TabsTrigger>
         ))}
-      </Tabs.List>
+      </TabsList>
       {paths.map((path) => (
-        <Tabs.Panel
+        <TabsContent
           key={path.id}
           value={path.id}
           keepMounted
@@ -236,7 +236,7 @@ export function GettingStartedPaths({
               ),
             )}
           </ol>
-        </Tabs.Panel>
+        </TabsContent>
       ))}
     </Tabs>
   );

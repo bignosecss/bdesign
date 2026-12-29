@@ -2,17 +2,17 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { expectNoA11yViolations } from "../../test/axe";
-import { Tabs } from "./Tabs";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "./Tabs";
 
 function Demo() {
   return (
     <Tabs defaultValue="daily">
-      <Tabs.List aria-label="周期">
-        <Tabs.Tab value="daily">日常</Tabs.Tab>
-        <Tabs.Tab value="weekly">周报</Tabs.Tab>
-      </Tabs.List>
-      <Tabs.Panel value="daily">日常内容</Tabs.Panel>
-      <Tabs.Panel value="weekly">周报内容</Tabs.Panel>
+      <TabsList aria-label="周期">
+        <TabsTrigger value="daily">日常</TabsTrigger>
+        <TabsTrigger value="weekly">周报</TabsTrigger>
+      </TabsList>
+      <TabsContent value="daily">日常内容</TabsContent>
+      <TabsContent value="weekly">周报内容</TabsContent>
     </Tabs>
   );
 }

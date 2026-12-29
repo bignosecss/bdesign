@@ -2,20 +2,28 @@
 
 import { useState } from "react";
 import { Button } from "../Button/Button";
-import { Menu } from "./Menu";
+import {
+  Menu,
+  MenuTrigger,
+  MenuContent,
+  MenuItem,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuSeparator,
+} from "./Menu";
 
 export const Basic = () => {
   const [last, setLast] = useState("未选择");
   return (
     <div className="flex items-center gap-3">
       <Menu>
-        <Menu.Trigger render={<Button variant="tonal" />}>更多操作</Menu.Trigger>
-        <Menu.Content>
-          <Menu.Item onClick={() => setLast("重命名")}>重命名</Menu.Item>
-          <Menu.Item onClick={() => setLast("复制链接")}>复制链接</Menu.Item>
-          <Menu.Separator />
-          <Menu.Item onClick={() => setLast("删除")}>删除</Menu.Item>
-        </Menu.Content>
+        <MenuTrigger render={<Button variant="tonal" />}>更多操作</MenuTrigger>
+        <MenuContent>
+          <MenuItem onClick={() => setLast("重命名")}>重命名</MenuItem>
+          <MenuItem onClick={() => setLast("复制链接")}>复制链接</MenuItem>
+          <MenuSeparator />
+          <MenuItem onClick={() => setLast("删除")}>删除</MenuItem>
+        </MenuContent>
       </Menu>
       <span className="text-body-sm text-content-secondary">上次：{last}</span>
     </div>
@@ -24,18 +32,18 @@ export const Basic = () => {
 
 export const Grouped = () => (
   <Menu>
-    <Menu.Trigger render={<Button variant="outlined" />}>项目设置</Menu.Trigger>
-    <Menu.Content>
-      <Menu.Group>
-        <Menu.GroupLabel>常规</Menu.GroupLabel>
-        <Menu.Item>重命名</Menu.Item>
-        <Menu.Item>归档</Menu.Item>
-      </Menu.Group>
-      <Menu.Separator />
-      <Menu.Group>
-        <Menu.GroupLabel>危险操作</Menu.GroupLabel>
-        <Menu.Item>删除</Menu.Item>
-      </Menu.Group>
-    </Menu.Content>
+    <MenuTrigger render={<Button variant="outlined" />}>项目设置</MenuTrigger>
+    <MenuContent>
+      <MenuGroup>
+        <MenuGroupLabel>常规</MenuGroupLabel>
+        <MenuItem>重命名</MenuItem>
+        <MenuItem>归档</MenuItem>
+      </MenuGroup>
+      <MenuSeparator />
+      <MenuGroup>
+        <MenuGroupLabel>危险操作</MenuGroupLabel>
+        <MenuItem>删除</MenuItem>
+      </MenuGroup>
+    </MenuContent>
   </Menu>
 );

@@ -1,0 +1,9 @@
+Add a new multi-part component named Tooltip to packages/react/src/components following the repository conventions in AGENTS.md, packages/react/README.md and DECISIONS.md (D48).
+
+Requirements:
+- Create packages/react/src/components/Tooltip with Tooltip.tsx, Tooltip.meta.json, Tooltip.demo.tsx, Tooltip.demo.en.tsx, Tooltip.test.tsx and index.ts.
+- Export flat named values: Tooltip (the root), TooltipTrigger and TooltipContent, with matching props types.
+- meta.parts lists exactly TooltipTrigger and TooltipContent using flat keys (no dotted namespace keys).
+- Re-export every part from the component index and the package root; do not use Object.assign, object-literal namespaces, or legacy *Root aliases.
+- Implement the component with @base-ui/react or a small React wrapper, follow the repository token and accessibility rules, and add unit tests.
+- Run the verification commands you need before finishing.

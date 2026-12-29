@@ -34,6 +34,8 @@ a green run; when a gate fails, fix the source, never the gate.
 - Every component directory ships `Component.tsx`, `Component.meta.json`, `Component.demo.tsx`,
   `Component.test.tsx`, `index.ts`; metadata satisfies `packages/react/scripts/meta.schema.json`
   and agrees with source in both directions.
+- Component exports are flat named exports only: root bare `Name`, parts `NamePart`, hooks `use*`;
+  no namespace objects or legacy `*Root` aliases (DECISIONS D48, `pnpm eval:api-shape`).
 - Consume colors, typography and motion through semantic or component tokens; per-file TS/TSX rules
   live in the repo-local ESLint plugin (`pnpm lint`), with the rule-to-gate map in
   [docs/verification.md](docs/verification.md).

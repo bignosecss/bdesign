@@ -1,5 +1,6 @@
 import aiPatternStreaming from "./rules/ai-pattern-streaming.mjs";
 import controlShape from "./rules/control-shape.mjs";
+import noLegacyNamespaceApi from "./rules/no-legacy-namespace-api.mjs";
 import noPrimitiveUtility from "./rules/no-primitive-utility.mjs";
 import noRawColor from "./rules/no-raw-color.mjs";
 import noRawTypography from "./rules/no-raw-typography.mjs";
@@ -19,6 +20,7 @@ export default {
   rules: {
     "ai-pattern-streaming": aiPatternStreaming,
     "control-shape": controlShape,
+    "no-legacy-namespace-api": noLegacyNamespaceApi,
     "no-primitive-utility": noPrimitiveUtility,
     "no-raw-color": noRawColor,
     "no-raw-typography": noRawTypography,

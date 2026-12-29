@@ -836,3 +836,55 @@ loop, or a third consumer package needs shared pipelines.
   path (`apps/docs/components/copy-button.tsx`), so moving the package core file moves that import;
   the registry now ships four `registry:lib` items; and any future copy surface must extend the
   shared core instead of hand-building compact markup, otherwise `pnpm check` fails.
+
+## D48 — Flat named component exports, no namespace objects (2026-12-29)
+
+- **Choice:** `@pterosaurscannotfly/bdesign-react` exposes every multi-part component as flat named
+  exports only: the root is the bare component name and each part is `NamePart`, with shadcn-style
+  part names. Dialog exports `Dialog`, `DialogTrigger`, `DialogBackdrop`, `DialogContent`,
+  `DialogTitle`, `DialogDescription`, `DialogClose` and `DialogFooter`; Menu exports `Menu`,
+  `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuGroup`, `MenuGroupLabel`, `MenuRadioGroup`,
+  `MenuRadioItem`, `MenuRadioItemIndicator` and `MenuSeparator`; Select exports `Select`,
+  `SelectTrigger`, `SelectContent`, `SelectItem`, `SelectItemText`, `SelectItemIndicator`,
+  `SelectGroup` and `SelectGroupLabel`; HoverCard exports `HoverCard`, `HoverCardTrigger` and
+  `HoverCardContent`; Tabs exports `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent` and
+  `TabsIndicator`; Toast exports `ToastProvider`, `ToastAction` and `useToast`. Every part is
+  re-exported from the component `index.ts` and the package root. Props types follow the flat
+  names (`TabsProps`, `HoverCardProps`, `DialogTriggerProps`, `ToastProviderProps`, …). This is a
+  hard cut: namespace objects (`Object.assign`/object-literal component namespaces) and the old
+  aliases (`DialogRoot`, `MenuRoot`, `SelectRoot`, `HoverCardRoot`, `TabsRoot`, `TabsTab`, and the
+  old dotted names such as `Dialog.Trigger` and `Toast.useToast`) are removed without compatibility
+  aliases. `meta.parts` records the flat public part names. Deterministic enforcement lives in
+  `packages/react/scripts/check-components.mjs` (TypeScript AST export analysis plus active-file
+  legacy scan, with explicit historical-file exemptions), the repo-local
+  `bdesign/no-legacy-namespace-api` ESLint rule, and the docs/registry checks in
+  `apps/docs/scripts/check-docs.mjs`; negative fixture tests prove each gate fails on injected
+  violations. An explicitly run agent eval (`pnpm eval:api-shape`) grades candidate worktrees and
+  self-tests against a legacy-API candidate; it stays outside CI because it does not require a
+  model call.
+- **Alternative:** keep the Base UI-style namespace objects and add flat aliases beside them;
+  offer deprecation warnings or a codemod-only compatibility layer; keep namespace construction
+  but hide it behind a proxy; or rely on documentation and agent discipline without a static gate.
+- **Reason:** D37 ships two channels from the same component directories: the compiled npm package
+  and the shadcn source-copy registry. Shadcn consumers and agents already expect flat named part
+  imports, so namespaces forced a translation layer between the two channels and leaked Base UI's
+  namespace shape into bdesign's public API. Flat named exports make both channels identical,
+  tree-shake cleanly, and let an agent copy a usage example without learning a component-specific
+  namespace. Hard removal matches D36's precedent for `render`/`asChild`: a compatibility alias
+  would keep two names for every part, keep generated examples ambiguous, and make the gate unable
+  to tell old API from new. This supersedes D14 (the Toast hook no longer lives on a namespace) and
+  D3's namespace-shaped wrapper surface; D36 keeps `render` composition and React 19 ref-as-prop,
+  and D37's dual distribution model is the motivation. Visuals, accessibility and Base UI behavior
+  are unchanged.
+- **Cost:** this is a breaking public API migration. Consumers replace every namespace member
+  (`Dialog.Trigger` → `DialogTrigger`, `Menu.Item` → `MenuItem`, `Tabs.Tab` → `TabsTrigger`,
+  `Toast.useToast()` → `useToast()`, `Toast.Provider` → `ToastProvider`, …) and the removed aliases
+  (`DialogRoot` → `Dialog`, `TabsRootProps` → `TabsProps`, `HoverCardRootProps` → `HoverCardProps`)
+  with flat imports; there is no deprecated alias layer. All existing source, demos, tests, meta
+  examples, bilingual docs content, READMEs and generated registry output move together. The
+  `check-components` gate, ESLint rule and docs check reject namespace construction or legacy
+  syntax in active files; historical records (`DECISIONS.md`, `CHANGELOG.md`, changesets and
+  `content/{en,zh-CN}/changelog.json`) are exempt so release history stays accurate. `meta.parts`
+  for Tabs is added and Dialog/HoverCard/Select/Menu/Toast part lists are completed or flattened,
+  so docs overlays must stay in sync. The agent eval is an explicit command, not a CI dependency,
+  so it depends on a human or foreman running it against the target agent worktree.

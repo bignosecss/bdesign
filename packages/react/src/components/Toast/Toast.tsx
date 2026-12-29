@@ -15,6 +15,7 @@ export type ToastProviderProps = {
    */
   limit?: number;
 };
+export type ToastActionProps = ComponentProps<typeof Primitive.Action>;
 
 function ToastList() {
   const { toasts, close } = Primitive.useToastManager();
@@ -68,7 +69,7 @@ function ToastList() {
 }
 
 /** Place once near the app root. Renders the live region and the viewport. */
-function Provider({ children, timeout = 5000, limit = 3 }: ToastProviderProps) {
+function ToastProvider({ children, timeout = 5000, limit = 3 }: ToastProviderProps) {
   return (
     <Primitive.Provider timeout={timeout} limit={limit}>
       <Primitive.Portal>
@@ -81,7 +82,7 @@ function Provider({ children, timeout = 5000, limit = 3 }: ToastProviderProps) {
   );
 }
 
-function Action({ className, ref, ...props }: ComponentProps<typeof Primitive.Action>) {
+function ToastAction({ className, ref, ...props }: ToastActionProps) {
   return (
     <Primitive.Action
       ref={ref}
@@ -91,8 +92,6 @@ function Action({ className, ref, ...props }: ComponentProps<typeof Primitive.Ac
   );
 }
 
-export const Toast = {
-  Provider,
-  Action,
-  useToast: Primitive.useToastManager,
-};
+const useToast = Primitive.useToastManager;
+
+export { ToastAction, ToastProvider, useToast };

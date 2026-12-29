@@ -4,7 +4,7 @@ import { Avatar } from "@bdesign-react/Avatar";
 import { Badge } from "@bdesign-react/Badge";
 import { Button } from "@bdesign-react/Button";
 import { Dot } from "@bdesign-react/Dot";
-import { HoverCard } from "@bdesign-react/HoverCard";
+import { HoverCard, HoverCardTrigger, HoverCardContent } from "@bdesign-react/HoverCard";
 import { IconButton } from "@bdesign-react/IconButton";
 import { useState, type ReactNode } from "react";
 import { getShowcase } from "@/lib/content/showcase";
@@ -60,7 +60,7 @@ function MemberRow({
   return (
     <div className="flex items-center justify-between gap-2 rounded-lg bg-surface-raised p-2">
       <HoverCard>
-        <HoverCard.Trigger
+        <HoverCardTrigger
           render={
             <Button
               variant="ghost"
@@ -77,8 +77,8 @@ function MemberRow({
               {statusLabel}
             </span>
           </span>
-        </HoverCard.Trigger>
-        <HoverCard.Content className="w-64 p-3">
+        </HoverCardTrigger>
+        <HoverCardContent className="w-64 p-3">
           <p className="text-label-md text-content-primary">{name}</p>
           <p className="mt-1 text-body-sm text-content-secondary">{note}</p>
           <div className="mt-2">
@@ -86,7 +86,7 @@ function MemberRow({
               {role}
             </Badge>
           </div>
-        </HoverCard.Content>
+        </HoverCardContent>
       </HoverCard>
       {action}
     </div>

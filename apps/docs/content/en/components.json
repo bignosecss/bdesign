@@ -194,14 +194,15 @@
     ],
     "variants": {},
     "parts": {
-      "Select.Trigger": "Trigger button; shows the placeholder when nothing is selected.",
-      "Select.Content": "Portal + Positioner + Popup.",
-      "Select.Item": "One option; needs an ItemText to provide its text.",
-      "Select.ItemIndicator": "Selected indicator.",
-      "Select.Group": "Option group.",
-      "Select.GroupLabel": "Group heading."
+      "SelectTrigger": "Trigger button; shows the placeholder when nothing is selected.",
+      "SelectContent": "Portal + Positioner + Popup.",
+      "SelectItem": "One option; needs a SelectItemText to provide its text.",
+      "SelectItemText": "Visible label text of an option; provides the option's accessible text.",
+      "SelectItemIndicator": "Selected indicator.",
+      "SelectGroup": "Option group.",
+      "SelectGroupLabel": "Group heading."
     },
-    "example": "<Select defaultValue=\"todo\"><Select.Trigger aria-label=\"Status\" /><Select.Content><Select.Item value=\"todo\"><Select.ItemText>To do</Select.ItemText></Select.Item></Select.Content></Select>"
+    "example": "<Select defaultValue=\"todo\"><SelectTrigger aria-label=\"Status\" /><SelectContent><SelectItem value=\"todo\"><SelectItemText>To do</SelectItemText></SelectItem></SelectContent></Select>"
   },
   "textarea": {
     "description": "Multi-line text input.",
@@ -917,15 +918,18 @@
     ],
     "variants": {},
     "parts": {
-      "Menu.Trigger": "The control that opens the menu; supports render.",
-      "Menu.Content": "Portal + Positioner + Popup; accepts side, align, sideOffset, alignOffset, collisionPadding, and className.",
-      "Menu.Item": "One command; data-highlighted marks keyboard highlight.",
-      "Menu.Group": "Action group.",
-      "Menu.GroupLabel": "Group heading.",
-      "Menu.Separator": "Divider between groups."
+      "MenuTrigger": "The control that opens the menu; supports render.",
+      "MenuContent": "Portal + Positioner + Popup; accepts side, align, sideOffset, alignOffset, collisionPadding, and className.",
+      "MenuItem": "One command; data-highlighted marks keyboard highlight.",
+      "MenuGroup": "Action group.",
+      "MenuGroupLabel": "Group heading.",
+      "MenuRadioGroup": "Controlled single-select group; the caller owns value / onValueChange.",
+      "MenuRadioItem": "One radio option in the group, exposing menuitemradio and aria-checked; defaults to closeOnClick=false so the menu stays open for consecutive picks.",
+      "MenuRadioItemIndicator": "Check mark for the selected radio item.",
+      "MenuSeparator": "Divider between groups."
     },
-    "example": "<Menu><Menu.Trigger render={<Button />}>More</Menu.Trigger><Menu.Content><Menu.Item>Rename</Menu.Item></Menu.Content></Menu>",
-    "counterExample": "<Menu><Menu.Trigger>Status</Menu.Trigger><Menu.Content><Menu.Item>Done</Menu.Item></Menu.Content></Menu>"
+    "example": "<Menu><MenuTrigger render={<Button />}>More</MenuTrigger><MenuContent><MenuItem>Rename</MenuItem></MenuContent></Menu>",
+    "counterExample": "<Menu><MenuTrigger>Status</MenuTrigger><MenuContent><MenuItem>Done</MenuItem></MenuContent></Menu>"
   },
   "tabs": {
     "description": "Switches between sibling views; the base component handles roving tabindex and aria-controls.",
@@ -953,8 +957,14 @@
     "states": {
       "active": "data-active is set by the base component; do not hand-write the selected state."
     },
-    "example": "<Tabs defaultValue=\"daily\" variant=\"filled\"><Tabs.List><Tabs.Tab value=\"daily\">Daily</Tabs.Tab></Tabs.List><Tabs.Panel value=\"daily\">…</Tabs.Panel></Tabs>",
-    "counterExample": "<Tabs.Tab value=\"/settings\">Settings</Tabs.Tab>"
+    "example": "<Tabs defaultValue=\"daily\" variant=\"filled\"><TabsList><TabsTrigger value=\"daily\">Daily</TabsTrigger></TabsList><TabsContent value=\"daily\">…</TabsContent></Tabs>",
+    "counterExample": "<TabsTrigger value=\"/settings\">Settings</TabsTrigger>",
+    "parts": {
+      "TabsList": "Tab list container; applies the variant treatment.",
+      "TabsTrigger": "A tab control; selects its panel and joins roving tabindex.",
+      "TabsContent": "The panel shown for its matching tab value.",
+      "TabsIndicator": "Optional active indicator inside the tab list."
+    }
   },
   "dialog": {
     "description": "Modal dialog whose focus trap, Escape handling, scroll lock, and aria-modal come from the base component.",
@@ -976,18 +986,19 @@
     ],
     "variants": {},
     "parts": {
-      "Dialog.Trigger": "The control that opens the dialog; supports render.",
-      "Dialog.Content": "A combination of Portal + Backdrop + Popup.",
-      "Dialog.Title": "Required title; becomes the dialog's accessible name.",
-      "Dialog.Description": "Supporting text, associated as aria-describedby.",
-      "Dialog.Close": "Close control; supports render.",
-      "Dialog.Footer": "Footer action area."
+      "DialogTrigger": "The control that opens the dialog; supports render.",
+      "DialogBackdrop": "Scrim layer rendered behind the dialog content.",
+      "DialogContent": "A combination of Portal + Backdrop + Popup.",
+      "DialogTitle": "Required title; becomes the dialog's accessible name.",
+      "DialogDescription": "Supporting text, associated as aria-describedby.",
+      "DialogClose": "Close control; supports render.",
+      "DialogFooter": "Footer action area."
     },
-    "example": "<Dialog><Dialog.Trigger render={<Button />}>Delete</Dialog.Trigger><Dialog.Content><Dialog.Title>Delete this item?</Dialog.Title></Dialog.Content></Dialog>",
-    "counterExample": "<Dialog.Content>This action cannot be undone.</Dialog.Content>"
+    "example": "<Dialog><DialogTrigger render={<Button />}>Delete</DialogTrigger><DialogContent><DialogTitle>Delete this item?</DialogTitle></DialogContent></Dialog>",
+    "counterExample": "<DialogContent>This action cannot be undone.</DialogContent>"
   },
   "hover-card": {
-    "description": "Floating card shown on hover, focus, or click of its trigger; carries links, buttons, or option groups with keyboard entry, Escape, and focus-leave dismissal.",
+    "description": "Floating card shown on hover, focus, or click of its trigger; carries links, buttons, or option groups with keyboard entry, Escape, and focus-leave dismissal. The root manages open / defaultOpen / onOpenChange and focus handoff between trigger and card.",
     "registryDescription": "Floating card on hover, focus or click; holds links, buttons or options.",
     "whenToUse": "When supplementary information needs previewing without leaving the current context and users should be able to interact with links, buttons, or options inside the card.",
     "whenNotToUse": [
@@ -1017,12 +1028,11 @@
       "reduced-motion": "The popup transitions only opacity and scale; under prefers-reduced-motion it appears and disappears immediately."
     },
     "parts": {
-      "HoverCard": "Root component managing open / defaultOpen / onOpenChange and focus handoff between trigger and card.",
-      "HoverCard.Trigger": "Trigger that renders a button by default; supports render, delay, and closeDelay; exposes aria-expanded and aria-controls while open.",
-      "HoverCard.Content": "Portal + Positioner + Popup; accepts side, align, sideOffset, alignOffset, collisionPadding, and className."
+      "HoverCardTrigger": "Trigger that renders a button by default; supports render, delay, and closeDelay; exposes aria-expanded and aria-controls while open.",
+      "HoverCardContent": "Portal + Positioner + Popup; accepts side, align, sideOffset, alignOffset, collisionPadding, and className."
     },
-    "example": "<HoverCard><HoverCard.Trigger render={<Button />}>View definition</HoverCard.Trigger><HoverCard.Content><Text size=\"body-sm\">Shown when the trigger is hovered or focused.</Text></HoverCard.Content></HoverCard>",
-    "counterExample": "<HoverCard><HoverCard.Trigger><a>View definition</a></HoverCard.Trigger><HoverCard.Content role=\"tooltip\"><button>Action</button></HoverCard.Content></HoverCard>",
+    "example": "<HoverCard><HoverCardTrigger render={<Button />}>View definition</HoverCardTrigger><HoverCardContent><Text size=\"body-sm\">Shown when the trigger is hovered or focused.</Text></HoverCardContent></HoverCard>",
+    "counterExample": "<HoverCard><HoverCardTrigger><a>View definition</a></HoverCardTrigger><HoverCardContent role=\"tooltip\"><button>Action</button></HoverCardContent></HoverCard>",
     "limits": {
       "interactive": "The layer is interactive, not a tooltip; do not add role=tooltip.",
       "focus": "Opening on hover or focus does not steal focus; focus enters the card only when it has focusable controls and the user presses ArrowDown / ArrowUp or activates an already-open trigger again. Clicking a non-focusable area of the card focuses the card container; if focus is still inside the card when it closes, it returns to the trigger.",
@@ -1113,11 +1123,11 @@
     ],
     "variants": {},
     "parts": {
-      "Toast.Provider": "Placed once at the app root; contains the viewport and live region.",
-      "Toast.useToast": "Returns add / close / update / promise.",
-      "Toast.Action": "Optional action button."
+      "ToastProvider": "Placed once at the app root; contains the viewport and live region.",
+      "useToast": "Returns add / close / update / promise.",
+      "ToastAction": "Optional action button."
     },
-    "example": "<Toast.Provider><App /></Toast.Provider>; const toast = Toast.useToast(); toast.add({ title: \"Saved\" })"
+    "example": "<ToastProvider><App /></ToastProvider>; const toast = useToast(); toast.add({ title: \"Saved\" })"
   },
   "bubble": {
     "description": "Explicit message surface: a raised fill carries user turns, an outlined surface adds the default border; capped width without wrapping whole message rows.",

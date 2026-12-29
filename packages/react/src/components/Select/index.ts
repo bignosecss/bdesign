@@ -1,1 +1,18 @@
-export { Select, SelectContent, SelectItem, SelectRoot, type SelectTriggerProps } from "./Select";
+export {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectGroupLabel,
+  SelectItem,
+  SelectItemIndicator,
+  SelectItemText,
+  SelectTrigger,
+  type SelectContentProps,
+  type SelectGroupLabelProps,
+  type SelectGroupProps,
+  type SelectItemIndicatorProps,
+  type SelectItemProps,
+  type SelectItemTextProps,
+  type SelectProps,
+  type SelectTriggerProps,
+} from "./Select";

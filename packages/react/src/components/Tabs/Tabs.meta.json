@@ -34,7 +34,7 @@
   },
   "aliases": ["分段控件", "Segmented control"],
   "replaces": ["手写 aria-selected + 键盘方向键"],
-  "example": "<Tabs defaultValue=\"daily\" variant=\"filled\"><Tabs.List><Tabs.Tab value=\"daily\">日常</Tabs.Tab></Tabs.List><Tabs.Panel value=\"daily\">…</Tabs.Panel></Tabs>",
+  "example": "<Tabs defaultValue=\"daily\" variant=\"filled\"><TabsList><TabsTrigger value=\"daily\">日常</TabsTrigger></TabsList><TabsContent value=\"daily\">…</TabsContent></Tabs>",
   "tokens": [
     "--surface-muted",
     "--surface-default",
@@ -45,5 +45,11 @@
   "defaults": {
     "variant": "filled"
   },
-  "counterExample": "<Tabs.Tab value=\"/settings\">设置</Tabs.Tab>"
+  "counterExample": "<TabsTrigger value=\"/settings\">设置</TabsTrigger>",
+  "parts": {
+    "TabsList": "标签列表容器；承载 variant 外观。",
+    "TabsTrigger": "标签控件；选中对应面板并参与 roving tabindex。",
+    "TabsContent": "与对应标签值关联的面板。",
+    "TabsIndicator": "列表内可选的激活指示器。"
+  }
 }

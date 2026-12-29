@@ -430,7 +430,7 @@ const FAST_RULES = [
     id: "gates",
     label: "scripts / gates",
     match: (rel) =>
-      /^(?:scripts|tools)\//.test(rel) ||
+      /^(?:scripts|tools|evals)\//.test(rel) ||
       rel.startsWith("docs/architecture/") ||
       rel.startsWith(".github/") ||
       rel.startsWith(".githooks/") ||
@@ -452,6 +452,10 @@ const FAST_RULES = [
           "scripts/verify.test.mjs",
           "tools/eslint-plugin-bdesign/rules.test.mjs",
         ],
+      },
+      {
+        label: "node evals/api-shape/run.mjs --self-test",
+        argv: [process.execPath, "evals/api-shape/run.mjs", "--self-test"],
       },
       ...(paths.some((rel) => rel.startsWith("tools/") || rel === "eslint.config.mjs")
         ? [{ label: "pnpm lint", argv: [PNPM, "run", "lint"] }]

@@ -4,17 +4,26 @@ import { Select as Primitive } from "@base-ui/react/select";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
-const Root = Primitive.Root;
-
 const TRIGGER_CLASSES =
   "flex h-10 w-full items-center justify-between gap-2 rounded-md border border-border-control bg-input-bg px-3 text-body-md text-input-fg outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50";
 
+export type SelectProps = ComponentProps<typeof Primitive.Root>;
 export type SelectTriggerProps = ComponentProps<typeof Primitive.Trigger> & {
   /** Shown when no value is selected. */
   placeholder?: ReactNode;
 };
+export type SelectContentProps = ComponentProps<typeof Primitive.Popup>;
+export type SelectItemProps = ComponentProps<typeof Primitive.Item>;
+export type SelectItemTextProps = ComponentProps<typeof Primitive.ItemText>;
+export type SelectItemIndicatorProps = ComponentProps<typeof Primitive.ItemIndicator>;
+export type SelectGroupProps = ComponentProps<typeof Primitive.Group>;
+export type SelectGroupLabelProps = ComponentProps<typeof Primitive.GroupLabel>;
 
-function Trigger({
+function Select(props: SelectProps) {
+  return <Primitive.Root {...props} />;
+}
+
+function SelectTrigger({
   className,
   placeholder = "请选择",
   children,
@@ -49,7 +58,7 @@ function Trigger({
   );
 }
 
-function Content({ className, children, ref, ...props }: ComponentProps<typeof Primitive.Popup>) {
+function SelectContent({ className, children, ref, ...props }: SelectContentProps) {
   return (
     <Primitive.Portal>
       <Primitive.Positioner sideOffset={4} className="z-50">
@@ -72,7 +81,7 @@ function Content({ className, children, ref, ...props }: ComponentProps<typeof P
   );
 }
 
-function Item({ className, ref, ...props }: ComponentProps<typeof Primitive.Item>) {
+function SelectItem({ className, ref, ...props }: SelectItemProps) {
   return (
     <Primitive.Item
       ref={ref}
@@ -88,15 +97,11 @@ function Item({ className, ref, ...props }: ComponentProps<typeof Primitive.Item
   );
 }
 
-function ItemText({ className, ref, ...props }: ComponentProps<typeof Primitive.ItemText>) {
+function SelectItemText({ className, ref, ...props }: SelectItemTextProps) {
   return <Primitive.ItemText ref={ref} className={className as string} {...props} />;
 }
 
-function ItemIndicator({
-  className,
-  ref,
-  ...props
-}: ComponentProps<typeof Primitive.ItemIndicator>) {
+function SelectItemIndicator({ className, ref, ...props }: SelectItemIndicatorProps) {
   return (
     <Primitive.ItemIndicator ref={ref} className={className as string} {...props}>
       <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5">
@@ -113,11 +118,11 @@ function ItemIndicator({
   );
 }
 
-function Group({ className, ref, ...props }: ComponentProps<typeof Primitive.Group>) {
+function SelectGroup({ className, ref, ...props }: SelectGroupProps) {
   return <Primitive.Group ref={ref} className={cn("py-1", className as string)} {...props} />;
 }
 
-function GroupLabel({ className, ref, ...props }: ComponentProps<typeof Primitive.GroupLabel>) {
+function SelectGroupLabel({ className, ref, ...props }: SelectGroupLabelProps) {
   return (
     <Primitive.GroupLabel
       ref={ref}
@@ -127,14 +132,13 @@ function GroupLabel({ className, ref, ...props }: ComponentProps<typeof Primitiv
   );
 }
 
-export const Select = Object.assign(Root, {
-  Trigger,
-  Content,
-  Item,
-  ItemText,
-  ItemIndicator,
-  Group,
-  GroupLabel,
-});
-
-export { Content as SelectContent, Item as SelectItem, Root as SelectRoot };
+export {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectGroupLabel,
+  SelectItem,
+  SelectItemIndicator,
+  SelectItemText,
+  SelectTrigger,
+};

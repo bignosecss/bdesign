@@ -3,7 +3,17 @@
 import type { Ref } from "react";
 import { cn } from "../../lib/cn";
 import { Button } from "../Button/Button";
-import { Menu } from "../Menu/Menu";
+import {
+  Menu,
+  MenuTrigger,
+  MenuContent,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuRadioItemIndicator,
+  MenuSeparator,
+} from "../Menu/Menu";
 
 function ChevronIcon({ className }: { className?: string }) {
   return (
@@ -94,7 +104,7 @@ export function ModelSelector({
 
   return (
     <Menu disabled={disabled}>
-      <Menu.Trigger
+      <MenuTrigger
         ref={ref}
         disabled={disabled}
         aria-label={`${label}: ${visible}`}
@@ -109,12 +119,12 @@ export function ModelSelector({
       >
         <span className="min-w-0 truncate">{visible}</span>
         <ChevronIcon className="size-3 shrink-0 text-content-secondary" />
-      </Menu.Trigger>
-      <Menu.Content aria-label={label} align="start" collisionPadding={8} className="min-w-48">
+      </MenuTrigger>
+      <MenuContent aria-label={label} align="start" collisionPadding={8} className="min-w-48">
         {hasModels ? (
-          <Menu.Group>
-            <Menu.GroupLabel>{modelLabel}</Menu.GroupLabel>
-            <Menu.RadioGroup
+          <MenuGroup>
+            <MenuGroupLabel>{modelLabel}</MenuGroupLabel>
+            <MenuRadioGroup
               aria-label={modelLabel}
               value={model ?? ""}
               onValueChange={(next) => {
@@ -122,19 +132,19 @@ export function ModelSelector({
               }}
             >
               {modelOptions.map((option) => (
-                <Menu.RadioItem key={option.id} value={option.id} closeOnClick={false}>
+                <MenuRadioItem key={option.id} value={option.id} closeOnClick={false}>
                   <span className="min-w-0 flex-1 truncate">{option.label}</span>
-                  <Menu.RadioItemIndicator />
-                </Menu.RadioItem>
+                  <MenuRadioItemIndicator />
+                </MenuRadioItem>
               ))}
-            </Menu.RadioGroup>
-          </Menu.Group>
+            </MenuRadioGroup>
+          </MenuGroup>
         ) : null}
-        {hasModels && hasEfforts ? <Menu.Separator /> : null}
+        {hasModels && hasEfforts ? <MenuSeparator /> : null}
         {hasEfforts ? (
-          <Menu.Group>
-            <Menu.GroupLabel>{effortLabel}</Menu.GroupLabel>
-            <Menu.RadioGroup
+          <MenuGroup>
+            <MenuGroupLabel>{effortLabel}</MenuGroupLabel>
+            <MenuRadioGroup
               aria-label={effortLabel}
               value={effort ?? ""}
               onValueChange={(next) => {
@@ -142,15 +152,15 @@ export function ModelSelector({
               }}
             >
               {effortOptions.map((option) => (
-                <Menu.RadioItem key={option.id} value={option.id} closeOnClick={false}>
+                <MenuRadioItem key={option.id} value={option.id} closeOnClick={false}>
                   <span className="min-w-0 flex-1 truncate">{option.label}</span>
-                  <Menu.RadioItemIndicator />
-                </Menu.RadioItem>
+                  <MenuRadioItemIndicator />
+                </MenuRadioItem>
               ))}
-            </Menu.RadioGroup>
-          </Menu.Group>
+            </MenuRadioGroup>
+          </MenuGroup>
         ) : null}
-      </Menu.Content>
+      </MenuContent>
     </Menu>
   );
 }

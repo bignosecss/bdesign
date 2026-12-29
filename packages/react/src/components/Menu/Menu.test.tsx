@@ -3,18 +3,18 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/axe";
 import { Button } from "../Button/Button";
-import { Menu } from "./Menu";
+import { Menu, MenuTrigger, MenuContent, MenuItem } from "./Menu";
 
 describe("Menu", () => {
   it("opens and runs an item", async () => {
     const onSelect = vi.fn();
     render(
       <Menu>
-        <Menu.Trigger render={<Button />}>更多</Menu.Trigger>
-        <Menu.Content>
-          <Menu.Item onClick={onSelect}>重命名</Menu.Item>
-          <Menu.Item>删除</Menu.Item>
-        </Menu.Content>
+        <MenuTrigger render={<Button />}>更多</MenuTrigger>
+        <MenuContent>
+          <MenuItem onClick={onSelect}>重命名</MenuItem>
+          <MenuItem>删除</MenuItem>
+        </MenuContent>
       </Menu>,
     );
 
@@ -27,10 +27,10 @@ describe("Menu", () => {
   it("exposes menu semantics", async () => {
     render(
       <Menu>
-        <Menu.Trigger render={<Button />}>更多</Menu.Trigger>
-        <Menu.Content aria-label="项目操作">
-          <Menu.Item>重命名</Menu.Item>
-        </Menu.Content>
+        <MenuTrigger render={<Button />}>更多</MenuTrigger>
+        <MenuContent aria-label="项目操作">
+          <MenuItem>重命名</MenuItem>
+        </MenuContent>
       </Menu>,
     );
 
@@ -41,8 +41,8 @@ describe("Menu", () => {
   it("forwards positioner props to the menu content", async () => {
     render(
       <Menu>
-        <Menu.Trigger render={<Button />}>更多</Menu.Trigger>
-        <Menu.Content
+        <MenuTrigger render={<Button />}>更多</MenuTrigger>
+        <MenuContent
           side="bottom"
           align="end"
           sideOffset={8}
@@ -50,8 +50,8 @@ describe("Menu", () => {
           collisionPadding={8}
           aria-label="语言"
         >
-          <Menu.Item>简体中文</Menu.Item>
-        </Menu.Content>
+          <MenuItem>简体中文</MenuItem>
+        </MenuContent>
       </Menu>,
     );
 
@@ -64,9 +64,9 @@ describe("Menu", () => {
   it("renders link items as anchors", async () => {
     render(
       <Menu>
-        <Menu.Trigger render={<Button />}>语言</Menu.Trigger>
-        <Menu.Content aria-label="选择语言">
-          <Menu.Item
+        <MenuTrigger render={<Button />}>语言</MenuTrigger>
+        <MenuContent aria-label="选择语言">
+          <MenuItem
             render={
               <a
                 href="/zh/"
@@ -79,8 +79,8 @@ describe("Menu", () => {
             }
           >
             简体中文
-          </Menu.Item>
-        </Menu.Content>
+          </MenuItem>
+        </MenuContent>
       </Menu>,
     );
 
@@ -98,10 +98,10 @@ describe("Menu", () => {
   it("has no serious accessibility violations when open", async () => {
     render(
       <Menu>
-        <Menu.Trigger render={<Button />}>更多</Menu.Trigger>
-        <Menu.Content aria-label="项目操作">
-          <Menu.Item>重命名</Menu.Item>
-        </Menu.Content>
+        <MenuTrigger render={<Button />}>更多</MenuTrigger>
+        <MenuContent aria-label="项目操作">
+          <MenuItem>重命名</MenuItem>
+        </MenuContent>
       </Menu>,
     );
     await userEvent.click(screen.getByRole("button", { name: "更多" }));

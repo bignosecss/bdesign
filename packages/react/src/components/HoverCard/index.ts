@@ -1,9 +1,8 @@
 export {
   HoverCard,
   HoverCardContent,
-  HoverCardRoot,
   HoverCardTrigger,
   type HoverCardContentProps,
-  type HoverCardRootProps,
+  type HoverCardProps,
   type HoverCardTriggerProps,
 } from "./HoverCard";

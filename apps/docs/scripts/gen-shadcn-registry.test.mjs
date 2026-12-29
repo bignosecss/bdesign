@@ -29,9 +29,31 @@ import {
   topologicalSort,
   validateRegistry,
 } from "./gen-shadcn-registry.mjs";
+import { findLegacyNamespace } from "../../../tools/eslint-plugin-bdesign/lib/api-shape.mjs";
 
 const mdStateCss = readFileSync(join(REPO_DIR, "packages/react/src/md-state.css"), "utf8");
 const chatCss = readFileSync(join(REPO_DIR, "packages/react/src/chat.css"), "utf8");
+
+test("generated registry output rejects legacy namespace API (DECISIONS D48)", () => {
+  const registry = generateRegistry();
+  const offenders = [];
+  for (const [name, content] of registry.files) {
+    for (const finding of findLegacyNamespace(content)) {
+      offenders.push(`${name}:${finding.line}: ${finding.token}`);
+    }
+  }
+  assert.deepEqual(offenders, []);
+  assert.ok(
+    findLegacyNamespace("<Dialog.Trigger render={<Button />} />").some(
+      (finding) => finding.token === "Dialog.Trigger" && finding.replacement === "DialogTrigger",
+    ),
+  );
+  assert.ok(
+    findLegacyNamespace('"parts": { "Toast.useToast": "x" }').some(
+      (finding) => finding.token === "Toast.useToast" && finding.replacement === "useToast",
+    ),
+  );
+});
 
 test("slugify matches the shared component kebab-case rule", () => {
   assert.equal(slugify("Questionnaire"), "questionnaire");
