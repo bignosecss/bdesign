@@ -355,89 +355,95 @@ test.describe("docs information architecture", () => {
     await expect(page.locator("#next-steps")).toBeInViewport();
   });
 
-  test("component page shows breadcrumb, TOC anchors and previous/next pager", async ({ page }) => {
-    await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
+  test(
+    "component page shows breadcrumb, TOC anchors and previous/next pager",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
 
-    const headerNav = page.getByRole("banner").getByRole("navigation", { name: en.header.navAria });
-    await expect(headerNav.getByRole("link", { name: "Components" })).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
-    await expect(headerNav.getByRole("link", { name: "Documentation" })).not.toHaveAttribute(
-      "aria-current",
-      /.+/,
-    );
+      const headerNav = page
+        .getByRole("banner")
+        .getByRole("navigation", { name: en.header.navAria });
+      await expect(headerNav.getByRole("link", { name: "Components" })).toHaveAttribute(
+        "aria-current",
+        "true",
+      );
+      await expect(headerNav.getByRole("link", { name: "Documentation" })).not.toHaveAttribute(
+        "aria-current",
+        /.+/,
+      );
 
-    const breadcrumb = page.getByRole("navigation", { name: en.breadcrumbs.aria });
-    await expect(breadcrumb.getByRole("link", { name: "Documentation" })).toHaveAttribute(
-      "href",
-      "/docs/",
-    );
-    await expect(breadcrumb.getByRole("link", { name: "Components" })).toHaveAttribute(
-      "href",
-      "/docs/components/",
-    );
-    await expect(breadcrumb.getByRole("link", { name: "Button" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+      const breadcrumb = page.getByRole("navigation", { name: en.breadcrumbs.aria });
+      await expect(breadcrumb.getByRole("link", { name: "Documentation" })).toHaveAttribute(
+        "href",
+        "/docs/",
+      );
+      await expect(breadcrumb.getByRole("link", { name: "Components" })).toHaveAttribute(
+        "href",
+        "/docs/components/",
+      );
+      await expect(breadcrumb.getByRole("link", { name: "Button" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
 
-    await expect(page.getByRole("complementary", { name: en.sidebar.asideAria })).toBeVisible();
-    await expect(page.getByRole("complementary", { name: en.toc.title })).toBeVisible();
+      await expect(page.getByRole("complementary", { name: en.sidebar.asideAria })).toBeVisible();
+      await expect(page.getByRole("complementary", { name: en.toc.title })).toBeVisible();
 
-    const landmarkNames = await page.evaluate(() =>
-      [...document.querySelectorAll("aside[aria-label], nav[aria-label]")]
-        .filter((element) => element.getClientRects().length > 0)
-        .map((element) => element.getAttribute("aria-label")),
-    );
-    expect(new Set(landmarkNames).size).toBe(landmarkNames.length);
+      const landmarkNames = await page.evaluate(() =>
+        [...document.querySelectorAll("aside[aria-label], nav[aria-label]")]
+          .filter((element) => element.getClientRects().length > 0)
+          .map((element) => element.getAttribute("aria-label")),
+      );
+      expect(new Set(landmarkNames).size).toBe(landmarkNames.length);
 
-    const toc = page.getByRole("navigation", { name: en.toc.navAria });
-    const buttonTocLabels = [
-      "Installation",
-      "Usage",
-      "Examples",
-      "When to use",
-      "When not to use",
-      "Variants",
-      "Sizes",
-      "Props",
-      "Tokens used",
-      "Accessibility",
-      "Do / Don't",
-    ];
-    for (const label of buttonTocLabels) {
-      await expect(toc.getByRole("link", { name: label, exact: true })).toBeVisible();
-    }
-    expect(await toc.getByRole("link").allTextContents()).toEqual(buttonTocLabels);
-    await expect(toc.getByRole("link", { name: "Installation", exact: true })).toHaveAttribute(
-      "href",
-      "#installation",
-    );
-    await expect(toc.getByRole("link", { name: "Usage", exact: true })).toHaveAttribute(
-      "href",
-      "#usage",
-    );
-    await expect(toc.getByRole("link", { name: "Tones", exact: true })).toHaveCount(0);
-    await expect(toc.getByRole("link", { name: "Props" })).toHaveAttribute("href", "#props");
-    await expect(page.locator("#props")).toBeVisible();
-    await expect(page.locator("#installation")).toBeVisible();
-    await expect(page.locator("#install")).toHaveCount(0);
+      const toc = page.getByRole("navigation", { name: en.toc.navAria });
+      const buttonTocLabels = [
+        "Installation",
+        "Usage",
+        "Examples",
+        "When to use",
+        "When not to use",
+        "Variants",
+        "Sizes",
+        "Props",
+        "Tokens used",
+        "Accessibility",
+        "Do / Don't",
+      ];
+      for (const label of buttonTocLabels) {
+        await expect(toc.getByRole("link", { name: label, exact: true })).toBeVisible();
+      }
+      expect(await toc.getByRole("link").allTextContents()).toEqual(buttonTocLabels);
+      await expect(toc.getByRole("link", { name: "Installation", exact: true })).toHaveAttribute(
+        "href",
+        "#installation",
+      );
+      await expect(toc.getByRole("link", { name: "Usage", exact: true })).toHaveAttribute(
+        "href",
+        "#usage",
+      );
+      await expect(toc.getByRole("link", { name: "Tones", exact: true })).toHaveCount(0);
+      await expect(toc.getByRole("link", { name: "Props" })).toHaveAttribute("href", "#props");
+      await expect(page.locator("#props")).toBeVisible();
+      await expect(page.locator("#installation")).toBeVisible();
+      await expect(page.locator("#install")).toHaveCount(0);
 
-    const pager = page.getByRole("navigation", { name: en.pager.navAria });
-    await expect(pager.getByRole("link", { name: /Previous/ })).toHaveAttribute(
-      "href",
-      "/docs/components/text/",
-    );
-    await expect(pager.getByRole("link", { name: /Next/ })).toHaveAttribute(
-      "href",
-      "/docs/components/icon-button/",
-    );
+      const pager = page.getByRole("navigation", { name: en.pager.navAria });
+      await expect(pager.getByRole("link", { name: /Previous/ })).toHaveAttribute(
+        "href",
+        "/docs/components/text/",
+      );
+      await expect(pager.getByRole("link", { name: /Next/ })).toHaveAttribute(
+        "href",
+        "/docs/components/icon-button/",
+      );
 
-    await toc.getByRole("link", { name: "Tokens used" }).click();
-    await expect(page).toHaveURL(/#tokens$/);
-    await expect(page.locator("#tokens")).toBeInViewport();
-  });
+      await toc.getByRole("link", { name: "Tokens used" }).click();
+      await expect(page).toHaveURL(/#tokens$/);
+      await expect(page.locator("#tokens")).toBeInViewport();
+    },
+  );
 
   test("component page Installation switches CLI/Manual, package managers, files and styles", async ({
     page,

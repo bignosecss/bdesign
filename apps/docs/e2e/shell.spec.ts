@@ -13,59 +13,61 @@ const PROFILE_URL = "https://github.com/bignosecss";
 const GITHUB_URL = "https://github.com/bignosecss/bdesign";
 
 test.describe("site shell", () => {
-  test("desktop header exposes the shared navigation and minimal footer", async ({ page }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
+  test(
+    "desktop header exposes the shared navigation and minimal footer",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      await page.goto("/", { waitUntil: "networkidle" });
 
-    const header = page.getByRole("banner");
-    await expect(header.getByRole("link", { name: EN.wordmark.homeAria })).toHaveAttribute(
-      "href",
-      "/",
-    );
-    await expect(header.getByRole("link", { name: /^Version v.+ changelog$/ })).toHaveAttribute(
-      "href",
-      "/docs/resources/changelog/",
-    );
-
-    const nav = header.getByRole("navigation", { name: EN.header.navAria });
-    const primaryNav = EN_ROUTES.primaryNav;
-    expect(primaryNav.map((item) => item.label)).toEqual([
-      "Documentation",
-      "Components",
-      "Foundations",
-    ]);
-    await expect(nav.getByRole("link")).toHaveCount(primaryNav.length);
-    for (const item of primaryNav) {
-      await expect(nav.getByRole("link", { name: item.label, exact: true })).toHaveAttribute(
+      const header = page.getByRole("banner");
+      await expect(header.getByRole("link", { name: EN.wordmark.homeAria })).toHaveAttribute(
         "href",
-        item.href,
+        "/",
       );
-    }
-    await expect(header.getByRole("link", { name: "AI Elements", exact: true })).toHaveCount(0);
+      await expect(header.getByRole("link", { name: /^Version v.+ changelog$/ })).toHaveAttribute(
+        "href",
+        "/docs/resources/changelog/",
+      );
 
-    await expect(header.getByRole("button", { name: EN.search.triggerLabel })).toBeVisible();
-    await expect(header.getByRole("link", { name: EN.header.githubAria })).toHaveAttribute(
-      "href",
-      "https://github.com/bignosecss/bdesign",
-    );
-    // The approved prototype simplifies the desktop header: quick start lives in
-    // the hero and the mobile menu, not as a second header CTA.
-    await expect(header.getByRole("link", { name: "Get started", exact: true })).toHaveCount(0);
+      const nav = header.getByRole("navigation", { name: EN.header.navAria });
+      const primaryNav = EN_ROUTES.primaryNav;
+      expect(primaryNav.map((item) => item.label)).toEqual([
+        "Documentation",
+        "Components",
+        "Foundations",
+      ]);
+      await expect(nav.getByRole("link")).toHaveCount(primaryNav.length);
+      for (const item of primaryNav) {
+        await expect(nav.getByRole("link", { name: item.label, exact: true })).toHaveAttribute(
+          "href",
+          item.href,
+        );
+      }
+      await expect(header.getByRole("link", { name: "AI Elements", exact: true })).toHaveCount(0);
 
-    const footer = page.getByRole("contentinfo");
-    await expect(footer).toContainText(
-      `${EN.footer.beforeAuthor}${EN.footer.author}${EN.footer.between}${EN.footer.source}${EN.footer.afterSource}`,
-    );
-    await expect(footer.getByRole("link", { name: EN.footer.author, exact: true })).toHaveAttribute(
-      "href",
-      PROFILE_URL,
-    );
-    await expect(footer.getByRole("link", { name: EN.footer.source, exact: true })).toHaveAttribute(
-      "href",
-      GITHUB_URL,
-    );
-    await expect(footer.getByRole("link")).toHaveCount(2);
-    await expect(footer.getByRole("navigation")).toHaveCount(0);
-  });
+      await expect(header.getByRole("button", { name: EN.search.triggerLabel })).toBeVisible();
+      await expect(header.getByRole("link", { name: EN.header.githubAria })).toHaveAttribute(
+        "href",
+        "https://github.com/bignosecss/bdesign",
+      );
+      // The approved prototype simplifies the desktop header: quick start lives in
+      // the hero and the mobile menu, not as a second header CTA.
+      await expect(header.getByRole("link", { name: "Get started", exact: true })).toHaveCount(0);
+
+      const footer = page.getByRole("contentinfo");
+      await expect(footer).toContainText(
+        `${EN.footer.beforeAuthor}${EN.footer.author}${EN.footer.between}${EN.footer.source}${EN.footer.afterSource}`,
+      );
+      await expect(
+        footer.getByRole("link", { name: EN.footer.author, exact: true }),
+      ).toHaveAttribute("href", PROFILE_URL);
+      await expect(
+        footer.getByRole("link", { name: EN.footer.source, exact: true }),
+      ).toHaveAttribute("href", GITHUB_URL);
+      await expect(footer.getByRole("link")).toHaveCount(2);
+      await expect(footer.getByRole("navigation")).toHaveCount(0);
+    },
+  );
 
   test("desktop header controls share the 40px touch target and center line", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });

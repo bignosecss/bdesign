@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdesign.bignose.xyz/schemas/component-meta.json",
+  "title": "bdesign component metadata",
+  "description": "Contract for packages/react/src/components/<Name>/<Name>.meta.json: required fields, field types and the exact allowed key set. Content/render freshness and variant parity are checked by check-components.mjs.",
+  "type": "object",
+  "required": [
+    "name",
+    "category",
+    "status",
+    "since",
+    "description",
+    "whenToUse",
+    "whenNotToUse",
+    "variants",
+    "limits",
+    "aliases",
+    "replaces",
+    "example",
+    "tokens"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Z][A-Za-z0-9]*$"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "Typography",
+        "Actions",
+        "Forms",
+        "Content",
+        "Conversation",
+        "Navigation",
+        "Overlays",
+        "Feedback"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1
+    },
+    "since": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "whenToUse": {
+      "type": "string",
+      "minLength": 1
+    },
+    "whenNotToUse": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["case", "useInstead"],
+        "additionalProperties": false,
+        "properties": {
+          "case": {
+            "type": "string",
+            "minLength": 1
+          },
+          "useInstead": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "variants": {
+      "$ref": "#/$defs/descriptionMap"
+    },
+    "sizes": {
+      "$ref": "#/$defs/descriptionMap"
+    },
+    "tones": {
+      "$ref": "#/$defs/descriptionMap"
+    },
+    "states": {
+      "$ref": "#/$defs/descriptionMap"
+    },
+    "parts": {
+      "$ref": "#/$defs/descriptionMap"
+    },
+    "limits": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/metaValue"
+      }
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "replaces": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "example": {
+      "type": "string",
+      "minLength": 1
+    },
+    "counterExample": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tokens": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^--[a-z][a-z0-9-]*$"
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": {
+        "type": ["string", "number", "boolean"]
+      }
+    }
+  },
+  "$defs": {
+    "descriptionMap": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "metaValue": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/metaValue"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/metaValue"
+          }
+        }
+      ]
+    }
+  }
+}

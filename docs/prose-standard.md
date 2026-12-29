@@ -2,7 +2,8 @@
 
 What docs, comments, JSDoc, metadata and visible copy must say, and where each fact lives. This is
 guidance, not a script or checklist: apply judgment, and documented gates still apply
-(`pnpm check`, `pnpm test`, `pnpm test:e2e`; [`AGENTS.md`](../AGENTS.md) stays the rules).
+(`pnpm verify:pr`, `pnpm test:e2e`; [`AGENTS.md`](../AGENTS.md) stays the rules and
+[`docs/verification.md`](verification.md) owns the command table).
 
 Use for docs, comments, JSDoc, metadata and UI copy. Not for code review, a code diff, or token and
 spec values: fix a wrong value at its owner (`DESIGN.md` or code), not the text.
@@ -44,7 +45,9 @@ Add or restore prose when code, types and structure omit a required contract.
   side effects, ownership, timing, cancellation.
 - **Metadata prose** (`*.meta.json`): `description`, `whenNotToUse`, `parts`, `limits` are the
   rendered contract; real behavior and limits only: no planning phases, version-bound limits or
-  missing components. Meta copy is Chinese: keep its language, then regenerate.
+  missing components. The machine-readable contract is
+  `packages/react/scripts/meta.schema.json`; meta copy is Chinese: keep its language, then
+  regenerate.
 - **Internal comments:** invariants, ordering, ownership, reduced-motion constraints, surprising
   failures.
 - **Module comments:** role, dependencies, responsibilities, non-obvious choices, linked owner.
@@ -72,14 +75,16 @@ Add or restore prose when code, types and structure omit a required contract.
 1. Confirm scope, branch and base; if scope is missing, report and stop. Default mode is
    automatic: apply clear edits when authorized and report borderline cases without asking; an
    interactive pass asks before editing; audits report only.
-2. Read the owning code/document and gate first: `AGENTS.md`, `DESIGN.md`, `check-components.mjs`,
-   `scripts/check-context.mjs`.
+2. Read the owning code/document and gate first: `AGENTS.md`, `docs/verification.md`, `DESIGN.md`,
+   `packages/react/scripts/check-components.mjs`, `scripts/check-context.mjs`, and the matching
+   ESLint rule in `tools/eslint-plugin-bdesign/`.
 3. Inspect the whole scope; search and count candidates, then judge semantically.
 4. Classify candidates keep, add, trim, restore, restructure or defer; never manufacture edits.
 5. Fix the owner first, regenerate derivatives with repo scripts; re-check analogous passages;
    confirm no excluded or generated file was hand-edited.
-6. Run `pnpm check` and `pnpm test`; also `pnpm lint:design` for `DESIGN.md`, and `pnpm test:e2e`
-   (after `pnpm docs:build`) before changing visible copy. Run `git diff --check`.
+6. Run `pnpm verify:fast` while editing and `pnpm verify:pr` before finishing; also `pnpm lint:design`
+   for `DESIGN.md`, and full `pnpm test:e2e` (after `pnpm docs:build`; `pnpm test:e2e:smoke` for a
+   quick subset) before changing visible copy. Run `git diff --check`.
 7. Report as specified under Report format.
 
 ## Borderline decisions

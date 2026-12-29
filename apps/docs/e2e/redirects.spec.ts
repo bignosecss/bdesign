@@ -65,26 +65,34 @@ test.describe("permanent redirects from legacy paths", () => {
     });
   }
 
-  test("every redirect target is a 200 page (one hop, no chain)", async ({ request }) => {
-    for (const [, target] of LEGACY_REDIRECTS) {
-      const response = await request.get(target, { maxRedirects: 0 });
-      expect(response.status(), target).toBe(200);
-    }
-  });
+  test(
+    "every redirect target is a 200 page (one hop, no chain)",
+    { tag: "@smoke" },
+    async ({ request }) => {
+      for (const [, target] of LEGACY_REDIRECTS) {
+        const response = await request.get(target, { maxRedirects: 0 });
+        expect(response.status(), target).toBe(200);
+      }
+    },
+  );
 
-  test("a browser lands on the Chinese migrated docs route", async ({ page }) => {
-    await page.goto("/components/dialog/");
-    await expect(page).toHaveURL(/\/zh\/docs\/components\/dialog\/$/);
-    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-    await expect(page.getByRole("heading", { name: "Dialog", level: 1 })).toBeVisible();
-    await expect(page.getByRole("main")).toContainText(
-      routeContent("zh-CN", "/docs/components/dialog").description,
-    );
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-      "href",
-      "https://bdesign.bignose.xyz/zh/docs/components/dialog/",
-    );
-  });
+  test(
+    "a browser lands on the Chinese migrated docs route",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      await page.goto("/components/dialog/");
+      await expect(page).toHaveURL(/\/zh\/docs\/components\/dialog\/$/);
+      await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+      await expect(page.getByRole("heading", { name: "Dialog", level: 1 })).toBeVisible();
+      await expect(page.getByRole("main")).toContainText(
+        routeContent("zh-CN", "/docs/components/dialog").description,
+      );
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+        "href",
+        "https://bdesign.bignose.xyz/zh/docs/components/dialog/",
+      );
+    },
+  );
 
   test("renamed component pages redirect within their locale in one hop", async ({ request }) => {
     for (const [from, to] of Object.entries(RENAMED_COMPONENTS)) {

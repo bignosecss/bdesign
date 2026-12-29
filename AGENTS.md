@@ -14,53 +14,31 @@ decisions and skills live in [docs/README.md](docs/README.md).
 - `apps/docs` — Next.js static documentation site (root export at
   https://bdesign.bignose.xyz/). `apps/docs/AGENTS.md`, maintained by Next.js, applies inside it.
 
-## Commands
+## Verification
 
-| Command                   | What it proves                                                                      |
-| ------------------------- | ----------------------------------------------------------------------------------- |
-| `pnpm check`              | tokens, components, docs, registry, translations, context hygiene, DESIGN lint      |
-| `pnpm check:translations` | locale parity, no TODO_EN, English demos, no CJK on English HTML                    |
-| `pnpm test`               | token round-trip, component unit/axe tests, registry CLI smoke, SEO gate tests      |
-| `pnpm build`              | publishable package builds plus packed artifact verification                        |
-| `pnpm docs:build`         | static docs, Pagefind, bilingual parity, postbuild out/r registry check             |
-| `pnpm test:e2e`           | Playwright visual, motion and typography regression tests (needs a built docs site) |
-| `pnpm test:architecture`  | architecture, page freshness, exports (`ffprobe`; re-render: Chrome + `ffmpeg`)     |
-| `pnpm seo:gate`           | local export empirical SEO/GEO gate: G1–G7 incl. lab CWV and schema validation      |
-| `pnpm lint`               | ESLint                                                                              |
-| `pnpm format:check`       | Prettier                                                                            |
-
-A change is not finished until every command above passes. Do not use `test.skip` to get a green
-run.
+[docs/verification.md](docs/verification.md) is the canonical matrix, command table, hook/CI
+contract and rule-to-gate mapping. Run `pnpm verify:edit` (T0; `--staged` for staged files) after
+every edit, `pnpm verify:fast` (T1) before committing or pushing, `pnpm verify:pr` (T2) before a PR,
+and `pnpm verify:release` (T3) before a release. `pnpm hooks:install` enables the native pre-commit
+hook; CI is authoritative. A change is done when T0/T1 pass locally, T2 passes before the PR, and
+CI's full gate including full e2e passes before merge; release adds
+`pnpm seo:gate --validator-ssh <host>` with a reachable validator host. Never use `test.skip` to get
+a green run; when a gate fails, fix the source, never the gate.
 
 ## Invariants
 
-`pnpm check` enforces most of these; when it fails, fix the source, never the gate.
-
 - `DESIGN.md` is the only token source. Never hand-edit `packages/tokens/src/*`; edit `DESIGN.md`
   and run `pnpm build`.
-- Generated docs files `apps/docs/lib/registry.ts`, `demo-map.ts` and `pattern-registry.ts` are
-  refreshed with `pnpm --filter @pterosaurscannotfly/docs registry`; never hand-edit them.
-- Components expose roles (`variant`, `size`, `tone`, `state`), never style props such as `color`,
-  `padding` or `fontSize` declared on `*Props`; `pnpm check` rejects those (inherited HTML attributes
-  are not checked). Never use raw colors (`#hex`, `rgb()`, `hsl()`, `oklch()`) or primitive utilities
-  in app or component source; use semantic or component tokens.
+- Generated docs files under `apps/docs/lib/` and `apps/docs/content/generated/` are refreshed
+  with `pnpm --filter @pterosaurscannotfly/docs registry`; never hand-edit them (list in `docs/README.md`).
 - Every component directory ships `Component.tsx`, `Component.meta.json`, `Component.demo.tsx`,
-  `Component.test.tsx`, `index.ts`; metadata and source agree in both directions (`pnpm check`
-  cross-checks `variant`, `size`, `tone`).
+  `Component.test.tsx`, `index.ts`; metadata satisfies `packages/react/scripts/meta.schema.json`
+  and agrees with source in both directions.
+- Consume colors, typography and motion through semantic or component tokens; per-file TS/TSX rules
+  live in the repo-local ESLint plugin (`pnpm lint`), with the rule-to-gate map in
+  [docs/verification.md](docs/verification.md).
 - Durable docs belong in the [docs map](docs/README.md), one fact per home. Plans, phase reports
   and status notes stay in git history and issues, not in tracked docs.
-
-## Tailwind v4 motion rules
-
-- Tailwind v4 compiles `scale-*`, `translate-*`, `rotate-*` to independent `scale`, `translate`,
-  `rotate` properties, not `transform`. Name the property that changes
-  (`transition-[opacity,scale]`, `transition-[opacity,translate]`); `transition-[opacity,transform]`
-  animates nothing.
-- Every overlay (`Menu`, `Select`, `Dialog`, `Toast`) and anything using `data-[starting-style]`
-  must honour `prefers-reduced-motion: reduce`: add `motion-reduce:transition-none` and neutralise
-  `data-[starting-style]` scale/translate/opacity so it appears/disappears without fade or
-  transform. `apps/docs/e2e/motion.spec.ts` is the behavioural regression gate; `pnpm check`
-  statically checks the transition property and reduced-motion classes.
 
 ## Modern Web Guidance
 

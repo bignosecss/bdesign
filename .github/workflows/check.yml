@@ -25,8 +25,29 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm test
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm docs:build
+      - name: Install ffmpeg for architecture export checks
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: pnpm test:architecture
       # The full empirical `pnpm seo:gate --validator-ssh <host>` (G1–G7, including
       # 10 URLs × 5 mobile Lighthouse runs) is the local/pre-deploy launch gate.
       # Lab CWV thresholds are deliberately not run on shared GitHub runners:
