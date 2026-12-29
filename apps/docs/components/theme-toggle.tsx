@@ -1,20 +1,24 @@
 "use client";
 
-import { HoverCard, HoverCardTrigger, HoverCardContent } from "@bdesign-react/HoverCard";
 import { IconButton } from "@bdesign-react/IconButton";
+import {
+  Menu,
+  MenuContent,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuRadioItemIndicator,
+  MenuTrigger,
+} from "@bdesign-react/Menu";
 import { useTheme } from "next-themes";
-import { useEffect, useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useState } from "react";
 import { getUi } from "@/lib/content/ui";
-import { cn } from "@/lib/cn";
 import { formatMessage } from "@/lib/i18n";
 import { useLocale } from "@/lib/use-locale";
 
 const MODES = ["system", "light", "dark"] as const;
 type Mode = (typeof MODES)[number];
-
-/** Short open delay keeps the header control responsive; the close delay lets the pointer travel into the card. */
-const OPEN_DELAY = 180;
-const CLOSE_DELAY = 220;
 
 function ModeIcon({ mode }: { mode: Mode }) {
   if (mode === "system") {
@@ -51,28 +55,12 @@ function ModeIcon({ mode }: { mode: Mode }) {
   );
 }
 
-function CheckIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
-      <path
-        d="M3.5 8.5 6.5 11.5 12.5 4.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 /**
- * Header theme control. The trigger icon reflects the current mode (system
- * half-circle, light sun, dark moon) and hovering, focusing or clicking it
- * opens a card with three native radio options that call `setTheme`
- * immediately. Arrows move and select, Space selects natively, and Enter
- * selects a focused radio as an extra convenience. The site starts on
- * `system`, matching the OS setting; SSR renders the system state and the
+ * Header theme menu. The trigger icon reflects the current mode (system
+ * half-circle, light sun, dark moon). Clicking or pressing Enter, Space or
+ * ArrowDown opens a menu whose three radio items call `setTheme` immediately
+ * and show the selected mode with accent text and a check. The site starts
+ * on `system`, matching the OS setting; SSR renders the system state and the
  * stored theme is reflected after mount.
  */
 export function ThemeToggle() {
@@ -80,7 +68,6 @@ export function ThemeToggle() {
   const locale = useLocale();
   const ui = getUi(locale);
   const [mounted, setMounted] = useState(false);
-  const titleId = useId();
 
   useEffect(() => setMounted(true), []);
 
@@ -91,18 +78,9 @@ export function ThemeToggle() {
     dark: ui.theme.dark,
   };
 
-  const handleGroupKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Enter" || event.defaultPrevented || event.nativeEvent.isComposing) return;
-    const radio = event.target;
-    if (!(radio instanceof HTMLInputElement) || radio.type !== "radio") return;
-    if (!MODES.includes(radio.value as Mode)) return;
-    event.preventDefault();
-    setTheme(radio.value as Mode);
-  };
-
   return (
-    <HoverCard>
-      <HoverCardTrigger
+    <Menu>
+      <MenuTrigger
         render={
           <IconButton
             label={formatMessage(ui.theme.triggerAria, { mode: labels[mode] })}
@@ -110,49 +88,37 @@ export function ThemeToggle() {
             size="sm"
           />
         }
-        delay={OPEN_DELAY}
-        closeDelay={CLOSE_DELAY}
       >
         <ModeIcon mode={mode} />
-      </HoverCardTrigger>
-      <HoverCardContent side="bottom" align="end" sideOffset={8} className="w-56">
-        <div
-          role="radiogroup"
-          aria-labelledby={titleId}
-          onKeyDown={handleGroupKeyDown}
-          className="flex flex-col gap-0.5"
-        >
-          <span id={titleId} className="px-2.5 pt-1.5 pb-1 text-label-sm text-content-secondary">
-            {ui.theme.title}
-          </span>
-          {MODES.map((option) => {
-            const selected = mode === option;
-            return (
-              <label
-                key={option}
-                className={cn(
-                  "flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-2.5 text-label-md transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring",
-                  selected
-                    ? "bg-accent-container text-accent-container-foreground"
-                    : "text-content-primary hover:bg-surface-raised",
-                )}
-              >
-                <input
-                  type="radio"
-                  name="theme"
+      </MenuTrigger>
+      <MenuContent side="bottom" align="end" sideOffset={8} collisionPadding={8}>
+        <MenuGroup>
+          <MenuGroupLabel>{ui.theme.title}</MenuGroupLabel>
+          <MenuRadioGroup
+            value={mode}
+            onValueChange={(next) => {
+              if (typeof next === "string" && MODES.includes(next as Mode)) {
+                setTheme(next as Mode);
+              }
+            }}
+          >
+            {MODES.map((option) => {
+              const selected = mode === option;
+              return (
+                <MenuRadioItem
+                  key={option}
                   value={option}
-                  checked={selected}
-                  onChange={() => setTheme(option)}
-                  className="sr-only"
-                />
-                <ModeIcon mode={option} />
-                <span className="min-w-0 flex-1">{labels[option]}</span>
-                {selected ? <CheckIcon /> : null}
-              </label>
-            );
-          })}
-        </div>
-      </HoverCardContent>
-    </HoverCard>
+                  className={selected ? "text-accent-text" : undefined}
+                >
+                  <ModeIcon mode={option} />
+                  <span className="min-w-0 flex-1">{labels[option]}</span>
+                  <MenuRadioItemIndicator />
+                </MenuRadioItem>
+              );
+            })}
+          </MenuRadioGroup>
+        </MenuGroup>
+      </MenuContent>
+    </Menu>
   );
 }

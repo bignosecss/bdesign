@@ -888,3 +888,35 @@ loop, or a third consumer package needs shared pipelines.
   for Tabs is added and Dialog/HoverCard/Select/Menu/Toast part lists are completed or flattened,
   so docs overlays must stay in sync. The agent eval is an explicit command, not a CI dependency,
   so it depends on a human or foreman running it against the target agent worktree.
+
+## D49 — Header theme control is a click Menu with radio rows (2026-12-29)
+
+- **Choice:** the docs header theme control (`apps/docs/components/theme-toggle.tsx`) is a Base UI
+  `Menu`: `MenuTrigger` renders the existing `IconButton` (`variant="ghost"`, `size="sm"`),
+  `MenuContent` opens below the trigger (`side="bottom"`, `align="end"`, `sideOffset={8}`,
+  `collisionPadding={8}`), and the body is `MenuGroup` with `MenuGroupLabel` for the title plus
+  `MenuRadioGroup`, `MenuRadioItem` and `MenuRadioItemIndicator` for System, Light and Dark. It
+  inherits the Menu geometry — 176px minimum width, 28px `body-sm` rows, `surface-muted`
+  highlight — and marks the checked row with `text-accent-text` and the 14px indicator, matching
+  the header language menu. The trigger keeps `aria-haspopup="menu"`, `aria-expanded` and the
+  `Theme: {mode}` accessible name. The menu opens only on click, Enter, Space, ArrowDown or
+  ArrowUp (never hover); arrow keys move focus and highlight without changing the mode; Enter or
+  Space selects immediately; Escape closes back to the trigger; and the selected row stays open
+  (`closeOnClick` default `false`). `theme-toggle.spec.ts` asserts the no-hover contract, the
+  keyboard path and that the theme panel width and row metrics equal the language menu's.
+- **Alternative:** keep the HoverCard and resize its hand-written radio rows to 28px; keep
+  hover-to-open on the HoverCard; use `Select` or an inline segmented radio group; keep a fixed
+  `w-56` panel and 40px `label-md` rows as a docs-only override.
+- **Reason:** the HoverCard version used a fixed 224px panel, 40px `label-md` rows and an
+  `accent.container` selected fill, while the sibling language menu rendered 176px, 28px
+  `body-sm` rows with accent text and a check — two overlay contracts in one header. D38 already
+  fixes menu rows at the default 28px rather than a taller docs-only override, and `Menu` already
+  ships radio parts used by `ModelSelector`. A click-opened menu also matches how theme pickers
+  work across docs sites and removes the accidental hover-open between the language and GitHub
+  controls, while native `menuitemradio` semantics and APG menu-button keyboard behavior replace
+  the custom hover-card keyboard layer.
+- **Cost:** the theme control no longer opens on hover or focus, and arrow keys no longer change
+  the mode as they move (Enter or Space selects); the custom `CheckIcon` and manual radio
+  `onKeyDown` handler are deleted, so `theme-toggle.spec.ts` is rewritten around `menu`, `group`
+  and `menuitemradio` roles; the panel is about 60px taller than the language menu because it
+  carries the group title and a third option.
