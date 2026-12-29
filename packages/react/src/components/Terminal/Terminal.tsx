@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type Ref } from "react";
+import { type Ref } from "react";
 import { cn } from "../../lib/cn";
 import { TOOL_STATUS_LABEL, type ToolStatus } from "../../lib/chat-shared";
+import { CopyButton } from "../../lib/copy-button";
 import { Trace } from "../Trace/Trace";
 
 export type TerminalLabels = {
@@ -40,47 +41,6 @@ export type TerminalProps = {
   ref?: Ref<HTMLDivElement>;
 };
 
-const COPY_RESET_MS = 2000;
-
-function CopyIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 shrink-0">
-      <rect
-        x="5.5"
-        y="5.5"
-        width="7"
-        height="8"
-        rx="1.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.25"
-      />
-      <path
-        d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v6A1.5 1.5 0 0 0 4 10.5h.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 shrink-0">
-      <path
-        d="M3.5 8.5l3 3 6-6.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 function Caret() {
   return (
     <span
@@ -114,41 +74,7 @@ export function Terminal({
   const ariaText = labels?.ariaLabel ?? copyText;
   const prompt = labels?.prompt ?? "$";
   const statusText = labels?.status?.[status] ?? TOOL_STATUS_LABEL[status];
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
-  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-  useEffect(
-    () => () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    },
-    [],
-  );
-
   const displayCommand = command.endsWith("\n") ? command.slice(0, -1) : command;
-
-  const report = (ok: boolean) => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    setState(ok ? "copied" : "failed");
-    timerRef.current = setTimeout(() => setState("idle"), COPY_RESET_MS);
-  };
-
-  const copy = async () => {
-    let ok = true;
-    try {
-      if (typeof navigator === "undefined" || !navigator.clipboard) {
-        throw new Error("clipboard unavailable");
-      }
-      await navigator.clipboard.writeText(displayCommand);
-    } catch {
-      ok = false;
-    }
-    report(ok);
-  };
-
-  const copied = state === "copied";
-  const failed = state === "failed";
-  const visibleLabel = copied ? copiedText : failed ? failedText : copyText;
-  const ariaLabel = copied ? copiedText : failed ? failedText : ariaText;
 
   return (
     <div
@@ -165,40 +91,10 @@ export function Terminal({
         meta={statusText}
         collapsible={false}
         action={
-          <span className="inline-flex shrink-0 items-center">
-            <button
-              type="button"
-              onClick={copy}
-              aria-label={ariaLabel}
-              className={cn(
-                "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-full px-2 text-label-sm whitespace-nowrap",
-                "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-                copied
-                  ? "text-accent-text"
-                  : failed
-                    ? "text-error-base"
-                    : "text-content-secondary hover:bg-surface-raised-high hover:text-content-primary",
-              )}
-            >
-              {copied ? <CheckIcon /> : <CopyIcon />}
-              <span className="grid justify-items-center">
-                <span className="invisible col-start-1 row-start-1" aria-hidden="true">
-                  {copyText}
-                </span>
-                <span className="invisible col-start-1 row-start-1" aria-hidden="true">
-                  {copiedText}
-                </span>
-                <span className="invisible col-start-1 row-start-1" aria-hidden="true">
-                  {failedText}
-                </span>
-                <span className="col-start-1 row-start-1">{visibleLabel}</span>
-              </span>
-            </button>
-            <span role="status" aria-live="polite" className="sr-only">
-              {copied ? copiedText : failed ? failedText : ""}
-            </span>
-          </span>
+          <CopyButton
+            text={displayCommand}
+            labels={{ copy: copyText, copied: copiedText, failed: failedText, ariaLabel: ariaText }}
+          />
         }
       >
         <div className="flex min-w-0 flex-col gap-2 rounded-md bg-surface-raised p-3 font-mono text-code text-content-primary">

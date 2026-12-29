@@ -39,7 +39,9 @@ describe("Terminal", () => {
     expect(button.querySelector(":scope > span")).toHaveClass("justify-items-center");
     await userEvent.click(button);
     expect(writeText).toHaveBeenCalledWith("pnpm test src/sync");
-    await waitFor(() => expect(button).toHaveAccessibleName("Copied"));
+    await waitFor(() => expect(button).toHaveAccessibleName("Copied: Copy command"));
+    expect(button).toHaveAttribute("data-copy-state", "copied");
+    expect(button).toHaveClass("text-accent-text");
     expect(screen.getByRole("status")).toHaveTextContent("Copied");
   });
 
@@ -67,7 +69,9 @@ describe("Terminal", () => {
     expect(screen.getByText("失败")).toBeInTheDocument();
     const button = screen.getByRole("button", { name: "复制命令" });
     await userEvent.click(button);
-    await waitFor(() => expect(button).toHaveAccessibleName("复制失败"));
+    await waitFor(() => expect(button).toHaveAccessibleName("复制失败: 复制命令"));
+    expect(button).toHaveAttribute("data-copy-state", "failed");
+    expect(button).toHaveClass("text-error-base");
     expect(screen.getByRole("status")).toHaveTextContent("复制失败");
     expect(button).toBeEnabled();
   });

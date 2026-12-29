@@ -9,56 +9,8 @@ import { cn } from "@/lib/cn";
 import { formatMessage } from "@/lib/i18n";
 import { siteUrl } from "@/lib/site";
 import { useCopyState } from "@/lib/use-copy";
+import { CheckIcon, CopyIcon, ErrorIcon, copyText } from "./copy-button";
 import { useLocale } from "@/lib/use-locale";
-
-function CopyIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
-      <rect
-        x="5.5"
-        y="5.5"
-        width="7"
-        height="8"
-        rx="1.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.25"
-      />
-      <path
-        d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v6A1.5 1.5 0 0 0 4 10.5h.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
-      <path
-        d="M3.5 8.5l3 3 6-6.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function ErrorIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
-      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M8 4.75v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="8" cy="11" r="0.75" fill="currentColor" />
-    </svg>
-  );
-}
 
 function ChevronIcon() {
   return (
@@ -132,7 +84,7 @@ function ExternalIcon() {
 export function CopyPageButton({ mdHref }: { mdHref: string }) {
   const locale = useLocale();
   const ui = getUi(locale);
-  const { state, announcement, report } = useCopyState(2000, 4000);
+  const { state, announcement, report } = useCopyState(2000);
   const cached = useRef<string | undefined>(undefined);
   const pending = useRef<Promise<string> | undefined>(undefined);
   const copied = state === "copied";
@@ -164,7 +116,7 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
     let ok = true;
     try {
       const markdown = await loadMarkdown();
-      await navigator.clipboard.writeText(markdown);
+      ok = await copyText(markdown);
     } catch {
       ok = false;
     }
@@ -184,10 +136,18 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
         variant="tonal"
         size="md"
         onClick={handleCopy}
+        data-copy-state={state}
+        data-copy-size="button"
         className={cn("min-w-36", failed && "text-error-base")}
         aria-description={failed ? ui.copyPage.retryAria : undefined}
       >
-        {copied ? <CheckIcon /> : failed ? <ErrorIcon /> : <CopyIcon />}
+        {copied ? (
+          <CheckIcon className="size-4 shrink-0" />
+        ) : failed ? (
+          <ErrorIcon className="size-4 shrink-0" />
+        ) : (
+          <CopyIcon className="size-4 shrink-0" />
+        )}
         <span>{label}</span>
       </Button>
       <span aria-hidden="true" className="w-px shrink-0 self-stretch bg-border-default" />

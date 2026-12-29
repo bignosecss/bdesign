@@ -789,3 +789,50 @@ loop, or a third consumer package needs shared pipelines.
   `localStorage`; CJK phrase matching uses a bigram heuristic instead of a full segmenter; search
   results open in the current tab (options are not native links). No new runtime dependency or
   hosted service was added.
+
+## D47 — Copy actions share one compact contract (2026-12-28)
+
+- **Choice:** one shared copy core lives in `packages/react/src/lib/copy-button.tsx` (shipped as a
+  `registry:lib` item): it owns the only `navigator.clipboard` writer (`copyText`), the shared
+  `useCopyFeedback` timer/announcement hook, the compact 28px action classes, the copy/check/error
+  glyphs, stacked idle/copied/failed labels, `data-copy-state` / `data-copy-size="compact"` and the
+  `CopyButton` component. `CodeBlock` and `Terminal` import it directly. The docs
+  `apps/docs/components/copy-button.tsx` is a localization adapter over that core (localized labels
+  and aria templates); `apps/docs/lib/use-copy.ts` wraps the shared feedback hook; `CopyPage`,
+  `DesignMdCopy` and the home token swatches use that hook and `copyText`; the preview frame,
+  `CodeBlock` copy action and pattern answer/stack-trace actions render the shared `CopyButton`.
+  Page-level `CopyPage` / `DesignMdCopy` keep their `Button` roles (`tonal` / `filled` `md`, 48px)
+  and role ink, with the same glyphs, labels, failure visibility, timers and status contract.
+  Coarse pointers grow compact targets to 44px. `scripts/check-copy-contract.mjs` (in `pnpm check`)
+  rejects clipboard writes, deprecated copy `execCommand`, `data-copy-size="compact"` or
+  `data-copy-state` without the shared hook outside the core,
+  `apps/docs/e2e/copy-consistency.spec.ts` checks computed metrics/colors/failure/width across the
+  docs, preview, package component and page-level scenarios, and `docs/README.md` maps the task to
+  this record and core. `DESIGN.md` is unchanged: it already defines the color roles; copy is docs
+  chrome plus component-local states, not a design-system primitive. This supersedes D45's bespoke
+  preview copy controls and D25's fixed-width label heuristic.
+- **Alternative:** record copy actions in `DESIGN.md` (removed after review: it is docs chrome, not
+  a primitive or token source); keep separate docs and package implementations with matching class
+  strings; forbid `Button`/class names with a generic lint rule instead of one shared core plus a
+  focused contract gate; unify copied ink on `success.base`; or recolor `tonal` / `filled` copy
+  buttons with `accent.text`.
+- **Reason:** a scan found ten independent copy implementations with four feedback colors (accent,
+  none, icon-only check, role ink), two failure presentations (hidden aria label vs visible failed
+  label), three sizes (28px compact, 40px preview `Button`, 48px page `Button`), fixed-width slack
+  driven by label character count and duplicated clipboard/timer/announcement code. The D45 preview
+  redesign added a bespoke pill and then removed its success color during the ghost correction,
+  which surfaced the drift. The existing `CodeBlock` / `Terminal` metadata contract was the widest
+  implementation base, so the system standardizes on its compact metrics and `accent.text` success /
+  `error.base` failure inks; `Button`-role page actions keep their role ink so contrast stays inside
+  the shared Button color contract, and `success.*` stays for outcome states rather than copy
+  chrome. Single implementation plus an executable static gate and browser contract test remove the
+  drift surface that prose alone could not protect; gate errors name the shared core so an agent can
+  repair mechanically.
+- **Cost:** every copy confirmation on compact inline controls is accent pink, not green; page-level
+  copy buttons still do not recolor on success (icon and label swap only); compact targets render
+  28px tall and only grow to 44px on coarse pointers; package `CodeBlock` / `Terminal` aria-labels
+  now prefix the state (`Copied: Copy code`) instead of switching to the bare state label, so their
+  unit and e2e assertions update; docs imports the package-internal core through a workspace-relative
+  path (`apps/docs/components/copy-button.tsx`), so moving the package core file moves that import;
+  the registry now ships four `registry:lib` items; and any future copy surface must extend the
+  shared core instead of hand-building compact markup, otherwise `pnpm check` fails.

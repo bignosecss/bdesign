@@ -15,24 +15,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-
-function CopyIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-4"
-    >
-      <rect x="5.5" y="5.5" width="7" height="8" rx="1.5" />
-      <path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v6A1.5 1.5 0 0 0 4 10.5h.5" />
-    </svg>
-  );
-}
+import { CopyButton } from "@/components/copy-button";
 
 function RetryIcon() {
   return (
@@ -55,28 +38,16 @@ function RetryIcon() {
 export const BasicAnswer = () => {
   const controller = useScriptedScenario(TRANSITIONS);
   const [value, setValue] = useState("");
-  const [copied, setCopied] = useState(false);
   const [answerKey, setAnswerKey] = useState(0);
   const step = controller.step;
   const finished = step >= TRANSITIONS.length;
   const streaming = step === 2 && !controller.reducedMotion;
 
   useEffect(() => {
-    setCopied(false);
     setAnswerKey(0);
   }, [controller.run]);
 
-  const copyAnswer = async () => {
-    try {
-      await navigator.clipboard.writeText(ANSWER_PLAIN);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
-  };
-
   const retryAnswer = () => {
-    setCopied(false);
     setAnswerKey((value) => value + 1);
   };
 
@@ -116,15 +87,7 @@ export const BasicAnswer = () => {
                 label="助手回答"
                 actions={
                   <>
-                    <IconButton
-                      label={copied ? "已复制" : "复制回答"}
-                      variant="ghost"
-                      size="sm"
-                      className="size-7"
-                      onClick={copyAnswer}
-                    >
-                      <CopyIcon />
-                    </IconButton>
+                    <CopyButton iconOnly text={ANSWER_PLAIN} ariaLabel="复制回答" />
                     <IconButton
                       label="重试"
                       variant="ghost"

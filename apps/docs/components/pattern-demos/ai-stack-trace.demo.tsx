@@ -1,7 +1,6 @@
 "use client";
 
 import { Bubble } from "@bdesign-react/Bubble";
-import { Button } from "@bdesign-react/Button";
 import { Chat } from "@bdesign-react/Chat";
 import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
@@ -9,12 +8,13 @@ import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
 import { StackTrace, type StackFrame } from "@bdesign-react/StackTrace";
 import { Trace } from "@bdesign-react/Trace";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   ScenarioStage,
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
+import { CopyButton } from "@/components/copy-button";
 
 const FRAMES: StackFrame[] = [
   { function: "retrySync", file: "src/lib/sync.ts", line: 42, column: 18 },
@@ -22,44 +22,20 @@ const FRAMES: StackFrame[] = [
   { function: "main", file: "src/main.ts", line: 4, column: 1 },
 ];
 const ERROR_TEXT = "TypeError: 无法读取 undefined 的 sync 属性";
+const TRACE_PLAIN = [
+  ERROR_TEXT,
+  ...FRAMES.map(
+    (frame) =>
+      `  at ${frame.function} (${frame.file}:${frame.line}${frame.column ? `:${frame.column}` : ""})`,
+  ),
+].join("\n");
 const TRANSITIONS = [{ delay: 900 }, { delay: 1500 }, { delay: 1700 }];
 
 export const StackTraceFlow = () => {
   const controller = useScriptedScenario(TRANSITIONS);
   const [value, setValue] = useState("");
-  const [copied, setCopied] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const step = controller.step;
   const fixed = step >= 3;
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    setValue("");
-    setCopied(false);
-  }, [controller.run]);
-
-  const copyTrace = async () => {
-    const text = [
-      ERROR_TEXT,
-      ...FRAMES.map(
-        (frame) =>
-          `  at ${frame.function} (${frame.file}:${frame.line}${frame.column ? `:${frame.column}` : ""})`,
-      ),
-    ].join("\n");
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => setCopied(false), 2000);
-  };
 
   return (
     <ScenarioStage slug="stack-trace" title="堆栈" controller={controller}>
@@ -99,16 +75,7 @@ export const StackTraceFlow = () => {
                     error={ERROR_TEXT}
                     frames={FRAMES}
                     meta="3 帧"
-                    action={
-                      <>
-                        <Button variant="text" size="xs" onClick={copyTrace}>
-                          {copied ? "已复制" : "复制堆栈"}
-                        </Button>
-                        <span role="status" aria-live="polite" className="sr-only">
-                          {copied ? "堆栈已复制" : ""}
-                        </span>
-                      </>
-                    }
+                    action={<CopyButton text={TRACE_PLAIN} label="复制堆栈" ariaLabel="复制堆栈" />}
                   />
                 ) : null}
                 {step >= 2 ? (

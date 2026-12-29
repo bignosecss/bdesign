@@ -60,7 +60,9 @@ test.describe("batch three patterns and components", () => {
     await expect(group.locator("[data-stack-frame]")).toHaveCount(3);
 
     await group.getByRole("button", { name: "Copy trace" }).click();
-    await expect(group.getByRole("button", { name: "Copied" })).toBeVisible();
+    const copiedTrace = group.getByRole("button", { name: "Copied: Copy trace" });
+    await expect(copiedTrace).toBeVisible();
+    await expect(copiedTrace).toHaveClass(/text-accent-text/);
     expect(
       await page.evaluate(
         () => (window as unknown as { __copiedTrace?: string }).__copiedTrace ?? "",

@@ -1325,7 +1325,9 @@ test.describe("wave one patterns", () => {
     );
     expect(copyRadius).toBeGreaterThan(1000);
     await copy.click();
-    await expect(assistant.getByRole("button", { name: "Copied" })).toBeVisible();
+    const copied = assistant.getByRole("button", { name: "Copied: Copy answer" });
+    await expect(copied).toBeVisible();
+    await expect(copied).toHaveClass(/text-accent-text/);
     expect(
       await page.evaluate(
         () => (window as unknown as { __copiedText?: string }).__copiedText ?? "",

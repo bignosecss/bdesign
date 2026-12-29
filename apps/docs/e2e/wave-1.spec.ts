@@ -135,7 +135,7 @@ test.describe("new Conversation components", () => {
     const copy = running.getByRole("button");
     await expect(copy).toHaveAccessibleName("Copy command");
     await copy.press("Enter");
-    await expect(copy).toHaveAccessibleName("Copied");
+    await expect(copy).toHaveAccessibleName("Copied: Copy command");
     await expect(running.getByRole("status")).toHaveText("Copied");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("pnpm test src/sync");
     const width = await copy.evaluate((node) => node.getBoundingClientRect().width);

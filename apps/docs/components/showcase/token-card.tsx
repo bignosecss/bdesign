@@ -3,30 +3,14 @@
 import { cn } from "@/lib/cn";
 import { getShowcase } from "@/lib/content/showcase";
 import { formatMessage, localePath } from "@/lib/i18n";
+import { useCopyState } from "@/lib/use-copy";
 import { useLocale } from "@/lib/use-locale";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { CheckIcon, copyText } from "@/components/copy-button";
 import { ShowcaseTile, focusRing, stateTransition } from "./tile";
 
 export type TokenSwatch = { token: string; label: string };
 export type TypeSpecimen = { token: string; className: string; sample: string };
-
-/** Page-wide last message; screen readers skip identical consecutive status text. */
-let lastAnnouncement = "";
-
-function CheckIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3">
-      <path
-        d="M3.5 8.5l3 3 6-6.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 export function TokenCard({
   swatches,
@@ -37,31 +21,19 @@ export function TokenCard({
 }) {
   const locale = useLocale();
   const copy = getShowcase(locale).token;
-  const [status, setStatus] = useState("");
+  const { state, announcement, report } = useCopyState(2000);
   const [copied, setCopied] = useState<string | null>(null);
-  const timer = useRef<number | undefined>(undefined);
+  const status = announcement;
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (state === "idle") setCopied(null);
+  }, [state]);
 
   async function copyToken(token: string) {
     const value = `var(${token})`;
-    let message: string;
-    try {
-      await navigator.clipboard.writeText(value);
-      message = formatMessage(copy.copiedStatus, { token });
-      setCopied(token);
-    } catch {
-      message = copy.failedStatus;
-      setCopied(null);
-    }
-    if (message === lastAnnouncement) message += "\u00A0";
-    lastAnnouncement = message;
-    setStatus(message);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      setStatus("");
-      setCopied(null);
-    }, 2000);
+    const ok = await copyText(value);
+    setCopied(ok ? token : null);
+    report(ok, ok ? formatMessage(copy.copiedStatus, { token }) : copy.failedStatus);
   }
 
   return (
@@ -98,8 +70,8 @@ export function TokenCard({
                     style={{ backgroundColor: `var(${swatch.token})` }}
                   />
                   {isCopied ? (
-                    <span className="relative rounded-full bg-surface-default p-0.5 text-content-primary">
-                      <CheckIcon />
+                    <span className="relative rounded-full bg-surface-default p-0.5 text-accent-text">
+                      <CheckIcon className="size-3 shrink-0" />
                     </span>
                   ) : null}
                 </button>
@@ -143,9 +115,9 @@ export function TokenCard({
                   {isCopied ? (
                     <span
                       aria-hidden="true"
-                      className="absolute top-1.5 right-1.5 rounded-full bg-surface-default p-0.5 text-content-primary"
+                      className="absolute top-1.5 right-1.5 rounded-full bg-surface-default p-0.5 text-accent-text"
                     >
-                      <CheckIcon />
+                      <CheckIcon className="size-3 shrink-0" />
                     </span>
                   ) : null}
                 </button>
@@ -154,7 +126,14 @@ export function TokenCard({
           })}
         </ul>
 
-        <p role="status" aria-live="polite" className="min-h-4 text-body-sm text-content-secondary">
+        <p
+          role="status"
+          aria-live="polite"
+          className={cn(
+            "min-h-4 text-body-sm",
+            state === "failed" ? "text-error-base" : "text-content-secondary",
+          )}
+        >
           {status}
         </p>
       </div>

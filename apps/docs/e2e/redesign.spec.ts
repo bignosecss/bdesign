@@ -55,7 +55,9 @@ test.describe("copy controls and collapsed code", () => {
       name: /Copied: Copy dependency install command: Button/,
     });
     await expect(copiedButton).toHaveCount(1);
-    expect(await copiedButton.locator("span").allInnerTexts()).toEqual(["Copied"]);
+    expect(await copiedButton.locator("span.col-start-1:not(.invisible)").allInnerTexts()).toEqual([
+      "Copied",
+    ]);
     const status = row.getByRole("status");
     await expect(status).toHaveText("Copied");
     expect(
