@@ -10,6 +10,24 @@ function isComponentImplementation(filename) {
   );
 }
 
+function isBdesignComponentImport(source, imported) {
+  if (!source) return false;
+  if (
+    source === "@pterosaurscannotfly/bdesign-react" ||
+    source.startsWith("@pterosaurscannotfly/bdesign-react/") ||
+    source === "@bdesign-react" ||
+    source.startsWith("@bdesign-react/")
+  ) {
+    return true;
+  }
+  if (!source.startsWith(".")) return false;
+  const base = source
+    .replace(/\.(?:tsx?|jsx?)$/, "")
+    .split("/")
+    .pop();
+  return base === imported;
+}
+
 function isObjectAssign(node) {
   return (
     node.type === "CallExpression" &&
@@ -48,6 +66,7 @@ export default {
     const filename = context.filename ?? context.getFilename?.() ?? "";
     const componentFile = isComponentImplementation(filename);
     const reportedAliasRanges = new Set();
+    const importedAliases = new Map();
 
     const reportAlias = (node, name) => {
       const range = node.range ?? [node.start, node.end];
@@ -82,16 +101,35 @@ export default {
       return false;
     };
 
+    const componentFor = (name) => {
+      if (COMPONENT_SET.has(name)) return name;
+      return importedAliases.get(name);
+    };
+
     return {
+      ImportDeclaration(node) {
+        const source = typeof node.source?.value === "string" ? node.source.value : "";
+        for (const specifier of node.specifiers ?? []) {
+          if (specifier.type !== "ImportSpecifier") continue;
+          const imported = specifier.imported?.name ?? specifier.imported?.value;
+          const local = specifier.local?.name;
+          if (!local || !COMPONENT_SET.has(imported) || local === imported) continue;
+          if (!isBdesignComponentImport(source, imported)) continue;
+          importedAliases.set(local, imported);
+        }
+      },
       MemberExpression(node) {
         if (node.computed) return;
         if (node.object?.type !== "Identifier" || node.property?.type !== "Identifier") return;
-        if (!COMPONENT_SET.has(node.object.name)) return;
-        reportMember(node, node.object.name, node.property.name);
+        const component = componentFor(node.object.name);
+        if (!component) return;
+        reportMember(node, component, node.property.name);
       },
       JSXMemberExpression(node) {
-        if (node.object?.type !== "JSXIdentifier" || !COMPONENT_SET.has(node.object.name)) return;
-        reportMember(node, node.object.name, node.property.name);
+        if (node.object?.type !== "JSXIdentifier") return;
+        const component = componentFor(node.object.name);
+        if (!component) return;
+        reportMember(node, component, node.property.name);
       },
       Identifier(node) {
         if (Object.hasOwn(LEGACY_FLAT_ALIASES, node.name)) reportAlias(node, node.name);
@@ -101,6 +139,11 @@ export default {
       },
       CallExpression(node) {
         if (!componentFile || !isObjectAssign(node)) return;
+        const declarator = node.parent;
+        if (declarator?.type !== "VariableDeclarator" || declarator.init !== node) return;
+        const declaration = declarator.parent;
+        if (declaration?.type !== "VariableDeclaration") return;
+        if (declaration.parent?.type !== "ExportNamedDeclaration") return;
         context.report({ node, messageId: "namespaceConstruction" });
       },
       ExportNamedDeclaration(node) {

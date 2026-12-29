@@ -8,6 +8,16 @@
 
 export const COMPONENT_NAMES = ["Dialog", "Menu", "Select", "HoverCard", "Tabs", "Toast"];
 
+/**
+ * Components whose public root export is not the bare component name. Toast is a provider and
+ * hook pair with no bare `Toast` component; `ToastProvider` is its root.
+ */
+export const ROOT_EXPORT_NAMES = { Toast: "ToastProvider" };
+
+export function rootExportName(componentName) {
+  return ROOT_EXPORT_NAMES[componentName] ?? componentName;
+}
+
 /** Removed namespace members and their flat named replacements. */
 export const LEGACY_MEMBER_MAP = {
   "Dialog.Root": "Dialog",

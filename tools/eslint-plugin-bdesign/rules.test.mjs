@@ -633,6 +633,9 @@ describe("bdesign/no-legacy-namespace-api", () => {
       usage(
         `export const copy = Object.assign({}, { label: "Allowed outside component source" });`,
       ),
+      implementation(`const merged = Object.assign({}, { label: "Local helper" });
+        export function Demo() { return merged; }
+        export const demoVariants = "flat";`),
     ],
     invalid: [
       {
@@ -668,6 +671,30 @@ describe("bdesign/no-legacy-namespace-api", () => {
           {
             message:
               /"Toast\.useToast" is a removed namespace member \(DECISIONS D48\).*"useToast"/,
+          },
+        ],
+      },
+      {
+        ...usage(`import { Dialog as D } from "@bdesign-react/Dialog";
+          export function Demo() {
+            return <D.Trigger />;
+          }`),
+        errors: [
+          {
+            message:
+              /bdesign\/no-legacy-namespace-api: "Dialog\.Trigger" is a removed namespace member \(DECISIONS D48\).*"DialogTrigger"/,
+          },
+        ],
+      },
+      {
+        ...usage(`import { Menu as M } from "@bdesign-react/Menu";
+          export function Demo() {
+            return M.Content;
+          }`),
+        errors: [
+          {
+            message:
+              /"Menu\.Content" is a removed namespace member \(DECISIONS D48\).*"MenuContent"/,
           },
         ],
       },

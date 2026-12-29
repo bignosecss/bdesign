@@ -11,6 +11,7 @@ import {
   isAllowedValueExport,
   isLegacyExportName,
   isPartExportName,
+  rootExportName,
 } from "../../../tools/eslint-plugin-bdesign/lib/api-shape.mjs";
 
 function initializerKind(node) {
@@ -28,11 +29,13 @@ function initializerKind(node) {
   return "other";
 }
 
-function hasExportModifier(node) {
+function hasModifier(node, kind) {
   if (!ts.canHaveModifiers(node)) return false;
-  return (ts.getModifiers(node) ?? []).some(
-    (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
-  );
+  return (ts.getModifiers(node) ?? []).some((modifier) => modifier.kind === kind);
+}
+
+function hasExportModifier(node) {
+  return hasModifier(node, ts.SyntaxKind.ExportKeyword);
 }
 
 /**
@@ -70,9 +73,15 @@ export function parseExports(source, fileName) {
         }
       }
     } else if (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) {
-      if (statement.name && hasExportModifier(statement)) {
+      const line = lineOf(statement.name ?? statement);
+      if (hasModifier(statement, ts.SyntaxKind.DefaultKeyword)) {
+        problems.push({
+          line,
+          message: "default export is not allowed — use flat named exports (DECISIONS D48)",
+        });
+      } else if (statement.name && hasExportModifier(statement)) {
         values.set(statement.name.text, {
-          line: lineOf(statement.name),
+          line,
           kind: "other",
           localName: statement.name.text,
         });
@@ -118,6 +127,13 @@ export function parseExports(source, fileName) {
           const exportedName = element.name.text;
           const localName = element.propertyName ? element.propertyName.text : exportedName;
           const line = lineOf(element);
+          if (exportedName === "default") {
+            problems.push({
+              line,
+              message: "default export is not allowed — use flat named exports (DECISIONS D48)",
+            });
+            continue;
+          }
           if (element.isTypeOnly || statement.isTypeOnly) {
             types.set(exportedName, { line, localName, moduleSource });
             continue;
@@ -168,6 +184,10 @@ export function validateComponentApi({
     errors.push(
       `${modulePath}: component module must use explicit flat named exports, not export * (DECISIONS D48)`,
     );
+  }
+  const rootName = rootExportName(componentName);
+  if (!mod.values.has(rootName)) {
+    errors.push(`${modulePath}: missing flat root export "${rootName}" (DECISIONS D48)`);
   }
   for (const name of mod.values.keys()) {
     if (!isAllowedValueExport(componentName, name)) {
@@ -243,9 +263,9 @@ export function validateComponentApi({
         `${indexPath}:${info.line}: exported type "${name}" was removed — use the flat part type name (DECISIONS D48)`,
       );
     }
-    if (!mod.types.has(info.localName) && !mod.values.has(info.localName)) {
+    if (!mod.types.has(info.localName)) {
       errors.push(
-        `${indexPath}:${info.line}: re-exports type "${info.localName}" which ${componentName}.tsx does not export (DECISIONS D48)`,
+        `${indexPath}:${info.line}: re-exports type "${info.localName}" which ${componentName}.tsx does not export as a type (DECISIONS D48)`,
       );
     }
   }
@@ -256,6 +276,11 @@ export function validateComponentApi({
     for (const [name, info] of mod.types) {
       if (!publicTypes.has(name)) publicTypes.set(name, info);
     }
+  }
+  if (!publicValues.has(rootName)) {
+    errors.push(
+      `${indexPath}: root export "${rootName}" is missing from the component index (DECISIONS D48)`,
+    );
   }
 
   const metaParts =
@@ -330,6 +355,11 @@ export function validateComponentApi({
     }
   }
   const rootHas = (name) => rootStar || rootExplicit.has(name);
+  if (!rootHas(rootName)) {
+    errors.push(
+      `packages/react/src/index.ts: root "${rootName}" is not reachable from the package root — export it from ./components/${componentName} (DECISIONS D48)`,
+    );
+  }
   for (const part of partNames) {
     if (!rootHas(part)) {
       errors.push(

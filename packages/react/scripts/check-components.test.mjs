@@ -185,4 +185,103 @@ test("gate rejects parts that are missing from the root barrel and default expor
     defaultErrors.some((error) => /default export is not allowed/.test(error)),
     defaultErrors.join("\n"),
   );
+
+  const defaultFunction = validFixture();
+  defaultFunction.moduleSource = `export default function Widget() { return null; }
+export function WidgetTrigger() { return null; }
+export function WidgetContent() { return null; }
+`;
+  const defaultFunctionErrors = validateComponentApi(defaultFunction);
+  assert.ok(
+    defaultFunctionErrors.some((error) => /default export is not allowed/.test(error)),
+    defaultFunctionErrors.join("\n"),
+  );
+
+  const defaultAlias = validFixture();
+  defaultAlias.moduleSource = `${validFixture().moduleSource}\nexport { Widget as default };\n`;
+  const defaultAliasErrors = validateComponentApi(defaultAlias);
+  assert.ok(
+    defaultAliasErrors.some((error) => /default export is not allowed/.test(error)),
+    defaultAliasErrors.join("\n"),
+  );
+});
+
+test("gate requires the flat root export in module, index and root barrel", () => {
+  const missingRoot = validFixture();
+  missingRoot.moduleSource = `export type WidgetProps = { children?: unknown };
+export function WidgetTrigger() { return null; }
+export function WidgetContent() { return null; }
+`;
+  missingRoot.indexSource = `export {
+  WidgetTrigger,
+  WidgetContent,
+  type WidgetProps,
+} from "./Widget";
+`;
+  const errors = validateComponentApi(missingRoot);
+  assert.ok(
+    errors.some((error) => /missing flat root export "Widget"/.test(error)),
+    errors.join("\n"),
+  );
+  assert.ok(
+    errors.some((error) => /root export "Widget" is missing from the component index/.test(error)),
+    errors.join("\n"),
+  );
+
+  const missingRootBarrel = validFixture();
+  missingRootBarrel.rootSource = 'export * from "./components/Other";\n';
+  const barrelErrors = validateComponentApi(missingRootBarrel);
+  assert.ok(
+    barrelErrors.some((error) =>
+      /root "Widget" is not reachable from the package root/.test(error),
+    ),
+    barrelErrors.join("\n"),
+  );
+});
+
+test("gate accepts the documented rootless ToastProvider root", () => {
+  const toast = {
+    componentName: "Toast",
+    moduleSource: `export type ToastProviderProps = { children?: unknown };
+export type ToastActionProps = { children?: unknown };
+export function ToastProvider(_props: ToastProviderProps) { return null; }
+export function ToastAction(_props: ToastActionProps) { return null; }
+export function useToast() { return null; }
+`,
+    indexSource: `export {
+  ToastProvider,
+  ToastAction,
+  useToast,
+  type ToastProviderProps,
+  type ToastActionProps,
+} from "./Toast";
+`,
+    rootSource: 'export * from "./components/Toast";\n',
+    meta: {
+      name: "Toast",
+      parts: {
+        ToastProvider: "Root provider.",
+        ToastAction: "Optional action.",
+        useToast: "Toast hook.",
+      },
+    },
+  };
+  assert.deepEqual(validateComponentApi(toast), []);
+});
+
+test("gate requires a re-exported type to be an actual type export", () => {
+  const valueAsType = validFixture();
+  valueAsType.moduleSource = `${validFixture().moduleSource}
+export const WidgetExtraProps = "not a type";
+`;
+  valueAsType.indexSource = `${validFixture().indexSource}
+export type { WidgetExtraProps } from "./Widget";
+`;
+  const errors = validateComponentApi(valueAsType);
+  assert.ok(
+    errors.some((error) =>
+      /re-exports type "WidgetExtraProps" which Widget\.tsx does not export as a type/.test(error),
+    ),
+    errors.join("\n"),
+  );
 });
