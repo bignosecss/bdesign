@@ -1,26 +1,30 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Button } from "../components/Button/Button";
 import { cn } from "./cn";
 
 export type CopyState = "idle" | "copied" | "failed";
 
 export type CopyButtonLabels = {
-  /** Visible label at rest. */
+  /** Label at rest; the compact tier keeps this visible through feedback states. */
   copy: string;
-  /** Visible label and announcement after a successful copy. */
+  /** Announced label after a successful copy, also shown by the page-level tier. */
   copied: string;
-  /** Visible label and announcement after a failed copy. */
+  /** Announced label after a failed copy, also shown by the page-level tier. */
   failed: string;
   /** Accessible name at rest; state labels prefix it unless an aria template is given. */
-  ariaLabel: string;
-  /** Full accessible name when copied. Defaults to `${copied}: ${ariaLabel}`. */
+  ariaLabel?: string;
+  /** Full accessible name when copied. Defaults to `${copied}: ${ariaLabel}` when given. */
   copiedAria?: string;
-  /** Full accessible name when failed. Defaults to `${failed}: ${ariaLabel}`. */
+  /** Full accessible name when failed. Defaults to `${failed}: ${ariaLabel}` when given. */
   failedAria?: string;
 };
 
-/** Compact inline copy action: 28px tall, 14px glyph, 6px gap, 8px padding. */
+/** Every copy action tier's complete icon + label group shares one 8px gap. */
+export const copyActionGapClass = "gap-2";
+
+/** Compact inline copy action: 28px tall, 14px glyph, 8px gap, 8px padding. */
 export const compactActionClass =
   "inline-flex shrink-0 items-center justify-center rounded-full text-label-sm whitespace-nowrap transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
@@ -129,45 +133,154 @@ export function ErrorIcon({ className = "size-3.5 shrink-0" }: { className?: str
   );
 }
 
+function CopyContentStack({
+  labels,
+  visibleLabel,
+  icon,
+}: {
+  labels: CopyButtonLabels;
+  visibleLabel: string;
+  icon: ReactNode;
+}) {
+  const states = [labels.copy, labels.copied, labels.failed];
+  return (
+    <span className="grid justify-items-center">
+      {states.map((label, index) => (
+        <span
+          key={index}
+          className={cn(
+            "invisible col-start-1 row-start-1 inline-flex items-center",
+            copyActionGapClass,
+          )}
+          aria-hidden="true"
+        >
+          {icon}
+          <span>{label}</span>
+        </span>
+      ))}
+      <span className={cn("col-start-1 row-start-1 inline-flex items-center", copyActionGapClass)}>
+        {icon}
+        <span data-copy-label="">{visibleLabel}</span>
+      </span>
+    </span>
+  );
+}
+
 /**
- * The single copy action rendered by CodeBlock, Terminal and the docs
- * `CopyButton`. It holds the compact contract: width fixed to the widest of
- * the idle, copied and failed labels through stacked cells; 28px height
- * (28×28 icon-only, 44px on coarse pointers); 14px glyph; 6px gap and 8px
- * padding; idle content.secondary with surface.raised-high hover; copied
- * accent.text with a check glyph; failed error.base with an error glyph and
- * visible failed label, still clickable; state-aware aria-label; sr-only
- * role="status" announcement; 2s success / 4s failure timer that restarts on
- * repeat clicks. `data-copy-state` and `data-copy-size="compact"` expose the
- * state and size class to contract tests.
+ * The single copy action rendered by CodeBlock, Terminal, docs inline
+ * controls and docs page-level buttons. Both tiers share one 8px icon-to-label
+ * gap, the same glyphs, state labels, timers, failure retry and live-region
+ * contract:
+ *
+ * - `size="compact"` (default): 28px tall (28×28 icon-only, 44px on coarse
+ *   pointers), 14px glyph, 8px padding, natural width with no reserved slack;
+ *   the visible label stays at `labels.copy` while the glyph and ink swap:
+ *   idle content.secondary with surface.raised-high hover; copied accent.text
+ *   with a check glyph; failed error.base with an error glyph, still clickable.
+ *   State is announced through the state-aware aria-label and sr-only
+ *   `role="status"`; `data-copy-size="compact"`.
+ * - `size="button"`: the 48px `Button` md tier (tonal by default or filled),
+ *   keeping its role ink on success and its geometry; width is fixed to the
+ *   widest of the idle, copied and failed complete icon + label groups through
+ *   stacked cells, so each state keeps its icon and label together and any
+ *   reserved width sits outside the visible group; `data-copy-size="button"`.
+ *   `failedClassName` can ink the failure in error.base, and
+ *   `failedAriaDescription` adds a retry hint while failed.
+ *
+ * `labels.ariaLabel` is optional: controls that own a unique visible label use
+ * it as their accessible name and omit the override, while compact controls
+ * pass state-aware aria templates. `data-copy-state` exposes the state to
+ * contract tests.
  */
 export function CopyButton({
   text,
   labels,
+  size = "compact",
+  buttonVariant = "tonal",
   iconOnly = false,
   timeout = 2000,
   className,
+  failedClassName,
+  failedAriaDescription,
 }: {
-  text: string;
+  /** Text to copy, or an async loader resolved at click time (for fetched content). */
+  text: string | (() => Promise<string>);
   labels: CopyButtonLabels;
-  /** Renders a 28px icon-only action; `labels.ariaLabel` carries its context. */
+  /** `"compact"` is the 28px inline action; `"button"` is the 48px page-level `Button`. */
+  size?: "compact" | "button";
+  /** Button role when `size="button"`. Defaults to `"tonal"`. */
+  buttonVariant?: "tonal" | "filled";
+  /** Renders a 28px icon-only compact action; `labels.ariaLabel` carries its context. */
   iconOnly?: boolean;
   timeout?: number;
+  /** Extra classes on the compact wrapper or the page-level `Button`. */
   className?: string;
+  /** Extra classes applied only while failed on the page-level `Button`. */
+  failedClassName?: string;
+  /** `aria-description` applied only while failed on the page-level `Button`. */
+  failedAriaDescription?: string;
 }) {
   const { state, announcement, report } = useCopyFeedback(timeout, 4000);
   const copied = state === "copied";
   const failed = state === "failed";
+  const isButton = size === "button";
+  const showLabel = isButton || !iconOnly;
   const visibleLabel = copied ? labels.copied : failed ? labels.failed : labels.copy;
   const ariaLabel = copied
-    ? (labels.copiedAria ?? `${labels.copied}: ${labels.ariaLabel}`)
+    ? (labels.copiedAria ??
+      (labels.ariaLabel ? `${labels.copied}: ${labels.ariaLabel}` : undefined))
     : failed
-      ? (labels.failedAria ?? `${labels.failed}: ${labels.ariaLabel}`)
+      ? (labels.failedAria ??
+        (labels.ariaLabel ? `${labels.failed}: ${labels.ariaLabel}` : undefined))
       : labels.ariaLabel;
+  const iconClassName = isButton ? "size-4 shrink-0" : undefined;
 
   async function handleCopy() {
-    const ok = await copyText(text);
+    let ok = false;
+    try {
+      const value = typeof text === "function" ? await text() : text;
+      ok = await copyText(value);
+    } catch {
+      ok = false;
+    }
     report(ok, ok ? labels.copied : labels.failed);
+  }
+
+  const icon = copied ? (
+    <CheckIcon className={iconClassName} />
+  ) : failed ? (
+    <ErrorIcon className={iconClassName} />
+  ) : (
+    <CopyIcon className={iconClassName} />
+  );
+  const status = (
+    <span role="status" aria-live="polite" className="sr-only">
+      {announcement}
+    </span>
+  );
+
+  if (isButton) {
+    return (
+      <>
+        <Button
+          variant={buttonVariant}
+          size="md"
+          onClick={handleCopy}
+          aria-label={ariaLabel}
+          aria-description={failed ? failedAriaDescription : undefined}
+          data-copy-state={state}
+          data-copy-size="button"
+          className={cn(copyActionGapClass, failed && failedClassName, className)}
+        >
+          {showLabel ? (
+            <CopyContentStack labels={labels} visibleLabel={visibleLabel} icon={icon} />
+          ) : (
+            icon
+          )}
+        </Button>
+        {status}
+      </>
+    );
   }
 
   return (
@@ -180,29 +293,15 @@ export function CopyButton({
         data-copy-size="compact"
         className={cn(
           compactActionClass,
-          iconOnly ? "size-7 pointer-coarse:size-11" : "h-7 gap-1.5 px-2 pointer-coarse:h-11",
+          copyActionGapClass,
+          iconOnly ? "size-7 pointer-coarse:size-11" : "h-7 px-2 pointer-coarse:h-11",
           copied ? "text-accent-text" : failed ? "text-error-base" : compactActionIdleClass,
         )}
       >
-        {copied ? <CheckIcon /> : failed ? <ErrorIcon /> : <CopyIcon />}
-        {iconOnly ? null : (
-          <span className="grid justify-items-center">
-            <span className="invisible col-start-1 row-start-1" aria-hidden="true">
-              {labels.copy}
-            </span>
-            <span className="invisible col-start-1 row-start-1" aria-hidden="true">
-              {labels.copied}
-            </span>
-            <span className="invisible col-start-1 row-start-1" aria-hidden="true">
-              {labels.failed}
-            </span>
-            <span className="col-start-1 row-start-1">{visibleLabel}</span>
-          </span>
-        )}
+        {icon}
+        {showLabel ? <span data-copy-label="">{labels.copy}</span> : null}
       </button>
-      <span role="status" aria-live="polite" className="sr-only">
-        {announcement}
-      </span>
+      {status}
     </span>
   );
 }

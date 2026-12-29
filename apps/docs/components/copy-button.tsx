@@ -19,12 +19,14 @@ export {
 } from "../../../packages/react/src/lib/copy-button";
 
 /**
- * Docs localization adapter over the shared copy core. The core owns the
- * compact 28px layout, stacked-width cells, glyphs, colors, timers, failure
- * retry and `data-copy-*` hooks; this wrapper supplies localized labels and
- * aria templates. All docs inline copy controls render this component, and
- * `scripts/check-copy-contract.mjs` rejects clipboard writes or compact copy
- * markup outside the shared core (DECISIONS D47).
+ * Docs localization adapter over the shared copy core for compact inline copy
+ * controls. The core owns the 28px and page-level 48px layouts, shared 8px
+ * icon-to-label gap, label-stable compact tier, stacked complete content groups
+ * on page-level buttons, glyphs, colors, timers, failure retry and
+ * `data-copy-*` hooks; this wrapper supplies localized labels and aria
+ * templates. Page-level docs copy buttons render the shared core directly with
+ * `size="button"`. `scripts/check-copy-contract.mjs` rejects clipboard writes or
+ * hand-built copy markup outside the shared core (DECISIONS D47, D51, D52).
  */
 export function CopyButton({
   text,

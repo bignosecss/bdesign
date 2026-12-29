@@ -7,11 +7,11 @@ import { CopyButton } from "../../lib/copy-button";
 import { Trace } from "../Trace/Trace";
 
 export type TerminalLabels = {
-  /** Visible copy label at rest. Defaults to "Copy command". */
+  /** Visible copy label; stays visible through feedback states. Defaults to "Copy command". */
   copy?: string;
-  /** Visible label and announcement after a successful copy. Defaults to "Copied". */
+  /** Announced feedback after a successful copy. Defaults to "Copied". */
   copied?: string;
-  /** Visible label and announcement after a failed copy. Defaults to "Copy failed". */
+  /** Announced feedback after a failed copy. Defaults to "Copy failed". */
   failed?: string;
   /** Accessible name of the copy button at rest. Defaults to the copy label. */
   ariaLabel?: string;
@@ -54,8 +54,9 @@ function Caret() {
 /**
  * A shell command with streamed monospace output, a status word, and copy
  * feedback. It shares the Trace shell and CodeBlock's clipboard contract: the
- * copy button copies the command, keeps its width while showing Copied or Copy
- * failed, stays clickable after a failure, and announces through role=status.
+ * copy button copies the command, keeps its label and width while the glyph and
+ * ink report Copied or Copy failed, stays clickable after a failure, and
+ * announces through role=status.
  */
 export function Terminal({
   label,

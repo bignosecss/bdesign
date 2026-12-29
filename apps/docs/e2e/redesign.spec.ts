@@ -37,6 +37,7 @@ test.describe("copy controls and collapsed code", () => {
     expect(codeMetrics.scrollable).toBe(true);
 
     const idleButton = row.getByRole("button", { name: /Copy dependency install command: Button/ });
+    const idleLabel = await idleButton.locator("[data-copy-label]").textContent();
     const before = await idleButton.boundingBox();
     const rowBefore = await row.boundingBox();
     const codeBox = await code.boundingBox();
@@ -55,9 +56,7 @@ test.describe("copy controls and collapsed code", () => {
       name: /Copied: Copy dependency install command: Button/,
     });
     await expect(copiedButton).toHaveCount(1);
-    expect(await copiedButton.locator("span.col-start-1:not(.invisible)").allInnerTexts()).toEqual([
-      "Copied",
-    ]);
+    await expect(copiedButton.locator("[data-copy-label]")).toHaveText(idleLabel ?? "");
     const status = row.getByRole("status");
     await expect(status).toHaveText("Copied");
     expect(
@@ -260,7 +259,7 @@ test.describe("docs page header and copy page", () => {
 
     const copied = root.getByRole("button", { name: "Copied", exact: true });
     await expect(copied).toHaveCount(1);
-    expect(await copied.locator("span").allInnerTexts()).toEqual(["Copied"]);
+    expect(await copied.locator("[data-copy-label]").allInnerTexts()).toEqual(["Copied"]);
     const after = await copied.boundingBox();
     expect(after).not.toBeNull();
     if (before && after) {

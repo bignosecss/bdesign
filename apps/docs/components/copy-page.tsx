@@ -1,15 +1,12 @@
 "use client";
 
-import { Button } from "@bdesign-react/Button";
 import { IconButton } from "@bdesign-react/IconButton";
 import { Menu, MenuTrigger, MenuContent, MenuItem } from "@bdesign-react/Menu";
 import { useRef } from "react";
 import { getUi } from "@/lib/content/ui";
-import { cn } from "@/lib/cn";
 import { formatMessage } from "@/lib/i18n";
 import { siteUrl } from "@/lib/site";
-import { useCopyState } from "@/lib/use-copy";
-import { CheckIcon, CopyIcon, ErrorIcon, copyText } from "./copy-button";
+import { CopyButton, type CopyButtonLabels } from "../../../packages/react/src/lib/copy-button";
 import { useLocale } from "@/lib/use-locale";
 
 function ChevronIcon() {
@@ -74,22 +71,24 @@ function ExternalIcon() {
 }
 
 /**
- * Split Copy Page control for every docs page. The main Button fetches the
- * page's locale-specific static Markdown endpoint and copies it in place,
- * changing its visible label from the localized copy label to the copied or
- * failed label; clicking again after a failure retries. The joined IconButton
- * opens a Menu with the Markdown link and ChatGPT / Claude prompts that contain
- * the page's absolute .md URL.
+ * Split Copy Page control for every docs page. The main action is the shared
+ * CopyButton in its page-level `button` tier: it fetches the page's
+ * locale-specific static Markdown endpoint, copies it in place, changes its
+ * visible label from the localized copy label to the copied or failed label,
+ * and holds its width through stacked complete content groups; clicking again
+ * after a failure retries. The joined IconButton opens a Menu with the Markdown link
+ * and ChatGPT / Claude prompts that contain the page's absolute .md URL.
  */
 export function CopyPageButton({ mdHref }: { mdHref: string }) {
   const locale = useLocale();
   const ui = getUi(locale);
-  const { state, announcement, report } = useCopyState(2000);
   const cached = useRef<string | undefined>(undefined);
   const pending = useRef<Promise<string> | undefined>(undefined);
-  const copied = state === "copied";
-  const failed = state === "failed";
-  const label = copied ? ui.copyPage.copied : failed ? ui.copyPage.copyFailed : ui.copyPage.button;
+  const labels: CopyButtonLabels = {
+    copy: ui.copyPage.button,
+    copied: ui.copyPage.copied,
+    failed: ui.copyPage.copyFailed,
+  };
   const mdUrl = `${siteUrl}${mdHref}`;
   const prompt = formatMessage(ui.copyPage.prompt, { url: mdUrl });
   const chatGptHref = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
@@ -112,17 +111,6 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
     return pending.current;
   }
 
-  async function handleCopy() {
-    let ok = true;
-    try {
-      const markdown = await loadMarkdown();
-      ok = await copyText(markdown);
-    } catch {
-      ok = false;
-    }
-    report(ok);
-  }
-
   return (
     <span
       role="group"
@@ -132,24 +120,14 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
       data-pagefind-ignore
       data-md-ignore
     >
-      <Button
-        variant="tonal"
-        size="md"
-        onClick={handleCopy}
-        data-copy-state={state}
-        data-copy-size="button"
-        className={cn("min-w-36", failed && "text-error-base")}
-        aria-description={failed ? ui.copyPage.retryAria : undefined}
-      >
-        {copied ? (
-          <CheckIcon className="size-4 shrink-0" />
-        ) : failed ? (
-          <ErrorIcon className="size-4 shrink-0" />
-        ) : (
-          <CopyIcon className="size-4 shrink-0" />
-        )}
-        <span>{label}</span>
-      </Button>
+      <CopyButton
+        text={loadMarkdown}
+        labels={labels}
+        size="button"
+        buttonVariant="tonal"
+        failedClassName="text-error-base"
+        failedAriaDescription={ui.copyPage.retryAria}
+      />
       <span aria-hidden="true" className="w-px shrink-0 self-stretch bg-border-default" />
       <Menu>
         <MenuTrigger render={<IconButton label={ui.copyPage.moreAria} variant="tonal" size="md" />}>
@@ -188,9 +166,6 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
           </MenuItem>
         </MenuContent>
       </Menu>
-      <span role="status" aria-live="polite" className="sr-only">
-        {announcement}
-      </span>
     </span>
   );
 }

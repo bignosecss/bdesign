@@ -7,12 +7,13 @@
  *   - `navigator.clipboard` is accessed outside `packages/react/src/lib/copy-button.tsx`
  *     — use `copyText` / `CopyButton` from the shared core instead;
  *   - a deprecated copy `execCommand` call appears outside the shared core;
- *   - JSX emits `data-copy-size="compact"` outside the shared core
- *     — render the shared `CopyButton` instead of hand-building compact markup;
- *   - JSX emits `data-copy-state` in a file that does not import the shared
- *     `useCopyState` hook — use the shared copy state/feedback, not local state.
+ *   - JSX emits `data-copy-size` outside the shared core
+ *     — render the shared `CopyButton` (`compact` or `button` size) instead of
+ *     hand-building copy markup;
+ *   - JSX emits `data-copy-state` outside the shared core
+ *     — the shared `CopyButton` owns the state hook and attributes.
  *
- * The contract is recorded in DECISIONS D47; behavioral checks live in
+ * The contract is recorded in DECISIONS D47 and D51; behavioral checks live in
  * `apps/docs/e2e/copy-consistency.spec.ts`. Every failure prints the shared file
  * to use so the repair is mechanical.
  */
@@ -81,33 +82,11 @@ function copyExecCommand(node) {
   return Boolean(argument && ts.isStringLiteral(argument) && /copy/i.test(argument.text));
 }
 
-function jsxAttributeValue(attribute) {
-  if (!attribute.initializer) return null;
-  if (ts.isStringLiteral(attribute.initializer)) return attribute.initializer.text;
-  if (
-    ts.isJsxExpression(attribute.initializer) &&
-    attribute.initializer.expression &&
-    ts.isStringLiteralLike(attribute.initializer.expression)
-  ) {
-    return attribute.initializer.expression.text;
-  }
-  return null;
-}
-
 function jsxAttribute(node, name) {
   for (const property of node.attributes.properties) {
     if (ts.isJsxAttribute(property) && property.name.getText() === name) return property;
   }
   return null;
-}
-
-function importsCopyHook(sourceFile) {
-  for (const statement of sourceFile.statements) {
-    if (!ts.isImportDeclaration(statement)) continue;
-    const specifier = statement.moduleSpecifier.text;
-    if (/(?:^|\/)use-copy$/.test(specifier)) return true;
-  }
-  return false;
 }
 
 /**
@@ -125,7 +104,6 @@ export function scanSource(file, source) {
   );
   const errors = [];
   const isCore = file === SHARED_CORE;
-  const hasCopyHook = importsCopyHook(sourceFile);
   const report = (node, message) => {
     const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
     errors.push({ file, line: line + 1, message });
@@ -148,17 +126,17 @@ export function scanSource(file, source) {
     }
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const size = jsxAttribute(node, "data-copy-size");
-      if (!isCore && size && jsxAttributeValue(size) === "compact") {
+      if (!isCore && size) {
         report(
           size,
-          `emits data-copy-size="compact" outside the shared copy core — render CopyButton from ${SHARED_CORE} (DECISIONS D47)`,
+          `emits data-copy-size outside the shared copy core — render CopyButton from ${SHARED_CORE} with size="compact" or size="button" (DECISIONS D47, D51)`,
         );
       }
       const state = jsxAttribute(node, "data-copy-state");
-      if (!isCore && state && !hasCopyHook) {
+      if (!isCore && state) {
         report(
           state,
-          `emits data-copy-state without importing useCopyState — use CopyButton from ${SHARED_CORE} or the shared useCopyState hook (DECISIONS D47)`,
+          `emits data-copy-state outside the shared copy core — render CopyButton from ${SHARED_CORE} (DECISIONS D47, D51)`,
         );
       }
     }
@@ -188,6 +166,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     process.exit(1);
   }
   console.log(
-    `copy contract passed: ${scanned} TS/TSX files scanned (one clipboard writer, one compact copy implementation)`,
+    `copy contract passed: ${scanned} TS/TSX files scanned (one clipboard writer, one copy action implementation)`,
   );
 }
