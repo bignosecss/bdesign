@@ -78,6 +78,29 @@ html.dark .shiki span {
   color: var(--shiki-dark);
 }
 
+/* Demo source inside the preview frame sits on the flat card surface and
+   numbers each line through generated content, so the numbers stay out of
+   copied code and Markdown. */
+[data-demo-code] .shiki {
+  padding: 1rem 1rem 1.25rem 0.75rem;
+  background: var(--surface-default) !important;
+}
+[data-demo-code] .shiki code {
+  counter-reset: line;
+}
+[data-demo-code] .line::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 2.25rem;
+  padding-right: 1rem;
+  text-align: right;
+  color: var(--content-tertiary);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 /* Collapsed Manual code files fade their bottom edge via CSS masking; the
    fade only applies while the file is longer than the collapsed preview. */
 .bd-code-fade {
@@ -129,17 +152,6 @@ html.dark .shiki span {
 }
 .bd-composer-scroller [role="region"] {
   padding: 0.5rem 0;
-}
-
-/* Pagefind UI, mapped onto bdesign tokens. */
-.pagefind-ui {
-  --pagefind-ui-primary: var(--accent-text);
-  --pagefind-ui-text: var(--content-primary);
-  --pagefind-ui-background: var(--surface-default);
-  --pagefind-ui-border: var(--border-default);
-  --pagefind-ui-tag: var(--surface-muted);
-  --pagefind-ui-border-radius: var(--radius-md);
-  --pagefind-ui-font: var(--font-sans);
 }
 
 /* Landing hero backdrop: hairline paper grid from the decoration.grid token. */

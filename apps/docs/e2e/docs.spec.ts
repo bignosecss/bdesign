@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { registry } from "../lib/registry";
-import { chatComponentSlug, routeContent, routeIn, routesFor, uiFor } from "./helpers";
+import { chatComponentSlug, fill, routeContent, routeIn, routesFor, uiFor } from "./helpers";
 
 const en = uiFor("en");
 const zh = uiFor("zh-CN");
@@ -993,36 +993,34 @@ test.describe("docs information architecture", () => {
     await page.goto("/docs/", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: en.search.triggerLabel }).click();
     const dialog = page.getByRole("dialog", { name: en.search.title });
-    const input = dialog.locator(".pagefind-ui__search-input");
-    await expect(input).toBeVisible({ timeout: 10_000 });
+    const input = dialog.getByRole("combobox", { name: en.search.title });
+    await expect(input).toBeVisible();
     await expect(input).toBeFocused();
-    await expect(input).toHaveAttribute("placeholder", en.search.translations.placeholder);
-    const links = dialog.locator(".pagefind-ui__result-link");
+    await expect(input).toHaveAttribute("placeholder", en.search.placeholder);
+    const pages = dialog.locator('[role="option"][data-search-option="page"]');
 
-    // The landing page has no pagefind body. The query matches docs pages, but the
-    // landing URL and the Chinese index must never appear in English results.
-    await input.fill("Pick the path that matches what you need to do");
-    await expect
-      .poll(async () => dialog.locator(".pagefind-ui__message").textContent(), { timeout: 10_000 })
-      .toMatch(/[1-9]\d* results? for/);
-    await expect.poll(async () => links.count(), { timeout: 10_000 }).toBeGreaterThan(0);
-    const linksForQuery = await links.evaluateAll((items) =>
-      items.map((item) => item.getAttribute("href") ?? ""),
+    // The landing page has no indexed body. The query matches the docs
+    // introduction, but the landing URL and the Chinese index must never appear.
+    await input.fill("How it works");
+    await expect.poll(async () => pages.count(), { timeout: 10_000 }).toBeGreaterThan(0);
+    await expect(dialog.getByRole("status")).toHaveText(/\d+ results?/);
+    const hrefs = await pages.evaluateAll((items) =>
+      items.map((item) => item.getAttribute("data-url") ?? ""),
     );
-    expect(linksForQuery).toContain("/docs/");
-    for (const href of linksForQuery) {
+    expect(hrefs).toContain("/docs/");
+    for (const href of hrefs) {
       expect(href === "/" || href.startsWith("/?") || href.startsWith("/zh/"), href).toBe(false);
+      expect(href.startsWith("/docs/"), href).toBe(true);
     }
 
     await input.fill("qxzjvkwp");
-    await expect.poll(async () => links.count(), { timeout: 10_000 }).toBe(0);
-    await expect(
-      dialog.getByText(en.search.translations.zero_results.replace("[SEARCH_TERM]", "qxzjvkwp")),
-    ).toBeVisible();
+    await expect.poll(async () => pages.count(), { timeout: 10_000 }).toBe(0);
+    await expect(dialog.getByText(fill(en.search.zeroTitle, { query: "qxzjvkwp" }))).toBeVisible();
+    await expect(dialog.getByRole("status")).toHaveText(en.search.noResultsCount);
 
     await input.fill("use a link for navigation");
     const buttonResult = dialog.locator(
-      'a.pagefind-ui__result-link[href="/docs/components/button/"]',
+      '[role="option"][data-search-option="page"][data-url="/docs/components/button/"]',
     );
     await expect(buttonResult).toBeVisible({ timeout: 10_000 });
     const box = await dialog.boundingBox();
@@ -1037,11 +1035,13 @@ test.describe("docs information architecture", () => {
     await page.goto("/", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: en.search.triggerLabel }).click();
     const dialog = page.getByRole("dialog", { name: en.search.title });
-    const input = dialog.locator(".pagefind-ui__search-input");
-    await expect(input).toBeVisible({ timeout: 10_000 });
+    const input = dialog.getByRole("combobox", { name: en.search.title });
+    await expect(input).toBeVisible();
     await input.fill("use a link for navigation");
     await expect(
-      dialog.locator('a.pagefind-ui__result-link[href="/docs/components/button/"]'),
+      dialog.locator(
+        '[role="option"][data-search-option="page"][data-url="/docs/components/button/"]',
+      ),
     ).toBeVisible({ timeout: 10_000 });
   });
 
@@ -1049,37 +1049,33 @@ test.describe("docs information architecture", () => {
     await page.goto("/zh/docs/", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: zh.search.triggerLabel }).click();
     const dialog = page.getByRole("dialog", { name: zh.search.title });
-    const input = dialog.locator(".pagefind-ui__search-input");
-    await expect(input).toBeVisible({ timeout: 10_000 });
+    const input = dialog.getByRole("combobox", { name: zh.search.title });
+    await expect(input).toBeVisible();
     await expect(input).toBeFocused();
-    await expect(input).toHaveAttribute("placeholder", zh.search.translations.placeholder);
-    const links = dialog.locator(".pagefind-ui__result-link");
+    await expect(input).toHaveAttribute("placeholder", zh.search.placeholder);
+    const pages = dialog.locator('[role="option"][data-search-option="page"]');
 
     await input.fill("按你要做的事选择入口");
-    await expect
-      .poll(async () => dialog.locator(".pagefind-ui__message").textContent(), { timeout: 10_000 })
-      .toMatch(/找到\s*[1-9]\d*\s*条/);
-    await expect.poll(async () => links.count(), { timeout: 10_000 }).toBeGreaterThan(0);
-    const zhLinks = await links.evaluateAll((items) =>
-      items.map((item) => item.getAttribute("href") ?? ""),
+    await expect.poll(async () => pages.count(), { timeout: 10_000 }).toBeGreaterThan(0);
+    await expect(dialog.getByRole("status")).toHaveText(/\d+ 条结果/);
+    const zhHrefs = await pages.evaluateAll((items) =>
+      items.map((item) => item.getAttribute("data-url") ?? ""),
     );
-    expect(zhLinks).toContain("/zh/docs/");
-    for (const href of zhLinks) {
+    expect(zhHrefs).toContain("/zh/docs/");
+    for (const href of zhHrefs) {
       expect(href.startsWith("/zh/"), href).toBe(true);
       expect(href === "/zh/" || href.startsWith("/zh/?"), href).toBe(false);
     }
 
     await input.fill("导航请用链接");
     const buttonResult = dialog.locator(
-      'a.pagefind-ui__result-link[href="/zh/docs/components/button/"]',
+      '[role="option"][data-search-option="page"][data-url="/zh/docs/components/button/"]',
     );
     await expect(buttonResult).toBeVisible({ timeout: 10_000 });
 
     await input.fill("qxzjvkwp");
-    await expect.poll(async () => links.count(), { timeout: 10_000 }).toBe(0);
-    await expect(
-      dialog.getByText(zh.search.translations.zero_results.replace("[SEARCH_TERM]", "qxzjvkwp")),
-    ).toBeVisible();
+    await expect.poll(async () => pages.count(), { timeout: 10_000 }).toBe(0);
+    await expect(dialog.getByText(fill(zh.search.zeroTitle, { query: "qxzjvkwp" }))).toBeVisible();
 
     await input.fill("导航请用链接");
     await expect(buttonResult).toBeVisible({ timeout: 10_000 });
@@ -1091,11 +1087,13 @@ test.describe("docs information architecture", () => {
     await page.goto("/zh/", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: zh.search.triggerLabel }).click();
     const dialog = page.getByRole("dialog", { name: zh.search.title });
-    const input = dialog.locator(".pagefind-ui__search-input");
-    await expect(input).toBeVisible({ timeout: 10_000 });
+    const input = dialog.getByRole("combobox", { name: zh.search.title });
+    await expect(input).toBeVisible();
     await input.fill("导航请用链接");
     await expect(
-      dialog.locator('a.pagefind-ui__result-link[href="/zh/docs/components/button/"]'),
+      dialog.locator(
+        '[role="option"][data-search-option="page"][data-url="/zh/docs/components/button/"]',
+      ),
     ).toBeVisible({ timeout: 10_000 });
   });
 
@@ -1406,7 +1404,7 @@ test.describe("docs information architecture", () => {
     await expect(previews).toHaveCount(3);
     const inline = previews.filter({ hasText: "Waiting for review" });
     await expect(inline.getByRole("img", { name: "Waiting for review" })).toHaveCount(0);
-    await expect(inline.locator('[aria-hidden="true"]')).toHaveCount(1);
+    await expect(inline.locator('span[aria-hidden="true"].rounded-full')).toHaveCount(1);
     await expect(inline.getByText("Waiting for review", { exact: true })).toHaveCount(1);
     await expect(previews.getByRole("img", { name: "Online" })).toBeVisible();
   });

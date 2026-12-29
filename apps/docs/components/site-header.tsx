@@ -7,7 +7,7 @@ import { ariaCurrentFor, getPrimaryNav, githubUrl, licenseUrl, matchesPath } fro
 import { LanguageMenu, type LanguageMenuItem } from "./language-menu";
 import { MobileMenu } from "./mobile-menu";
 import { PrimaryNav, type HeaderNavItem } from "./primary-nav";
-import { SearchDialog } from "./search-dialog";
+import { SearchDialogLazy as SearchDialog } from "./search-dialog-lazy";
 import { ThemeToggle } from "./theme-toggle";
 import { Wordmark } from "./wordmark";
 

@@ -2,16 +2,12 @@
 
 import { Heading } from "@bdesign-react/Heading";
 import { Tabs } from "@bdesign-react/Tabs";
-import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { getUi } from "@/lib/content/ui";
+import { cn } from "@/lib/cn";
 import { formatMessage } from "@/lib/i18n";
 import { useLocale } from "@/lib/use-locale";
-import { CopyButton } from "./copy-button";
-
-const stateTransition =
-  "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none";
-const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
+import { CopyButton, compactActionClass, compactActionIdleClass } from "./copy-button";
 
 function ResetIcon() {
   return (
@@ -36,17 +32,61 @@ function ResetIcon() {
   );
 }
 
+function TypeScriptBadge() {
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-flex size-4 shrink-0 items-center justify-center rounded-[3px] bg-content-primary text-caption text-surface-default"
+    >
+      TS
+    </span>
+  );
+}
+
 /**
- * The only bordered container on a docs page: an H3 demo title above a live
- * preview frame with Preview / Code underlined tabs, copyable highlighted
- * source and a reset button that remounts the demo subtree by changing its key.
- * The code panel takes the measured preview height (at least the preview's
- * min-height) and scrolls internally, so switching views or resetting never
- * changes the frame height. `data-md-code` marks the source panel for the
- * build-time Markdown converter.
+ * Pattern stages pass a visible Replay label and render a text action; every
+ * other demo gets the icon-only reset button with the same accessible name.
+ */
+function ResetAction({
+  label,
+  ariaLabel,
+  onReset,
+}: {
+  label?: string;
+  ariaLabel: string;
+  onReset: () => void;
+}) {
+  const ui = getUi(useLocale());
+  return (
+    <button
+      type="button"
+      onClick={onReset}
+      aria-label={ariaLabel}
+      title={label ?? ui.demo.reset}
+      className={cn(
+        compactActionClass,
+        compactActionIdleClass,
+        label ? "h-7 gap-1.5 px-2 pointer-coarse:h-11" : "size-7 pointer-coarse:size-11",
+      )}
+    >
+      <ResetIcon />
+      {label ? <span>{label}</span> : null}
+    </button>
+  );
+}
+
+/**
+ * One docs example: an H3 title, Preview / Code tabs above a single framed
+ * panel, and a preview stage whose actions float in the frame's top-right
+ * corner. The code view shares the frame, showing the demo's repository path,
+ * a copy action and line-numbered source capped at 288px with internal scroll.
+ * Both panels stay mounted so preview state survives a tab switch; reset
+ * remounts the demo subtree through its key. `data-md-code` marks the code
+ * body for the build-time Markdown converter.
  */
 export function DemoPreview({
   name,
+  file,
   code,
   html,
   children,
@@ -54,10 +94,12 @@ export function DemoPreview({
   resetAriaLabel,
 }: {
   name: string;
+  /** Repository path of the demo source shown in the code header. */
+  file: string;
   code: string;
   html: string;
   children: ReactNode;
-  /** Overrides the visible reset action label (for example Replay on pattern stages). */
+  /** Visible label for the reset action (for example Replay on pattern stages). */
   resetLabel?: string;
   /** Overrides the accessible name of the reset action. */
   resetAriaLabel?: string;
@@ -65,33 +107,8 @@ export function DemoPreview({
   const ui = getUi(useLocale());
   const [view, setView] = useState<"preview" | "code">("preview");
   const [replayKey, setReplayKey] = useState(0);
-  const [previewHeight, setPreviewHeight] = useState<number | null>(null);
-  const previewPanel = useRef<HTMLDivElement>(null);
-
-  const measurePreviewHeight = useCallback(() => {
-    const panel = previewPanel.current;
-    // The inactive panel is hidden; keep the last visible height so the frame
-    // does not collapse while the code tab is open.
-    if (!panel || panel.getClientRects().length === 0) return;
-    const next = Math.round(panel.getBoundingClientRect().height);
-    if (next > 0) setPreviewHeight((current) => (current === next ? current : next));
-  }, []);
-
-  // Measure before paint so a fast Preview/Code switch never opens the code panel at its
-  // unmeasured height.
-  useLayoutEffect(() => {
-    const panel = previewPanel.current;
-    if (!panel) return;
-    measurePreviewHeight();
-    const observer = new ResizeObserver(measurePreviewHeight);
-    observer.observe(panel);
-    return () => observer.disconnect();
-  }, [measurePreviewHeight]);
 
   function selectView(next: string | null) {
-    // Measure while the preview is still visible so a switch after a height
-    // change whose observer callback has not run lands on the current height.
-    if (next === "code") measurePreviewHeight();
     setView(next === "code" ? "code" : "preview");
   }
 
@@ -99,74 +116,88 @@ export function DemoPreview({
     <section
       data-demo-preview={name}
       aria-label={formatMessage(ui.demo.sectionAria, { name })}
-      className="flex min-w-0 flex-col gap-2.5"
+      className="flex min-w-0 flex-col gap-4"
     >
       <Heading level={3} size="sm" className="text-content-primary">
         {name}
       </Heading>
-      <div className="overflow-hidden rounded-lg border border-border-default bg-surface-default">
-        <Tabs
-          value={view}
-          onValueChange={selectView}
-          variant="underlined"
-          className="flex flex-col"
+      <Tabs
+        value={view}
+        onValueChange={selectView}
+        variant="underlined"
+        className="flex flex-col gap-3"
+      >
+        <Tabs.List
+          aria-label={formatMessage(ui.demo.tabsAria, { name })}
+          className="gap-6 border-b-0"
         >
-          <div className="flex items-center justify-between gap-2 border-b border-border-default px-4 pt-1.5">
-            <Tabs.List
-              aria-label={formatMessage(ui.demo.tabsAria, { name })}
-              className="-mb-px gap-4 border-b-0"
-            >
-              <Tabs.Tab
-                value="preview"
-                className="-mb-px px-0.5 pt-1 pb-2.5 text-label-md data-[active]:border-accent-text data-[active]:text-content-primary"
-              >
-                {ui.demo.preview}
-              </Tabs.Tab>
-              <Tabs.Tab
-                value="code"
-                className="-mb-px px-0.5 pt-1 pb-2.5 text-label-md data-[active]:border-accent-text data-[active]:text-content-primary"
-              >
-                {ui.demo.code}
-              </Tabs.Tab>
-            </Tabs.List>
-            <div className="flex shrink-0 items-center gap-1 pb-1">
+          <Tabs.Tab
+            value="preview"
+            className="border-b-0 px-0.5 py-1 hover:text-content-primary data-[active]:border-transparent data-[active]:text-content-primary"
+          >
+            {ui.demo.preview}
+          </Tabs.Tab>
+          <Tabs.Tab
+            value="code"
+            className="border-b-0 px-0.5 py-1 hover:text-content-primary data-[active]:border-transparent data-[active]:text-content-primary"
+          >
+            {ui.demo.code}
+          </Tabs.Tab>
+        </Tabs.List>
+
+        <div className="overflow-hidden rounded-lg border border-border-default bg-surface-default">
+          <Tabs.Panel
+            value="preview"
+            keepMounted
+            className="relative flex min-h-48 items-center justify-center px-6 pb-8 pt-16"
+          >
+            <div className="absolute right-3 top-3 flex items-center gap-2">
               <CopyButton
                 text={code}
                 label={ui.demo.copyCode}
                 ariaLabel={formatMessage(ui.demo.copyCodeAria, { name })}
               />
-              <button
-                type="button"
-                aria-label={resetAriaLabel ?? formatMessage(ui.demo.resetAria, { name })}
-                onClick={() => setReplayKey((key) => key + 1)}
-                className={`inline-flex h-7 items-center gap-1 rounded-full px-2 text-label-sm text-content-secondary hover:bg-surface-raised hover:text-content-primary ${stateTransition} ${focusRing}`}
-              >
-                <ResetIcon />
-                {resetLabel ?? ui.demo.reset}
-              </button>
+              <ResetAction
+                label={resetLabel}
+                ariaLabel={resetAriaLabel ?? formatMessage(ui.demo.resetAria, { name })}
+                onReset={() => setReplayKey((key) => key + 1)}
+              />
             </div>
-          </div>
-          <Tabs.Panel
-            ref={previewPanel}
-            value="preview"
-            keepMounted
-            className="min-h-64 bg-surface-default p-5 sm:min-h-96 sm:p-6"
-          >
             <div key={replayKey} className="min-w-0">
               {children}
             </div>
           </Tabs.Panel>
-          <Tabs.Panel
-            value="code"
-            keepMounted
-            data-md-code
-            style={previewHeight === null ? undefined : { height: previewHeight }}
-            className="min-h-64 overflow-auto bg-surface-raised p-0"
-          >
-            <div className="min-w-0" dangerouslySetInnerHTML={{ __html: html }} />
+
+          <Tabs.Panel value="code" keepMounted className="min-h-48 pt-0">
+            <div className="flex h-11 items-center justify-between gap-3 border-b border-border-default pr-2 pl-4">
+              <div className="flex min-w-0 items-center gap-2">
+                <TypeScriptBadge />
+                <span
+                  title={file}
+                  className="min-w-0 truncate font-mono text-code text-content-secondary"
+                >
+                  {file}
+                </span>
+              </div>
+              <CopyButton
+                iconOnly
+                text={code}
+                ariaLabel={formatMessage(ui.demo.copyCodeAria, { name })}
+              />
+            </div>
+            <div
+              data-demo-code
+              data-md-code
+              data-md-lang="tsx"
+              role="region"
+              aria-label={formatMessage(ui.demo.codeAria, { name })}
+              tabIndex={0}
+              className="max-h-72 overflow-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring"
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
           </Tabs.Panel>
-        </Tabs>
-      </div>
+        </div>
+      </Tabs>
     </section>
   );
 }

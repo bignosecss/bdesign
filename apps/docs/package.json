@@ -19,7 +19,8 @@
     "seo:audit": "node scripts/seo/audit.mjs",
     "seo:gate": "node scripts/seo/gate.mjs",
     "test:seo": "node --test scripts/seo/fixtures.test.mjs scripts/seo/parsers.test.mjs scripts/seo/schema-cwv.test.mjs scripts/seo/report-utils.test.mjs",
-    "lab:story-plates": "node lab/story-plates/server.mjs"
+    "lab:story-plates": "node lab/story-plates/server.mjs",
+    "test:search": "node --test lib/search.test.mjs scripts/lib/search-site.test.mjs"
   },
   "dependencies": {
     "@pterosaurscannotfly/bdesign": "workspace:*",

@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
  * Post-build steps for the static export:
- *   - index out/ with Pagefind and verify en + zh-cn indexes were produced
+ *   - build a temporary search copy of the HTML (metadata, heading weights, no
+ *     generated ids), index it with Pagefind, and verify en + zh-cn indexes and the
+ *     per-locale `search-pages-*.json` records used by the client search panel
  *   - run the translation gate against the built HTML (English visible text free of CJK,
  *     Chinese pages present and localized)
  *   - generate `<route>.md` for all 88 routes in both locales plus mds/llms manifests
@@ -14,8 +16,9 @@
  *   - verify out/r/ contains the exact fresh registry catalog and item JSON files
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { discoverMarkdownRoutes, generateDocsMarkdown } from "./generate-markdown.mjs";
 import { generateRegistry, validateRegistry } from "./gen-shadcn-registry.mjs";
 import {
@@ -25,6 +28,12 @@ import {
   validateRedirectFixtureCoverage,
   validateRedirectManifest,
 } from "./lib/redirects.mjs";
+import {
+  buildSearchSite,
+  SEARCH_EXCLUDE_SELECTORS,
+  SEARCH_PAGE_COUNT_PER_LOCALE,
+  SEARCH_PAGES_FILES,
+} from "./lib/search-site.mjs";
 
 const OUT = "out";
 const CANONICAL_ORIGIN = "https://bdesign.bignose.xyz";
@@ -32,14 +41,74 @@ const RELEASE_VERSION = JSON.parse(
   readFileSync("../../packages/react/package.json", "utf8"),
 ).version;
 
-// Manual source files stay mounted for the Markdown endpoints, but search keeps
-// the original behaviour of indexing only the default CLI panel.
-const result = spawnSync(
-  "pnpm",
-  ["exec", "pagefind", "--site", OUT, "--exclude-selectors", '[data-install-panel="manual"]'],
-  { stdio: "inherit" },
-);
-if (result.status !== 0) process.exit(result.status ?? 1);
+// Search indexes a temporary copy of the built HTML: the deployed DOM keeps the
+// generated ids Base UI hydrates against, while the index receives metadata,
+// heading weights and clean anchors. Noisy UI chrome (hidden tab panels, demo
+// previews/code, registry workbench rows, buttons) is excluded by selector.
+const searchSiteDir = mkdtempSync(join(tmpdir(), "bdesign-search-site-"));
+let indexStatus = 1;
+try {
+  const searchPages = buildSearchSite({ outDir: OUT, siteDir: searchSiteDir });
+  for (const [locale, file] of Object.entries(SEARCH_PAGES_FILES)) {
+    writeFileSync(join(OUT, file), JSON.stringify(searchPages[locale]));
+  }
+  rmSync(join(OUT, "pagefind"), { recursive: true, force: true });
+  const result = spawnSync(
+    "pnpm",
+    [
+      "exec",
+      "pagefind",
+      "--site",
+      searchSiteDir,
+      "--output-path",
+      resolve(OUT, "pagefind"),
+      "--exclude-selectors",
+      SEARCH_EXCLUDE_SELECTORS,
+    ],
+    { stdio: "inherit" },
+  );
+  indexStatus = result.status ?? 1;
+} finally {
+  rmSync(searchSiteDir, { recursive: true, force: true });
+}
+if (indexStatus !== 0) process.exit(indexStatus);
+
+const searchPageProblems = [];
+const searchPagesByLocale = {};
+for (const [locale, file] of Object.entries(SEARCH_PAGES_FILES)) {
+  const path = join(OUT, file);
+  if (!existsSync(path)) {
+    searchPageProblems.push(`out/${file} is missing`);
+    continue;
+  }
+  try {
+    const pages = JSON.parse(readFileSync(path, "utf8"));
+    searchPagesByLocale[locale] = pages;
+    if (!Array.isArray(pages) || pages.length !== SEARCH_PAGE_COUNT_PER_LOCALE) {
+      searchPageProblems.push(
+        `out/${file} has ${Array.isArray(pages) ? pages.length : "no"} pages; expected ${SEARCH_PAGE_COUNT_PER_LOCALE}`,
+      );
+      continue;
+    }
+    const seen = new Set();
+    for (const page of pages) {
+      for (const field of ["url", "title", "category", "kind", "slug", "description"]) {
+        if (typeof page[field] !== "string" || page[field].length === 0) {
+          searchPageProblems.push(`out/${file}: ${page.url ?? "entry"} lacks "${field}"`);
+        }
+      }
+      if (seen.has(page.url)) searchPageProblems.push(`out/${file}: duplicate ${page.url}`);
+      seen.add(page.url);
+    }
+  } catch (error) {
+    searchPageProblems.push(`out/${file} is invalid JSON (${error.message})`);
+  }
+}
+if (searchPageProblems.length > 0) {
+  console.error(`docs: search page verification failed (${searchPageProblems.length} problem(s)):`);
+  for (const problem of searchPageProblems) console.error(`  - ${problem}`);
+  process.exit(1);
+}
 
 const pagefindProblems = [];
 const pagefindEntryPath = join(OUT, "pagefind", "pagefind-entry.json");
@@ -271,6 +340,9 @@ if (registryProblems.length > 0) {
 
 console.log(
   `docs: Pagefind indexes verified (en ${pagefindEntry.languages.en.page_count} + zh-cn ${pagefindEntry.languages["zh-cn"].page_count} pages)`,
+);
+console.log(
+  `docs: search pages verified (en ${searchPagesByLocale.en.length} + zh ${searchPagesByLocale.zh.length} pages)`,
 );
 console.log(
   `docs: ${markdown.entries.length} Markdown endpoint(s), llms.txt, zh/llms.txt, llms-full.txt, zh/llms-full.txt and design.md verified`,

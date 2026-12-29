@@ -16,6 +16,9 @@ export async function PatternView({ locale, pattern }: { locale: Locale; pattern
   const meta = routeMetaFor(locale, path);
   const content = getPatterns(locale);
   const names = (patternDemos[pattern] ?? []).map((entry) => entry.name);
+  const demoFile = `apps/docs/components/pattern-demos/${pattern}.demo${
+    locale === "en" ? ".en" : ""
+  }.tsx`;
   const demos = await Promise.all(
     names.map(async (name) => {
       const code =
@@ -38,7 +41,13 @@ export async function PatternView({ locale, pattern }: { locale: Locale; pattern
         </Heading>
         <div className="flex flex-col gap-10">
           {demos.map((demo) => (
-            <DemoPreview key={demo.name} name={demo.title} code={demo.code} html={demo.html}>
+            <DemoPreview
+              key={demo.name}
+              name={demo.title}
+              file={demoFile}
+              code={demo.code}
+              html={demo.html}
+            >
               <PatternDemo file={pattern} name={demo.name} />
             </DemoPreview>
           ))}

@@ -1,12 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { getUi } from "@/lib/content/ui";
+import { useCopyFeedback, type CopyState } from "../../../packages/react/src/lib/copy-button";
 
-export type CopyState = "idle" | "copied" | "failed";
-
-/** Page-wide last message; VoiceOver skips identical consecutive live-region text. */
-let lastAnnouncement = "";
+export type { CopyState };
 
 function currentCopyLabels() {
   const lang = typeof document === "undefined" ? "en" : document.documentElement.lang;
@@ -15,34 +12,18 @@ function currentCopyLabels() {
 }
 
 /**
- * Shared in-place copy feedback for CopyButton and CopyPage: reports the
- * localized copied/failed message into a status region, restarts the reset
- * timer on repeated clicks, and returns to idle after `timeout` ms for a copy
- * and `failureTimeout` ms for a failure.
+ * Docs-facing wrapper over the shared copy-feedback timer: supplies localized
+ * copied/failed announcements and lets a domain-specific caller pass its own
+ * message (token swatches). The timer, repeat-click restart and repeated
+ * announcement guard live in the shared core (`lib/copy-button.tsx`).
  */
-export function useCopyState(timeout = 2000, failureTimeout = timeout) {
-  const [state, setState] = useState<CopyState>("idle");
-  const [announcement, setAnnouncement] = useState("");
-  const timer = useRef<number | undefined>(undefined);
+export function useCopyState(timeout = 2000, failureTimeout = 4000) {
+  const { state, announcement, report } = useCopyFeedback(timeout, failureTimeout);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  function report(ok: boolean) {
+  function reportLocalized(ok: boolean, message?: string) {
     const labels = currentCopyLabels();
-    let message = ok ? labels.copied : labels.copyFailed;
-    if (message === lastAnnouncement) message += "\u00A0";
-    lastAnnouncement = message;
-    setState(ok ? "copied" : "failed");
-    setAnnouncement(message);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(
-      () => {
-        setState("idle");
-        setAnnouncement("");
-      },
-      ok ? timeout : failureTimeout,
-    );
+    report(ok, message ?? (ok ? labels.copied : labels.copyFailed));
   }
 
-  return { state, announcement, report };
+  return { state, announcement, report: reportLocalized };
 }

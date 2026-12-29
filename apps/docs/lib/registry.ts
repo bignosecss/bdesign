@@ -1810,13 +1810,13 @@ export const registry: RegistryEntry[] = [
       "variants": {},
       "states": {
         "idle": "未复制：复制按钮显示复制图标与标签。",
-        "copied": "复制成功：按钮切换为对勾与已复制标签，并通过 role=status 播报。",
-        "failed": "复制失败：按钮显示复制失败与 error 色，并通过 role=status 播报。",
+        "copied": "复制成功：按钮切换为对勾与已复制标签，文字转为 accent 色，并通过 role=status 播报。",
+        "failed": "复制失败：按钮显示错误图标与复制失败标签并转为 error 色，保持可点击，并通过 role=status 播报。",
         "line-numbers": "可选非选中行号列，aria-hidden 且不进入复制文本。",
         "reduced-motion": "按钮颜色过渡移除，复制状态仍立刻更新。"
       },
       "limits": {
-        "copy": "复制只写入 Async Clipboard API；失败必须同时给出可见标签与播报，不能只静默失败。",
+        "copy": "复制只写入 Async Clipboard API；失败必须同时给出可见失败标签、错误图标、error 色与 role=status 播报，不能只静默失败；成功反馈 2 秒、失败反馈 4 秒，重复点击重新计时。",
         "line-numbers": "行号不进入复制文本，也不被辅助技术读取。",
         "width": "复制按钮按 copy / copied / failed 三条文案中最宽的一条固定宽度，反馈期间不改变宽度、不禁用，重复点击会重置计时；传入自定义或本地化文案时让三条长度接近，避免空闲态残留空白。"
       },
@@ -5165,11 +5165,11 @@ export const registry: RegistryEntry[] = [
         "running": "执行中：旋转弧播放，状态词默认 Running；可配合 streaming 显示光标。",
         "done": "完成：状态标记切换为对勾，状态词默认 Done。",
         "error": "失败：状态点切换为 error 色，状态词默认 Error。",
-        "copy": "复制命令：复制成功或失败都保持固定宽度并更新可见标签和 role=status 播报。",
+        "copy": "复制命令：固定宽度；成功切换对勾与 accent 色并显示已复制标签，失败显示错误图标、复制失败标签与 error 色；失败不禁用，均通过 role=status 播报。",
         "reduced-motion": "光标闪烁与状态过渡移除，命令、输出和状态词保持可见。"
       },
       "limits": {
-        "copy": "复制的是去掉末尾换行的 command 文本，不包含输出；失败时不禁用按钮，可重复点击。",
+        "copy": "复制的是去掉末尾换行的 command 文本，不包含输出；失败时不禁用按钮，可重复点击；成功反馈 2 秒、失败反馈 4 秒，重复点击重新计时。",
         "output": "输出保留换行并自动换行，长命令与长行在 320px 宽度内不会撑破页面。",
         "label": "label 必填，成为终端分组的无障碍名称；标题默认 Terminal，可传 title 本地化。",
         "labels": "默认状态词与复制文案为英文；需要本地化时传入 labels。复制按钮按 copy / copied / failed 中最宽的一条固定宽度，三条文案长度应接近。"
