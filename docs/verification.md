@@ -120,6 +120,43 @@ Repository checks that stay outside ESLint:
 - `pnpm seo:gate` is release-only and needs a reachable validator host (`--validator-ssh <host>` or
   `SEO_VALIDATOR_SSH`); it is not hardcoded and is not run by `verify:release` or shared CI.
 
+## Manual background SEO gate
+
+`pnpm seo:gate:bg` is a manual, on-demand background wrapper around the full `pnpm seo:gate` run
+(docs build + URL audit + CWV; never defaults to `--skip-build` or skips CWV). It is not a
+verification tier: do not call it from T0–T3 or CI, and do not install a timer or systemd unit for
+it.
+
+```bash
+# Full run at the current checkout HEAD
+SEO_VALIDATOR_SSH=seoul-derp pnpm seo:gate:bg
+# Pin a locally resolvable ref (fetch origin/main first) and pass the host explicitly
+pnpm seo:gate:bg --ref origin/main --validator-ssh seoul-derp
+# Show the resolved plan without creating directories, locks or a worktree
+pnpm seo:gate:bg --dry-run --validator-ssh seoul-derp
+```
+
+- **Validator host:** required from `--validator-ssh <host>` or `SEO_VALIDATOR_SSH`, with no
+  hardcoded host; a missing host fails fast with usage. `seoul-derp` is only a doc example.
+- **Dedicated worktree/cache:** defaults to `${XDG_CACHE_HOME:-$HOME/.cache}/bdesign-seo-gate`
+  (override with `SEO_GATE_BG_CACHE`). `worktree/` is checked out detached at `--ref` (default
+  `HEAD`); its ignored `node_modules` and `apps/docs/.seo-audit/` survive resets, and
+  `pnpm install --frozen-lockfile` runs in that worktree only when `node_modules` is missing or
+  `pnpm-lock.yaml` changed. The current checkout is never built or written to. Artifacts land in
+  `worktree/apps/docs/.seo-audit/<runId>/`.
+- **Single instance:** `<cache>/lock` is held with `flock -n` for the entire run. A second
+  invocation exits non-zero immediately and prints the running job's lock metadata (PID, ref,
+  worktree, log) instead of starting a competing run on port 4173. Runs are serialized.
+- **Background and low priority:** starts via `setsid nohup` with `nice -n 19` (and `ionice -c 3`
+  when available) and returns immediately with PID, ref, worktree, log, lock and artifact paths.
+  `--foreground` runs synchronously for debugging and tees output to the same log.
+- **Logs:** `<cache>/logs/<timestamp>-<ref>.log` captures full stdout/stderr with a stable
+  `latest.log` symlink; failed runs leave both the log and the lock metadata. The script never
+  deletes existing `.seo-audit` output.
+- **Limitations:** the full gate takes roughly 6.5 minutes; the script does not fetch remote refs
+  (resolve/fetch the ref first), kill a running job, or change gate/audit verdicts or thresholds.
+  `origin/main` must already exist locally.
+
 ## E2E smoke and affected specs
 
 `pnpm test:e2e:smoke` runs tests tagged `@smoke` in `apps/docs/e2e` against the exported site
