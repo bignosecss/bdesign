@@ -417,6 +417,10 @@ const FAST_RULES = [
         argv: [PNPM, "--filter", "@pterosaurscannotfly/docs", "run", "test:registry"],
       },
       {
+        label: "pnpm --filter @pterosaurscannotfly/docs run test:search",
+        argv: [PNPM, "--filter", "@pterosaurscannotfly/docs", "run", "test:search"],
+      },
+      {
         label: "pnpm --filter @pterosaurscannotfly/docs run test:seo",
         argv: [PNPM, "--filter", "@pterosaurscannotfly/docs", "run", "test:seo"],
       },
@@ -439,11 +443,12 @@ const FAST_RULES = [
     commands: (paths) => [
       {
         label:
-          "node --test scripts/check-context.test.mjs scripts/verify.test.mjs tools/eslint-plugin-bdesign/rules.test.mjs",
+          "node --test scripts/check-context.test.mjs scripts/check-copy-contract.test.mjs scripts/verify.test.mjs tools/eslint-plugin-bdesign/rules.test.mjs",
         argv: [
           process.execPath,
           "--test",
           "scripts/check-context.test.mjs",
+          "scripts/check-copy-contract.test.mjs",
           "scripts/verify.test.mjs",
           "tools/eslint-plugin-bdesign/rules.test.mjs",
         ],

@@ -43,6 +43,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm docs:build
+      - name: Install ffmpeg for architecture export checks
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - run: pnpm test:architecture
       # The full empirical `pnpm seo:gate --validator-ssh <host>` (G1–G7, including
       # 10 URLs × 5 mobile Lighthouse runs) is the local/pre-deploy launch gate.

@@ -43,6 +43,14 @@ test("planFast maps changed paths to the documented package/rule groups", () => 
       (step) => step.label === "pnpm --filter @pterosaurscannotfly/docs run test:registry",
     ),
   );
+  assert.ok(
+    plan[2].commands.some(
+      (step) => step.label === "pnpm --filter @pterosaurscannotfly/docs run test:search",
+    ),
+  );
+  assert.ok(
+    plan[3].commands.some((step) => step.argv.includes("scripts/check-copy-contract.test.mjs")),
+  );
   assert.ok(plan[3].commands.some((step) => step.label === "pnpm lint"));
   assert.ok(plan[3].commands.some((step) => step.label === "pnpm check"));
   assert.ok(plan[4].commands.some((step) => step.label === "pnpm check"));
