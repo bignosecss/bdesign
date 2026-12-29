@@ -920,3 +920,33 @@ loop, or a third consumer package needs shared pipelines.
   `onKeyDown` handler are deleted, so `theme-toggle.spec.ts` is rewritten around `menu`, `group`
   and `menuitemradio` roles; the panel is about 60px taller than the language menu because it
   carries the group title and a third option.
+
+## D50 — Docs search becomes a compact centered command dialog (2026-12-29)
+
+- **Choice:** kept D46's Pagefind index, ranking, recents, APG combobox and category
+  filtering, and replaced the 40rem numbered index panel with a 32rem centered command
+  dialog: 56px header with search icon, 40px field (clear/back inside, focus ring around
+  the field only) and one X close; 44px desktop / 48px mobile rows with icon, title and
+  metadata on the right; results omit snippets and highlight marks; group headings are
+  plain muted labels without numbers or counts; section rows show the parent page title;
+  Browse is a two-column category grid (one column on narrow screens) with icons and counts
+  instead of pills; selected rows and categories use only `surface-raised`, with no left
+  accent bar and no `accent-text` fill; the visible footer hints and count are removed and
+  the result count remains an `sr-only` live status. References are shadcn/ui and Magic UI
+  (512px command dialogs, neutral selected rows, single close control) and DaisyUI (compact
+  category directory); the panel is vertically centered with scale 0.98 from 0.985.
+- **Alternative:** keep the 40rem panel and remove only the left accent bar; keep the
+  numbered/counted group headers, snippets, pill categories and keyboard-hint footer;
+  adopt a wide DaisyUI-style two-line ledger with a filled brand-pink selected row; or
+  move recents/search into a right drawer.
+- **Reason:** the left accent bar filled with `accent.text` and duplicated the selected
+  surface, breaking DESIGN.md's fill/text split and one-pink-mark rule; the wider redesign
+  prototypes lost the existing panel's keyboard familiarity. This direction deletes the
+  offending marker, unifies selection on one neutral surface, removes duplicate chrome
+  (header Esc keycap, footer hints) and matches the compact command pattern people know
+  from shadcn/ui and Magic UI while keeping bdesign's tokens and icons.
+- **Cost:** result rows lose snippets and query-term marks, so ambiguous titles rely on the
+  parent path or page title; no visible result count or keyboard legend remains (the live
+  status is screen-reader only); category links drop from a compact pill row to a grid of
+  44px rows; wrapping long titles has less room at 32rem; the search dialog copy drops the
+  now-unused `hints` strings; the prototype lab surface is deleted after promotion.

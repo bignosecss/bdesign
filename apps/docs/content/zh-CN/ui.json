@@ -64,11 +64,6 @@
     "back": "返回",
     "listLabel": "搜索结果",
     "suggestLabel": "搜索建议",
-    "hints": {
-      "navigate": "导航",
-      "open": "打开",
-      "close": "关闭"
-    },
     "groups": {
       "recent": "最近查看",
       "jumpTo": "常用入口",

@@ -25,7 +25,6 @@ import {
 import { getUi } from "@/lib/content/ui";
 import { formatMessage, localePath, type Locale } from "@/lib/i18n";
 import {
-  highlightParts,
   isSearchPage,
   pagesInCategory,
   QUICK_LINK_PATHS,
@@ -47,11 +46,9 @@ type RowOption = {
   index: number;
   url: string;
   title: string;
+  parentTitle: string;
   category: SearchCategory;
-  snippet: string;
-  highlightTerms: string[];
   metaLabel: string;
-  compactMeta: boolean;
   icon: IconName;
 };
 
@@ -68,8 +65,6 @@ type DisplayOption = RowOption | ChipOption;
 type DisplayGroup = {
   key: string;
   label: string;
-  number: string;
-  count: string;
   items: DisplayOption[];
 };
 
@@ -79,7 +74,6 @@ type SearchView = {
   groupLabel: string;
   listLabel: string;
   count: string;
-  passive: boolean;
 };
 
 const RECENT_LIMIT = 4;
@@ -90,6 +84,12 @@ const SLOW_LOADING_MS = 150;
 
 const pad2 = (value: number) => String(value).padStart(2, "0");
 const shortPath = (url: string) => url.split("#")[0] ?? url;
+const displayPath = (url: string) => {
+  const path = shortPath(url)
+    .replace(/^\/(?:zh\/)?docs\//, "")
+    .replace(/\/$/, "");
+  return path || "docs";
+};
 const CATEGORY_ICONS: Record<SearchCategory, IconName> = {
   Components: "component",
   Foundations: "foundation",
@@ -152,11 +152,9 @@ function buildSearchView({
   const groups: DisplayGroup[] = [];
   const options: DisplayOption[] = [];
 
-  const makeGroup = (key: string, label: string, count: string): DisplayGroup => ({
+  const makeGroup = (key: string, label: string): DisplayGroup => ({
     key,
     label,
-    number: pad2(groups.length + 1),
-    count,
     items: [],
   });
   const addRow = (group: DisplayGroup, row: Omit<RowOption, "index">): void => {
@@ -172,17 +170,15 @@ function buildSearchView({
       .filter((page): page is SearchPage => Boolean(page))
       .slice(0, RECENT_VISIBLE);
     if (recentPages.length > 0) {
-      const group = makeGroup("recent", copy.groups.recent, pad2(recentPages.length));
+      const group = makeGroup("recent", copy.groups.recent);
       for (const page of recentPages) {
         addRow(group, {
           kind: "recent",
           url: page.url,
           title: page.title,
+          parentTitle: page.title,
           category: page.category,
-          snippet: "",
-          highlightTerms: [],
           metaLabel: categoryLabel(copy, page.category),
-          compactMeta: true,
           icon: categoryIcon(page.category),
         });
       }
@@ -192,17 +188,15 @@ function buildSearchView({
       (page): page is SearchPage => Boolean(page),
     );
     if (quickPages.length > 0) {
-      const group = makeGroup("jump", copy.groups.jumpTo, pad2(quickPages.length));
+      const group = makeGroup("jump", copy.groups.jumpTo);
       for (const page of quickPages) {
         addRow(group, {
           kind: "quick",
           url: page.url,
           title: page.title,
+          parentTitle: page.title,
           category: page.category,
-          snippet: "",
-          highlightTerms: [],
           metaLabel: categoryLabel(copy, page.category),
-          compactMeta: true,
           icon: categoryIcon(page.category),
         });
       }
@@ -213,7 +207,7 @@ function buildSearchView({
       items: pagesInCategory(pages, category),
     })).filter((entry) => entry.items.length > 0);
     if (categories.length > 0) {
-      const group = makeGroup("browse", copy.groups.browse, pad2(categories.length));
+      const group = makeGroup("browse", copy.groups.browse);
       for (const { category, items } of categories) {
         const option: ChipOption = {
           kind: "category",
@@ -233,24 +227,21 @@ function buildSearchView({
       groupLabel: copy.suggestLabel,
       listLabel: copy.suggestLabel,
       count: formatMessage(copy.pagesCount, { count: pages.length }),
-      passive: false,
     };
   }
 
   if (status === "category" && activeCategory) {
     const items = pagesInCategory(pages, activeCategory);
     const label = categoryLabel(copy, activeCategory);
-    const group = makeGroup("category", label, pad2(items.length));
+    const group = makeGroup("category", label);
     for (const page of items) {
       addRow(group, {
         kind: "page",
         url: page.url,
         title: page.title,
+        parentTitle: page.title,
         category: page.category,
-        snippet: page.description,
-        highlightTerms: [],
-        metaLabel: shortPath(page.url),
-        compactMeta: false,
+        metaLabel: displayPath(page.url),
         icon: categoryIcon(page.category),
       });
     }
@@ -261,28 +252,23 @@ function buildSearchView({
       groupLabel: label,
       listLabel: label,
       count: formatMessage(copy.pagesCount, { count: items.length }),
-      passive: false,
     };
   }
 
   if (status === "results" && response) {
     let pageCount = 0;
     response.groups.forEach((group, groupIndex) => {
-      const viewGroup = makeGroup(`result-${groupIndex}`, categoryLabel(copy, group.category), "");
-      let groupPages = 0;
+      const viewGroup = makeGroup(`result-${groupIndex}`, categoryLabel(copy, group.category));
       for (const result of group.results) {
         addRow(viewGroup, {
           kind: "page",
           url: result.url,
           title: result.title,
+          parentTitle: result.title,
           category: result.category,
-          snippet: result.snippet,
-          highlightTerms: response.terms,
-          metaLabel: shortPath(result.url),
-          compactMeta: false,
+          metaLabel: displayPath(result.url),
           icon: categoryIcon(result.category),
         });
-        groupPages += 1;
         pageCount += 1;
         for (const section of result.sections) {
           const anchor = section.url.split("#")[1] ?? "";
@@ -290,16 +276,13 @@ function buildSearchView({
             kind: "section",
             url: section.url,
             title: section.title,
+            parentTitle: result.title,
             category: result.category,
-            snippet: section.snippet,
-            highlightTerms: response.terms,
             metaLabel: `#${anchor}`,
-            compactMeta: false,
             icon: "section",
           });
         }
       }
-      viewGroup.count = pad2(groupPages);
       groups.push(viewGroup);
     });
     return {
@@ -310,7 +293,6 @@ function buildSearchView({
       count: formatMessage(pageCount === 1 ? copy.resultsCountOne : copy.resultsCountMany, {
         count: pageCount,
       }),
-      passive: false,
     };
   }
 
@@ -327,36 +309,7 @@ function buildSearchView({
             ? copy.loadingIndex
             : copy.searching
           : "",
-    passive: true,
   };
-}
-
-function HighlightedText({
-  text,
-  terms,
-  className,
-}: {
-  text: string;
-  terms: string[];
-  className: string;
-}) {
-  const parts = useMemo(() => highlightParts(text, terms), [text, terms]);
-  return (
-    <span className={className}>
-      {parts.map((part, index) =>
-        part.match ? (
-          <mark
-            key={`${index}-${part.text}`}
-            className="rounded-[2px] bg-accent-container px-0.5 text-accent-container-foreground"
-          >
-            {part.text}
-          </mark>
-        ) : (
-          <span key={`${index}-${part.text}`}>{part.text}</span>
-        ),
-      )}
-    </span>
-  );
 }
 
 function SearchIcon() {
@@ -1042,20 +995,22 @@ export function SearchDialog() {
           data-search-category={option.category}
           onPointerDown={onOptionPointerDown}
           onClick={onOptionClick}
-          className={
-            selected
-              ? "inline-flex min-h-9 cursor-default items-center gap-1.5 rounded-full border border-transparent bg-accent-container px-3 py-1.5 text-body-md text-accent-container-foreground select-none max-sm:min-h-11 max-sm:px-3.5 max-sm:py-2.5"
-              : "inline-flex min-h-9 cursor-default items-center gap-1.5 rounded-full border border-border-default px-3 py-1.5 text-body-md text-content-primary select-none max-sm:min-h-11 max-sm:px-3.5 max-sm:py-2.5"
-          }
+          className={[
+            "flex min-h-11 cursor-default items-center gap-2 rounded-sm px-2 py-2 select-none",
+            "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none",
+            selected ? "bg-surface-raised" : "hover:bg-surface-raised/60",
+          ].join(" ")}
         >
-          <span>{option.title}</span>
           <span
-            className={
-              selected
-                ? "font-mono text-caption text-accent-container-foreground tabular-nums"
-                : "font-mono text-caption text-content-secondary tabular-nums"
-            }
+            aria-hidden="true"
+            className="flex size-4 flex-none items-center justify-center text-content-secondary"
           >
+            <OptionIcon name={categoryIcon(option.category)} />
+          </span>
+          <span className="min-w-0 flex-1 text-label-md text-content-primary wrap-anywhere">
+            {option.title}
+          </span>
+          <span className="flex-none font-mono text-caption text-content-secondary tabular-nums">
             {pad2(option.count)}
           </span>
         </div>
@@ -1063,8 +1018,6 @@ export function SearchDialog() {
     }
 
     const isSection = option.kind === "section";
-    const isCompact = option.kind === "quick" || option.kind === "recent";
-    const isSelectedIcon = selected ? "text-accent-text" : "text-content-secondary";
     return (
       <div
         key={`${option.url}-${option.index}`}
@@ -1078,57 +1031,29 @@ export function SearchDialog() {
         onPointerDown={onOptionPointerDown}
         onClick={onOptionClick}
         className={[
-          "relative grid cursor-default rounded-sm select-none",
-          isSection
-            ? "grid-cols-[16px_minmax(0,1fr)_auto] gap-x-2 py-1.5 pr-3 pl-[50px] max-sm:py-2 max-sm:pl-[42px]"
-            : isCompact
-              ? "grid-cols-[28px_minmax(0,1fr)_auto] min-h-11 items-center gap-x-2.5 px-3 py-2"
-              : "grid-cols-[28px_minmax(0,1fr)_auto] items-start gap-x-2.5 px-3 py-2.5",
-          selected
-            ? `bg-surface-raised before:absolute before:left-0 before:w-0.5 before:rounded-full before:bg-accent-text before:content-[''] ${
-                isSection ? "before:inset-y-1.5" : "before:inset-y-2.5"
-              }`
-            : "",
-        ]
-          .filter(Boolean)
-          .join(" ")}
+          "grid min-h-11 cursor-default grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-3 rounded-sm py-2.5 select-none max-sm:min-h-12",
+          isSection ? "pr-3 pl-7" : "px-3",
+          "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none",
+          selected ? "bg-surface-raised" : "hover:bg-surface-raised/60",
+        ].join(" ")}
       >
         <span
           aria-hidden="true"
-          className={`flex items-center justify-center ${isSelectedIcon} ${
-            isSection ? "h-5 w-4" : "size-7"
-          } ${isCompact ? "" : "mt-px"}`}
+          className="flex size-5 items-center justify-center text-content-secondary"
         >
           <OptionIcon name={option.icon} />
         </span>
-        <span className="flex min-w-0 flex-col gap-0.5">
-          <span
-            className={
-              isSection
-                ? "min-w-0 text-body-md text-content-primary wrap-anywhere"
-                : "min-w-0 text-label-md text-content-primary wrap-anywhere"
-            }
-          >
-            {option.title}
-          </span>
-          {option.snippet ? (
-            <HighlightedText
-              text={option.snippet}
-              terms={option.highlightTerms}
-              className={
-                isSection
-                  ? "line-clamp-1 text-body-sm text-content-secondary wrap-anywhere"
-                  : "line-clamp-2 text-body-sm text-content-secondary wrap-anywhere"
-              }
-            />
-          ) : null}
-        </span>
         <span
-          className={`max-w-[12rem] truncate font-mono text-caption text-content-secondary ${
-            option.compactMeta ? "" : "hidden sm:block"
-          }`}
+          className={
+            isSection
+              ? "min-w-0 text-body-md text-content-primary wrap-anywhere"
+              : "min-w-0 text-label-md text-content-primary wrap-anywhere"
+          }
         >
-          {option.metaLabel}
+          {option.title}
+        </span>
+        <span className="max-w-[9rem] truncate font-mono text-caption text-content-secondary max-sm:max-w-[6.5rem]">
+          {isSection ? option.parentTitle : option.metaLabel}
         </span>
       </div>
     );
@@ -1169,72 +1094,72 @@ export function SearchDialog() {
         finalFocus={finalFocus}
         data-search-panel=""
         data-search-status={status}
-        className="top-[10dvh] flex max-h-[min(72dvh,40rem)] w-[min(40rem,calc(100vw-2rem))] translate-y-0 flex-col gap-0 overflow-hidden rounded-lg p-0 data-[starting-style]:scale-[0.985] data-[ending-style]:scale-[0.985] motion-reduce:data-[starting-style]:scale-100 motion-reduce:data-[starting-style]:opacity-100 motion-reduce:data-[ending-style]:scale-100 motion-reduce:data-[ending-style]:opacity-100 max-sm:top-2 max-sm:right-2 max-sm:left-2 max-sm:max-h-[calc(100dvh-1rem)] max-sm:w-auto max-sm:translate-x-0"
+        className="flex max-h-[min(72dvh,38rem)] w-[min(32rem,calc(100vw-2rem))] flex-col gap-0 overflow-hidden rounded-lg p-0 data-[starting-style]:scale-[0.98] data-[ending-style]:scale-[0.98] motion-reduce:data-[starting-style]:scale-100 motion-reduce:data-[starting-style]:opacity-100 motion-reduce:data-[ending-style]:scale-100 motion-reduce:data-[ending-style]:opacity-100"
       >
         <DialogTitle id={titleId} className="sr-only">
           {copy.title}
         </DialogTitle>
         <DialogDescription className="sr-only">{copy.description}</DialogDescription>
 
-        <div className="group relative flex h-14 flex-none items-center gap-2 border-b border-border-default bg-surface-default pr-2 pl-4 max-sm:gap-1.5 max-sm:pr-1 max-sm:pl-3">
+        <div className="flex h-14 flex-none items-center gap-2 border-b border-border-default bg-surface-default pr-2 pl-4 max-sm:gap-1.5 max-sm:pr-1 max-sm:pl-3">
           <span
             aria-hidden="true"
-            className="grid size-5 flex-none place-items-center text-content-secondary transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] group-focus-within:text-accent-text motion-reduce:transition-none"
+            className="grid size-5 flex-none place-items-center text-content-secondary"
           >
             <SearchIcon />
           </span>
-          <input
-            ref={inputRef}
-            id={`${baseId}-input`}
-            type="text"
-            role="combobox"
-            aria-autocomplete="list"
-            aria-expanded={view.options.length > 0}
-            aria-controls={view.options.length > 0 ? listboxId : undefined}
-            aria-activedescendant={activeDescendant}
-            aria-labelledby={titleId}
-            aria-busy={pending || undefined}
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            enterKeyHint="search"
-            placeholder={copy.placeholder}
-            value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
-            onKeyDown={onInputKeyDown}
-            onCompositionStart={() => {
-              composingRef.current = true;
-            }}
-            onCompositionEnd={() => {
-              composingRef.current = false;
-              compositionEndRef.current = performance.now();
-            }}
-            className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 font-sans text-body-lg text-content-primary outline-none placeholder:text-content-secondary"
-          />
-          {showClear ? (
-            <Button
-              variant="ghost"
-              size="xs"
-              aria-label={activeCategory ? copy.back : copy.clearAria}
-              onClick={() => {
-                if (activeCategory) returnHome();
-                else {
-                  onQueryChange("");
-                  inputRef.current?.focus({ preventScroll: true });
-                }
+          <div className="group relative flex h-10 min-w-0 flex-1 items-center gap-2">
+            <input
+              ref={inputRef}
+              id={`${baseId}-input`}
+              type="text"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={view.options.length > 0}
+              aria-controls={view.options.length > 0 ? listboxId : undefined}
+              aria-activedescendant={activeDescendant}
+              aria-labelledby={titleId}
+              aria-busy={pending || undefined}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              enterKeyHint="search"
+              placeholder={copy.placeholder}
+              value={query}
+              onChange={(event) => onQueryChange(event.target.value)}
+              onKeyDown={onInputKeyDown}
+              onCompositionStart={() => {
+                composingRef.current = true;
               }}
-              className="relative z-10 flex-none text-content-secondary hover:bg-surface-raised hover:text-content-primary"
-            >
-              {clearLabel}
-            </Button>
-          ) : null}
-          <kbd
-            aria-hidden="true"
-            className="relative z-10 hidden h-[22px] flex-none items-center justify-center rounded-sm border border-border-default bg-surface-page px-1.5 font-mono text-caption text-content-secondary sm:inline-flex"
-          >
-            Esc
-          </kbd>
+              onCompositionEnd={() => {
+                composingRef.current = false;
+                compositionEndRef.current = performance.now();
+              }}
+              className="relative z-10 h-full min-w-0 flex-1 border-0 bg-transparent p-0 font-sans text-body-lg text-content-primary outline-none placeholder:text-content-secondary"
+            />
+            {showClear ? (
+              <Button
+                variant="ghost"
+                size="xs"
+                aria-label={activeCategory ? copy.back : copy.clearAria}
+                onClick={() => {
+                  if (activeCategory) returnHome();
+                  else {
+                    onQueryChange("");
+                    inputRef.current?.focus({ preventScroll: true });
+                  }
+                }}
+                className="relative z-10 flex-none text-content-secondary hover:bg-surface-raised hover:text-content-primary"
+              >
+                {clearLabel}
+              </Button>
+            ) : null}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-1.5 -inset-y-0.5 rounded-md border-2 border-focus-ring opacity-0 transition-opacity duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] group-focus-within:opacity-100 motion-reduce:transition-none"
+            />
+          </div>
           <DialogClose
             render={
               <IconButton
@@ -1247,10 +1172,6 @@ export function SearchDialog() {
           >
             <CloseIcon />
           </DialogClose>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-1 rounded-md border-2 border-focus-ring opacity-0 transition-opacity duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] group-focus-within:opacity-100 motion-reduce:transition-none"
-          />
         </div>
 
         <div
@@ -1329,25 +1250,26 @@ export function SearchDialog() {
               role="listbox"
               aria-label={view.listLabel}
               aria-busy={pending || undefined}
-              className="flex flex-col gap-0.5"
+              className="flex flex-col gap-1.5"
             >
               {view.groups.map((group) => (
                 <div
                   key={group.key}
                   role="group"
                   aria-labelledby={`${baseId}-group-${group.key}`}
-                  className="flex flex-col gap-0.5 [&+&]:mt-2"
+                  className="flex flex-col gap-0.5"
                 >
                   <div
                     id={`${baseId}-group-${group.key}`}
-                    className="flex items-baseline gap-2 px-3 pt-2 pb-[5px] text-content-secondary"
+                    className="px-3 pt-2 pb-1 text-label-sm text-content-secondary"
                   >
-                    <span className="font-mono text-caption">{group.number}</span>
-                    <span className="text-label-sm">{group.label}</span>
-                    <span className="ml-auto font-mono text-caption">{group.count}</span>
+                    {group.label}
                   </div>
                   {group.items[0]?.kind === "category" ? (
-                    <div role="presentation" className="flex flex-wrap gap-2 px-3 pt-0.5 pb-2">
+                    <div
+                      role="presentation"
+                      className="grid grid-cols-2 gap-x-1 gap-y-0.5 px-1 pb-1 max-sm:grid-cols-1"
+                    >
                       {group.items.map((option) => renderOption(option))}
                     </div>
                   ) : (
@@ -1359,42 +1281,6 @@ export function SearchDialog() {
           )}
         </div>
 
-        <div className="flex min-h-9 flex-none items-center justify-between gap-3 border-t border-border-default bg-surface-default py-1.5 pr-3.5 pl-4 max-sm:hidden">
-          <div
-            aria-hidden="true"
-            className={`flex items-center gap-3 text-body-sm text-content-secondary ${
-              view.passive ? "invisible" : ""
-            }`}
-          >
-            <span className="inline-flex items-center gap-1">
-              <kbd className="inline-flex h-5 min-w-[18px] items-center justify-center rounded-sm border border-border-default bg-surface-page px-1 font-mono text-caption text-content-secondary">
-                ↑
-              </kbd>
-              <kbd className="inline-flex h-5 min-w-[18px] items-center justify-center rounded-sm border border-border-default bg-surface-page px-1 font-mono text-caption text-content-secondary">
-                ↓
-              </kbd>
-              <span>{copy.hints.navigate}</span>
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <kbd className="inline-flex h-5 min-w-[18px] items-center justify-center rounded-sm border border-border-default bg-surface-page px-1 font-mono text-caption text-content-secondary">
-                ↵
-              </kbd>
-              <span>{copy.hints.open}</span>
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <kbd className="inline-flex h-5 min-w-[18px] items-center justify-center rounded-sm border border-border-default bg-surface-page px-1 font-mono text-caption text-content-secondary">
-                Esc
-              </kbd>
-              <span>{copy.hints.close}</span>
-            </span>
-          </div>
-          <div
-            aria-hidden="true"
-            className="font-mono text-caption text-content-secondary tabular-nums"
-          >
-            {view.count}
-          </div>
-        </div>
         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
           {view.count}
         </div>
