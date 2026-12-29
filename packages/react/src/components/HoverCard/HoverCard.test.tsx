@@ -4,7 +4,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/axe";
 import { Button } from "../Button/Button";
-import { HoverCard } from "./HoverCard";
+import { HoverCard, HoverCardTrigger, HoverCardContent } from "./HoverCard";
 
 type DemoProps = {
   delay?: number;
@@ -20,13 +20,13 @@ function Demo({ delay, closeDelay, defaultOpen, onOpenChange }: DemoProps) {
         defaultOpen={defaultOpen}
         onOpenChange={onOpenChange ? (open) => onOpenChange(open) : undefined}
       >
-        <HoverCard.Trigger delay={delay} closeDelay={closeDelay}>
+        <HoverCardTrigger delay={delay} closeDelay={closeDelay}>
           查看定义
-        </HoverCard.Trigger>
-        <HoverCard.Content>
+        </HoverCardTrigger>
+        <HoverCardContent>
           <button type="button">操作</button>
           <a href="#details">详情</a>
-        </HoverCard.Content>
+        </HoverCardContent>
       </HoverCard>
       <button type="button">后一项</button>
     </>
@@ -85,10 +85,10 @@ describe("HoverCard", () => {
               void details;
             }}
           >
-            <HoverCard.Trigger>查看定义</HoverCard.Trigger>
-            <HoverCard.Content>
+            <HoverCardTrigger>查看定义</HoverCardTrigger>
+            <HoverCardContent>
               <button type="button">操作</button>
-            </HoverCard.Content>
+            </HoverCardContent>
           </HoverCard>
         </>
       );
@@ -116,10 +116,10 @@ describe("HoverCard", () => {
       const [open, setOpen] = useState(false);
       return (
         <HoverCard open={open} onOpenChange={(next) => setOpen(next)}>
-          <HoverCard.Trigger>查看定义</HoverCard.Trigger>
-          <HoverCard.Content>
+          <HoverCardTrigger>查看定义</HoverCardTrigger>
+          <HoverCardContent>
             <button type="button">操作</button>
-          </HoverCard.Content>
+          </HoverCardContent>
         </HoverCard>
       );
     }
@@ -144,10 +144,10 @@ describe("HoverCard", () => {
     const cancelOpen = vi.fn();
     const { unmount } = render(
       <HoverCard onOpenChange={(_next, details) => details.cancel()}>
-        <HoverCard.Trigger>取消打开</HoverCard.Trigger>
-        <HoverCard.Content>
+        <HoverCardTrigger>取消打开</HoverCardTrigger>
+        <HoverCardContent>
           <p>说明</p>
-        </HoverCard.Content>
+        </HoverCardContent>
       </HoverCard>,
     );
     const trigger = screen.getByRole("button", { name: "取消打开" });
@@ -160,10 +160,10 @@ describe("HoverCard", () => {
 
     render(
       <HoverCard defaultOpen onOpenChange={(_next, details) => details.cancel()}>
-        <HoverCard.Trigger>取消关闭</HoverCard.Trigger>
-        <HoverCard.Content>
+        <HoverCardTrigger>取消关闭</HoverCardTrigger>
+        <HoverCardContent>
           <p>说明</p>
-        </HoverCard.Content>
+        </HoverCardContent>
       </HoverCard>,
     );
     expect(getPopup()).not.toBeNull();
@@ -179,10 +179,10 @@ describe("HoverCard", () => {
   it("keeps focus on the trigger when ArrowDown opens a card with no focusable controls", async () => {
     render(
       <HoverCard>
-        <HoverCard.Trigger>查看定义</HoverCard.Trigger>
-        <HoverCard.Content>
+        <HoverCardTrigger>查看定义</HoverCardTrigger>
+        <HoverCardContent>
           <p>只有说明文字</p>
-        </HoverCard.Content>
+        </HoverCardContent>
       </HoverCard>,
     );
     const trigger = screen.getByRole("button", { name: "查看定义" });
@@ -207,10 +207,10 @@ describe("HoverCard", () => {
   it("supports render triggers", async () => {
     render(
       <HoverCard>
-        <HoverCard.Trigger render={<Button />}>更多</HoverCard.Trigger>
-        <HoverCard.Content>
+        <HoverCardTrigger render={<Button />}>更多</HoverCardTrigger>
+        <HoverCardContent>
           <button type="button">操作</button>
-        </HoverCard.Content>
+        </HoverCardContent>
       </HoverCard>,
     );
 
@@ -333,8 +333,8 @@ describe("HoverCard", () => {
   it("has no serious accessibility violations when open", async () => {
     render(
       <HoverCard defaultOpen>
-        <HoverCard.Trigger>主题</HoverCard.Trigger>
-        <HoverCard.Content>
+        <HoverCardTrigger>主题</HoverCardTrigger>
+        <HoverCardContent>
           <div role="radiogroup" aria-label="主题">
             <label>
               <input type="radio" name="hover-card-theme" value="system" defaultChecked />
@@ -345,7 +345,7 @@ describe("HoverCard", () => {
               浅色
             </label>
           </div>
-        </HoverCard.Content>
+        </HoverCardContent>
       </HoverCard>,
     );
 

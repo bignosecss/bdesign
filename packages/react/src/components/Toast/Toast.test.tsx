@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { expectNoA11yViolations } from "../../test/axe";
 import { Button } from "../Button/Button";
-import { Toast } from "./Toast";
+import { ToastProvider, useToast } from "./Toast";
 
 const STACK_TITLES = ["通知 1", "通知 2", "通知 3", "通知 4", "通知 5"];
 const ALL_TITLES = [...STACK_TITLES, "已保存", "同步失败", "高优先级"];
@@ -12,7 +12,7 @@ const ALL_TITLES = [...STACK_TITLES, "已保存", "同步失败", "高优先级"
 const CLOSE_BUTTON = 'button[aria-label="关闭通知"]';
 
 function Demo() {
-  const toast = Toast.useToast();
+  const toast = useToast();
   const addStack = (count: number) => {
     for (let index = 1; index <= count; index += 1) {
       toast.add({
@@ -80,9 +80,9 @@ async function closeToast(title: string, remaining: string[]) {
 describe("Toast", () => {
   it("adds a toast with a title and description", async () => {
     render(
-      <Toast.Provider>
+      <ToastProvider>
         <Demo />
-      </Toast.Provider>,
+      </ToastProvider>,
     );
 
     await userEvent.click(screen.getByRole("button", { name: "显示通知" }));
@@ -92,9 +92,9 @@ describe("Toast", () => {
 
   it("closes the oldest toasts when more than limit are added", async () => {
     render(
-      <Toast.Provider>
+      <ToastProvider>
         <Demo />
-      </Toast.Provider>,
+      </ToastProvider>,
     );
 
     await userEvent.click(screen.getByRole("button", { name: "连续显示 5 条" }));
@@ -112,9 +112,9 @@ describe("Toast", () => {
 
   it("replaces an older error toast like any other toast", async () => {
     render(
-      <Toast.Provider>
+      <ToastProvider>
         <Demo />
-      </Toast.Provider>,
+      </ToastProvider>,
     );
 
     await userEvent.click(screen.getByRole("button", { name: "显示错误通知" }));
@@ -127,9 +127,9 @@ describe("Toast", () => {
 
   it("replaces an older high-priority toast like any other toast", async () => {
     render(
-      <Toast.Provider>
+      <ToastProvider>
         <Demo />
-      </Toast.Provider>,
+      </ToastProvider>,
     );
 
     await userEvent.click(screen.getByRole("button", { name: "显示高优先级通知" }));
@@ -142,9 +142,9 @@ describe("Toast", () => {
 
   it("replaces the oldest toast when one more toast is added at the limit", async () => {
     render(
-      <Toast.Provider>
+      <ToastProvider>
         <Demo />
-      </Toast.Provider>,
+      </ToastProvider>,
     );
 
     await userEvent.click(screen.getByRole("button", { name: "连续显示 3 条" }));
@@ -157,9 +157,9 @@ describe("Toast", () => {
 
   it("caps toasts at a custom limit", async () => {
     render(
-      <Toast.Provider limit={2}>
+      <ToastProvider limit={2}>
         <Demo />
-      </Toast.Provider>,
+      </ToastProvider>,
     );
 
     await userEvent.click(screen.getByRole("button", { name: "连续显示 5 条" }));
@@ -170,9 +170,9 @@ describe("Toast", () => {
 
   it("has no serious accessibility violations with over-limit toasts replaced", async () => {
     render(
-      <Toast.Provider>
+      <ToastProvider>
         <Demo />
-      </Toast.Provider>,
+      </ToastProvider>,
     );
 
     await userEvent.click(screen.getByRole("button", { name: "连续显示 5 条" }));

@@ -2,7 +2,7 @@
 
 import { Button } from "@bdesign-react/Button";
 import { Heading } from "@bdesign-react/Heading";
-import { Tabs } from "@bdesign-react/Tabs";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@bdesign-react/Tabs";
 import { useEffect, useId, useRef, useState } from "react";
 import { getUi } from "@/lib/content/ui";
 import { cn } from "@/lib/cn";
@@ -207,19 +207,19 @@ export function ComponentInstallation({
     <div data-installation-card className="flex flex-col">
       <Tabs defaultValue="cli" variant="underlined" className="flex flex-col">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border-default">
-          <Tabs.List aria-label={ui.installation.tabsAria} className="-mb-px gap-5 border-b-0">
-            <Tabs.Tab value="cli" className={tabClasses}>
+          <TabsList aria-label={ui.installation.tabsAria} className="-mb-px gap-5 border-b-0">
+            <TabsTrigger value="cli" className={tabClasses}>
               {ui.installation.cli}
-            </Tabs.Tab>
-            <Tabs.Tab value="manual" className={tabClasses}>
+            </TabsTrigger>
+            <TabsTrigger value="manual" className={tabClasses}>
               {ui.installation.manual}
-            </Tabs.Tab>
-          </Tabs.List>
+            </TabsTrigger>
+          </TabsList>
           <div className="pb-2">
             <PackageManagerSwitch value={manager} onChange={setManager} />
           </div>
         </div>
-        <Tabs.Panel value="cli" keepMounted>
+        <TabsContent value="cli" keepMounted>
           <div data-install-panel="cli" data-md-label="CLI">
             <CommandRow
               code={cliCommands[manager]}
@@ -227,8 +227,8 @@ export function ComponentInstallation({
               marker="cli"
             />
           </div>
-        </Tabs.Panel>
-        <Tabs.Panel value="manual" keepMounted>
+        </TabsContent>
+        <TabsContent value="manual" keepMounted>
           <div data-install-panel="manual" data-md-label="Manual" className="flex flex-col gap-7">
             <div className="flex flex-col gap-3">
               <Heading level={3} size="sm">
@@ -261,7 +261,7 @@ export function ComponentInstallation({
               </div>
             </div>
           </div>
-        </Tabs.Panel>
+        </TabsContent>
       </Tabs>
     </div>
   );

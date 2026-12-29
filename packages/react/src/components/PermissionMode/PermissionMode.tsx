@@ -3,7 +3,7 @@
 import { useId, useState, type KeyboardEvent, type Ref } from "react";
 import { cn } from "../../lib/cn";
 import { Button } from "../Button/Button";
-import { Menu } from "../Menu/Menu";
+import { Menu, MenuTrigger, MenuContent, MenuRadioGroup, MenuRadioItem } from "../Menu/Menu";
 
 /** Runtime permission modes understood by an agent runtime. */
 export type PermissionModeId = "approval-required" | "auto-accept-edits" | "auto" | "full-access";
@@ -182,7 +182,7 @@ export function PermissionMode({
         if (!open) setPreviewMode(null);
       }}
     >
-      <Menu.Trigger
+      <MenuTrigger
         ref={ref}
         disabled={triggerDisabled}
         aria-label={`${label}: ${current?.label ?? mode}`}
@@ -200,8 +200,8 @@ export function PermissionMode({
         ) : null}
         <span className="min-w-0 truncate">{current?.label ?? mode}</span>
         <ChevronIcon className="size-3 shrink-0 text-content-secondary" />
-      </Menu.Trigger>
-      <Menu.Content
+      </MenuTrigger>
+      <MenuContent
         aria-label={label}
         align="start"
         collisionPadding={8}
@@ -209,7 +209,7 @@ export function PermissionMode({
       >
         <div data-permission-mode-menu="" className="grid gap-1.5">
           {title ? <span className="px-1 text-label-sm text-content-tertiary">{title}</span> : null}
-          <Menu.RadioGroup
+          <MenuRadioGroup
             aria-label={label}
             value={mode}
             onValueChange={(value) => {
@@ -221,7 +221,7 @@ export function PermissionMode({
             className="grid auto-cols-fr grid-flow-col gap-0.5 rounded-full bg-surface-muted p-0.5"
           >
             {modes.map((option) => (
-              <Menu.RadioItem
+              <MenuRadioItem
                 key={option.id}
                 value={option.id}
                 disabled={option.disabledReason !== undefined}
@@ -235,9 +235,9 @@ export function PermissionMode({
                 className="h-7 min-w-0 justify-center rounded-full px-2 text-label-sm text-content-secondary data-[highlighted]:bg-surface-default data-[highlighted]:text-content-primary data-[checked]:bg-surface-default data-[checked]:text-content-primary data-[checked]:shadow-sm data-[disabled]:opacity-50"
               >
                 <ModeIcon mode={option.id} className="size-3.5 shrink-0" />
-              </Menu.RadioItem>
+              </MenuRadioItem>
             ))}
-          </Menu.RadioGroup>
+          </MenuRadioGroup>
           {modes.map((option) => (
             <span key={option.id} id={`${descriptionId}-${option.id}`} className="sr-only">
               {option.disabledReason ?? option.description}
@@ -250,7 +250,7 @@ export function PermissionMode({
             </span>
           </div>
         </div>
-      </Menu.Content>
+      </MenuContent>
     </Menu>
   );
 }

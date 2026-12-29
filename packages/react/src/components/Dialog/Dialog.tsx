@@ -4,15 +4,24 @@ import { Dialog as Primitive } from "@base-ui/react/dialog";
 import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 
-const Root = Primitive.Root;
-
+export type DialogProps = ComponentProps<typeof Primitive.Root>;
 export type DialogTriggerProps = ComponentProps<typeof Primitive.Trigger>;
+export type DialogBackdropProps = ComponentProps<typeof Primitive.Backdrop>;
+export type DialogContentProps = ComponentProps<typeof Primitive.Popup>;
+export type DialogTitleProps = ComponentProps<typeof Primitive.Title>;
+export type DialogDescriptionProps = ComponentProps<typeof Primitive.Description>;
+export type DialogCloseProps = ComponentProps<typeof Primitive.Close>;
+export type DialogFooterProps = ComponentProps<"div">;
 
-function Trigger({ ref, ...props }: DialogTriggerProps) {
+function Dialog(props: DialogProps) {
+  return <Primitive.Root {...props} />;
+}
+
+function DialogTrigger({ ref, ...props }: DialogTriggerProps) {
   return <Primitive.Trigger ref={ref} {...props} />;
 }
 
-function Backdrop({ className, ref, ...props }: ComponentProps<typeof Primitive.Backdrop>) {
+function DialogBackdrop({ className, ref, ...props }: DialogBackdropProps) {
   return (
     <Primitive.Backdrop
       ref={ref}
@@ -27,12 +36,10 @@ function Backdrop({ className, ref, ...props }: ComponentProps<typeof Primitive.
   );
 }
 
-export type DialogContentProps = ComponentProps<typeof Primitive.Popup>;
-
-function Content({ className, children, ref, ...props }: DialogContentProps) {
+function DialogContent({ className, children, ref, ...props }: DialogContentProps) {
   return (
     <Primitive.Portal>
-      <Backdrop />
+      <DialogBackdrop />
       <Primitive.Popup
         ref={ref}
         className={cn(
@@ -52,7 +59,7 @@ function Content({ className, children, ref, ...props }: DialogContentProps) {
   );
 }
 
-function Title({ className, ref, ...props }: ComponentProps<typeof Primitive.Title>) {
+function DialogTitle({ className, ref, ...props }: DialogTitleProps) {
   return (
     <Primitive.Title
       ref={ref}
@@ -62,7 +69,7 @@ function Title({ className, ref, ...props }: ComponentProps<typeof Primitive.Tit
   );
 }
 
-function Description({ className, ref, ...props }: ComponentProps<typeof Primitive.Description>) {
+function DialogDescription({ className, ref, ...props }: DialogDescriptionProps) {
   return (
     <Primitive.Description
       ref={ref}
@@ -72,13 +79,11 @@ function Description({ className, ref, ...props }: ComponentProps<typeof Primiti
   );
 }
 
-export type DialogCloseProps = ComponentProps<typeof Primitive.Close>;
-
-function Close({ ref, ...props }: DialogCloseProps) {
+function DialogClose({ ref, ...props }: DialogCloseProps) {
   return <Primitive.Close ref={ref} {...props} />;
 }
 
-function Footer({ className, ref, ...props }: ComponentProps<"div">) {
+function DialogFooter({ className, ref, ...props }: DialogFooterProps) {
   return (
     <div
       ref={ref}
@@ -88,13 +93,13 @@ function Footer({ className, ref, ...props }: ComponentProps<"div">) {
   );
 }
 
-export const Dialog = Object.assign(Root, {
-  Trigger,
-  Content,
-  Title,
-  Description,
-  Close,
-  Footer,
-});
-
-export { Backdrop as DialogBackdrop, Content as DialogContent, Root as DialogRoot };
+export {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogTitle,
+  DialogTrigger,
+};

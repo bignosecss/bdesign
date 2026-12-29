@@ -2,7 +2,13 @@
 
 import { Badge } from "@bdesign-react/Badge";
 import { Button } from "@bdesign-react/Button";
-import { Dialog } from "@bdesign-react/Dialog";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogClose,
+} from "@bdesign-react/Dialog";
 import { IconButton } from "@bdesign-react/IconButton";
 import Link from "next/link";
 import { useState } from "react";
@@ -32,7 +38,7 @@ export function MobileMenu({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger
+      <DialogTrigger
         render={
           <IconButton label={ui.mobileMenu.open} variant="ghost" size="sm" className="lg:hidden" />
         }
@@ -45,14 +51,14 @@ export function MobileMenu({
             strokeLinecap="round"
           />
         </svg>
-      </Dialog.Trigger>
-      <Dialog.Content
+      </DialogTrigger>
+      <DialogContent
         data-pagefind-ignore
         className="left-0 top-0 h-dvh w-[min(20rem,85vw)] translate-x-0 translate-y-0 overflow-y-auto rounded-none rounded-r-lg p-5"
       >
         <div className="flex items-start justify-between gap-3">
-          <Dialog.Title>{ui.mobileMenu.title}</Dialog.Title>
-          <Dialog.Close
+          <DialogTitle>{ui.mobileMenu.title}</DialogTitle>
+          <DialogClose
             render={<IconButton label={ui.mobileMenu.close} variant="ghost" size="sm" />}
           >
             <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
@@ -63,7 +69,7 @@ export function MobileMenu({
                 strokeLinecap="round"
               />
             </svg>
-          </Dialog.Close>
+          </DialogClose>
         </div>
 
         <nav aria-label={ui.mobileMenu.navAria} className="mt-5">
@@ -128,7 +134,7 @@ export function MobileMenu({
             </Badge>
           </Link>
         </div>
-      </Dialog.Content>
+      </DialogContent>
     </Dialog>
   );
 }

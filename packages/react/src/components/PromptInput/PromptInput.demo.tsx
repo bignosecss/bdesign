@@ -3,7 +3,15 @@
 import { useRef, useState } from "react";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
-import { Menu } from "../Menu/Menu";
+import {
+  Menu,
+  MenuTrigger,
+  MenuContent,
+  MenuItem,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuSeparator,
+} from "../Menu/Menu";
 import { Text } from "../Text/Text";
 import { PromptInput, type PromptInputAttachment, type PromptInputQueuedItem } from "./PromptInput";
 
@@ -143,28 +151,28 @@ export const ComposerToolbar = () => {
         toolbarEnd={
           <>
             <Menu>
-              <Menu.Trigger render={<Button variant="ghost" size="sm" />}>
+              <MenuTrigger render={<Button variant="ghost" size="sm" />}>
                 {`模型：${model} · 强度：${effortLabel}`}
-              </Menu.Trigger>
-              <Menu.Content aria-label="模型与强度">
-                <Menu.Group>
-                  <Menu.GroupLabel>模型</Menu.GroupLabel>
+              </MenuTrigger>
+              <MenuContent aria-label="模型与强度">
+                <MenuGroup>
+                  <MenuGroupLabel>模型</MenuGroupLabel>
                   {MODELS.map((item) => (
-                    <Menu.Item key={item} onClick={() => setModel(item)}>
+                    <MenuItem key={item} onClick={() => setModel(item)}>
                       {item}
-                    </Menu.Item>
+                    </MenuItem>
                   ))}
-                </Menu.Group>
-                <Menu.Separator />
-                <Menu.Group>
-                  <Menu.GroupLabel>推理强度</Menu.GroupLabel>
+                </MenuGroup>
+                <MenuSeparator />
+                <MenuGroup>
+                  <MenuGroupLabel>推理强度</MenuGroupLabel>
                   {EFFORTS.map((item) => (
-                    <Menu.Item key={item.id} onClick={() => setEffort(item.id)}>
+                    <MenuItem key={item.id} onClick={() => setEffort(item.id)}>
                       {item.zh}
-                    </Menu.Item>
+                    </MenuItem>
                   ))}
-                </Menu.Group>
-              </Menu.Content>
+                </MenuGroup>
+              </MenuContent>
             </Menu>
           </>
         }

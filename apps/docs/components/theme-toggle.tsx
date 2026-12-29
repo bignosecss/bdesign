@@ -1,6 +1,6 @@
 "use client";
 
-import { HoverCard } from "@bdesign-react/HoverCard";
+import { HoverCard, HoverCardTrigger, HoverCardContent } from "@bdesign-react/HoverCard";
 import { IconButton } from "@bdesign-react/IconButton";
 import { useTheme } from "next-themes";
 import { useEffect, useId, useState, type KeyboardEvent } from "react";
@@ -102,7 +102,7 @@ export function ThemeToggle() {
 
   return (
     <HoverCard>
-      <HoverCard.Trigger
+      <HoverCardTrigger
         render={
           <IconButton
             label={formatMessage(ui.theme.triggerAria, { mode: labels[mode] })}
@@ -114,8 +114,8 @@ export function ThemeToggle() {
         closeDelay={CLOSE_DELAY}
       >
         <ModeIcon mode={mode} />
-      </HoverCard.Trigger>
-      <HoverCard.Content side="bottom" align="end" sideOffset={8} className="w-56">
+      </HoverCardTrigger>
+      <HoverCardContent side="bottom" align="end" sideOffset={8} className="w-56">
         <div
           role="radiogroup"
           aria-labelledby={titleId}
@@ -152,7 +152,7 @@ export function ThemeToggle() {
             );
           })}
         </div>
-      </HoverCard.Content>
+      </HoverCardContent>
     </HoverCard>
   );
 }

@@ -641,12 +641,13 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "parts": {
-        "Select.Trigger": "触发按钮；placeholder 在未选时显示。",
-        "Select.Content": "Portal + Positioner + Popup。",
-        "Select.Item": "一个选项；需要 ItemText 提供文本。",
-        "Select.ItemIndicator": "选中标记。",
-        "Select.Group": "选项分组。",
-        "Select.GroupLabel": "分组标题。"
+        "SelectTrigger": "触发按钮；placeholder 在未选时显示。",
+        "SelectContent": "Portal + Positioner + Popup。",
+        "SelectItem": "一个选项；需要 SelectItemText 提供文本。",
+        "SelectItemText": "选项的可见文本；为选项提供可访问文本。",
+        "SelectItemIndicator": "选中标记。",
+        "SelectGroup": "选项分组。",
+        "SelectGroupLabel": "分组标题。"
       },
       "limits": {
         "options": 20,
@@ -660,7 +661,7 @@ export const registry: RegistryEntry[] = [
       "replaces": [
         "<select> 手写样式，或手写 listbox"
       ],
-      "example": "<Select defaultValue=\"todo\"><Select.Trigger aria-label=\"状态\" /><Select.Content><Select.Item value=\"todo\"><Select.ItemText>待办</Select.ItemText></Select.Item></Select.Content></Select>",
+      "example": "<Select defaultValue=\"todo\"><SelectTrigger aria-label=\"状态\" /><SelectContent><SelectItem value=\"todo\"><SelectItemText>待办</SelectItemText></SelectItem></SelectContent></Select>",
       "tokens": [
         "--input-bg",
         "--input-fg",
@@ -740,7 +741,7 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "onItemHighlighted",
-        "type": "((itemValue: Value, eventDetails: SelectRootHighlightEventDetails) => void)",
+        "type": "((itemValue: unknown, eventDetails: SelectRootHighlightEventDetails) => void)",
         "required": false,
         "description": "Callback fired when an item is highlighted or unhighlighted.\nReceives the highlighted item value (or `undefined` if no item is highlighted) and event details with a `reason` property describing why the highlight changed.\nThe `reason` can be:\n- `'keyboard'`: the highlight changed due to keyboard navigation or typeahead.\n- `'pointer'`: the highlight changed due to pointer hovering. The event may be a `MouseEvent`\n  rather than a `PointerEvent`.\n- `'none'`: the highlight changed for another reason, such as filtering, the item list\n  changing, or the popup opening or closing."
       },
@@ -790,37 +791,37 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "itemToStringLabel",
-        "type": "((itemValue: Value) => string)",
+        "type": "((itemValue: unknown) => string)",
         "required": false,
         "description": "When the item values are objects (`<Select.Item value={object}>`), this function converts the object value to a string representation for display in the trigger.\nIf the shape of the object is `{ value, label }`, the label will be used automatically without needing to specify this prop."
       },
       {
         "name": "itemToStringValue",
-        "type": "((itemValue: Value) => string)",
+        "type": "((itemValue: unknown) => string)",
         "required": false,
         "description": "When the item values are objects (`<Select.Item value={object}>`), this function converts the object value to a string representation for form submission.\nIf the shape of the object is `{ value, label }`, the value will be used automatically without needing to specify this prop."
       },
       {
         "name": "isItemEqualToValue",
-        "type": "((itemValue: Value, value: Value) => boolean)",
+        "type": "((itemValue: unknown, value: unknown) => boolean)",
         "required": false,
         "description": "Custom comparison logic used to determine if a select item value matches the current selected value. Useful when item values are objects without matching referentially.\nDefaults to `Object.is` comparison."
       },
       {
         "name": "defaultValue",
-        "type": "SelectInputValue<Value, Multiple>",
+        "type": "unknown",
         "required": false,
         "description": "The uncontrolled value of the select when it's initially rendered.\n\nTo render a controlled select, use the `value` prop instead."
       },
       {
         "name": "value",
-        "type": "SelectInputValue<Value, Multiple>",
+        "type": "unknown",
         "required": false,
         "description": "The value of the select. Use when controlled."
       },
       {
         "name": "onValueChange",
-        "type": "((value: SelectOutputValue<Value, Multiple> | (Multiple extends true ? never : null), eventDetails: SelectRootChangeEventDetails) => void)",
+        "type": "((value: unknown, eventDetails: SelectRootChangeEventDetails) => void)",
         "required": false,
         "description": "Event handler called when the value of the select changes."
       }
@@ -828,11 +829,11 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Basic",
-        "code": "export const Basic = () => (\n  <div className=\"w-64\">\n    <Select defaultValue=\"todo\">\n      <Select.Trigger aria-label=\"状态\" />\n      <Select.Content>\n        <Select.Item value=\"todo\">\n          <Select.ItemText>待办</Select.ItemText>\n          <Select.ItemIndicator />\n        </Select.Item>\n        <Select.Item value=\"doing\">\n          <Select.ItemText>进行中</Select.ItemText>\n          <Select.ItemIndicator />\n        </Select.Item>\n        <Select.Item value=\"done\">\n          <Select.ItemText>已完成</Select.ItemText>\n          <Select.ItemIndicator />\n        </Select.Item>\n      </Select.Content>\n    </Select>\n  </div>\n);"
+        "code": "export const Basic = () => (\n  <div className=\"w-64\">\n    <Select defaultValue=\"todo\">\n      <SelectTrigger aria-label=\"状态\" />\n      <SelectContent>\n        <SelectItem value=\"todo\">\n          <SelectItemText>待办</SelectItemText>\n          <SelectItemIndicator />\n        </SelectItem>\n        <SelectItem value=\"doing\">\n          <SelectItemText>进行中</SelectItemText>\n          <SelectItemIndicator />\n        </SelectItem>\n        <SelectItem value=\"done\">\n          <SelectItemText>已完成</SelectItemText>\n          <SelectItemIndicator />\n        </SelectItem>\n      </SelectContent>\n    </Select>\n  </div>\n);"
       },
       {
         "name": "InField",
-        "code": "export const InField = () => {\n  const [value, setValue] = useState<string | null>(null);\n  return (\n    <div className=\"w-64\">\n      <Field label=\"优先级\" description=\"决定任务在列表中的顺序。\">\n        <Select value={value} onValueChange={(next) => setValue(next as string | null)}>\n          <Select.Trigger placeholder=\"选择优先级\" />\n          <Select.Content>\n            <Select.Item value=\"high\">\n              <Select.ItemText>高</Select.ItemText>\n              <Select.ItemIndicator />\n            </Select.Item>\n            <Select.Item value=\"medium\">\n              <Select.ItemText>中</Select.ItemText>\n              <Select.ItemIndicator />\n            </Select.Item>\n            <Select.Item value=\"low\">\n              <Select.ItemText>低</Select.ItemText>\n              <Select.ItemIndicator />\n            </Select.Item>\n          </Select.Content>\n        </Select>\n      </Field>\n      <p className=\"mt-2 text-body-sm text-content-secondary\">当前值：{value ?? \"未选择\"}</p>\n    </div>\n  );\n};"
+        "code": "export const InField = () => {\n  const [value, setValue] = useState<string | null>(null);\n  return (\n    <div className=\"w-64\">\n      <Field label=\"优先级\" description=\"决定任务在列表中的顺序。\">\n        <Select value={value} onValueChange={(next) => setValue(next as string | null)}>\n          <SelectTrigger placeholder=\"选择优先级\" />\n          <SelectContent>\n            <SelectItem value=\"high\">\n              <SelectItemText>高</SelectItemText>\n              <SelectItemIndicator />\n            </SelectItem>\n            <SelectItem value=\"medium\">\n              <SelectItemText>中</SelectItemText>\n              <SelectItemIndicator />\n            </SelectItem>\n            <SelectItem value=\"low\">\n              <SelectItemText>低</SelectItemText>\n              <SelectItemIndicator />\n            </SelectItem>\n          </SelectContent>\n        </Select>\n      </Field>\n      <p className=\"mt-2 text-body-sm text-content-secondary\">当前值：{value ?? \"未选择\"}</p>\n    </div>\n  );\n};"
       }
     ]
   },
@@ -3745,7 +3746,7 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "ComposerToolbar",
-        "code": "export const ComposerToolbar = () => {\n  const [value, setValue] = useState(\"\");\n  const [model, setModel] = useState(MODELS[0]);\n  const [effort, setEffort] = useState(\"medium\");\n  const [attachments, setAttachments] = useState<PromptInputAttachment[]>([]);\n  const [sent, setSent] = useState<string | null>(null);\n  const effortLabel = EFFORTS.find((item) => item.id === effort)?.zh ?? effort;\n\n  const attach = () => {\n    const next = FILES.find((file) => !attachments.some((item) => item.id === file.id));\n    if (next) setAttachments((current) => [...current, next]);\n  };\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <PromptInput\n        label=\"消息\"\n        placeholder=\"输入问题或描述修改…\"\n        submitLabel=\"发送\"\n        stopLabel=\"停止生成\"\n        keyboardHint=\"按 Enter 发送，Shift+Enter 换行。\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => {\n          setSent(`${value.trim() || \"仅附件\"}（${model} · ${effortLabel}）`);\n          setValue(\"\");\n          setAttachments([]);\n        }}\n        attachments={attachments}\n        onRemoveAttachment={(id) =>\n          setAttachments((current) => current.filter((item) => item.id !== id))\n        }\n        toolbar={\n          <IconButton\n            label=\"添加附件\"\n            variant=\"ghost\"\n            size=\"sm\"\n            onClick={attach}\n            disabled={attachments.length >= FILES.length}\n          >\n            <PaperclipIcon />\n          </IconButton>\n        }\n        toolbarEnd={\n          <>\n            <Menu>\n              <Menu.Trigger render={<Button variant=\"ghost\" size=\"sm\" />}>\n                {`模型：${model} · 强度：${effortLabel}`}\n              </Menu.Trigger>\n              <Menu.Content aria-label=\"模型与强度\">\n                <Menu.Group>\n                  <Menu.GroupLabel>模型</Menu.GroupLabel>\n                  {MODELS.map((item) => (\n                    <Menu.Item key={item} onClick={() => setModel(item)}>\n                      {item}\n                    </Menu.Item>\n                  ))}\n                </Menu.Group>\n                <Menu.Separator />\n                <Menu.Group>\n                  <Menu.GroupLabel>推理强度</Menu.GroupLabel>\n                  {EFFORTS.map((item) => (\n                    <Menu.Item key={item.id} onClick={() => setEffort(item.id)}>\n                      {item.zh}\n                    </Menu.Item>\n                  ))}\n                </Menu.Group>\n              </Menu.Content>\n            </Menu>\n          </>\n        }\n      />\n      <Text as=\"p\" size=\"body-sm\" tone=\"secondary\" role=\"status\">\n        {sent ? `已发送：${sent}` : \"附件位于左侧 toolbar，模型控件位于发送按钮前。\"}\n      </Text>\n    </div>\n  );\n};"
+        "code": "export const ComposerToolbar = () => {\n  const [value, setValue] = useState(\"\");\n  const [model, setModel] = useState(MODELS[0]);\n  const [effort, setEffort] = useState(\"medium\");\n  const [attachments, setAttachments] = useState<PromptInputAttachment[]>([]);\n  const [sent, setSent] = useState<string | null>(null);\n  const effortLabel = EFFORTS.find((item) => item.id === effort)?.zh ?? effort;\n\n  const attach = () => {\n    const next = FILES.find((file) => !attachments.some((item) => item.id === file.id));\n    if (next) setAttachments((current) => [...current, next]);\n  };\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <PromptInput\n        label=\"消息\"\n        placeholder=\"输入问题或描述修改…\"\n        submitLabel=\"发送\"\n        stopLabel=\"停止生成\"\n        keyboardHint=\"按 Enter 发送，Shift+Enter 换行。\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => {\n          setSent(`${value.trim() || \"仅附件\"}（${model} · ${effortLabel}）`);\n          setValue(\"\");\n          setAttachments([]);\n        }}\n        attachments={attachments}\n        onRemoveAttachment={(id) =>\n          setAttachments((current) => current.filter((item) => item.id !== id))\n        }\n        toolbar={\n          <IconButton\n            label=\"添加附件\"\n            variant=\"ghost\"\n            size=\"sm\"\n            onClick={attach}\n            disabled={attachments.length >= FILES.length}\n          >\n            <PaperclipIcon />\n          </IconButton>\n        }\n        toolbarEnd={\n          <>\n            <Menu>\n              <MenuTrigger render={<Button variant=\"ghost\" size=\"sm\" />}>\n                {`模型：${model} · 强度：${effortLabel}`}\n              </MenuTrigger>\n              <MenuContent aria-label=\"模型与强度\">\n                <MenuGroup>\n                  <MenuGroupLabel>模型</MenuGroupLabel>\n                  {MODELS.map((item) => (\n                    <MenuItem key={item} onClick={() => setModel(item)}>\n                      {item}\n                    </MenuItem>\n                  ))}\n                </MenuGroup>\n                <MenuSeparator />\n                <MenuGroup>\n                  <MenuGroupLabel>推理强度</MenuGroupLabel>\n                  {EFFORTS.map((item) => (\n                    <MenuItem key={item.id} onClick={() => setEffort(item.id)}>\n                      {item.zh}\n                    </MenuItem>\n                  ))}\n                </MenuGroup>\n              </MenuContent>\n            </Menu>\n          </>\n        }\n      />\n      <Text as=\"p\" size=\"body-sm\" tone=\"secondary\" role=\"status\">\n        {sent ? `已发送：${sent}` : \"附件位于左侧 toolbar，模型控件位于发送按钮前。\"}\n      </Text>\n    </div>\n  );\n};"
       },
       {
         "name": "ComposerQueue",
@@ -5853,15 +5854,15 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "parts": {
-        "Menu.Trigger": "打开菜单的控件，支持 render。",
-        "Menu.Content": "Portal + Positioner + Popup；接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。",
-        "Menu.Item": "一条命令；data-highlighted 表示键盘高亮。",
-        "Menu.Group": "动作分组。",
-        "Menu.GroupLabel": "分组标题。",
-        "Menu.RadioGroup": "受控的单选分组；value / onValueChange 由调用方维护。",
-        "Menu.RadioItem": "分组内的单选项，向辅助技术暴露 menuitemradio 与 aria-checked；默认 closeOnClick=false，选中后保持菜单打开以便连续选择。",
-        "Menu.RadioItemIndicator": "选中项的勾选标记。",
-        "Menu.Separator": "分组之间的分隔线。"
+        "MenuTrigger": "打开菜单的控件，支持 render。",
+        "MenuContent": "Portal + Positioner + Popup；接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。",
+        "MenuItem": "一条命令；data-highlighted 表示键盘高亮。",
+        "MenuGroup": "动作分组。",
+        "MenuGroupLabel": "分组标题。",
+        "MenuRadioGroup": "受控的单选分组；value / onValueChange 由调用方维护。",
+        "MenuRadioItem": "分组内的单选项，向辅助技术暴露 menuitemradio 与 aria-checked；默认 closeOnClick=false，选中后保持菜单打开以便连续选择。",
+        "MenuRadioItemIndicator": "选中项的勾选标记。",
+        "MenuSeparator": "分组之间的分隔线。"
       },
       "limits": {
         "items": 8,
@@ -5874,7 +5875,7 @@ export const registry: RegistryEntry[] = [
       "replaces": [
         "手写 popover + roving tabindex"
       ],
-      "example": "<Menu><Menu.Trigger render={<Button />}>更多</Menu.Trigger><Menu.Content><Menu.Item>重命名</Menu.Item></Menu.Content></Menu>",
+      "example": "<Menu><MenuTrigger render={<Button />}>更多</MenuTrigger><MenuContent><MenuItem>重命名</MenuItem></MenuContent></Menu>",
       "tokens": [
         "--surface-default",
         "--surface-muted",
@@ -5883,7 +5884,7 @@ export const registry: RegistryEntry[] = [
         "--focus-ring",
         "--accent-text"
       ],
-      "counterExample": "<Menu><Menu.Trigger>状态</Menu.Trigger><Menu.Content><Menu.Item>已完成</Menu.Item></Menu.Content></Menu>"
+      "counterExample": "<Menu><MenuTrigger>状态</MenuTrigger><MenuContent><MenuItem>已完成</MenuItem></MenuContent></Menu>"
     },
     "props": [
       {
@@ -5979,13 +5980,13 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "handle",
-        "type": "MenuHandle<Payload>",
+        "type": "MenuHandle<unknown>",
         "required": false,
         "description": "A handle to associate the menu with a trigger.\nIf specified, allows external triggers to control the menu's open state."
       },
       {
         "name": "children",
-        "type": "ReactNode | PayloadChildRenderFunction<Payload>",
+        "type": "ReactNode | PayloadChildRenderFunction<unknown>",
         "required": false,
         "description": "The content of the menu.\nThis can be a regular React node or a render function that receives the `payload` of the active trigger."
       }
@@ -5993,11 +5994,11 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Basic",
-        "code": "export const Basic = () => {\n  const [last, setLast] = useState(\"未选择\");\n  return (\n    <div className=\"flex items-center gap-3\">\n      <Menu>\n        <Menu.Trigger render={<Button variant=\"tonal\" />}>更多操作</Menu.Trigger>\n        <Menu.Content>\n          <Menu.Item onClick={() => setLast(\"重命名\")}>重命名</Menu.Item>\n          <Menu.Item onClick={() => setLast(\"复制链接\")}>复制链接</Menu.Item>\n          <Menu.Separator />\n          <Menu.Item onClick={() => setLast(\"删除\")}>删除</Menu.Item>\n        </Menu.Content>\n      </Menu>\n      <span className=\"text-body-sm text-content-secondary\">上次：{last}</span>\n    </div>\n  );\n};"
+        "code": "export const Basic = () => {\n  const [last, setLast] = useState(\"未选择\");\n  return (\n    <div className=\"flex items-center gap-3\">\n      <Menu>\n        <MenuTrigger render={<Button variant=\"tonal\" />}>更多操作</MenuTrigger>\n        <MenuContent>\n          <MenuItem onClick={() => setLast(\"重命名\")}>重命名</MenuItem>\n          <MenuItem onClick={() => setLast(\"复制链接\")}>复制链接</MenuItem>\n          <MenuSeparator />\n          <MenuItem onClick={() => setLast(\"删除\")}>删除</MenuItem>\n        </MenuContent>\n      </Menu>\n      <span className=\"text-body-sm text-content-secondary\">上次：{last}</span>\n    </div>\n  );\n};"
       },
       {
         "name": "Grouped",
-        "code": "export const Grouped = () => (\n  <Menu>\n    <Menu.Trigger render={<Button variant=\"outlined\" />}>项目设置</Menu.Trigger>\n    <Menu.Content>\n      <Menu.Group>\n        <Menu.GroupLabel>常规</Menu.GroupLabel>\n        <Menu.Item>重命名</Menu.Item>\n        <Menu.Item>归档</Menu.Item>\n      </Menu.Group>\n      <Menu.Separator />\n      <Menu.Group>\n        <Menu.GroupLabel>危险操作</Menu.GroupLabel>\n        <Menu.Item>删除</Menu.Item>\n      </Menu.Group>\n    </Menu.Content>\n  </Menu>\n);"
+        "code": "export const Grouped = () => (\n  <Menu>\n    <MenuTrigger render={<Button variant=\"outlined\" />}>项目设置</MenuTrigger>\n    <MenuContent>\n      <MenuGroup>\n        <MenuGroupLabel>常规</MenuGroupLabel>\n        <MenuItem>重命名</MenuItem>\n        <MenuItem>归档</MenuItem>\n      </MenuGroup>\n      <MenuSeparator />\n      <MenuGroup>\n        <MenuGroupLabel>危险操作</MenuGroupLabel>\n        <MenuItem>删除</MenuItem>\n      </MenuGroup>\n    </MenuContent>\n  </Menu>\n);"
       }
     ]
   },
@@ -6049,7 +6050,7 @@ export const registry: RegistryEntry[] = [
       "replaces": [
         "手写 aria-selected + 键盘方向键"
       ],
-      "example": "<Tabs defaultValue=\"daily\" variant=\"filled\"><Tabs.List><Tabs.Tab value=\"daily\">日常</Tabs.Tab></Tabs.List><Tabs.Panel value=\"daily\">…</Tabs.Panel></Tabs>",
+      "example": "<Tabs defaultValue=\"daily\" variant=\"filled\"><TabsList><TabsTrigger value=\"daily\">日常</TabsTrigger></TabsList><TabsContent value=\"daily\">…</TabsContent></Tabs>",
       "tokens": [
         "--surface-muted",
         "--surface-default",
@@ -6060,7 +6061,13 @@ export const registry: RegistryEntry[] = [
       "defaults": {
         "variant": "filled"
       },
-      "counterExample": "<Tabs.Tab value=\"/settings\">设置</Tabs.Tab>"
+      "counterExample": "<TabsTrigger value=\"/settings\">设置</TabsTrigger>",
+      "parts": {
+        "TabsList": "标签列表容器；承载 variant 外观。",
+        "TabsTrigger": "标签控件；选中对应面板并参与 roving tabindex。",
+        "TabsContent": "与对应标签值关联的面板。",
+        "TabsIndicator": "列表内可选的激活指示器。"
+      }
     },
     "props": [
       {
@@ -6111,17 +6118,18 @@ export const registry: RegistryEntry[] = [
         "name": "variant",
         "type": "undefined | \"filled\" | \"underlined\"",
         "required": false,
+        "defaultValue": "filled",
         "description": "Visual treatment of the tab list."
       }
     ],
     "demos": [
       {
         "name": "Filled",
-        "code": "export const Filled = () => (\n  <Tabs defaultValue=\"daily\" variant=\"filled\">\n    <Tabs.List>\n      <Tabs.Tab value=\"daily\">日常工作</Tabs.Tab>\n      <Tabs.Tab value=\"weekly\">周报月报</Tabs.Tab>\n    </Tabs.List>\n    <Tabs.Panel value=\"daily\">今天有三个待办，两个已完成。</Tabs.Panel>\n    <Tabs.Panel value=\"weekly\">本周完成 12 项，较上周多 3 项。</Tabs.Panel>\n  </Tabs>\n);"
+        "code": "export const Filled = () => (\n  <Tabs defaultValue=\"daily\" variant=\"filled\">\n    <TabsList>\n      <TabsTrigger value=\"daily\">日常工作</TabsTrigger>\n      <TabsTrigger value=\"weekly\">周报月报</TabsTrigger>\n    </TabsList>\n    <TabsContent value=\"daily\">今天有三个待办，两个已完成。</TabsContent>\n    <TabsContent value=\"weekly\">本周完成 12 项，较上周多 3 项。</TabsContent>\n  </Tabs>\n);"
       },
       {
         "name": "Underlined",
-        "code": "export const Underlined = () => (\n  <Tabs defaultValue=\"overview\" variant=\"underlined\">\n    <Tabs.List>\n      <Tabs.Tab value=\"overview\">概览</Tabs.Tab>\n      <Tabs.Tab value=\"members\">成员</Tabs.Tab>\n      <Tabs.Tab value=\"settings\">设置</Tabs.Tab>\n    </Tabs.List>\n    <Tabs.Panel value=\"overview\">项目概览。</Tabs.Panel>\n    <Tabs.Panel value=\"members\">成员列表。</Tabs.Panel>\n    <Tabs.Panel value=\"settings\">项目设置。</Tabs.Panel>\n  </Tabs>\n);"
+        "code": "export const Underlined = () => (\n  <Tabs defaultValue=\"overview\" variant=\"underlined\">\n    <TabsList>\n      <TabsTrigger value=\"overview\">概览</TabsTrigger>\n      <TabsTrigger value=\"members\">成员</TabsTrigger>\n      <TabsTrigger value=\"settings\">设置</TabsTrigger>\n    </TabsList>\n    <TabsContent value=\"overview\">项目概览。</TabsContent>\n    <TabsContent value=\"members\">成员列表。</TabsContent>\n    <TabsContent value=\"settings\">项目设置。</TabsContent>\n  </Tabs>\n);"
       }
     ]
   },
@@ -6155,12 +6163,13 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "parts": {
-        "Dialog.Trigger": "打开对话框的控件，支持 render。",
-        "Dialog.Content": "Portal + Backdrop + Popup 的组合。",
-        "Dialog.Title": "必填标题，成为对话框的无障碍名称。",
-        "Dialog.Description": "说明文字，关联为 aria-describedby。",
-        "Dialog.Close": "关闭控件，支持 render。",
-        "Dialog.Footer": "底部动作区。"
+        "DialogTrigger": "打开对话框的控件，支持 render。",
+        "DialogBackdrop": "遮罩层，渲染在对话框内容后方。",
+        "DialogContent": "Portal + Backdrop + Popup 的组合。",
+        "DialogTitle": "必填标题，成为对话框的无障碍名称。",
+        "DialogDescription": "说明文字，关联为 aria-describedby。",
+        "DialogClose": "关闭控件，支持 render。",
+        "DialogFooter": "底部动作区。"
       },
       "limits": {
         "title": "required",
@@ -6174,7 +6183,7 @@ export const registry: RegistryEntry[] = [
       "replaces": [
         "手写 role=dialog + focus trap"
       ],
-      "example": "<Dialog><Dialog.Trigger render={<Button />}>删除</Dialog.Trigger><Dialog.Content><Dialog.Title>确认删除？</Dialog.Title></Dialog.Content></Dialog>",
+      "example": "<Dialog><DialogTrigger render={<Button />}>删除</DialogTrigger><DialogContent><DialogTitle>确认删除？</DialogTitle></DialogContent></Dialog>",
       "tokens": [
         "--scrim",
         "--surface-default",
@@ -6182,7 +6191,7 @@ export const registry: RegistryEntry[] = [
         "--elevation-overlay-shadow",
         "--focus-ring"
       ],
-      "counterExample": "<Dialog.Content>此操作不可撤销。</Dialog.Content>"
+      "counterExample": "<DialogContent>此操作不可撤销。</DialogContent>"
     },
     "props": [
       {
@@ -6232,13 +6241,13 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "handle",
-        "type": "DialogHandle<Payload>",
+        "type": "DialogHandle<unknown>",
         "required": false,
         "description": "A handle to associate the dialog with a trigger.\nIf specified, allows external triggers to control the dialog's open state.\nCan be created with the Dialog.createHandle() method."
       },
       {
         "name": "children",
-        "type": "ReactNode | PayloadChildRenderFunction<Payload>",
+        "type": "ReactNode | PayloadChildRenderFunction<unknown>",
         "required": false,
         "description": "The content of the dialog.\nThis can be a regular React node or a render function that receives the `payload` of the active trigger."
       },
@@ -6258,11 +6267,11 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Basic",
-        "code": "export const Basic = () => (\n  <Dialog>\n    <Dialog.Trigger render={<Button variant=\"tonal\" />}>打开对话框</Dialog.Trigger>\n    <Dialog.Content>\n      <Dialog.Title>关于 bdesign</Dialog.Title>\n      <Dialog.Description>\n        bdesign 把 token、组件契约和文档放在同一个仓库里，并用一条命令验证它们没有漂移。\n      </Dialog.Description>\n      <Dialog.Footer>\n        <Dialog.Close render={<Button variant=\"text\" />}>关闭</Dialog.Close>\n      </Dialog.Footer>\n    </Dialog.Content>\n  </Dialog>\n);"
+        "code": "export const Basic = () => (\n  <Dialog>\n    <DialogTrigger render={<Button variant=\"tonal\" />}>打开对话框</DialogTrigger>\n    <DialogContent>\n      <DialogTitle>关于 bdesign</DialogTitle>\n      <DialogDescription>\n        bdesign 把 token、组件契约和文档放在同一个仓库里，并用一条命令验证它们没有漂移。\n      </DialogDescription>\n      <DialogFooter>\n        <DialogClose render={<Button variant=\"text\" />}>关闭</DialogClose>\n      </DialogFooter>\n    </DialogContent>\n  </Dialog>\n);"
       },
       {
         "name": "Destructive",
-        "code": "export const Destructive = () => (\n  <Dialog>\n    <Dialog.Trigger render={<Button variant=\"text\" />}>删除项目</Dialog.Trigger>\n    <Dialog.Content>\n      <Dialog.Title>确认删除？</Dialog.Title>\n      <Dialog.Description>此操作不可撤销，项目内的任务会一并删除。</Dialog.Description>\n      <Dialog.Footer>\n        <Dialog.Close render={<Button variant=\"text\" />}>取消</Dialog.Close>\n        <Button variant=\"filled\">删除</Button>\n      </Dialog.Footer>\n    </Dialog.Content>\n  </Dialog>\n);"
+        "code": "export const Destructive = () => (\n  <Dialog>\n    <DialogTrigger render={<Button variant=\"text\" />}>删除项目</DialogTrigger>\n    <DialogContent>\n      <DialogTitle>确认删除？</DialogTitle>\n      <DialogDescription>此操作不可撤销，项目内的任务会一并删除。</DialogDescription>\n      <DialogFooter>\n        <DialogClose render={<Button variant=\"text\" />}>取消</DialogClose>\n        <Button variant=\"filled\">删除</Button>\n      </DialogFooter>\n    </DialogContent>\n  </Dialog>\n);"
       }
     ]
   },
@@ -6272,13 +6281,13 @@ export const registry: RegistryEntry[] = [
     "category": "Overlays",
     "status": "stable",
     "since": "0.4.0",
-    "description": "悬停、聚焦或点击触发器时出现的浮动卡片：可承载链接、按钮或选项组，支持键盘进入、Escape 与焦点离开关闭。",
+    "description": "悬停、聚焦或点击触发器时出现的浮动卡片：可承载链接、按钮或选项组，支持键盘进入、Escape 与焦点离开关闭。根组件管理 open / defaultOpen / onOpenChange 以及触发器与卡片之间的焦点交接。",
     "meta": {
       "name": "HoverCard",
       "category": "Overlays",
       "status": "stable",
       "since": "0.4.0",
-      "description": "悬停、聚焦或点击触发器时出现的浮动卡片：可承载链接、按钮或选项组，支持键盘进入、Escape 与焦点离开关闭。",
+      "description": "悬停、聚焦或点击触发器时出现的浮动卡片：可承载链接、按钮或选项组，支持键盘进入、Escape 与焦点离开关闭。根组件管理 open / defaultOpen / onOpenChange 以及触发器与卡片之间的焦点交接。",
       "whenToUse": "需要在不离开当前上下文的情况下预览补充信息，并让用户直接操作卡片里的链接、按钮或选项。",
       "whenNotToUse": [
         {
@@ -6307,9 +6316,8 @@ export const registry: RegistryEntry[] = [
         "reduced-motion": "弹层只过渡 opacity 与 scale；prefers-reduced-motion 下立即显示与消失。"
       },
       "parts": {
-        "HoverCard": "根组件，管理 open / defaultOpen / onOpenChange 以及触发器与卡片之间的焦点交接。",
-        "HoverCard.Trigger": "默认渲染 button 的触发器，支持 render、delay、closeDelay；暴露 aria-expanded 与打开时的 aria-controls。",
-        "HoverCard.Content": "Portal + Positioner + Popup；接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。"
+        "HoverCardTrigger": "默认渲染 button 的触发器，支持 render、delay、closeDelay；暴露 aria-expanded 与打开时的 aria-controls。",
+        "HoverCardContent": "Portal + Positioner + Popup；接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。"
       },
       "limits": {
         "interactive": "弹层可交互，不是 tooltip；不要给它加 role=tooltip。",
@@ -6327,8 +6335,8 @@ export const registry: RegistryEntry[] = [
         "手写 hover + focus 浮层",
         "点击循环切换器"
       ],
-      "example": "<HoverCard><HoverCard.Trigger render={<Button />}>查看定义</HoverCard.Trigger><HoverCard.Content><Text size=\"body-sm\">悬停或聚焦触发器时显示。</Text></HoverCard.Content></HoverCard>",
-      "counterExample": "<HoverCard><HoverCard.Trigger><a>查看定义</a></HoverCard.Trigger><HoverCard.Content role=\"tooltip\"><button>操作</button></HoverCard.Content></HoverCard>",
+      "example": "<HoverCard><HoverCardTrigger render={<Button />}>查看定义</HoverCardTrigger><HoverCardContent><Text size=\"body-sm\">悬停或聚焦触发器时显示。</Text></HoverCardContent></HoverCard>",
+      "counterExample": "<HoverCard><HoverCardTrigger><a>查看定义</a></HoverCardTrigger><HoverCardContent role=\"tooltip\"><button>操作</button></HoverCardContent></HoverCard>",
       "tokens": [
         "--surface-default",
         "--border-default",
@@ -6398,11 +6406,11 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Basic",
-        "code": "export const Basic = () => (\n  <div className=\"flex items-center gap-3\">\n    <HoverCard>\n      <HoverCard.Trigger render={<Button variant=\"outlined\" />}>查看定义</HoverCard.Trigger>\n      <HoverCard.Content className=\"w-72 p-3\">\n        <p className=\"text-label-sm text-content-primary\">HoverCard</p>\n        <p className=\"mt-1 text-body-sm text-content-secondary\">\n          悬停或聚焦触发器时显示补充信息；指针可以移入卡片继续阅读或操作其中的链接与按钮。\n        </p>\n      </HoverCard.Content>\n    </HoverCard>\n    <span className=\"text-body-sm text-content-secondary\">悬停或聚焦查看定义</span>\n  </div>\n);"
+        "code": "export const Basic = () => (\n  <div className=\"flex items-center gap-3\">\n    <HoverCard>\n      <HoverCardTrigger render={<Button variant=\"outlined\" />}>查看定义</HoverCardTrigger>\n      <HoverCardContent className=\"w-72 p-3\">\n        <p className=\"text-label-sm text-content-primary\">HoverCard</p>\n        <p className=\"mt-1 text-body-sm text-content-secondary\">\n          悬停或聚焦触发器时显示补充信息；指针可以移入卡片继续阅读或操作其中的链接与按钮。\n        </p>\n      </HoverCardContent>\n    </HoverCard>\n    <span className=\"text-body-sm text-content-secondary\">悬停或聚焦查看定义</span>\n  </div>\n);"
       },
       {
         "name": "Interactive",
-        "code": "export const Interactive = () => {\n  const [follows, setFollows] = useState(0);\n  return (\n    <div className=\"flex items-center gap-3\">\n      <HoverCard>\n        <HoverCard.Trigger render={<Button variant=\"tonal\" />}>查看贡献者</HoverCard.Trigger>\n        <HoverCard.Content side=\"bottom\" align=\"start\" sideOffset={8} className=\"w-72 p-3\">\n          <p className=\"text-label-sm text-content-primary\">wrenfield</p>\n          <p className=\"mt-1 text-body-sm text-content-secondary\">\n            维护 bdesign 的 token 管线和文档站，最近提交了 12 个组件。\n          </p>\n          <Button\n            variant=\"text\"\n            size=\"sm\"\n            className=\"mt-2\"\n            onClick={() => setFollows((count) => count + 1)}\n          >\n            关注（{follows}）\n          </Button>\n        </HoverCard.Content>\n      </HoverCard>\n      <span className=\"text-body-sm text-content-secondary\">已关注 {follows} 次</span>\n    </div>\n  );\n};"
+        "code": "export const Interactive = () => {\n  const [follows, setFollows] = useState(0);\n  return (\n    <div className=\"flex items-center gap-3\">\n      <HoverCard>\n        <HoverCardTrigger render={<Button variant=\"tonal\" />}>查看贡献者</HoverCardTrigger>\n        <HoverCardContent side=\"bottom\" align=\"start\" sideOffset={8} className=\"w-72 p-3\">\n          <p className=\"text-label-sm text-content-primary\">wrenfield</p>\n          <p className=\"mt-1 text-body-sm text-content-secondary\">\n            维护 bdesign 的 token 管线和文档站，最近提交了 12 个组件。\n          </p>\n          <Button\n            variant=\"text\"\n            size=\"sm\"\n            className=\"mt-2\"\n            onClick={() => setFollows((count) => count + 1)}\n          >\n            关注（{follows}）\n          </Button>\n        </HoverCardContent>\n      </HoverCard>\n      <span className=\"text-body-sm text-content-secondary\">已关注 {follows} 次</span>\n    </div>\n  );\n};"
       }
     ]
   },
@@ -6629,9 +6637,9 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "parts": {
-        "Toast.Provider": "放在应用根部；包含 viewport 与 live region。",
-        "Toast.useToast": "返回 add / close / update / promise。",
-        "Toast.Action": "可选的操作按钮。"
+        "ToastProvider": "放在应用根部；包含 viewport 与 live region。",
+        "useToast": "返回 add / close / update / promise。",
+        "ToastAction": "可选的操作按钮。"
       },
       "limits": {
         "visible": 3,
@@ -6645,7 +6653,7 @@ export const registry: RegistryEntry[] = [
       "replaces": [
         "手写 role=status + 定时器"
       ],
-      "example": "<Toast.Provider><App /></Toast.Provider>；const toast = Toast.useToast(); toast.add({ title: \"已保存\" })",
+      "example": "<ToastProvider><App /></ToastProvider>；const toast = useToast(); toast.add({ title: \"已保存\" })",
       "tokens": [
         "--surface-default",
         "--border-default",
@@ -6660,19 +6668,21 @@ export const registry: RegistryEntry[] = [
         "name": "timeout",
         "type": "number",
         "required": false,
+        "defaultValue": "5000",
         "description": "Default auto-dismiss delay in ms. 0 keeps the toast until closed."
       },
       {
         "name": "limit",
         "type": "number",
         "required": false,
+        "defaultValue": "3",
         "description": "Maximum number of toasts shown at once. Adding another closes the oldest toast; replaced\ntoasts still run their `onClose` and `onRemove` callbacks, and a changed value applies on the\nnext toast added or closed."
       }
     ],
     "demos": [
       {
         "name": "Basic",
-        "code": "export const Basic = () => (\n  <Toast.Provider>\n    <ToastTrigger />\n  </Toast.Provider>\n);"
+        "code": "export const Basic = () => (\n  <ToastProvider>\n    <ToastTrigger />\n  </ToastProvider>\n);"
       }
     ]
   }

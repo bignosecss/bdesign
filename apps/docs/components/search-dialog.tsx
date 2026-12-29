@@ -1,7 +1,14 @@
 "use client";
 
 import { Button } from "@bdesign-react/Button";
-import { Dialog } from "@bdesign-react/Dialog";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogClose,
+} from "@bdesign-react/Dialog";
 import { IconButton } from "@bdesign-react/IconButton";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -1129,7 +1136,7 @@ export function SearchDialog() {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <Dialog.Trigger
+      <DialogTrigger
         data-search-trigger="desktop"
         onClick={(event) => {
           lastTriggerRef.current = event.currentTarget;
@@ -1143,8 +1150,8 @@ export function SearchDialog() {
         <kbd aria-hidden="true" className="font-mono text-caption text-content-tertiary">
           ⌘K
         </kbd>
-      </Dialog.Trigger>
-      <Dialog.Trigger
+      </DialogTrigger>
+      <DialogTrigger
         data-search-trigger="mobile"
         onClick={(event) => {
           lastTriggerRef.current = event.currentTarget;
@@ -1156,18 +1163,18 @@ export function SearchDialog() {
         }
       >
         <SearchIcon />
-      </Dialog.Trigger>
-      <Dialog.Content
+      </DialogTrigger>
+      <DialogContent
         initialFocus={inputRef}
         finalFocus={finalFocus}
         data-search-panel=""
         data-search-status={status}
         className="top-[10dvh] flex max-h-[min(72dvh,40rem)] w-[min(40rem,calc(100vw-2rem))] translate-y-0 flex-col gap-0 overflow-hidden rounded-lg p-0 data-[starting-style]:scale-[0.985] data-[ending-style]:scale-[0.985] motion-reduce:data-[starting-style]:scale-100 motion-reduce:data-[starting-style]:opacity-100 motion-reduce:data-[ending-style]:scale-100 motion-reduce:data-[ending-style]:opacity-100 max-sm:top-2 max-sm:right-2 max-sm:left-2 max-sm:max-h-[calc(100dvh-1rem)] max-sm:w-auto max-sm:translate-x-0"
       >
-        <Dialog.Title id={titleId} className="sr-only">
+        <DialogTitle id={titleId} className="sr-only">
           {copy.title}
-        </Dialog.Title>
-        <Dialog.Description className="sr-only">{copy.description}</Dialog.Description>
+        </DialogTitle>
+        <DialogDescription className="sr-only">{copy.description}</DialogDescription>
 
         <div className="group relative flex h-14 flex-none items-center gap-2 border-b border-border-default bg-surface-default pr-2 pl-4 max-sm:gap-1.5 max-sm:pr-1 max-sm:pl-3">
           <span
@@ -1228,7 +1235,7 @@ export function SearchDialog() {
           >
             Esc
           </kbd>
-          <Dialog.Close
+          <DialogClose
             render={
               <IconButton
                 label={copy.closeAria}
@@ -1239,7 +1246,7 @@ export function SearchDialog() {
             }
           >
             <CloseIcon />
-          </Dialog.Close>
+          </DialogClose>
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-1 rounded-md border-2 border-focus-ring opacity-0 transition-opacity duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] group-focus-within:opacity-100 motion-reduce:transition-none"
@@ -1391,7 +1398,7 @@ export function SearchDialog() {
         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
           {view.count}
         </div>
-      </Dialog.Content>
+      </DialogContent>
     </Dialog>
   );
 }

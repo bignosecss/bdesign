@@ -2,7 +2,7 @@
 
 import { Button } from "@bdesign-react/Button";
 import { IconButton } from "@bdesign-react/IconButton";
-import { Menu } from "@bdesign-react/Menu";
+import { Menu, MenuTrigger, MenuContent, MenuItem } from "@bdesign-react/Menu";
 import { useRef } from "react";
 import { getUi } from "@/lib/content/ui";
 import { cn } from "@/lib/cn";
@@ -152,13 +152,11 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
       </Button>
       <span aria-hidden="true" className="w-px shrink-0 self-stretch bg-border-default" />
       <Menu>
-        <Menu.Trigger
-          render={<IconButton label={ui.copyPage.moreAria} variant="tonal" size="md" />}
-        >
+        <MenuTrigger render={<IconButton label={ui.copyPage.moreAria} variant="tonal" size="md" />}>
           <ChevronIcon />
-        </Menu.Trigger>
-        <Menu.Content data-pagefind-ignore data-md-ignore>
-          <Menu.Item
+        </MenuTrigger>
+        <MenuContent data-pagefind-ignore data-md-ignore>
+          <MenuItem
             render={<a href={mdHref} target="_blank" rel="noreferrer" />}
             className="no-underline"
           >
@@ -167,8 +165,8 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
               {ui.copyPage.viewMarkdown}
               <span className="sr-only">{ui.copyPage.newTabSuffix}</span>
             </span>
-          </Menu.Item>
-          <Menu.Item
+          </MenuItem>
+          <MenuItem
             render={<a href={chatGptHref} target="_blank" rel="noreferrer" />}
             className="no-underline"
           >
@@ -177,8 +175,8 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
               {ui.copyPage.openInChatGpt}
               <span className="sr-only">{ui.copyPage.newTabSuffix}</span>
             </span>
-          </Menu.Item>
-          <Menu.Item
+          </MenuItem>
+          <MenuItem
             render={<a href={claudeHref} target="_blank" rel="noreferrer" />}
             className="no-underline"
           >
@@ -187,8 +185,8 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
               {ui.copyPage.openInClaude}
               <span className="sr-only">{ui.copyPage.newTabSuffix}</span>
             </span>
-          </Menu.Item>
-        </Menu.Content>
+          </MenuItem>
+        </MenuContent>
       </Menu>
       <span role="status" aria-live="polite" className="sr-only">
         {announcement}

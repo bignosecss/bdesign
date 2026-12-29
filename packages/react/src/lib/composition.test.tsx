@@ -18,6 +18,22 @@ import {
   Menu,
   Select,
   Tabs,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  MenuTrigger,
+  MenuContent,
+  MenuItem,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+  SelectItemText,
+  HoverCardTrigger,
+  HoverCardContent,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
   type ButtonProps,
   type DialogCloseProps,
   type DialogTriggerProps,
@@ -279,10 +295,10 @@ describe("composition contracts", () => {
         </IconButton>
         <Card ref={cardRef}>卡片</Card>
         <Tabs defaultValue="one">
-          <Tabs.List ref={tabsListRef} aria-label="选项">
-            <Tabs.Tab value="one">一</Tabs.Tab>
-          </Tabs.List>
-          <Tabs.Panel value="one">内容</Tabs.Panel>
+          <TabsList ref={tabsListRef} aria-label="选项">
+            <TabsTrigger value="one">一</TabsTrigger>
+          </TabsList>
+          <TabsContent value="one">内容</TabsContent>
         </Tabs>
       </>,
     );
@@ -293,7 +309,7 @@ describe("composition contracts", () => {
     expect(tabsListRef.current).toBe(screen.getByRole("tablist", { name: "选项" }));
   });
 
-  it("renders Dialog.Trigger as a Button with merged clicks, refs, and focus return", async () => {
+  it("renders DialogTrigger as a Button with merged clicks, refs, and focus return", async () => {
     let triggerRef: HTMLElement | null = null;
     const captureTrigger = (node: HTMLElement | null) => {
       triggerRef = node;
@@ -302,13 +318,13 @@ describe("composition contracts", () => {
 
     render(
       <Dialog>
-        <Dialog.Trigger ref={captureTrigger} render={<Button variant="tonal" onClick={onClick} />}>
+        <DialogTrigger ref={captureTrigger} render={<Button variant="tonal" onClick={onClick} />}>
           打开确认
-        </Dialog.Trigger>
-        <Dialog.Content>
-          <Dialog.Title>确认删除</Dialog.Title>
-          <Dialog.Description>此操作不可撤销。</Dialog.Description>
-        </Dialog.Content>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogTitle>确认删除</DialogTitle>
+          <DialogDescription>此操作不可撤销。</DialogDescription>
+        </DialogContent>
       </Dialog>,
     );
 
@@ -326,7 +342,7 @@ describe("composition contracts", () => {
     expect(trigger).toHaveFocus();
   });
 
-  it("renders Menu.Trigger as a Button with keyboard open, close, ref, and selection", async () => {
+  it("renders MenuTrigger as a Button with keyboard open, close, ref, and selection", async () => {
     let triggerRef: HTMLElement | null = null;
     const captureTrigger = (node: HTMLElement | null) => {
       triggerRef = node;
@@ -335,12 +351,12 @@ describe("composition contracts", () => {
 
     render(
       <Menu>
-        <Menu.Trigger ref={captureTrigger} render={<Button variant="tonal" />}>
+        <MenuTrigger ref={captureTrigger} render={<Button variant="tonal" />}>
           项目操作
-        </Menu.Trigger>
-        <Menu.Content aria-label="项目操作">
-          <Menu.Item onClick={onSelect}>复制链接</Menu.Item>
-        </Menu.Content>
+        </MenuTrigger>
+        <MenuContent aria-label="项目操作">
+          <MenuItem onClick={onSelect}>复制链接</MenuItem>
+        </MenuContent>
       </Menu>,
     );
 
@@ -360,7 +376,7 @@ describe("composition contracts", () => {
     await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
   });
 
-  it("renders HoverCard.Trigger as a Button with ref, focus handoff, and Escape return", async () => {
+  it("renders HoverCardTrigger as a Button with ref, focus handoff, and Escape return", async () => {
     let triggerRef: HTMLElement | null = null;
     const captureTrigger = (node: HTMLElement | null) => {
       triggerRef = node;
@@ -368,12 +384,12 @@ describe("composition contracts", () => {
 
     render(
       <HoverCard>
-        <HoverCard.Trigger ref={captureTrigger} render={<Button variant="outlined" />}>
+        <HoverCardTrigger ref={captureTrigger} render={<Button variant="outlined" />}>
           查看说明
-        </HoverCard.Trigger>
-        <HoverCard.Content>
+        </HoverCardTrigger>
+        <HoverCardContent>
           <button type="button">操作</button>
-        </HoverCard.Content>
+        </HoverCardContent>
       </HoverCard>,
     );
 
@@ -390,19 +406,19 @@ describe("composition contracts", () => {
     expect(trigger).toHaveFocus();
   });
 
-  it("forwards open state to a function-form HoverCard.Trigger renderer", async () => {
+  it("forwards open state to a function-form HoverCardTrigger renderer", async () => {
     render(
       <HoverCard>
-        <HoverCard.Trigger
+        <HoverCardTrigger
           render={(props, state) => (
             <Button {...props} data-card-state={state.open ? "open" : "closed"} />
           )}
         >
           查看说明
-        </HoverCard.Trigger>
-        <HoverCard.Content>
+        </HoverCardTrigger>
+        <HoverCardContent>
           <button type="button">操作</button>
-        </HoverCard.Content>
+        </HoverCardContent>
       </HoverCard>,
     );
 
@@ -423,16 +439,16 @@ describe("composition contracts", () => {
     expect(trigger).toHaveAttribute("data-card-state", "closed");
   });
 
-  it("accepts a button ref on HoverCard.Trigger rendered as a Button", () => {
+  it("accepts a button ref on HoverCardTrigger rendered as a Button", () => {
     const ref = createRef<HTMLButtonElement>();
     render(
       <HoverCard>
-        <HoverCard.Trigger ref={ref} render={<Button variant="outlined" />}>
+        <HoverCardTrigger ref={ref} render={<Button variant="outlined" />}>
           查看定义
-        </HoverCard.Trigger>
-        <HoverCard.Content>
+        </HoverCardTrigger>
+        <HoverCardContent>
           <p>定义内容</p>
-        </HoverCard.Content>
+        </HoverCardContent>
       </HoverCard>,
     );
 
@@ -450,12 +466,12 @@ describe("composition contracts", () => {
 
     render(
       <HoverCard>
-        <HoverCard.Trigger render={<Button onClick={onClick} onKeyDown={onKeyDown} />}>
+        <HoverCardTrigger render={<Button onClick={onClick} onKeyDown={onKeyDown} />}>
           取消打开
-        </HoverCard.Trigger>
-        <HoverCard.Content>
+        </HoverCardTrigger>
+        <HoverCardContent>
           <button type="button">操作</button>
-        </HoverCard.Content>
+        </HoverCardContent>
       </HoverCard>,
     );
 
@@ -472,20 +488,20 @@ describe("composition contracts", () => {
     expect(screen.queryByRole("button", { name: "操作" })).not.toBeInTheDocument();
   });
 
-  it("forwards open state to a function-form Dialog.Trigger renderer", async () => {
+  it("forwards open state to a function-form DialogTrigger renderer", async () => {
     render(
       <Dialog>
-        <Dialog.Trigger
+        <DialogTrigger
           render={(props, state) => (
             <Button {...props} data-dialog-state={state.open ? "open" : "closed"} />
           )}
         >
           打开设置
-        </Dialog.Trigger>
-        <Dialog.Content>
-          <Dialog.Title>设置</Dialog.Title>
-          <Dialog.Description>应用设置。</Dialog.Description>
-        </Dialog.Content>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogTitle>设置</DialogTitle>
+          <DialogDescription>应用设置。</DialogDescription>
+        </DialogContent>
       </Dialog>,
     );
 
@@ -501,20 +517,20 @@ describe("composition contracts", () => {
     await waitFor(() => expect(trigger).toHaveAttribute("data-dialog-state", "closed"));
   });
 
-  it("forwards disabled state to a function-form Menu.Trigger renderer", async () => {
+  it("forwards disabled state to a function-form MenuTrigger renderer", async () => {
     const { rerender } = render(
       <Menu>
-        <Menu.Trigger
+        <MenuTrigger
           disabled
           render={(props, state) => (
             <Button {...props} data-trigger-state={state.disabled ? "disabled" : "enabled"} />
           )}
         >
           项目操作
-        </Menu.Trigger>
-        <Menu.Content>
-          <Menu.Item>复制链接</Menu.Item>
-        </Menu.Content>
+        </MenuTrigger>
+        <MenuContent>
+          <MenuItem>复制链接</MenuItem>
+        </MenuContent>
       </Menu>,
     );
 
@@ -526,16 +542,16 @@ describe("composition contracts", () => {
 
     rerender(
       <Menu>
-        <Menu.Trigger
+        <MenuTrigger
           render={(props, state) => (
             <Button {...props} data-trigger-state={state.disabled ? "disabled" : "enabled"} />
           )}
         >
           项目操作
-        </Menu.Trigger>
-        <Menu.Content>
-          <Menu.Item>复制链接</Menu.Item>
-        </Menu.Content>
+        </MenuTrigger>
+        <MenuContent>
+          <MenuItem>复制链接</MenuItem>
+        </MenuContent>
       </Menu>,
     );
 
@@ -546,18 +562,18 @@ describe("composition contracts", () => {
     expect(await screen.findByRole("menu")).toBeInTheDocument();
   });
 
-  it("renders Select.Trigger through a Button render target and keeps selection", async () => {
+  it("renders SelectTrigger through a Button render target and keeps selection", async () => {
     render(
       <Select defaultValue="todo">
-        <Select.Trigger aria-label="状态" render={<Button variant="outlined" />} />
-        <Select.Content>
-          <Select.Item value="todo">
-            <Select.ItemText>待办</Select.ItemText>
-          </Select.Item>
-          <Select.Item value="done">
-            <Select.ItemText>已完成</Select.ItemText>
-          </Select.Item>
-        </Select.Content>
+        <SelectTrigger aria-label="状态" render={<Button variant="outlined" />} />
+        <SelectContent>
+          <SelectItem value="todo">
+            <SelectItemText>待办</SelectItemText>
+          </SelectItem>
+          <SelectItem value="done">
+            <SelectItemText>已完成</SelectItemText>
+          </SelectItem>
+        </SelectContent>
       </Select>,
     );
 
@@ -585,11 +601,11 @@ describe("composition contracts", () => {
   it("has no serious accessibility violations for a Button-rendered Dialog trigger", async () => {
     render(
       <Dialog>
-        <Dialog.Trigger render={<Button variant="tonal" />}>打开对话框</Dialog.Trigger>
-        <Dialog.Content>
-          <Dialog.Title>关于 bdesign</Dialog.Title>
-          <Dialog.Description>组件契约与 token 一起验证。</Dialog.Description>
-        </Dialog.Content>
+        <DialogTrigger render={<Button variant="tonal" />}>打开对话框</DialogTrigger>
+        <DialogContent>
+          <DialogTitle>关于 bdesign</DialogTitle>
+          <DialogDescription>组件契约与 token 一起验证。</DialogDescription>
+        </DialogContent>
       </Dialog>,
     );
     await userEvent.click(screen.getByRole("button", { name: "打开对话框" }));
@@ -599,10 +615,10 @@ describe("composition contracts", () => {
   it("has no serious accessibility violations for a Button-rendered Menu trigger", async () => {
     render(
       <Menu>
-        <Menu.Trigger render={<Button variant="tonal" />}>项目操作</Menu.Trigger>
-        <Menu.Content aria-label="项目操作">
-          <Menu.Item>复制链接</Menu.Item>
-        </Menu.Content>
+        <MenuTrigger render={<Button variant="tonal" />}>项目操作</MenuTrigger>
+        <MenuContent aria-label="项目操作">
+          <MenuItem>复制链接</MenuItem>
+        </MenuContent>
       </Menu>,
     );
     await userEvent.click(screen.getByRole("button", { name: "项目操作" }));

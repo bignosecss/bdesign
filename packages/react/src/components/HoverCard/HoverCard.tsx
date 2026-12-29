@@ -207,7 +207,7 @@ function useHoverCardContext(): HoverCardContextValue {
   return context;
 }
 
-export type HoverCardRootProps = RootProps;
+export type HoverCardProps = RootProps;
 
 /**
  * Root of a hover card. Owns the open state and the focus hand-off between the
@@ -216,14 +216,14 @@ export type HoverCardRootProps = RootProps;
  * receives Base UI change details; calling `eventDetails.cancel()` keeps the
  * card open.
  */
-function Root({
+function HoverCard({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
   onOpenChangeComplete,
   actionsRef,
   children,
-}: HoverCardRootProps) {
+}: HoverCardProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
   const open = openProp ?? uncontrolledOpen;
   const openRef = useRef(open);
@@ -591,7 +591,7 @@ type TriggerPointerEvent = ReactPointerEvent<HTMLAnchorElement>;
  * pointer-leave close delay, both in milliseconds. Exposes `aria-expanded` and,
  * while open, `aria-controls` pointing at the card.
  */
-function Trigger({
+function HoverCardTrigger({
   children,
   className,
   delay = DEFAULT_OPEN_DELAY,
@@ -713,7 +713,7 @@ export type HoverCardContentProps = ComponentProps<typeof Primitive.Popup> & {
  * has one. Motion animates only `opacity` and `scale` with the state-change
  * token and is disabled under `prefers-reduced-motion: reduce`.
  */
-function Content({
+function HoverCardContent({
   className,
   children,
   side = "bottom",
@@ -795,19 +795,4 @@ function Content({
   );
 }
 
-type HoverCardComponent = typeof Root & {
-  Trigger: typeof Trigger;
-  Content: typeof Content;
-};
-
-/**
- * A hover- and focus-triggered card for short, interactive content. Hover or
- * focus opens it after `delay`; click or tap opens it too, and activating the
- * trigger while open moves focus into the card instead of closing it.
- */
-export const HoverCard: HoverCardComponent = Object.assign(Root, {
-  Trigger,
-  Content,
-});
-
-export { Content as HoverCardContent, Root as HoverCardRoot, Trigger as HoverCardTrigger };
+export { HoverCard, HoverCardContent, HoverCardTrigger };

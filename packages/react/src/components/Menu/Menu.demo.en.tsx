@@ -2,20 +2,28 @@
 
 import { useState } from "react";
 import { Button } from "../Button/Button";
-import { Menu } from "./Menu";
+import {
+  Menu,
+  MenuTrigger,
+  MenuContent,
+  MenuItem,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuSeparator,
+} from "./Menu";
 
 export const Basic = () => {
   const [last, setLast] = useState("Nothing selected");
   return (
     <div className="flex items-center gap-3">
       <Menu>
-        <Menu.Trigger render={<Button variant="tonal" />}>More actions</Menu.Trigger>
-        <Menu.Content>
-          <Menu.Item onClick={() => setLast("Rename")}>Rename</Menu.Item>
-          <Menu.Item onClick={() => setLast("Copy link")}>Copy link</Menu.Item>
-          <Menu.Separator />
-          <Menu.Item onClick={() => setLast("Delete")}>Delete</Menu.Item>
-        </Menu.Content>
+        <MenuTrigger render={<Button variant="tonal" />}>More actions</MenuTrigger>
+        <MenuContent>
+          <MenuItem onClick={() => setLast("Rename")}>Rename</MenuItem>
+          <MenuItem onClick={() => setLast("Copy link")}>Copy link</MenuItem>
+          <MenuSeparator />
+          <MenuItem onClick={() => setLast("Delete")}>Delete</MenuItem>
+        </MenuContent>
       </Menu>
       <span className="text-body-sm text-content-secondary">Last: {last}</span>
     </div>
@@ -24,18 +32,18 @@ export const Basic = () => {
 
 export const Grouped = () => (
   <Menu>
-    <Menu.Trigger render={<Button variant="outlined" />}>Project settings</Menu.Trigger>
-    <Menu.Content>
-      <Menu.Group>
-        <Menu.GroupLabel>General</Menu.GroupLabel>
-        <Menu.Item>Rename</Menu.Item>
-        <Menu.Item>Archive</Menu.Item>
-      </Menu.Group>
-      <Menu.Separator />
-      <Menu.Group>
-        <Menu.GroupLabel>Danger zone</Menu.GroupLabel>
-        <Menu.Item>Delete</Menu.Item>
-      </Menu.Group>
-    </Menu.Content>
+    <MenuTrigger render={<Button variant="outlined" />}>Project settings</MenuTrigger>
+    <MenuContent>
+      <MenuGroup>
+        <MenuGroupLabel>General</MenuGroupLabel>
+        <MenuItem>Rename</MenuItem>
+        <MenuItem>Archive</MenuItem>
+      </MenuGroup>
+      <MenuSeparator />
+      <MenuGroup>
+        <MenuGroupLabel>Danger zone</MenuGroupLabel>
+        <MenuItem>Delete</MenuItem>
+      </MenuGroup>
+    </MenuContent>
   </Menu>
 );

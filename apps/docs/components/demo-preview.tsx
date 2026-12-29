@@ -1,7 +1,7 @@
 "use client";
 
 import { Heading } from "@bdesign-react/Heading";
-import { Tabs } from "@bdesign-react/Tabs";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@bdesign-react/Tabs";
 import { useState, type ReactNode } from "react";
 import { getUi } from "@/lib/content/ui";
 import { cn } from "@/lib/cn";
@@ -127,26 +127,26 @@ export function DemoPreview({
         variant="underlined"
         className="flex flex-col gap-3"
       >
-        <Tabs.List
+        <TabsList
           aria-label={formatMessage(ui.demo.tabsAria, { name })}
           className="gap-6 border-b-0"
         >
-          <Tabs.Tab
+          <TabsTrigger
             value="preview"
             className="border-b-0 px-0.5 py-1 hover:text-content-primary data-[active]:border-transparent data-[active]:text-content-primary"
           >
             {ui.demo.preview}
-          </Tabs.Tab>
-          <Tabs.Tab
+          </TabsTrigger>
+          <TabsTrigger
             value="code"
             className="border-b-0 px-0.5 py-1 hover:text-content-primary data-[active]:border-transparent data-[active]:text-content-primary"
           >
             {ui.demo.code}
-          </Tabs.Tab>
-        </Tabs.List>
+          </TabsTrigger>
+        </TabsList>
 
         <div className="overflow-hidden rounded-lg border border-border-default bg-surface-default">
-          <Tabs.Panel
+          <TabsContent
             value="preview"
             keepMounted
             className="relative flex min-h-48 items-center justify-center px-6 pb-8 pt-16"
@@ -166,9 +166,9 @@ export function DemoPreview({
             <div key={replayKey} className="min-w-0">
               {children}
             </div>
-          </Tabs.Panel>
+          </TabsContent>
 
-          <Tabs.Panel value="code" keepMounted className="min-h-48 pt-0">
+          <TabsContent value="code" keepMounted className="min-h-48 pt-0">
             <div className="flex h-11 items-center justify-between gap-3 border-b border-border-default pr-2 pl-4">
               <div className="flex min-w-0 items-center gap-2">
                 <TypeScriptBadge />
@@ -195,7 +195,7 @@ export function DemoPreview({
               className="max-h-72 overflow-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring"
               dangerouslySetInnerHTML={{ __html: html }}
             />
-          </Tabs.Panel>
+          </TabsContent>
         </div>
       </Tabs>
     </section>

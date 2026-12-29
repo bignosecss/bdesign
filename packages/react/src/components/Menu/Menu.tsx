@@ -4,10 +4,8 @@ import { Menu as Primitive } from "@base-ui/react/menu";
 import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 
-const Root = Primitive.Root;
-
+export type MenuProps = ComponentProps<typeof Primitive.Root>;
 export type MenuTriggerProps = ComponentProps<typeof Primitive.Trigger>;
-
 export type MenuContentProps = ComponentProps<typeof Primitive.Popup> & {
   /** Which side of the trigger the menu opens on. */
   side?: ComponentProps<typeof Primitive.Positioner>["side"];
@@ -20,12 +18,23 @@ export type MenuContentProps = ComponentProps<typeof Primitive.Popup> & {
   /** Viewport padding kept clear while the menu stays in view. */
   collisionPadding?: ComponentProps<typeof Primitive.Positioner>["collisionPadding"];
 };
+export type MenuItemProps = ComponentProps<typeof Primitive.Item>;
+export type MenuGroupProps = ComponentProps<typeof Primitive.Group>;
+export type MenuGroupLabelProps = ComponentProps<typeof Primitive.GroupLabel>;
+export type MenuRadioGroupProps = ComponentProps<typeof Primitive.RadioGroup>;
+export type MenuRadioItemProps = ComponentProps<typeof Primitive.RadioItem>;
+export type MenuRadioItemIndicatorProps = ComponentProps<typeof Primitive.RadioItemIndicator>;
+export type MenuSeparatorProps = ComponentProps<typeof Primitive.Separator>;
 
-function Trigger({ ref, ...props }: MenuTriggerProps) {
+function Menu(props: MenuProps) {
+  return <Primitive.Root {...props} />;
+}
+
+function MenuTrigger({ ref, ...props }: MenuTriggerProps) {
   return <Primitive.Trigger ref={ref} {...props} />;
 }
 
-function Content({
+function MenuContent({
   className,
   children,
   ref,
@@ -65,7 +74,7 @@ function Content({
   );
 }
 
-function Item({ className, ref, ...props }: ComponentProps<typeof Primitive.Item>) {
+function MenuItem({ className, ref, ...props }: MenuItemProps) {
   return (
     <Primitive.Item
       ref={ref}
@@ -80,11 +89,21 @@ function Item({ className, ref, ...props }: ComponentProps<typeof Primitive.Item
   );
 }
 
-function Group({ className, ref, ...props }: ComponentProps<typeof Primitive.Group>) {
+function MenuGroup({ className, ref, ...props }: MenuGroupProps) {
   return <Primitive.Group ref={ref} className={cn("py-1", className as string)} {...props} />;
 }
 
-function RadioGroup({ className, ref, ...props }: ComponentProps<typeof Primitive.RadioGroup>) {
+function MenuGroupLabel({ className, ref, ...props }: MenuGroupLabelProps) {
+  return (
+    <Primitive.GroupLabel
+      ref={ref}
+      className={cn("px-2.5 py-1 text-label-sm text-content-tertiary", className as string)}
+      {...props}
+    />
+  );
+}
+
+function MenuRadioGroup({ className, ref, ...props }: MenuRadioGroupProps) {
   return (
     <Primitive.RadioGroup
       ref={ref}
@@ -94,7 +113,7 @@ function RadioGroup({ className, ref, ...props }: ComponentProps<typeof Primitiv
   );
 }
 
-function RadioItem({ className, ref, ...props }: ComponentProps<typeof Primitive.RadioItem>) {
+function MenuRadioItem({ className, ref, ...props }: MenuRadioItemProps) {
   return (
     <Primitive.RadioItem
       ref={ref}
@@ -109,11 +128,7 @@ function RadioItem({ className, ref, ...props }: ComponentProps<typeof Primitive
   );
 }
 
-function RadioItemIndicator({
-  className,
-  ref,
-  ...props
-}: ComponentProps<typeof Primitive.RadioItemIndicator>) {
+function MenuRadioItemIndicator({ className, ref, ...props }: MenuRadioItemIndicatorProps) {
   return (
     <Primitive.RadioItemIndicator
       ref={ref}
@@ -137,17 +152,7 @@ function RadioItemIndicator({
   );
 }
 
-function GroupLabel({ className, ref, ...props }: ComponentProps<typeof Primitive.GroupLabel>) {
-  return (
-    <Primitive.GroupLabel
-      ref={ref}
-      className={cn("px-2.5 py-1 text-label-sm text-content-tertiary", className as string)}
-      {...props}
-    />
-  );
-}
-
-function Separator({ className, ref, ...props }: ComponentProps<typeof Primitive.Separator>) {
+function MenuSeparator({ className, ref, ...props }: MenuSeparatorProps) {
   return (
     <Primitive.Separator
       ref={ref}
@@ -157,28 +162,15 @@ function Separator({ className, ref, ...props }: ComponentProps<typeof Primitive
   );
 }
 
-type MenuComponent = typeof Root & {
-  Trigger: typeof Trigger;
-  Content: typeof Content;
-  Item: typeof Item;
-  Group: typeof Group;
-  GroupLabel: typeof GroupLabel;
-  RadioGroup: typeof RadioGroup;
-  RadioItem: typeof RadioItem;
-  RadioItemIndicator: typeof RadioItemIndicator;
-  Separator: typeof Separator;
+export {
+  Menu,
+  MenuContent,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuRadioItemIndicator,
+  MenuSeparator,
+  MenuTrigger,
 };
-
-export const Menu: MenuComponent = Object.assign(Root, {
-  Trigger,
-  Content,
-  Item,
-  Group,
-  GroupLabel,
-  RadioGroup,
-  RadioItem,
-  RadioItemIndicator,
-  Separator,
-});
-
-export { Content as MenuContent, Item as MenuItem, Root as MenuRoot };

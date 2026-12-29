@@ -194,14 +194,15 @@
     ],
     "variants": {},
     "parts": {
-      "Select.Trigger": "触发按钮；placeholder 在未选时显示。",
-      "Select.Content": "Portal + Positioner + Popup。",
-      "Select.Item": "一个选项；需要 ItemText 提供文本。",
-      "Select.ItemIndicator": "选中标记。",
-      "Select.Group": "选项分组。",
-      "Select.GroupLabel": "分组标题。"
+      "SelectTrigger": "触发按钮；placeholder 在未选时显示。",
+      "SelectContent": "Portal + Positioner + Popup。",
+      "SelectItem": "一个选项；需要 SelectItemText 提供文本。",
+      "SelectItemText": "选项的可见文本；为选项提供可访问文本。",
+      "SelectItemIndicator": "选中标记。",
+      "SelectGroup": "选项分组。",
+      "SelectGroupLabel": "分组标题。"
     },
-    "example": "<Select defaultValue=\"todo\"><Select.Trigger aria-label=\"状态\" /><Select.Content><Select.Item value=\"todo\"><Select.ItemText>待办</Select.ItemText></Select.Item></Select.Content></Select>"
+    "example": "<Select defaultValue=\"todo\"><SelectTrigger aria-label=\"状态\" /><SelectContent><SelectItem value=\"todo\"><SelectItemText>待办</SelectItemText></SelectItem></SelectContent></Select>"
   },
   "textarea": {
     "description": "多行文本输入。",
@@ -917,15 +918,18 @@
     ],
     "variants": {},
     "parts": {
-      "Menu.Trigger": "打开菜单的控件，支持 render。",
-      "Menu.Content": "Portal + Positioner + Popup；接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。",
-      "Menu.Item": "一条命令；data-highlighted 表示键盘高亮。",
-      "Menu.Group": "动作分组。",
-      "Menu.GroupLabel": "分组标题。",
-      "Menu.Separator": "分组之间的分隔线。"
+      "MenuTrigger": "打开菜单的控件，支持 render。",
+      "MenuContent": "Portal + Positioner + Popup；接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。",
+      "MenuItem": "一条命令；data-highlighted 表示键盘高亮。",
+      "MenuGroup": "动作分组。",
+      "MenuGroupLabel": "分组标题。",
+      "MenuRadioGroup": "受控的单选分组；value / onValueChange 由调用方维护。",
+      "MenuRadioItem": "分组内的单选项，向辅助技术暴露 menuitemradio 与 aria-checked；默认 closeOnClick=false，选中后保持菜单打开以便连续选择。",
+      "MenuRadioItemIndicator": "选中项的勾选标记。",
+      "MenuSeparator": "分组之间的分隔线。"
     },
-    "example": "<Menu><Menu.Trigger render={<Button />}>更多</Menu.Trigger><Menu.Content><Menu.Item>重命名</Menu.Item></Menu.Content></Menu>",
-    "counterExample": "<Menu><Menu.Trigger>状态</Menu.Trigger><Menu.Content><Menu.Item>已完成</Menu.Item></Menu.Content></Menu>"
+    "example": "<Menu><MenuTrigger render={<Button />}>更多</MenuTrigger><MenuContent><MenuItem>重命名</MenuItem></MenuContent></Menu>",
+    "counterExample": "<Menu><MenuTrigger>状态</MenuTrigger><MenuContent><MenuItem>已完成</MenuItem></MenuContent></Menu>"
   },
   "tabs": {
     "description": "在同级视图之间切换；roving tabindex 与 aria-controls 由底座负责。",
@@ -953,8 +957,14 @@
     "states": {
       "active": "data-active 由底座设置，不要手写选中态。"
     },
-    "example": "<Tabs defaultValue=\"daily\" variant=\"filled\"><Tabs.List><Tabs.Tab value=\"daily\">日常</Tabs.Tab></Tabs.List><Tabs.Panel value=\"daily\">…</Tabs.Panel></Tabs>",
-    "counterExample": "<Tabs.Tab value=\"/settings\">设置</Tabs.Tab>"
+    "example": "<Tabs defaultValue=\"daily\" variant=\"filled\"><TabsList><TabsTrigger value=\"daily\">日常</TabsTrigger></TabsList><TabsContent value=\"daily\">…</TabsContent></Tabs>",
+    "counterExample": "<TabsTrigger value=\"/settings\">设置</TabsTrigger>",
+    "parts": {
+      "TabsList": "标签列表容器；应用 variant 外观。",
+      "TabsTrigger": "标签控件；选中对应面板并参与 roving tabindex。",
+      "TabsContent": "与对应标签值关联的面板。",
+      "TabsIndicator": "标签列表内可选的激活指示器。"
+    }
   },
   "dialog": {
     "description": "模态对话框：焦点陷阱、Escape、滚动锁定与 aria-modal 由底座负责。",
@@ -976,18 +986,19 @@
     ],
     "variants": {},
     "parts": {
-      "Dialog.Trigger": "打开对话框的控件，支持 render。",
-      "Dialog.Content": "Portal + Backdrop + Popup 的组合。",
-      "Dialog.Title": "必填标题，成为对话框的无障碍名称。",
-      "Dialog.Description": "说明文字，关联为 aria-describedby。",
-      "Dialog.Close": "关闭控件，支持 render。",
-      "Dialog.Footer": "底部动作区。"
+      "DialogTrigger": "打开对话框的控件，支持 render。",
+      "DialogBackdrop": "对话框内容后方的遮罩层。",
+      "DialogContent": "Portal + Backdrop + Popup 的组合。",
+      "DialogTitle": "必填标题，成为对话框的无障碍名称。",
+      "DialogDescription": "说明文字，关联为 aria-describedby。",
+      "DialogClose": "关闭控件，支持 render。",
+      "DialogFooter": "底部动作区。"
     },
-    "example": "<Dialog><Dialog.Trigger render={<Button />}>删除</Dialog.Trigger><Dialog.Content><Dialog.Title>确认删除？</Dialog.Title></Dialog.Content></Dialog>",
-    "counterExample": "<Dialog.Content>此操作不可撤销。</Dialog.Content>"
+    "example": "<Dialog><DialogTrigger render={<Button />}>删除</DialogTrigger><DialogContent><DialogTitle>确认删除？</DialogTitle></DialogContent></Dialog>",
+    "counterExample": "<DialogContent>此操作不可撤销。</DialogContent>"
   },
   "hover-card": {
-    "description": "悬停、聚焦或点击触发器时出现的浮动卡片：可承载链接、按钮或选项组，支持键盘进入、Escape 与焦点离开关闭。",
+    "description": "悬停、聚焦或点击触发器时出现的浮动卡片：可承载链接、按钮或选项组，支持键盘进入、Escape 与焦点离开关闭。根组件管理 open / defaultOpen / onOpenChange 以及触发器与卡片之间的焦点交接。",
     "registryDescription": "悬停、聚焦或点击触发器时出现的浮动卡片：可承载链接、按钮或选项组，支持键盘进入、Escape 与焦点离开关闭。",
     "whenToUse": "需要在不离开当前上下文的情况下预览补充信息，并让用户直接操作卡片里的链接、按钮或选项。",
     "whenNotToUse": [
@@ -1017,12 +1028,11 @@
       "reduced-motion": "弹层只过渡 opacity 与 scale；prefers-reduced-motion 下立即显示与消失。"
     },
     "parts": {
-      "HoverCard": "根组件，管理 open / defaultOpen / onOpenChange 以及触发器与卡片之间的焦点交接。",
-      "HoverCard.Trigger": "默认渲染 button 的触发器，支持 render、delay、closeDelay；暴露 aria-expanded 与打开时的 aria-controls。",
-      "HoverCard.Content": "Portal + Positioner + Popup；接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。"
+      "HoverCardTrigger": "默认渲染 button 的触发器，支持 render、delay、closeDelay；暴露 aria-expanded 与打开时的 aria-controls。",
+      "HoverCardContent": "Portal + Positioner + Popup；接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。"
     },
-    "example": "<HoverCard><HoverCard.Trigger render={<Button />}>查看定义</HoverCard.Trigger><HoverCard.Content><Text size=\"body-sm\">悬停或聚焦触发器时显示。</Text></HoverCard.Content></HoverCard>",
-    "counterExample": "<HoverCard><HoverCard.Trigger><a>查看定义</a></HoverCard.Trigger><HoverCard.Content role=\"tooltip\"><button>操作</button></HoverCard.Content></HoverCard>",
+    "example": "<HoverCard><HoverCardTrigger render={<Button />}>查看定义</HoverCardTrigger><HoverCardContent><Text size=\"body-sm\">悬停或聚焦触发器时显示。</Text></HoverCardContent></HoverCard>",
+    "counterExample": "<HoverCard><HoverCardTrigger><a>查看定义</a></HoverCardTrigger><HoverCardContent role=\"tooltip\"><button>操作</button></HoverCardContent></HoverCard>",
     "limits": {
       "interactive": "弹层可交互，不是 tooltip；不要给它加 role=tooltip。",
       "focus": "悬停或聚焦打开时不抢焦点；焦点只在卡片有可聚焦控件且用户按 ArrowDown / ArrowUp 或再次激活已打开的触发器时进入卡片。点击卡片内非聚焦区域时焦点落在卡片容器上；关闭时若焦点仍在卡片内会回到触发器。",
@@ -1113,11 +1123,11 @@
     ],
     "variants": {},
     "parts": {
-      "Toast.Provider": "放在应用根部；包含 viewport 与 live region。",
-      "Toast.useToast": "返回 add / close / update / promise。",
-      "Toast.Action": "可选的操作按钮。"
+      "ToastProvider": "放在应用根部；包含 viewport 与 live region。",
+      "useToast": "返回 add / close / update / promise。",
+      "ToastAction": "可选的操作按钮。"
     },
-    "example": "<Toast.Provider><App /></Toast.Provider>；const toast = Toast.useToast(); toast.add({ title: \"已保存\" })"
+    "example": "<ToastProvider><App /></ToastProvider>；const toast = useToast(); toast.add({ title: \"已保存\" })"
   },
   "bubble": {
     "description": "显式的消息表面：raised 填充承载用户发言，outlined 表面带默认边框；宽度封顶但不再自动包住整条消息行。",

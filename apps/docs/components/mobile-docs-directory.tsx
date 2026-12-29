@@ -1,7 +1,13 @@
 "use client";
 
 import { Button } from "@bdesign-react/Button";
-import { Dialog } from "@bdesign-react/Dialog";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogClose,
+} from "@bdesign-react/Dialog";
 import { IconButton } from "@bdesign-react/IconButton";
 import { useState } from "react";
 import { getUi } from "@/lib/content/ui";
@@ -21,7 +27,7 @@ export function MobileDocsDirectory({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger
+      <DialogTrigger
         render={
           <Button
             variant="ghost"
@@ -39,14 +45,14 @@ export function MobileDocsDirectory({
           />
         </svg>
         {ui.mobileDocsDirectory.trigger}
-      </Dialog.Trigger>
-      <Dialog.Content
+      </DialogTrigger>
+      <DialogContent
         data-pagefind-ignore
         className="left-0 top-0 h-dvh w-[min(20rem,85vw)] translate-x-0 translate-y-0 overflow-y-auto rounded-none rounded-r-lg p-5"
       >
         <div className="flex items-start justify-between gap-3">
-          <Dialog.Title>{ui.mobileDocsDirectory.title}</Dialog.Title>
-          <Dialog.Close
+          <DialogTitle>{ui.mobileDocsDirectory.title}</DialogTitle>
+          <DialogClose
             render={<IconButton label={ui.mobileDocsDirectory.close} variant="ghost" size="sm" />}
           >
             <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
@@ -58,7 +64,7 @@ export function MobileDocsDirectory({
                 strokeLinejoin="round"
               />
             </svg>
-          </Dialog.Close>
+          </DialogClose>
         </div>
         <nav aria-label={ui.mobileDocsDirectory.navAria} className="mt-5 flex flex-col gap-6">
           <DocsSidebarGroups
@@ -68,7 +74,7 @@ export function MobileDocsDirectory({
             onNavigate={() => setOpen(false)}
           />
         </nav>
-      </Dialog.Content>
+      </DialogContent>
     </Dialog>
   );
 }

@@ -2,22 +2,29 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { expectNoA11yViolations } from "../../test/axe";
-import { Select } from "./Select";
+import {
+  Select,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+  SelectItemText,
+  SelectItemIndicator,
+} from "./Select";
 
 function Demo() {
   return (
     <Select defaultValue="todo">
-      <Select.Trigger aria-label="状态" />
-      <Select.Content>
-        <Select.Item value="todo">
-          <Select.ItemText>待办</Select.ItemText>
-          <Select.ItemIndicator />
-        </Select.Item>
-        <Select.Item value="done">
-          <Select.ItemText>已完成</Select.ItemText>
-          <Select.ItemIndicator />
-        </Select.Item>
-      </Select.Content>
+      <SelectTrigger aria-label="状态" />
+      <SelectContent>
+        <SelectItem value="todo">
+          <SelectItemText>待办</SelectItemText>
+          <SelectItemIndicator />
+        </SelectItem>
+        <SelectItem value="done">
+          <SelectItemText>已完成</SelectItemText>
+          <SelectItemIndicator />
+        </SelectItem>
+      </SelectContent>
     </Select>
   );
 }

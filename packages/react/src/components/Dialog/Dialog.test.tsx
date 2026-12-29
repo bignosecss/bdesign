@@ -3,19 +3,27 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { expectNoA11yViolations } from "../../test/axe";
 import { Button } from "../Button/Button";
-import { Dialog } from "./Dialog";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogClose,
+  DialogFooter,
+} from "./Dialog";
 
 function Demo() {
   return (
     <Dialog>
-      <Dialog.Trigger render={<Button />}>打开</Dialog.Trigger>
-      <Dialog.Content>
-        <Dialog.Title>确认删除？</Dialog.Title>
-        <Dialog.Description>此操作不可撤销。</Dialog.Description>
-        <Dialog.Footer>
-          <Dialog.Close render={<Button variant="text" />}>取消</Dialog.Close>
-        </Dialog.Footer>
-      </Dialog.Content>
+      <DialogTrigger render={<Button />}>打开</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>确认删除？</DialogTitle>
+        <DialogDescription>此操作不可撤销。</DialogDescription>
+        <DialogFooter>
+          <DialogClose render={<Button variant="text" />}>取消</DialogClose>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }
@@ -39,7 +47,7 @@ describe("Dialog", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("closes from Dialog.Close", async () => {
+  it("closes from DialogClose", async () => {
     render(<Demo />);
     await userEvent.click(screen.getByRole("button", { name: "打开" }));
     await screen.findByRole("dialog");

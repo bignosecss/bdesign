@@ -1,10 +1,10 @@
 "use client";
 
 import { Button } from "../Button/Button";
-import { Toast } from "./Toast";
+import { ToastProvider, useToast } from "./Toast";
 
 function ToastTrigger() {
-  const toast = Toast.useToast();
+  const toast = useToast();
   return (
     <div className="flex flex-wrap gap-3">
       <Button
@@ -43,7 +43,7 @@ function ToastTrigger() {
 }
 
 export const Basic = () => (
-  <Toast.Provider>
+  <ToastProvider>
     <ToastTrigger />
-  </Toast.Provider>
+  </ToastProvider>
 );

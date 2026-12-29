@@ -1,1 +1,12 @@
-export { Tabs, TabsList, TabsRoot, TabsTab, type TabsRootProps } from "./Tabs";
+export {
+  Tabs,
+  TabsContent,
+  TabsIndicator,
+  TabsList,
+  TabsTrigger,
+  type TabsContentProps,
+  type TabsIndicatorProps,
+  type TabsListProps,
+  type TabsProps,
+  type TabsTriggerProps,
+} from "./Tabs";

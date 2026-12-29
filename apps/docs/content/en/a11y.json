@@ -70,7 +70,7 @@
     ],
     "semantics": [
       "role=\"dialog\" and aria-modal are provided by the base component.",
-      "Dialog.Title is required and becomes the dialog's accessible name.",
+      "DialogTitle is required and becomes the dialog's accessible name.",
       "When content is not visible it does not enter the tab order."
     ]
   },
@@ -127,7 +127,7 @@
     ],
     "semantics": [
       "Uses a live region; low-priority polite announcement.",
-      "Toast.Provider must be placed once at the app root."
+      "ToastProvider must be placed once at the app root."
     ]
   },
   "Dot": {

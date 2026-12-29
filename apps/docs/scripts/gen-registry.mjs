@@ -123,7 +123,11 @@ function ownProps(name) {
   const file = join(COMPONENTS_DIR, name, `${name}.tsx`);
   try {
     const docs = parser.parse(file);
-    const component = docs.find((doc) => doc.displayName === name) ?? docs[0];
+    // Toast has no root export; its provider carries the public setup props.
+    const component =
+      docs.find((doc) => doc.displayName === name) ??
+      docs.find((doc) => doc.displayName === `${name}Provider`) ??
+      docs[0];
     if (!component) return [];
     return Object.entries(component.props).map(([propName, prop]) => ({
       name: propName,

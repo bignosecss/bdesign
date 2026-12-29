@@ -1,36 +1,44 @@
 "use client";
 
 import { Button } from "../Button/Button";
-import { Dialog } from "./Dialog";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogClose,
+  DialogFooter,
+} from "./Dialog";
 
 export const Basic = () => (
   <Dialog>
-    <Dialog.Trigger render={<Button variant="tonal" />}>Open dialog</Dialog.Trigger>
-    <Dialog.Content>
-      <Dialog.Title>About bdesign</Dialog.Title>
-      <Dialog.Description>
+    <DialogTrigger render={<Button variant="tonal" />}>Open dialog</DialogTrigger>
+    <DialogContent>
+      <DialogTitle>About bdesign</DialogTitle>
+      <DialogDescription>
         bdesign keeps tokens, component contracts, and documentation in one repository and verifies
         with a single command that they have not drifted.
-      </Dialog.Description>
-      <Dialog.Footer>
-        <Dialog.Close render={<Button variant="text" />}>Close</Dialog.Close>
-      </Dialog.Footer>
-    </Dialog.Content>
+      </DialogDescription>
+      <DialogFooter>
+        <DialogClose render={<Button variant="text" />}>Close</DialogClose>
+      </DialogFooter>
+    </DialogContent>
   </Dialog>
 );
 
 export const Destructive = () => (
   <Dialog>
-    <Dialog.Trigger render={<Button variant="text" />}>Delete project</Dialog.Trigger>
-    <Dialog.Content>
-      <Dialog.Title>Delete this project?</Dialog.Title>
-      <Dialog.Description>
+    <DialogTrigger render={<Button variant="text" />}>Delete project</DialogTrigger>
+    <DialogContent>
+      <DialogTitle>Delete this project?</DialogTitle>
+      <DialogDescription>
         This cannot be undone. Tasks in the project are deleted too.
-      </Dialog.Description>
-      <Dialog.Footer>
-        <Dialog.Close render={<Button variant="text" />}>Cancel</Dialog.Close>
+      </DialogDescription>
+      <DialogFooter>
+        <DialogClose render={<Button variant="text" />}>Cancel</DialogClose>
         <Button variant="filled">Delete</Button>
-      </Dialog.Footer>
-    </Dialog.Content>
+      </DialogFooter>
+    </DialogContent>
   </Dialog>
 );

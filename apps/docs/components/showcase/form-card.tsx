@@ -2,7 +2,14 @@
 
 import { Field } from "@bdesign-react/Field";
 import { Input } from "@bdesign-react/Input";
-import { Select } from "@bdesign-react/Select";
+import {
+  Select,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+  SelectItemText,
+  SelectItemIndicator,
+} from "@bdesign-react/Select";
 import { useState } from "react";
 import { getShowcase } from "@/lib/content/showcase";
 import { localePath } from "@/lib/i18n";
@@ -45,19 +52,19 @@ export function FormCard() {
 
           <Field label={copy.priority.label} id="showcase-priority">
             <Select value={priority} onValueChange={(next) => setPriority(next as string | null)}>
-              <Select.Trigger
+              <SelectTrigger
                 id="showcase-priority"
                 aria-label={copy.priority.ariaLabel}
                 placeholder={copy.priority.placeholder}
               />
-              <Select.Content>
+              <SelectContent>
                 {copy.priority.options.map((item) => (
-                  <Select.Item key={item} value={item}>
-                    <Select.ItemText>{item}</Select.ItemText>
-                    <Select.ItemIndicator />
-                  </Select.Item>
+                  <SelectItem key={item} value={item}>
+                    <SelectItemText>{item}</SelectItemText>
+                    <SelectItemIndicator />
+                  </SelectItem>
                 ))}
-              </Select.Content>
+              </SelectContent>
             </Select>
           </Field>
         </div>

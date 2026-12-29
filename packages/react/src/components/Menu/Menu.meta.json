@@ -21,15 +21,15 @@
   ],
   "variants": {},
   "parts": {
-    "Menu.Trigger": "打开菜单的控件，支持 render。",
-    "Menu.Content": "Portal + Positioner + Popup；接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。",
-    "Menu.Item": "一条命令；data-highlighted 表示键盘高亮。",
-    "Menu.Group": "动作分组。",
-    "Menu.GroupLabel": "分组标题。",
-    "Menu.RadioGroup": "受控的单选分组；value / onValueChange 由调用方维护。",
-    "Menu.RadioItem": "分组内的单选项，向辅助技术暴露 menuitemradio 与 aria-checked；默认 closeOnClick=false，选中后保持菜单打开以便连续选择。",
-    "Menu.RadioItemIndicator": "选中项的勾选标记。",
-    "Menu.Separator": "分组之间的分隔线。"
+    "MenuTrigger": "打开菜单的控件，支持 render。",
+    "MenuContent": "Portal + Positioner + Popup；接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。",
+    "MenuItem": "一条命令；data-highlighted 表示键盘高亮。",
+    "MenuGroup": "动作分组。",
+    "MenuGroupLabel": "分组标题。",
+    "MenuRadioGroup": "受控的单选分组；value / onValueChange 由调用方维护。",
+    "MenuRadioItem": "分组内的单选项，向辅助技术暴露 menuitemradio 与 aria-checked；默认 closeOnClick=false，选中后保持菜单打开以便连续选择。",
+    "MenuRadioItemIndicator": "选中项的勾选标记。",
+    "MenuSeparator": "分组之间的分隔线。"
   },
   "limits": {
     "items": 8,
@@ -37,7 +37,7 @@
   },
   "aliases": ["Dropdown", "下拉菜单"],
   "replaces": ["手写 popover + roving tabindex"],
-  "example": "<Menu><Menu.Trigger render={<Button />}>更多</Menu.Trigger><Menu.Content><Menu.Item>重命名</Menu.Item></Menu.Content></Menu>",
+  "example": "<Menu><MenuTrigger render={<Button />}>更多</MenuTrigger><MenuContent><MenuItem>重命名</MenuItem></MenuContent></Menu>",
   "tokens": [
     "--surface-default",
     "--surface-muted",
@@ -46,5 +46,5 @@
     "--focus-ring",
     "--accent-text"
   ],
-  "counterExample": "<Menu><Menu.Trigger>状态</Menu.Trigger><Menu.Content><Menu.Item>已完成</Menu.Item></Menu.Content></Menu>"
+  "counterExample": "<Menu><MenuTrigger>状态</MenuTrigger><MenuContent><MenuItem>已完成</MenuItem></MenuContent></Menu>"
 }

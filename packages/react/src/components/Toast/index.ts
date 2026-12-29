@@ -1,1 +1,7 @@
-export { Toast, type ToastProviderProps } from "./Toast";
+export {
+  ToastAction,
+  ToastProvider,
+  useToast,
+  type ToastActionProps,
+  type ToastProviderProps,
+} from "./Toast";
