@@ -23,7 +23,8 @@ describe("CodeBlock", () => {
     expect(screen.getByText("2")).toBeInTheDocument();
 
     const button = screen.getByRole("button", { name: "Copy code" });
-    expect(button.querySelector(":scope > span")).toHaveClass("justify-items-center");
+    const label = button.querySelector("[data-copy-label]");
+    expect(label).toHaveTextContent("Copy code");
     expect(button.closest("[data-code-block]")?.firstElementChild).toHaveClass("py-1.5");
     await userEvent.click(button);
 
@@ -31,6 +32,7 @@ describe("CodeBlock", () => {
     await waitFor(() => expect(button).toHaveAccessibleName("Copied: Copy code"));
     expect(button).toHaveAttribute("data-copy-state", "copied");
     expect(button).toHaveClass("text-accent-text");
+    expect(label).toHaveTextContent("Copy code");
     expect(screen.getByRole("status")).toHaveTextContent("Copied");
   });
 
@@ -50,6 +52,7 @@ describe("CodeBlock", () => {
     await waitFor(() => expect(button).toHaveAccessibleName("复制失败: 复制"));
     expect(button).toHaveAttribute("data-copy-state", "failed");
     expect(button).toHaveClass("text-error-base");
+    expect(button.querySelector("[data-copy-label]")).toHaveTextContent("复制");
     expect(screen.getByRole("status")).toHaveTextContent("复制失败");
     expect(button).toBeEnabled();
   });

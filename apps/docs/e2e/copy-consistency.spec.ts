@@ -1,10 +1,36 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const COMPACT = '[data-copy-size="compact"]';
 
-async function settledColor(locator: import("@playwright/test").Locator) {
+async function settledColor(locator: Locator) {
   await locator.page().waitForTimeout(220);
   return locator.evaluate((node) => getComputedStyle(node).color);
+}
+
+async function copyMetrics(locator: Locator) {
+  return locator.evaluate((node) => {
+    const stack = node.querySelector(".grid.justify-items-center");
+    const group = stack
+      ? Array.from(stack.children).find((child) => !child.classList.contains("invisible"))
+      : null;
+    const icon = (
+      group ? group.querySelector("svg") : node.querySelector("svg")
+    )?.getBoundingClientRect();
+    const label = node.querySelector("[data-copy-label]")?.getBoundingClientRect();
+    const box = node.getBoundingClientRect();
+    const style = getComputedStyle(node);
+    return {
+      x: box.x,
+      width: box.width,
+      height: box.height,
+      color: style.color,
+      gap: style.gap,
+      contentGap: group ? getComputedStyle(group).gap : style.gap,
+      iconToLabel: icon && label ? +(label.left - icon.right).toFixed(2) : null,
+      iconInset: icon ? +(icon.left - box.left).toFixed(2) : null,
+      labelInset: label ? +(box.right - label.right).toFixed(2) : null,
+    };
+  });
 }
 
 async function tokenColors(page: Page) {
@@ -45,7 +71,15 @@ test.describe("copy controls share one contract", () => {
         nodes.map((node) => {
           const box = node.getBoundingClientRect();
           const style = getComputedStyle(node);
-          const glyph = node.querySelector("svg")?.getBoundingClientRect();
+          const stack = node.querySelector(".grid.justify-items-center");
+          const group = stack
+            ? Array.from(stack.children).find((child) => !child.classList.contains("invisible"))
+            : null;
+          const glyph = (
+            group ? group.querySelector("svg") : node.querySelector("svg")
+          )?.getBoundingClientRect();
+          const labelNode = node.querySelector("[data-copy-label]");
+          const label = labelNode?.getBoundingClientRect();
           return {
             state: node.getAttribute("data-copy-state"),
             width: box.width,
@@ -53,14 +87,17 @@ test.describe("copy controls share one contract", () => {
             radius: parseFloat(style.borderRadius),
             fontSize: style.fontSize,
             fontWeight: style.fontWeight,
-            gap: style.gap,
+            contentGap: group ? getComputedStyle(group).gap : style.gap,
+            iconToLabel: glyph && label ? label.left - glyph.right : null,
+            iconInset: glyph ? glyph.left - box.left : null,
+            labelInset: label ? box.right - label.right : null,
             paddingLeft: style.paddingLeft,
             paddingRight: style.paddingRight,
             color: style.color,
             transitionProperty: style.transitionProperty,
             iconWidth: glyph?.width ?? 0,
             iconHeight: glyph?.height ?? 0,
-            labeled: Boolean(node.querySelector(".grid.justify-items-center")),
+            labeled: Boolean(labelNode),
           };
         }),
       );
@@ -75,7 +112,10 @@ test.describe("copy controls share one contract", () => {
         expect(item.state, path).toBe("idle");
         expect(item.color, path).toBe(colors.secondary);
         if (item.labeled) {
-          expect(item.gap, path).toBe("6px");
+          expect(item.contentGap, path).toBe("8px");
+          expect(item.iconToLabel, path).toBeCloseTo(8, 0);
+          expect(item.iconInset, path).toBeCloseTo(8, 0);
+          expect(item.labelInset, path).toBeCloseTo(8, 0);
           expect(item.paddingLeft, path).toBe("8px");
           expect(item.paddingRight, path).toBe("8px");
         } else {
@@ -97,10 +137,11 @@ test.describe("copy controls share one contract", () => {
 
     const preview = page.locator('[data-demo-preview="Filled"]');
     const previewCopy = preview.locator(`${COMPACT}:visible`);
+    const previewLabel = previewCopy.locator("[data-copy-label]");
     const before = await previewCopy.boundingBox();
     await previewCopy.click();
     await expect(previewCopy).toHaveAttribute("data-copy-state", "copied");
-    await expect(previewCopy).toContainText("Copied");
+    await expect(previewLabel).toHaveText("Copy code");
     expect(await settledColor(previewCopy)).toBe(colors.accent);
     const after = await previewCopy.boundingBox();
     expect(Math.abs((after?.width ?? 0) - (before?.width ?? 0))).toBeLessThanOrEqual(0.5);
@@ -123,7 +164,7 @@ test.describe("copy controls share one contract", () => {
     expect(await settledColor(packageCopy)).toBe(colors.accent);
   });
 
-  test("failed feedback shows a visible failed label, error glyph and error ink without disabling retry", async ({
+  test("failed feedback shows error glyph and error ink, keeps the compact label and stays clickable", async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -136,10 +177,13 @@ test.describe("copy controls share one contract", () => {
     const colors = await tokenColors(page);
     const usage = page.locator("[data-usage-snippet]");
     const copy = usage.locator(`${COMPACT}:visible`);
+    const copyLabel = copy.locator("[data-copy-label]");
+    const idleLabel = (await copyLabel.textContent()) ?? "";
     const before = await copy.boundingBox();
     await copy.click();
     await expect(copy).toHaveAttribute("data-copy-state", "failed");
-    await expect(copy).toContainText("Copy failed");
+    await expect(copyLabel).toHaveText(idleLabel);
+    await expect(copy).not.toContainText("Copy failed");
     expect(await settledColor(copy)).toBe(colors.error);
     expect(await copy.locator("svg circle").count()).toBeGreaterThanOrEqual(1);
     expect(await copy.isEnabled()).toBe(true);
@@ -149,9 +193,12 @@ test.describe("copy controls share one contract", () => {
 
     await page.goto("/docs/components/terminal/", { waitUntil: "networkidle" });
     const packageCopy = page.locator("[data-terminal] button[data-copy-state]").first();
+    const packageLabel = packageCopy.locator("[data-copy-label]");
+    const packageIdle = (await packageLabel.textContent()) ?? "";
     await packageCopy.click();
     await expect(packageCopy).toHaveAttribute("data-copy-state", "failed");
-    await expect(packageCopy).toContainText("Copy failed");
+    await expect(packageLabel).toHaveText(packageIdle);
+    await expect(packageCopy).not.toContainText("Copy failed");
     expect(await settledColor(packageCopy)).toBe(colors.error);
     expect(await packageCopy.isEnabled()).toBe(true);
   });
@@ -163,30 +210,61 @@ test.describe("copy controls share one contract", () => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
     const pageCopy = page.locator('[data-copy-page] [data-copy-size="button"]');
-    const idle = await pageCopy.evaluate((node) => {
-      const box = node.getBoundingClientRect();
-      const style = getComputedStyle(node);
-      return { height: box.height, color: style.color, gap: style.gap };
-    });
+    const idle = await copyMetrics(pageCopy);
     expect(idle.height).toBeCloseTo(48, 0);
     expect(idle.gap).toBe("8px");
+    expect(idle.contentGap).toBe("8px");
+    expect(idle.iconToLabel).toBeCloseTo(8, 0);
     const before = await pageCopy.boundingBox();
     await pageCopy.click();
     await expect(pageCopy).toHaveAttribute("data-copy-state", "copied");
     await expect(pageCopy).toContainText("Copied");
-    const after = await pageCopy.boundingBox();
-    expect(Math.abs((after?.width ?? 0) - (before?.width ?? 0))).toBeLessThanOrEqual(0.5);
+    const copied = await copyMetrics(pageCopy);
+    expect(copied.iconToLabel).toBeCloseTo(8, 0);
+    expect(Math.abs(copied.width - (before?.width ?? 0))).toBeLessThanOrEqual(0.5);
     expect(await settledColor(pageCopy)).toBe(idle.color);
 
     await page.goto("/docs/resources/design-md/", { waitUntil: "networkidle" });
     const designCopy = page.getByRole("button", { name: "Copy DESIGN.md", exact: true });
     await expect(designCopy).toHaveAttribute("data-copy-size", "button");
-    const designMetrics = await designCopy.evaluate((node) => {
-      const box = node.getBoundingClientRect();
-      return { height: box.height, gap: getComputedStyle(node).gap };
-    });
+    const designMetrics = await copyMetrics(designCopy);
     expect(designMetrics.height).toBeCloseTo(48, 0);
     expect(designMetrics.gap).toBe("8px");
+    expect(designMetrics.contentGap).toBe("8px");
+    expect(designMetrics.iconToLabel).toBeCloseTo(8, 0);
+  });
+
+  test("page-level copy buttons hold width on failure under wider font metrics", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator.clipboard, "writeText", {
+        configurable: true,
+        value: () => Promise.reject(new Error("denied")),
+      });
+    });
+    const cases: [string, string][] = [
+      ["/docs/components/button/", '[data-copy-page] [data-copy-size="button"]'],
+      [
+        "/docs/resources/design-md/",
+        '[data-copy-size="button"]:not([data-copy-page] [data-copy-size="button"])',
+      ],
+    ];
+    for (const [path, selector] of cases) {
+      await page.goto(path, { waitUntil: "networkidle" });
+      await page.addStyleTag({
+        content: '[data-copy-size="button"] { letter-spacing: 0.04em !important; }',
+      });
+      const control = page.locator(selector);
+      await expect(control).toHaveCount(1);
+      const before = await copyMetrics(control);
+      await control.click();
+      await expect(control).toHaveAttribute("data-copy-state", "failed");
+      const after = await copyMetrics(control);
+      expect(after.iconToLabel, path).toBeCloseTo(8, 0);
+      expect(Math.abs(after.width - before.width), path).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(after.x - before.x), path).toBeLessThanOrEqual(0.5);
+    }
   });
 });
 

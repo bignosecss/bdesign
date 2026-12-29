@@ -33,7 +33,7 @@ test("deprecated copy execCommand is rejected outside the shared core", () => {
   assert.match(errors[0].message, /execCommand/);
 });
 
-test("compact copy markup requires the shared core", () => {
+test("compact and page-level copy markup both require the shared core", () => {
   const errors = scanSource(
     "apps/docs/components/lone-copy.tsx",
     `export function Lone() {\n  return <button data-copy-state="idle" data-copy-size="compact">Copy</button>;\n}\n`,
@@ -42,10 +42,11 @@ test("compact copy markup requires the shared core", () => {
   assert.ok(errors.every((error) => /copy-button\.tsx/.test(error.message)));
 });
 
-test("page-level Button copy controls may carry data-copy-state through the shared hook", () => {
+test("page-level Button copy controls cannot hand-build copy state outside the core", () => {
   const errors = scanSource(
     "apps/docs/components/page-copy.tsx",
     `import { useCopyState } from "@/lib/use-copy";\nimport { Button } from "@bdesign-react/Button";\nexport function PageCopy() {\n  const { state } = useCopyState();\n  return <Button data-copy-state={state} data-copy-size="button">Copy page</Button>;\n}\n`,
   );
-  assert.deepEqual(errors, []);
+  assert.equal(errors.length, 2);
+  assert.ok(errors.every((error) => /copy-button\.tsx/.test(error.message)));
 });

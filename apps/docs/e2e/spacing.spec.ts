@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("pattern spacing and alignment", () => {
-  test("code block header keeps symmetric padding and centers the copy label", async ({ page }) => {
+  test("code block header keeps symmetric padding and 8px copy spacing", async ({ page }) => {
     await page.goto("/docs/components/code-block/", { waitUntil: "networkidle" });
     const block = page.locator("[data-code-block]").first();
     await expect(block).toBeVisible();
@@ -9,25 +9,25 @@ test.describe("pattern spacing and alignment", () => {
     const metrics = await block.evaluate((node) => {
       const header = node.firstElementChild as HTMLElement;
       const button = node.querySelector("button") as HTMLElement;
-      const grid = button.querySelector(":scope > span") as HTMLElement;
-      const labels = [...grid.children] as HTMLElement[];
-      const visible = labels.find((label) => !label.classList.contains("invisible")) as HTMLElement;
+      const icon = button.querySelector("svg") as Element;
+      const label = button.querySelector("[data-copy-label]") as HTMLElement;
       const box = (el: Element) => el.getBoundingClientRect();
       const headerBox = box(header);
       const buttonBox = box(button);
-      const gridBox = box(grid);
-      const visibleBox = box(visible);
+      const iconBox = box(icon);
+      const labelBox = box(label);
       const blockBox = box(node);
       return {
         topGap: buttonBox.top - headerBox.top,
         bottomGap: headerBox.bottom - buttonBox.bottom,
         headerHeight: headerBox.height,
         rightGap: blockBox.right - buttonBox.right,
-        leftGap: visibleBox.left - blockBox.left,
+        iconInset: iconBox.left - buttonBox.left,
+        labelInset: buttonBox.right - labelBox.right,
+        iconToLabel: labelBox.left - iconBox.right,
         centerDelta: Math.abs(
-          (gridBox.left + gridBox.right) / 2 - (visibleBox.left + visibleBox.right) / 2,
+          (iconBox.left + labelBox.right) / 2 - (buttonBox.left + buttonBox.right) / 2,
         ),
-        labelSlack: gridBox.width - visibleBox.width,
       };
     });
 
@@ -35,31 +35,31 @@ test.describe("pattern spacing and alignment", () => {
     expect(metrics.topGap).toBeCloseTo(metrics.bottomGap, 1);
     expect(metrics.topGap).toBeCloseTo(6, 1);
     expect(metrics.rightGap).toBeCloseTo(16, 1);
+    expect(metrics.iconInset).toBeCloseTo(8, 1);
+    expect(metrics.labelInset).toBeCloseTo(8, 1);
+    expect(metrics.iconToLabel).toBeCloseTo(8, 1);
     expect(metrics.centerDelta).toBeLessThanOrEqual(0.5);
-    expect(metrics.labelSlack).toBeLessThanOrEqual(8);
   });
 
-  test("pattern code blocks use matched copy labels with no idle pill slack", async ({ page }) => {
+  test("pattern code blocks use matched copy labels with real 8px padding", async ({ page }) => {
     await page.goto("/docs/patterns/ai/research-answer/", { waitUntil: "networkidle" });
     const block = page.locator("[data-code-block]").first();
     await expect(block).toBeVisible({ timeout: 15_000 });
 
     const metrics = await block.evaluate((node) => {
       const button = node.querySelector("button") as HTMLElement;
-      const grid = button.querySelector(":scope > span") as HTMLElement;
-      const labels = [...grid.children] as HTMLElement[];
-      const visible = labels.find((label) => !label.classList.contains("invisible")) as HTMLElement;
+      const icon = button.querySelector("svg") as Element;
+      const label = button.querySelector("[data-copy-label]") as HTMLElement;
       const box = (el: Element) => el.getBoundingClientRect();
       const buttonBox = box(button);
-      const gridBox = box(grid);
-      const visibleBox = box(visible);
+      const iconBox = box(icon);
+      const labelBox = box(label);
       const blockBox = box(node);
       return {
-        label: visible.textContent,
-        labelSlack: gridBox.width - visibleBox.width,
-        centerDelta: Math.abs(
-          (gridBox.left + gridBox.right) / 2 - (visibleBox.left + visibleBox.right) / 2,
-        ),
+        label: label.textContent,
+        iconInset: iconBox.left - buttonBox.left,
+        labelInset: buttonBox.right - labelBox.right,
+        iconToLabel: labelBox.left - iconBox.right,
         rightGap: blockBox.right - buttonBox.right,
         radius: parseFloat(getComputedStyle(button).borderRadius),
         height: buttonBox.height,
@@ -67,8 +67,9 @@ test.describe("pattern spacing and alignment", () => {
     });
 
     expect(metrics.label).toBe("Copy code");
-    expect(metrics.centerDelta).toBeLessThanOrEqual(0.5);
-    expect(metrics.labelSlack).toBeLessThanOrEqual(8);
+    expect(metrics.iconInset).toBeCloseTo(8, 1);
+    expect(metrics.labelInset).toBeCloseTo(8, 1);
+    expect(metrics.iconToLabel).toBeCloseTo(8, 1);
     expect(metrics.rightGap).toBeCloseTo(16, 1);
     expect(metrics.radius).toBeGreaterThan(metrics.height / 2);
   });

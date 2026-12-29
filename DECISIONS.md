@@ -950,3 +950,67 @@ loop, or a third consumer package needs shared pipelines.
   status is screen-reader only); category links drop from a compact pill row to a grid of
   44px rows; wrapping long titles has less room at 32rem; the search dialog copy drops the
   now-unused `hints` strings; the prototype lab surface is deleted after promotion.
+
+## D51 — Page-level copy buttons extend the shared CopyButton with one 8px gap (2026-12-29)
+
+- **Choice:** extend `CopyButton` in `packages/react/src/lib/copy-button.tsx` with a
+  `size="button"` page-level tier that renders `Button` (`tonal` or `filled`, `md`) through
+  stacked complete icon + label groups; `data-copy-size` switches between `compact` and
+  `button`. Both tiers share one `copyActionGapClass` (`gap-2`, 8px) on each content group, so
+  compact controls grow from a 6px to an 8px icon-to-label gap and every state keeps its icon
+  and label adjacent (reserved width sits outside the visible group); the compact tier keeps a
+  stable label with natural width per D52.
+  `labels.ariaLabel` is optional: page-level controls omit the override and let their visible
+  label name them, while compact controls keep state-aware aria templates. `text` accepts an
+  async loader so `CopyPageButton` fetches Markdown through the same component, and page-level
+  callers can pass `failedClassName` and `failedAriaDescription` for failure ink and retry
+  hints. `CopyPageButton` and `DesignMdCopyButton` render the shared core and drop the
+  `min-w-36` / `min-w-48` width heuristics. `scripts/check-copy-contract.mjs` rejects any
+  `data-copy-state` or `data-copy-size` outside the shared core, and `copy-consistency.spec.ts`
+  asserts the rendered 8px icon-to-label distance on both tiers plus stable page-level width on
+  failure under widened font metrics.
+- **Alternative:** keep page-level buttons hand-composed over `Button` and enlarge `min-w-*`;
+  keep compact at 6px and override page-level buttons to 6px; derive gap from a new size tier
+  token; expose the stacked content groups as a separate exported component instead of one
+  `CopyButton`.
+- **Reason:** the two visual tiers used separate hardcoded gaps (compact 6px, `Button` 8px) and
+  the contract test asserted both values, so the inconsistency was locked in rather than
+  caught; 8px is the 4px-grid `sm` step and matches every `Button` size, while 6px is off-scale.
+  Page-level width was reserved with magic `min-w-*` values that depended on font metrics and
+  the idle label; the failed label (`Copy failed`) is wider than `Copy page`, so on macOS metrics
+  it overflowed 144px and shifted the button (the earlier `min-w-32` → `min-w-36` change was the
+  same symptom patched by a larger number). Page-level buttons stack complete content groups so
+  width stays independent of state, locale and font; stacking label-only cells left the widest
+  hidden label as slack between icon and visible label (a `Copy` button measured 25px instead of
+  8px), so the tests assert the rendered distance rather than only the computed `gap`, and the
+  compact tier drops the reserved width entirely per D52.
+- **Cost:** page-level copy buttons carry three hidden complete content groups in the DOM and
+  center the visible group inside the fixed cell width; D47's hand-composed page-level buttons
+  are superseded; the registry `copy-button` lib item now depends on `button`, so installing it
+  also installs Button; page-level failure-width assertions and the span lookup in
+  `redesign.spec.ts` move with the markup.
+
+## D52 — Compact copy keeps its label and reports state with glyph and ink (2026-12-29)
+
+- **Choice:** the compact `CopyButton` tier (28px inline) renders `labels.copy` in every state
+  (`Copy`, `Copy code`, `复制`, …) and swaps only the glyph and ink: copied `accent.text` with a
+  check glyph, failed `error.base` with an error glyph. State-aware `aria-label` and the
+  `role="status"` announcement still report `Copied` / `Copy failed`; `data-copy-label` marks the
+  visible label. The pill keeps natural width with the real 8px padding and 8px icon-to-label
+  gap, with no hidden stacked cells or reserved slack. Page-level `size="button"` keeps the
+  visible copied/failed labels and full-group stacking from D51.
+- **Alternative:** keep the visible `Copy failed` label on compact while reserving its width
+  (leaves 25.34px side padding on `Copy` versus the 8px design), let compact width grow on
+  failure (about 44px shift), shorten compact-only labels (`Copy` / `Copied` / `Failed`) and
+  reserve matched width, or make compact icon-only.
+- **Reason:** D51's full-group stack fixed the inter-element gap, but a 28px pill fixed to the
+  longest label (`Copy failed`) still gave `Copy` 25.34px side padding while `Copy code` had
+  9.67px. Industry compact copy controls keep the label stable and swap the glyph/ink or go
+  icon-only, which keeps true 8px padding, natural width and no layout shift. Error glyph, error
+  ink and the live-region/accessible-name state still expose failure visibly and to assistive
+  tech; only page-level buttons have room for full state labels.
+- **Cost:** compact failure no longer shows `Copy failed` as visible text (only the error glyph
+  and ink plus the announcement); component and e2e assertions that expected visible
+  `Copied`/`Copy failed` on compact move to accessible-name, status and label-stability
+  assertions; D47's visible failed-label requirement now applies to page-level only; a
+  `data-copy-label` hook is added so geometry tests measure the real label.

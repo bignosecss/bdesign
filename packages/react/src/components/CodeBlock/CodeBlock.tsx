@@ -5,11 +5,11 @@ import { cn } from "../../lib/cn";
 import { CopyButton } from "../../lib/copy-button";
 
 export type CodeBlockLabels = {
-  /** Visible copy button label at rest. Defaults to "Copy code". */
+  /** Visible copy button label; stays visible through feedback states. Defaults to "Copy code". */
   copy?: string;
-  /** Visible label and announcement after a successful copy. Defaults to "Copied". */
+  /** Announced feedback after a successful copy. Defaults to "Copied". */
   copied?: string;
-  /** Visible label and announcement after a failed copy. Defaults to "Copy failed". */
+  /** Announced feedback after a failed copy. Defaults to "Copy failed". */
   failed?: string;
   /** Accessible name of the copy button at rest. Defaults to the copy label. */
   ariaLabel?: string;
@@ -29,10 +29,10 @@ export type CodeBlockProps = Omit<ComponentProps<"div">, "children"> & {
 /**
  * A bordered code surface with a language label and copy button. The button
  * follows the shared compact copy contract (see lib/copy-button): it writes
- * through the Async Clipboard API, reports copied or failed in a live region,
- * holds its width to the widest label and stays clickable while feedback is
- * shown. Line numbers are aria-hidden so copied and read text stays the code
- * alone.
+ * through the Async Clipboard API, keeps its label and width while the glyph
+ * and ink report copied or failed, announces state in a live region and stays
+ * clickable while feedback is shown. Line numbers are aria-hidden so copied and
+ * read text stays the code alone.
  */
 export function CodeBlock({
   code,
