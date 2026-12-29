@@ -204,6 +204,18 @@ export function WidgetContent() { return null; }
     defaultAliasErrors.some((error) => /default export is not allowed/.test(error)),
     defaultAliasErrors.join("\n"),
   );
+
+  const indirectDefault = validFixture();
+  indirectDefault.moduleSource = `${validFixture().moduleSource}
+export { default as WidgetTriggerFromHelper } from "./helper";
+`;
+  const indirectDefaultErrors = validateComponentApi(indirectDefault);
+  assert.ok(
+    indirectDefaultErrors.some((error) =>
+      /re-exporting a default export is not allowed/.test(error),
+    ),
+    indirectDefaultErrors.join("\n"),
+  );
 });
 
 test("gate requires the flat root export in module, index and root barrel", () => {

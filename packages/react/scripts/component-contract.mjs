@@ -134,6 +134,14 @@ export function parseExports(source, fileName) {
             });
             continue;
           }
+          if (localName === "default") {
+            problems.push({
+              line,
+              message:
+                "re-exporting a default export is not allowed — export flat named declarations directly (DECISIONS D48)",
+            });
+            continue;
+          }
           if (element.isTypeOnly || statement.isTypeOnly) {
             types.set(exportedName, { line, localName, moduleSource });
             continue;
