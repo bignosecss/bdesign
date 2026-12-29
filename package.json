@@ -27,6 +27,7 @@
     "agents:check": "node scripts/setup-agent-guidance.mjs --check",
     "dev": "pnpm --filter @pterosaurscannotfly/docs run dev",
     "seo:gate": "pnpm --filter @pterosaurscannotfly/docs run seo:gate",
+    "seo:gate:bg": "bash scripts/seo-gate-bg.sh",
     "seo:audit": "node apps/docs/scripts/seo/audit.mjs",
     "verify:edit": "node scripts/verify.mjs edit",
     "verify:fast": "node scripts/verify.mjs fast",
