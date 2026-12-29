@@ -7,6 +7,81 @@
   },
   "releases": [
     {
+      "version": "0.8.0",
+      "date": "2026-12-29",
+      "title": "Flat component exports and ten new agent components",
+      "lead": "Components now export flat named parts instead of namespace objects, matching shadcn source copies, and the release adds ten Conversation components, a new motion token, and a wider display role.",
+      "migration": [
+        "Replace namespace members with flat imports (DECISIONS D48): `Dialog.Trigger` → `DialogTrigger`, `Menu.Item` → `MenuItem`, `Tabs.Tab` → `TabsTrigger`, `Tabs.Panel` → `TabsContent`, `Toast.Provider` → `ToastProvider`, `Toast.useToast` → `useToast`. `DialogRoot`, `MenuRoot`, `SelectRoot`, `HoverCardRoot`, `TabsRoot`, `TabsTab` and `TabsRootProps` are removed; `TabsProps` and `HoverCardProps` replace the root type names.",
+        "Every multi-part component now exports only flat named parts; update source, tests and examples. `motion.blur-in` is additive and existing token values stay unchanged."
+      ],
+      "groups": [
+        {
+          "label": "Added",
+          "items": [
+            {
+              "object": "Context, Subagent, FileTree, Diff, TestResults",
+              "body": "Five Conversation components for context usage, delegated agents, file changes and test results, with bilingual AI Patterns.",
+              "href": "/docs/components/context"
+            },
+            {
+              "object": "Suggestion, StackTrace, Checkpoint, Task, PermissionMode",
+              "body": "Five more Conversation components for starter prompts, stack traces, checkpoints, checklists and runtime permission modes, with matching AI Patterns.",
+              "href": "/docs/components/suggestion"
+            },
+            {
+              "object": "motion.blur-in",
+              "body": "A 150ms ease-out blur-in token for streaming text and markdown; `StreamingText` adds a blur-in variant and `Markdown` gains an optional caret.",
+              "href": "/docs/components/streaming-text"
+            }
+          ]
+        },
+        {
+          "label": "Changed",
+          "items": [
+            {
+              "object": "Dialog, Menu, Select, HoverCard, Tabs, Toast",
+              "body": "Breaking: flat named exports replace namespace objects and `*Root` aliases (DECISIONS D48), enforced by component, ESLint and docs gates plus an API-shape eval.",
+              "href": "/docs/components/dialog"
+            },
+            {
+              "object": "Trace, ToolTimeline, ToolCall, Reasoning, Plan, Sources, InlineCitation",
+              "body": "Flat step-row grammar with bare status icons, running-title shimmer and a left-hairline detail body; `Sources` collapses by default.",
+              "href": "/docs/components/trace"
+            },
+            {
+              "object": "Chat, PromptInput, MessageScroller",
+              "body": "Composer placement and measured inset, queued follow-ups, a single-layer PromptInput shell and round controls throughout.",
+              "href": "/docs/components/chat"
+            },
+            {
+              "object": "Typography",
+              "body": "`display-lg` widens to 64/68 at 700 with Latin tracking; the landing hero and primary navigation follow the new display role.",
+              "href": "/docs/foundations/typography"
+            }
+          ]
+        },
+        {
+          "label": "Fixed",
+          "items": [
+            {
+              "object": "PromptInput",
+              "body": "Mobile composer layout keeps a measured overlay in flow and shrinks the toolbar end before clipping controls.",
+              "href": "/docs/components/prompt-input"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.8.0",
+        "label": "Tag v0.8.0"
+      },
+      "compare": {
+        "href": "https://github.com/bignosecss/bdesign/compare/v0.7.0...v0.8.0",
+        "label": "Compare v0.7.0…v0.8.0"
+      }
+    },
+    {
       "version": "0.7.0",
       "date": "2026-12-26",
       "title": "Role names for agent chat",

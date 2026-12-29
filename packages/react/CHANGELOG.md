@@ -1,5 +1,81 @@
 # @pterosaurscannotfly/bdesign-react
 
+## 0.8.0
+
+### Minor Changes
+
+- 34c825b: Add five Conversation components and their AI Patterns:
+
+  - `Context` shows a compact context-window meter trigger and opens a usage card with a determinate progress bar and optional token breakdown.
+  - `Subagent` renders a delegated child-agent task as a flat Trace row with a fork icon, status, metadata, action and collapsible child work.
+  - `FileTree` lists changed files grouped by path with folder toggles, letter status markers and file selection; `Diff` renders the selected file's unified diff with semantic added/removed tones.
+  - `TestResults` lists ordered test outcomes with bare status icons, accessible status words, durations, failure output and an optional rerun action.
+  - Docs add the Queue, Subagent, Context, File changes and Test results AI Patterns in English and Chinese, including scripted demos, state/copy manifests, routes, registry output and Playwright coverage.
+
+- 324c5a7: Add the next four Conversation components and AI Patterns:
+
+  - `Suggestion` lists starter prompts as full-radius outlined buttons and reports the picked item.
+  - `StackTrace` renders a collapsible error Trace row with ordered monospace stack frames and an external action slot.
+  - `Checkpoint` renders a flat saved/restored conversation checkpoint row with an optional Restore action.
+  - `Task` renders a collapsible concrete checklist with bare status marks, file chips and a progress summary.
+  - Docs add the Suggestion, Stack trace, Checkpoint and Task AI Patterns in English and Chinese with scripted demos, content manifests, routes, registry output and Playwright coverage.
+
+- 8575c15: Add the PermissionMode component and Permission mode AI Pattern:
+
+  - `PermissionMode` switches agent runtime permission modes from a composer toolbar with a pill segmented menu, live mode previews, disabled reasons and horizontal arrow-key navigation.
+  - Docs add the Permission mode AI Pattern in English and Chinese with a scripted Supervised gate, auto-approved branch, content manifests, routes, registry output and Playwright coverage.
+
+- e4d3567: Add `motion.blur-in` (150ms ease-out) to the motion contract and token set, then ship the streaming blur-in and flat agent-step grammar:
+
+  - `StreamingText` adds a `blur-in` variant and `Markdown` blurs only newly arrived streamed words or graphemes (4px→0, 40ms stagger, 320ms backlog cap; `pre`, tables, `svg`, `math` skipped; reduced motion appears at full opacity). `Markdown` and `StreamingText` add `caret?: boolean` (default true) so streaming surfaces can keep blur-in without a trailing caret; AI Patterns pass `caret={false}`. Shimmer now sweeps one fixed-width band over a constant base and stays visible for most of the loop.
+  - `Trace`, `ToolTimeline`, `ToolCall`, `Reasoning`, `Plan`, `Sources` and `InlineCitation` move to flat step rows with bare status icons, running-title shimmer and a left-hairline detail body. `Sources` becomes collapsed-by-default and exposes additive `summary`, `defaultOpen`, `open` and `onOpenChange` props; `InlineCitation` becomes a quiet inline text trigger. Every `Button`, `IconButton` and copy/replay control returns to the design system's fully round (`full`) control shape; no per-instance square overrides.
+  - `Chat` adds `composer` and `composerPlacement` (`"stacked" | "overlay"`) with a measured `--chat-composer-inset`; `MessageScroller` consumes the inset and `PromptInput` becomes a single-layer shell with `toolbar` / `toolbarEnd` plus controlled queued follow-ups (`queued`, `onQueueAdd`, `onQueueEdit`, `onQueueSteer`, `onQueueRemove` and localized labels). Enter queues instead of ignoring when generating and `onQueueAdd` is provided.
+  - Spacing: `CodeBlock` and `Terminal` headers center the copy button with equal top/bottom padding and centered feedback labels (copy labels in demos stay width-matched so the fixed-width pill has no dead space); `Trace` and `ToolTimeline` marks align with the content column; `MessageRail` shrinks to a 48px rail and long-conversation transcript and composer share one centered content column.
+  - Design-norm gate: `pnpm lint` runs the repo-local ESLint rules (`tools/eslint-plugin-bdesign`), rejecting `rounded-*` overrides on `Button`/`IconButton`, square raw action buttons, and AI Pattern demos that use typewriter/caret streaming or stream without `caret={false}`.
+  - Docs: all nine AI Patterns are rewritten on the new grammar (bilingual demos, manifests, routes, a11y notes, copy, template/aria/e2e specs and visual baselines); typewriter stays in the component API and vocabulary but is removed from AI Patterns, and no AI Pattern shows a streaming caret (blur-in stays). Sidebar scroll memory preserves and reveals its active item across docs navigation.
+
+- ee50b62: Replace namespace component exports with flat named exports (DECISIONS D48), with no compatibility aliases:
+
+  - Dialog: `Dialog` (root), `DialogTrigger`, `DialogBackdrop`, `DialogContent`, `DialogTitle`, `DialogDescription`, `DialogClose`, `DialogFooter`; removed `DialogRoot` and `Dialog.*`.
+  - Menu: `Menu` (root), `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuGroup`, `MenuGroupLabel`, `MenuRadioGroup`, `MenuRadioItem`, `MenuRadioItemIndicator`, `MenuSeparator`; removed `MenuRoot` and `Menu.*`.
+  - Select: `Select` (root), `SelectTrigger`, `SelectContent`, `SelectItem`, `SelectItemText`, `SelectItemIndicator`, `SelectGroup`, `SelectGroupLabel`; removed `SelectRoot` and `Select.*`.
+  - HoverCard: `HoverCard` (root), `HoverCardTrigger`, `HoverCardContent`; removed `HoverCardRoot`, `HoverCardRootProps` (`HoverCardProps` replaces it) and `HoverCard.*`.
+  - Tabs: `Tabs` (root), `TabsList`, `TabsTrigger`, `TabsContent`, `TabsIndicator`; removed `TabsRoot`, `TabsTab`, `TabsRootProps` (`TabsProps` replaces it) and `Tabs.*`.
+  - Toast: `ToastProvider`, `ToastAction`, `useToast`; removed the `Toast` namespace (`Toast.Provider`, `Toast.Action`, `Toast.useToast`) and retyped props as `ToastProviderProps` / `ToastActionProps`.
+
+  Part props types follow the flat names; `meta.parts`, docs content, demos, tests, README examples and generated docs/registry files were migrated. `check-components`, the `bdesign/no-legacy-namespace-api` ESLint rule and docs/registry checks now reject namespace construction and legacy usage in active files.
+
+### Patch Changes
+
+- 073e8df: Widen the landing hero display role and refine the docs home hero and primary navigation:
+
+  - `typography.display-lg` is now 64/68 at 700 with Latin-only −0.03em tracking; the React stylesheet
+    resets it under `:lang(zh)` so CJK tracking stays 0.
+  - The docs home hero drops the paper grid for a clean canvas: a filled pill eyebrow, an ink-only
+    single-line title, a one-sentence description and the filled/tonal action pair, using
+    `text-headline-xl` below `sm` and `text-display-lg` from `sm`.
+  - Desktop primary navigation follows `content.navigation` at rest and `content.primary` on
+    hover/active with no hover fill.
+  - Foundations typography rows stack label, metrics and sample so large samples never overflow
+    narrow viewports; Heading size copy, tokens and landing visual baselines follow the new role.
+
+- a7a7d6e: Fix the mobile composer layout and overlay first paint:
+
+  - `Chat` keeps an overlay composer in normal flow until its height is measured in a layout
+    effect, so server-rendered and first-render HTML never draws an unmeasured overlay over the
+    transcript; it then anchors the lane and publishes `--chat-composer-inset`, kept fresh by
+    `ResizeObserver`.
+  - `PromptInput` footer reserves 40px (`min-w-10`) for the flexible toolbar so narrow widths
+    shrink the truncatable `toolbarEnd` first instead of clipping toolbar controls.
+  - Docs landing composer stacks the composer on coarse pointers, collapses the hidden rail gutter
+    on touch, and opens at the newest content using CSS `scroll-initial-target` with a layout-effect
+    scroll fallback; the same rail gutter breakpoint applies to the long-conversation and minimap
+    demos.
+
+- Updated dependencies [e4d3567]
+- Updated dependencies [073e8df]
+  - @pterosaurscannotfly/bdesign@0.8.0
+
 ## 0.7.0
 
 ### Minor Changes

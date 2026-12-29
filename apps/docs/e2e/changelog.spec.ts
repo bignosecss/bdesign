@@ -42,13 +42,15 @@ for (const locale of ["en", "zh-CN"] as const) {
       content.labels.upgrade,
       ...first.groups.map((group) => group.label),
     ]);
-    await expect(firstSection).toContainText("ChatApproval");
-    await expect(firstSection).toContainText("Confirmation");
+    await expect(firstSection).toContainText("DialogTrigger");
+    await expect(firstSection).toContainText("useToast");
 
     const firstEntry = first.groups[0]!.items[0]!;
+    const firstHref = "href" in firstEntry ? firstEntry.href : null;
+    if (typeof firstHref !== "string") throw new Error("first changelog entry must have an href");
     await expect(firstSection.getByRole("link", { name: firstEntry.object })).toHaveAttribute(
       "href",
-      routeIn(locale, "/docs/components/trace"),
+      routeIn(locale, firstHref),
     );
     const source = firstSection.getByRole("link", {
       name: new RegExp(
