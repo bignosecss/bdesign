@@ -55,9 +55,9 @@ export function SiteHeader({
         </Link>
         <PrimaryNav ariaLabel={ui.header.navAria} items={items} />
         <div className="ml-auto flex items-center gap-0.5">
-          <SearchDialog />
+          <SearchDialog locale={locale} />
           <LanguageMenu locale={locale} items={languageItems} />
-          <ThemeToggle />
+          <ThemeToggle locale={locale} />
           <IconButton
             label={ui.header.githubAria}
             variant="ghost"

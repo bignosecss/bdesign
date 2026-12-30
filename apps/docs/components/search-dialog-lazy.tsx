@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { Locale } from "@/lib/i18n";
 
 /**
  * Keep the header triggers server-rendered while splitting the search panel's
@@ -10,6 +11,6 @@ import dynamic from "next/dynamic";
  */
 const SearchDialog = dynamic(() => import("./search-dialog").then((mod) => mod.SearchDialog));
 
-export function SearchDialogLazy() {
-  return <SearchDialog />;
+export function SearchDialogLazy({ locale }: { locale?: Locale } = {}) {
+  return <SearchDialog locale={locale} />;
 }

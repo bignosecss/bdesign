@@ -34,6 +34,7 @@ import {
   type SearchResponse,
 } from "@/lib/search";
 import { loadSearch, preloadSearch, type SearchBundle } from "@/lib/search-loader";
+import { SEARCH_OPEN_EVENT, type SearchOpenDetail } from "@/lib/search-open";
 import { useLocale } from "@/lib/use-locale";
 
 type SearchCopy = ReturnType<typeof getUi>["search"];
@@ -463,9 +464,14 @@ function OptionIcon({ name }: { name: IconName }) {
   );
 }
 
-/** Shared header search trigger + modal palette. */
-export function SearchDialog() {
-  const locale = useLocale();
+/**
+ * Shared header search trigger + modal palette. `locale` can be passed explicitly from a shell
+ * whose locale is resolved after hydration (the 404 export), so the first client render matches
+ * the prerendered HTML.
+ */
+export function SearchDialog({ locale: localeProp }: { locale?: Locale } = {}) {
+  const pathnameLocale = useLocale();
+  const locale = localeProp ?? pathnameLocale;
   const ui = getUi(locale);
   const copy = ui.search;
   const router = useRouter();
@@ -661,6 +667,23 @@ export function SearchDialog() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [keyHandler]);
+
+  const openRequestRef = useRef<(detail: SearchOpenDetail) => void>(() => {});
+  openRequestRef.current = (detail) => {
+    if (openRef.current) return;
+    lastTriggerRef.current = detail.trigger ?? visibleTrigger();
+    openPanel();
+  };
+  const openSignalRef = useRef<(event: Event) => void>(() => {});
+  openSignalRef.current = (event) => {
+    const detail = (event as CustomEvent<SearchOpenDetail | undefined>).detail;
+    openRequestRef.current(detail ?? { trigger: null });
+  };
+  useEffect(() => {
+    const onOpenSignal = (event: Event) => openSignalRef.current(event);
+    window.addEventListener(SEARCH_OPEN_EVENT, onOpenSignal);
+    return () => window.removeEventListener(SEARCH_OPEN_EVENT, onOpenSignal);
+  }, []);
 
   useEffect(() => {
     if (!open || activeIndex < 0) return;
