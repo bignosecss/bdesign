@@ -201,14 +201,25 @@
     "vocabularyTermsCount": "{count} terms"
   },
   "notFound": {
-    "eyebrow": "404",
     "title": "Page not found",
-    "description": "The requested page could not be found; return to the docs or the home page to keep browsing.",
-    "heading": "This page does not exist",
-    "body": "The link may have moved, or the address has a typo. Legacy components, foundations, patterns, and resources links redirect to their new locations under /zh/docs/.",
-    "zh": "页面不存在：链接可能已移动，或地址中有拼写错误。",
-    "backDocs": "Back to docs",
-    "home": "Back to home"
+    "description": "The requested page could not be found. Search the docs or jump to a common page.",
+    "skipLink": "Skip to main content",
+    "status": "404 · Page not found",
+    "search": {
+      "trigger": "Search the docs"
+    },
+    "drift": {
+      "heading": "This page slipped off the grid.",
+      "body": "It may have been renamed or moved. Nothing else in the docs is missing.",
+      "back": "Back to the docs",
+      "search": "Search instead",
+      "stops": "Common stops",
+      "artAria": "A 3 by 3 grid with one tile missing from its slot",
+      "tileOut": "Put the missing tile back in its slot",
+      "tileHome": "Let the tile slip out again",
+      "capOut": "Tap the tile to put it back.",
+      "capHome": "Back in place. Tap to let it out."
+    }
   },
   "architecture": {
     "alt": "A bdesign architecture loop: DESIGN.md is compiled by tokens build.mjs into styles.css, tailwind.css, tokens.json, and tokens.d.ts; check.mjs verifies lint, contrast, parity, and freshness; components live in bdesign-react; the docs site is built from those components.",

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { registry } from "../lib/registry";
-import { ZH } from "./helpers";
+import { EN, ZH, routeContent } from "./helpers";
 
 // The removed spacing.page-max-width shell cap (72rem); the full-bleed shell must exceed it.
 const REMOVED_PAGE_MAX_WIDTH = 72 * 16;
@@ -91,27 +91,40 @@ test.describe("production polish", () => {
   test("unknown routes render the 404 page with status 404 and recovery links", async ({
     page,
   }) => {
-    for (const path of ["/does-not-exist/", "/zh/does-not-exist/"]) {
-      const response = await page.goto(path, { waitUntil: "networkidle" });
-      expect(response?.status(), path).toBe(404);
+    const cases = [
+      {
+        path: "/does-not-exist/",
+        heading: EN.notFound.drift.heading,
+        back: EN.notFound.drift.back,
+        backHref: "/docs/",
+        search: EN.notFound.drift.search,
+        stopHref: "/docs/foundations/color/",
+        stopTitle: routeContent("en", "/docs/foundations/color").title,
+      },
+      {
+        path: "/zh/does-not-exist/",
+        heading: ZH.notFound.drift.heading,
+        back: ZH.notFound.drift.back,
+        backHref: "/zh/docs/",
+        search: ZH.notFound.drift.search,
+        stopHref: "/zh/docs/foundations/color/",
+        stopTitle: routeContent("zh-CN", "/docs/foundations/color").title,
+      },
+    ];
+    for (const entry of cases) {
+      const response = await page.goto(entry.path, { waitUntil: "networkidle" });
+      expect(response?.status(), entry.path).toBe(404);
 
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+      await expect(page.getByRole("heading", { level: 1, name: entry.heading })).toBeVisible();
+      await expect(page.getByRole("link", { name: entry.back, exact: true })).toHaveAttribute(
+        "href",
+        entry.backHref,
+      );
       await expect(
-        page.getByRole("heading", { level: 1, name: "This page does not exist" }),
+        page.locator("main").getByRole("button", { name: entry.search, exact: true }),
       ).toBeVisible();
-      await expect(page.getByRole("link", { name: "Back to docs" })).toHaveAttribute(
-        "href",
-        "/docs/",
-      );
-      await expect(page.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/");
-      await expect(page.getByRole("link", { name: ZH.notFound.backDocs })).toHaveAttribute(
-        "href",
-        "/zh/docs/",
-      );
-      await expect(page.getByRole("link", { name: ZH.notFound.home })).toHaveAttribute(
-        "href",
-        "/zh/",
-      );
+      await expect(page.locator(`main a[href="${entry.stopHref}"]`)).toContainText(entry.stopTitle);
     }
   });
 

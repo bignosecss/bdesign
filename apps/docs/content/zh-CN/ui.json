@@ -201,17 +201,28 @@
     "vocabularyTermsCount": "{count} 条术语"
   },
   "notFound": {
-    "eyebrow": "404",
     "title": "页面不存在",
-    "description": "找不到请求的页面；可以回到文档或首页继续浏览。",
-    "heading": "这个页面不存在",
-    "body": "链接可能已经移动，或地址里有拼写错误。旧版组件、基础、模式与资源链接会跳到 /zh/docs/ 下的新地址。",
-    "zh": "页面不存在：链接可能已经移动，或地址里有拼写错误。",
-    "backDocs": "回到文档",
-    "home": "返回首页"
+    "description": "找不到请求的页面。可以搜索文档，或跳到常去页面。",
+    "skipLink": "跳到主要内容",
+    "status": "404 · 页面未找到",
+    "search": {
+      "trigger": "搜索文档"
+    },
+    "drift": {
+      "heading": "这一页滑出了网格。",
+      "body": "它可能改了名字或被移走。文档的其他内容都还在。",
+      "back": "回到文档首页",
+      "search": "改为搜索",
+      "stops": "常去页面",
+      "artAria": "一个 3 × 3 栅格，缺了一块方块",
+      "tileOut": "把缺的方块放回原位",
+      "tileHome": "让方块再滑出去",
+      "capOut": "点按方块把它放回去。",
+      "capHome": "归位了。再点一下让它出来。"
+    }
   },
   "architecture": {
     "alt": "bdesign 架构循环：DESIGN.md 经 tokens build.mjs 编译为 styles.css、tailwind.css、tokens.json 与 tokens.d.ts；check.mjs 校验 lint、对比度、一致性与新鲜度；组件在 bdesign-react 中就位；文档站由这些组件构建。",
-    "caption": "10\u00a0秒循环；减少动态时显示静态终帧。"
+    "caption": "10 秒循环；减少动态时显示静态终帧。"
   }
 }

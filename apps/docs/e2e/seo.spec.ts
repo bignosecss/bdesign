@@ -12,7 +12,7 @@ import {
   ogLocaleByLocale,
 } from "../lib/i18n";
 import { siteUrl } from "../lib/site";
-import { EN, LOGICAL_ROUTES, ZH, routeContent, routeIn } from "./helpers";
+import { EN, LOGICAL_ROUTES, routeContent, routeIn } from "./helpers";
 
 type HtmlNode = {
   tagName?: string;
@@ -341,10 +341,10 @@ test.describe("crawl and machine-readable endpoints", () => {
     request,
   }) => {
     const recovery: Array<[string, string]> = [
-      ["/docs/", EN.notFound.backDocs],
-      ["/", EN.notFound.home],
-      ["/zh/docs/", ZH.notFound.backDocs],
-      ["/zh/", ZH.notFound.home],
+      ["/docs/", EN.notFound.drift.back],
+      ["/docs/foundations/color/", routeContent("en", "/docs/foundations/color").title],
+      ["/docs/foundations/typography/", routeContent("en", "/docs/foundations/typography").title],
+      ["/docs/components/button/", routeContent("en", "/docs/components/button").title],
     ];
     for (const [href] of recovery) {
       expect((await request.get(href)).status(), href).toBe(200);
@@ -373,13 +373,12 @@ test.describe("crawl and machine-readable endpoints", () => {
         text: textContent(anchor).trim(),
       }));
       for (const [href, label] of recovery) {
-        const match = anchors.find((anchor) => anchor.href === href && anchor.text === label);
+        const match = anchors.find((anchor) => anchor.href === href && anchor.text.includes(label));
         expect(match, `${path} recovery link ${href} (${label})`).toBeDefined();
       }
 
       const text = textContent(doc);
-      expect(text).toContain(EN.notFound.heading);
-      expect(text).toContain(ZH.notFound.heading);
+      expect(text).toContain(EN.notFound.drift.heading);
       expect(attr(findAll(doc, "html")[0], "lang")).toBe("en");
     }
   });

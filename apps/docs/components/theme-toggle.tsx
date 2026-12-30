@@ -14,7 +14,7 @@ import {
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { getUi } from "@/lib/content/ui";
-import { formatMessage } from "@/lib/i18n";
+import { formatMessage, type Locale } from "@/lib/i18n";
 import { useLocale } from "@/lib/use-locale";
 
 const MODES = ["system", "light", "dark"] as const;
@@ -63,9 +63,10 @@ function ModeIcon({ mode }: { mode: Mode }) {
  * on `system`, matching the OS setting; SSR renders the system state and the
  * stored theme is reflected after mount.
  */
-export function ThemeToggle() {
+export function ThemeToggle({ locale: localeProp }: { locale?: Locale } = {}) {
   const { theme, setTheme } = useTheme();
-  const locale = useLocale();
+  const pathnameLocale = useLocale();
+  const locale = localeProp ?? pathnameLocale;
   const ui = getUi(locale);
   const [mounted, setMounted] = useState(false);
 
