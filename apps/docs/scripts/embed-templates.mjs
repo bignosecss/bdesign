@@ -5,8 +5,8 @@
  * Reads templates/<slug>/package.json and builds every template through its
  * package build script, then copies templates/<slug>/dist into
  * apps/docs/out/templates/<slug>/app. Runs after scripts/postbuild.mjs so the
- * docs gates (Pagefind, Markdown endpoints, translation parity) only inspect
- * docs routes and the template bundle ships in the same out/ deployment.
+ * docs gates (Pagefind, Markdown endpoints, translation parity) inspect the
+ * rendered routes and the template bundle ships in the same out/ deployment.
  *
  * Fails when out/index.html is missing, templates/ has no package project,
  * a template build exits non-zero, or its dist lacks index.html.

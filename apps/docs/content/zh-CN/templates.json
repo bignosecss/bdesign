@@ -1,6 +1,5 @@
 {
   "index": {
-    "lead": "用 bdesign 组件搭建的自包含模板应用。打开体验真实交互，再把源码复制到自己的项目里。",
     "card": {
       "name": "AI Chat",
       "tagline": "用对话组件拼出的完整聊天工作区。",
@@ -19,7 +18,6 @@
     }
   },
   "preview": {
-    "lead": "完全由 bdesign 组件搭建的自包含 AI 对话演示。回答脚本化生成并在本地流式输出，所有状态离线可用，无需 API Key。",
     "openLabel": "全屏打开",
     "sourceLabel": "查看模板源码",
     "frameTitle": "AI Chat 模板预览",

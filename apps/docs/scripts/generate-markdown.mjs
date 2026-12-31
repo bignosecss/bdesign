@@ -2,8 +2,8 @@
 /**
  * Build-time bilingual Markdown endpoints and llms manifests for the docs site.
  *
- * Reads the exported HTML under out/ and converts every docs reading column
- * plus both home pages to Markdown:
+ * Reads the exported HTML under out/ and converts every docs reading column,
+ * both home pages and the template pages to Markdown:
  *   /            -> out/index.md            /zh/         -> out/zh/index.md
  *   /docs/       -> out/docs.md             /zh/docs/    -> out/zh/docs.md
  *   /docs/components/button/ -> out/docs/components/button.md
@@ -530,6 +530,20 @@ export function discoverMarkdownRoutes(outDir) {
     const logical = relDir.replace(/^zh/, "") || "/";
     push("zh-CN", logical, htmlPath);
   }
+  for (const htmlPath of walkHtmlFiles(join(outDir, "templates"))) {
+    const html = readFileSync(htmlPath, "utf8");
+    if (!html.includes("data-markdown-root")) continue;
+    const relDir = relative(outDir, dirname(htmlPath)).split(sep).join("/");
+    if (!relDir) continue;
+    push("en", `/${relDir}`, htmlPath);
+  }
+  for (const htmlPath of walkHtmlFiles(join(outDir, "zh", "templates"))) {
+    const html = readFileSync(htmlPath, "utf8");
+    if (!html.includes("data-markdown-root")) continue;
+    const relDir = relative(outDir, dirname(htmlPath)).split(sep).join("/");
+    const logical = relDir.replace(/^zh/, "") || "/";
+    push("zh-CN", logical, htmlPath);
+  }
   for (const [locale, htmlPath, logical] of [
     ["en", join(outDir, "index.html"), "/"],
     ["zh-CN", join(outDir, "zh", "index.html"), "/"],
@@ -620,7 +634,10 @@ export function generateDocsMarkdown(outDir) {
     const isHome = item.logical === "/";
     const root = isHome
       ? findFirst(document, (node) => node.nodeName === "main")
-      : findFirst(document, (node) => hasAttr(node, "data-reading-column"));
+      : findFirst(
+          document,
+          (node) => hasAttr(node, "data-reading-column") || hasAttr(node, "data-markdown-root"),
+        );
     if (!root) throw new Error(`generate-markdown: ${item.localized} has no content root`);
     const body = bodyToMarkdown(root, origin);
     if (!body) throw new Error(`generate-markdown: ${item.localized} converted to empty Markdown`);
