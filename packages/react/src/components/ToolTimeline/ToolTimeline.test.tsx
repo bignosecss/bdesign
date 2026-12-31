@@ -4,7 +4,7 @@ import { expectNoA11yViolations } from "../../test/axe";
 import { ToolTimeline } from "./ToolTimeline";
 
 describe("ToolTimeline", () => {
-  it("renders the tool timeline as flat ordered rows with bare marks and title shimmer", () => {
+  it("renders the tool timeline as flat text-only ordered rows with title shimmer", () => {
     const { container } = render(
       <ToolTimeline
         label="Tool activity"
@@ -31,15 +31,13 @@ describe("ToolTimeline", () => {
       "motion-safe:animate-chat-shimmer",
       "motion-reduce:animate-none",
     );
-    expect(runningRow?.querySelector("[data-tool-status-mark] svg")).toHaveClass(
-      "motion-safe:animate-chat-spin",
-      "motion-reduce:animate-none",
-    );
+    expect(container.querySelector("[data-tool-status-mark]")).toBeNull();
+    expect(runningRow?.querySelector("svg")).toBeNull();
     expect(runningRow).toHaveClass("motion-safe:animate-chat-row-in");
     expect(screen.getByText("12 results")).toBeVisible();
   });
 
-  it("uses an item icon in place of the default status glyph", () => {
+  it("uses an optional semantic item icon", () => {
     const { container } = render(
       <ToolTimeline
         label="Tool activity"

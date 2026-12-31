@@ -98,6 +98,17 @@
       "Opening on hover or focus does not steal focus; the popup portals to document.body, so content needs its own accessible name."
     ]
   },
+  "Tooltip": {
+    "keyboard": [
+      "Opens after a delay on hover or keyboard focus of the trigger; stays open when the pointer moves onto the hint and closes after the close delay.",
+      "Escape dismisses the hint without moving focus; focus stays on the trigger while the hint is shown."
+    ],
+    "semantics": [
+      "The hint carries role=tooltip and the trigger exposes aria-describedby pointing at it while open.",
+      "The hint supplements the trigger's accessible name (aria-label or visible text) and never replaces it.",
+      "The hint holds plain text only; interactive content belongs in HoverCard or Menu."
+    ]
+  },
   "Tabs": {
     "keyboard": [
       "Left / Right move between tabs.",
@@ -137,7 +148,7 @@
   "Chat": {
     "keyboard": [
       "The layout container itself is not focusable; keyboard conventions for message scrolling, actions, and the panel belong to the inner components.",
-      "In overlay placement the composer keeps its normal tab order and only its lane receives pointer events; the transcript scrolls underneath."
+      "In overlay placement the composer keeps its normal tab order and only the composer's own interactive surface (such as the PromptInput shell) receives pointer events; the transcript scrolls underneath."
     ],
     "semantics": [
       "Renders as a plain div column layout and adds no extra ARIA roles.",
@@ -187,7 +198,7 @@
     ],
     "semantics": [
       "Uses an ordered list ol; label provides the accessible name.",
-      "heading is announced as a count with aria-live=polite; each row's bare status mark is aria-hidden and its status is completed via sr-only."
+      "heading is announced as a count with aria-live=polite; rows are text-only and their status is completed via sr-only."
     ]
   },
   "Confirmation": {
@@ -207,7 +218,7 @@
   "StreamingText": {
     "keyboard": ["Not focusable; pure reading content."],
     "semantics": [
-      "Blur-in wraps newly arrived words or graphemes in ordinary inline spans; the caret is aria-hidden and does not change the text content.",
+      "Blur-in wraps newly arrived words or graphemes in ordinary inline spans and never adds a trailing caret; the explicit caret variant is aria-hidden and does not change the text content.",
       "typewriter only affects visual reveal; blur-in is visual only, and the full text shows immediately without blur or fade under reduced motion."
     ]
   },
@@ -301,7 +312,7 @@
     "semantics": [
       "Raw HTML is ignored and link URLs pass a scheme allowlist; external links open with rel=noopener noreferrer.",
       "Citation links render as InlineCitation buttons named by the citation label; missing ids fall back to plain text.",
-      "The streaming caret is aria-hidden; the root marks aria-busy while streaming, newly arrived words blur in as ordinary text, and reduced motion removes fade, blink, flash and blur animation."
+      "The root marks aria-busy while streaming; newly arrived words blur in as ordinary text, streaming answers never render a caret, and reduced motion removes fade, flash and blur animation."
     ]
   },
   "Trace": {
@@ -311,7 +322,18 @@
     ],
     "semantics": [
       "The trigger exposes aria-expanded; the title includes a screen-reader status suffix (Queued, Running, Done or Error).",
-      "The flat row adds no card landmark; the status mark and decorative icon are aria-hidden and the panel leaves the DOM when collapsed."
+      "The flat row adds no card landmark; any provided semantic icon is aria-hidden and the panel leaves the DOM when collapsed."
+    ]
+  },
+  "WorkLog": {
+    "keyboard": [
+      "When expandable, the header is a disclosure button; Enter and Space toggle the body, while error and stopped headers are static and not focusable.",
+      "Automatic collapse never runs while focus is inside the work body; child rows keep their own focus order."
+    ],
+    "semantics": [
+      "The header is text-only: the title and optional meta are read in order; state comes from the title, copy and sr-only status words rather than a leading icon.",
+      "The optional announcement renders in an sr-only role=status aria-live=polite region for non-ticking state phrases; per-second timers and reasoning text are not announced.",
+      "The body is a flat list of work rows; when collapsed its panel leaves the DOM."
     ]
   },
   "Reasoning": {
@@ -349,7 +371,7 @@
       "When expanded, each source is a single link stop in citation order; Tab moves through the list."
     ],
     "semantics": [
-      "The Trace disclosure exposes aria-expanded; the collapsed row reads the heading or Used N sources with a decorative globe icon.",
+      "The Trace disclosure exposes aria-expanded; the collapsed row reads the heading or Used N sources with no leading icon.",
       "The expanded ordered list is named by label; numeric markers are aria-hidden; link text is the source title and the domain sits beside it outside the link."
     ]
   },
@@ -361,6 +383,132 @@
     "semantics": [
       "The trigger's accessible name is “label: visible selection” and contains the visible selection.",
       "Model and effort are RadioGroups of menuitemradio items with aria-checked and a check indicator; selecting keeps the menu open unless disabled."
+    ]
+  },
+  "Checkpoint": {
+    "keyboard": [
+      "Tab reaches the Restore button when onRestore is provided; Enter or Space restores the checkpoint. While restoring it is disabled and skipped."
+    ],
+    "semantics": [
+      "The row is plain text; the decorative flag icon is aria-hidden and the restored state is carried by the visible Restored word.",
+      "Restoring replaces the button with the restored word; the row has no dialog or disclosure semantics."
+    ]
+  },
+  "ComposerLane": {
+    "keyboard": [
+      "The lane is not focusable and adds no tab stops; keyboard order belongs to the composer and its controls."
+    ],
+    "semantics": [
+      "A plain layout wrapper with pointer-events: none; only the composer shell inside receives pointer events.",
+      "Paints only its bottom strip and adds no landmark; the transcript scroll region and composer keep their own semantics."
+    ]
+  },
+  "Context": {
+    "keyboard": [
+      "Tab reaches the trigger; focus or click opens the usage card and Escape dismisses it while focus stays on the trigger."
+    ],
+    "semantics": [
+      "The trigger accessible name carries the title and percentage; the card is a group named by label.",
+      "The breakdown renders as a labelled list and the usage bar exposes progress semantics."
+    ]
+  },
+  "Diff": {
+    "keyboard": [
+      "The diff is read-only and has no focusable controls; assistive technology reads it in document order."
+    ],
+    "semantics": [
+      "A group named by label; the +/- markers and line-number gutters are aria-hidden.",
+      "Added and removed lines expose Added: / Removed: sr-only prefixes so color is never the only signal."
+    ]
+  },
+  "FileTree": {
+    "keyboard": [
+      "Tab moves through visible folder toggles and selectable file rows; Enter or Space toggles a folder or selects a file.",
+      "Collapsing a folder removes its children from the tab order."
+    ],
+    "semantics": [
+      "Folder toggles are buttons with aria-expanded; selectable files are buttons and non-interactive files are static rows.",
+      "The selected file carries aria-current and each status letter pairs with an sr-only status word."
+    ]
+  },
+  "PermissionMode": {
+    "keyboard": [
+      "Tab reaches the trigger; Enter, Space or ArrowDown opens the menu. Arrow keys move between radio items, Enter or Space selects, and Escape closes back to the trigger."
+    ],
+    "semantics": [
+      "The trigger carries an accessible name with the current mode; menu items form a labelled radio group with checked state.",
+      "The selected mode's description or disabled reason appears beside the group as text."
+    ]
+  },
+  "ProgressiveBlur": {
+    "keyboard": [
+      "Decorative layer only; it is not focusable and adds no tab stops or keyboard behavior."
+    ],
+    "semantics": [
+      "aria-hidden with pointer-events: none; it never blocks clicks, hover or assistive technology."
+    ]
+  },
+  "SegmentedControl": {
+    "keyboard": [
+      "Native radio inputs inside a fieldset: Tab enters the group at the checked option and Arrow keys move selection within the group.",
+      "Disabled options and a disabled fieldset are skipped or unavailable through native semantics."
+    ],
+    "semantics": [
+      "fieldset/legend labels the group; each option is a native radio input with its visible label.",
+      "Checked state comes from the native radio; the raised thumb is visual only."
+    ]
+  },
+  "Sidebar": {
+    "keyboard": [
+      "The desktop resize separator is focusable; Arrow keys resize by 16px (32px with Shift), Home and End jump to min/max, and double-click resets.",
+      "Sidebar rows are buttons; F2 or Enter starts inline rename, Enter/blur commits, Escape cancels and restores focus to the row."
+    ],
+    "semantics": [
+      "The resize handle is a vertical separator with aria-valuemin/max/now and a label; the panel and rail are hidden/inert when inactive.",
+      "Long-title duplicates are aria-hidden; scroll edge fades are decorative and rows keep their own names and current state."
+    ]
+  },
+  "StackTrace": {
+    "keyboard": [
+      "Enter and Space on the error heading toggle the frame list; action buttons are separate focus stops outside the trigger.",
+      "Stack frames are reading content and are not focusable."
+    ],
+    "semantics": [
+      "A group named by label; the Trace disclosure exposes aria-expanded and an Error status suffix.",
+      "Frame indices are aria-hidden; each frame reads as monospace function, file and line/column text."
+    ]
+  },
+  "Subagent": {
+    "keyboard": [
+      "The row is a disclosure button when children exist; Enter and Space toggle it and action buttons remain separate stops."
+    ],
+    "semantics": [
+      "The trigger exposes aria-expanded and an sr-only status suffix; the semantic fork icon is aria-hidden.",
+      "Expanded child work stays in document order after the row."
+    ]
+  },
+  "Suggestion": {
+    "keyboard": ["Each suggestion is a native button reached by Tab; Enter or Space selects it."],
+    "semantics": [
+      "Buttons live in a list named by label; disabled suggestions use native disabled state and are skipped."
+    ]
+  },
+  "Task": {
+    "keyboard": [
+      "The summary row is a disclosure button; Enter and Space collapse or expand the checklist. Checklist rows are not focusable."
+    ],
+    "semantics": [
+      "The checklist is a labelled ul; each item carries an sr-only status suffix and optional file label.",
+      "The summary row carries the overall status suffix and progress count; status marks are aria-hidden."
+    ]
+  },
+  "TestResults": {
+    "keyboard": [
+      "Test rows are not focusable; the optional rerun action in the header is a separate button reachable by Tab."
+    ],
+    "semantics": [
+      "The results are a labelled list; every row pairs a muted aria-hidden status glyph with an sr-only status word.",
+      "Failure output sits under its row in reading order; color is supplemented by text status."
     ]
   }
 }

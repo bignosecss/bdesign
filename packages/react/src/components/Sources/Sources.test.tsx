@@ -31,7 +31,8 @@ describe("Sources", () => {
     expect(screen.getByText("2 cited sources")).toBeVisible();
     expect(screen.queryByRole("list", { name: "Cited sources" })).not.toBeInTheDocument();
     expect(container.querySelector("[data-trace]")).toBeInTheDocument();
-    expect(container.querySelector(".rounded-full")).toBeNull();
+    expect(container.querySelector("[data-tool-status-mark]")).toBeNull();
+    expect(trigger.querySelectorAll("svg")).toHaveLength(1);
 
     trigger.focus();
     await userEvent.keyboard("{Enter}");

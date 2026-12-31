@@ -10,6 +10,7 @@ export const ReasoningSteps = () => {
       <Reasoning
         title="正在思考修复方案"
         status="thinking"
+        preview={"识别失败提示条的同步状态。"}
         open={open}
         onOpenChange={setOpen}
         steps={[
@@ -20,6 +21,7 @@ export const ReasoningSteps = () => {
       <Reasoning
         title={"已思考 3\u00a0秒"}
         status="done"
+        preview={"复用现有的重试回调。"}
         defaultOpen
         steps={[
           { id: "reuse", text: "复用现有的重试回调，不新增请求状态。" },

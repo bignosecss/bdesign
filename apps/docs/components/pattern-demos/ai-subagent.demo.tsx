@@ -15,7 +15,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 const TRANSITIONS = [{ delay: 900 }, { delay: 1500 }, { delay: 1700 }];
 
@@ -106,7 +106,7 @@ export const SubagentDelegation = () => {
                   <ToolTimeline label="Docs 子 Agent 活动" items={docsItems} />
                 </Subagent>
                 {finished ? (
-                  <Markdown streaming={step === 3 && !controller.reducedMotion} caret={false}>
+                  <Markdown streaming={step === 3 && !controller.reducedMotion}>
                     {
                       "两个委派任务已完成：审计发现两处未校验的重定向处理器，迁移指南也补充了会话 cookie 轮换步骤。"
                     }

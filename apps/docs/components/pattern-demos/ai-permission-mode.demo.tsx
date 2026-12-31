@@ -19,7 +19,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 const MODES: PermissionModeOption[] = [
   {
@@ -166,7 +166,7 @@ export const PermissionModeFlow = () => {
                   />
                 ) : null}
                 {finished ? (
-                  <Markdown streaming={step === 4 && !controller.reducedMotion} caret={false}>
+                  <Markdown streaming={step === 4 && !controller.reducedMotion}>
                     {denied
                       ? "未做任何更改 — `sync` 仍保持原名。"
                       : "已在 3 个文件中把 `sync` 重命名为 `retrySync`，并更新了所有导入。"}

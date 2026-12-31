@@ -1,7 +1,22 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "../../test/axe";
 import { Markdown } from "./Markdown";
+
+const mermaid = vi.hoisted(() => ({
+  initialize: vi.fn(),
+  render: vi.fn(),
+}));
+
+const DIAGRAM_SVG = '<svg data-testid="mermaid-svg" viewBox="0 0 10 10"></svg>';
+
+vi.mock("mermaid", () => ({ default: mermaid }));
+
+vi.mock("../../lib/highlight", () => ({
+  isPlainLanguage: (language: string) =>
+    ["", "text", "txt", "plain", "plaintext"].includes(language.trim().toLowerCase()),
+  highlightCode: vi.fn(async () => null),
+}));
 
 function mockReducedMotion(matches: boolean) {
   Object.defineProperty(window, "matchMedia", {
@@ -25,6 +40,9 @@ function blurSpans(root: ParentNode) {
 
 afterEach(() => {
   mockReducedMotion(false);
+  mermaid.initialize.mockReset();
+  mermaid.render.mockReset();
+  mermaid.render.mockResolvedValue({ svg: DIAGRAM_SVG });
 });
 
 const CITATIONS = {
@@ -122,27 +140,16 @@ describe("Markdown", () => {
     expect(container).not.toHaveTextContent("[battery]");
   });
 
-  it("marks a streaming answer busy and shows the caret", () => {
+  it("marks a streaming answer busy and never renders a caret", () => {
     const { container, rerender } = render(<Markdown streaming>{"Streaming **answer**"}</Markdown>);
-
-    expect(container.querySelector("[data-markdown]")).toHaveAttribute("aria-busy", "true");
-    expect(container.querySelector("[data-chat-caret]")).not.toBeNull();
-
-    rerender(<Markdown>{"Streaming **answer**"}</Markdown>);
-    expect(container.querySelector("[data-markdown]")).not.toHaveAttribute("aria-busy");
-    expect(container.querySelector("[data-chat-caret]")).toBeNull();
-  });
-
-  it("keeps streaming blur and aria-busy without the caret when caret is false", () => {
-    const { container } = render(
-      <Markdown streaming caret={false}>
-        {"Streaming **answer**"}
-      </Markdown>,
-    );
 
     expect(container.querySelector("[data-markdown]")).toHaveAttribute("aria-busy", "true");
     expect(container.querySelector("[data-chat-caret]")).toBeNull();
     expect(blurSpans(container).map((span) => span.textContent)).toEqual(["Streaming", "answer"]);
+
+    rerender(<Markdown>{"Streaming **answer**"}</Markdown>);
+    expect(container.querySelector("[data-markdown]")).not.toHaveAttribute("aria-busy");
+    expect(container.querySelector("[data-chat-caret]")).toBeNull();
   });
 
   it("blurs only newly arrived plain-text units while streaming", () => {
@@ -152,7 +159,7 @@ describe("Markdown", () => {
     expect(blurSpans(container)[0]).toHaveClass("bds-chat-blur-in");
     expect(blurSpans(container)[0]?.style.getPropertyValue("--bds-chat-blur-delay")).toBe("0ms");
     expect(container.querySelector("[data-markdown]")).toHaveAttribute("aria-busy", "true");
-    expect(container.querySelector("[data-chat-caret]")).not.toBeNull();
+    expect(container.querySelector("[data-chat-caret]")).toBeNull();
 
     rerender(<Markdown streaming>{"Hello world"}</Markdown>);
 
@@ -208,7 +215,7 @@ describe("Markdown", () => {
     expect(blurSpans(container)[0]).not.toBe(firstSpan);
     expect(container.textContent).toBe("Second reply");
     expect(container.querySelector("[data-markdown]")).toHaveAttribute("aria-busy", "true");
-    expect(container.querySelector("[data-chat-caret]")).not.toBeNull();
+    expect(container.querySelector("[data-chat-caret]")).toBeNull();
   });
 
   it("blurs headings, emphasis, lists, quotes, links and citations but skips code and tables", () => {
@@ -293,11 +300,135 @@ describe("Markdown", () => {
     expect(container.querySelector(".bds-chat-blur-in")).toBeNull();
     expect(container.textContent).toBe("Hello world");
     expect(container.querySelector("[data-markdown]")).toHaveAttribute("aria-busy", "true");
-    expect(container.querySelector("[data-chat-caret]")).not.toBeNull();
+    expect(container.querySelector("[data-chat-caret]")).toBeNull();
 
     rerender(<Markdown streaming>{"Hello **world** again"}</Markdown>);
     expect(blurSpans(container)).toHaveLength(0);
     expect(container.textContent).toBe("Hello world again");
+  });
+
+  it("renders KaTeX math by default and leaves dollar text alone when disabled", () => {
+    const source = ["Inline $a^2 + b^2 = c^2$ and:", "", "$$", "E = mc^2", "$$"].join("\n");
+    const { container, rerender } = render(<Markdown>{source}</Markdown>);
+
+    expect(container.querySelector(".katex")).not.toBeNull();
+    expect(container.querySelector(".katex-display")).not.toBeNull();
+
+    rerender(<Markdown math={false}>{source}</Markdown>);
+    expect(container.querySelector(".katex")).toBeNull();
+    expect(container).toHaveTextContent("$a^2 + b^2 = c^2$");
+  });
+
+  it("keeps an unclosed display math block as pending text until it closes", () => {
+    const lead = "The Gaussian integral has a closed form:\n\n";
+    const formula = "\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}";
+    const { container, rerender } = render(
+      <Markdown streaming>{`${lead}$$\n\\int_{-\\infty}`}</Markdown>,
+    );
+
+    const pending = container.querySelector('[data-markdown-pending="math"]');
+    expect(pending).not.toBeNull();
+    expect(pending).toHaveTextContent("\\int_{-\\infty}");
+    expect(container.querySelector(".katex-error")).toBeNull();
+    expect(container.querySelector(".katex")).toBeNull();
+
+    rerender(<Markdown streaming>{`${lead}$$\n${formula}`}</Markdown>);
+    expect(container.querySelector("[data-markdown-pending='math']")).toHaveTextContent(formula);
+    expect(container.querySelector(".katex-error")).toBeNull();
+
+    rerender(<Markdown streaming>{`${lead}$$\n${formula}\n$$`}</Markdown>);
+    expect(container.querySelector("[data-markdown-pending='math']")).toBeNull();
+    expect(container.querySelector(".katex")).not.toBeNull();
+    expect(container.querySelector(".katex-display")).not.toBeNull();
+    expect(container.querySelector(".katex-error")).toBeNull();
+  });
+
+  it("keeps a completed formula while a following unclosed block stays pending", () => {
+    const source = ["$$", "x^2", "$$", "", "$$", "\\frac{1}{"].join("\n");
+    const { container } = render(<Markdown streaming>{source}</Markdown>);
+
+    expect(container.querySelectorAll(".katex")).toHaveLength(1);
+    expect(container.querySelector("[data-markdown-pending='math']")).toHaveTextContent(
+      "\\frac{1}{",
+    );
+    expect(container.querySelector(".katex-error")).toBeNull();
+  });
+
+  it("keeps unclosed display math inside a blockquote pending", () => {
+    const { container } = render(<Markdown streaming>{"> $$\n> \\frac{1}{"}</Markdown>);
+
+    expect(container.querySelector("[data-markdown-pending='math']")).toHaveTextContent(
+      "\\frac{1}{",
+    );
+    expect(container.querySelector(".katex-error")).toBeNull();
+  });
+
+  it("keeps an unclosed mermaid fence as plain code until it closes", async () => {
+    const mermaid = await import("mermaid");
+    const start = [
+      "A scripted reply moves through four steps:",
+      "",
+      "```mermaid",
+      "flowchart LR",
+      '  A["Prompt"] --> B["Pick a scripted reply"]',
+    ].join("\n");
+    const { container, rerender } = render(<Markdown streaming>{start}</Markdown>);
+
+    expect(container.querySelector("[data-markdown-diagram]")).toHaveAttribute(
+      "data-markdown-pending",
+      "code",
+    );
+    expect(container.querySelector("[data-code-block]")).toHaveTextContent("flowchart LR");
+    expect(container.querySelector("[role='alert']")).toBeNull();
+    expect(container.querySelector("figure[role='img']")).toBeNull();
+    expect(mermaid.default.render).not.toHaveBeenCalled();
+    expect(mermaid.default.initialize).not.toHaveBeenCalled();
+
+    rerender(<Markdown streaming>{`${start}\n  B --> C["Stream markdown"]`}</Markdown>);
+    expect(container.querySelector("[data-markdown-diagram]")).toHaveAttribute(
+      "data-markdown-pending",
+      "code",
+    );
+    expect(mermaid.default.render).not.toHaveBeenCalled();
+    expect(container.querySelector("[role='alert']")).toBeNull();
+
+    rerender(<Markdown streaming>{`${start}\n  B --> C["Stream markdown"]\n\`\`\``}</Markdown>);
+    const figure = await screen.findByRole("img", { name: "Mermaid diagram" });
+    expect(figure.querySelector('[data-testid="mermaid-svg"]')).not.toBeNull();
+    expect(container.querySelector("[data-markdown-pending='code']")).toBeNull();
+    expect(container.querySelector("[role='alert']")).toBeNull();
+  });
+
+  it("keeps an unclosed ordinary fence plain until the fence closes", () => {
+    const unclosed = ["```ts", "const value ="].join("\n");
+    const { container, rerender } = render(<Markdown>{unclosed}</Markdown>);
+
+    const block = container.querySelector("[data-code-block]");
+    expect(block).toHaveAttribute("data-markdown-pending", "code");
+    expect(block).toHaveTextContent("const value =");
+
+    rerender(<Markdown>{`${unclosed} 1;\n\`\`\``}</Markdown>);
+    expect(container.querySelector("[data-markdown-pending='code']")).toBeNull();
+    expect(container.querySelector("[data-code-block]")).toHaveTextContent("const value = 1;");
+  });
+
+  it("renders mermaid fences as diagrams and falls back when disabled or on error", async () => {
+    const source = ["```mermaid", "flowchart LR", "  A --> B", "```"].join("\n");
+    const { container, rerender } = render(<Markdown>{source}</Markdown>);
+
+    expect(container.querySelector("[data-code-block]")).toHaveTextContent("flowchart LR");
+    const figure = await screen.findByRole("img", { name: "Mermaid diagram" });
+    expect(figure.querySelector('[data-testid="mermaid-svg"]')).not.toBeNull();
+    expect(mermaid.initialize).toHaveBeenCalled();
+
+    rerender(<Markdown mermaid={false}>{source}</Markdown>);
+    expect(screen.queryByRole("img", { name: "Mermaid diagram" })).toBeNull();
+    expect(container.querySelector("[data-code-block]")).toHaveTextContent("mermaid");
+
+    mermaid.render.mockRejectedValueOnce(new Error("bad diagram"));
+    rerender(<Markdown mermaid>{source}</Markdown>);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not render diagram.");
+    expect(container.querySelector("[data-code-block]")).toHaveTextContent("flowchart LR");
   });
 
   it("has no serious accessibility violations", async () => {

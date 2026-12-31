@@ -41,8 +41,6 @@ export type StreamingTextProps = {
   text?: string;
   /** Blur-in and caret: whether text is still arriving. */
   streaming?: boolean;
-  /** Blur-in: whether streaming shows the trailing caret. Defaults to true. */
-  caret?: boolean;
   /** Typewriter: characters visible on mount. */
   initialCharacters?: number;
   /** Typewriter: pause the cadence without losing the revealed text. */
@@ -66,16 +64,16 @@ const STREAMING_VARIANT_CLASSES: Record<StreamingTextProps["variant"], string> =
 /**
  * The five streaming presentations. New fade blocks resolve with the
  * `stream-in` token; newly arrived `blur-in` plain-text units resolve with
- * `blur-in` and never replay once shown; the caret blinks with `caret-blink`;
- * the typewriter reads its cadence from `typewriter`; committed markdown
- * flashes once.
+ * `blur-in` and never replay once shown; `blur-in` never renders a trailing
+ * caret; the explicit `caret` variant blinks with `caret-blink`; the
+ * typewriter reads its cadence from `typewriter`; committed markdown flashes
+ * once.
  */
 export function StreamingText({
   variant,
   blocks = [],
   text = "",
   streaming = false,
-  caret = true,
   initialCharacters = 0,
   playing = true,
   onComplete,
@@ -205,7 +203,6 @@ export function StreamingText({
           }
           return <span key={key}>{unit.text}</span>;
         })}
-        {streaming && caret ? <Caret /> : null}
       </p>
     );
   }

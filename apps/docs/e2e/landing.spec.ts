@@ -213,6 +213,56 @@ test.describe("landing page", () => {
     );
   });
 
+  test("prompt composer folds work, exposes actions and stays pinned when growing", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const prompt = page.locator('[data-showcase="prompt-composer"]');
+    const transcript = prompt.locator('[role="region"]');
+    const remaining = () =>
+      transcript.evaluate((node) => node.scrollHeight - node.scrollTop - node.clientHeight);
+    await expect.poll(remaining).toBeLessThanOrEqual(2);
+
+    const workLog = prompt.getByRole("button", { name: /Worked for 2s/ });
+    await expect(workLog).toHaveAttribute("aria-expanded", "false");
+    await workLog.click();
+    await expect(workLog).toHaveAttribute("aria-expanded", "true");
+    await expect(prompt).toContainText("Checked the launch brief");
+
+    const lastAssistant = prompt.locator('[data-from="assistant"]').last();
+    await lastAssistant.hover();
+    const copy = lastAssistant.getByRole("button", { name: "Copy answer" });
+    await expect(copy).toBeVisible();
+    await copy.hover();
+    await expect(page.getByRole("tooltip")).toHaveText("Copy");
+    await page.mouse.move(4, 4);
+
+    // Hovering the action row can scroll a clipped message into view; return to
+    // the tail so this check isolates the composer-growth re-pin behavior.
+    await transcript.evaluate((node) => {
+      node.scrollTop = node.scrollHeight;
+      node.dispatchEvent(new Event("scroll"));
+    });
+    await expect.poll(remaining).toBeLessThanOrEqual(2);
+
+    const textarea = prompt.getByRole("textbox", { name: "Message" });
+    await textarea.fill(Array.from({ length: 12 }, (_, index) => `Line ${index + 1}`).join("\n"));
+    await expect(prompt.locator('[data-part="shell"]')).toHaveAttribute("data-multiline", "true");
+    await expect.poll(remaining).toBeLessThanOrEqual(2);
+    const clearance = await prompt.evaluate((node) => {
+      const region = node.querySelector('[role="region"]') as HTMLElement;
+      const shell = node.querySelector('[data-part="shell"]') as HTMLElement;
+      const messages = node.querySelectorAll("[data-rail-message]");
+      const last = messages[messages.length - 1] as HTMLElement;
+      return {
+        remaining: region.scrollHeight - region.scrollTop - region.clientHeight,
+        gap: shell.getBoundingClientRect().top - last.getBoundingClientRect().bottom,
+      };
+    });
+    expect(clearance.remaining).toBeLessThanOrEqual(2);
+    expect(clearance.gap).toBeGreaterThanOrEqual(0);
+  });
+
   test("token swatches copy CSS variables and show feedback", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/", { waitUntil: "networkidle" });
@@ -395,7 +445,7 @@ test.describe("landing mobile touch", () => {
         );
         const lane = tile.querySelector<HTMLElement>('[data-part="composer-lane"]');
         const rail = tile.querySelector<HTMLElement>("[data-message-rail-group]");
-        const scroller = region?.parentElement;
+        const scroller = region?.firstElementChild?.firstElementChild;
         if (!region || !shell || !toolbar || !attach || !icon || !suggestion) return null;
         const rect = (node: Element) => {
           const box = node.getBoundingClientRect();

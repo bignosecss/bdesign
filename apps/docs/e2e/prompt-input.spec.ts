@@ -21,13 +21,49 @@ test.describe("PromptInput composer", () => {
     const preview = await openDemo(page, "Composer");
     const textarea = preview.getByRole("textbox", { name: "Message" });
     const initialHeight = (await textarea.boundingBox())?.height ?? 0;
-    expect(initialHeight).toBeGreaterThanOrEqual(47);
-
+    expect(initialHeight).toBeGreaterThanOrEqual(39);
+    expect(initialHeight).toBeLessThanOrEqual(44);
+    const shell = preview.locator('[data-part="shell"]');
+    await expect(shell).toHaveClass(/rounded-3xl/);
+    await expect(shell).toHaveClass(/bg-surface-default/);
+    await expect(shell).not.toHaveClass(/shadow-sm/);
+    await expect(shell).toHaveCSS("border-top-left-radius", "24px");
+    const sendBox = await preview.getByRole("button", { name: "Send" }).boundingBox();
+    expect(sendBox?.height).toBeCloseTo(40, 0);
+    const textareaBox = await textarea.boundingBox();
+    expect(sendBox?.width).toBeCloseTo(40, 0);
+    expect(
+      Math.abs(
+        (textareaBox?.y ?? 0) +
+          (textareaBox?.height ?? 0) -
+          ((sendBox?.y ?? 0) + (sendBox?.height ?? 0)),
+      ),
+    ).toBeLessThanOrEqual(2);
+    const rowLayout = await preview.locator('[data-part="input-row"]').evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        display: style.display,
+        areas: style.gridTemplateAreas,
+        alignItems: style.alignItems,
+      };
+    });
+    expect(rowLayout.display).toBe("grid");
+    expect(rowLayout.areas).toContain("text");
+    expect(rowLayout.areas).toContain("tools");
+    expect(rowLayout.alignItems).toBe("end");
     await textarea.click();
     await page.keyboard.type("First line");
     await page.keyboard.press("Shift+Enter");
     await page.keyboard.type("Second line");
     await expect(textarea).toHaveValue("First line\nSecond line");
+    await expect(shell).toHaveAttribute("data-multiline", "true");
+    const stackedLayout = await preview.locator('[data-part="input-row"]').evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { areas: style.gridTemplateAreas, columns: style.gridTemplateColumns };
+    });
+    expect(stackedLayout.areas).toContain("text");
+    expect(stackedLayout.areas).toContain("tools");
+    expect(stackedLayout.areas).not.toBe(rowLayout.areas);
 
     for (let line = 3; line <= 8; line += 1) {
       await page.keyboard.press("Shift+Enter");
@@ -40,6 +76,61 @@ test.describe("PromptInput composer", () => {
     await expect(textarea).toHaveValue("");
     await expect(preview.locator('p[role="status"]')).toContainText("First line");
     await expect(textarea).toBeFocused();
+    await expect(shell).not.toHaveAttribute("data-multiline");
+  });
+
+  test("switches to the stacked layout immediately without height animation", async ({ page }) => {
+    const preview = await openDemo(page, "Composer");
+    const textarea = preview.getByRole("textbox", { name: "Message" });
+    const shell = preview.locator('[data-part="shell"]');
+    await textarea.click();
+    await page.keyboard.type("One line");
+    const before = (await shell.boundingBox())?.height ?? 0;
+    await page.keyboard.press("Shift+Enter");
+    const started = await shell.evaluate((node) => ({
+      animations: node.getAnimations().length,
+      height: node.getBoundingClientRect().height,
+      multiline: node.getAttribute("data-multiline"),
+      overflow: getComputedStyle(node).overflow,
+    }));
+    expect(started.multiline).toBe("true");
+    expect(started.animations).toBe(0);
+    expect(started.overflow).not.toBe("clip");
+    expect(started.height).toBeGreaterThan(before + 10);
+    await page.waitForTimeout(120);
+    const settled = await shell.evaluate((node) => node.getBoundingClientRect().height);
+    expect(Math.abs(settled - started.height)).toBeLessThanOrEqual(1);
+  });
+
+  test("keeps wrapping stable and wraps long unbroken tokens without horizontal overflow", async ({
+    page,
+  }) => {
+    const preview = await openDemo(page, "Composer");
+    const textarea = preview.getByRole("textbox", { name: "Message" });
+    const shell = preview.locator('[data-part="shell"]');
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    const wrappingText = "A long prompt that wraps in the inline row ".repeat(4);
+    await textarea.fill(wrappingText);
+    await expect(shell).toHaveAttribute("data-multiline", "true");
+    await page.waitForTimeout(250);
+    await expect(shell).toHaveAttribute("data-multiline", "true");
+    await expect(textarea).toHaveValue(wrappingText);
+
+    const longToken = `https://example.com/${"a".repeat(180)}`;
+    await textarea.fill(longToken);
+    await page.waitForTimeout(250);
+    const metrics = await textarea.evaluate((node) => ({
+      clientWidth: node.clientWidth,
+      scrollWidth: node.scrollWidth,
+      overflowX: getComputedStyle(node).overflowX,
+      bodyOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }));
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
+    expect(metrics.overflowX).toBe("hidden");
+    expect(metrics.bodyOverflow).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
   });
 
   test("sends attachments alone, swaps send for stop, and restores send on stop", async ({
@@ -154,13 +245,15 @@ test.describe("PromptInput composer", () => {
     const preview = await openDemo(page, "ComposerDisabled");
     const textarea = preview.getByRole("textbox", { name: "Message" });
     await expect(textarea).toBeDisabled();
-    await expect(preview.getByRole("button", { name: "Send" })).toBeDisabled();
+    const send = preview.getByRole("button", { name: "Send" });
+    await expect(send).toBeDisabled();
+    await expect(send).toHaveClass(/disabled:bg-surface-muted/);
     const shell = preview.locator('[data-part="shell"]');
     await expect(shell).toHaveAttribute("data-disabled", "true");
     await expect(shell).toHaveCSS("opacity", "0.5");
   });
 
-  test("caps long text at 208px and scrolls internally without height transition", async ({
+  test("caps long text at five lines and scrolls internally without height transition", async ({
     page,
   }) => {
     const preview = await openDemo(page, "ComposerToolbar");
@@ -173,17 +266,45 @@ test.describe("PromptInput composer", () => {
         height: node.getBoundingClientRect().height,
         scrollHeight: node.scrollHeight,
         clientHeight: node.clientHeight,
+        lineHeight: Number.parseFloat(style.lineHeight),
+        paddingY: Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom),
         overflowY: style.overflowY,
+        overflowX: style.overflowX,
+        scrollbarWidth: style.scrollbarWidth,
+        overscrollBehaviorY: style.overscrollBehaviorY,
         transitionDuration: style.transitionDuration,
         fieldSizing: style.getPropertyValue("field-sizing"),
       };
     });
-    expect(metrics.height).toBeLessThanOrEqual(209);
-    expect(metrics.height).toBeGreaterThanOrEqual(207);
+    const fiveLines = metrics.lineHeight * 5 + metrics.paddingY;
+    expect(metrics.height).toBeLessThanOrEqual(fiveLines + 1);
+    expect(metrics.height).toBeGreaterThanOrEqual(fiveLines - 1);
     expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
     expect(metrics.overflowY).toBe("auto");
+    expect(metrics.overflowX).toBe("hidden");
+    expect(metrics.scrollbarWidth).toBe("thin");
+    expect(metrics.overscrollBehaviorY).toBe("contain");
     expect(metrics.transitionDuration).toBe("0s");
     expect(["content", ""]).toContain(metrics.fieldSizing);
+
+    await textarea.evaluate((node) => {
+      node.scrollTop = node.scrollHeight;
+    });
+    await expect(textarea).toHaveAttribute("data-scrolled", "true");
+    const scrolled = await textarea.evaluate((node) => ({
+      scrollTop: node.scrollTop,
+      maskImage: getComputedStyle(node).maskImage,
+    }));
+    expect(scrolled.scrollTop).toBeGreaterThan(0);
+    expect(scrolled.maskImage).toContain("linear-gradient");
+    expect(scrolled.maskImage).toContain("24px");
+    await textarea.evaluate((node) => {
+      node.scrollTop = 0;
+    });
+    await expect(textarea).not.toHaveAttribute("data-scrolled");
+    await expect
+      .poll(() => textarea.evaluate((node) => getComputedStyle(node).maskImage))
+      .toBe("none");
     await expect(preview.getByRole("button", { name: "Send" })).toBeVisible();
   });
 
@@ -194,6 +315,20 @@ test.describe("PromptInput composer", () => {
     const chip = preview.locator('[data-part="shell"] .motion-safe\\:animate-chat-row-in');
     await expect(sendIcon).toHaveCSS("transition-property", "none");
     await expect(chip).toHaveCSS("animation-name", "none");
+    const textarea = preview.getByRole("textbox", { name: "Message" });
+    const shell = preview.locator('[data-part="shell"]');
+    await textarea.click();
+    await page.keyboard.type("One line");
+    const before = (await shell.boundingBox())?.height ?? 0;
+    await page.keyboard.press("Shift+Enter");
+    const after = await shell.evaluate((node) => ({
+      animations: node.getAnimations().length,
+      height: node.getBoundingClientRect().height,
+      overflow: getComputedStyle(node).overflow,
+    }));
+    expect(after.animations).toBe(0);
+    expect(after.height).toBeGreaterThan(before + 10);
+    expect(after.overflow).not.toBe("clip");
   });
 
   test("loads and interacts with every composer demo without console errors", async ({ page }) => {

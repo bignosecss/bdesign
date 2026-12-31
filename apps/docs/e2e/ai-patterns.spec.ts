@@ -115,7 +115,7 @@ test.describe("AI pattern routes and information architecture", () => {
       for (const element of pattern.elements) covered.add(element.component);
     }
     expect(patternElementNames.every((name) => covered.has(name))).toBe(true);
-    expect(covered.size).toBe(32);
+    expect(covered.size).toBe(34);
     expect(conversationNames.filter((name) => !covered.has(name))).toEqual([]);
 
     for (const component of patternElementNames) {
@@ -258,8 +258,15 @@ test.describe("scripted stages", () => {
   }) => {
     const target = await openPattern(page, "research-answer");
     await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 12_000 });
+    const researchLog = target.getByRole("button", { name: /Researched in 3 steps/ });
+    await expect(researchLog).toHaveAttribute("aria-expanded", "false");
     await expect(target).toContainText("Researched in 3 steps");
+    await researchLog.focus();
+    await page.keyboard.press("Enter");
+    await expect(researchLog).toHaveAttribute("aria-expanded", "true");
     await expect(target).toContainText("Searched build logs");
+    await page.keyboard.press("Enter");
+    await expect(target).not.toContainText("Searched build logs");
     await expect(target).toContainText("The slowdown started with");
     await expect(target).toContainText("14:05 deploy");
 
@@ -449,8 +456,12 @@ test.describe("scripted stages", () => {
     );
     expect(await target.locator("[data-stream-blur]").count()).toBeGreaterThan(0);
     await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 10_000 });
-    await expect(target).toContainText("Synced in 2 steps");
+    const retryLog = target.getByRole("button", { name: /Synced in 2 steps/ });
+    await expect(retryLog).toHaveAttribute("aria-expanded", "false");
+    await retryLog.click();
     await expect(target).toContainText("Wrote release notes");
+    await retryLog.click();
+    await expect(target).not.toContainText("Wrote release notes");
     await expect(target).toContainText("Synced the changelog and drafted the release notes.");
     await expect(target.getByRole("alert")).toHaveCount(0);
   });
@@ -648,10 +659,10 @@ test.describe("conversation surface and composer overlay", () => {
       expect(geometry.shellTop, pattern.slug).toBeGreaterThanOrEqual(
         geometry.composerLaneTop + geometry.composerPaddingTop - 1,
       );
-      if (pattern.slug === "composer") {
-        // Stick-to-bottom transcripts clear the lane plus its 3rem breathing room.
-        expect(geometry.paddingBottom, pattern.slug).toBeGreaterThanOrEqual(geometry.inset + 47);
-      }
+      // Stick-to-bottom transcripts reserve exactly the measured composer lane, without an
+      // extra blank band above the composer.
+      expect(geometry.paddingBottom, pattern.slug).toBeLessThanOrEqual(geometry.inset + 1);
+      expect(geometry.paddingBottom, pattern.slug).toBeGreaterThanOrEqual(geometry.inset - 1);
     }
   });
 
@@ -1013,7 +1024,7 @@ test.describe("wave one patterns", () => {
     await expect(target.locator("[data-plan-step]")).toHaveCount(4);
     await expect(target.locator("[data-terminal]")).toHaveCount(0);
 
-    const reasoning = target.getByRole("button", { name: /Thought for 3 seconds/i });
+    const reasoning = target.getByRole("button", { name: /^Thought\b/ }).first();
     await expect(reasoning).toHaveAttribute("aria-expanded", "false");
     await expect(reasoning).toHaveAccessibleName(/Done/);
     await reasoning.focus();
@@ -1031,8 +1042,13 @@ test.describe("wave one patterns", () => {
     await apply.click();
     await expect(target).toContainText("Plan approved — editing files");
     await expect(target).toHaveAttribute("data-scenario-phase", "done", { timeout: 12_000 });
+    const workLog = target.getByRole("button", { name: /Worked for 3s/ });
+    await expect(workLog).toHaveAttribute("aria-expanded", "false");
+    await workLog.click();
+    await expect(workLog).toHaveAttribute("aria-expanded", "true");
     await expect(target).toContainText("4 of 4 steps done");
-    await expect(target).toContainText("Edited 2 files");
+    await expect(target).toContainText("Edited src/SyncStatus.tsx");
+    await expect(target).toContainText("Edited src/SyncStatus.test.tsx");
     await expect(target.locator("[data-terminal]")).toHaveCount(1);
     await expect(target.locator("[data-trace]")).toHaveCount(3);
     await expect(target).toContainText(/RUN\s+v3\.2\.4 \/app/);
@@ -1188,10 +1204,12 @@ test.describe("wave one patterns", () => {
       await expect(target).toHaveAttribute("data-scenario-phase", "idle");
       await target.getByRole("button", { name: "Play", exact: true }).click();
       await expect(target).toHaveAttribute("data-scenario-step", "1");
-      await expect(target).toContainText("Thinking through the sync banner");
+      await expect(target).toContainText("Thought");
+      await expect(target).toContainText(
+        "Check where the failed banner lives and whether a retry callback already exists.",
+      );
       await target.getByRole("button", { name: "Next step", exact: true }).click();
       await expect(target).toHaveAttribute("data-scenario-step", "2");
-      await expect(target).toContainText("Thought for 3 seconds");
       await expect(target).toContainText("0 of 4 steps done");
       expect(await stageHasNoMotion(target)).toEqual({ running: 0, animations: 0 });
       await target.getByRole("button", { name: "Next step", exact: true }).click();
@@ -1202,6 +1220,7 @@ test.describe("wave one patterns", () => {
         await target.getByRole("button", { name: "Next step", exact: true }).click();
       }
       await expect(target).toHaveAttribute("data-scenario-phase", "done");
+      await target.getByRole("button", { name: /Worked for 3s/ }).click();
       await expect(target).toContainText("4 of 4 steps done");
       await expect(target).toContainText("Added a Retry button to the failed sync banner.");
       await expect(target.locator("[data-trace]")).toHaveCount(3);

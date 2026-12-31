@@ -25,8 +25,12 @@ export function CodeBlock({
   const ui = getUi(locale);
   const label = title ?? "tsx";
   return (
-    <div data-md-label={label} className="min-w-0 overflow-hidden rounded-lg bg-surface-raised">
-      <div className="flex items-center justify-between gap-2 px-4 pt-2.5 pb-0.5">
+    <div
+      data-md-label={label}
+      data-docs-code-block=""
+      className="min-w-0 overflow-hidden rounded-lg bg-surface-raised"
+    >
+      <div className="flex items-center justify-between gap-2 py-2 ps-4 pe-2">
         <span
           data-md-ignore
           className="min-w-0 truncate font-mono text-caption text-content-secondary"

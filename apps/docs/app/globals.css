@@ -3,6 +3,9 @@
 @import "../../../packages/tokens/src/styles.css";
 @import "../../../packages/react/src/md-state.css";
 @import "../../../packages/react/src/chat.css";
+@import "../../../packages/react/src/progressive-blur.css";
+@import "../../../packages/react/src/sidebar.css";
+@import "../../../packages/react/src/rich-content.css";
 
 @source "../../../packages/react/src";
 @source "../components";
@@ -132,25 +135,6 @@ html.dark .shiki span {
    leaking below the shell. The start gutter belongs to the message rail, which
    is hidden on coarse pointers, so `ComposerLane` opts into it on fine pointers;
    `railEnd` mirrors that gutter when the transcript keeps symmetric insets. */
-.bd-composer-lane {
-  --bd-composer-lane-pad-block-end: 0.75rem;
-  padding: 0.5rem 0.75rem var(--bd-composer-lane-pad-block-end);
-  background: linear-gradient(
-    to bottom,
-    transparent calc(100% - var(--bd-composer-lane-pad-block-end)),
-    var(--surface-default) calc(100% - var(--bd-composer-lane-pad-block-end))
-  );
-}
-@media (pointer: fine) {
-  .bd-composer-lane[data-rail="true"] {
-    padding-left: 3.5rem;
-  }
-}
-@media (pointer: fine) and (min-width: 40rem) {
-  .bd-composer-lane[data-rail-end="true"] {
-    padding-right: 3.5rem;
-  }
-}
 .bd-composer-scroller {
   scrollbar-width: none;
 }

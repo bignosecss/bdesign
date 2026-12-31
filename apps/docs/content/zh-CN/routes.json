@@ -5,7 +5,8 @@
     "aiElements": "AI 元素",
     "aiPatterns": "AI 场景",
     "foundations": "基础",
-    "resources": "资源"
+    "resources": "资源",
+    "templates": "模板"
   },
   "primaryNav": [
     {
@@ -17,6 +18,11 @@
       "id": "components",
       "label": "组件",
       "href": "/docs/components/"
+    },
+    {
+      "id": "templates",
+      "label": "模板",
+      "href": "/templates/"
     },
     {
       "id": "foundations",
@@ -48,12 +54,16 @@
         "/docs/components/input",
         "/docs/components/menu",
         "/docs/components/progress",
+        "/docs/components/progressive-blur",
+        "/docs/components/segmented-control",
         "/docs/components/select",
+        "/docs/components/sidebar",
         "/docs/components/skeleton",
         "/docs/components/tabs",
         "/docs/components/text",
         "/docs/components/textarea",
         "/docs/components/toast",
+        "/docs/components/tooltip",
         "/docs/patterns/forms",
         "/docs/patterns/feedback"
       ]
@@ -92,6 +102,7 @@
         "/docs/components/chat",
         "/docs/components/checkpoint",
         "/docs/components/code-block",
+        "/docs/components/composer-lane",
         "/docs/components/confirmation",
         "/docs/components/context",
         "/docs/components/diff",
@@ -118,7 +129,8 @@
         "/docs/components/test-results",
         "/docs/components/tool-call",
         "/docs/components/tool-timeline",
-        "/docs/components/trace"
+        "/docs/components/trace",
+        "/docs/components/work-log"
       ]
     },
     {
@@ -150,6 +162,7 @@
     "/docs/components/input",
     "/docs/components/select",
     "/docs/components/textarea",
+    "/docs/components/segmented-control",
     "/docs/components/avatar",
     "/docs/components/badge",
     "/docs/components/card",
@@ -159,6 +172,7 @@
     "/docs/components/bubble",
     "/docs/components/chat",
     "/docs/components/code-block",
+    "/docs/components/composer-lane",
     "/docs/components/confirmation",
     "/docs/components/inline-citation",
     "/docs/components/markdown",
@@ -177,6 +191,7 @@
     "/docs/components/tool-call",
     "/docs/components/tool-timeline",
     "/docs/components/trace",
+    "/docs/components/work-log",
     "/docs/components/checkpoint",
     "/docs/components/stack-trace",
     "/docs/components/suggestion",
@@ -188,9 +203,12 @@
     "/docs/components/subagent",
     "/docs/components/test-results",
     "/docs/components/menu",
+    "/docs/components/sidebar",
     "/docs/components/tabs",
     "/docs/components/dialog",
     "/docs/components/hover-card",
+    "/docs/components/progressive-blur",
+    "/docs/components/tooltip",
     "/docs/components/progress",
     "/docs/components/skeleton",
     "/docs/components/toast",
@@ -1019,7 +1037,7 @@
       "slug": "tool-call",
       "title": "ToolCall 组件",
       "heading": "ToolCall",
-      "description": "共享扁平 Trace 行上的单次工具调用：折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
+      "description": "共享扁平 Trace 行上的单次工具调用：默认纯文本，可选真实工具图标与行内摘要；折叠态给结论、展开态给证据。",
       "navLabel": "ToolCall"
     },
     "/docs/components/tool-timeline": {
@@ -1027,7 +1045,7 @@
       "slug": "tool-timeline",
       "title": "ToolTimeline 组件",
       "heading": "ToolTimeline",
-      "description": "扁平的有序工具行：每行使用裸状态图标或工具图标，运行中标题展示 shimmer；新行用 row-in 进入，不再使用竖轨或圆底。",
+      "description": "扁平的有序工具行：默认纯文本、可选真实工具图标；运行中标题 shimmer，错误使用 error 色，新行用 row-in 进入。",
       "navLabel": "ToolTimeline"
     },
     "/docs/components/model-selector": {
@@ -1043,7 +1061,7 @@
       "slug": "plan",
       "title": "Plan 组件",
       "heading": "Plan",
-      "description": "有序的计划步骤列表：复用扁平 Trace 摘要行展示进度摘要与运行中标题 shimmer，展开后每步使用裸状态图标，不套卡片。",
+      "description": "有序的计划步骤列表：复用纯文本 Trace 摘要行展示进度，展开后每步使用弱化状态标记，不套卡片。",
       "navLabel": "Plan"
     },
     "/docs/components/reasoning": {
@@ -1051,7 +1069,7 @@
       "slug": "reasoning",
       "title": "Reasoning 组件",
       "heading": "Reasoning",
-      "description": "模型思考时展示的可折叠推理内容：扁平 Trace 行承载状态与运行中标题 shimmer，展开后显示无编号圆点的有序步骤或自由文本、流式光标。",
+      "description": "模型思考时展示的可折叠推理行：纯文本标题、可选首行预览与 chevron；展开后显示无编号圆点的有序步骤或自由文本。",
       "navLabel": "Reasoning"
     },
     "/docs/components/sources": {
@@ -1059,7 +1077,7 @@
       "slug": "sources",
       "title": "Sources 组件",
       "heading": "Sources",
-      "description": "折叠为单条扁平 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接，不再使用编号圆底。",
+      "description": "折叠为单条纯文本 Trace 行的引用来源，展开后按引用顺序列出可键盘触达的标题与域名链接。",
       "navLabel": "Sources"
     },
     "/docs/components/terminal": {
@@ -1075,8 +1093,16 @@
       "slug": "trace",
       "title": "Trace 组件",
       "heading": "Trace",
-      "description": "共享的扁平 Agent 步骤行：裸状态图标或自定义图标、标题、可选 meta、尾部动作和可折叠详情；展开内容缩进在左侧细线下，仅 opacity / translate 过渡。",
+      "description": "共享的扁平 Agent 步骤行：默认纯文本，可选真实语义前置图标、行内摘要、尾部 meta/动作与和标题左对齐的可折叠详情；仅 opacity / translate 过渡，不做高度动画。",
       "navLabel": "Trace"
+    },
+    "/docs/components/work-log": {
+      "kind": "component",
+      "slug": "work-log",
+      "title": "WorkLog 组件",
+      "heading": "WorkLog",
+      "description": "轮级 Agent 工作摘要：完成后收起工作内容，失败与停止保持展开。",
+      "navLabel": "WorkLog"
     },
     "/docs/components/menu": {
       "kind": "component",
@@ -1109,6 +1135,14 @@
       "heading": "HoverCard",
       "description": "悬停、聚焦或点击触发器时出现的浮动卡片：可承载链接、按钮或选项组，支持键盘进入、Escape 与焦点离开关闭。",
       "navLabel": "HoverCard"
+    },
+    "/docs/components/tooltip": {
+      "kind": "component",
+      "slug": "tooltip",
+      "title": "Tooltip 组件",
+      "heading": "Tooltip",
+      "description": "指针悬停或键盘聚焦触发器时出现的简短文字提示：不抢焦点，Escape 可关闭，用于解释只有图标的动作或简写控件。",
+      "navLabel": "Tooltip"
     },
     "/docs/components/progress": {
       "kind": "component",
@@ -1171,7 +1205,7 @@
       "slug": "test-results",
       "title": "TestResults 组件",
       "heading": "TestResults",
-      "description": "扁平测试结果列表，带可选标题、摘要与重跑动作，每行包含状态图标、名称、耗时与失败输出。",
+      "description": "扁平测试结果列表，带可选标题、摘要与重跑动作，每行包含弱化状态图标、名称、耗时与失败输出。",
       "navLabel": "TestResults"
     },
     "/docs/patterns/ai/queue": {
@@ -1593,6 +1627,53 @@
           "label": "相关场景"
         }
       ]
+    },
+    "/templates": {
+      "kind": "template-index",
+      "title": "模板",
+      "heading": "模板",
+      "description": "用 bdesign 组件搭建的自包含模板应用，可在线预览，也可复制到自己的项目。",
+      "navLabel": "模板"
+    },
+    "/templates/ai-chat": {
+      "kind": "template",
+      "slug": "ai-chat",
+      "title": "AI Chat 模板",
+      "heading": "AI Chat 模板",
+      "description": "用 bdesign 组件搭建的自包含 AI 对话演示：多会话、流式回答、思考过程、工具调用、引用来源、公式、图表与代码高亮。",
+      "navLabel": "AI Chat 模板"
+    },
+    "/docs/components/composer-lane": {
+      "kind": "component",
+      "slug": "composer-lane",
+      "title": "ComposerLane 组件",
+      "heading": "ComposerLane",
+      "description": "浮层 composer 的底部通道表面：外壳上方保持透明，让 transcript 内容只被 composer 自身的圆角表面遮挡；仅外壳下方一条 12px 条带使用 surface.page，且整个通道不接收指针事件。",
+      "navLabel": "ComposerLane"
+    },
+    "/docs/components/progressive-blur": {
+      "kind": "component",
+      "slug": "progressive-blur",
+      "title": "ProgressiveBlur 组件",
+      "heading": "ProgressiveBlur",
+      "description": "贴边的渐进模糊层：五层按 0.5px→8px 递增的 backdrop-filter 带与一层页面色 scrim 叠加，让滚动内容在头部或底部边缘逐渐柔化而不是被硬线裁断。",
+      "navLabel": "ProgressiveBlur"
+    },
+    "/docs/components/segmented-control": {
+      "kind": "component",
+      "slug": "segmented-control",
+      "title": "SegmentedControl 组件",
+      "heading": "SegmentedControl",
+      "description": "中性分段单选控件：把 2–5 个互斥选项放在一条圆角轨道里，选中项使用 surface.default 滑块与 elevation-sm，适合设置面板和紧凑控件行。",
+      "navLabel": "SegmentedControl"
+    },
+    "/docs/components/sidebar": {
+      "kind": "component",
+      "slug": "sidebar",
+      "title": "Sidebar 组件",
+      "heading": "Sidebar",
+      "description": "覆盖式侧栏布局与导航原语：受控展开/收起、折叠图标栏交叉淡入、可拖拽与键盘调整宽度、滚动边缘渐隐，以及带渐隐标题、悬停滚动、操作层与行内重命名的会话行。",
+      "navLabel": "Sidebar"
     }
   }
 }

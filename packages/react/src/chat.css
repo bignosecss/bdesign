@@ -277,3 +277,125 @@
     filter: none;
   }
 }
+
+/* PromptInput: grid input row with an optional leading action, textarea and trailing tools.
+ * Narrow containers keep the text on its own row and place leading + tools beneath it; once
+ * the shell reaches 32rem, everything sits on one row with the textarea taking the free space. */
+[data-part="shell"] {
+  container-type: inline-size;
+}
+
+[data-part="shell"] [data-part="input-row"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "text"
+    "tools";
+  align-items: center;
+  row-gap: 0.5rem;
+}
+
+[data-part="shell"] [data-part="input-row"]:has([data-part="leading"]) {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "text text"
+    "leading tools";
+  column-gap: 0.375rem;
+}
+
+[data-part="shell"] [data-part="input-row"] > textarea {
+  grid-area: text;
+  min-width: 0;
+  width: 100%;
+}
+
+[data-part="shell"] [data-part="leading"] {
+  grid-area: leading;
+}
+
+[data-part="shell"] [data-part="toolbar-row"] {
+  grid-area: tools;
+}
+
+[data-part="shell"] textarea {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--content-tertiary) 42%, transparent) transparent;
+  overscroll-behavior: contain;
+}
+
+/* Long input fades softly at the top only while scrolled; the bottom stays crisp. */
+[data-part="shell"] textarea[data-scrolled="true"] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 1.5rem);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 1.5rem);
+}
+
+@container (width >= 32rem) {
+  [data-part="shell"] [data-part="input-row"] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "text tools";
+    align-items: end;
+    column-gap: 0.375rem;
+  }
+
+  [data-part="shell"] [data-part="input-row"]:has([data-part="leading"]) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "leading text tools";
+  }
+
+  [data-part="shell"] [data-part="toolbar-row"] {
+    max-width: 65cqw;
+  }
+
+  [data-part="shell"] [data-part="toolbar"] {
+    flex: 0 1 auto;
+  }
+}
+
+/* Multiline composers use the stacked arrangement at every width: the text
+ * takes a full-width row, with leading actions and trailing tools below it. */
+[data-part="shell"][data-multiline="true"] [data-part="input-row"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "text"
+    "tools";
+  align-items: center;
+}
+
+[data-part="shell"][data-multiline="true"] [data-part="input-row"]:has([data-part="leading"]) {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "text text"
+    "leading tools";
+}
+
+[data-part="shell"][data-multiline="true"] [data-part="toolbar-row"] {
+  max-width: none;
+}
+
+@layer components {
+  /* Overlay composer lane: transparent above the shell so transcript content can
+   * pass beneath the shell's rounded border; only the strip below the shell is
+   * opaque. Never fill the whole lane with a rectangular background. */
+  .bds-composer-lane {
+    --bds-composer-lane-strip: 0.75rem;
+    padding: 0.5rem 0.75rem var(--bds-composer-lane-strip);
+    background: linear-gradient(
+      to bottom,
+      transparent calc(100% - var(--bds-composer-lane-strip)),
+      var(--surface-page) calc(100% - var(--bds-composer-lane-strip))
+    );
+    pointer-events: none;
+  }
+
+  @media (pointer: fine) {
+    .bds-composer-lane[data-rail="true"] {
+      padding-left: 3.5rem;
+    }
+  }
+
+  @media (pointer: fine) and (min-width: 40rem) {
+    .bds-composer-lane[data-rail-end="true"] {
+      padding-right: 3.5rem;
+    }
+  }
+}

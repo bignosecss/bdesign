@@ -7,6 +7,7 @@ import enHome from "@/content/en/home.json";
 import enPatterns from "@/content/en/patterns.json";
 import enResources from "@/content/en/resources.json";
 import enShowcase from "@/content/en/showcase.json";
+import enTemplates from "@/content/en/templates.json";
 import zhAiPatterns from "@/content/zh-CN/ai-patterns.json";
 import zhChangelog from "@/content/zh-CN/changelog.json";
 import zhDocs from "@/content/zh-CN/docs.json";
@@ -16,6 +17,7 @@ import zhHome from "@/content/zh-CN/home.json";
 import zhPatterns from "@/content/zh-CN/patterns.json";
 import zhResources from "@/content/zh-CN/resources.json";
 import zhShowcase from "@/content/zh-CN/showcase.json";
+import zhTemplates from "@/content/zh-CN/templates.json";
 import type {
   AiPatternsContent,
   ChangelogContent,
@@ -26,6 +28,7 @@ import type {
   PatternsContent,
   ResourcesContent,
   ShowcaseContent,
+  TemplatesContent,
 } from "@/content/types";
 import type { Locale } from "@/lib/i18n";
 
@@ -67,6 +70,10 @@ const showcase: Localized<ShowcaseContent> = {
   en: enShowcase as ShowcaseContent,
   "zh-CN": zhShowcase as unknown as ShowcaseContent,
 };
+const templates: Localized<TemplatesContent> = {
+  en: enTemplates as TemplatesContent,
+  "zh-CN": zhTemplates as unknown as TemplatesContent,
+};
 
 export const getAiPatterns = (locale: Locale) => aiPatterns[locale];
 export const getChangelog = (locale: Locale) => changelog[locale];
@@ -77,3 +84,4 @@ export const getFoundations = (locale: Locale) => foundations[locale];
 export const getPatterns = (locale: Locale) => patterns[locale];
 export const getResources = (locale: Locale) => resources[locale];
 export const getShowcase = (locale: Locale) => showcase[locale];
+export const getTemplates = (locale: Locale) => templates[locale];

@@ -1,6 +1,6 @@
 # Decisions
 
-Status: active. Last reviewed: 2026-12-24. Revisit a record when the code contradicts it or its
+Status: active. Last reviewed: 2026-12-31. Revisit a record when the code contradicts it or its
 recorded cost stops being acceptable; supersede with a new dated entry instead of rewriting history.
 
 This file records implementation decisions that are not obvious from `DESIGN.md`, the code or git
@@ -133,7 +133,9 @@ same id to `Field`.
 `Select.Value` receives the selected value. bdesign renders `String(value)` (or the placeholder),
 so option values must be strings. This is recorded in `Select.meta.json`.
 
-## D17 — Visual baselines are macOS, keyed by macOS major version
+## D17 — Visual baselines are macOS, keyed by macOS major version (superseded by D53)
+
+**Superseded by D53 (2026-12-31).** Baselines now run on pinned Linux Chromium; retained as history.
 
 Playwright screenshots depend on font rendering. The `visual` CI job runs on `macos-latest` and
 uses the system Chrome channel, matching how the committed baselines were produced.
@@ -1014,3 +1016,19 @@ loop, or a third consumer package needs shared pipelines.
   `Copied`/`Copy failed` on compact move to accessible-name, status and label-stability
   assertions; D47's visible failed-label requirement now applies to page-level only; a
   `data-copy-label` hook is added so geometry tests measure the real label.
+
+## D53 — Visual baselines are Linux Chromium with pinned fonts (2026-12-31)
+
+- **Choice:** Playwright runs bundled Chromium on Ubuntu 24.04 with `fonts-noto-cjk`,
+  `fonts-liberation`, `fonts-dejavu-core`, `fonts-dejavu-mono` and `fonts-urw-base35`; committed
+  baselines use `*-chromium.png`, keyed only by project name. Regenerate them with
+  `pnpm build && pnpm docs:build`, then inside that environment run
+  `pnpm --filter @pterosaurscannotfly/docs exec playwright test e2e/visual.spec.ts --update-snapshots`;
+  CI's `visual` job uses the same image, browser and fonts.
+- **Alternative:** keep macOS `system Chrome` baselines keyed by macOS major version (D17); or
+  commit per-OS baseline sets across platforms.
+- **Reason:** the visual CI job and baseline generation are pinned to one Linux environment, so
+  font metrics match between author and runner; OS-keyed macOS sets added maintenance without
+  matching CI.
+- **Cost:** contributors on macOS or Windows cannot regenerate committed baselines with identical
+  glyph metrics locally; they need the pinned Linux environment or CI artifacts.

@@ -1,8 +1,12 @@
 packages:
   - "packages/*"
   - "apps/*"
+  - "templates/*"
 
 allowBuilds:
   esbuild: true
   "@parcel/watcher": true
   "@tailwindcss/oxide": true
+
+minimumReleaseAgeExclude:
+  - katex@0.19.5

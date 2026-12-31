@@ -13,7 +13,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 const TASKS: Omit<TaskItem, "status">[] = [
   { id: "read", title: "阅读同步 helper", file: "src/lib/sync.ts" },
@@ -79,10 +79,7 @@ export const TaskFlow = () => {
                   items={items}
                 />
                 {finished ? (
-                  <Markdown
-                    streaming={step === TASKS.length && !controller.reducedMotion}
-                    caret={false}
-                  >
+                  <Markdown streaming={step === TASKS.length && !controller.reducedMotion}>
                     {
                       "重试请求现在都走 `src/lib/sync.ts` 中的共享 helper；hook 与回归测试也已更新。"
                     }

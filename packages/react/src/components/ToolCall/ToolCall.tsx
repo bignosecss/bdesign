@@ -8,11 +8,13 @@ import { Trace } from "../Trace/Trace";
 export type ToolCallProps = {
   /** One-line tool call label shown in the trigger row. Required. */
   title: string;
-  /** Tool status shown by the status mark and screen-reader suffix. Defaults to "queued". */
+  /** Tool status used for the title shimmer, error tone and screen-reader suffix. Defaults to "queued". */
   status?: ToolStatus;
   /** Optional trailing metadata rendered at the end of the trigger row. */
   meta?: ReactNode;
-  /** Optional decorative leading icon; replaces the default status mark when provided. */
+  /** Optional inline summary rendered after a dot, e.g. a path or result count. */
+  summary?: ReactNode;
+  /** Optional semantic leading icon, e.g. a real tool or skill glyph. */
   icon?: ReactNode;
   /** Expandable evidence shown in the flat detail body. */
   children?: ReactNode;
@@ -36,6 +38,7 @@ export function ToolCall({
   title,
   status = "queued",
   meta,
+  summary,
   icon,
   children,
   defaultOpen,
@@ -50,6 +53,7 @@ export function ToolCall({
       title={title}
       status={status}
       meta={meta}
+      summary={summary}
       icon={icon}
       defaultOpen={defaultOpen}
       open={open}

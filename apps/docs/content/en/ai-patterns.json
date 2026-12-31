@@ -26,7 +26,7 @@
       "slug": "research-answer",
       "title": "Research and answer",
       "category": "Research",
-      "summary": "Ask why a checkout deploy got slow; the agent runs three ordered research steps as flat ToolTimeline rows, then streams a cited Markdown answer with a bash CodeBlock and a collapsible Sources line.",
+      "summary": "Ask why a checkout deploy got slow; the agent runs three ordered research steps inside a WorkLog, folds them into one quiet summary once the answer starts, then streams a cited Markdown answer with a bash CodeBlock and a collapsible Sources line.",
       "demoName": "ResearchAnswer",
       "elements": [
         {
@@ -40,6 +40,10 @@
         {
           "component": "CodeBlock",
           "role": "Renders the fenced bash deploy command inside the final Markdown answer."
+        },
+        {
+          "component": "ComposerLane",
+          "role": "Keeps the overlay lane transparent above the composer shell and opaque only below it so transcript text meets only the composer surface."
         },
         {
           "component": "InlineCitation",
@@ -63,11 +67,15 @@
         },
         {
           "component": "Sources",
-          "role": "Collapses the cited source into a Trace line headed “Sources” with meta “1 source” that expands to the link."
+          "role": "Collapses the cited source into a text-only Trace line headed “Sources” with the inline summary “1 source”, expanding to the link."
         },
         {
           "component": "ToolTimeline",
-          "role": "Renders the three ordered research steps as flat rows with a working heading, active-row shimmer and tense changes."
+          "role": "Renders the three ordered research steps as flat text-only rows with active-row shimmer and tense changes."
+        },
+        {
+          "component": "WorkLog",
+          "role": "Wraps the research ToolTimeline: open with “Running step 1 of 3” while working, auto-collapses to “Researched in 3 steps” when the answer starts, and expands on demand to reveal the flat rows."
         }
       ],
       "decisions": [],
@@ -75,27 +83,27 @@
         {
           "state": "Researching",
           "trigger": "Stage enters view, or Play is pressed under reduced motion.",
-          "copy": "ToolTimeline heading “Running step 1 of 3”; “Searching build logs” runs with title shimmer while “Read deploy history” and “Check recent changes” stay queued."
+          "copy": "WorkLog is open with title “Running step 1 of 3”; “Searching build logs” runs with title shimmer while “Read deploy history” and “Check recent changes” stay queued."
         },
         {
           "state": "Gathering evidence",
           "trigger": "Each transition advances the next tool row.",
-          "copy": "Headings move through “Running step 2 of 3” and “Running step 3 of 3”; rows become “Searched build logs”, “Read deploy history” and “Checked recent changes”, then the heading reads “Researched in 3 steps”."
+          "copy": "WorkLog title moves through “Running step 2 of 3” and “Running step 3 of 3”; rows settle as “Searched build logs”, “Read deploy history” and “Checked recent changes”; once the answer starts, WorkLog becomes done and auto-collapses to “Researched in 3 steps”."
         },
         {
           "state": "Answering",
           "trigger": "All three steps finish and the answer starts streaming.",
-          "copy": "Markdown streams “The slowdown started with the 14:05 deploy, which rebuilt the checkout cache from scratch.” with blur-in on new words and InlineCitation “1”; the Sources line is not shown yet."
+          "copy": "WorkLog is collapsed to its single summary row; Markdown streams “The slowdown started with the 14:05 deploy, which rebuilt the checkout cache from scratch.” with blur-in on new words and InlineCitation “1”; the Sources line is not shown yet."
         },
         {
           "state": "Done",
           "trigger": "The final transition commits the complete answer.",
-          "copy": "Markdown adds the bullets “Cold starts pushed checkout p95 from 2.1 s to 6.8 s” and “The next deploy can skip the rebuild:” plus the bash CodeBlock “npm run deploy -- --warm-cache”; Sources shows “Sources” with meta “1 source” and the streaming state ends."
+          "copy": "Markdown adds the bullets “Cold starts pushed checkout p95 from 2.1 s to 6.8 s” and “The next deploy can skip the rebuild:” plus the bash CodeBlock “npm run deploy -- --warm-cache”; Sources shows “Sources” with summary “1 source” and the streaming state ends."
         },
         {
           "state": "Reduced motion",
           "trigger": "The system prefers reduced motion.",
-          "copy": "Play and Next step advance instantly; no ToolTimeline row-in, shimmer, blur-in or markdown-flash; the full rows, answer and Sources line still render at each step."
+          "copy": "Play and Next step advance instantly; WorkLog changes state without shimmer or height animation, no ToolTimeline row-in, blur-in or markdown-flash; expanding the summary still shows the full rows, answer and Sources line."
         }
       ],
       "whenToUse": "The answer depends on ordered tool evidence and one or two sources the reader can open without leaving the thread.",
@@ -328,7 +336,7 @@
       "slug": "long-task",
       "title": "Long task with artifact",
       "category": "Artifacts",
-      "summary": "A multi-step task runs as flat ToolTimeline rows under a working heading; when it finishes, a checklist opens in ArtifactPanel while the overlay composer and chat stay usable.",
+      "summary": "A multi-step task runs as flat ToolTimeline rows inside a WorkLog; when it finishes the summary collapses, a checklist opens in ArtifactPanel while the overlay composer and chat stay usable.",
       "demoName": "LongTaskWithArtifact",
       "elements": [
         {
@@ -361,7 +369,11 @@
         },
         {
           "component": "ToolTimeline",
-          "role": "Renders the three ordered task rows as flat lines under a “Working for Ns” or “Finished in 3 steps” heading, with shimmer on the active row."
+          "role": "Renders the three ordered task rows as flat text-only lines with shimmer on the active row."
+        },
+        {
+          "component": "WorkLog",
+          "role": "Groups the task ToolTimeline: open with “Working for Ns” while running and auto-collapses to “Finished in 3 steps” once complete, with the rows available on expand."
         }
       ],
       "decisions": [
@@ -374,17 +386,17 @@
         {
           "state": "Working",
           "trigger": "Stage enters view, or Play is pressed under reduced motion.",
-          "copy": "ToolTimeline heading “Working for 1s”; “Reading source notes” runs with title shimmer while “Draft checklist items” and “Format the artifact” stay queued."
+          "copy": "WorkLog is open with title “Working for 1s”; “Reading source notes” runs with title shimmer while “Draft checklist items” and “Format the artifact” stay queued."
         },
         {
           "state": "Advancing",
           "trigger": "Each task step completes.",
-          "copy": "Headings move to “Working for 2s” and “Working for 3s”; rows settle as “Read source notes”, “Drafted checklist items” and “Formatted the artifact” as each step finishes."
+          "copy": "WorkLog title moves to “Working for 2s” and “Working for 3s”; rows settle as “Read source notes”, “Drafted checklist items” and “Formatted the artifact” as each step finishes."
         },
         {
           "state": "Finished",
           "trigger": "All three steps finish.",
-          "copy": "Heading reads “Finished in 3 steps”; ArtifactPanel opens in push mode with “Launch checklist”, the caption “Prepared from 4 launch notes.” and four items; Markdown reads “The launch checklist is ready in the artifact panel.” and focus stays in the chat."
+          "copy": "WorkLog becomes done “Finished in 3 steps” and auto-collapses to one summary row; ArtifactPanel opens in push mode with “Launch checklist”, the caption “Prepared from 4 launch notes.” and four items; Markdown reads “The launch checklist is ready in the artifact panel.” and focus stays in the chat."
         },
         {
           "state": "Closed",
@@ -399,7 +411,7 @@
         {
           "state": "Reduced motion",
           "trigger": "The system prefers reduced motion.",
-          "copy": "Play and Next step advance instantly; the panel opens and closes without translate motion or a View Transition, and explicit open or close still moves focus."
+          "copy": "Play and Next step advance instantly; WorkLog collapses without height animation and the panel opens or closes without translate motion or a View Transition, while explicit open or close still moves focus."
         }
       ],
       "whenToUse": "A task produces a document, code or image that deserves more room than a chat bubble while the conversation remains useful.",
@@ -427,7 +439,7 @@
       "slug": "failure-retry",
       "title": "Failure and retry",
       "category": "Recovery",
-      "summary": "A changelog sync fails halfway; a flat ToolTimeline row turns error, the partial Markdown stays in Message's error state, and inline Retry resumes only the failed step when the user asks.",
+      "summary": "A changelog sync fails halfway; the WorkLog turns error and stays open static with a flat ToolTimeline row in error tone, the partial Markdown stays in Message’s error state, and inline Retry resumes only the failed step when the user asks.",
       "demoName": "FailureAndRetry",
       "elements": [
         {
@@ -456,7 +468,11 @@
         },
         {
           "component": "ToolTimeline",
-          "role": "Renders the two sync steps as flat rows; the failed row turns error and reads “Couldn't generate release notes” while the heading summarizes the failure."
+          "role": "Renders the two sync steps as flat text-only rows; the failed row turns error and reads “Couldn't generate release notes”."
+        },
+        {
+          "component": "WorkLog",
+          "role": "Wraps the sync ToolTimeline: running open, error stays open and static with an error title, finished auto-collapses to a single summary row."
         }
       ],
       "decisions": [
@@ -469,27 +485,27 @@
         {
           "state": "Running",
           "trigger": "Stage enters view, or Play is pressed under reduced motion.",
-          "copy": "ToolTimeline heading “Running step 2 of 2”; “Read the changelog” is done and “Generating release notes” runs with title shimmer."
+          "copy": "WorkLog is open with title “Running step 2 of 2”; “Read the changelog” is done and “Generating release notes” runs with title shimmer."
         },
         {
           "state": "Failed",
           "trigger": "The second step fails; the stage pauses at its manual gate.",
-          "copy": "Heading reads “Failed after 2 steps”; the error row reads “Couldn't generate release notes”; Message state error shows the alert “Response failed”, an inline Retry button and partial Markdown “I found 4 changes since v0.5.2 and started writing the release notes.”"
+          "copy": "WorkLog switches to error and stays open with static title “Failed after 2 steps”; the error row reads “Couldn't generate release notes”; Message state error shows the alert “Response failed”, an inline Retry button and partial Markdown “I found 4 changes since v0.5.2 and started writing the release notes.”"
         },
         {
           "state": "Retrying",
           "trigger": "The user presses Retry. Nothing retries automatically.",
-          "copy": "Heading reads “Retrying step 2 of 2”; the second row runs “Generating release notes” with shimmer; Message state streaming shows the partial note plus “Picking up where it stopped…” with blur-in on new words."
+          "copy": "WorkLog returns to running with title “Retrying step 2 of 2”; the second row runs “Generating release notes” with shimmer; Message state streaming shows the partial note plus “Picking up where it stopped…” with blur-in on new words."
         },
         {
           "state": "Done",
           "trigger": "The retried step completes.",
-          "copy": "Heading reads “Synced in 2 steps”; the row reads “Wrote release notes”; Markdown shows “Synced the changelog and drafted the release notes.” and “The notes cover 4 fixes and 1 performance improvement since v0.5.2.” with markdown-flash."
+          "copy": "WorkLog becomes done “Synced in 2 steps” and auto-collapses; the row reads “Wrote release notes”; Markdown shows “Synced the changelog and drafted the release notes.” and “The notes cover 4 fixes and 1 performance improvement since v0.5.2.” with markdown-flash."
         },
         {
           "state": "Reduced motion",
           "trigger": "The system prefers reduced motion.",
-          "copy": "Play and Next step advance instantly; the retry gate still waits for Retry; shimmer, blur-in and markdown-flash stay off while the full text appears at once."
+          "copy": "Play and Next step advance instantly; the retry gate still waits for Retry; WorkLog changes state without height animation, and shimmer, blur-in and markdown-flash stay off while the full text appears at once."
         }
       ],
       "whenToUse": "A recoverable tool failure interrupts an answer, and the user should decide whether to spend another attempt.",
@@ -721,7 +737,7 @@
       "slug": "coding-agent",
       "title": "Coding agent",
       "category": "Coding",
-      "summary": "Ask for a code change; the agent reasons in a flat Trace, writes a Plan and pauses for approval, edits files on a ToolTimeline, runs tests in Terminal, then streams a Markdown summary with a tsx CodeBlock.",
+      "summary": "Ask for a code change; the agent shows a quiet text-only Reasoning row, writes a Plan and pauses for approval outside WorkLog, groups file edits and tests in WorkLog, then streams a Markdown summary with a tsx CodeBlock.",
       "demoName": "CodingAgent",
       "elements": [
         {
@@ -754,7 +770,7 @@
         },
         {
           "component": "Plan",
-          "role": "Lists the four ordered planning steps as bare status rows under a flat “Plan” Trace with a done-count summary."
+          "role": "Lists the four ordered planning steps under a text-only “Plan” Trace row with a done-count summary."
         },
         {
           "component": "PromptInput",
@@ -762,19 +778,23 @@
         },
         {
           "component": "Reasoning",
-          "role": "Opens as a flat Trace while thinking with title shimmer, shows two thinking steps, then collapses to “Thought for 3 seconds”."
+          "role": "Shows a text-only “Thought” row with a first-line preview while thinking and settles quietly with the same preview, without a status glyph."
         },
         {
           "component": "Terminal",
-          "role": "Runs pnpm test src/sync inside a flat Trace with streamed output while running and command copy."
+          "role": "Runs pnpm test src/sync inside a flat text-only Trace with streamed output while running and command copy."
         },
         {
           "component": "ToolTimeline",
-          "role": "Renders file work as flat rows with “Editing file 1 of 2” → “Edited 2 files” headings and active-row shimmer."
+          "role": "Renders file work as flat text-only rows inside WorkLog with shimmer on the active row."
         },
         {
           "component": "Trace",
-          "role": "Provides the flat row, status mark and body behind Reasoning, Plan and Terminal."
+          "role": "Provides the text-only flat row, optional summary and body behind Reasoning, Plan and Terminal."
+        },
+        {
+          "component": "WorkLog",
+          "role": "Groups file edits and the test Terminal: open while editing, auto-collapses to “Worked for 3s” when finished; Plan, Confirmation and Reasoning stay outside so decisions remain visible."
         }
       ],
       "decisions": [
@@ -787,37 +807,37 @@
         {
           "state": "Thinking",
           "trigger": "Stage enters view, or Play is pressed under reduced motion.",
-          "copy": "Reasoning opens with “Thinking through the sync banner”, two thinking steps and title shimmer; the composer overlays the bottom of the surface."
+          "copy": "Reasoning shows “Thought” with the preview “Check where the failed banner lives and whether a retry callback already exists.” and title shimmer; the composer overlays the bottom of the surface."
         },
         {
           "state": "Plan ready",
           "trigger": "The first two transitions finish.",
-          "copy": "Reasoning collapses to “Thought for 3 seconds” with three steps; Plan appears as a flat Trace row “Plan” with meta “0 of 4 steps done” and four queued steps; Confirmation shows “Apply the plan and run the tests?” and “Edits SyncStatus and its test, then runs pnpm test src/sync.” with Apply plan and Stop."
+          "copy": "Reasoning settles to a quiet text-only row; Plan appears as a text-only Trace row “Plan” with meta “0 of 4 steps done” and four queued steps; Confirmation shows “Apply the plan and run the tests?” and “Edits SyncStatus and its test, then runs pnpm test src/sync.” with Apply plan and Stop."
         },
         {
           "state": "Approved",
           "trigger": "Apply plan is pressed and the approve-plan gate releases.",
-          "copy": "Confirmation reports “Plan approved — editing files”; the next transition reveals ToolTimeline with heading “Editing file 1 of 2” and the first file row running, while Plan marks its first step running."
+          "copy": "Confirmation reports “Plan approved — editing files”; the next transition reveals WorkLog open with title “Editing file 1 of 2” and the first file row running inside its ToolTimeline, while Plan marks its first step running."
         },
         {
           "state": "Editing and tests",
           "trigger": "Each transition after approval.",
-          "copy": "Headings move to “Editing file 2 of 2” then “Edited 2 files”; Plan advances to “2 of 4 steps done” and “3 of 4 steps done”; Terminal appears streaming “RUN  v3.2.4 /app” and the first passing test, then commits “Tests  3 passed (3)”."
+          "copy": "WorkLog title moves to “Editing file 2 of 2” then “Edited 2 files”; Plan advances to “2 of 4 steps done” and “3 of 4 steps done”; Terminal appears inside WorkLog streaming “RUN  v3.2.4 /app” and the first passing test, then commits “Tests  3 passed (3)”."
         },
         {
           "state": "Summary",
           "trigger": "The last transition completes.",
-          "copy": "Plan reads “4 of 4 steps done”; Reasoning, Plan and Terminal remain the three Trace rows; Markdown shows “Added a Retry button to the failed sync banner.”, two bullets and the tsx CodeBlock."
+          "copy": "WorkLog becomes done “Worked for 3s” and auto-collapses to one row; Plan reads “4 of 4 steps done”; Reasoning and Plan remain as quiet text-only rows; Markdown shows “Added a Retry button to the failed sync banner.”, two bullets and the tsx CodeBlock."
         },
         {
           "state": "Stopped",
           "trigger": "Stop is pressed at the approve-plan gate.",
-          "copy": "Confirmation reports “Stopped — no files changed”; ToolTimeline and Terminal never render; Plan stays at “0 of 4 steps done”; the final Markdown reads “Stopped before editing — no files changed.”"
+          "copy": "Confirmation reports “Stopped — no files changed”; WorkLog, ToolTimeline and Terminal never render; Plan stays at “0 of 4 steps done”; the final Markdown reads “Stopped before editing — no files changed.”"
         },
         {
           "state": "Reduced motion",
           "trigger": "The system prefers reduced motion.",
-          "copy": "No shimmer, row-in, blur, markdown-flash or trace reveal; Play and Next step advance instantly and the approve-plan gate still waits for Apply plan or Stop."
+          "copy": "No shimmer, row-in, blur, markdown-flash or trace reveal; WorkLog changes state without height animation; Play and Next step advance instantly and the approve-plan gate still waits for Apply plan or Stop."
         }
       ],
       "whenToUse": "A change request needs more than one agent step: visible reasoning, an ordered plan with an approval decision, file edits, a shell test run and a summary.",
@@ -1169,7 +1189,7 @@
         {
           "state": "Expanded or collapsed",
           "trigger": "The user activates a Subagent row.",
-          "copy": "Its child ToolTimeline expands or collapses under the left hairline; the row chevron follows the state."
+          "copy": "Its child ToolTimeline expands or collapses aligned under the row title; the row chevron follows the state."
         },
         {
           "state": "Reduced motion",
@@ -1431,7 +1451,7 @@
         },
         {
           "component": "TestResults",
-          "role": "Lists each test with a status icon, screen-reader status word, duration, failure output and the rerun action."
+          "role": "Lists each test with a muted status glyph, screen-reader status word, duration, failure output and the rerun action."
         },
         {
           "component": "Trace",
@@ -1441,7 +1461,7 @@
       "decisions": [
         {
           "title": "Failure lives on its row",
-          "body": "The assertion output stays under the failed test row in monospace error text; the TestResults summary and Trace meta carry the result without hiding which test failed."
+          "body": "The assertion output stays under the failed test row aligned with the test name in monospace error text; the TestResults summary and Trace meta carry the result without hiding which test failed."
         },
         {
           "title": "Rerun in place",
@@ -1740,7 +1760,7 @@
       "decisions": [
         {
           "title": "Restore sits on the checkpoint row",
-          "body": "The saved Checkpoint row carries the only Restore action; once restored it switches to the success icon and the Restored word while the action disappears."
+          "body": "The saved Checkpoint row carries the only Restore action; once restored it switches to the brightened icon and the Restored word while the action disappears."
         },
         {
           "title": "Rollback removes post-checkpoint work",
@@ -1761,7 +1781,7 @@
         {
           "state": "Restored",
           "trigger": "The user presses Restore or the second transition auto-restores.",
-          "copy": "Checkpoint switches to the success icon with the Restored word and no button; the edit Trace and Markdown disappear and a system notice reads “Restored the checkpoint and undid 3 file edits.”"
+          "copy": "Checkpoint switches to the brightened icon with the Restored word and no button; the edit Trace and Markdown disappear and a system notice reads “Restored the checkpoint and undid 3 file edits.”"
         },
         {
           "state": "Reduced motion",
@@ -1823,7 +1843,7 @@
         },
         {
           "component": "Task",
-          "role": "Lists concrete work items with bare status marks, file chips, a progress summary and collapse control."
+          "role": "Lists concrete work items with muted status marks, file chips, a progress summary and collapse control."
         }
       ],
       "decisions": [
@@ -1833,7 +1853,7 @@
         },
         {
           "title": "One collapsible summary",
-          "body": "The Task heading collapses to a single progress row while each item keeps a bare status mark and an accessible status word."
+          "body": "The Task heading collapses to a single progress row while each item keeps a muted status mark and an accessible status word."
         }
       ],
       "states": [

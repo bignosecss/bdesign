@@ -103,7 +103,7 @@ describe("StreamingText", () => {
     expect(blurSpans(container)[0]).toHaveClass("bds-chat-blur-in");
     expect(blurSpans(container)[0]).toHaveAttribute("data-stream-blur");
     expect(blurSpans(container)[0]?.style.getPropertyValue("--bds-chat-blur-delay")).toBe("0ms");
-    expect(container.querySelector("[data-chat-caret]")).not.toBeNull();
+    expect(container.querySelector("[data-chat-caret]")).toBeNull();
     const firstUnit = unitSpans(container)[0];
 
     rerender(<StreamingText variant="blur-in" text="Hello world" streaming />);
@@ -126,7 +126,7 @@ describe("StreamingText", () => {
       "again",
     ]);
     expect(unitSpans(container)[1]).not.toHaveAttribute("data-stream-blur");
-    expect(container.querySelector("[data-chat-caret]")).not.toBeNull();
+    expect(container.querySelector("[data-chat-caret]")).toBeNull();
   });
 
   it("staggers new units, compresses the step to the backlog cap, and floors it at 4ms", () => {
@@ -221,15 +221,6 @@ describe("StreamingText", () => {
     expect(blurSpans(container).map((span) => span.textContent)).toEqual(["world"]);
   });
 
-  it("omits the blur-in caret when caret is false", () => {
-    const { container } = render(
-      <StreamingText variant="blur-in" text="Hello world" streaming caret={false} />,
-    );
-
-    expect(blurSpans(container).map((span) => span.textContent)).toEqual(["Hello ", "world"]);
-    expect(container.querySelector("[data-chat-caret]")).toBeNull();
-  });
-
   it("shows text immediately without blur under reduced motion", async () => {
     mockReducedMotion(true);
     const { container, rerender } = render(
@@ -239,7 +230,7 @@ describe("StreamingText", () => {
     await waitFor(() => expect(blurSpans(container)).toHaveLength(0));
     expect(container.querySelector(".bds-chat-blur-in")).toBeNull();
     expect(container.textContent).toBe("Hello world");
-    expect(container.querySelector("[data-chat-caret]")).not.toBeNull();
+    expect(container.querySelector("[data-chat-caret]")).toBeNull();
 
     rerender(<StreamingText variant="blur-in" text="Hello world again" streaming />);
     expect(blurSpans(container)).toHaveLength(0);

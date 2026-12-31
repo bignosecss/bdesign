@@ -13,7 +13,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 const TASKS: Omit<TaskItem, "status">[] = [
   { id: "read", title: "Read the sync helper", file: "src/lib/sync.ts" },
@@ -73,10 +73,7 @@ export const TaskFlow = () => {
               <div className="flex w-full flex-col gap-2">
                 <Task label="Refactor tasks" heading="Refactor sync pipeline" items={items} />
                 {finished ? (
-                  <Markdown
-                    streaming={step === TASKS.length && !controller.reducedMotion}
-                    caret={false}
-                  >
+                  <Markdown streaming={step === TASKS.length && !controller.reducedMotion}>
                     {
                       "Retry requests now go through the shared helper in `src/lib/sync.ts`; the hook and regression test are updated."
                     }

@@ -14,7 +14,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 const LIMIT = 128000;
 
@@ -108,7 +108,7 @@ export const ContextBudget = () => {
                   meta={compacted ? `已用 ${contextPercent(stage.used)}%` : undefined}
                 />
                 {step >= 1 ? (
-                  <Markdown flash streaming={streaming} caret={false}>
+                  <Markdown flash streaming={streaming}>
                     {
                       "变慢始于 **14:05 的部署**，它从头重建了结账缓存。\n\n冷启动把 `p95` 从 2.1 s 推到 6.8 s。"
                     }

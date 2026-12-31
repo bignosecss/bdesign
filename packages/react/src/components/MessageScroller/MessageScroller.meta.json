@@ -21,16 +21,18 @@
   ],
   "variants": {},
   "states": {
-    "stickToBottom": "新消息到达或重渲染后自动滚到底部；用户向上滚轮、触摸上滑或滚出 40px 阈值时立即放手。",
+    "stickToBottom": "新消息到达或重渲染后自动滚到底部；内容与视口尺寸变化（含异步内容和 composer inset 变化）也通过 ResizeObserver 重新贴底；用户向上滚轮、触摸上滑或滚出 40px 阈值时立即放手。",
     "jump": "离开底部后 Jump to latest 按钮可聚焦并可点击操作；回到阈值内时重新 inert 并淡出。",
-    "composer-inset": "内容底部使用 var(--chat-composer-inset, 0px) 预留浮层 composer 高度；stickToBottom 时叠加 Jump to latest 的 3rem，按钮 bottom 同步上移。",
+    "composer-inset": "内容底部使用 var(--chat-composer-inset, 0px) 精确预留浮层 composer 高度，不叠加额外留白；Jump to latest 按钮 bottom 仍上移到 composer 上方 0.5rem。",
     "reduced-motion": "Jump to latest 的滚动使用 instant，按钮淡入淡出过渡移除。"
   },
   "limits": {
     "label": "label 必填，成为 role=region 的无障碍名称。",
     "threshold": "距底部 40px 内视为贴底；向上滚动后停止自动跟随。",
     "scrollbar": "保留原生滚动条；滚动区域可 Tab 聚焦并带 focus-visible 焦点环。",
-    "inset": "未设置 --chat-composer-inset 时按 0px 处理，原有间距不变；该变量由 Chat 的 overlay composer 测量并写入。"
+    "inset": "未设置 --chat-composer-inset 时按 0px 处理，原有间距不变；该变量由 Chat 的 overlay composer 测量并写入。贴底时最后一条内容只与 composer 保留容器自身的内边距，避免出现大块空白。",
+    "gutter": "横向 gutter 必须加在滚动内容内部，不要加在滚动容器本身；滚动区域应铺满内容面板到视口边缘，使原生滚动条像页面滚动一样贴在窗口右缘。",
+    "resize": "stickToBottom 下观察内容 border-box 与滚动视口；异步内容、字体或 composer inset 引起的高度变化会重新贴底，读者离开底部后不再抢回滚动。"
   },
   "aliases": ["message list", "chat scroll region", "stick to bottom"],
   "replaces": ["手写 div overflow-y-auto + 滚动监听"],

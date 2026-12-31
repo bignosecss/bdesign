@@ -1,0 +1,66 @@
+{
+  "name": "Sidebar",
+  "category": "Navigation",
+  "status": "stable",
+  "since": "0.9.0",
+  "description": "覆盖式侧栏布局与导航原语：受控展开/收起、折叠图标栏交叉淡入、可拖拽与键盘调整宽度、滚动边缘渐隐，以及带渐隐标题、悬停滚动、操作层与行内重命名的会话行。",
+  "whenToUse": "构建聊天或工作台侧栏：需要一个可收起的会话/导航栏、可调宽度的桌面边栏，以及可复用的会话行交互时。",
+  "whenNotToUse": [
+    {
+      "case": "只是页面顶部或局部的横向标签导航",
+      "useInstead": "Tabs"
+    },
+    {
+      "case": "一次性的模态导航菜单",
+      "useInstead": "Dialog 或 Menu"
+    },
+    {
+      "case": "只需要一个普通纵向链接列表",
+      "useInstead": "原生 nav + 链接"
+    }
+  ],
+  "variants": {},
+  "parts": {
+    "SidebarPanel": "展开态侧栏的表面容器；也用于移动端导航 Dialog 内。",
+    "SidebarHeader": "顶部品牌与操作行，默认高 56px、水平内边距 12px、目标间距 8px。",
+    "SidebarList": "可滚动导航区域（nav），带 scroll-driven 顶部/底部渐隐；label 必填作为无障碍名称。",
+    "SidebarItem": "单条会话/导航行：激活面、导航色到主文字色、超长标题右侧渐隐与悬停/聚焦 marquee、右侧操作层、双击/F2 行内重命名与焦点恢复。",
+    "SidebarFooter": "底部操作区域，默认 padding 12px/8px/4px。",
+    "SidebarRail": "收起态图标栏的内部纵向布局：顶部与底部两组操作，两端对齐。"
+  },
+  "states": {
+    "open": "展开：面板可见并接收焦点/指针，折叠轨道隐藏且 inert；主内容按当前宽度右移。",
+    "collapsed": "收起：面板隐藏且 inert，图标栏显示；主内容按 collapsedWidth 右移。",
+    "resizing": "调整宽度：桌面端显示 16px 拖拽热区与跟随指针的细线高亮，禁止布局过渡；拖拽中 body 标记 bd-sidebar-resizing。",
+    "editing": "行内重命名：行保持 40px 几何与 raised 背景，输入框无边框并整段选中；Enter/失焦提交，Escape 取消；Enter/Escape 后焦点回到行按钮。",
+    "marquee": "长标题：静止时右侧渐隐；精细指针悬停或行聚焦时在 3–8 秒内线性循环滚动，reduced motion 下保持静止。",
+    "reduced-motion": "展开/收起、行过渡、重命名和 marquee 位移全部移除；面板与图标栏直接切换。"
+  },
+  "limits": {
+    "controlled": "open 与 width 均为受控值；组件不保存展开状态、宽度或持久化，overlay 布局的 transition 由 --bd-sidebar-edge 驱动。",
+    "resize": "仅在 open、提供 resizeLabel 与 onWidthChange 时渲染分隔条；双击恢复 defaultWidth，Arrow 键 ±16px、Shift+Arrow ±32px，Home/End 到 min/max。",
+    "overlay": "桌面端（≥48rem）侧栏绝对定位覆盖主内容，主内容通过 margin-left 使用同一宽度变量，配合 clip-path 揭示与外部 FLIP 动画；移动端隐藏桌面侧栏，改用 Dialog 包裹 SidebarPanel。",
+    "pointer-events": "收起的面板与展开时的轨道均 inert 且不可点击；行操作层仅在 hover/focus-within 或粗指针下显示。",
+    "rename": "editing 为受控状态；onRename 收到去空白后的非空标题，空值或 Escape 调用 onCancelRename，由调用方退出编辑态。",
+    "marquee": "标题溢出由 ResizeObserver 实测；重复标题使用 aria-hidden，滚动距离为内容宽度 + 32px。",
+    "persistence": "本地存储键、i18n 文案与侧栏业务内容由应用层负责；Sidebar 只提供结构与交互原语。"
+  },
+  "aliases": ["侧边栏", "app sidebar", "conversation sidebar", "sidebar rail"],
+  "replaces": ["手写绝对定位侧栏 + clip/flip 动画 + 自建 resize handle"],
+  "example": "<Sidebar open={open} width={width} resizeLabel=\"Resize sidebar\" panel={<SidebarPanel><SidebarHeader>…</SidebarHeader><SidebarList label=\"Conversations\"><ul><SidebarItem itemId=\"a\" title=\"Chat\" active onSelect={select} /></ul></SidebarList></SidebarPanel>} rail={<SidebarRail>…</SidebarRail>}>{children}</Sidebar>",
+  "tokens": [
+    "--surface-page",
+    "--surface-default",
+    "--surface-raised",
+    "--content-primary",
+    "--content-navigation",
+    "--border-default",
+    "--border-strong",
+    "--focus-ring",
+    "--motion-panel-duration",
+    "--motion-panel-timing-function",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function"
+  ],
+  "counterExample": "<Sidebar open width={w} panel={<SidebarPanel />} />（缺少 children 主内容时布局无法组成完整工作区）"
+}

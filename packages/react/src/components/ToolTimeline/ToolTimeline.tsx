@@ -2,16 +2,16 @@
 
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
-import { TOOL_STATUS_LABEL, ToolStatusMark, type ToolStatus } from "../../lib/chat-shared";
+import { TOOL_STATUS_LABEL, type ToolStatus } from "../../lib/chat-shared";
 
 export type ToolTimelineItem = {
   /** Stable item key. */
   id: string;
   /** Tool call label shown in the row. */
   title: string;
-  /** Tool status shown by the status mark. Defaults to "queued". */
+  /** Tool status used for the title shimmer, error tone and screen-reader suffix. Defaults to "queued". */
   status?: ToolStatus;
-  /** Optional decorative leading icon; replaces the default status mark when provided. */
+  /** Optional semantic leading icon, e.g. a real tool or skill glyph. */
   icon?: ReactNode;
   /** Optional trailing metadata. */
   meta?: ReactNode;
@@ -32,7 +32,8 @@ function titleTone(status: ToolStatus) {
   if (status === "running") {
     return "bds-chat-shimmer-text motion-safe:animate-chat-shimmer motion-reduce:animate-none";
   }
-  return status === "error" ? "text-error-base" : "text-content-primary";
+  if (status === "error") return "text-error-base";
+  return status === "queued" ? "text-content-tertiary" : "text-content-secondary";
 }
 
 function iconTone(status: ToolStatus) {
@@ -41,15 +42,16 @@ function iconTone(status: ToolStatus) {
 }
 
 /**
- * A flat ordered tool log: each row pairs a bare status mark or optional tool
- * icon with its label. New rows use the row-in token, and the running row
- * carries the title shimmer.
+ * A flat ordered tool log: text-only rows by default, with an optional
+ * semantic tool icon. New rows use the row-in token, and the running row
+ * carries the title shimmer. Completed rows stay quiet; errors take the error
+ * tone; state words stay available to assistive technology.
  */
 export function ToolTimeline({ label, heading, items, className }: ToolTimelineProps) {
   return (
     <div className={cn("flex w-full min-w-0 flex-col gap-1.5", className)}>
       {heading ? (
-        <p aria-live="polite" className="text-caption text-content-secondary tabular-nums">
+        <p aria-live="polite" className="text-body-sm text-content-secondary tabular-nums">
           {heading}
         </p>
       ) : null}
@@ -60,7 +62,7 @@ export function ToolTimeline({ label, heading, items, className }: ToolTimelineP
             <li
               key={item.id}
               data-status={itemStatus}
-              className="flex min-h-7 min-w-0 items-center gap-2 rounded-md py-1 text-body-sm motion-safe:animate-chat-row-in"
+              className="flex min-h-7 min-w-0 items-center gap-2 rounded-md py-1 text-body-md motion-safe:animate-chat-row-in"
             >
               {item.icon ? (
                 <span
@@ -72,15 +74,13 @@ export function ToolTimeline({ label, heading, items, className }: ToolTimelineP
                 >
                   {item.icon}
                 </span>
-              ) : (
-                <ToolStatusMark status={itemStatus} />
-              )}
+              ) : null}
               <span className={cn("min-w-0 flex-1 truncate", titleTone(itemStatus))}>
                 {item.title}
                 <span className="sr-only"> — {TOOL_STATUS_LABEL[itemStatus]}</span>
               </span>
               {item.meta ? (
-                <span className="shrink-0 whitespace-nowrap text-caption text-content-secondary">
+                <span className="shrink-0 whitespace-nowrap text-body-sm text-content-tertiary tabular-nums">
                   {item.meta}
                 </span>
               ) : null}

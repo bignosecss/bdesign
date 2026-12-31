@@ -1,0 +1,53 @@
+/*
+ * Rich assistant content shared by Markdown and CodeBlock:
+ *   - KaTeX stylesheet and math display overflow containment
+ *   - Shiki token variables mapped to semantic tokens for syntax highlighting
+ *   - Mermaid diagram container sizing
+ *
+ * Colors resolve through bdesign semantic tokens so light and dark themes
+ * switch without re-tokenizing or re-rendering the surrounding surfaces.
+ */
+@import "katex/dist/katex.min.css";
+
+@layer components {
+  [data-code-block] {
+    --shiki-foreground: var(--content-primary);
+    --shiki-token-keyword: var(--accent-text);
+    --shiki-token-constant: var(--warning-base);
+    --shiki-token-string: var(--success-base);
+    --shiki-token-string-expression: var(--success-base);
+    --shiki-token-comment: var(--content-tertiary);
+    --shiki-token-function: var(--info-base);
+    --shiki-token-parameter: var(--content-primary);
+    --shiki-token-punctuation: var(--content-secondary);
+    --shiki-token-link: var(--accent-text);
+    --shiki-token-inserted: var(--success-base);
+    --shiki-token-deleted: var(--error-base);
+    --shiki-token-changed: var(--warning-base);
+  }
+
+  [data-code-line] {
+    display: block;
+    min-height: 1lh;
+  }
+
+  .katex-display {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* Vertical padding keeps superscripts and limits inside the scroll clip box. */
+    padding-block: calc(var(--spacing-sm) + var(--spacing-xs));
+  }
+
+  [data-markdown-diagram] {
+    display: flex;
+    max-width: 100%;
+    justify-content: center;
+    overflow-x: auto;
+  }
+
+  [data-markdown-diagram] svg {
+    max-width: 100%;
+    height: auto;
+  }
+}

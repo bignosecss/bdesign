@@ -10,7 +10,7 @@ export const licenseUrl = "https://github.com/bignosecss/bdesign/blob/main/LICEN
 export type NavMatch = { exact?: string[]; prefixes?: string[]; exclude?: string[] };
 
 export type PrimaryNavItem = NavMatch & {
-  id: "docs" | "components" | "foundations";
+  id: "docs" | "components" | "foundations" | "templates";
   href: string;
   label: string;
 };
@@ -25,6 +25,7 @@ const conversationPaths = [
   "/docs/components/chat",
   "/docs/components/checkpoint",
   "/docs/components/code-block",
+  "/docs/components/composer-lane",
   "/docs/components/confirmation",
   "/docs/components/context",
   "/docs/components/diff",
@@ -52,6 +53,7 @@ const conversationPaths = [
   "/docs/components/tool-call",
   "/docs/components/tool-timeline",
   "/docs/components/trace",
+  "/docs/components/work-log",
 ];
 
 export const conversationComponentPaths: readonly string[] = conversationPaths;
@@ -71,6 +73,7 @@ const NAV_MATCHES: Record<PrimaryNavItem["id"], NavMatch> = {
     ],
   },
   foundations: { prefixes: ["/docs/foundations"] },
+  templates: { prefixes: ["/templates"] },
 };
 
 /** Main navigation shared by the header and mobile menu. */

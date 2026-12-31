@@ -14,7 +14,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 import { CopyButton } from "@/components/copy-button";
 
 const FRAMES: StackFrame[] = [
@@ -78,7 +78,12 @@ export const StackTraceFlow = () => {
                     error={ERROR_TEXT}
                     frames={FRAMES}
                     action={
-                      <CopyButton text={TRACE_PLAIN} label="Copy trace" ariaLabel="Copy trace" />
+                      <CopyButton
+                        iconOnly
+                        text={TRACE_PLAIN}
+                        label="Copy trace"
+                        ariaLabel="Copy trace"
+                      />
                     }
                   />
                 ) : null}
@@ -90,7 +95,7 @@ export const StackTraceFlow = () => {
                   />
                 ) : null}
                 {fixed ? (
-                  <Markdown streaming={step === 3 && !controller.reducedMotion} caret={false}>
+                  <Markdown streaming={step === 3 && !controller.reducedMotion}>
                     {
                       "Guarded the empty payload before reading `sync` in `retrySync`; the sync suite passes."
                     }

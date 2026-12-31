@@ -10,6 +10,7 @@ export const ReasoningSteps = () => {
       <Reasoning
         title="Thinking through the fix"
         status="thinking"
+        preview={"Identify the failed banner state."}
         open={open}
         onOpenChange={setOpen}
         steps={[
@@ -26,6 +27,7 @@ export const ReasoningSteps = () => {
       <Reasoning
         title={"Thought for 3\u00a0seconds"}
         status="done"
+        preview={"Reuse the existing retry callback."}
         defaultOpen
         steps={[
           { id: "reuse", text: "Reuse the existing retry callback without new request state." },

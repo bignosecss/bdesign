@@ -14,7 +14,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 const ITEMS: SuggestionItem[] = [
   {
@@ -118,11 +118,7 @@ export const SuggestionPrompts = () => {
                       title={running ? "正在思考你的提示…" : "已回答"}
                       status={running ? "running" : "done"}
                     />
-                    {answered ? (
-                      <Markdown streaming={streaming} caret={false}>
-                        {answer}
-                      </Markdown>
-                    ) : null}
+                    {answered ? <Markdown streaming={streaming}>{answer}</Markdown> : null}
                   </div>
                 </Message>
               </>

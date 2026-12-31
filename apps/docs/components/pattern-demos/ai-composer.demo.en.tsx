@@ -13,6 +13,7 @@ import {
   type PromptInputQueuedItem,
 } from "@bdesign-react/PromptInput";
 import { StatusIndicator } from "@bdesign-react/StatusIndicator";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bdesign-react/Tooltip";
 import { Trace } from "@bdesign-react/Trace";
 import { Fragment, useEffect, useState } from "react";
 import {
@@ -20,7 +21,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 function PaperclipIcon() {
   return (
@@ -283,15 +284,24 @@ export const Composer = () => {
                 disabled={loading}
                 error={awaitingRetry ? "The message could not be sent. Try again." : undefined}
                 toolbar={
-                  <IconButton
-                    label="Add attachment"
-                    variant="ghost"
-                    size="sm"
-                    onClick={addAttachment}
-                    disabled={loading || generating || attachments.length >= FILES.length}
-                  >
-                    <PaperclipIcon />
-                  </IconButton>
+                  <Tooltip>
+                    <TooltipTrigger
+                      disabled={loading || generating || attachments.length >= FILES.length}
+                      render={
+                        <IconButton
+                          label="Add attachment"
+                          variant="ghost"
+                          size="sm"
+                          className="text-content-navigation hover:text-content-primary focus-visible:text-content-primary"
+                          onClick={addAttachment}
+                          disabled={loading || generating || attachments.length >= FILES.length}
+                        />
+                      }
+                    >
+                      <PaperclipIcon />
+                    </TooltipTrigger>
+                    <TooltipContent>Add attachment</TooltipContent>
+                  </Tooltip>
                 }
                 toolbarEnd={
                   <ModelSelector
@@ -379,7 +389,6 @@ export const Composer = () => {
                         failed: "Copy failed",
                         ariaLabel: "Copy code",
                       }}
-                      caret={false}
                     >
                       {partialText}
                     </Markdown>
@@ -434,7 +443,6 @@ export const Composer = () => {
                             failed: "Copy failed",
                             ariaLabel: "Copy code",
                           }}
-                          caret={false}
                         >
                           {itemFull ? followUpFull(item) : followUpLead(item)}
                         </Markdown>

@@ -15,7 +15,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 const TRANSITIONS = [{ delay: 900 }, { delay: 1900 }, { delay: 1900 }];
 
@@ -132,7 +132,7 @@ export const TestResultsFlow = () => {
                   items={items}
                 />
                 {passedAll ? (
-                  <Markdown streaming={step === 3 && !controller.reducedMotion} caret={false}>
+                  <Markdown streaming={step === 3 && !controller.reducedMotion}>
                     {"已在同步请求外加上重试保护并重新运行测试套件。"}
                   </Markdown>
                 ) : null}

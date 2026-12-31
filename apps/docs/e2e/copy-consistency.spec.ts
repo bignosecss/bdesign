@@ -193,14 +193,84 @@ test.describe("copy controls share one contract", () => {
 
     await page.goto("/docs/components/terminal/", { waitUntil: "networkidle" });
     const packageCopy = page.locator("[data-terminal] button[data-copy-state]").first();
-    const packageLabel = packageCopy.locator("[data-copy-label]");
-    const packageIdle = (await packageLabel.textContent()) ?? "";
+    expect(await packageCopy.locator("[data-copy-label]").count()).toBe(0);
     await packageCopy.click();
     await expect(packageCopy).toHaveAttribute("data-copy-state", "failed");
-    await expect(packageLabel).toHaveText(packageIdle);
     await expect(packageCopy).not.toContainText("Copy failed");
     expect(await settledColor(packageCopy)).toBe(colors.error);
+    expect(await packageCopy.locator("svg circle").count()).toBeGreaterThanOrEqual(1);
     expect(await packageCopy.isEnabled()).toBe(true);
+  });
+
+  test("compact copy controls keep their md-state layer through copied and pressed states", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const alphaOf = (color: string) => Number(color.match(/\/\s*([\d.]+)\)/)?.[1] ?? 1);
+    await page.goto("/docs/components/code-block/", { waitUntil: "networkidle" });
+    const copy = page.locator(`${COMPACT}:visible`).first();
+    await copy.scrollIntoViewIfNeeded();
+    const read = () =>
+      copy.evaluate((node) => ({
+        layer: getComputedStyle(node, "::after").backgroundColor,
+        background: getComputedStyle(node).backgroundColor,
+      }));
+    await copy.hover();
+    await page.waitForTimeout(220);
+    const idleHover = await read();
+    expect(alphaOf(idleHover.layer)).toBeGreaterThan(0.05);
+    expect(idleHover.background).toBe("rgba(0, 0, 0, 0)");
+    const box = await copy.boundingBox();
+    expect(box).not.toBeNull();
+    if (!box) return;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(220);
+    const pressed = await read();
+    expect(alphaOf(pressed.layer)).toBeGreaterThan(alphaOf(idleHover.layer) + 0.02);
+    await page.mouse.up();
+    await expect(copy).toHaveAttribute("data-copy-state", "copied");
+    await page.waitForTimeout(220);
+    const copiedHover = await read();
+    expect(alphaOf(copiedHover.layer)).toBeGreaterThan(0.05);
+    expect(copiedHover.background).toBe("rgba(0, 0, 0, 0)");
+  });
+
+  test("code header copy actions keep equal top and right optical insets", async ({ page }) => {
+    await page.goto("/docs/components/code-block/", { waitUntil: "networkidle" });
+    const iconInset = await page
+      .locator("[data-code-block] button[data-copy-size='compact']")
+      .first()
+      .evaluate((button) => {
+        const block = button.closest("[data-code-block]") as HTMLElement;
+        const icon = button.querySelector("svg") as SVGElement;
+        const blockRect = block.getBoundingClientRect();
+        const iconRect = icon.getBoundingClientRect();
+        return {
+          top: +(iconRect.top - blockRect.top).toFixed(1),
+          right: +(blockRect.right - iconRect.right).toFixed(1),
+        };
+      });
+    expect(Math.abs(iconInset.top - iconInset.right)).toBeLessThanOrEqual(1);
+    expect(iconInset.top).toBeGreaterThanOrEqual(14);
+    expect(iconInset.top).toBeLessThanOrEqual(16);
+
+    const docsBlock = page.locator("[data-docs-code-block]").first();
+    await expect(docsBlock).toBeVisible();
+    const labelInset = await docsBlock.evaluate((block) => {
+      const button = block.querySelector("button[data-copy-size='compact']") as HTMLElement;
+      const icon = button.querySelector("svg") as SVGElement;
+      const label = button.querySelector("[data-copy-label]") as HTMLElement;
+      const blockRect = block.getBoundingClientRect();
+      const iconRect = icon.getBoundingClientRect();
+      const labelRect = label.getBoundingClientRect();
+      return {
+        top: +(iconRect.top - blockRect.top).toFixed(1),
+        right: +(blockRect.right - labelRect.right).toFixed(1),
+      };
+    });
+    expect(Math.abs(labelInset.top - labelInset.right)).toBeLessThanOrEqual(2);
   });
 
   test("page-level copy buttons keep Button md geometry and role ink while sharing labels and glyphs", async ({

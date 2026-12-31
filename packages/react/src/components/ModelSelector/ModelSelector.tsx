@@ -113,12 +113,16 @@ export function ModelSelector({
             variant="ghost"
             size="sm"
             disabled={disabled}
-            className={cn("max-w-full gap-1.5", className)}
+            className={cn(
+              "h-10 max-w-full gap-1.5 px-2.5 text-label-md text-content-navigation",
+              "hover:text-content-primary focus-visible:text-content-primary",
+              className,
+            )}
           />
         }
       >
         <span className="min-w-0 truncate">{visible}</span>
-        <ChevronIcon className="size-3 shrink-0 text-content-secondary" />
+        <ChevronIcon className="size-3 shrink-0" />
       </MenuTrigger>
       <MenuContent aria-label={label} align="start" collisionPadding={8} className="min-w-48">
         {hasModels ? (

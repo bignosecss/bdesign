@@ -3,6 +3,8 @@ import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import {
   cssTypographyOffences,
+  exportedValueNames,
+  namedImportsFromModule,
   rawTypographyOffences,
   sourceRuleOffences,
 } from "./check-context.mjs";
@@ -112,4 +114,35 @@ test("check-context CLI passes on the repository", () => {
   );
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /context check passed:/);
+});
+
+test("component export mapping reads declarations and re-exports but skips type-only names", () => {
+  const source = `
+export function Card() {}
+export const CardHeader = () => null;
+export { CardTitle, type CardProps, CardFooter as Footer } from "./Card";
+export type { CardVariant };
+`;
+  assert.deepEqual([...exportedValueNames(source)].sort(), [
+    "Card",
+    "CardHeader",
+    "CardTitle",
+    "Footer",
+  ]);
+});
+
+test("template import mapping keeps value imports and ignores type-only specifiers", () => {
+  const source = `
+import { Chat, type ChatMessage, IconButton as Action } from "@pterosaurscannotfly/bdesign-react";
+import type { WorkLogStatus } from "@pterosaurscannotfly/bdesign-react";
+import {
+  type PromptInputAttachment,
+  Tooltip,
+  TooltipTrigger,
+} from "@pterosaurscannotfly/bdesign-react";
+`;
+  assert.deepEqual(
+    [...namedImportsFromModule(source, "@pterosaurscannotfly/bdesign-react")].sort(),
+    ["Chat", "IconButton", "Tooltip", "TooltipTrigger"],
+  );
 });

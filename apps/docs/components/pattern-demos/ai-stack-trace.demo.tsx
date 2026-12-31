@@ -14,7 +14,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 import { CopyButton } from "@/components/copy-button";
 
 const FRAMES: StackFrame[] = [
@@ -76,7 +76,14 @@ export const StackTraceFlow = () => {
                     error={ERROR_TEXT}
                     frames={FRAMES}
                     meta="3 帧"
-                    action={<CopyButton text={TRACE_PLAIN} label="复制堆栈" ariaLabel="复制堆栈" />}
+                    action={
+                      <CopyButton
+                        iconOnly
+                        text={TRACE_PLAIN}
+                        label="复制堆栈"
+                        ariaLabel="复制堆栈"
+                      />
+                    }
                   />
                 ) : null}
                 {step >= 2 ? (
@@ -87,7 +94,7 @@ export const StackTraceFlow = () => {
                   />
                 ) : null}
                 {fixed ? (
-                  <Markdown streaming={step === 3 && !controller.reducedMotion} caret={false}>
+                  <Markdown streaming={step === 3 && !controller.reducedMotion}>
                     {"在 `retrySync` 读取 `sync` 前增加了空负载保护；同步测试套件已通过。"}
                   </Markdown>
                 ) : null}

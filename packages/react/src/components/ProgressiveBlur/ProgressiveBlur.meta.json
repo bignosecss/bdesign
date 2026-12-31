@@ -1,0 +1,37 @@
+{
+  "name": "ProgressiveBlur",
+  "category": "Overlays",
+  "status": "stable",
+  "since": "0.9.0",
+  "description": "贴边的渐进模糊层：五层按 0.5px→8px 递增的 backdrop-filter 带与一层页面色 scrim 叠加，让滚动内容在头部或底部边缘逐渐柔化而不是被硬线裁断。",
+  "whenToUse": "把半透明或浮动的 header / footer 叠在可滚动内容上，希望内容从边缘柔和淡出时。",
+  "whenNotToUse": [
+    {
+      "case": "需要真正遮住内容、阻止内容出现在区域下方",
+      "useInstead": "不透明表面（surface.page）或 ComposerLane 的底部条带"
+    },
+    {
+      "case": "一次性的元素入场或淡入效果",
+      "useInstead": "opacity / blur-in 的动效"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "top": "默认：从顶部边缘向下淡出，高度 5.5rem，适合滚动到 header 下方。",
+    "bottom": "从底部边缘向上淡出，适合固定 footer 或底部操作区。",
+    "reduced-motion": "静态视觉层，不包含动画；reduced motion 下保持不变。"
+  },
+  "limits": {
+    "parent": "需要放在 position: relative（或其他定位上下文）的容器内；组件自身 position: absolute、inset-inline: 0，并默认固定在 top 0（或 bottom 0）。",
+    "layers": "固定五层 0.5 / 1 / 2 / 4 / 8px 模糊与 100 / 88 / 68 / 48 / 30% 的渐隐终点；每层用 mask-image 线性渐隐到 transparent。",
+    "scrim": "scrim 使用 surface.page：0% 不透明、38% 混合 72% 不透明、100% 透明；不跟随主题以外的背景色。",
+    "pointer": "aria-hidden 且 pointer-events: none，不会拦截下方内容的点击或悬停。",
+    "decorative": "纯装饰；需要文字对比时由上方 header 自身的表面或文字承担。",
+    "overlay": "覆盖式 header 的正文顶部安全距离由滚动区顶部 padding 与内容列顶部 padding 组成（模板中 8 + 64 = 72px）；顶部 5.5rem（88px）模糊层只负责柔化穿过的内容，不代替间距，也不得让跳转目标落入 header 下。"
+  },
+  "aliases": ["渐进模糊", "progressive blur", "scroll edge blur", "top fade"],
+  "replaces": ["手写多层 backdrop-filter + mask 的顶部模糊"],
+  "example": "<div className=\"relative overflow-hidden\"><div className=\"overflow-y-auto\">…</div><ProgressiveBlur /></div>",
+  "tokens": ["--surface-page"],
+  "counterExample": "<ProgressiveBlur />（直接放在页面根节点且没有定位上下文时，会铺满整个视口顶部）"
+}

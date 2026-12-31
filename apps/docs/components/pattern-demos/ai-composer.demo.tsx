@@ -13,6 +13,7 @@ import {
   type PromptInputQueuedItem,
 } from "@bdesign-react/PromptInput";
 import { StatusIndicator } from "@bdesign-react/StatusIndicator";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bdesign-react/Tooltip";
 import { Trace } from "@bdesign-react/Trace";
 import { Fragment, useEffect, useState } from "react";
 import {
@@ -20,7 +21,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 function PaperclipIcon() {
   return (
@@ -280,15 +281,24 @@ export const Composer = () => {
                 disabled={loading}
                 error={awaitingRetry ? "消息发送失败，请重试。" : undefined}
                 toolbar={
-                  <IconButton
-                    label="添加附件"
-                    variant="ghost"
-                    size="sm"
-                    onClick={addAttachment}
-                    disabled={loading || generating || attachments.length >= FILES.length}
-                  >
-                    <PaperclipIcon />
-                  </IconButton>
+                  <Tooltip>
+                    <TooltipTrigger
+                      disabled={loading || generating || attachments.length >= FILES.length}
+                      render={
+                        <IconButton
+                          label="添加附件"
+                          variant="ghost"
+                          size="sm"
+                          className="text-content-navigation hover:text-content-primary focus-visible:text-content-primary"
+                          onClick={addAttachment}
+                          disabled={loading || generating || attachments.length >= FILES.length}
+                        />
+                      }
+                    >
+                      <PaperclipIcon />
+                    </TooltipTrigger>
+                    <TooltipContent>添加附件</TooltipContent>
+                  </Tooltip>
                 }
                 toolbarEnd={
                   <ModelSelector
@@ -368,7 +378,6 @@ export const Composer = () => {
                         failed: "复制失败",
                         ariaLabel: "复制代码",
                       }}
-                      caret={false}
                     >
                       {partialText}
                     </Markdown>
@@ -419,7 +428,6 @@ export const Composer = () => {
                             failed: "复制失败",
                             ariaLabel: "复制代码",
                           }}
-                          caret={false}
                         >
                           {itemFull ? followUpFull(item) : followUpLead(item)}
                         </Markdown>

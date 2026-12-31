@@ -3,7 +3,7 @@
   "category": "Conversation",
   "status": "stable",
   "since": "0.8.0",
-  "description": "子 Agent 任务的扁平 Trace 行：分叉图标、状态、标题、agent meta、尾部动作与可折叠的返回工作或结果。",
+  "description": "子 Agent 任务的扁平 Trace 行：带语义分叉图标、状态、标题、agent meta、尾部动作与可折叠的返回工作或结果。",
   "whenToUse": "主线程把一项独立任务委派给子 Agent 时，用一行显示委派任务、运行状态、角色或工具计数，展开查看子线程的工作或返回结果。",
   "whenNotToUse": [
     {
@@ -21,12 +21,12 @@
   ],
   "variants": {},
   "states": {
-    "queued": "等待：分叉图标，标题用次要色，sr-only 补全 Queued。",
-    "running": "执行中：标题带 shimmer，分叉图标用次要色；reduced motion 下 shimmer 静止。",
-    "done": "完成：分叉图标回到次要色，标题为次要色。",
+    "queued": "等待：分叉图标用 content.tertiary，标题用次要色，sr-only 补全 Queued。",
+    "running": "执行中：标题带 shimmer，分叉图标用 content.secondary；reduced motion 下 shimmer 静止。",
+    "done": "完成：分叉图标回到 content.tertiary，标题保持次要色。",
     "error": "失败：分叉图标与标题使用 error 色。",
     "collapsed": "默认折叠，只显示一行任务标题、meta 与可选动作。",
-    "expanded": "展开内容缩进在左侧细线下，只有 opacity / translate 过渡。",
+    "expanded": "展开内容与行标题左对齐，只有 opacity / translate 过渡。",
     "reduced-motion": "chevron、面板与 shimmer 全部静止但状态文字仍可读。"
   },
   "limits": {
@@ -40,12 +40,9 @@
   "example": "<Subagent title=\"Audit the auth middleware\" status=\"running\" meta=\"Explore agent · 4 tool calls\" defaultOpen>…</Subagent>",
   "counterExample": "<Subagent title=\"Audit auth\" status=\"running\" action={<button>Open</button>}>{/* action 不能放在 trigger 内 */}</Subagent>",
   "tokens": [
-    "--surface-muted",
-    "--border-default",
     "--content-primary",
     "--content-secondary",
     "--content-tertiary",
-    "--success-base",
     "--error-base",
     "--focus-ring",
     "--rounded-md",

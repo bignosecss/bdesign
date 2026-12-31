@@ -5,7 +5,7 @@ import { expectNoA11yViolations } from "../../test/axe";
 import { Trace } from "./Trace";
 
 describe("Trace", () => {
-  it("renders flat rows with bare marks and shimmers only the running title", () => {
+  it("renders flat text-only rows and shimmers only the running title", () => {
     const { container } = render(
       <div>
         <Trace title="Read the sync hook" status="done" meta="12 lines" />
@@ -15,7 +15,7 @@ describe("Trace", () => {
       </div>,
     );
 
-    expect(container.querySelectorAll("[data-tool-status-mark]")).toHaveLength(4);
+    expect(container.querySelectorAll("[data-tool-status-mark]")).toHaveLength(0);
     expect(container.querySelector(".rounded-full")).toBeNull();
     expect(container.querySelector("[data-trace]")).not.toHaveClass("rounded-lg");
 
@@ -26,17 +26,14 @@ describe("Trace", () => {
       "motion-safe:animate-chat-shimmer",
       "motion-reduce:animate-none",
     );
-    expect(running?.querySelector("svg")).toHaveClass(
-      "motion-safe:animate-chat-spin",
-      "motion-reduce:animate-none",
-    );
+    expect(running?.querySelector("svg")).toBeNull();
 
     const done = container.querySelector('[data-trace][data-status="done"]');
     expect(done?.querySelector(".bds-chat-shimmer-text")).toBeNull();
-    expect(done?.querySelector("[data-tool-status-mark] svg")).not.toBeNull();
+    expect(done?.querySelector("svg")).toBeNull();
   });
 
-  it("uses a provided icon in place of the default status glyph", () => {
+  it("uses a provided semantic icon", () => {
     render(
       <Trace
         title="Used 2 sources"
@@ -49,14 +46,15 @@ describe("Trace", () => {
     expect(document.querySelector("[data-tool-status-mark]")).toBeNull();
   });
 
-  it("expands and collapses its body from the keyboard", async () => {
+  it("renders an inline summary and expands its body from the keyboard", async () => {
     const { container } = render(
-      <Trace title="Read the sync hook" status="done" meta="12 lines">
+      <Trace title="思考" status="done" summary="先确认分页约定" meta="12 lines">
         <p>Reuses the retry callback.</p>
       </Trace>,
     );
 
-    const trigger = screen.getByRole("button", { name: /Read the sync hook/i });
+    const trigger = screen.getByRole("button", { name: /思考/i });
+    expect(screen.getByText("先确认分页约定")).toBeVisible();
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByText("Reuses the retry callback.")).not.toBeInTheDocument();
 
@@ -65,8 +63,8 @@ describe("Trace", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Reuses the retry callback.")).toBeInTheDocument();
     const body = container.querySelector("[data-trace-panel] > div");
-    expect(body).toHaveClass("border-l", "border-border-default", "pl-3");
-    expect(body).not.toHaveClass("border-t");
+    expect(body).toHaveClass("py-1", "pr-2", "text-body-md", "text-content-secondary");
+    expect(body).not.toHaveClass("border-l", "border-border-default", "pl-3");
 
     await userEvent.keyboard(" ");
     expect(trigger).toHaveAttribute("aria-expanded", "false");

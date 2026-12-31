@@ -14,7 +14,8 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
+import { jumpToRailTarget, transcriptTopInset } from "@/lib/rail-scroll";
 
 export const LongConversation = () => {
   const controller = useScriptedScenario(TRANSITIONS);
@@ -35,15 +36,16 @@ export const LongConversation = () => {
   const jumpToMessage = (index: number) => {
     const root = listRef.current;
     const region = root?.querySelector<HTMLElement>('[role="region"]');
+    const column = root?.querySelector<HTMLElement>("[data-transcript-column]");
     const target = root?.querySelector<HTMLElement>(`[data-rail-message="${index}"]`);
-    if (!region || !target) return;
-    const top =
-      target.getBoundingClientRect().top -
-      region.getBoundingClientRect().top +
-      region.scrollTop -
-      8;
+    if (!region || !column || !target) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    region.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
+    jumpToRailTarget(
+      region,
+      target,
+      transcriptTopInset(region, column),
+      reduced ? "auto" : "smooth",
+    );
   };
 
   // Runs after MessageScroller's stick-to-bottom effect on the jump render, so
@@ -81,38 +83,43 @@ export const LongConversation = () => {
               label="对话消息"
               stickToBottom
               jumpLabel="跳到最新"
-              className="h-full ps-2 pe-2 pointer-fine:ps-12 pointer-fine:sm:pe-12"
+              className="h-full"
             >
-              {RAIL_ITEMS.map((item, index) => {
-                const streaming = !controller.reducedMotion && step === index * 2 + 1;
-                const trace = RAIL_TRACES[index];
-                return (
-                  <div key={item.id} data-rail-message={index} className="flex flex-col gap-3">
-                    {step >= index * 2 ? (
-                      <Message from="user" label="用户消息">
-                        <Bubble>{item.user}</Bubble>
-                      </Message>
-                    ) : null}
-                    {step >= index * 2 + 1 && item.assistant ? (
-                      <Message from="assistant" label="助手消息">
-                        <div className="flex w-full flex-col gap-2">
-                          <Trace
-                            title={
-                              streaming
-                                ? (trace?.running ?? "正在思考…")
-                                : (trace?.done ?? "已回答")
-                            }
-                            status={streaming ? "running" : "done"}
-                          />
-                          <Markdown flash streaming={streaming} caret={false}>
-                            {item.assistant}
-                          </Markdown>
-                        </div>
-                      </Message>
-                    ) : null}
-                  </div>
-                );
-              })}
+              <div
+                data-transcript-column=""
+                className="flex flex-col gap-3 ps-2 pe-2 pointer-fine:ps-12 pointer-fine:sm:pe-12"
+              >
+                {RAIL_ITEMS.map((item, index) => {
+                  const streaming = !controller.reducedMotion && step === index * 2 + 1;
+                  const trace = RAIL_TRACES[index];
+                  return (
+                    <div key={item.id} data-rail-message={index} className="flex flex-col gap-3">
+                      {step >= index * 2 ? (
+                        <Message from="user" label="用户消息">
+                          <Bubble>{item.user}</Bubble>
+                        </Message>
+                      ) : null}
+                      {step >= index * 2 + 1 && item.assistant ? (
+                        <Message from="assistant" label="助手消息">
+                          <div className="flex w-full flex-col gap-2">
+                            <Trace
+                              title={
+                                streaming
+                                  ? (trace?.running ?? "正在思考…")
+                                  : (trace?.done ?? "已回答")
+                              }
+                              status={streaming ? "running" : "done"}
+                            />
+                            <Markdown flash streaming={streaming}>
+                              {item.assistant}
+                            </Markdown>
+                          </div>
+                        </Message>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
             </MessageScroller>
             <MessageRail
               label="对话消息轨道"

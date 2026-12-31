@@ -612,6 +612,118 @@ export const registry: RegistryEntry[] = [
     ]
   },
   {
+    "name": "SegmentedControl",
+    "slug": "segmented-control",
+    "category": "Forms",
+    "status": "stable",
+    "since": "0.9.0",
+    "description": "中性分段单选控件：把 2–5 个互斥选项放在一条圆角轨道里，选中项使用 surface.default 滑块与 elevation-sm，适合设置面板和紧凑控件行。",
+    "meta": {
+      "name": "SegmentedControl",
+      "category": "Forms",
+      "status": "stable",
+      "since": "0.9.0",
+      "description": "中性分段单选控件：把 2–5 个互斥选项放在一条圆角轨道里，选中项使用 surface.default 滑块与 elevation-sm，适合设置面板和紧凑控件行。",
+      "whenToUse": "在设置面板、弹出层或紧凑表单中选择 2–5 个互斥且需要一眼扫完的短选项时。",
+      "whenNotToUse": [
+        {
+          "case": "在同一对象下切换不同的视图内容",
+          "useInstead": "Tabs"
+        },
+        {
+          "case": "可多选、可移除或作为筛选条件",
+          "useInstead": "Chip"
+        },
+        {
+          "case": "选项超过 5 个或标签较长",
+          "useInstead": "Select"
+        },
+        {
+          "case": "只需要触发一次性动作",
+          "useInstead": "Button"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "selected": "选中项使用 bg-surface-default、text-content-primary 与 shadow-sm，靠中性层级而不是品牌色表达状态。",
+        "unselected": "未选中项透明底、text-content-secondary，hover 提升到 content.primary。",
+        "disabled": "整个控件或单个选项禁用时降低透明度并禁止点击。",
+        "focus": "原生 radio 通过 Tab 进入组，方向键切换选项；键盘焦点用 focus ring 标出当前项。",
+        "reduced-motion": "颜色变化直接生效，不做过渡。"
+      },
+      "limits": {
+        "label": "label 必填，渲染为 fieldset 内的视觉隐藏 legend，作为整组的无障碍名称。",
+        "options": "建议 2–5 个短标签；value 在组内必须唯一。",
+        "controlled": "value / onValueChange 受控，组件不保存内部状态。",
+        "keyboard": "原生 radio 语义：Tab 进入组，方向键在选项间移动并选择；Space 选择当前项。",
+        "touchTargetPx": 40
+      },
+      "aliases": [
+        "分段控件",
+        "Segmented control",
+        "segmented",
+        "radio group"
+      ],
+      "replaces": [
+        "手写 aria-pressed 按钮组",
+        "手写 fieldset + radio 样式"
+      ],
+      "example": "<SegmentedControl label=\"外观\" options={[{ value: \"system\", label: \"System\" }, { value: \"light\", label: \"Light\" }, { value: \"dark\", label: \"Dark\" }]} value={theme} onValueChange={setTheme} />",
+      "tokens": [
+        "--surface-muted",
+        "--surface-default",
+        "--content-primary",
+        "--content-secondary",
+        "--focus-ring",
+        "--rounded-full",
+        "--text-label-md",
+        "--elevation-sm-shadow",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function"
+      ],
+      "counterExample": "<SegmentedControl label=\"视图\" … />（切换不同视图内容用 Tabs）"
+    },
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Accessible name for the group; rendered as a visually hidden legend. Required."
+      },
+      {
+        "name": "options",
+        "type": "readonly SegmentedControlOption[]",
+        "required": true,
+        "description": "Two to five mutually exclusive options."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "description": "Selected option value; controlled."
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string) => void",
+        "required": true,
+        "description": "Called with the selected option value."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Disables the whole group."
+      }
+    ],
+    "demos": [
+      {
+        "name": "Appearance",
+        "code": "export const Appearance = () => {\n  const [theme, setTheme] = useState(\"system\");\n  const current = OPTIONS.find((option) => option.value === theme)?.label ?? theme;\n\n  return (\n    <div className=\"flex flex-col items-start gap-3\">\n      <SegmentedControl label=\"外观\" options={OPTIONS} value={theme} onValueChange={setTheme} />\n      <p role=\"status\" className=\"text-body-sm text-content-secondary\">\n        当前：{current}\n      </p>\n    </div>\n  );\n};"
+      }
+    ]
+  },
+  {
     "name": "Select",
     "slug": "select",
     "category": "Forms",
@@ -1596,7 +1708,7 @@ export const registry: RegistryEntry[] = [
       "variants": {},
       "states": {
         "stacked": "默认：children 与 composer 都在正常流中，按顺序排列并沿用 gap-3；不给 composerPlacement 时保持原有用法。",
-        "overlay": "覆盖：根元素为 relative；composer 通道在测到非零高度前留在正常流中（服务端与首帧不会盖住内容），测量后位于底部 inset-x-0 bottom-0 z-20 的绝对定位通道；通道 pointer-events-none，只有 composer 容器接收指针事件。"
+        "overlay": "覆盖：根元素为 relative；composer 通道在测到非零高度前留在正常流中（服务端与首帧不会盖住内容），测量后位于底部 inset-x-0 bottom-0 z-20 的绝对定位通道；通道本身 pointer-events-none，只有 composer 自身的交互表面（例如 PromptInput 的 shell）接收指针事件，通道上的透明区域不会拦截对话里的图标或文字。"
       },
       "limits": {
         "layout": "默认 stacked 仅提供 flex min-h-0 flex-col gap-3 的布局语义；overlay 在测量前按 stacked 排版，测量后把 composer 移出正常流；消息、滚动、输入与产物行为由各自组件负责。",
@@ -1638,11 +1750,11 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Conversation",
-        "code": "export const Conversation = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n\n  return (\n    <Chat className=\"w-full max-w-md\">\n      <MessageScroller label=\"Conversation\" className=\"h-64\">\n        <Message from=\"user\">\n          <Bubble>What is the strongest angle for Wrenfield?</Bubble>\n        </Message>\n        <Message\n          from=\"assistant\"\n          actions={\n            <>\n              <Button variant=\"text\" size=\"xs\">\n                Copy\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Retry\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                Good\n              </Button>\n            </>\n          }\n        >\n          Battery life is the strongest angle. I drafted three ads around it.\n        </Message>\n        <Message from=\"assistant\" state=\"streaming\">\n          Prompt volumes exceed 5,000 a week\n        </Message>\n      </MessageScroller>\n      <PromptInput\n        label=\"Message\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => setValue(\"\")}\n      />\n    </Chat>\n  );\n};"
+        "code": "export const Conversation = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n\n  return (\n    <Chat className=\"w-full max-w-md\">\n      <MessageScroller label=\"对话\" className=\"h-64\">\n        <Message from=\"user\">\n          <Bubble>Wrenfield 最有力的宣传角度是什么？</Bubble>\n        </Message>\n        <Message\n          from=\"assistant\"\n          actions={\n            <TooltipProvider>\n              <div className=\"-ms-1.5 flex items-center gap-1 pointer-coarse:ms-0\">\n                <Tooltip>\n                  <TooltipTrigger\n                    render={\n                      <IconButton\n                        label=\"复制\"\n                        variant=\"ghost\"\n                        size=\"sm\"\n                        className=\"size-7 pointer-coarse:size-11\"\n                      />\n                    }\n                  >\n                    <CopyIcon />\n                  </TooltipTrigger>\n                  <TooltipContent>复制</TooltipContent>\n                </Tooltip>\n                <Tooltip>\n                  <TooltipTrigger\n                    render={\n                      <IconButton\n                        label=\"重试\"\n                        variant=\"ghost\"\n                        size=\"sm\"\n                        className=\"size-7 pointer-coarse:size-11\"\n                      />\n                    }\n                  >\n                    <RetryIcon />\n                  </TooltipTrigger>\n                  <TooltipContent>重试</TooltipContent>\n                </Tooltip>\n                <Tooltip>\n                  <TooltipTrigger\n                    render={\n                      <IconButton\n                        label=\"不错\"\n                        variant=\"ghost\"\n                        size=\"sm\"\n                        className=\"size-7 pointer-coarse:size-11\"\n                      />\n                    }\n                  >\n                    <GoodIcon />\n                  </TooltipTrigger>\n                  <TooltipContent>不错</TooltipContent>\n                </Tooltip>\n              </div>\n            </TooltipProvider>\n          }\n        >\n          电池续航是最有力的角度。我围绕它起草了三条广告。\n        </Message>\n        <Message from=\"assistant\" state=\"streaming\">\n          每周提示量超过 5,000 次\n        </Message>\n      </MessageScroller>\n      <PromptInput\n        label=\"消息\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => setValue(\"\")}\n      />\n    </Chat>\n  );\n};"
       },
       {
         "name": "ConversationOverlay",
-        "code": "export const ConversationOverlay = () => {\n  const [value, setValue] = useState(\"\");\n\n  return (\n    <Chat\n      className=\"h-72 w-full max-w-md\"\n      composerPlacement=\"overlay\"\n      composer={\n        <PromptInput\n          label=\"消息\"\n          value={value}\n          onValueChange={setValue}\n          onSubmit={() => setValue(\"\")}\n        />\n      }\n    >\n      <MessageScroller label=\"对话\" stickToBottom className=\"min-h-0 flex-1\">\n        <Message from=\"user\">\n          <Bubble>Wrenfield 最有力的宣传角度是什么？</Bubble>\n        </Message>\n        <Message\n          from=\"assistant\"\n          actions={\n            <>\n              <Button variant=\"text\" size=\"xs\">\n                复制\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                重试\n              </Button>\n              <Button variant=\"text\" size=\"xs\">\n                不错\n              </Button>\n            </>\n          }\n        >\n          电池续航是最有力的角度。我围绕它起草了三条广告。\n        </Message>\n        <Message from=\"assistant\" state=\"streaming\">\n          每周提示量超过 5,000 次\n        </Message>\n      </MessageScroller>\n    </Chat>\n  );\n};"
+        "code": "export const ConversationOverlay = () => {\n  const [value, setValue] = useState(\"\");\n\n  return (\n    <Chat\n      className=\"h-72 w-full max-w-md\"\n      composerPlacement=\"overlay\"\n      composer={\n        <ComposerLane>\n          <PromptInput\n            label=\"消息\"\n            value={value}\n            onValueChange={setValue}\n            onSubmit={() => setValue(\"\")}\n          />\n        </ComposerLane>\n      }\n    >\n      <MessageScroller label=\"对话\" stickToBottom className=\"min-h-0 flex-1\">\n        <Message from=\"user\">\n          <Bubble>Wrenfield 最有力的宣传角度是什么？</Bubble>\n        </Message>\n        <Message\n          from=\"assistant\"\n          actions={\n            <TooltipProvider>\n              <div className=\"-ms-1.5 flex items-center gap-1 pointer-coarse:ms-0\">\n                <Tooltip>\n                  <TooltipTrigger\n                    render={\n                      <IconButton\n                        label=\"复制\"\n                        variant=\"ghost\"\n                        size=\"sm\"\n                        className=\"size-7 pointer-coarse:size-11\"\n                      />\n                    }\n                  >\n                    <CopyIcon />\n                  </TooltipTrigger>\n                  <TooltipContent>复制</TooltipContent>\n                </Tooltip>\n                <Tooltip>\n                  <TooltipTrigger\n                    render={\n                      <IconButton\n                        label=\"重试\"\n                        variant=\"ghost\"\n                        size=\"sm\"\n                        className=\"size-7 pointer-coarse:size-11\"\n                      />\n                    }\n                  >\n                    <RetryIcon />\n                  </TooltipTrigger>\n                  <TooltipContent>重试</TooltipContent>\n                </Tooltip>\n                <Tooltip>\n                  <TooltipTrigger\n                    render={\n                      <IconButton\n                        label=\"不错\"\n                        variant=\"ghost\"\n                        size=\"sm\"\n                        className=\"size-7 pointer-coarse:size-11\"\n                      />\n                    }\n                  >\n                    <GoodIcon />\n                  </TooltipTrigger>\n                  <TooltipContent>不错</TooltipContent>\n                </Tooltip>\n              </div>\n            </TooltipProvider>\n          }\n        >\n          电池续航是最有力的角度。我围绕它起草了三条广告。\n        </Message>\n        <Message from=\"assistant\" state=\"streaming\">\n          每周提示量超过 5,000 次\n        </Message>\n      </MessageScroller>\n    </Chat>\n  );\n};"
       }
     ]
   },
@@ -1652,13 +1764,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.8.0",
-    "description": "扁平对话检查点行：旗帜图标、标题、可选 meta 与恢复前的 Restore Button；恢复后显示成功色图标与已恢复文案。",
+    "description": "扁平对话检查点行：旗帜图标、标题、可选 meta 与恢复前的 Restore Button；恢复后图标提亮并显示已恢复文案。",
     "meta": {
       "name": "Checkpoint",
       "category": "Conversation",
       "status": "stable",
       "since": "0.8.0",
-      "description": "扁平对话检查点行：旗帜图标、标题、可选 meta 与恢复前的 Restore Button；恢复后显示成功色图标与已恢复文案。",
+      "description": "扁平对话检查点行：旗帜图标、标题、可选 meta 与恢复前的 Restore Button；恢复后图标提亮并显示已恢复文案。",
       "whenToUse": "Agent 即将改动文件或进入关键分支前保存可回退点，并让用户一键恢复到该检查点、丢弃之后的对话与改动时。",
       "whenNotToUse": [
         {
@@ -1676,8 +1788,8 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "saved": "已保存：中性旗帜图标与标题，传入 onRestore 时尾部显示 text Button。",
-        "restored": "已恢复：图标切换为 success 色，尾部只显示已恢复文字，不再显示 Restore。",
+        "saved": "已保存：旗帜图标用 content.tertiary，传入 onRestore 时尾部显示 text Button。",
+        "restored": "已恢复：图标提亮到 content.secondary，尾部只显示已恢复文字，不再显示 Restore。",
         "no-action": "未传 onRestore 时只显示只读检查点行。",
         "disabled": "恢复进行中时 Restore 按钮禁用并降低透明度。",
         "reduced-motion": "组件没有动画；reduced motion 下外观与交互一致。"
@@ -1701,7 +1813,6 @@ export const registry: RegistryEntry[] = [
       "tokens": [
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
         "--error-base",
         "--focus-ring",
         "--rounded-md",
@@ -1786,13 +1897,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.7.0",
-    "description": "带语言标签与复制按钮的代码块表面：固定宽度反馈、role=status 播报，可选行号，全部样式来自语义与排版 token。",
+    "description": "带语言标签与图标复制按钮的代码块表面：按语言用 Shiki 异步高亮令牌，复制按钮带 Tooltip 与固定尺寸反馈、role=status 播报，可选行号，全部样式来自语义与排版 token。",
     "meta": {
       "name": "CodeBlock",
       "category": "Conversation",
       "status": "stable",
       "since": "0.7.0",
-      "description": "带语言标签与复制按钮的代码块表面：固定宽度反馈、role=status 播报，可选行号，全部样式来自语义与排版 token。",
+      "description": "带语言标签与图标复制按钮的代码块表面：按语言用 Shiki 异步高亮令牌，复制按钮带 Tooltip 与固定尺寸反馈、role=status 播报，可选行号，全部样式来自语义与排版 token。",
       "whenToUse": "在回答或文档里展示一段围栏代码，并让读者复制原始代码不带上行号。",
       "whenNotToUse": [
         {
@@ -1810,16 +1921,19 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "idle": "未复制：复制按钮显示复制图标与标签。",
-        "copied": "复制成功：按钮切换为对勾与已复制标签，文字转为 accent 色，并通过 role=status 播报。",
-        "failed": "复制失败：按钮显示错误图标与复制失败标签并转为 error 色，保持可点击，并通过 role=status 播报。",
+        "idle": "未复制：复制图标按钮处于空闲态，悬停或聚焦显示 Tooltip。",
+        "copied": "复制成功：按钮切换为对勾，Tooltip 与 aria-label 更新为已复制，并通过 role=status 播报。",
+        "failed": "复制失败：按钮显示错误图标并转为 error 色，Tooltip 与 aria-label 更新为复制失败，保持可点击并通过 role=status 播报。",
         "line-numbers": "可选非选中行号列，aria-hidden 且不进入复制文本。",
-        "reduced-motion": "按钮颜色过渡移除，复制状态仍立刻更新。"
+        "reduced-motion": "按钮颜色过渡移除，复制状态仍立刻更新。",
+        "highlighted": "已高亮：Shiki 令牌颜色通过 --shiki-* 变量映射到语义 token；加载中、纯文本、未知语言或失败时渲染同一文本的纯代码，布局不变。"
       },
       "limits": {
-        "copy": "复制只写入 Async Clipboard API；失败必须同时给出可见失败标签、错误图标、error 色与 role=status 播报，不能只静默失败；成功反馈 2 秒、失败反馈 4 秒，重复点击重新计时。",
+        "copy": "复制只写入 Async Clipboard API；失败必须同时给出可见错误图标、error 色、Tooltip 文案与 role=status 播报，不能只静默失败；成功反馈 2 秒、失败反馈 4 秒，重复点击重新计时。",
         "line-numbers": "行号不进入复制文本，也不被辅助技术读取。",
-        "width": "复制按钮按 copy / copied / failed 三条文案中最宽的一条固定宽度，反馈期间不改变宽度、不禁用，重复点击会重置计时；传入自定义或本地化文案时让三条长度接近，避免空闲态残留空白。"
+        "width": "复制按钮是 28px 图标按钮，按 copy / copied / failed 状态切换图标与接入 Tooltip，不改变宽度、不禁用，重复点击会重置计时。",
+        "highlight": "语法高亮在客户端按需加载 Shiki（JavaScript regex 引擎），按 language 与 code 缓存令牌；不支持的标签或加载失败回退为纯文本。令牌颜色只引用语义 token，主题切换不重新分词。",
+        "header": "头部使用 py-2 ps-4 pe-2：28px 复制按钮的 14px 图标距顶部与右侧视觉效果均为 15px，语言标签左边距保持 16px。"
       },
       "aliases": [
         "code surface",
@@ -1846,7 +1960,14 @@ export const registry: RegistryEntry[] = [
         "--text-label-sm",
         "--font-mono",
         "--motion-state-change-duration",
-        "--motion-state-change-timing-function"
+        "--motion-state-change-timing-function",
+        "--content-tertiary",
+        "--success-base",
+        "--warning-base",
+        "--info-base",
+        "--surface-default",
+        "--rounded-md",
+        "--elevation-overlay-shadow"
       ]
     },
     "props": [
@@ -1871,6 +1992,13 @@ export const registry: RegistryEntry[] = [
         "description": "Show a non-selectable line-number gutter beside the code. Defaults to false."
       },
       {
+        "name": "highlight",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Syntax-highlight the code with the lazy Shiki tokenizer. Defaults to true;\nplain labels, unknown languages and load failures keep plain code."
+      },
+      {
         "name": "labels",
         "type": "CodeBlockLabels",
         "required": false,
@@ -1885,6 +2013,81 @@ export const registry: RegistryEntry[] = [
       {
         "name": "NumberedLines",
         "code": "export const NumberedLines = () => (\n  <div className=\"w-full max-w-md\">\n    <CodeBlock language=\"ts\" code={SAMPLE} lineNumbers />\n  </div>\n);"
+      }
+    ]
+  },
+  {
+    "name": "ComposerLane",
+    "slug": "composer-lane",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.9.0",
+    "description": "浮层 composer 的底部通道表面：外壳上方保持透明，让 transcript 内容只被 composer 自身的圆角表面遮挡；仅外壳下方一条 12px 条带使用 surface.page，且整个通道不接收指针事件。",
+    "meta": {
+      "name": "ComposerLane",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.9.0",
+      "description": "浮层 composer 的底部通道表面：外壳上方保持透明，让 transcript 内容只被 composer 自身的圆角表面遮挡；仅外壳下方一条 12px 条带使用 surface.page，且整个通道不接收指针事件。",
+      "whenToUse": "把 PromptInput 或其他 composer 以绝对定位悬浮在滚动 transcript 上方时，作为 composer 的外层通道容器。",
+      "whenNotToUse": [
+        {
+          "case": "composer 位于正常文档流中",
+          "useInstead": "直接使用 PromptInput，不需要浮层通道"
+        },
+        {
+          "case": "需要完整页面级滚动遮罩或顶部渐进模糊",
+          "useInstead": "ProgressiveBlur"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "transparent": "默认通道外壳上方完全透明，不绘制任何矩形背景。",
+        "strip": "仅底部 12px 条带使用 surface.page，遮住外壳下方可能露出的滚动内容。",
+        "rail": "rail / railEnd 在精细指针设备上为对话侧边轨道预留 3.5rem 内边距。"
+      },
+      "limits": {
+        "pointer-events": "通道本身 pointer-events: none；交互由其子元素（例如 PromptInput 的 shell）负责重新开启。",
+        "background": "只绘制底部条带；如果外层背景不是 surface.page，请通过 className 覆盖背景而不是改通道内部颜色。",
+        "inset": "配合 Chat overlay 与 MessageScroller 的 --chat-composer-inset 使用：滚动内容底部预留量必须等于通道高度。",
+        "rail": "rail / railEnd 只在 pointer: fine 下生效；railEnd 另要求视口至少 40rem。",
+        "alignment": "壳体左右边界必须与 transcript 文本列一致：通道横向 padding 需等于 MessageScroller 的 p-2（8px）加内容列内边距/轨道 gutter，max-width 应包含这些 padding；rail/railEnd 只预留 3.5rem 轨道 gutter，列内边距不同时需在 className 覆盖。",
+        "clearance": "默认顶部 padding 为 0.5rem（8px），与 MessageScroller 底部 p-2（8px）叠加成壳体上方 16px 留白；不要用 pt-0 清零，也不要再叠加额外留白带。"
+      },
+      "aliases": [
+        "composer lane",
+        "overlay composer lane",
+        "输入区通道"
+      ],
+      "replaces": [
+        "手写绝对定位底部通道 + 整块背景"
+      ],
+      "example": "<Chat composerPlacement=\"overlay\" composer={<ComposerLane className=\"mx-auto max-w-3xl\"><PromptInput … /></ComposerLane>}>…</Chat>",
+      "tokens": [
+        "--surface-page"
+      ],
+      "counterExample": "<div className=\"bg-surface-page\"><PromptInput … /></div>（整块矩形背景会在圆角外盖住 transcript 内容）"
+    },
+    "props": [
+      {
+        "name": "rail",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Reserve the transcript's left rail gutter on fine pointers."
+      },
+      {
+        "name": "railEnd",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Reserve the matching right gutter on fine pointers."
+      }
+    ],
+    "demos": [
+      {
+        "name": "OverlayComposer",
+        "code": "export const OverlayComposer = () => {\n  const [value, setValue] = useState(\"\");\n  const [sent, setSent] = useState<string | null>(null);\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <Chat\n        className=\"h-72 w-full overflow-hidden rounded-lg border border-border-default bg-surface-page\"\n        composerPlacement=\"overlay\"\n        composer={\n          <ComposerLane className=\"mx-auto w-full max-w-sm\">\n            <PromptInput\n              label=\"消息\"\n              placeholder=\"继续输入…\"\n              value={value}\n              onValueChange={setValue}\n              onSubmit={() => {\n                setSent(value.trim() || \"空消息\");\n                setValue(\"\");\n              }}\n            />\n          </ComposerLane>\n        }\n      >\n        <MessageScroller label=\"对话\" stickToBottom className=\"min-h-0 flex-1\">\n          {LINES.map((line, index) => (\n            <Message key={line} from={index % 2 === 0 ? \"user\" : \"assistant\"}>\n              {index % 2 === 0 ? <Bubble>{line}</Bubble> : line}\n            </Message>\n          ))}\n        </MessageScroller>\n      </Chat>\n      <p role=\"status\" className=\"text-body-sm text-content-secondary\">\n        {sent ? `已发送：${sent}` : \"通道上方透明，仅外壳与底部条带遮住滚动内容。\"}\n      </p>\n    </div>\n  );\n};"
       }
     ]
   },
@@ -2545,13 +2748,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.7.0",
-    "description": "把助手回答渲染为 GFM：标题、列表、表格、引用、链接、行内 code 与围栏代码；默认忽略原始 HTML、校验链接协议，围栏代码交给 CodeBlock。",
+    "description": "把助手回答渲染为 GFM：标题、列表、表格、引用、链接、行内 code 与带语法高亮的围栏代码，可选 KaTeX 公式与 Mermaid 图表；默认忽略原始 HTML、校验链接协议，流式回答中新到达的词会模糊浮现。",
     "meta": {
       "name": "Markdown",
       "category": "Conversation",
       "status": "stable",
       "since": "0.7.0",
-      "description": "把助手回答渲染为 GFM：标题、列表、表格、引用、链接、行内 code 与围栏代码；默认忽略原始 HTML、校验链接协议，围栏代码交给 CodeBlock。",
+      "description": "把助手回答渲染为 GFM：标题、列表、表格、引用、链接、行内 code 与带语法高亮的围栏代码，可选 KaTeX 公式与 Mermaid 图表；默认忽略原始 HTML、校验链接协议，流式回答中新到达的词会模糊浮现。",
       "whenToUse": "渲染助手回答、文档片段或任何作者编写的 Markdown 正文，需要 bdesign 排版、安全链接与引用胶囊时使用。",
       "whenNotToUse": [
         {
@@ -2570,21 +2773,29 @@ export const registry: RegistryEntry[] = [
       "variants": {},
       "states": {
         "static": "静态正文：块在挂载时按 stream-in 淡入一次，之后不再重播。",
-        "streaming": "流式回答：根节点 aria-busy；新到达的纯文本词或字素按 blur-in 浮现，旧文本不重播；caret 为 true（默认）时末尾显示闪烁光标，设为 false 可关闭。",
+        "streaming": "流式回答：根节点 aria-busy；新到达的纯文本词或字素按 150ms blur-in 浮现，旧文本不重播；流式回答不渲染末尾光标。未闭合的 $$ 块按待定文本显示、未闭合围栏按纯代码块显示，闭合后才渲染 KaTeX/Mermaid。",
         "flash": "已提交的 bold、链接与行内 code 用 markdown-flash 闪一次。",
-        "reduced-motion": "模糊浮现、块淡入与光标闪烁移除，文字立即完整显示，闪烁 token 保留静态 accent-container 底色。"
+        "reduced-motion": "模糊浮现与块淡入移除，文字立即完整显示，闪烁 token 保留静态 accent-container 底色。",
+        "math": "公式：$...$ 与 $$...$$ 经 remark-math 与 rehype-katex 渲染；解析错误保留源文本。",
+        "diagram": "Mermaid：```mermaid 围栏先以 CodeBlock 显示源码，客户端渲染成功后替换为角色 img 的图；解析失败保留源码并播报错误。"
       },
       "limits": {
         "html": "原始 HTML 一律忽略，不加载 rehype-raw；需要 HTML 时由调用方另行清洗。",
         "links": "链接只允许 http(s)、mailto、tel、相对地址与 citation:；其他协议输出为空。",
         "citations": "只有 citations 中存在对应 id 的 citation: 链接才渲染 InlineCitation，缺失时退化为纯文本。",
-        "streaming": "flash 只在语义块提交时触发；组件不做增量 Markdown 解析。blur-in 跳过 code、表格、原始 HTML、math 与 svg，整段替换会重置前缀。caret=false 只关闭末尾光标，不影响 blur-in 与 aria-busy。"
+        "streaming": "flash 只在语义块提交时触发；组件不做增量 Markdown 解析。blur-in 跳过 code、表格、原始 HTML、math 与 svg，整段替换会重置前缀；流式回答不渲染末尾光标。未闭合的数学块与围栏保持纯文本/纯代码，不在每个 chunk 上重跑 KaTeX 或 Mermaid。",
+        "math": "math 默认 true；关闭后 $ 语法按普通文本输出。KaTeX 渲染 HTML+MathML，样式与字体随包发布。",
+        "mermaid": "mermaid 默认 true；关闭后 mermaid 围栏按普通代码块渲染。Mermaid 在客户端按需加载，颜色读取语义 token 并在文档主题切换时重绘；解析失败保留源码回退。",
+        "highlight": "围栏代码由 CodeBlock 异步高亮；令牌颜色映射语义 token，加载中和失败时显示纯代码。"
       },
       "aliases": [
         "markdown answer",
         "assistant markdown",
         "Markdown 正文",
-        "streaming markdown blur"
+        "streaming markdown blur",
+        "katex",
+        "mermaid",
+        "math markdown"
       ],
       "replaces": [
         "手写 markdown 解析与 dangerouslySetInnerHTML"
@@ -2619,8 +2830,13 @@ export const registry: RegistryEntry[] = [
         "--motion-blur-in-timing-function",
         "--motion-markdown-flash-duration",
         "--motion-markdown-flash-timing-function",
-        "--motion-caret-blink-duration",
-        "--motion-caret-blink-timing-function"
+        "--content-tertiary",
+        "--success-base",
+        "--warning-base",
+        "--info-base",
+        "--error-base",
+        "--surface-default",
+        "--surface-raised-high"
       ]
     },
     "props": [
@@ -2644,18 +2860,39 @@ export const registry: RegistryEntry[] = [
         "description": "Streaming answer: mark the answer busy and blur in newly arrived plain text."
       },
       {
-        "name": "caret",
-        "type": "boolean",
-        "required": false,
-        "defaultValue": "true",
-        "description": "Whether streaming shows the trailing caret. Defaults to true; blur-in and\naria-busy are unaffected when false."
-      },
-      {
         "name": "flash",
         "type": "boolean",
         "required": false,
         "defaultValue": "false",
         "description": "Flash committed markdown tokens (bold, links, inline code) once with\nmarkdown-flash; under reduced motion they keep an accent container fill."
+      },
+      {
+        "name": "math",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Render `$...$` and `$$...$$` math with KaTeX. Defaults to true; parse errors\nkeep the source text instead of throwing."
+      },
+      {
+        "name": "mermaid",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Render fenced `mermaid` code as a diagram through the client-only Mermaid\nrenderer; the source renders through CodeBlock while loading or on error.\nDefaults to true."
+      },
+      {
+        "name": "diagramLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Mermaid diagram",
+        "description": "Accessible name of rendered diagrams. Defaults to \"Mermaid diagram\"."
+      },
+      {
+        "name": "diagramErrorLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Could not render diagram.",
+        "description": "Error text under a diagram whose source failed to render. Defaults to \"Could not render diagram.\"."
       },
       {
         "name": "codeLabels",
@@ -2677,7 +2914,15 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "StreamingAnswer",
-        "code": "export const StreamingAnswer = () => (\n  <div className=\"w-full max-w-lg\">\n    <Markdown citations={CITATIONS} streaming flash>\n      {\"电池续航[1](citation:battery)是**最有说服力的角度**。\"}\n    </Markdown>\n  </div>\n);"
+        "code": "export const StreamingAnswer = () => (\n  <div className=\"w-full max-w-lg\">\n    <Markdown citations={CITATIONS} streaming flash>\n      {\"电池续航[1](citation:battery)是**最有说服力的角度**。\"}\n    </Markdown>\n  </div>\n);\n\nconst MATH_ANSWER = [\n  \"能量守恒写作 $E = mc^2$，高斯积分给出：\",\n  \"\",\n  \"$$\",\n  \"\\\\int_0^\\\\infty e^{-x^2}\\\\,dx = \\\\frac{\\\\sqrt{\\\\pi}}{2}\",\n  \"$$\",\n].join(\"\\n\");\n\nconst DIAGRAM_ANSWER = [\n  \"回答生成流程：\",\n  \"\",\n  \"```mermaid\",\n  \"flowchart LR\",\n  '  P[\"提示词\"] --> M[\"模型\"]',\n  '  M --> A[\"回答\"]',\n  \"```\",\n].join(\"\\n\");"
+      },
+      {
+        "name": "MathAnswer",
+        "code": "export const MathAnswer = () => (\n  <div className=\"w-full max-w-lg\">\n    <Markdown>{MATH_ANSWER}</Markdown>\n  </div>\n);"
+      },
+      {
+        "name": "DiagramAnswer",
+        "code": "export const DiagramAnswer = () => (\n  <div className=\"w-full max-w-lg\">\n    <Markdown diagramLabel=\"流程示意图\" diagramErrorLabel=\"图表渲染失败。\">\n      {DIAGRAM_ANSWER}\n    </Markdown>\n  </div>\n);"
       }
     ]
   },
@@ -2727,7 +2972,7 @@ export const registry: RegistryEntry[] = [
       },
       "limits": {
         "surface": "不自动包气泡；需要表面时显式组合 Bubble，助手回答不要套 Bubble。",
-        "actions": "操作栏始终挂载在固定行高内；隐藏时 inert 且不进入 Tab 顺序。",
+        "actions": "操作栏以 mt-2（8px）上间距挂在正文下方并保持固定 28px 行高；隐藏时 inert 且不进入 Tab 顺序。28px 图标操作在精细指针下用 -ms-1.5 光学左移 6px，使 16px 图标与正文左缘对齐；粗指针下重置并保留 44px 触控目标。",
         "error": "失败时不得清空已生成文本；Retry 必须在行内。",
         "label": "默认按发送者给出无障碍名称，可用 label 覆盖。"
       },
@@ -2820,15 +3065,15 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Senders",
-        "code": "export const Senders = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message from=\"user\">\n      <Bubble>What is the strongest angle for Wrenfield?</Bubble>\n    </Message>\n    <Message from=\"assistant\">Battery life is the strongest angle.</Message>\n    <Message from=\"system\">Conversation started · 10:42</Message>\n  </div>\n);"
+        "code": "export const Senders = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message from=\"user\">\n      <Bubble>Wrenfield 最有力的宣传角度是什么？</Bubble>\n    </Message>\n    <Message from=\"assistant\">电池续航是最有力的角度。</Message>\n    <Message from=\"system\">对话开始于 · 10:42</Message>\n  </div>\n);\n\nconst CopyIcon = () => (\n  <svg aria-hidden=\"true\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" className=\"size-4\">\n    <rect x=\"5.5\" y=\"5.5\" width=\"7\" height=\"8\" rx=\"1.5\" strokeWidth=\"1.25\" />\n    <path\n      d=\"M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v6A1.5 1.5 0 0 0 4 10.5h.5\"\n      strokeWidth=\"1.25\"\n      strokeLinecap=\"round\"\n    />\n  </svg>\n);\n\nconst RetryIcon = () => (\n  <svg\n    aria-hidden=\"true\"\n    viewBox=\"0 0 16 16\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"1.5\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    className=\"size-4\"\n  >\n    <path d=\"M13 8a5 5 0 1 1-1.5-3.5\" />\n    <path d=\"M13 2.5V5h-2.5\" />\n  </svg>\n);\n\nconst GoodIcon = () => (\n  <svg\n    aria-hidden=\"true\"\n    viewBox=\"0 0 16 16\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"1.4\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    className=\"size-4\"\n  >\n    <path d=\"M5.5 7v6H3V7h2.5ZM5.5 7l2.4-4.4a1.2 1.2 0 0 1 2.2.9L9.6 6h3a1.2 1.2 0 0 1 1.17 1.5l-.9 4A1.2 1.2 0 0 1 11.7 13H5.5\" />\n  </svg>\n);"
       },
       {
         "name": "Actions",
-        "code": "export const Actions = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message\n      from=\"assistant\"\n      label=\"Assistant answer\"\n      actions={\n        <>\n          <Button variant=\"text\" size=\"xs\">\n            Copy\n          </Button>\n          <Button variant=\"text\" size=\"xs\">\n            Retry\n          </Button>\n          <Button variant=\"text\" size=\"xs\">\n            Good\n          </Button>\n        </>\n      }\n    >\n      Battery life is the strongest angle. I drafted three ads around it.\n    </Message>\n  </div>\n);"
+        "code": "export const Actions = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message\n      from=\"assistant\"\n      label=\"助手回答\"\n      actions={\n        <TooltipProvider>\n          <div className=\"-ms-1.5 flex items-center gap-1 pointer-coarse:ms-0\">\n            <Tooltip>\n              <TooltipTrigger\n                render={\n                  <IconButton\n                    label=\"复制\"\n                    variant=\"ghost\"\n                    size=\"sm\"\n                    className=\"size-7 pointer-coarse:size-11\"\n                  />\n                }\n              >\n                <CopyIcon />\n              </TooltipTrigger>\n              <TooltipContent>复制</TooltipContent>\n            </Tooltip>\n            <Tooltip>\n              <TooltipTrigger\n                render={\n                  <IconButton\n                    label=\"重试\"\n                    variant=\"ghost\"\n                    size=\"sm\"\n                    className=\"size-7 pointer-coarse:size-11\"\n                  />\n                }\n              >\n                <RetryIcon />\n              </TooltipTrigger>\n              <TooltipContent>重试</TooltipContent>\n            </Tooltip>\n            <Tooltip>\n              <TooltipTrigger\n                render={\n                  <IconButton\n                    label=\"不错\"\n                    variant=\"ghost\"\n                    size=\"sm\"\n                    className=\"size-7 pointer-coarse:size-11\"\n                  />\n                }\n              >\n                <GoodIcon />\n              </TooltipTrigger>\n              <TooltipContent>不错</TooltipContent>\n            </Tooltip>\n          </div>\n        </TooltipProvider>\n      }\n    >\n      电池续航是最有力的角度。我围绕它起草了三条广告。\n    </Message>\n  </div>\n);"
       },
       {
         "name": "ErrorRetry",
-        "code": "export const ErrorRetry = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message from=\"assistant\" state=\"error\" onRetry={() => {}}>\n      Battery life is the strongest angle.\n    </Message>\n  </div>\n);"
+        "code": "export const ErrorRetry = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message\n      from=\"assistant\"\n      state=\"error\"\n      onRetry={() => {}}\n      retryLabel=\"重试\"\n      errorLabel=\"回复失败\"\n    >\n      Battery life is the strongest angle.\n    </Message>\n  </div>\n);"
       }
     ]
   },
@@ -2873,7 +3118,8 @@ export const registry: RegistryEntry[] = [
         "railWidth": "固定 48px；命中 strip 在 start-3、宽 32px；刻度 24×2px 从 strip 左缘开始。",
         "previewWidth": "320px；user 单行省略，assistant 最多 3 行、60px。",
         "focus": "整条 rail 是一个原生 button；预览卡不抢焦点、不进入 tab 顺序。",
-        "motion": "只使用 motion.state-change；只动 scale / translate / opacity。"
+        "motion": "只使用 motion.state-change；只动 scale / translate / opacity。",
+        "scrollOffset": "onJump 的定位由调用方负责：覆盖式 header 或顶部渐隐下，目标偏移应等于正文顶部 inset（滚动区上内边距 + 内容列上内边距，模板中为 8 + 64 = 72px），activeIndex 也使用同一值，避免目标落在 header 下。"
       },
       "aliases": [
         "message minimap",
@@ -2940,7 +3186,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "ConversationRail",
-        "code": "export const ConversationRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n  const [previewIndex, setPreviewIndex] = useState<number | null>(null);\n  const listRef = useRef<HTMLDivElement>(null);\n\n  const jumpToMessage = (index: number) => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const target = root?.querySelector<HTMLElement>(`[data-rail-message=\"${index}\"]`);\n    if (!region || !target) return;\n\n    const top =\n      target.getBoundingClientRect().top -\n      region.getBoundingClientRect().top +\n      region.scrollTop -\n      8;\n    const reduced = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n    region.scrollTo({ top, behavior: reduced ? \"auto\" : \"smooth\" });\n  };\n\n  return (\n    <div className=\"relative h-72 w-full max-w-md\">\n      <MessageScroller\n        ref={listRef}\n        label=\"Demo conversation\"\n        className=\"h-full rounded-lg ps-12 pe-2 sm:pe-12\"\n      >\n        {RAIL_ITEMS.map((item, index) => (\n          <div key={item.id} className=\"flex flex-col gap-3\">\n            <Message from=\"user\" data-rail-message={index}>\n              <Bubble>{item.user}</Bubble>\n            </Message>\n            {item.assistant ? <Message from=\"assistant\">{item.assistant}</Message> : null}\n          </div>\n        ))}\n      </MessageScroller>\n      <MessageRail\n        label=\"Conversation message minimap\"\n        items={RAIL_ITEMS}\n        activeIndex={activeIndex}\n        previewIndex={previewIndex}\n        onPreviewIndexChange={setPreviewIndex}\n        onJump={(item, index) => {\n          setActiveIndex(RAIL_ITEMS.indexOf(item));\n          jumpToMessage(index);\n        }}\n      />\n    </div>\n  );\n};"
+        "code": "export const ConversationRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n  const [previewIndex, setPreviewIndex] = useState<number | null>(null);\n  const listRef = useRef<HTMLDivElement>(null);\n\n  const jumpToMessage = (index: number) => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const column = root?.querySelector<HTMLElement>(\"[data-rail-column]\");\n    const target = root?.querySelector<HTMLElement>(`[data-rail-message=\"${index}\"]`);\n    if (!root || !region || !column || !target) return;\n\n    const top =\n      target.getBoundingClientRect().top -\n      region.getBoundingClientRect().top +\n      region.scrollTop -\n      topInsetFor(region, column);\n    const reduced = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n    region.scrollTo({ top, behavior: reduced ? \"auto\" : \"smooth\" });\n  };\n\n  useEffect(() => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const column = root?.querySelector<HTMLElement>(\"[data-rail-column]\");\n    if (!root || !region || !column) return;\n    const anchors = Array.from(root.querySelectorAll<HTMLElement>(\"[data-rail-message]\"));\n    if (anchors.length === 0) return;\n    const update = () => {\n      const inset = topInsetFor(region, column);\n      const regionTop = region.getBoundingClientRect().top;\n      const remaining = region.scrollHeight - region.scrollTop - region.clientHeight;\n      if (remaining <= 40) {\n        setActiveIndex(anchors.length - 1);\n        return;\n      }\n      let next = 0;\n      anchors.forEach((anchor, anchorIndex) => {\n        if (anchor.getBoundingClientRect().top <= regionTop + inset) next = anchorIndex;\n      });\n      setActiveIndex(next);\n    };\n    region.addEventListener(\"scroll\", update, { passive: true });\n    const observer = typeof ResizeObserver !== \"undefined\" ? new ResizeObserver(update) : null;\n    observer?.observe(region);\n    update();\n    return () => {\n      region.removeEventListener(\"scroll\", update);\n      observer?.disconnect();\n    };\n  }, []);\n\n  return (\n    <div className=\"relative h-72 w-full max-w-md\">\n      <MessageScroller ref={listRef} label=\"Demo conversation\" className=\"h-full rounded-lg\">\n        <div\n          data-rail-column=\"\"\n          className=\"flex flex-col gap-3 ps-2 pe-2 pointer-fine:ps-12 pointer-fine:sm:pe-12\"\n        >\n          {RAIL_ITEMS.map((item, index) => (\n            <div key={item.id} className=\"flex flex-col gap-3\">\n              <Message from=\"user\" data-rail-message={index}>\n                <Bubble>{item.user}</Bubble>\n              </Message>\n              {item.assistant ? <Message from=\"assistant\">{item.assistant}</Message> : null}\n            </div>\n          ))}\n        </div>\n      </MessageScroller>\n      <MessageRail\n        label=\"Conversation message minimap\"\n        items={RAIL_ITEMS}\n        activeIndex={activeIndex}\n        previewIndex={previewIndex}\n        onPreviewIndexChange={setPreviewIndex}\n        onJump={(item, index) => {\n          setActiveIndex(RAIL_ITEMS.indexOf(item));\n          jumpToMessage(index);\n        }}\n      />\n    </div>\n  );\n};"
       }
     ]
   },
@@ -2974,16 +3220,18 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "stickToBottom": "新消息到达或重渲染后自动滚到底部；用户向上滚轮、触摸上滑或滚出 40px 阈值时立即放手。",
+        "stickToBottom": "新消息到达或重渲染后自动滚到底部；内容与视口尺寸变化（含异步内容和 composer inset 变化）也通过 ResizeObserver 重新贴底；用户向上滚轮、触摸上滑或滚出 40px 阈值时立即放手。",
         "jump": "离开底部后 Jump to latest 按钮可聚焦并可点击操作；回到阈值内时重新 inert 并淡出。",
-        "composer-inset": "内容底部使用 var(--chat-composer-inset, 0px) 预留浮层 composer 高度；stickToBottom 时叠加 Jump to latest 的 3rem，按钮 bottom 同步上移。",
+        "composer-inset": "内容底部使用 var(--chat-composer-inset, 0px) 精确预留浮层 composer 高度，不叠加额外留白；Jump to latest 按钮 bottom 仍上移到 composer 上方 0.5rem。",
         "reduced-motion": "Jump to latest 的滚动使用 instant，按钮淡入淡出过渡移除。"
       },
       "limits": {
         "label": "label 必填，成为 role=region 的无障碍名称。",
         "threshold": "距底部 40px 内视为贴底；向上滚动后停止自动跟随。",
         "scrollbar": "保留原生滚动条；滚动区域可 Tab 聚焦并带 focus-visible 焦点环。",
-        "inset": "未设置 --chat-composer-inset 时按 0px 处理，原有间距不变；该变量由 Chat 的 overlay composer 测量并写入。"
+        "inset": "未设置 --chat-composer-inset 时按 0px 处理，原有间距不变；该变量由 Chat 的 overlay composer 测量并写入。贴底时最后一条内容只与 composer 保留容器自身的内边距，避免出现大块空白。",
+        "gutter": "横向 gutter 必须加在滚动内容内部，不要加在滚动容器本身；滚动区域应铺满内容面板到视口边缘，使原生滚动条像页面滚动一样贴在窗口右缘。",
+        "resize": "stickToBottom 下观察内容 border-box 与滚动视口；异步内容、字体或 composer inset 引起的高度变化会重新贴底，读者离开底部后不再抢回滚动。"
       },
       "aliases": [
         "message list",
@@ -3039,13 +3287,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.7.0",
-    "description": "受控的模型与推理强度选择器：同时展示两者时合并为一个触发按钮，用 Menu 的单选分组呈现，选中后保持菜单打开并只调用回调。",
+    "description": "受控的模型与推理强度选择器：同时展示两者时合并为一个紧凑触发按钮，用 Menu 的单选分组呈现，选中后保持菜单打开并只调用回调。",
     "meta": {
       "name": "ModelSelector",
       "category": "Conversation",
       "status": "stable",
       "since": "0.7.0",
-      "description": "受控的模型与推理强度选择器：同时展示两者时合并为一个触发按钮，用 Menu 的单选分组呈现，选中后保持菜单打开并只调用回调。",
+      "description": "受控的模型与推理强度选择器：同时展示两者时合并为一个紧凑触发按钮，用 Menu 的单选分组呈现，选中后保持菜单打开并只调用回调。",
       "whenToUse": "在 PromptInput 的 toolbar 插槽或紧凑工具栏里切换模型与推理强度，且两者可以合并成一个触发标签时。",
       "whenNotToUse": [
         {
@@ -3063,7 +3311,7 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "idle": "空闲：触发按钮显示当前模型与强度（例如“Wrenfield 2 · Medium”）。",
+        "idle": "空闲：触发按钮以 label-md 显示当前模型与强度（例如“Wrenfield 2 · Medium”），使用导航色文字与 ghost 静止态，悬停或聚焦时显示 state layer 并提升到主文字色。",
         "open": "打开：Menu 列出模型与推理强度两个单选分组，选中项带 aria-checked 与勾选标记。",
         "selecting": "选择：点击或键盘选择只触发 onModelChange / onEffortChange，菜单保持打开以便连续调整。",
         "disabled": "禁用：触发按钮禁用，点击不打开菜单。",
@@ -3091,12 +3339,13 @@ export const registry: RegistryEntry[] = [
         "--border-default",
         "--content-primary",
         "--content-secondary",
+        "--content-navigation",
         "--content-tertiary",
         "--accent-text",
         "--focus-ring",
         "--elevation-overlay-shadow",
         "--text-body-sm",
-        "--text-label-sm",
+        "--text-label-md",
         "--text-caption",
         "--rounded-lg",
         "--rounded-md"
@@ -3325,13 +3574,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.7.0",
-    "description": "有序的计划步骤列表：复用扁平 Trace 行展示进度摘要与运行中标题 shimmer，展开后每步使用裸状态图标，不套卡片。",
+    "description": "有序的计划步骤列表：复用纯文本 Trace 行展示进度摘要；展开后每步使用弱化的状态标记而非绿色完成对勾，不套卡片。",
     "meta": {
       "name": "Plan",
       "category": "Conversation",
       "status": "stable",
       "since": "0.7.0",
-      "description": "有序的计划步骤列表：复用扁平 Trace 行展示进度摘要与运行中标题 shimmer，展开后每步使用裸状态图标，不套卡片。",
+      "description": "有序的计划步骤列表：复用纯文本 Trace 行展示进度摘要；展开后每步使用弱化的状态标记而非绿色完成对勾，不套卡片。",
       "whenToUse": "Agent 在动手前或执行中列出分步计划，需要让读者看到每步状态和整体进度摘要时。",
       "whenNotToUse": [
         {
@@ -3349,10 +3598,10 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "全部等待或尚未开始：摘要行显示裸时钟图标，摘要显示已完成步数。",
-        "running": "至少一步执行中：摘要行显示裸旋转弧与标题 shimmer，对应步骤显示裸旋转弧。",
-        "done": "全部步骤完成：摘要行切换为裸对勾图标，摘要显示全部完成。",
-        "error": "任一步骤失败：摘要行与失败步骤使用裸三角感叹号及 error 色，失败步骤保留在列表中。",
+        "queued": "等待：摘要行为纯文本，步骤状态标记使用 content.tertiary。",
+        "running": "至少一步执行中：摘要行标题带 shimmer，对应步骤显示状态标记与旋转弧。",
+        "done": "完成：摘要行保持纯文本，不显示完成对勾；步骤状态标记使用 content.tertiary。",
+        "error": "任一步骤失败：摘要行标题使用 error 色，失败步骤显示 error 色与状态标记，失败步骤保留在列表中。",
         "collapsed": "默认展开；可通过摘要行的 disclosure 按钮折叠或由 open 控制。",
         "reduced-motion": "行入场位移、标题 shimmer 与状态弧立即静止，步骤与状态词保持可读。"
       },
@@ -3374,12 +3623,9 @@ export const registry: RegistryEntry[] = [
       "example": "<Plan label=\"Refactor steps\" items={[{ id: \"read\", title: \"Read the sync hook\", status: \"done\" }, { id: \"edit\", title: \"Add a retry button\", status: \"running\" }]} />",
       "counterExample": "<Plan items={[]} label=\"\" />（label 必填）",
       "tokens": [
-        "--surface-muted",
-        "--border-default",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
         "--error-base",
         "--focus-ring",
         "--rounded-md",
@@ -3467,13 +3713,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
-    "description": "Agent 对话的单层输入区：受控自适应多行 textarea、队列中的后续消息、可移除附件 Chip、左右分组的底部工具栏，以及随生成态切换的发送/停止按钮。",
+    "description": "Agent 对话的柔和单层输入区：受控自适应多行 textarea、可选的左侧 leading 动作与右侧工具栏、队列中的后续消息、可移除附件 Chip，以及随生成态切换的发送/停止按钮；多行时切换为文字在上、操作在下的堆叠布局，长文本最多显示五行后内部滚动。",
     "meta": {
       "name": "PromptInput",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
-      "description": "Agent 对话的单层输入区：受控自适应多行 textarea、队列中的后续消息、可移除附件 Chip、左右分组的底部工具栏，以及随生成态切换的发送/停止按钮。",
+      "description": "Agent 对话的柔和单层输入区：受控自适应多行 textarea、可选的左侧 leading 动作与右侧工具栏、队列中的后续消息、可移除附件 Chip，以及随生成态切换的发送/停止按钮；多行时切换为文字在上、操作在下的堆叠布局，长文本最多显示五行后内部滚动。",
       "whenToUse": "在 agent 对话底部收集多行受控输入，附带可移除附件、排队/插队后续消息与模型等工具控件，并在生成中提供停止动作。",
       "whenNotToUse": [
         {
@@ -3497,19 +3743,20 @@ export const registry: RegistryEntry[] = [
         "attachments": "有附件时在 textarea 上方换行渲染可移除 Chip；仅附件也可发送；移除按钮在粗指针下至少 24px。",
         "error": "错误：textarea 标记 aria-invalid 并关联错误文案；外壳边框为 border-error-base；错误以 role=alert 渲染在外壳下方；无默认错误文案。",
         "disabled": "禁用：textarea 与主按钮原生禁用，外壳带 data-disabled 与 opacity-50；工具栏控件由调用方同步禁用。",
-        "long-text": "长文本：textarea 随内容增长且不做高度动画，最大 208px 后内部滚动，底部工具栏与发送按钮保持固定。",
-        "reduced-motion": "发送与停止图标直接替换，附件入场不做位移或淡入；高度与布局始终不参与动画。"
+        "long-text": "长文本：textarea 随内容即时增长，不做高度动画；按稳定的单行文本列宽判断是否换行（不依赖当前布局宽度），包含换行或超出单行容量时切换为堆叠布局；最多显示 5 行后内部滚动，滚动条细而可见，长串强制折行且不产生横向滚动；滚动离开顶部后 textarea 顶部应用 1.5rem 渐隐遮罩（底部不渐隐），回到顶部时移除。",
+        "reduced-motion": "发送与停止图标直接替换，附件入场不做位移或淡入；高度与布局始终即时变化，不参与动画；多行布局切换保留。"
       },
       "limits": {
         "input": "受控原生多行 textarea；空字符串、纯空白且无附件不会提交。",
-        "height": "最小高度 56px（移动）/ 48px（sm 及以上），最大 208px；优先 field-sizing-content，旧浏览器用 scrollHeight 回退。",
+        "height": "文本区最小高度 40px（粗指针 56px），最大高度为 5 行（calc(5lh + 垂直内边距)，桌面约 136px、粗指针约 152px）；单行且容器宽于 32rem 时 leading、文本与工具栏同行，多行或窄容器中文本独占一行、leading 与工具栏位于下方；多行判定基于稳定的单行文本列宽（容器内容宽度减去 leading、工具栏自然宽度与列间距），不依赖 textarea 当前布局宽度；外壳高度无过渡动画；优先 field-sizing-content，旧浏览器用 scrollHeight 回退；textarea 使用细滚动条与 overscroll-behavior: contain；仅在 scrollTop > 0 时对 textarea 顶部应用 1.5rem 渐隐 mask，底部保持清晰，回到顶部时移除。",
         "keyboard": "Enter 在空闲、非输入法组合、未长按且可发送时提交；生成中且提供 onQueueAdd 时，同样的 Enter 触发排队；Shift+Enter 换行；Cmd/Ctrl+Enter 仅空闲时提交；IME、Enter code 为空的触摸键盘、Alt 与 Escape 均不劫持。",
         "queue": "PromptInput 不拥有队列或草稿状态：onQueueAdd 只通知调用方，value 与 attachments 由调用方清空；onQueueEdit / onQueueSteer / onQueueRemove 以 item.id 回调；队列行不改变发送/停止按钮的可用性。",
         "queue-labels": "queueLabel、steerLabel、editLabel、removeLabel 与 queuedAddLabel 均可本地化；queuedAddLabel 仅在生成中且提供 onQueueAdd 时作为 sr-only 文本经 aria-describedby 关联到 textarea，传空字符串可省略。",
         "send": "发送/停止共用一个 40px filled IconButton，label 随状态在 submitLabel 与 stopLabel 间切换；提交后以 preventScroll 恢复 textarea 焦点。",
         "attachments": "移除按钮的无障碍名称固定为 Remove <label>；仅附件也可发送。",
-        "shell": "单层外壳为 rounded-2xl、bg-surface-raised、border-border-control 与 shadow-sm；聚焦 textarea 时显示 focus ring，错误时外壳边框改为 border-error-base。",
-        "toolbar": "toolbar 渲染在底部工具行左侧的 min-w-10 flex-1 overflow-x-auto 容器：至少保留一个 40px 控件宽度，更多内容横向滚动，窄宽度下不把控件裁成碎片；toolbarEnd 在同一行紧邻发送/停止按钮左侧，空间不足时先收缩其可截断内容；未提供 toolbarEnd 时保持原有布局；禁用与溢出由调用方同步处理。",
+        "shell": "柔和单层外壳为 rounded-3xl、bg-surface-default、border-border-control、px-3 py-2.5，无阴影；聚焦 textarea 时显示 focus ring，错误时外壳边框改为 border-error-base。外壳是 pointer-events-auto 的交互表面，form 为 pointer-events-none，浮层组合中只有圆角外壳接收指针事件，透明区域不会拦截 transcript。",
+        "leading": "leading：可选控件渲染在 input-row 的 leading 区域，宽容器中位于 textarea 左侧并与底部对齐，窄容器中位于文本下方、工具行左侧；适合单一「+」选项菜单这类入口。",
+        "toolbar": "toolbar 仅在有传入时渲染于工具行左侧的 min-w-10 me-auto overflow-x-auto 容器：宽容器中与 textarea 同行并贴底，窄容器中位于文本下方、工具行左侧；至少保留一个 40px 控件宽度，之后内容横向滚动；toolbarEnd 在同一行紧邻发送/停止按钮左侧；禁用与溢出由调用方同步处理。发送按钮禁用时使用中性表面，仅在可执行或生成时保留强调色。",
         "hint": "keyboardHint 为本地化文案，经 aria-describedby 关联到 textarea；传空字符串可省略。",
         "error": "错误文案由调用方提供，同时设置 aria-invalid 与 aria-describedby。"
       },
@@ -3531,21 +3778,21 @@ export const registry: RegistryEntry[] = [
       "counterExample": "<PromptInput value={value} onValueChange={setValue} onSubmit={send} />（label 必填）",
       "tokens": [
         "--surface-default",
-        "--surface-raised",
+        "--surface-muted",
         "--border-control",
         "--border-default",
         "--content-primary",
         "--content-secondary",
+        "--content-navigation",
         "--focus-ring",
         "--error-base",
-        "--elevation-sm-shadow",
         "--accent-text",
         "--button-primary-bg",
         "--button-primary-fg",
         "--accent-container",
         "--accent-container-foreground",
         "--accent-muted-container",
-        "--rounded-2xl",
+        "--rounded-3xl",
         "--rounded-full",
         "--text-body-lg",
         "--text-body-md",
@@ -3669,6 +3916,12 @@ export const registry: RegistryEntry[] = [
         "description": "Localized keyboard hint wired to the textarea with aria-describedby. Pass \"\" to omit it."
       },
       {
+        "name": "leading",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Leading controls rendered before the textarea in the input row, e.g. an options menu."
+      },
+      {
         "name": "toolbar",
         "type": "ReactNode",
         "required": false,
@@ -3738,7 +3991,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Composer",
-        "code": "export const Composer = () => {\n  const [value, setValue] = useState(\"\");\n  const [attachments, setAttachments] = useState<PromptInputAttachment[]>([\n    { id: \"brief\", label: \"brief.pdf\" },\n  ]);\n  const [sent, setSent] = useState<string | null>(null);\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <PromptInput\n        label=\"消息\"\n        keyboardHint=\"按 Enter 发送，Shift+Enter 换行。\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => {\n          setSent(value.trim() || \"仅附件\");\n          setValue(\"\");\n          setAttachments([]);\n        }}\n        attachments={attachments}\n        onRemoveAttachment={(id) =>\n          setAttachments((current) => current.filter((item) => item.id !== id))\n        }\n      />\n      <Text as=\"p\" size=\"body-sm\" tone=\"secondary\" role=\"status\">\n        {sent ? `已发送：${sent}` : \"仅附件也可以发送。\"}\n      </Text>\n    </div>\n  );\n};"
+        "code": "export const Composer = () => {\n  const [value, setValue] = useState(\"\");\n  const [attachments, setAttachments] = useState<PromptInputAttachment[]>([\n    { id: \"brief\", label: \"brief.pdf\" },\n  ]);\n  const [sent, setSent] = useState<string | null>(null);\n\n  return (\n    <div className=\"flex w-full max-w-2xl flex-col gap-2\">\n      <PromptInput\n        label=\"消息\"\n        keyboardHint=\"按 Enter 发送，Shift+Enter 换行。\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => {\n          setSent(value.trim() || \"仅附件\");\n          setValue(\"\");\n          setAttachments([]);\n        }}\n        attachments={attachments}\n        onRemoveAttachment={(id) =>\n          setAttachments((current) => current.filter((item) => item.id !== id))\n        }\n      />\n      <Text as=\"p\" size=\"body-sm\" tone=\"secondary\" role=\"status\">\n        {sent ? `已发送：${sent}` : \"仅附件也可以发送。\"}\n      </Text>\n    </div>\n  );\n};"
       },
       {
         "name": "ComposerGenerating",
@@ -3746,11 +3999,11 @@ export const registry: RegistryEntry[] = [
       },
       {
         "name": "ComposerToolbar",
-        "code": "export const ComposerToolbar = () => {\n  const [value, setValue] = useState(\"\");\n  const [model, setModel] = useState(MODELS[0]);\n  const [effort, setEffort] = useState(\"medium\");\n  const [attachments, setAttachments] = useState<PromptInputAttachment[]>([]);\n  const [sent, setSent] = useState<string | null>(null);\n  const effortLabel = EFFORTS.find((item) => item.id === effort)?.zh ?? effort;\n\n  const attach = () => {\n    const next = FILES.find((file) => !attachments.some((item) => item.id === file.id));\n    if (next) setAttachments((current) => [...current, next]);\n  };\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <PromptInput\n        label=\"消息\"\n        placeholder=\"输入问题或描述修改…\"\n        submitLabel=\"发送\"\n        stopLabel=\"停止生成\"\n        keyboardHint=\"按 Enter 发送，Shift+Enter 换行。\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => {\n          setSent(`${value.trim() || \"仅附件\"}（${model} · ${effortLabel}）`);\n          setValue(\"\");\n          setAttachments([]);\n        }}\n        attachments={attachments}\n        onRemoveAttachment={(id) =>\n          setAttachments((current) => current.filter((item) => item.id !== id))\n        }\n        toolbar={\n          <IconButton\n            label=\"添加附件\"\n            variant=\"ghost\"\n            size=\"sm\"\n            onClick={attach}\n            disabled={attachments.length >= FILES.length}\n          >\n            <PaperclipIcon />\n          </IconButton>\n        }\n        toolbarEnd={\n          <>\n            <Menu>\n              <MenuTrigger render={<Button variant=\"ghost\" size=\"sm\" />}>\n                {`模型：${model} · 强度：${effortLabel}`}\n              </MenuTrigger>\n              <MenuContent aria-label=\"模型与强度\">\n                <MenuGroup>\n                  <MenuGroupLabel>模型</MenuGroupLabel>\n                  {MODELS.map((item) => (\n                    <MenuItem key={item} onClick={() => setModel(item)}>\n                      {item}\n                    </MenuItem>\n                  ))}\n                </MenuGroup>\n                <MenuSeparator />\n                <MenuGroup>\n                  <MenuGroupLabel>推理强度</MenuGroupLabel>\n                  {EFFORTS.map((item) => (\n                    <MenuItem key={item.id} onClick={() => setEffort(item.id)}>\n                      {item.zh}\n                    </MenuItem>\n                  ))}\n                </MenuGroup>\n              </MenuContent>\n            </Menu>\n          </>\n        }\n      />\n      <Text as=\"p\" size=\"body-sm\" tone=\"secondary\" role=\"status\">\n        {sent ? `已发送：${sent}` : \"附件位于左侧 toolbar，模型控件位于发送按钮前。\"}\n      </Text>\n    </div>\n  );\n};"
+        "code": "export const ComposerToolbar = () => {\n  const [value, setValue] = useState(\"\");\n  const [model, setModel] = useState(MODELS[0]);\n  const [effort, setEffort] = useState(\"medium\");\n  const [attachments, setAttachments] = useState<PromptInputAttachment[]>([]);\n  const [sent, setSent] = useState<string | null>(null);\n  const effortLabel = EFFORTS.find((item) => item.id === effort)?.zh ?? effort;\n\n  const attach = () => {\n    const next = FILES.find((file) => !attachments.some((item) => item.id === file.id));\n    if (next) setAttachments((current) => [...current, next]);\n  };\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <PromptInput\n        label=\"消息\"\n        placeholder=\"输入问题或描述修改…\"\n        submitLabel=\"发送\"\n        stopLabel=\"停止生成\"\n        keyboardHint=\"按 Enter 发送，Shift+Enter 换行。\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => {\n          setSent(`${value.trim() || \"仅附件\"}（${model} · ${effortLabel}）`);\n          setValue(\"\");\n          setAttachments([]);\n        }}\n        attachments={attachments}\n        onRemoveAttachment={(id) =>\n          setAttachments((current) => current.filter((item) => item.id !== id))\n        }\n        toolbar={\n          <Tooltip>\n            <TooltipTrigger\n              disabled={attachments.length >= FILES.length}\n              render={\n                <IconButton\n                  label=\"添加附件\"\n                  variant=\"ghost\"\n                  size=\"sm\"\n                  className=\"text-content-navigation hover:text-content-primary focus-visible:text-content-primary\"\n                  onClick={attach}\n                  disabled={attachments.length >= FILES.length}\n                />\n              }\n            >\n              <PaperclipIcon />\n            </TooltipTrigger>\n            <TooltipContent>添加附件</TooltipContent>\n          </Tooltip>\n        }\n        toolbarEnd={\n          <>\n            <Menu>\n              <MenuTrigger\n                render={\n                  <Button\n                    variant=\"ghost\"\n                    size=\"sm\"\n                    className=\"text-content-navigation hover:text-content-primary focus-visible:text-content-primary\"\n                  />\n                }\n              >\n                {`模型：${model} · 强度：${effortLabel}`}\n              </MenuTrigger>\n              <MenuContent aria-label=\"模型与强度\">\n                <MenuGroup>\n                  <MenuGroupLabel>模型</MenuGroupLabel>\n                  {MODELS.map((item) => (\n                    <MenuItem key={item} onClick={() => setModel(item)}>\n                      {item}\n                    </MenuItem>\n                  ))}\n                </MenuGroup>\n                <MenuSeparator />\n                <MenuGroup>\n                  <MenuGroupLabel>推理强度</MenuGroupLabel>\n                  {EFFORTS.map((item) => (\n                    <MenuItem key={item.id} onClick={() => setEffort(item.id)}>\n                      {item.zh}\n                    </MenuItem>\n                  ))}\n                </MenuGroup>\n              </MenuContent>\n            </Menu>\n          </>\n        }\n      />\n      <Text as=\"p\" size=\"body-sm\" tone=\"secondary\" role=\"status\">\n        {sent ? `已发送：${sent}` : \"附件位于左侧 toolbar，模型控件位于发送按钮前。\"}\n      </Text>\n    </div>\n  );\n};"
       },
       {
         "name": "ComposerQueue",
-        "code": "export const ComposerQueue = () => {\n  const [value, setValue] = useState(\"\");\n  const [attachments, setAttachments] = useState<PromptInputAttachment[]>([]);\n  const [generating, setGenerating] = useState(true);\n  const [queued, setQueued] = useState<PromptInputQueuedItem[]>([\n    {\n      id: \"queued-brief\",\n      text: \"对照发布简报核对电池续航说法\",\n      attachments: [{ id: \"brief\", label: \"brief.pdf\" }],\n    },\n  ]);\n  const [status, setStatus] = useState<string | null>(null);\n  const nextId = useRef(1);\n\n  const attach = () => {\n    const next = FILES.find((file) => !attachments.some((item) => item.id === file.id));\n    if (next) setAttachments((current) => [...current, next]);\n  };\n\n  const queue = () => {\n    const text = value.trim();\n    if (!text && attachments.length === 0) return;\n    const item: PromptInputQueuedItem = {\n      id: `queued-${nextId.current++}`,\n      text,\n      attachments: attachments.length > 0 ? attachments : undefined,\n    };\n    setQueued((current) => [...current, item]);\n    setValue(\"\");\n    setAttachments([]);\n    setStatus(`已排队：${text || \"仅附件\"}`);\n  };\n\n  const edit = (id: string) => {\n    const item = queued.find((entry) => entry.id === id);\n    if (!item) return;\n    setValue(item.text);\n    setAttachments(item.attachments ?? []);\n    setQueued((current) => current.filter((entry) => entry.id !== id));\n    setStatus(`正在编辑：${item.text || \"仅附件\"}`);\n  };\n\n  const steer = (id: string) => {\n    const item = queued.find((entry) => entry.id === id);\n    if (!item) return;\n    setQueued((current) => current.filter((entry) => entry.id !== id));\n    setStatus(`已插队：${item.text || \"仅附件\"}`);\n  };\n\n  const remove = (id: string) => {\n    setQueued((current) => current.filter((entry) => entry.id !== id));\n    setStatus(\"已移除排队消息。\");\n  };\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <PromptInput\n        label=\"消息\"\n        placeholder=\"生成中继续输入要排队的追问…\"\n        submitLabel=\"发送\"\n        stopLabel=\"停止生成\"\n        keyboardHint=\"按 Enter 发送，Shift+Enter 换行。\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => {\n          setStatus(`已发送：${value.trim() || \"仅附件\"}`);\n          setValue(\"\");\n          setAttachments([]);\n          setGenerating(true);\n        }}\n        onStop={() => {\n          setGenerating(false);\n          setStatus(\"已停止生成。\");\n        }}\n        state={generating ? \"generating\" : \"idle\"}\n        attachments={attachments}\n        onRemoveAttachment={(id) =>\n          setAttachments((current) => current.filter((item) => item.id !== id))\n        }\n        queued={queued}\n        onQueueAdd={queue}\n        onQueueEdit={edit}\n        onQueueSteer={steer}\n        onQueueRemove={remove}\n        queueLabel=\"待发送消息\"\n        steerLabel=\"插队\"\n        editLabel=\"编辑排队消息\"\n        removeLabel=\"移除排队消息\"\n        queuedAddLabel=\"生成中按 Enter 将下一条消息加入队列。\"\n        toolbar={\n          <IconButton\n            label=\"添加附件\"\n            variant=\"ghost\"\n            size=\"sm\"\n            onClick={attach}\n            disabled={attachments.length >= FILES.length}\n          >\n            <PaperclipIcon />\n          </IconButton>\n        }\n      />\n      <Text as=\"p\" size=\"body-sm\" tone=\"secondary\" role=\"status\">\n        {status ??\n          (generating\n            ? \"输入追问并按 Enter，可在生成中将它加入队列。\"\n            : \"已停止：发送按钮已恢复。\")}\n      </Text>\n    </div>\n  );\n};"
+        "code": "export const ComposerQueue = () => {\n  const [value, setValue] = useState(\"\");\n  const [attachments, setAttachments] = useState<PromptInputAttachment[]>([]);\n  const [generating, setGenerating] = useState(true);\n  const [queued, setQueued] = useState<PromptInputQueuedItem[]>([\n    {\n      id: \"queued-brief\",\n      text: \"对照发布简报核对电池续航说法\",\n      attachments: [{ id: \"brief\", label: \"brief.pdf\" }],\n    },\n  ]);\n  const [status, setStatus] = useState<string | null>(null);\n  const nextId = useRef(1);\n\n  const attach = () => {\n    const next = FILES.find((file) => !attachments.some((item) => item.id === file.id));\n    if (next) setAttachments((current) => [...current, next]);\n  };\n\n  const queue = () => {\n    const text = value.trim();\n    if (!text && attachments.length === 0) return;\n    const item: PromptInputQueuedItem = {\n      id: `queued-${nextId.current++}`,\n      text,\n      attachments: attachments.length > 0 ? attachments : undefined,\n    };\n    setQueued((current) => [...current, item]);\n    setValue(\"\");\n    setAttachments([]);\n    setStatus(`已排队：${text || \"仅附件\"}`);\n  };\n\n  const edit = (id: string) => {\n    const item = queued.find((entry) => entry.id === id);\n    if (!item) return;\n    setValue(item.text);\n    setAttachments(item.attachments ?? []);\n    setQueued((current) => current.filter((entry) => entry.id !== id));\n    setStatus(`正在编辑：${item.text || \"仅附件\"}`);\n  };\n\n  const steer = (id: string) => {\n    const item = queued.find((entry) => entry.id === id);\n    if (!item) return;\n    setQueued((current) => current.filter((entry) => entry.id !== id));\n    setStatus(`已插队：${item.text || \"仅附件\"}`);\n  };\n\n  const remove = (id: string) => {\n    setQueued((current) => current.filter((entry) => entry.id !== id));\n    setStatus(\"已移除排队消息。\");\n  };\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-2\">\n      <PromptInput\n        label=\"消息\"\n        placeholder=\"生成中继续输入要排队的追问…\"\n        submitLabel=\"发送\"\n        stopLabel=\"停止生成\"\n        keyboardHint=\"按 Enter 发送，Shift+Enter 换行。\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => {\n          setStatus(`已发送：${value.trim() || \"仅附件\"}`);\n          setValue(\"\");\n          setAttachments([]);\n          setGenerating(true);\n        }}\n        onStop={() => {\n          setGenerating(false);\n          setStatus(\"已停止生成。\");\n        }}\n        state={generating ? \"generating\" : \"idle\"}\n        attachments={attachments}\n        onRemoveAttachment={(id) =>\n          setAttachments((current) => current.filter((item) => item.id !== id))\n        }\n        queued={queued}\n        onQueueAdd={queue}\n        onQueueEdit={edit}\n        onQueueSteer={steer}\n        onQueueRemove={remove}\n        queueLabel=\"待发送消息\"\n        steerLabel=\"插队\"\n        editLabel=\"编辑排队消息\"\n        removeLabel=\"移除排队消息\"\n        queuedAddLabel=\"生成中按 Enter 将下一条消息加入队列。\"\n        toolbar={\n          <Tooltip>\n            <TooltipTrigger\n              disabled={attachments.length >= FILES.length}\n              render={\n                <IconButton\n                  label=\"添加附件\"\n                  variant=\"ghost\"\n                  size=\"sm\"\n                  className=\"text-content-navigation hover:text-content-primary focus-visible:text-content-primary\"\n                  onClick={attach}\n                  disabled={attachments.length >= FILES.length}\n                />\n              }\n            >\n              <PaperclipIcon />\n            </TooltipTrigger>\n            <TooltipContent>添加附件</TooltipContent>\n          </Tooltip>\n        }\n      />\n      <Text as=\"p\" size=\"body-sm\" tone=\"secondary\" role=\"status\">\n        {status ??\n          (generating\n            ? \"输入追问并按 Enter，可在生成中将它加入队列。\"\n            : \"已停止：发送按钮已恢复。\")}\n      </Text>\n    </div>\n  );\n};"
       },
       {
         "name": "ComposerError",
@@ -4024,14 +4277,14 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.7.0",
-    "description": "模型思考时展示的可折叠推理内容：扁平 Trace 行承载状态与运行中标题 shimmer，展开后显示无编号圆点的有序步骤或自由文本、流式光标。",
+    "description": "模型思考时展示的可折叠推理行：默认纯文本「思考」标题 + 可选首行预览 + chevron；展开后显示无编号圆点的有序步骤或自由文本，运行中标题 shimmer、流式光标。",
     "meta": {
       "name": "Reasoning",
       "category": "Conversation",
       "status": "stable",
       "since": "0.7.0",
-      "description": "模型思考时展示的可折叠推理内容：扁平 Trace 行承载状态与运行中标题 shimmer，展开后显示无编号圆点的有序步骤或自由文本、流式光标。",
-      "whenToUse": "模型还在推理、回答尚未开始时，把思考步骤或推理文本收成可展开的一段，并在结束后保留“思考了多久”的结论行。",
+      "description": "模型思考时展示的可折叠推理行：默认纯文本「思考」标题 + 可选首行预览 + chevron；展开后显示无编号圆点的有序步骤或自由文本，运行中标题 shimmer、流式光标。",
+      "whenToUse": "模型还在推理、回答尚未开始时，把思考步骤或推理文本收成带首行预览的一段，并在外部 WorkLog 或标题中表达时长；展开后查看完整推理。",
       "whenNotToUse": [
         {
           "case": "执行工具或命令的进度与输出",
@@ -4048,48 +4301,42 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "thinking": "思考中：Trace 行显示裸旋转弧与标题 shimmer，默认展开时末尾显示流式光标。",
-        "done": "已完成：裸对勾替代旋转弧，默认不显示光标，标题可改为“已思考 N 秒”。",
-        "error": "失败：裸三角感叹号与 error 色标题替代运行状态，推理内容保留。",
-        "collapsed": "折叠：只显示扁平标题行与状态，不渲染面板内容。",
+        "thinking": "思考中：Trace 标题走 shimmer，不渲染默认状态图标；显式 streaming 时末尾显示流式光标。",
+        "done": "已完成：标题保持次要色，不渲染对勾；可由外部 WorkLog 或标题给出完成时长。",
+        "error": "失败：标题使用 error-base，推理内容保留。",
+        "collapsed": "折叠：只显示标题、可选 preview（圆点分隔的次要摘要）与 chevron，不渲染面板内容。",
         "streaming": "streaming 显式控制末尾光标；缺省时仅在 thinking 状态显示。",
-        "reduced-motion": "步骤入场位移、标题 shimmer、状态弧与光标闪烁全部静止，内容与状态词保持可读。"
+        "reduced-motion": "步骤入场位移、标题 shimmer 与光标闪烁全部静止，内容与状态词保持可读。"
       },
       "limits": {
         "steps": "步骤按顺序渲染为 ol 并保留 list 语义；不绘制编号圆点或嵌套卡片，每步 id 必须唯一。",
         "streaming": "光标只挂在最后一步或自由文本末尾；只做流式指示，不做计时。",
+        "preview": "preview 为可选首行/当前推理摘要，折叠态显示在标题后并以圆点分隔；完整文本仍放在 steps 或 children 中。",
         "body": "需要可展开内容；steps 与 children 都没有时不渲染面板。"
       },
       "aliases": [
         "chain of thought",
         "flat reasoning",
-        "thinking disclosure",
-        "work log"
+        "thinking disclosure"
       ],
       "replaces": [
         "手写 details/summary 思考卡片"
       ],
-      "example": "<Reasoning title=\"Thinking through the fix\" status=\"thinking\" steps={[{ id: \"hook\", text: \"Reuse the retry callback.\" }]} />",
+      "example": "<Reasoning title=\"思考\" preview=\"先确认分页与错误码约定\" status=\"thinking\" steps={[{ id: \"hook\", text: \"Reuse the retry callback.\" }]} />",
       "counterExample": "<Reasoning title=\"Thinking\" status=\"thinking\" defaultOpen />（没有 steps 或 children，没有可展开内容）",
       "tokens": [
-        "--surface-muted",
-        "--border-default",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
         "--error-base",
         "--focus-ring",
         "--rounded-md",
-        "--text-caption",
-        "--text-label-sm",
+        "--text-body-md",
         "--text-body-sm",
         "--motion-row-in-duration",
         "--motion-row-in-timing-function",
         "--motion-shimmer-duration",
         "--motion-shimmer-timing-function",
-        "--motion-spin-duration",
-        "--motion-spin-timing-function",
         "--motion-caret-blink-duration",
         "--motion-caret-blink-timing-function",
         "--motion-state-change-duration",
@@ -4108,7 +4355,13 @@ export const registry: RegistryEntry[] = [
         "type": "undefined | \"thinking\" | \"done\" | \"error\"",
         "required": false,
         "defaultValue": "thinking",
-        "description": "Reasoning status: thinking keeps the spinner; done and error stop it. Defaults to \"thinking\"."
+        "description": "Reasoning status: thinking shimmers the title; done and error stop it. Defaults to \"thinking\"."
+      },
+      {
+        "name": "preview",
+        "type": "string",
+        "required": false,
+        "description": "Optional one-line preview shown after the title, e.g. the first sentence or latest thought."
       },
       {
         "name": "steps",
@@ -4162,7 +4415,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "ReasoningSteps",
-        "code": "export const ReasoningSteps = () => {\n  const [open, setOpen] = useState(true);\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-1\">\n      <Reasoning\n        title=\"正在思考修复方案\"\n        status=\"thinking\"\n        open={open}\n        onOpenChange={setOpen}\n        steps={[\n          { id: \"hook\", text: \"失败提示条已经拿到同步失败状态。\" },\n          { id: \"retry\", text: \"Hook 已经暴露重试回调，可以直接复用。\" },\n        ]}\n      />\n      <Reasoning\n        title={\"已思考 3\\u00a0秒\"}\n        status=\"done\"\n        defaultOpen\n        steps={[\n          { id: \"reuse\", text: \"复用现有的重试回调，不新增请求状态。\" },\n          { id: \"test\", text: \"补一条点击路径测试。\" },\n        ]}\n      />\n    </div>\n  );\n};"
+        "code": "export const ReasoningSteps = () => {\n  const [open, setOpen] = useState(true);\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-1\">\n      <Reasoning\n        title=\"正在思考修复方案\"\n        status=\"thinking\"\n        preview={\"识别失败提示条的同步状态。\"}\n        open={open}\n        onOpenChange={setOpen}\n        steps={[\n          { id: \"hook\", text: \"失败提示条已经拿到同步失败状态。\" },\n          { id: \"retry\", text: \"Hook 已经暴露重试回调，可以直接复用。\" },\n        ]}\n      />\n      <Reasoning\n        title={\"已思考 3\\u00a0秒\"}\n        status=\"done\"\n        preview={\"复用现有的重试回调。\"}\n        defaultOpen\n        steps={[\n          { id: \"reuse\", text: \"复用现有的重试回调，不新增请求状态。\" },\n          { id: \"test\", text: \"补一条点击路径测试。\" },\n        ]}\n      />\n    </div>\n  );\n};"
       }
     ]
   },
@@ -4172,13 +4425,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.7.0",
-    "description": "折叠为单条扁平 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接，不再使用编号圆底。",
+    "description": "折叠为单条纯文本 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接；不加默认地球图标或编号圆底。",
     "meta": {
       "name": "Sources",
       "category": "Conversation",
       "status": "stable",
       "since": "0.7.0",
-      "description": "折叠为单条扁平 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接，不再使用编号圆底。",
+      "description": "折叠为单条纯文本 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接；不加默认地球图标或编号圆底。",
       "whenToUse": "回答中引用了来源后，在正文下方以“Used N sources”或自定义标题收成一行，需要时再展开逐条打开。",
       "whenNotToUse": [
         {
@@ -4196,7 +4449,7 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "collapsed": "默认折叠：单行显示地球图标、heading（缺省为 Used N sources）、数量标签与 chevron。",
+        "collapsed": "默认折叠：单行显示 heading（缺省为 Used N sources）、可选数量摘要与 chevron，不带前置图标。",
         "expanded": "展开后按引用顺序显示有序来源行：裸序号、标题链接与域名。",
         "empty": "items 为空时不渲染任何内容。",
         "controlled": "可通过 defaultOpen 非受控展开，或通过 open / onOpenChange 受控展开。",
@@ -4204,7 +4457,7 @@ export const registry: RegistryEntry[] = [
       },
       "limits": {
         "label": "label 必填，成为展开后有序列表的无障碍名称；heading 可选，作为折叠行标题。",
-        "summary": "summary 可本地化自定义标题旁的数量标签；缺省显示 N source(s)。",
+        "summary": "summary 可本地化自定义标题后的行内摘要；缺省显示 N source(s)。",
         "order": "按引用顺序排列，列表使用 ol 语义；裸序号 aria-hidden，不重复播报。",
         "href": "href 由调用方提供并直接渲染为同标签页链接，不强制 target=_blank，也不附加新标签页提示。",
         "trailing": "没有关闭动作；折叠由 Trace 的 disclosure 按钮承担，空列表直接不渲染。"
@@ -4221,8 +4474,6 @@ export const registry: RegistryEntry[] = [
       "example": "<Sources heading=\"Sources\" summary=\"2 sources\" label=\"Cited sources\" items={[{ id: \"wrenfield\", title: \"Battery guide\", domain: \"wrenfield.com\", href: \"https://wrenfield.com/battery-guide\" }]} />",
       "counterExample": "<Sources items={[]} label=\"\" />（label 必填；空列表不渲染）",
       "tokens": [
-        "--surface-muted",
-        "--border-default",
         "--border-strong",
         "--content-primary",
         "--content-secondary",
@@ -4233,8 +4484,8 @@ export const registry: RegistryEntry[] = [
         "--rounded-md",
         "--rounded-sm",
         "--text-label-md",
-        "--text-label-sm",
         "--text-caption",
+        "--text-body-md",
         "--text-body-sm",
         "--motion-row-in-duration",
         "--motion-row-in-timing-function",
@@ -4497,7 +4748,8 @@ export const registry: RegistryEntry[] = [
       "limits": {
         "label": "label 必填；循环不能脱离状态词单独使用。",
         "phase": "phase 变体用旧词宽度做定位，标签应保持短句；reduced motion 下直接替换。",
-        "durations": "不能传入任意时长；节奏只来自 motion token。"
+        "durations": "不能传入任意时长；节奏只来自 motion token。",
+        "shimmer": "shimmer 变体的底色用 content.secondary 混透明（不用 content.tertiary），在 surface.muted 上保持至少 4.5:1；reduced motion 与 forced colors 下文字静止可读。"
       },
       "aliases": [
         "status label",
@@ -4604,12 +4856,12 @@ export const registry: RegistryEntry[] = [
       "states": {
         "typewriter-playing": "playing=false 时暂停逐字计时，保留已经显示的字符。",
         "typewriter-complete": "整段文本显示后触发一次 onComplete。",
-        "streaming": "caret 变体在 streaming=true 时显示光标；blur-in 只给新到达的单元加模糊浮现，caret=true（默认）时显示光标，caret=false 可关闭。",
+        "streaming": "caret 变体在 streaming=true 时显示光标；blur-in 只给新到达的单元加模糊浮现，不显示末尾光标。",
         "reduced-motion": "模糊浮现、淡入与闪烁移除，文字立即满不透明度显示，打字机直接显示完整文本。"
       },
       "limits": {
         "typewriter": "只适合短句或开场白；长回答逐字显示会让人等待。",
-        "blur-in": "按前缀增长识别新单元，整段替换会重置前缀；新单元错开 40ms，调度总时长封顶 320ms。caret=false 只关闭末尾光标，不影响模糊浮现。",
+        "blur-in": "按前缀增长识别新单元，整段替换会重置前缀；新单元错开 40ms，调度总时长封顶 320ms；不显示末尾光标。",
         "markdown": "调用方只在语义边界提交 emphasis 片段，组件不做增量解析。",
         "durations": "节奏只来自 motion token，不接受自定义 duration。"
       },
@@ -4670,13 +4922,6 @@ export const registry: RegistryEntry[] = [
         "description": "Blur-in and caret: whether text is still arriving."
       },
       {
-        "name": "caret",
-        "type": "boolean",
-        "required": false,
-        "defaultValue": "true",
-        "description": "Blur-in: whether streaming shows the trailing caret. Defaults to true."
-      },
-      {
         "name": "initialCharacters",
         "type": "number",
         "required": false,
@@ -4723,13 +4968,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.8.0",
-    "description": "子 Agent 任务的扁平 Trace 行：分叉图标、状态、标题、agent meta、尾部动作与可折叠的返回工作或结果。",
+    "description": "子 Agent 任务的扁平 Trace 行：带语义分叉图标、状态、标题、agent meta、尾部动作与可折叠的返回工作或结果。",
     "meta": {
       "name": "Subagent",
       "category": "Conversation",
       "status": "stable",
       "since": "0.8.0",
-      "description": "子 Agent 任务的扁平 Trace 行：分叉图标、状态、标题、agent meta、尾部动作与可折叠的返回工作或结果。",
+      "description": "子 Agent 任务的扁平 Trace 行：带语义分叉图标、状态、标题、agent meta、尾部动作与可折叠的返回工作或结果。",
       "whenToUse": "主线程把一项独立任务委派给子 Agent 时，用一行显示委派任务、运行状态、角色或工具计数，展开查看子线程的工作或返回结果。",
       "whenNotToUse": [
         {
@@ -4747,12 +4992,12 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "等待：分叉图标，标题用次要色，sr-only 补全 Queued。",
-        "running": "执行中：标题带 shimmer，分叉图标用次要色；reduced motion 下 shimmer 静止。",
-        "done": "完成：分叉图标回到次要色，标题为次要色。",
+        "queued": "等待：分叉图标用 content.tertiary，标题用次要色，sr-only 补全 Queued。",
+        "running": "执行中：标题带 shimmer，分叉图标用 content.secondary；reduced motion 下 shimmer 静止。",
+        "done": "完成：分叉图标回到 content.tertiary，标题保持次要色。",
         "error": "失败：分叉图标与标题使用 error 色。",
         "collapsed": "默认折叠，只显示一行任务标题、meta 与可选动作。",
-        "expanded": "展开内容缩进在左侧细线下，只有 opacity / translate 过渡。",
+        "expanded": "展开内容与行标题左对齐，只有 opacity / translate 过渡。",
         "reduced-motion": "chevron、面板与 shimmer 全部静止但状态文字仍可读。"
       },
       "limits": {
@@ -4772,12 +5017,9 @@ export const registry: RegistryEntry[] = [
       "example": "<Subagent title=\"Audit the auth middleware\" status=\"running\" meta=\"Explore agent · 4 tool calls\" defaultOpen>…</Subagent>",
       "counterExample": "<Subagent title=\"Audit auth\" status=\"running\" action={<button>Open</button>}>{/* action 不能放在 trigger 内 */}</Subagent>",
       "tokens": [
-        "--surface-muted",
-        "--border-default",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
         "--error-base",
         "--focus-ring",
         "--rounded-md",
@@ -4824,7 +5066,7 @@ export const registry: RegistryEntry[] = [
         "name": "children",
         "type": "ReactNode",
         "required": false,
-        "description": "Optional child work or result shown under the left hairline."
+        "description": "Optional child work or result shown aligned with the row title."
       },
       {
         "name": "collapsible",
@@ -4995,13 +5237,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.8.0",
-    "description": "可折叠的具体任务清单：复用 Trace 扁平行显示进度摘要与运行中 shimmer，清单项以裸状态图标、可选文件 chip 与 meta 列出。",
+    "description": "可折叠的具体任务清单：复用纯文本 Trace 行显示进度摘要与运行中 shimmer，清单项以弱化状态标记、可选文件 chip 与 meta 列出。",
     "meta": {
       "name": "Task",
       "category": "Conversation",
       "status": "stable",
       "since": "0.8.0",
-      "description": "可折叠的具体任务清单：复用 Trace 扁平行显示进度摘要与运行中 shimmer，清单项以裸状态图标、可选文件 chip 与 meta 列出。",
+      "description": "可折叠的具体任务清单：复用纯文本 Trace 行显示进度摘要与运行中 shimmer，清单项以弱化状态标记、可选文件 chip 与 meta 列出。",
       "whenToUse": "Agent 执行一组具体工作项（例如重构清单中的多个条目，并关联改动文件）时，用 Task 展示每项状态、涉及文件和整体进度。",
       "whenNotToUse": [
         {
@@ -5019,10 +5261,10 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "全部未开始：摘要行显示裸时钟图标，摘要显示已完成任务数。",
-        "running": "至少一项进行中：摘要行显示旋转弧与标题 shimmer，对应项也显示旋转弧。",
-        "done": "全部完成：摘要行切换为裸对勾图标并显示全部完成。",
-        "error": "任一项失败：摘要行与失败项使用 error 色和三角感叹号。",
+        "queued": "等待：摘要行为纯文本，任务状态标记使用 content.tertiary。",
+        "running": "至少一项进行中：摘要行标题带 shimmer，对应项显示旋转弧。",
+        "done": "完成：摘要行保持纯文本，不显示完成对勾；任务状态标记使用 content.tertiary。",
+        "error": "任一项失败：摘要行标题与失败项使用 error 色，失败项显示状态标记。",
         "collapsed": "默认展开；点击摘要行可折叠或通过 open / onOpenChange 控制。",
         "file": "传入 file 时在任务标题旁显示等宽文件 chip；不改变任务语义。",
         "reduced-motion": "行入场位移、标题 shimmer 与旋转弧立即静止，任务与状态词保持可读。"
@@ -5045,11 +5287,9 @@ export const registry: RegistryEntry[] = [
       "counterExample": "<Task label=\"\" heading=\"\" items={[]} />（label 与 heading 必填）",
       "tokens": [
         "--surface-muted",
-        "--border-default",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
         "--error-base",
         "--focus-ring",
         "--rounded-md",
@@ -5138,13 +5378,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.7.0",
-    "description": "带流式输出、状态词与复制命令的终端命令块：等宽输出面复用 Trace 外壳与 CodeBlock 的剪贴板契约，支持本地化标签。",
+    "description": "带流式输出、状态词与图标复制命令按钮的终端命令块：等宽输出面复用 Trace 外壳与 CodeBlock 的剪贴板契约，复制按钮带 Tooltip，支持本地化标签。",
     "meta": {
       "name": "Terminal",
       "category": "Conversation",
       "status": "stable",
       "since": "0.7.0",
-      "description": "带流式输出、状态词与复制命令的终端命令块：等宽输出面复用 Trace 外壳与 CodeBlock 的剪贴板契约，支持本地化标签。",
+      "description": "带流式输出、状态词与图标复制命令按钮的终端命令块：等宽输出面复用 Trace 外壳与 CodeBlock 的剪贴板契约，复制按钮带 Tooltip，支持本地化标签。",
       "whenToUse": "Agent 执行一条 shell 命令并逐行返回输出时，展示命令、状态和可复制的命令文本。",
       "whenNotToUse": [
         {
@@ -5162,18 +5402,18 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "等待执行：标题行状态点为中性圆点，状态词默认 Queued。",
-        "running": "执行中：旋转弧播放，状态词默认 Running；可配合 streaming 显示光标。",
-        "done": "完成：状态标记切换为对勾，状态词默认 Done。",
-        "error": "失败：状态点切换为 error 色，状态词默认 Error。",
-        "copy": "复制命令：固定宽度；成功切换对勾与 accent 色并显示已复制标签，失败显示错误图标、复制失败标签与 error 色；失败不禁用，均通过 role=status 播报。",
+        "queued": "等待执行：标题使用次要色，状态词默认 Queued，不渲染状态图标。",
+        "running": "执行中：标题带 shimmer，状态词默认 Running；可配合 streaming 显示光标。",
+        "done": "完成：标题保持次要色，状态词默认 Done，不渲染完成对勾。",
+        "error": "失败：标题使用 error-base，状态词默认 Error。",
+        "copy": "复制命令：图标按钮通过 Tooltip 与 role=status 反馈成功或失败；成功切换对勾与 accent 色，失败显示错误图标与 error 色，失败不禁用。",
         "reduced-motion": "光标闪烁与状态过渡移除，命令、输出和状态词保持可见。"
       },
       "limits": {
-        "copy": "复制的是去掉末尾换行的 command 文本，不包含输出；失败时不禁用按钮，可重复点击；成功反馈 2 秒、失败反馈 4 秒，重复点击重新计时。",
+        "copy": "复制的是去掉末尾换行的 command 文本，不包含输出；失败时不禁用按钮，可重复点击；成功反馈 2 秒、失败反馈 4 秒，重复点击重新计时；Tooltip 同步显示复制/已复制/复制失败。",
         "output": "输出保留换行并自动换行，长命令与长行在 320px 宽度内不会撑破页面。",
         "label": "label 必填，成为终端分组的无障碍名称；标题默认 Terminal，可传 title 本地化。",
-        "labels": "默认状态词与复制文案为英文；需要本地化时传入 labels。复制按钮按 copy / copied / failed 中最宽的一条固定宽度，三条文案长度应接近。"
+        "labels": "默认状态词与复制 Tooltip 文案为英文；需要本地化时传入 labels。copy / copied / failed 同时用于 Tooltip 与 aria-label。"
       },
       "aliases": [
         "shell block",
@@ -5212,7 +5452,9 @@ export const registry: RegistryEntry[] = [
         "--motion-swap-out-duration",
         "--motion-swap-out-timing-function",
         "--motion-swap-in-duration",
-        "--motion-swap-in-timing-function"
+        "--motion-swap-in-timing-function",
+        "--rounded-md",
+        "--elevation-overlay-shadow"
       ]
     },
     "props": [
@@ -5287,13 +5529,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.8.0",
-    "description": "扁平的测试结果列表：可选标题、摘要与重跑动作，每行裸状态图标 + sr-only 状态词、测试名、耗时与失败输出。",
+    "description": "扁平的测试结果列表：可选标题、摘要与重跑动作，每行弱化状态图标 + sr-only 状态词、测试名、耗时与失败输出。",
     "meta": {
       "name": "TestResults",
       "category": "Conversation",
       "status": "stable",
       "since": "0.8.0",
-      "description": "扁平的测试结果列表：可选标题、摘要与重跑动作，每行裸状态图标 + sr-only 状态词、测试名、耗时与失败输出。",
+      "description": "扁平的测试结果列表：可选标题、摘要与重跑动作，每行弱化状态图标 + sr-only 状态词、测试名、耗时与失败输出。",
       "whenToUse": "Agent 运行测试后，用紧凑列表展示通过、失败、跳过与运行中的测试，并让失败详情在对应行下方展开。",
       "whenNotToUse": [
         {
@@ -5311,11 +5553,11 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "passed": "通过：裸对勾图标用 success 色，行名用 content.primary。",
-        "failed": "失败：裸 X 图标与测试名用 error 色，failure 输出左侧细线缩进显示。",
-        "skipped": "跳过：裸横线图标，测试名用次要色。",
+        "passed": "通过：弱化对勾图标使用 content.tertiary，测试名用 content.primary。",
+        "failed": "失败：X 图标与测试名用 error 色，failure 输出与测试名左对齐，不带左侧细线。",
+        "skipped": "跳过：弱化横线图标，测试名用次要色。",
         "running": "运行中：旋转弧播放；reduced motion 下静止，由状态词表达运行。",
-        "queued": "等待：裸时钟图标，测试名用次要色。",
+        "queued": "等待：弱化时钟图标，测试名用次要色。",
         "summary": "标题行显示可选 heading、summary 和尾部 action；没有这三者时不渲染标题行。",
         "reduced-motion": "旋转弧停止且无过渡动画，状态词与失败输出保持可见。"
       },
@@ -5336,14 +5578,10 @@ export const registry: RegistryEntry[] = [
       "example": "<TestResults label=\"Test suite\" heading=\"Tests\" summary=\"1 passed · 1 failed\" items={[{ id: \"sync\", name: \"retries a failed sync\", status: \"passed\", duration: \"8ms\" }, { id: \"banner\", name: \"renders a sync banner\", status: \"failed\", duration: \"14ms\", failure: \"Expected ‘Saved’\" }]} />",
       "counterExample": "<TestResults label=\"\" items={[]} />（label 必填；失败详情只能放在对应行的 failure 中）",
       "tokens": [
-        "--border-default",
         "--error-base",
-        "--surface-muted",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
-        "--error-base",
         "--focus-ring",
         "--rounded-md",
         "--font-mono",
@@ -5417,13 +5655,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
-    "description": "共享扁平 Trace 行上的单次工具调用：折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
+    "description": "共享扁平 Trace 行上的单次工具调用：默认纯文本，可选真实工具图标与行内摘要；折叠态给结论、展开态给证据，展开即时改变布局，只让 opacity / translate 动。",
     "meta": {
       "name": "ToolCall",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
-      "description": "共享扁平 Trace 行上的单次工具调用：折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
+      "description": "共享扁平 Trace 行上的单次工具调用：默认纯文本，可选真实工具图标与行内摘要；折叠态给结论、展开态给证据，展开即时改变布局，只让 opacity / translate 动。",
       "whenToUse": "把一次工具调用收成可展开的一行，在对话里保留 input / output 证据而不倾倒原始 JSON。",
       "whenNotToUse": [
         {
@@ -5441,18 +5679,19 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "等待执行：裸时钟图标，状态名经 sr-only 补全。",
-        "running": "执行中：旋转弧播放且标题带 shimmer，状态名经 sr-only 补全。",
-        "done": "完成：裸对勾图标。",
-        "error": "失败：裸警示三角与 error 色标题。",
-        "collapsed": "默认折叠，只显示标题、状态、meta 与 chevron。",
-        "expanded": "展开内容缩进在左侧细线下，只有 opacity / translate 过渡。",
+        "queued": "等待执行：标题使用次要色，状态名经 sr-only 补全；不渲染默认状态图标。",
+        "running": "执行中：标题带 shimmer，状态名经 sr-only 补全。",
+        "done": "完成：标题保持次要色，不渲染完成对勾。",
+        "error": "失败：标题使用 error-base，状态名经 sr-only 补全。",
+        "collapsed": "默认折叠，只显示标题、可选 summary、meta 与 chevron。",
+        "expanded": "展开内容与标题左对齐（无 icon 时不缩进），只有 opacity / translate 过渡。",
         "reduced-motion": "chevron 旋转与面板淡入位移立即完成，shimmer 静止。"
       },
       "limits": {
         "layout": "展开即时改变布局，不得对 height / grid-template 做过渡。",
-        "titleRow": "标题单行省略；完整标题与状态仍可被辅助技术读取。",
-        "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除。"
+        "titleRow": "标题单行省略；可选 summary 在圆点后显示并截断；完整标题、摘要与状态仍可被辅助技术读取。",
+        "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除；正文与标题文字左对齐。",
+        "icon": "icon 仅用于真实工具/技能图标，不提供 sparkle、brain 或完成对勾等默认装饰。"
       },
       "aliases": [
         "tool-call line",
@@ -5465,26 +5704,20 @@ export const registry: RegistryEntry[] = [
       "example": "<ToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>…</ToolCall>",
       "counterExample": "<ToolCall title=\"Searched the web\" status=\"running\">…</ToolCall> 嵌套在 ToolTimeline 中（两者只选其一）",
       "tokens": [
-        "--surface-muted",
-        "--border-default",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
         "--error-base",
         "--focus-ring",
         "--rounded-md",
-        "--text-caption",
-        "--text-label-sm",
+        "--text-body-md",
         "--text-body-sm",
         "--motion-state-change-duration",
         "--motion-state-change-timing-function",
         "--motion-row-in-duration",
         "--motion-row-in-timing-function",
         "--motion-shimmer-duration",
-        "--motion-shimmer-timing-function",
-        "--motion-spin-duration",
-        "--motion-spin-timing-function"
+        "--motion-shimmer-timing-function"
       ]
     },
     "props": [
@@ -5499,7 +5732,7 @@ export const registry: RegistryEntry[] = [
         "type": "undefined | \"queued\" | \"running\" | \"done\" | \"error\"",
         "required": false,
         "defaultValue": "queued",
-        "description": "Tool status shown by the status mark and screen-reader suffix. Defaults to \"queued\"."
+        "description": "Tool status used for the title shimmer, error tone and screen-reader suffix. Defaults to \"queued\"."
       },
       {
         "name": "meta",
@@ -5508,10 +5741,16 @@ export const registry: RegistryEntry[] = [
         "description": "Optional trailing metadata rendered at the end of the trigger row."
       },
       {
+        "name": "summary",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Optional inline summary rendered after a dot, e.g. a path or result count."
+      },
+      {
         "name": "icon",
         "type": "ReactNode",
         "required": false,
-        "description": "Optional decorative leading icon; replaces the default status mark when provided."
+        "description": "Optional semantic leading icon, e.g. a real tool or skill glyph."
       },
       {
         "name": "children",
@@ -5563,13 +5802,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
-    "description": "扁平的有序工具行：每行使用裸状态图标或工具图标，运行中标题展示 shimmer；新行用 row-in 进入，不再使用竖轨或圆底。",
+    "description": "扁平的有序工具行：默认纯文本，可选真实工具图标；运行中标题 shimmer，完成态保持次要色、错误态使用 error 色，新行用 row-in 进入，不再使用状态圆点或竖轨。",
     "meta": {
       "name": "ToolTimeline",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
-      "description": "扁平的有序工具行：每行使用裸状态图标或工具图标，运行中标题展示 shimmer；新行用 row-in 进入，不再使用竖轨或圆底。",
+      "description": "扁平的有序工具行：默认纯文本，可选真实工具图标；运行中标题 shimmer，完成态保持次要色、错误态使用 error 色，新行用 row-in 进入，不再使用状态圆点或竖轨。",
       "whenToUse": "一次回答包含多个工具调用，需要按顺序展示进度与结果，并给出计数标题时。",
       "whenNotToUse": [
         {
@@ -5587,18 +5826,18 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "等待执行：显示裸时钟图标，状态词经 sr-only 补全 Queued。",
-        "running": "执行中：显示裸旋转弧，标题走 bds-chat-shimmer-text 扫光，sr-only 补全 Running。",
-        "done": "完成：显示裸对勾图标，状态词经 sr-only 补全 Done。",
-        "error": "失败：显示裸三角感叹号与 error 色标题，状态词经 sr-only 补全 Error。",
-        "icon": "传入 icon 时替代默认状态图标；状态仍保留在 data-status 与 sr-only 文本中。",
-        "heading": "传入 heading 时作为 aria-live=polite 的计数标签显示在列表上方。",
-        "reduced-motion": "新行 row-in、标题 shimmer 与状态弧立即静止，标题和状态词保持可读。"
+        "queued": "等待执行：标题使用 content.tertiary，状态词经 sr-only 补全 Queued。",
+        "running": "执行中：标题走 bds-chat-shimmer-text 扫光，状态词经 sr-only 补全 Running。",
+        "done": "完成：标题使用 content.secondary，不渲染绿色对勾，状态词经 sr-only 补全 Done。",
+        "error": "失败：标题使用 error-base，状态词经 sr-only 补全 Error。",
+        "icon": "传入 icon 时显示可选真实工具图标；没有默认状态图标兜底。",
+        "heading": "传入 heading 时作为 aria-live=polite 的辅助标题显示在列表上方，使用 body-sm secondary。",
+        "reduced-motion": "新行 row-in 与标题 shimmer 立即静止，标题和状态词保持可读。"
       },
       "limits": {
         "order": "列表使用 ol；每条 item 的 id 必须唯一，顺序即展示顺序。",
         "label": "label 必填，成为列表的无障碍名称。",
-        "row": "行不套卡片、竖轨或圆形底座；图标固定为 16px，只有可选的 tool icon 可覆盖默认状态图标。"
+        "row": "行不套卡片、竖轨或圆形底座；默认为文本行，可选 icon 必须来自真实工具语义；标题 text-body-md 400，meta 使用 body-sm content.tertiary。"
       },
       "aliases": [
         "tool log",
@@ -5611,20 +5850,16 @@ export const registry: RegistryEntry[] = [
       "example": "<ToolTimeline label=\"Tool activity\" heading=\"Running 2 tools\" items={[{ id: \"search\", title: \"Searching\", status: \"running\" }]} />",
       "counterExample": "<ToolTimeline items={items} label=\"\" />（label 必填）",
       "tokens": [
-        "--content-primary",
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
         "--error-base",
         "--rounded-md",
-        "--text-caption",
+        "--text-body-md",
         "--text-body-sm",
         "--motion-row-in-duration",
         "--motion-row-in-timing-function",
         "--motion-shimmer-duration",
-        "--motion-shimmer-timing-function",
-        "--motion-spin-duration",
-        "--motion-spin-timing-function"
+        "--motion-shimmer-timing-function"
       ]
     },
     "props": [
@@ -5666,13 +5901,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.7.0",
-    "description": "共享的扁平 Agent 步骤行：裸状态图标或自定义图标、标题、可选 meta、尾部动作和可折叠详情；展开内容缩进在左侧细线下，仅 opacity / translate 过渡。",
+    "description": "共享的扁平 Agent 步骤行：默认纯文本，可选真实语义前置图标、行内摘要、尾部 meta 与动作，以及可折叠详情；展开内容与标题左对齐，仅 opacity / translate 过渡，不做高度动画。",
     "meta": {
       "name": "Trace",
       "category": "Conversation",
       "status": "stable",
       "since": "0.7.0",
-      "description": "共享的扁平 Agent 步骤行：裸状态图标或自定义图标、标题、可选 meta、尾部动作和可折叠详情；展开内容缩进在左侧细线下，仅 opacity / translate 过渡。",
+      "description": "共享的扁平 Agent 步骤行：默认纯文本，可选真实语义前置图标、行内摘要、尾部 meta 与动作，以及可折叠详情；展开内容与标题左对齐，仅 opacity / translate 过渡，不做高度动画。",
       "whenToUse": "展示 Agent 工作流里的单个步骤（推理、计划、终端命令等），并让 Reasoning、Plan、Terminal 共享同一套扁平行、运行中标题 shimmer 与折叠交互时。",
       "whenNotToUse": [
         {
@@ -5690,23 +5925,23 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "等待：显示裸时钟图标，标题用次要色，状态词经 sr-only 补全 Queued。",
-        "running": "执行中：显示裸旋转弧，标题走 bds-chat-shimmer-text 扫光，sr-only 补全 Running；reduced motion 下弧静止、标题可读。",
-        "done": "完成：显示裸对勾图标，标题用次要色，sr-only 补全 Done。",
-        "error": "失败：显示裸三角感叹号，图标与标题使用 error 色，sr-only 补全 Error。",
-        "icon": "传入 icon 时替代默认状态图标；状态仍保留在 data-status 与 sr-only 文本中。",
-        "collapsed": "默认折叠，只显示标题行；有 children 时标题行是 disclosure 触发按钮。",
-        "expanded": "展开内容缩进在标题下方并带左侧 border 细线；只有 opacity / translate 过渡，不做高度动画。",
+        "queued": "等待：标题使用次要色，状态词经 sr-only 补全 Queued；不渲染默认前置图标。",
+        "running": "执行中：标题走 bds-chat-shimmer-text 扫光，状态词经 sr-only 补全 Running；reduced motion 下静止但可读。",
+        "done": "完成：标题保持 content.secondary，不渲染完成对勾；hover、focus 或展开时提亮到 content.primary。",
+        "error": "失败：标题使用 error-base，状态词经 sr-only 补全 Error。",
+        "icon": "传入 icon 时显示可选的真实语义图标（如调用方提供的工具或来源图标）；没有默认状态图标兜底。",
+        "collapsed": "默认折叠，只显示标题行、可选 summary、meta 与 chevron；有 children 时标题行是 disclosure 触发按钮。",
+        "expanded": "展开内容与标题左对齐：无 icon 时 pl-0，有 icon 时 pl-6；只有 opacity / translate 过渡，不做高度动画。",
         "action": "action 作为触发按钮的兄弟节点渲染，不进入触发按钮的无障碍名称。",
-        "static": "collapsible=false 或没有 children 时只渲染静态标题行；children 仍显示在左侧细线下方。",
-        "reduced-motion": "chevron 旋转与面板淡入位移立即完成，标题 shimmer 与状态弧保持静止且文本可读。"
+        "static": "collapsible=false 或没有 children 时只渲染静态标题行；children 仍与标题左对齐展示。",
+        "reduced-motion": "chevron 旋转与面板淡入位移立即完成，标题 shimmer 静止且文本可读。"
       },
       "limits": {
-        "layout": "展开即时改变布局，不得对 height 或 grid-template 做过渡；扁平行不套 Card。",
-        "heading": "title 必填；标题单行省略，完整标题与状态名仍可被辅助技术读取。",
+        "layout": "展开即时改变布局，不得对 height 或 grid-template 做过渡；扁平行不套 Card；hover/focus 不用整行背景块，只提亮文字并旋转 chevron。",
+        "heading": "title 必填；标题单行省略，完整标题、summary 与状态名仍可被辅助技术读取。",
         "action": "action 放在触发按钮之外，避免按钮内嵌套按钮。",
-        "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除；左侧细线与正文一起缩进。",
-        "row": "行使用 min-h-7 / py-1 的紧凑扁平行，hover 与 focus 背景为 surface.muted 圆角。"
+        "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除；正文与标题文字左对齐，不再绘制左侧竖线。",
+        "row": "行使用 min-h-7 / py-1 的紧凑扁平行；标题 text-body-md 14/20 400，rest content.secondary，hover/focus/open content.primary；meta 使用 body-sm content.tertiary。"
       },
       "aliases": [
         "flat trace",
@@ -5719,26 +5954,20 @@ export const registry: RegistryEntry[] = [
       "example": "<Trace title=\"Read the sync hook\" status=\"done\" meta=\"12 lines\" defaultOpen><p>Reuses the existing retry callback.</p></Trace>",
       "counterExample": "<Trace title=\"Read the sync hook\" status=\"done\" action={<button>复制</button>}>{/* 可折叠时 action 不放进 trigger 内部 */}</Trace>",
       "tokens": [
-        "--surface-muted",
-        "--border-default",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
         "--error-base",
         "--focus-ring",
         "--rounded-md",
-        "--text-caption",
-        "--text-label-sm",
+        "--text-body-md",
         "--text-body-sm",
         "--motion-state-change-duration",
         "--motion-state-change-timing-function",
         "--motion-row-in-duration",
         "--motion-row-in-timing-function",
         "--motion-shimmer-duration",
-        "--motion-shimmer-timing-function",
-        "--motion-spin-duration",
-        "--motion-spin-timing-function"
+        "--motion-shimmer-timing-function"
       ]
     },
     "props": [
@@ -5753,7 +5982,7 @@ export const registry: RegistryEntry[] = [
         "type": "undefined | \"queued\" | \"running\" | \"done\" | \"error\"",
         "required": false,
         "defaultValue": "queued",
-        "description": "Step status shown by the status mark and screen-reader suffix. Defaults to \"queued\"."
+        "description": "Step status shown by the visual tone and screen-reader suffix. Defaults to \"queued\"."
       },
       {
         "name": "meta",
@@ -5762,10 +5991,16 @@ export const registry: RegistryEntry[] = [
         "description": "Optional trailing metadata rendered at the end of the heading row."
       },
       {
+        "name": "summary",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Optional inline summary rendered after a dot, e.g. a reasoning preview or file path."
+      },
+      {
         "name": "icon",
         "type": "ReactNode",
         "required": false,
-        "description": "Optional decorative leading icon; replaces the default status mark when provided."
+        "description": "Optional semantic leading icon, such as a caller-supplied tool or source glyph."
       },
       {
         "name": "action",
@@ -5825,6 +6060,158 @@ export const registry: RegistryEntry[] = [
     ]
   },
   {
+    "name": "WorkLog",
+    "slug": "work-log",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.9.0",
+    "description": "轮级工作摘要：运行中展开、完成后自动收起为安静的单行摘要，错误与停止保持展开；头部与工作行均为纯文本，不带 sparkle 等装饰图标，内部承载扁平的 Reasoning / ToolCall / ToolTimeline 行。",
+    "meta": {
+      "name": "WorkLog",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.9.0",
+      "description": "轮级工作摘要：运行中展开、完成后自动收起为安静的单行摘要，错误与停止保持展开；头部与工作行均为纯文本，不带 sparkle 等装饰图标，内部承载扁平的 Reasoning / ToolCall / ToolTimeline 行。",
+      "whenToUse": "把一轮 Agent 的思考与工具调用收成一个可展开的工作记录，在运行中显示进度，完成后让答案成为主角，按需展开查看证据。",
+      "whenNotToUse": [
+        {
+          "case": "只需要展示单个步骤的详情，没有多个工作行需要成组折叠",
+          "useInstead": "Trace 或 ToolCall"
+        },
+        {
+          "case": "需要用户批准或拒绝才能继续",
+          "useInstead": "Confirmation"
+        },
+        {
+          "case": "需要展示可测量的完成百分比",
+          "useInstead": "Progress"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "running": "运行中：默认展开，标题带 shimmer，meta 可显示计时或步数；用户仍可手动收起。",
+        "done": "已完成：从运行态进入完成态时，在未手动切换且焦点不在内容内的情况下自动收起；之后可手动展开。",
+        "error": "失败：保持展开且头部为不可折叠的静态行，标题使用 error-base。",
+        "stopped": "已停止：保持展开且头部不可折叠，未完成条目不伪装成完成。",
+        "focus": "焦点保护：自动收起不会隐藏当前焦点所在的内容；手动收起经由 trigger 的键盘或指针操作。",
+        "controlled": "支持受控 open / onOpenChange；error 与 stopped 强制展开，不会被受控关闭。",
+        "reduced-motion": "标题 shimmer、chevron 旋转与面板位移立即静止，文案与状态保持可读。"
+      },
+      "limits": {
+        "header": "头部为纯文本行：title 必填；不渲染 sparkle、spinner 或完成对勾等前置图标；meta 右对齐；只有存在 children 且状态不是 error/stopped 时才渲染 chevron。",
+        "layout": "展开即时改变布局，不对高度做动画；展开后的子行整体缩进 16px、间距 4px；子行详情与子行标题左对齐，答案正文回到外层左缘。",
+        "body": "children 为扁平工作行（如 Reasoning、ToolCall、ToolTimeline、Plan）；不要套卡片；没有 children 时只渲染静态摘要行。",
+        "autoCollapse": "默认 autoCollapse=true：仅在 running→done、用户未手动切换且焦点不在内容内时自动收起；error/stopped 始终展开；需要“下次输入再收起”时使用受控 open 或 autoCollapse=false。",
+        "announcement": "可选 announcement 以 sr-only role=status aria-live=polite 播报非计时状态短语，例如开始处理/已完成/处理失败；不要传入每秒变化的计时或推理正文。",
+        "a11y": "可折叠时头部由 Base UI Collapsible Trigger 驱动，提供 aria-expanded 与 aria-controls，Enter/Space 可切换；静态 error/stopped 头部不渲染为按钮。"
+      },
+      "aliases": [
+        "agent work log",
+        "activity log",
+        "turn work summary",
+        "work group",
+        "thinking group"
+      ],
+      "replaces": [
+        "手写轮级折叠 + 多行 Trace 堆叠"
+      ],
+      "example": "<WorkLog status=\"running\" title=\"正在运行 pnpm test src/retry\" meta=\"用时 3 秒\" announcement=\"开始处理\"><Reasoning title=\"思考\" preview=\"…\" status=\"done\" streaming={false} /><ToolCall title=\"运行\" meta=\"12 passed\" status=\"running\">…</ToolCall></WorkLog>",
+      "counterExample": "<WorkLog status=\"done\"><div className=\"rounded-lg border\">…</div></WorkLog>（工作行使用扁平行，不套卡片；WorkLog 需要 title）",
+      "tokens": [
+        "--content-primary",
+        "--content-secondary",
+        "--content-tertiary",
+        "--error-base",
+        "--focus-ring",
+        "--rounded-md",
+        "--text-body-md",
+        "--text-body-sm",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function",
+        "--motion-row-in-duration",
+        "--motion-row-in-timing-function",
+        "--motion-shimmer-duration",
+        "--motion-shimmer-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Visible summary for the work, e.g. \"Completed in 3s\" or \"Running pnpm test\". Required."
+      },
+      {
+        "name": "status",
+        "type": "undefined | \"running\" | \"done\" | \"error\" | \"stopped\"",
+        "required": false,
+        "defaultValue": "done",
+        "description": "Work state; error and stopped lock the body open. Defaults to \"done\"."
+      },
+      {
+        "name": "meta",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Optional right-aligned summary such as elapsed time or step/tool counts."
+      },
+      {
+        "name": "autoCollapse",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Collapse automatically when running becomes done unless the user toggled it or focus is inside. Defaults to true."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Start expanded when uncontrolled. Defaults to true unless status is \"done\"."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled expanded state. Ignored while status is \"error\" or \"stopped\"."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean) => void)",
+        "required": false,
+        "description": "Called when the disclosure requests an expand or collapse."
+      },
+      {
+        "name": "announcement",
+        "type": "string",
+        "required": false,
+        "description": "Localized, non-ticking status phrase announced to assistive technology; omit to stay silent."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Flat work rows revealed when expanded."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the root."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "WorkLogStates",
+        "code": "export const WorkLogStates = () => (\n  <div className=\"flex w-full max-w-lg flex-col gap-4\">\n    <WorkLog\n      status=\"running\"\n      title=\"正在运行 pnpm test src/retry\"\n      meta=\"用时 2 秒\"\n      announcement=\"开始处理\"\n    >\n      <ReasoningRows />\n    </WorkLog>\n    <WorkLog status=\"done\" title=\"已完成，用时 3 秒\" meta=\"3 段思考 · 5 个工具\">\n      <ReasoningRows />\n    </WorkLog>\n    <WorkLog status=\"error\" title=\"处理失败，用时 2 秒\" meta=\"3 段思考 · 5 个工具\">\n      <ReasoningRows />\n      <ToolCall\n        title=\"运行\"\n        summary=\"pnpm test src/retry\"\n        meta=\"1 failed\"\n        status=\"error\"\n        defaultOpen\n      >\n        <pre className=\"font-mono text-body-sm whitespace-pre-wrap\">\n          Expected 2 retries, received 3\n        </pre>\n      </ToolCall>\n    </WorkLog>\n    <WorkLog status=\"stopped\" title=\"已停止，用时 2 秒\" meta=\"3 段思考 · 5 个工具\">\n      <ReasoningRows />\n    </WorkLog>\n  </div>\n);"
+      }
+    ]
+  },
+  {
     "name": "Menu",
     "slug": "menu",
     "category": "Navigation",
@@ -5863,6 +6250,11 @@ export const registry: RegistryEntry[] = [
         "MenuRadioItem": "分组内的单选项，向辅助技术暴露 menuitemradio 与 aria-checked；默认 closeOnClick=false，选中后保持菜单打开以便连续选择。",
         "MenuRadioItemIndicator": "选中项的勾选标记。",
         "MenuSeparator": "分组之间的分隔线。"
+      },
+      "states": {
+        "open": "打开：MenuContent 以 Portal 渲染，键盘与指针高亮由底座管理。",
+        "focus-return": "关闭时：键盘关闭（Escape）与菜单项选择沿用底座默认行为，焦点回到触发按钮或被动作移动到的新控件；点击外部（outside press）且非键盘操作时不抢回焦点，避免指针用户看到触发按钮的 focus ring，同时让外部可聚焦目标保持自己的焦点。",
+        "reduced-motion": "菜单开合过渡移除，选择与焦点行为不变。"
       },
       "limits": {
         "items": 8,
@@ -5999,6 +6391,177 @@ export const registry: RegistryEntry[] = [
       {
         "name": "Grouped",
         "code": "export const Grouped = () => (\n  <Menu>\n    <MenuTrigger render={<Button variant=\"outlined\" />}>项目设置</MenuTrigger>\n    <MenuContent>\n      <MenuGroup>\n        <MenuGroupLabel>常规</MenuGroupLabel>\n        <MenuItem>重命名</MenuItem>\n        <MenuItem>归档</MenuItem>\n      </MenuGroup>\n      <MenuSeparator />\n      <MenuGroup>\n        <MenuGroupLabel>危险操作</MenuGroupLabel>\n        <MenuItem>删除</MenuItem>\n      </MenuGroup>\n    </MenuContent>\n  </Menu>\n);"
+      }
+    ]
+  },
+  {
+    "name": "Sidebar",
+    "slug": "sidebar",
+    "category": "Navigation",
+    "status": "stable",
+    "since": "0.9.0",
+    "description": "覆盖式侧栏布局与导航原语：受控展开/收起、折叠图标栏交叉淡入、可拖拽与键盘调整宽度、滚动边缘渐隐，以及带渐隐标题、悬停滚动、操作层与行内重命名的会话行。",
+    "meta": {
+      "name": "Sidebar",
+      "category": "Navigation",
+      "status": "stable",
+      "since": "0.9.0",
+      "description": "覆盖式侧栏布局与导航原语：受控展开/收起、折叠图标栏交叉淡入、可拖拽与键盘调整宽度、滚动边缘渐隐，以及带渐隐标题、悬停滚动、操作层与行内重命名的会话行。",
+      "whenToUse": "构建聊天或工作台侧栏：需要一个可收起的会话/导航栏、可调宽度的桌面边栏，以及可复用的会话行交互时。",
+      "whenNotToUse": [
+        {
+          "case": "只是页面顶部或局部的横向标签导航",
+          "useInstead": "Tabs"
+        },
+        {
+          "case": "一次性的模态导航菜单",
+          "useInstead": "Dialog 或 Menu"
+        },
+        {
+          "case": "只需要一个普通纵向链接列表",
+          "useInstead": "原生 nav + 链接"
+        }
+      ],
+      "variants": {},
+      "parts": {
+        "SidebarPanel": "展开态侧栏的表面容器；也用于移动端导航 Dialog 内。",
+        "SidebarHeader": "顶部品牌与操作行，默认高 56px、水平内边距 12px、目标间距 8px。",
+        "SidebarList": "可滚动导航区域（nav），带 scroll-driven 顶部/底部渐隐；label 必填作为无障碍名称。",
+        "SidebarItem": "单条会话/导航行：激活面、导航色到主文字色、超长标题右侧渐隐与悬停/聚焦 marquee、右侧操作层、双击/F2 行内重命名与焦点恢复。",
+        "SidebarFooter": "底部操作区域，默认 padding 12px/8px/4px。",
+        "SidebarRail": "收起态图标栏的内部纵向布局：顶部与底部两组操作，两端对齐。"
+      },
+      "states": {
+        "open": "展开：面板可见并接收焦点/指针，折叠轨道隐藏且 inert；主内容按当前宽度右移。",
+        "collapsed": "收起：面板隐藏且 inert，图标栏显示；主内容按 collapsedWidth 右移。",
+        "resizing": "调整宽度：桌面端显示 16px 拖拽热区与跟随指针的细线高亮，禁止布局过渡；拖拽中 body 标记 bd-sidebar-resizing。",
+        "editing": "行内重命名：行保持 40px 几何与 raised 背景，输入框无边框并整段选中；Enter/失焦提交，Escape 取消；Enter/Escape 后焦点回到行按钮。",
+        "marquee": "长标题：静止时右侧渐隐；精细指针悬停或行聚焦时在 3–8 秒内线性循环滚动，reduced motion 下保持静止。",
+        "reduced-motion": "展开/收起、行过渡、重命名和 marquee 位移全部移除；面板与图标栏直接切换。"
+      },
+      "limits": {
+        "controlled": "open 与 width 均为受控值；组件不保存展开状态、宽度或持久化，overlay 布局的 transition 由 --bd-sidebar-edge 驱动。",
+        "resize": "仅在 open、提供 resizeLabel 与 onWidthChange 时渲染分隔条；双击恢复 defaultWidth，Arrow 键 ±16px、Shift+Arrow ±32px，Home/End 到 min/max。",
+        "overlay": "桌面端（≥48rem）侧栏绝对定位覆盖主内容，主内容通过 margin-left 使用同一宽度变量，配合 clip-path 揭示与外部 FLIP 动画；移动端隐藏桌面侧栏，改用 Dialog 包裹 SidebarPanel。",
+        "pointer-events": "收起的面板与展开时的轨道均 inert 且不可点击；行操作层仅在 hover/focus-within 或粗指针下显示。",
+        "rename": "editing 为受控状态；onRename 收到去空白后的非空标题，空值或 Escape 调用 onCancelRename，由调用方退出编辑态。",
+        "marquee": "标题溢出由 ResizeObserver 实测；重复标题使用 aria-hidden，滚动距离为内容宽度 + 32px。",
+        "persistence": "本地存储键、i18n 文案与侧栏业务内容由应用层负责；Sidebar 只提供结构与交互原语。"
+      },
+      "aliases": [
+        "侧边栏",
+        "app sidebar",
+        "conversation sidebar",
+        "sidebar rail"
+      ],
+      "replaces": [
+        "手写绝对定位侧栏 + clip/flip 动画 + 自建 resize handle"
+      ],
+      "example": "<Sidebar open={open} width={width} resizeLabel=\"Resize sidebar\" panel={<SidebarPanel><SidebarHeader>…</SidebarHeader><SidebarList label=\"Conversations\"><ul><SidebarItem itemId=\"a\" title=\"Chat\" active onSelect={select} /></ul></SidebarList></SidebarPanel>} rail={<SidebarRail>…</SidebarRail>}>{children}</Sidebar>",
+      "tokens": [
+        "--surface-page",
+        "--surface-default",
+        "--surface-raised",
+        "--content-primary",
+        "--content-navigation",
+        "--border-default",
+        "--border-strong",
+        "--focus-ring",
+        "--motion-panel-duration",
+        "--motion-panel-timing-function",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function"
+      ],
+      "counterExample": "<Sidebar open width={w} panel={<SidebarPanel />} />（缺少 children 主内容时布局无法组成完整工作区）"
+    },
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": true,
+        "description": "Whether the expanded panel is open; controlled."
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "required": true,
+        "description": "Current expanded sidebar width in pixels; controlled."
+      },
+      {
+        "name": "collapsedWidth",
+        "type": "number",
+        "required": false,
+        "defaultValue": "56",
+        "description": "Width of the collapsed icon rail. Defaults to 56px."
+      },
+      {
+        "name": "minWidth",
+        "type": "number",
+        "required": false,
+        "defaultValue": "176",
+        "description": "Minimum width reached by pointer and keyboard resizing. Defaults to 176px."
+      },
+      {
+        "name": "maxWidth",
+        "type": "number",
+        "required": false,
+        "defaultValue": "360",
+        "description": "Maximum width reached by pointer and keyboard resizing. Defaults to 360px."
+      },
+      {
+        "name": "defaultWidth",
+        "type": "number",
+        "required": false,
+        "defaultValue": "272",
+        "description": "Width restored by double-clicking the resize handle. Defaults to 272px."
+      },
+      {
+        "name": "onWidthChange",
+        "type": "((width: number) => void)",
+        "required": false,
+        "description": "Called on every resize step; the resize handle renders when provided with resizeLabel."
+      },
+      {
+        "name": "onWidthCommit",
+        "type": "((width: number) => void)",
+        "required": false,
+        "description": "Called when a drag finishes or a keyboard resize commits."
+      },
+      {
+        "name": "resizeLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the resize separator. Required to show the resize handle."
+      },
+      {
+        "name": "panel",
+        "type": "ReactNode",
+        "required": true,
+        "description": "Expanded panel content, usually a SidebarPanel composition."
+      },
+      {
+        "name": "rail",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Collapsed rail content, usually a SidebarRail composition."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "Main content shown beside the sidebar."
+      },
+      {
+        "name": "mainClassName",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the main content wrapper."
+      }
+    ],
+    "demos": [
+      {
+        "name": "Collapsible",
+        "code": "export const Collapsible = () => {\n  const [open, setOpen] = useState(true);\n  const [width, setWidth] = useState(232);\n  const [activeId, setActiveId] = useState(\"digest\");\n\n  return (\n    <div className=\"flex w-full max-w-2xl flex-col gap-2\">\n      <Sidebar\n        open={open}\n        width={width}\n        onWidthChange={setWidth}\n        resizeLabel=\"调整侧栏宽度\"\n        className=\"h-80 overflow-hidden rounded-lg border border-border-default\"\n        panel={\n          <SidebarPanel>\n            <SidebarHeader>\n              <span className=\"min-w-0 flex-1 truncate text-headline-md text-content-primary\">\n                工作区\n              </span>\n              <Button variant=\"ghost\" size=\"sm\" onClick={() => setOpen(false)}>\n                收起\n              </Button>\n            </SidebarHeader>\n            <div className=\"px-3 pb-1\">\n              <Button\n                variant=\"ghost\"\n                size=\"sm\"\n                className=\"h-10 w-full justify-start px-2 text-body-md text-content-navigation hover:text-content-primary\"\n              >\n                新聊天\n              </Button>\n            </div>\n            <SidebarList label=\"对话\">\n              <p className=\"px-3 pb-1 pt-3 text-body-sm text-content-navigation\">最近</p>\n              <ul className=\"flex flex-col gap-0.5\">\n                {CONVERSATIONS.map((conversation) => (\n                  <SidebarItem\n                    key={conversation.id}\n                    itemId={conversation.id}\n                    title={conversation.title}\n                    active={conversation.id === activeId}\n                    onSelect={() => setActiveId(conversation.id)}\n                  />\n                ))}\n              </ul>\n            </SidebarList>\n            <SidebarFooter>\n              <p className=\"px-2 text-body-sm text-content-navigation\">本地演示</p>\n            </SidebarFooter>\n          </SidebarPanel>\n        }\n        rail={\n          <SidebarRail>\n            <Button\n              variant=\"ghost\"\n              size=\"sm\"\n              className=\"size-10 p-0\"\n              aria-label=\"展开侧栏\"\n              onClick={() => setOpen(true)}\n            >\n              »\n            </Button>\n          </SidebarRail>\n        }\n      >\n        <div className=\"flex h-full items-center justify-center p-6 text-body-sm text-content-secondary\">\n          主内容区域\n        </div>\n      </Sidebar>\n      <p role=\"status\" className=\"text-body-sm text-content-secondary\">\n        {open ? `展开，宽度 ${width}px` : \"已收起为图标栏\"}\n      </p>\n    </div>\n  );\n};"
       }
     ]
   },
@@ -6415,6 +6978,237 @@ export const registry: RegistryEntry[] = [
     ]
   },
   {
+    "name": "ProgressiveBlur",
+    "slug": "progressive-blur",
+    "category": "Overlays",
+    "status": "stable",
+    "since": "0.9.0",
+    "description": "贴边的渐进模糊层：五层按 0.5px→8px 递增的 backdrop-filter 带与一层页面色 scrim 叠加，让滚动内容在头部或底部边缘逐渐柔化而不是被硬线裁断。",
+    "meta": {
+      "name": "ProgressiveBlur",
+      "category": "Overlays",
+      "status": "stable",
+      "since": "0.9.0",
+      "description": "贴边的渐进模糊层：五层按 0.5px→8px 递增的 backdrop-filter 带与一层页面色 scrim 叠加，让滚动内容在头部或底部边缘逐渐柔化而不是被硬线裁断。",
+      "whenToUse": "把半透明或浮动的 header / footer 叠在可滚动内容上，希望内容从边缘柔和淡出时。",
+      "whenNotToUse": [
+        {
+          "case": "需要真正遮住内容、阻止内容出现在区域下方",
+          "useInstead": "不透明表面（surface.page）或 ComposerLane 的底部条带"
+        },
+        {
+          "case": "一次性的元素入场或淡入效果",
+          "useInstead": "opacity / blur-in 的动效"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "top": "默认：从顶部边缘向下淡出，高度 5.5rem，适合滚动到 header 下方。",
+        "bottom": "从底部边缘向上淡出，适合固定 footer 或底部操作区。",
+        "reduced-motion": "静态视觉层，不包含动画；reduced motion 下保持不变。"
+      },
+      "limits": {
+        "parent": "需要放在 position: relative（或其他定位上下文）的容器内；组件自身 position: absolute、inset-inline: 0，并默认固定在 top 0（或 bottom 0）。",
+        "layers": "固定五层 0.5 / 1 / 2 / 4 / 8px 模糊与 100 / 88 / 68 / 48 / 30% 的渐隐终点；每层用 mask-image 线性渐隐到 transparent。",
+        "scrim": "scrim 使用 surface.page：0% 不透明、38% 混合 72% 不透明、100% 透明；不跟随主题以外的背景色。",
+        "pointer": "aria-hidden 且 pointer-events: none，不会拦截下方内容的点击或悬停。",
+        "decorative": "纯装饰；需要文字对比时由上方 header 自身的表面或文字承担。",
+        "overlay": "覆盖式 header 的正文顶部安全距离由滚动区顶部 padding 与内容列顶部 padding 组成（模板中 8 + 64 = 72px）；顶部 5.5rem（88px）模糊层只负责柔化穿过的内容，不代替间距，也不得让跳转目标落入 header 下。"
+      },
+      "aliases": [
+        "渐进模糊",
+        "progressive blur",
+        "scroll edge blur",
+        "top fade"
+      ],
+      "replaces": [
+        "手写多层 backdrop-filter + mask 的顶部模糊"
+      ],
+      "example": "<div className=\"relative overflow-hidden\"><div className=\"overflow-y-auto\">…</div><ProgressiveBlur /></div>",
+      "tokens": [
+        "--surface-page"
+      ],
+      "counterExample": "<ProgressiveBlur />（直接放在页面根节点且没有定位上下文时，会铺满整个视口顶部）"
+    },
+    "props": [
+      {
+        "name": "edge",
+        "type": "undefined | \"top\" | \"bottom\"",
+        "required": false,
+        "defaultValue": "top",
+        "description": "Which edge of the positioned parent receives the blur. Defaults to \"top\"."
+      }
+    ],
+    "demos": [
+      {
+        "name": "ScrollingEdge",
+        "code": "export const ScrollingEdge = () => {\n  const [edge, setEdge] = useState<\"top\" | \"bottom\">(\"top\");\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-3\">\n      <div className=\"flex gap-2\">\n        <Button\n          variant={edge === \"top\" ? \"tonal\" : \"ghost\"}\n          size=\"sm\"\n          aria-pressed={edge === \"top\"}\n          onClick={() => setEdge(\"top\")}\n        >\n          顶部模糊\n        </Button>\n        <Button\n          variant={edge === \"bottom\" ? \"tonal\" : \"ghost\"}\n          size=\"sm\"\n          aria-pressed={edge === \"bottom\"}\n          onClick={() => setEdge(\"bottom\")}\n        >\n          底部模糊\n        </Button>\n      </div>\n      <div className=\"relative h-52 overflow-hidden rounded-lg border border-border-default bg-surface-default\">\n        <div className=\"flex h-full flex-col gap-3 overflow-y-auto p-4 pt-16 pb-16 text-body-md text-content-primary\">\n          {LINES.map((line) => (\n            <p key={line}>{line}</p>\n          ))}\n        </div>\n        <ProgressiveBlur edge={edge} />\n      </div>\n    </div>\n  );\n};"
+      }
+    ]
+  },
+  {
+    "name": "Tooltip",
+    "slug": "tooltip",
+    "category": "Overlays",
+    "status": "stable",
+    "since": "0.9.0",
+    "description": "指针悬停或键盘聚焦触发器时出现的简短文字提示：不抢焦点，Escape 可关闭，用于解释只有图标的动作或简写控件。",
+    "meta": {
+      "name": "Tooltip",
+      "category": "Overlays",
+      "status": "stable",
+      "since": "0.9.0",
+      "description": "指针悬停或键盘聚焦触发器时出现的简短文字提示：不抢焦点，Escape 可关闭，用于解释只有图标的动作或简写控件。",
+      "whenToUse": "为图标按钮、工具栏动作或简写控件补充简短说明，同时触发器本身已有可访问名称时。",
+      "whenNotToUse": [
+        {
+          "case": "需要承载链接、按钮等可交互内容",
+          "useInstead": "HoverCard"
+        },
+        {
+          "case": "用户需要确认、填写信息或完成打断式任务",
+          "useInstead": "Dialog"
+        },
+        {
+          "case": "需要针对对象的一组命令",
+          "useInstead": "Menu"
+        },
+        {
+          "case": "说明是用户必须阅读的主要信息",
+          "useInstead": "Field 的帮助文字或正文"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "closed": "默认状态，提示不挂载；触发器不带 aria-describedby。",
+        "hover-open": "指针在触发器上停留 delay 毫秒后打开；移入提示本身保持打开，离开后经 closeDelay 关闭。",
+        "focus-open": "键盘聚焦触发器后打开，不抢焦点；Escape 关闭后焦点留在触发器。",
+        "reduced-motion": "只过渡 opacity 与 scale；prefers-reduced-motion 下立即显示与消失。"
+      },
+      "parts": {
+        "TooltipTrigger": "默认渲染 button 的触发器，支持 render、delay、closeDelay；打开时把 aria-describedby 指向提示 id，不改变触发器可访问名称。",
+        "TooltipContent": "Portal + Positioner + Popup；role=tooltip，接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。",
+        "TooltipProvider": "可选分组；相邻 Tooltip 共享打开延迟，一个打开后移到相邻触发器可立即显示。"
+      },
+      "limits": {
+        "content": "只放纯文字或简短说明，不放可聚焦控件；需要交互内容时用 HoverCard。",
+        "name": "提示是补充描述，不替代触发器的可访问名称；触发器必须自带 aria-label 或可见文字。",
+        "delay": "默认打开延迟 500ms、关闭延迟 0ms；工具栏可放进 TooltipProvider 共享节奏。",
+        "keyboard": "hover 与键盘 focus 都可打开，Escape 关闭且不移动焦点；触屏没有 hover，关键信息不要只放提示里。",
+        "portal": "Portal 到 document.body；提示通过触发器的 aria-describedby 关联，打开时才挂载。"
+      },
+      "aliases": [
+        "提示",
+        "提示气泡",
+        "hint",
+        "icon tooltip"
+      ],
+      "replaces": [
+        "title 属性原生提示",
+        "手写 hover label"
+      ],
+      "example": "<Tooltip><TooltipTrigger render={<IconButton label=\"复制\" />}>…</TooltipTrigger><TooltipContent>复制</TooltipContent></Tooltip>",
+      "counterExample": "<Tooltip><TooltipTrigger><button /></TooltipTrigger><TooltipContent><Button>打开设置</Button></TooltipContent></Tooltip>（提示内不放可交互控件，触发器也需要自己的可访问名称）",
+      "tokens": [
+        "--content-primary",
+        "--surface-default",
+        "--rounded-md",
+        "--text-label-sm",
+        "--elevation-overlay-shadow",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Whether the tooltip is initially open.\n\nTo render a controlled tooltip, use the `open` prop instead."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Whether the tooltip is currently open."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean, eventDetails: TooltipRootChangeEventDetails) => void)",
+        "required": false,
+        "description": "Event handler called when the tooltip is opened or closed."
+      },
+      {
+        "name": "onOpenChangeComplete",
+        "type": "((open: boolean) => void)",
+        "required": false,
+        "description": "Event handler called after any animations complete when the tooltip is opened or closed."
+      },
+      {
+        "name": "disableHoverablePopup",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Whether the tooltip contents can be hovered without closing the tooltip."
+      },
+      {
+        "name": "trackCursorAxis",
+        "type": "undefined | \"none\" | \"x\" | \"y\" | \"both\"",
+        "required": false,
+        "defaultValue": "'none'",
+        "description": "Determines which axis the tooltip should track the cursor on."
+      },
+      {
+        "name": "actionsRef",
+        "type": "RefObject<TooltipRootActions | null>",
+        "required": false,
+        "description": "A ref to imperative actions.\n- `unmount`: Ends the closing phase of the tooltip after an externally controlled closing animation finishes.\nCall `preventUnmountOnClose()` in `onOpenChange` first, otherwise the tooltip completes closing on its own.\nWhether it leaves the DOM is decided by `keepMounted` on the portal.\n- `close`: Closes the tooltip imperatively when called."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Whether the tooltip is disabled."
+      },
+      {
+        "name": "handle",
+        "type": "TooltipHandle<unknown>",
+        "required": false,
+        "description": "A handle to associate the tooltip with a trigger.\nIf specified, allows external triggers to control the tooltip's open state.\nCan be created with the Tooltip.createHandle() method."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode | PayloadChildRenderFunction<unknown>",
+        "required": false,
+        "description": "The content of the tooltip.\nThis can be a regular React node or a render function that receives the `payload` of the active trigger."
+      },
+      {
+        "name": "triggerId",
+        "type": "string",
+        "required": false,
+        "description": "ID of the trigger that the tooltip is associated with.\nThis is useful in conjunction with the `open` prop to create a controlled tooltip.\nThere's no need to specify this prop when the tooltip is uncontrolled (that is, when the `open` prop is not set)."
+      },
+      {
+        "name": "defaultTriggerId",
+        "type": "string",
+        "required": false,
+        "description": "ID of the trigger that the tooltip is associated with.\nThis is useful in conjunction with the `defaultOpen` prop to create an initially open tooltip."
+      }
+    ],
+    "demos": [
+      {
+        "name": "Basic",
+        "code": "export const Basic = () => (\n  <div className=\"flex items-center gap-3\">\n    <Tooltip>\n      <TooltipTrigger render={<IconButton label=\"复制\" variant=\"ghost\" size=\"sm\" />}>\n        <CopyIcon />\n      </TooltipTrigger>\n      <TooltipContent>复制</TooltipContent>\n    </Tooltip>\n    <span className=\"text-body-sm text-content-secondary\">悬停或聚焦图标查看提示</span>\n  </div>\n);"
+      },
+      {
+        "name": "Group",
+        "code": "export const Group = () => (\n  <TooltipProvider>\n    <div className=\"flex items-center gap-1\">\n      <Tooltip>\n        <TooltipTrigger render={<IconButton label=\"复制\" variant=\"ghost\" size=\"sm\" />}>\n          <CopyIcon />\n        </TooltipTrigger>\n        <TooltipContent>复制</TooltipContent>\n      </Tooltip>\n      <Tooltip>\n        <TooltipTrigger render={<IconButton label=\"重新生成\" variant=\"ghost\" size=\"sm\" />}>\n          <RefreshIcon />\n        </TooltipTrigger>\n        <TooltipContent>重新生成</TooltipContent>\n      </Tooltip>\n    </div>\n  </TooltipProvider>\n);"
+      }
+    ]
+  },
+  {
     "name": "Progress",
     "slug": "progress",
     "category": "Feedback",
@@ -6708,6 +7502,7 @@ export const categories: { name: string; components: string[] }[] = [
     "components": [
       "field",
       "input",
+      "segmented-control",
       "select",
       "textarea"
     ]
@@ -6730,6 +7525,7 @@ export const categories: { name: string; components: string[] }[] = [
       "chat",
       "checkpoint",
       "code-block",
+      "composer-lane",
       "confirmation",
       "context",
       "diff",
@@ -6756,13 +7552,15 @@ export const categories: { name: string; components: string[] }[] = [
       "test-results",
       "tool-call",
       "tool-timeline",
-      "trace"
+      "trace",
+      "work-log"
     ]
   },
   {
     "name": "Navigation",
     "components": [
       "menu",
+      "sidebar",
       "tabs"
     ]
   },
@@ -6770,7 +7568,9 @@ export const categories: { name: string; components: string[] }[] = [
     "name": "Overlays",
     "components": [
       "dialog",
-      "hover-card"
+      "hover-card",
+      "progressive-blur",
+      "tooltip"
     ]
   },
   {

@@ -19,7 +19,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 const MODES: PermissionModeOption[] = [
   {
@@ -165,7 +165,7 @@ export const PermissionModeFlow = () => {
                   />
                 ) : null}
                 {finished ? (
-                  <Markdown streaming={step === 4 && !controller.reducedMotion} caret={false}>
+                  <Markdown streaming={step === 4 && !controller.reducedMotion}>
                     {denied
                       ? "Nothing changed — `sync` is still the helper name."
                       : "Renamed `sync` to `retrySync` across 3 files and updated every import."}

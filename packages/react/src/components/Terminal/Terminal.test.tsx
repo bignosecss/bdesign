@@ -36,14 +36,12 @@ describe("Terminal", () => {
     );
 
     const button = screen.getByRole("button", { name: "Copy command" });
-    const label = button.querySelector("[data-copy-label]");
-    expect(label).toHaveTextContent("Copy command");
+    expect(button.querySelector("[data-copy-label]")).toBeNull();
     await userEvent.click(button);
     expect(writeText).toHaveBeenCalledWith("pnpm test src/sync");
     await waitFor(() => expect(button).toHaveAccessibleName("Copied: Copy command"));
     expect(button).toHaveAttribute("data-copy-state", "copied");
     expect(button).toHaveClass("text-accent-text");
-    expect(label).toHaveTextContent("Copy command");
     expect(screen.getByRole("status")).toHaveTextContent("Copied");
   });
 
@@ -74,7 +72,7 @@ describe("Terminal", () => {
     await waitFor(() => expect(button).toHaveAccessibleName("复制失败: 复制命令"));
     expect(button).toHaveAttribute("data-copy-state", "failed");
     expect(button).toHaveClass("text-error-base");
-    expect(button.querySelector("[data-copy-label]")).toHaveTextContent("复制命令");
+    expect(button.querySelector("[data-copy-label]")).toBeNull();
     expect(screen.getByRole("status")).toHaveTextContent("复制失败");
     expect(button).toBeEnabled();
   });

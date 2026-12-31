@@ -13,6 +13,7 @@ import {
   MenuSeparator,
 } from "../Menu/Menu";
 import { Text } from "../Text/Text";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../Tooltip/Tooltip";
 import { PromptInput, type PromptInputAttachment, type PromptInputQueuedItem } from "./PromptInput";
 
 function PaperclipIcon() {
@@ -49,7 +50,7 @@ export const Composer = () => {
   const [sent, setSent] = useState<string | null>(null);
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-2">
+    <div className="flex w-full max-w-2xl flex-col gap-2">
       <PromptInput
         label="Message"
         value={value}
@@ -130,20 +131,37 @@ export const ComposerToolbar = () => {
           setAttachments((current) => current.filter((item) => item.id !== id))
         }
         toolbar={
-          <IconButton
-            label="Attach files"
-            variant="ghost"
-            size="sm"
-            onClick={attach}
-            disabled={attachments.length >= FILES.length}
-          >
-            <PaperclipIcon />
-          </IconButton>
+          <Tooltip>
+            <TooltipTrigger
+              disabled={attachments.length >= FILES.length}
+              render={
+                <IconButton
+                  label="Attach files"
+                  variant="ghost"
+                  size="sm"
+                  className="text-content-navigation hover:text-content-primary focus-visible:text-content-primary"
+                  onClick={attach}
+                  disabled={attachments.length >= FILES.length}
+                />
+              }
+            >
+              <PaperclipIcon />
+            </TooltipTrigger>
+            <TooltipContent>Attach files</TooltipContent>
+          </Tooltip>
         }
         toolbarEnd={
           <>
             <Menu>
-              <MenuTrigger render={<Button variant="ghost" size="sm" />}>
+              <MenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-content-navigation hover:text-content-primary focus-visible:text-content-primary"
+                  />
+                }
+              >
                 {`Model: ${model} · Effort: ${effort}`}
               </MenuTrigger>
               <MenuContent aria-label="Model and effort">
@@ -260,15 +278,24 @@ export const ComposerQueue = () => {
         onQueueSteer={steer}
         onQueueRemove={remove}
         toolbar={
-          <IconButton
-            label="Attach files"
-            variant="ghost"
-            size="sm"
-            onClick={attach}
-            disabled={attachments.length >= FILES.length}
-          >
-            <PaperclipIcon />
-          </IconButton>
+          <Tooltip>
+            <TooltipTrigger
+              disabled={attachments.length >= FILES.length}
+              render={
+                <IconButton
+                  label="Attach files"
+                  variant="ghost"
+                  size="sm"
+                  className="text-content-navigation hover:text-content-primary focus-visible:text-content-primary"
+                  onClick={attach}
+                  disabled={attachments.length >= FILES.length}
+                />
+              }
+            >
+              <PaperclipIcon />
+            </TooltipTrigger>
+            <TooltipContent>Attach files</TooltipContent>
+          </Tooltip>
         }
       />
       <Text as="p" size="body-sm" tone="secondary" role="status">

@@ -66,6 +66,8 @@ neutral scale for everything structural.
 - Use `content.primary` for text that the user acts on, `content.secondary` for explanation,
   `content.navigation` for resting navigation and tab-like labels, and `content.tertiary` only for
   information the user can safely skip.
+- Use `success.base` for explicit confirmed outcomes such as an approved action, never as a default
+  completion check: quiet agent completion and checklist marks use `content.tertiary`.
 - Never put `content.tertiary` on a raised surface: in light mode it drops below AA on every raised
   step and `surface.muted`, and in dark mode on `surface.raised-highest` and `surface.muted`.
 - Borders are split by job: `border.default` for decoration, `border.control` for form controls,
@@ -375,6 +377,16 @@ bounded only by the reading column; a prose block selects `measure-prose-cjk` wh
 language is Chinese (for example under `:lang(zh)`), and headings keep their layout container
 rather than the prose measure.
 
+Overlay conversation geometry uses one **transcript top inset** — scrollport top padding plus
+content column top padding — so jumps, active locators and the natural first row share the same
+clearance. In the AI Chat template that is 8px (`MessageScroller` `p-2`) + 64px (`pt-16`) = **72px**,
+which keeps a target 16px below the 56px overlay header; the 88px (5.5rem) `ProgressiveBlur` softens
+content passing behind that header but never replaces spacing. Above an overlay composer shell keep
+**16px** clearance: the same 8px scroll padding + `ComposerLane`'s default 8px top padding; never
+zero the lane's top padding or add a blank band. Message actions sit **8px** below the body in a
+fixed 28px row; 28px icon-only actions pull 6px toward the text edge on fine pointers (`-ms-1.5`) to
+optically align their glyphs, and reset on coarse pointers where targets grow to 44px.
+
 ### Design Tokens
 
 ```yaml
@@ -474,11 +486,14 @@ Motion carries state, not decoration.
   motion.
 - **Typing dots** are the short-wait loop: three dots rise in sequence, 150ms apart. The same
   loop drives the single status dot. Under reduced motion the dots are static.
-- **Caret blink** marks the end of streamed text. It uses a stepped blink, appears only while
-  text is streaming, and stays visible but still under reduced motion.
-  AI Patterns keep blur-in and omit the caret: `Markdown` and `StreamingText` accept
-  `caret={false}`, and `pnpm lint` rejects pattern demos that stream without it, use
-  `typewriter`/`caret` variants, or stream `Reasoning` and `Terminal`.
+- **Caret blink** belongs only to explicit caret presentations, such as the `StreamingText`
+  `caret` variant and `Reasoning` while thinking. It uses a stepped blink, appears only while
+  text is streaming, and stays visible but still under reduced motion. Streamed `Markdown`
+  answers and `StreamingText` `blur-in` never render a trailing caret and expose no caret prop;
+  blur-in is the streaming answer presentation. AI surfaces — AI Pattern demos and templates —
+  keep blur-in and never render a caret; `pnpm lint` rejects typewriter/caret variants, stale
+  `caret` attributes and streaming `Reasoning`/`Terminal` in `ai-*.demo*.tsx` and
+  `templates/*/src`.
 - **Typewriter** reveals short copy one character at a time at a fixed cadence. It is an aesthetic
   choice for short non-AI intros, never for long answers and never for AI or assistant answers;
   under reduced motion the full text appears at once.
@@ -486,7 +501,9 @@ Motion carries state, not decoration.
   safe boundary. It never loops; under reduced motion the committed token keeps a static
   `accent.container` background instead.
 - **Row in** is how a new timeline or transcript row arrives: opacity and `translate` only, never
-  height. The row is already in the layout when it animates.
+  height. The row is already in the layout when it animates. Disclosure bodies follow the same rule:
+  expansion changes layout immediately and animates only opacity and translate; never transition
+  height.
 - **Shake** is a one-shot error signal. It fires once per failure; under reduced motion the error
   text and retry action carry the information without movement.
 - **What does not move:** page layout, lists reordering without a clear cause, and layout
@@ -620,6 +637,38 @@ Need to show status?
 └─ Identity ..................................... Avatar
 ```
 
+**Agent work rows**
+
+Agent reasoning, tool, source, plan and task rows read as quiet text rows, not cards: text-only by
+default, with an optional icon only when it carries real semantic meaning (a tool, source or
+subagent glyph) — never a sparkle, brain, spinner, alert or completion check as decoration. Rows use
+`body-md` 14/20 at rest in `content.secondary`, with no card surface, circular base, vertical rail,
+left hairline or full-row hover fill; hover, focus and open brighten the title to `content.primary`.
+Running titles carry the shimmer sweep; completed rows settle without a green check, and errors use
+`error.base`. Screen-reader status words stay present as `sr-only` suffixes. Expanded detail aligns
+under the row title (`pl-0` without an icon, `pl-6` with one) and never draws a left border.
+
+`WorkLog` wraps one turn's reasoning and tool rows behind a text-only summary: open while running,
+auto-collapsing on `running → done` unless the user toggled it or focus is inside the body; `error`
+and `stopped` stay open with a static, non-collapsible header. Child rows indent **16px** with a
+**4px** rhythm, child details align to their own titles, and the answer returns to the outer column
+edge. The header carries no leading icon; an optional non-ticking live announcement names state
+changes without per-second timers or reasoning text.
+
+**Conversation surfaces**
+
+`MessageScroller` reserves exactly `--chat-composer-inset` at its bottom (no extra blank band) and
+keeps stick-to-bottom engaged when content, viewport or composer inset resizes. `ComposerLane` stays
+transparent and `pointer-events: none` above the composer shell so transcript content passes behind
+the rounded surface; only its 12px bottom strip is `surface.page`, and its default 8px top padding
+composes with the scroller's 8px padding for 16px clearance above the shell. `ProgressiveBlur` is a
+5.5rem top softening layer, not a mask or a spacing hack. `MessageRail` is a 48px minimap hidden on
+coarse pointers; the caller owns jump positioning, and both the jump target and active tick use the
+transcript top inset so neither lands under an overlay header. `PromptInput` stacks multiline once
+text wraps at the stable single-row width, caps at five visible lines with a top-only 1.5rem fade,
+and keeps the send/stop icon labels stable. `Message` actions reveal on hover or focus without
+shifting the row, use an 8px top gap, and align 28px icon targets optically with the text edge.
+
 **Shared color contract**
 
 | Component            | Fill                     | Ink                                 | Border           |
@@ -687,6 +736,10 @@ components:
   hover or when active.
 - Use a surface step for hierarchy inside a page and `elevation-overlay` for floating layers.
 - Put the single most important action in `filled`; everything else defaults to `tonal`.
+- Keep agent work rows quiet and text-first; align expanded detail under its title and fold finished
+  work behind `WorkLog` unless a decision or failure must stay visible.
+- Derive overlay header clearance and composer clearance from layout (transcript top inset and lane
+  padding) rather than hardcoded jumps.
 
 **Don't**
 
@@ -696,6 +749,10 @@ components:
   for resting navigation labels.
 - Don't add a second `filled` button to the same view.
 - Don't animate `height`, `width` or `top`.
+- Don't add default status glyphs, green completion checks, sparkles, cards, vertical rails or
+  full-row hover fills to quiet agent rows.
+- Don't paint the overlay composer lane above the shell, zero its top padding, or let rail targets
+  land under the overlay header or top blur.
 - Don't import from `@base-ui/react` in application code; import bdesign's wrapped components
   instead.
 - Don't hand-edit generated CSS or JSON. Edit this file and rebuild.

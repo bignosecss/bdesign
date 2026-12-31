@@ -3,6 +3,7 @@
 import { Button } from "@bdesign-react/Button";
 import { Chip } from "@bdesign-react/Chip";
 import { IconButton } from "@bdesign-react/IconButton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bdesign-react/Tooltip";
 import { useState } from "react";
 import { getShowcase } from "@/lib/content/showcase";
 import { formatMessage, localePath } from "@/lib/i18n";
@@ -47,15 +48,22 @@ export function ActionCard() {
             <Button variant="ghost" size="sm" onClick={() => setLastAction(copy.status.export)}>
               {copy.buttons.export}
             </Button>
-            <IconButton
-              label={pinned ? copy.pin.unpin : copy.pin.pin}
-              variant={pinned ? "tonal" : "outlined"}
-              size="sm"
-              aria-pressed={pinned}
-              onClick={() => setPinned((value) => !value)}
-            >
-              <PinIcon pinned={pinned} />
-            </IconButton>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <IconButton
+                    label={pinned ? copy.pin.unpin : copy.pin.pin}
+                    variant={pinned ? "tonal" : "outlined"}
+                    size="sm"
+                    aria-pressed={pinned}
+                    onClick={() => setPinned((value) => !value)}
+                  />
+                }
+              >
+                <PinIcon pinned={pinned} />
+              </TooltipTrigger>
+              <TooltipContent>{pinned ? copy.pin.unpin : copy.pin.pin}</TooltipContent>
+            </Tooltip>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

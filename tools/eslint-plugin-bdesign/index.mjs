@@ -1,4 +1,4 @@
-import aiPatternStreaming from "./rules/ai-pattern-streaming.mjs";
+import aiStreaming from "./rules/ai-streaming.mjs";
 import composerLane from "./rules/composer-lane.mjs";
 import controlShape from "./rules/control-shape.mjs";
 import demoPreviewSlot from "./rules/demo-preview-slot.mjs";
@@ -20,7 +20,7 @@ export default {
     version: "0.0.0",
   },
   rules: {
-    "ai-pattern-streaming": aiPatternStreaming,
+    "ai-streaming": aiStreaming,
     "composer-lane": composerLane,
     "control-shape": controlShape,
     "demo-preview-slot": demoPreviewSlot,

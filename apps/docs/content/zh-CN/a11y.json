@@ -79,6 +79,17 @@
       "悬停或聚焦打开时不抢焦点；弹层 Portal 到 document.body，内容需要自己的可访问名称。"
     ]
   },
+  "Tooltip": {
+    "keyboard": [
+      "悬停或键盘聚焦触发器后延迟打开；指针移入提示本身保持打开，移出后经 closeDelay 关闭。",
+      "Escape 关闭提示且不移动焦点；提示显示期间焦点留在触发器上。"
+    ],
+    "semantics": [
+      "提示带 role=tooltip，打开时触发器通过 aria-describedby 指向它。",
+      "提示是触发器可访问名称（aria-label 或可见文字）的补充，不能替代它。",
+      "提示内只放纯文本；可交互内容应使用 HoverCard 或 Menu。"
+    ]
+  },
   "Tabs": {
     "keyboard": [
       "Left / Right 在标签之间移动。",
@@ -112,7 +123,7 @@
   "Chat": {
     "keyboard": [
       "布局容器本身不可聚焦；消息滚动、操作与面板的键盘约定由内部组件负责。",
-      "overlay 模式下 composer 保持正常 Tab 顺序，只有自身区域接收指针事件；对话内容在其下方滚动。"
+      "overlay 模式下 composer 保持正常 Tab 顺序，只有 composer 自身的交互表面（例如 PromptInput 外壳）接收指针事件；对话内容在其下方滚动。"
     ],
     "semantics": [
       "渲染为普通 div 列布局，不引入额外的 ARIA 角色。",
@@ -158,7 +169,7 @@
     "keyboard": ["列表本身不可聚焦；条目标题与状态按文档顺序被朗读。"],
     "semantics": [
       "使用有序列表 ol，label 提供无障碍名称。",
-      "heading 以 aria-live=polite 播报计数；每行的裸状态图标为 aria-hidden，状态通过 sr-only 补全。"
+      "heading 以 aria-live=polite 播报计数；每行为纯文本，状态通过 sr-only 补全。"
     ]
   },
   "Confirmation": {
@@ -178,7 +189,7 @@
   "StreamingText": {
     "keyboard": ["不可聚焦；纯阅读内容。"],
     "semantics": [
-      "新到达的词或字素用普通行内 span 包住；caret 为 aria-hidden，且不改变文本内容。",
+      "新到达的词或字素用普通行内 span 包住且不加末尾光标；显式 caret 变体的光标为 aria-hidden，且不改变文本内容。",
       "typewriter 只影响视觉揭示；blur-in 仅作用于视觉，reduced motion 下完整文本立即显示且不做模糊或淡入。"
     ]
   },
@@ -272,7 +283,7 @@
     "semantics": [
       "原始 HTML 被忽略，链接 URL 通过协议白名单；外链带 rel=noopener noreferrer。",
       "引用链接渲染成以 citation label 命名的 InlineCitation 按钮；缺失 id 退化为纯文本。",
-      "流式光标 aria-hidden；流式时根节点标记 aria-busy，新到达的词以普通文本模糊浮现，减少动态下移除淡入、闪烁、flash 与模糊动效。"
+      "流式时根节点标记 aria-busy，新到达的词以普通文本模糊浮现，流式回答不渲染光标；减少动态下移除淡入、flash 与模糊动效。"
     ]
   },
   "Trace": {
@@ -282,7 +293,18 @@
     ],
     "semantics": [
       "触发按钮暴露 aria-expanded；标题带读屏状态后缀（Queued、Running、Done 或 Error）。",
-      "扁平行不增加卡片地标；状态图标与装饰图标为 aria-hidden；折叠时面板离开 DOM。"
+      "扁平行不增加卡片地标；传入的语义图标为 aria-hidden；折叠时面板离开 DOM。"
+    ]
+  },
+  "WorkLog": {
+    "keyboard": [
+      "可折叠时头部是 disclosure 按钮，Enter 与 Space 切换展开或折叠；error 与 stopped 状态的头部为不可聚焦的静态行。",
+      "自动收起不会在焦点位于工作内容内时触发；内部工作行保留各自的可聚焦顺序。"
+    ],
+    "semantics": [
+      "头部为纯文本：按顺序朗读标题与可选 meta；状态来自标题、文案与 sr-only 状态词，而不是前置图标。",
+      "可选 announcement 渲染在 sr-only role=status aria-live=polite 区域，只播报非计时状态短语；不播报每秒计时或推理正文。",
+      "内容体是扁平的 WorkLog 工作行；折叠后面板离开 DOM。"
     ]
   },
   "Reasoning": {
@@ -318,7 +340,7 @@
       "展开后每条来源按引用顺序是一个链接停靠点；Tab 依次经过列表。"
     ],
     "semantics": [
-      "Trace disclosure 暴露 aria-expanded；折叠行朗读标题或 Used N sources，并带装饰性 globe 图标。",
+      "Trace disclosure 暴露 aria-expanded；折叠行朗读标题或 Used N sources，不带前置图标。",
       "展开的有序列表由 label 命名；数字标记为 aria-hidden；链接文本是来源标题，域名位于链接旁边的正文中。"
     ]
   },
@@ -330,6 +352,116 @@
     "semantics": [
       "触发按钮的无障碍名称是“label：可见选择”，并包含可见选择文本。",
       "模型与强度是 menuitemradio 的 RadioGroup，带 aria-checked 与勾选标记；选择后保持菜单打开（禁用时除外）。"
+    ]
+  },
+  "Checkpoint": {
+    "keyboard": [
+      "提供 onRestore 时 Tab 可到达 Restore 按钮，Enter 或 Space 恢复检查点；恢复进行中按钮禁用并被跳过。"
+    ],
+    "semantics": [
+      "行为纯文本；装饰旗帜图标为 aria-hidden，恢复状态由可见的「已恢复」文字表达。",
+      "恢复后按钮被文字替换；该行不引入对话框或折叠语义。"
+    ]
+  },
+  "ComposerLane": {
+    "keyboard": ["通道本身不可聚焦，不增加 Tab 停靠点；键盘顺序由内部 composer 及其控件负责。"],
+    "semantics": [
+      "普通布局包裹层且 pointer-events: none；只有内部 composer 外壳接收指针事件。",
+      "只绘制底部条带且不增加地标；对话滚动区与 composer 各自保留语义。"
+    ]
+  },
+  "Context": {
+    "keyboard": ["Tab 可到达触发器；聚焦或点击打开用量卡，Escape 关闭并把焦点留在触发器上。"],
+    "semantics": [
+      "触发器无障碍名称包含标题与百分比；卡片是由 label 命名的 group。",
+      "分类明细渲染为带名称的列表，用量条暴露进度语义。"
+    ]
+  },
+  "Diff": {
+    "keyboard": ["Diff 为只读内容，没有可聚焦控件；辅助技术按文档顺序读取。"],
+    "semantics": [
+      "外层是由 label 命名的 group；+/- 标记与行号栏为 aria-hidden。",
+      "新增/删除行带 sr-only 的「新增：/删除：」前缀，颜色不是唯一信号。"
+    ]
+  },
+  "FileTree": {
+    "keyboard": [
+      "Tab 依次经过可见文件夹开关与可选文件行；Enter 或 Space 切换文件夹或选择文件。",
+      "折叠文件夹后其子项退出 Tab 顺序。"
+    ],
+    "semantics": [
+      "文件夹开关是带 aria-expanded 的按钮；可选文件是按钮，不可交互文件为静态行。",
+      "选中的文件带 aria-current，每个状态字母旁都有 sr-only 状态词。"
+    ]
+  },
+  "PermissionMode": {
+    "keyboard": [
+      "Tab 可到达触发器；Enter、Space 或 ArrowDown 打开菜单，方向键在单选项间移动，Enter 或 Space 选择，Escape 关闭并回到触发器。"
+    ],
+    "semantics": [
+      "触发器无障碍名称包含当前模式；菜单项组成带名称的单选组并暴露选中状态。",
+      "所选模式的说明或禁用原因作为文本显示在分组旁。"
+    ]
+  },
+  "ProgressiveBlur": {
+    "keyboard": ["纯装饰层，不可聚焦，不增加 Tab 停靠点或键盘行为。"],
+    "semantics": ["aria-hidden 且 pointer-events: none，不会拦截点击、悬停或辅助技术。"]
+  },
+  "SegmentedControl": {
+    "keyboard": [
+      "fieldset 内的原生 radio：Tab 从选中项进入分组，方向键在分组内切换选项。",
+      "禁用选项或整个禁用 fieldset 由原生语义处理。"
+    ],
+    "semantics": [
+      "fieldset/legend 命名分组；每个选项是带可见标签的原生 radio。",
+      "选中状态来自原生 radio，滑块仅为视觉呈现。"
+    ]
+  },
+  "Sidebar": {
+    "keyboard": [
+      "桌面端宽度分隔条可聚焦；方向键每次调整 16px（Shift 为 32px），Home/End 到最小/最大值，双击恢复默认宽度。",
+      "侧栏行是按钮；F2 或 Enter 开始行内重命名，Enter/失焦提交，Escape 取消并把焦点还给行。"
+    ],
+    "semantics": [
+      "宽度手柄是带 label 与 aria-valuemin/max/now 的垂直 separator；面板与图标栏在不活跃时隐藏或 inert。",
+      "长标题副本为 aria-hidden；滚动边缘渐隐为装饰，行保留各自名称与当前状态。"
+    ]
+  },
+  "StackTrace": {
+    "keyboard": [
+      "错误标题上的 Enter 与 Space 切换堆栈帧列表；action 按钮是触发按钮之外的独立焦点停靠点。",
+      "堆栈帧是阅读内容，不可聚焦。"
+    ],
+    "semantics": [
+      "外层是由 label 命名的 group；Trace disclosure 暴露 aria-expanded 与 Error 状态后缀。",
+      "帧序号为 aria-hidden；每帧以等宽函数名、文件与行列号文本朗读。"
+    ]
+  },
+  "Subagent": {
+    "keyboard": [
+      "有 children 时整行是 disclosure 按钮，Enter 与 Space 切换；action 按钮是独立焦点停靠点。"
+    ],
+    "semantics": [
+      "触发按钮暴露 aria-expanded 与 sr-only 状态后缀；语义分叉图标为 aria-hidden。",
+      "展开后的子工作在行后按文档顺序阅读。"
+    ]
+  },
+  "Suggestion": {
+    "keyboard": ["每条建议都是 Tab 可达的原生按钮；Enter 或 Space 选中。"],
+    "semantics": ["按钮位于由 label 命名的列表中；禁用建议使用原生 disabled 状态并被跳过。"]
+  },
+  "Task": {
+    "keyboard": ["摘要行是 disclosure 按钮；Enter 与 Space 折叠或展开清单。清单行不可聚焦。"],
+    "semantics": [
+      "清单是带 label 的 ul；每项带 sr-only 状态后缀与可选文件标签。",
+      "摘要行携带整体状态后缀与进度计数；状态标记为 aria-hidden。"
+    ]
+  },
+  "TestResults": {
+    "keyboard": ["测试行不可聚焦；标题行中可选的重跑动作是独立按钮，Tab 可到达。"],
+    "semantics": [
+      "结果列表由 label 命名；每行将 aria-hidden 的弱化状态图标与 sr-only 状态词配对。",
+      "失败输出按阅读顺序位于对应行下方；颜色由状态文字补充。"
     ]
   }
 }

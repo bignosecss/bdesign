@@ -73,6 +73,9 @@ const HEAD_ROUTES = [
 
 const LOCALES: readonly Locale[] = ["en", "zh-CN"];
 
+const TEMPLATE_ROUTES = new Set(["/templates", "/templates/ai-chat"]);
+const MARKDOWN_ROUTES = LOGICAL_ROUTES.filter((logical) => !TEMPLATE_ROUTES.has(logical));
+
 for (const logical of HEAD_ROUTES) {
   for (const locale of LOCALES) {
     const path = routeIn(locale, logical);
@@ -205,7 +208,7 @@ test.describe("crawl and machine-readable endpoints", () => {
   });
 
   test(
-    "sitemap.xml lists exactly the 174 indexable URLs with en/zh-CN/x-default alternates",
+    "sitemap.xml lists exactly the 190 indexable URLs with en/zh-CN/x-default alternates",
     { tag: "@smoke" },
     async ({ request }) => {
       const response = await request.get("/sitemap.xml");
@@ -214,7 +217,7 @@ test.describe("crawl and machine-readable endpoints", () => {
       const xml = await response.text();
       const blocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => match[1] ?? "");
       expect(blocks).toHaveLength(LOGICAL_ROUTES.length * 2);
-      expect(blocks).toHaveLength(174);
+      expect(blocks).toHaveLength(190);
 
       const byLoc = new Map<string, string>();
       for (const block of blocks) {
@@ -242,7 +245,7 @@ test.describe("crawl and machine-readable endpoints", () => {
           expect(links, url).toHaveLength(3);
         }
       }
-      expect(byLoc.size).toBe(174);
+      expect(byLoc.size).toBe(190);
     },
   );
 
@@ -263,7 +266,7 @@ test.describe("crawl and machine-readable endpoints", () => {
         locale === "en" ? `${siteUrl}/llms-full.txt` : `${siteUrl}/zh/llms-full.txt`,
       );
       expect(text).toContain(locale === "en" ? `${siteUrl}/zh/llms.txt` : `${siteUrl}/llms.txt`);
-      for (const logical of LOGICAL_ROUTES) {
+      for (const logical of MARKDOWN_ROUTES) {
         expect(text, `${path} ${logical}`).toContain(markdownUrlFor(locale, logical));
       }
       if (locale === "zh-CN") {
@@ -276,7 +279,7 @@ test.describe("crawl and machine-readable endpoints", () => {
       expect(fullResponse.status(), fullPath).toBe(200);
       expect(fullResponse.headers()["content-type"]).toContain("text/plain");
       const fullText = await fullResponse.text();
-      for (const logical of LOGICAL_ROUTES) {
+      for (const logical of MARKDOWN_ROUTES) {
         expect(fullText, `${fullPath} ${logical}`).toContain(
           `<!-- source: ${markdownUrlFor(locale, logical)} -->`,
         );
@@ -302,7 +305,7 @@ test.describe("crawl and machine-readable endpoints", () => {
   test("every route has a Markdown endpoint with localized front matter and body", async ({
     request,
   }) => {
-    for (const logical of LOGICAL_ROUTES) {
+    for (const logical of MARKDOWN_ROUTES) {
       for (const locale of LOCALES) {
         const mdPath = markdownPathFor(locale, logical);
         const response = await request.get(mdPath);

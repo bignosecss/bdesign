@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("pattern spacing and alignment", () => {
-  test("code block header keeps symmetric padding and 8px copy spacing", async ({ page }) => {
+  test("code block header keeps symmetric padding and a centered 28px icon copy action", async ({
+    page,
+  }) => {
     await page.goto("/docs/components/code-block/", { waitUntil: "networkidle" });
     const block = page.locator("[data-code-block]").first();
     await expect(block).toBeVisible();
@@ -10,38 +12,36 @@ test.describe("pattern spacing and alignment", () => {
       const header = node.firstElementChild as HTMLElement;
       const button = node.querySelector("button") as HTMLElement;
       const icon = button.querySelector("svg") as Element;
-      const label = button.querySelector("[data-copy-label]") as HTMLElement;
       const box = (el: Element) => el.getBoundingClientRect();
       const headerBox = box(header);
       const buttonBox = box(button);
       const iconBox = box(icon);
-      const labelBox = box(label);
       const blockBox = box(node);
       return {
         topGap: buttonBox.top - headerBox.top,
         bottomGap: headerBox.bottom - buttonBox.bottom,
         headerHeight: headerBox.height,
         rightGap: blockBox.right - buttonBox.right,
+        buttonWidth: buttonBox.width,
         iconInset: iconBox.left - buttonBox.left,
-        labelInset: buttonBox.right - labelBox.right,
-        iconToLabel: labelBox.left - iconBox.right,
         centerDelta: Math.abs(
-          (iconBox.left + labelBox.right) / 2 - (buttonBox.left + buttonBox.right) / 2,
+          (iconBox.left + iconBox.right) / 2 - (buttonBox.left + buttonBox.right) / 2,
         ),
+        labeled: Boolean(button.querySelector("[data-copy-label]")),
       };
     });
 
-    expect(metrics.headerHeight).toBeCloseTo(40, 1);
+    expect(metrics.headerHeight).toBeCloseTo(44, 1);
     expect(metrics.topGap).toBeCloseTo(metrics.bottomGap, 1);
-    expect(metrics.topGap).toBeCloseTo(6, 1);
-    expect(metrics.rightGap).toBeCloseTo(16, 1);
-    expect(metrics.iconInset).toBeCloseTo(8, 1);
-    expect(metrics.labelInset).toBeCloseTo(8, 1);
-    expect(metrics.iconToLabel).toBeCloseTo(8, 1);
+    expect(metrics.topGap).toBeCloseTo(8, 1);
+    expect(metrics.rightGap).toBeCloseTo(8, 1);
+    expect(metrics.buttonWidth).toBeCloseTo(28, 1);
+    expect(metrics.iconInset).toBeCloseTo(7, 1);
     expect(metrics.centerDelta).toBeLessThanOrEqual(0.5);
+    expect(metrics.labeled).toBe(false);
   });
 
-  test("pattern code blocks use matched copy labels with real 8px padding", async ({ page }) => {
+  test("pattern code blocks use the icon-only copy action with a tooltip", async ({ page }) => {
     await page.goto("/docs/patterns/ai/research-answer/", { waitUntil: "networkidle" });
     const block = page.locator("[data-code-block]").first();
     await expect(block).toBeVisible({ timeout: 15_000 });
@@ -49,60 +49,68 @@ test.describe("pattern spacing and alignment", () => {
     const metrics = await block.evaluate((node) => {
       const button = node.querySelector("button") as HTMLElement;
       const icon = button.querySelector("svg") as Element;
-      const label = button.querySelector("[data-copy-label]") as HTMLElement;
       const box = (el: Element) => el.getBoundingClientRect();
       const buttonBox = box(button);
       const iconBox = box(icon);
-      const labelBox = box(label);
       const blockBox = box(node);
       return {
-        label: label.textContent,
+        width: buttonBox.width,
+        height: buttonBox.height,
         iconInset: iconBox.left - buttonBox.left,
-        labelInset: buttonBox.right - labelBox.right,
-        iconToLabel: labelBox.left - iconBox.right,
         rightGap: blockBox.right - buttonBox.right,
         radius: parseFloat(getComputedStyle(button).borderRadius),
-        height: buttonBox.height,
+        labeled: Boolean(button.querySelector("[data-copy-label]")),
+        ariaLabel: button.getAttribute("aria-label"),
       };
     });
 
-    expect(metrics.label).toBe("Copy code");
-    expect(metrics.iconInset).toBeCloseTo(8, 1);
-    expect(metrics.labelInset).toBeCloseTo(8, 1);
-    expect(metrics.iconToLabel).toBeCloseTo(8, 1);
-    expect(metrics.rightGap).toBeCloseTo(16, 1);
+    expect(metrics.width).toBeCloseTo(28, 1);
+    expect(metrics.height).toBeCloseTo(28, 1);
+    expect(metrics.iconInset).toBeCloseTo(7, 1);
+    expect(metrics.rightGap).toBeCloseTo(8, 1);
     expect(metrics.radius).toBeGreaterThan(metrics.height / 2);
+    expect(metrics.labeled).toBe(false);
+    expect(metrics.ariaLabel).toBe("Copy code");
+
+    await block.locator("button").first().hover();
+    await expect(page.getByRole("tooltip")).toHaveText("Copy code");
   });
 
-  test("Trace and ToolTimeline marks align to the content column", async ({ page }) => {
+  test("text-only Trace and ToolTimeline rows align to the content column", async ({ page }) => {
     await page.goto("/docs/patterns/ai/basic-answer/", { waitUntil: "networkidle" });
     const trace = page.locator("[data-trace]").first();
     await expect(trace).toBeVisible();
     await expect(page.locator("[data-markdown]").first()).toBeVisible();
+    await expect(trace.locator("[data-tool-status-mark]")).toHaveCount(0);
     const basic = await trace.evaluate((node) => {
-      const icon = node.querySelector("[data-tool-status-mark]") as HTMLElement;
       const markdown = document.querySelector("[data-markdown]") as HTMLElement;
       return {
-        iconLeft: icon.getBoundingClientRect().left,
         traceLeft: node.getBoundingClientRect().left,
         markdownLeft: markdown.getBoundingClientRect().left,
       };
     });
-    expect(basic.iconLeft).toBeCloseTo(basic.traceLeft, 1);
-    expect(basic.iconLeft).toBeCloseTo(basic.markdownLeft, 1);
+    expect(basic.traceLeft).toBeCloseTo(basic.markdownLeft, 1);
 
     await page.goto("/docs/patterns/ai/research-answer/", { waitUntil: "networkidle" });
+    await expect(page.locator("[data-scenario-phase]").first()).toHaveAttribute(
+      "data-scenario-phase",
+      "done",
+      { timeout: 15_000 },
+    );
+    const workLogTrigger = page.locator("[data-worklog] button").first();
+    await expect(workLogTrigger).toHaveAttribute("aria-expanded", "false");
+    await workLogTrigger.click();
     const list = page.locator('ol[aria-label="Research steps"]');
     await expect(list).toBeVisible();
     const timeline = await list.evaluate((node) => {
       const row = node.querySelector("li") as HTMLElement;
-      const mark = row.querySelector("span") as HTMLElement;
+      const title = row.firstElementChild as HTMLElement;
       return {
-        markLeft: mark.getBoundingClientRect().left,
+        titleLeft: title.getBoundingClientRect().left,
         rowLeft: row.getBoundingClientRect().left,
       };
     });
-    expect(timeline.markLeft).toBeCloseTo(timeline.rowLeft, 1);
+    expect(timeline.titleLeft).toBeCloseTo(timeline.rowLeft, 1);
   });
 
   test("long conversation reserves a compact rail gutter and aligns transcript with composer", async ({
@@ -124,7 +132,6 @@ test.describe("pattern spacing and alignment", () => {
         document.querySelector("[data-markdown]") as HTMLElement
       ).getBoundingClientRect();
       const trace = document.querySelector("[data-trace]") as HTMLElement;
-      const icon = trace.querySelector("[data-tool-status-mark]") as HTMLElement;
       const form = (document.querySelector("form") as HTMLElement).getBoundingClientRect();
       return {
         railWidth: railBox.width,
@@ -132,7 +139,7 @@ test.describe("pattern spacing and alignment", () => {
         regionLeft: regionBox.left,
         leftInset: markdownBox.left - scrollerBox.left,
         rightInset: scrollerBox.right - markdownBox.right,
-        iconLeft: icon.getBoundingClientRect().left,
+        titleLeft: trace.getBoundingClientRect().left,
         markdownLeft: markdownBox.left,
         formLeft: form.left,
         formRight: form.right,
@@ -141,10 +148,10 @@ test.describe("pattern spacing and alignment", () => {
     });
 
     expect(metrics.railWidth).toBeCloseTo(48, 1);
-    expect(metrics.railRight).toBeCloseTo(metrics.regionLeft, 1);
+    expect(metrics.railRight).toBeCloseTo(metrics.regionLeft + metrics.railWidth, 1);
     expect(metrics.leftInset).toBeCloseTo(56, 1);
     expect(metrics.rightInset).toBeCloseTo(56, 1);
-    expect(metrics.iconLeft).toBeCloseTo(metrics.markdownLeft, 1);
+    expect(metrics.titleLeft).toBeCloseTo(metrics.markdownLeft, 1);
     expect(metrics.formLeft).toBeCloseTo(metrics.markdownLeft, 1);
     expect(metrics.formRight).toBeCloseTo(metrics.markdownRight, 1);
   });

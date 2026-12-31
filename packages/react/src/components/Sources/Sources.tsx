@@ -4,26 +4,6 @@ import type { Ref } from "react";
 import { cn } from "../../lib/cn";
 import { Trace } from "../Trace/Trace";
 
-function GlobeIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <circle cx="8" cy="8" r="5.5" />
-      <path d="M2.5 8h11" />
-      <path d="M8 2.5c1.7 1.5 2.5 3.3 2.5 5.5s-.8 4-2.5 5.5" />
-      <path d="M8 2.5C6.3 4 5.5 5.8 5.5 8s.8 4 2.5 5.5" />
-    </svg>
-  );
-}
-
 export type SourceItem = {
   /** Stable item key. */
   id: string;
@@ -56,10 +36,10 @@ export type SourcesProps = {
 };
 
 /**
- * A collapsible Trace line for cited sources. The collapsed row shows the
- * heading or "Used N sources" with a globe icon and count; expanding lists
- * keyboard-reachable links in citation order, each with its title and domain.
- * Renders nothing when there are no cited sources.
+ * A collapsible Trace line for cited sources. The collapsed row is text-only:
+ * heading or "Used N sources" plus the count; expanding lists keyboard-reachable
+ * links in citation order, each with its title and domain. Renders nothing
+ * when there are no cited sources.
  */
 export function Sources({
   label,
@@ -83,8 +63,7 @@ export function Sources({
       <Trace
         title={heading ?? `Used ${defaultCount}`}
         status="done"
-        icon={<GlobeIcon className="size-4" />}
-        meta={heading ? countLabel : undefined}
+        summary={heading ? countLabel : undefined}
         defaultOpen={defaultOpen}
         open={open}
         onOpenChange={onOpenChange}

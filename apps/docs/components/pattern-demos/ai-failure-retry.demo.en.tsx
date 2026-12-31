@@ -7,13 +7,14 @@ import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
 import { ToolTimeline, type ToolTimelineItem } from "@bdesign-react/ToolTimeline";
+import { WorkLog } from "@bdesign-react/WorkLog";
 import { useEffect, useState } from "react";
 import {
   ScenarioStage,
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 export const FailureAndRetry = () => {
   const controller = useScriptedScenario(TRANSITIONS);
@@ -88,12 +89,14 @@ export const FailureAndRetry = () => {
             </Message>
             {step >= 1 ? (
               <Message from="assistant" label="Sync progress">
-                <ToolTimeline
-                  label="Sync steps"
-                  heading={heading}
+                <WorkLog
+                  status={failed ? "error" : finished ? "done" : "running"}
+                  title={heading}
+                  announcement={failed ? "Sync failed" : finished ? "Sync complete" : "Syncing"}
                   className="max-w-md"
-                  items={items}
-                />
+                >
+                  <ToolTimeline label="Sync steps" items={items} />
+                </WorkLog>
               </Message>
             ) : null}
             {failed ? (
@@ -109,7 +112,7 @@ export const FailureAndRetry = () => {
             ) : null}
             {retrying ? (
               <Message from="assistant" state="streaming">
-                <Markdown streaming={!controller.reducedMotion} flash caret={false}>
+                <Markdown streaming={!controller.reducedMotion} flash>
                   {RETRY_MARKDOWN}
                 </Markdown>
               </Message>

@@ -8,6 +8,7 @@ import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
 import { Sources } from "@bdesign-react/Sources";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bdesign-react/Tooltip";
 import { Trace } from "@bdesign-react/Trace";
 import { useEffect, useState } from "react";
 import {
@@ -15,7 +16,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 import { CopyButton } from "@/components/copy-button";
 
 function RetryIcon() {
@@ -85,18 +86,25 @@ export const BasicAnswer = () => {
               <Message
                 from="assistant"
                 actions={
-                  <>
+                  <div className="-ms-1.5 flex items-center gap-1 pointer-coarse:ms-0">
                     <CopyButton iconOnly text={ANSWER_PLAIN} ariaLabel="Copy answer" />
-                    <IconButton
-                      label="Retry"
-                      variant="ghost"
-                      size="sm"
-                      className="size-7"
-                      onClick={retryAnswer}
-                    >
-                      <RetryIcon />
-                    </IconButton>
-                  </>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <IconButton
+                            label="Retry"
+                            variant="ghost"
+                            size="sm"
+                            className="size-7"
+                            onClick={retryAnswer}
+                          />
+                        }
+                      >
+                        <RetryIcon />
+                      </TooltipTrigger>
+                      <TooltipContent>Retry</TooltipContent>
+                    </Tooltip>
+                  </div>
                 }
               >
                 <div className="flex w-full flex-col gap-2">
@@ -111,13 +119,7 @@ export const BasicAnswer = () => {
                     status={finished ? "done" : "running"}
                   />
                   {step >= 2 ? (
-                    <Markdown
-                      key={answerKey}
-                      citations={CITATIONS}
-                      streaming={streaming}
-                      flash
-                      caret={false}
-                    >
+                    <Markdown key={answerKey} citations={CITATIONS} streaming={streaming} flash>
                       {finished ? ANSWER_FULL : ANSWER_LEAD}
                     </Markdown>
                   ) : null}

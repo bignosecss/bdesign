@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "../components/Button/Button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../components/Tooltip/Tooltip";
 import { cn } from "./cn";
 
 export type CopyState = "idle" | "copied" | "failed";
@@ -26,10 +27,9 @@ export const copyActionGapClass = "gap-2";
 
 /** Compact inline copy action: 28px tall, 14px glyph, 8px gap, 8px padding. */
 export const compactActionClass =
-  "inline-flex shrink-0 items-center justify-center rounded-full text-label-sm whitespace-nowrap transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
+  "md-state inline-flex shrink-0 items-center justify-center rounded-full text-label-sm whitespace-nowrap transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring [--overlay-color:var(--content-primary)]";
 
-export const compactActionIdleClass =
-  "text-content-secondary hover:bg-surface-raised-high hover:text-content-primary";
+export const compactActionIdleClass = "text-content-secondary hover:text-content-primary";
 
 /** Page-wide last message; screen readers skip identical consecutive status text. */
 let lastAnnouncement = "";
@@ -175,10 +175,12 @@ function CopyContentStack({
  * - `size="compact"` (default): 28px tall (28×28 icon-only, 44px on coarse
  *   pointers), 14px glyph, 8px padding, natural width with no reserved slack;
  *   the visible label stays at `labels.copy` while the glyph and ink swap:
- *   idle content.secondary with surface.raised-high hover; copied accent.text
- *   with a check glyph; failed error.base with an error glyph, still clickable.
- *   State is announced through the state-aware aria-label and sr-only
- *   `role="status"`; `data-copy-size="compact"`.
+ *   idle content.secondary; copied accent.text with a check glyph; failed
+ *   error.base with an error glyph, still clickable. Pointer/focus feedback is
+ *   the shared md-state layer (hover 8%, focus 10%, active 12% of the neutral
+ *   overlay color) and stays visible through copied and failed states. State is
+ *   announced through the state-aware aria-label and sr-only `role="status"`;
+ *   `data-copy-size="compact"`.
  * - `size="button"`: the 48px `Button` md tier (tonal by default or filled),
  *   keeping its role ink on success and its geometry; width is fixed to the
  *   widest of the idle, copied and failed complete icon + label groups through
@@ -283,24 +285,35 @@ export function CopyButton({
     );
   }
 
+  const button = (
+    <button
+      type="button"
+      onClick={handleCopy}
+      aria-label={ariaLabel}
+      data-copy-state={state}
+      data-copy-size="compact"
+      className={cn(
+        compactActionClass,
+        copyActionGapClass,
+        iconOnly ? "size-7 pointer-coarse:size-11" : "h-7 px-2 pointer-coarse:h-11",
+        copied ? "text-accent-text" : failed ? "text-error-base" : compactActionIdleClass,
+      )}
+    >
+      {icon}
+      {showLabel ? <span data-copy-label="">{labels.copy}</span> : null}
+    </button>
+  );
+
   return (
     <span className={cn("inline-flex shrink-0 items-center", className)}>
-      <button
-        type="button"
-        onClick={handleCopy}
-        aria-label={ariaLabel}
-        data-copy-state={state}
-        data-copy-size="compact"
-        className={cn(
-          compactActionClass,
-          copyActionGapClass,
-          iconOnly ? "size-7 pointer-coarse:size-11" : "h-7 px-2 pointer-coarse:h-11",
-          copied ? "text-accent-text" : failed ? "text-error-base" : compactActionIdleClass,
-        )}
-      >
-        {icon}
-        {showLabel ? <span data-copy-label="">{labels.copy}</span> : null}
-      </button>
+      {iconOnly ? (
+        <Tooltip>
+          <TooltipTrigger closeOnClick={false} render={button} />
+          <TooltipContent>{visibleLabel}</TooltipContent>
+        </Tooltip>
+      ) : (
+        button
+      )}
       {status}
     </span>
   );

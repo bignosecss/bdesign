@@ -40,6 +40,10 @@ describe("TestResults", () => {
       "motion-safe:animate-chat-spin",
     );
     expect(container.querySelector('[data-test-result="retry"]')).toHaveTextContent("Passed: ");
+    expect(container.querySelector('[data-test-result="retry"] svg')).toHaveClass(
+      "text-content-tertiary",
+    );
+    expect(failed?.querySelector(".border-l")).toBeNull();
     expect(container.querySelector('[data-test-result="empty"]')).toHaveTextContent("Skipped: ");
   });
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bubble } from "../Bubble/Bubble";
 import { Message } from "../Message/Message";
 import { MessageScroller } from "../MessageScroller/MessageScroller";
@@ -37,6 +37,12 @@ const RAIL_ITEMS: MessageRailItem[] = [
   },
 ];
 
+function topInsetFor(region: HTMLElement, column: HTMLElement) {
+  const scroll = Number.parseFloat(getComputedStyle(region).paddingTop) || 0;
+  const columnPadding = Number.parseFloat(getComputedStyle(column).paddingTop) || 0;
+  return Math.max(0, scroll) + Math.max(0, columnPadding);
+}
+
 export const ConversationRail = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
@@ -45,33 +51,66 @@ export const ConversationRail = () => {
   const jumpToMessage = (index: number) => {
     const root = listRef.current;
     const region = root?.querySelector<HTMLElement>('[role="region"]');
+    const column = root?.querySelector<HTMLElement>("[data-rail-column]");
     const target = root?.querySelector<HTMLElement>(`[data-rail-message="${index}"]`);
-    if (!region || !target) return;
+    if (!root || !region || !column || !target) return;
 
     const top =
       target.getBoundingClientRect().top -
       region.getBoundingClientRect().top +
       region.scrollTop -
-      8;
+      topInsetFor(region, column);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     region.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
   };
 
+  useEffect(() => {
+    const root = listRef.current;
+    const region = root?.querySelector<HTMLElement>('[role="region"]');
+    const column = root?.querySelector<HTMLElement>("[data-rail-column]");
+    if (!root || !region || !column) return;
+    const anchors = Array.from(root.querySelectorAll<HTMLElement>("[data-rail-message]"));
+    if (anchors.length === 0) return;
+    const update = () => {
+      const inset = topInsetFor(region, column);
+      const regionTop = region.getBoundingClientRect().top;
+      const remaining = region.scrollHeight - region.scrollTop - region.clientHeight;
+      if (remaining <= 40) {
+        setActiveIndex(anchors.length - 1);
+        return;
+      }
+      let next = 0;
+      anchors.forEach((anchor, anchorIndex) => {
+        if (anchor.getBoundingClientRect().top <= regionTop + inset) next = anchorIndex;
+      });
+      setActiveIndex(next);
+    };
+    region.addEventListener("scroll", update, { passive: true });
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    observer?.observe(region);
+    update();
+    return () => {
+      region.removeEventListener("scroll", update);
+      observer?.disconnect();
+    };
+  }, []);
+
   return (
     <div className="relative h-72 w-full max-w-md">
-      <MessageScroller
-        ref={listRef}
-        label="Demo conversation"
-        className="h-full rounded-lg ps-12 pe-2 sm:pe-12"
-      >
-        {RAIL_ITEMS.map((item, index) => (
-          <div key={item.id} className="flex flex-col gap-3">
-            <Message from="user" data-rail-message={index}>
-              <Bubble>{item.user}</Bubble>
-            </Message>
-            {item.assistant ? <Message from="assistant">{item.assistant}</Message> : null}
-          </div>
-        ))}
+      <MessageScroller ref={listRef} label="Demo conversation" className="h-full rounded-lg">
+        <div
+          data-rail-column=""
+          className="flex flex-col gap-3 ps-2 pe-2 pointer-fine:ps-12 pointer-fine:sm:pe-12"
+        >
+          {RAIL_ITEMS.map((item, index) => (
+            <div key={item.id} className="flex flex-col gap-3">
+              <Message from="user" data-rail-message={index}>
+                <Bubble>{item.user}</Bubble>
+              </Message>
+              {item.assistant ? <Message from="assistant">{item.assistant}</Message> : null}
+            </div>
+          ))}
+        </div>
       </MessageScroller>
       <MessageRail
         label="Conversation message minimap"

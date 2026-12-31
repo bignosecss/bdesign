@@ -1,0 +1,37 @@
+{
+  "name": "ComposerLane",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.9.0",
+  "description": "浮层 composer 的底部通道表面：外壳上方保持透明，让 transcript 内容只被 composer 自身的圆角表面遮挡；仅外壳下方一条 12px 条带使用 surface.page，且整个通道不接收指针事件。",
+  "whenToUse": "把 PromptInput 或其他 composer 以绝对定位悬浮在滚动 transcript 上方时，作为 composer 的外层通道容器。",
+  "whenNotToUse": [
+    {
+      "case": "composer 位于正常文档流中",
+      "useInstead": "直接使用 PromptInput，不需要浮层通道"
+    },
+    {
+      "case": "需要完整页面级滚动遮罩或顶部渐进模糊",
+      "useInstead": "ProgressiveBlur"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "transparent": "默认通道外壳上方完全透明，不绘制任何矩形背景。",
+    "strip": "仅底部 12px 条带使用 surface.page，遮住外壳下方可能露出的滚动内容。",
+    "rail": "rail / railEnd 在精细指针设备上为对话侧边轨道预留 3.5rem 内边距。"
+  },
+  "limits": {
+    "pointer-events": "通道本身 pointer-events: none；交互由其子元素（例如 PromptInput 的 shell）负责重新开启。",
+    "background": "只绘制底部条带；如果外层背景不是 surface.page，请通过 className 覆盖背景而不是改通道内部颜色。",
+    "inset": "配合 Chat overlay 与 MessageScroller 的 --chat-composer-inset 使用：滚动内容底部预留量必须等于通道高度。",
+    "rail": "rail / railEnd 只在 pointer: fine 下生效；railEnd 另要求视口至少 40rem。",
+    "alignment": "壳体左右边界必须与 transcript 文本列一致：通道横向 padding 需等于 MessageScroller 的 p-2（8px）加内容列内边距/轨道 gutter，max-width 应包含这些 padding；rail/railEnd 只预留 3.5rem 轨道 gutter，列内边距不同时需在 className 覆盖。",
+    "clearance": "默认顶部 padding 为 0.5rem（8px），与 MessageScroller 底部 p-2（8px）叠加成壳体上方 16px 留白；不要用 pt-0 清零，也不要再叠加额外留白带。"
+  },
+  "aliases": ["composer lane", "overlay composer lane", "输入区通道"],
+  "replaces": ["手写绝对定位底部通道 + 整块背景"],
+  "example": "<Chat composerPlacement=\"overlay\" composer={<ComposerLane className=\"mx-auto max-w-3xl\"><PromptInput … /></ComposerLane>}>…</Chat>",
+  "tokens": ["--surface-page"],
+  "counterExample": "<div className=\"bg-surface-page\"><PromptInput … /></div>（整块矩形背景会在圆角外盖住 transcript 内容）"
+}

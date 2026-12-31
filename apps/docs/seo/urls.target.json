@@ -2,7 +2,7 @@
   "version": 1,
   "name": "target",
   "reviewedAt": "2026-12-29",
-  "description": "Target bilingual indexable set: 87 English root URLs + 87 Simplified Chinese /zh/ mirror URLs = 174.",
+  "description": "Target bilingual indexable set: 90 English root URLs + 90 Simplified Chinese /zh/ mirror URLs = 180.",
   "defaultLocale": "en",
   "locales": ["en", "zh-CN"],
   "zhPrefix": "/zh",
@@ -69,6 +69,7 @@
     "/docs/components/tabs/",
     "/docs/components/dialog/",
     "/docs/components/hover-card/",
+    "/docs/components/tooltip/",
     "/docs/components/progress/",
     "/docs/components/skeleton/",
     "/docs/components/toast/",
@@ -96,6 +97,8 @@
     "/docs/resources/design-md/",
     "/docs/resources/registry/",
     "/docs/resources/changelog/",
+    "/templates/",
+    "/templates/ai-chat/",
     "/zh/",
     "/zh/docs/",
     "/zh/docs/getting-started/",
@@ -156,6 +159,7 @@
     "/zh/docs/components/tabs/",
     "/zh/docs/components/dialog/",
     "/zh/docs/components/hover-card/",
+    "/zh/docs/components/tooltip/",
     "/zh/docs/components/progress/",
     "/zh/docs/components/skeleton/",
     "/zh/docs/components/toast/",
@@ -182,6 +186,8 @@
     "/zh/docs/patterns/ai/permission-mode/",
     "/zh/docs/resources/design-md/",
     "/zh/docs/resources/registry/",
-    "/zh/docs/resources/changelog/"
+    "/zh/docs/resources/changelog/",
+    "/zh/templates/",
+    "/zh/templates/ai-chat/"
   ]
 }

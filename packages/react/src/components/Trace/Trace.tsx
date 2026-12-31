@@ -3,7 +3,7 @@
 import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
 import type { ReactNode, Ref } from "react";
 import { cn } from "../../lib/cn";
-import { TOOL_STATUS_LABEL, ToolStatusMark, type ToolStatus } from "../../lib/chat-shared";
+import { TOOL_STATUS_LABEL, type ToolStatus } from "../../lib/chat-shared";
 
 function ChevronIcon({ className }: { className?: string }) {
   return (
@@ -25,11 +25,13 @@ function ChevronIcon({ className }: { className?: string }) {
 export type TraceProps = {
   /** Visible step heading. Required. */
   title: string;
-  /** Step status shown by the status mark and screen-reader suffix. Defaults to "queued". */
+  /** Step status shown by the visual tone and screen-reader suffix. Defaults to "queued". */
   status?: ToolStatus;
   /** Optional trailing metadata rendered at the end of the heading row. */
   meta?: ReactNode;
-  /** Optional decorative leading icon; replaces the default status mark when provided. */
+  /** Optional inline summary rendered after a dot, e.g. a reasoning preview or file path. */
+  summary?: ReactNode;
+  /** Optional semantic leading icon, such as a caller-supplied tool or source glyph. */
   icon?: ReactNode;
   /** Optional trailing action rendered as a sibling of the disclosure trigger. */
   action?: ReactNode;
@@ -52,7 +54,9 @@ const ROW_CLASSES = "flex min-h-7 min-w-0 flex-1 items-center gap-2 rounded-md p
 
 const TRIGGER_CLASSES = cn(
   ROW_CLASSES,
-  "group text-left outline-none transition-colors hover:bg-surface-muted",
+  "group text-left text-content-secondary outline-none transition-colors",
+  "duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none",
+  "hover:text-content-primary focus-visible:text-content-primary",
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring",
 );
 
@@ -63,14 +67,13 @@ const PANEL_CLASSES = cn(
   "motion-reduce:data-[starting-style]:translate-y-0 motion-reduce:data-[starting-style]:opacity-100",
 );
 
-const BODY_CLASSES =
-  "ml-6 border-l border-border-default py-1 pl-3 pr-2 text-body-sm text-content-secondary";
+const BODY_CLASSES = "py-1 pr-2 text-body-md text-content-secondary";
 
 function titleTone(status: ToolStatus) {
   if (status === "running") {
     return "bds-chat-shimmer-text motion-safe:animate-chat-shimmer motion-reduce:animate-none";
   }
-  return status === "error" ? "text-error-base" : "text-content-secondary";
+  return status === "error" ? "text-error-base" : undefined;
 }
 
 function iconTone(status: ToolStatus) {
@@ -79,15 +82,16 @@ function iconTone(status: ToolStatus) {
 }
 
 /**
- * Shared Agent step line: a bare status mark or leading icon, heading, optional
- * meta and action, and an optional collapsible body indented under a left
- * hairline. Expansion changes layout immediately; only opacity and translate
- * animate, never height.
+ * Shared flat Agent step line: text-only by default, with an optional
+ * semantic leading icon, inline summary, trailing meta or action, and a
+ * collapsible body aligned under the title. Expansion changes layout
+ * immediately; only opacity and translate animate, never height.
  */
 export function Trace({
   title,
   status = "queued",
   meta,
+  summary,
   icon,
   action,
   children,
@@ -110,20 +114,36 @@ export function Trace({
         >
           {icon}
         </span>
-      ) : (
-        <ToolStatusMark status={status} />
-      )}
-      <span className={cn("min-w-0 flex-1 truncate text-label-sm", titleTone(status))}>
+      ) : null}
+      <span
+        className={cn(
+          "truncate text-body-md",
+          summary ? "min-w-0 shrink" : "min-w-0 flex-1",
+          (status === "done" || status === "queued") &&
+            "group-data-[panel-open]:text-content-primary",
+          titleTone(status),
+        )}
+      >
         {title}
         <span className="sr-only"> — {TOOL_STATUS_LABEL[status]}</span>
       </span>
+      {summary ? (
+        <>
+          <span aria-hidden="true" className="size-0.5 shrink-0 rounded-full bg-content-tertiary" />
+          <span className="min-w-0 flex-1 truncate text-body-sm text-content-tertiary">
+            {summary}
+          </span>
+        </>
+      ) : null}
       {meta ? (
-        <span className="shrink-0 whitespace-nowrap text-caption text-content-secondary">
+        <span className="shrink-0 whitespace-nowrap text-body-sm text-content-tertiary tabular-nums">
           {meta}
         </span>
       ) : null}
     </>
   );
+
+  const bodyClasses = cn(BODY_CLASSES, icon && "pl-6");
 
   const actionNode = action ? <span className="shrink-0 pr-1">{action}</span> : null;
 
@@ -150,7 +170,7 @@ export function Trace({
             {actionNode}
           </div>
           <CollapsiblePrimitive.Panel data-trace-panel="" className={PANEL_CLASSES}>
-            <div className={BODY_CLASSES}>{children}</div>
+            <div className={bodyClasses}>{children}</div>
           </CollapsiblePrimitive.Panel>
         </div>
       </CollapsiblePrimitive.Root>
@@ -160,10 +180,10 @@ export function Trace({
   return (
     <div {...rootProps}>
       <div className="flex min-w-0 items-center">
-        <div className={ROW_CLASSES}>{headingContent}</div>
+        <div className={cn(ROW_CLASSES, "text-content-secondary")}>{headingContent}</div>
         {actionNode}
       </div>
-      {hasBody ? <div className={BODY_CLASSES}>{children}</div> : null}
+      {hasBody ? <div className={bodyClasses}>{children}</div> : null}
     </div>
   );
 }

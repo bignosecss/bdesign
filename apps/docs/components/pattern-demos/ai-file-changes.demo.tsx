@@ -15,7 +15,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 const FILES: FileTreeItem[] = [
   { id: "sync", path: "src/lib/sync.ts", status: "modified", meta: "+8 −4" },

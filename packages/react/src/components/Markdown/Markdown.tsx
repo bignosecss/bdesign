@@ -10,9 +10,17 @@ import {
   type ReactNode,
 } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
+import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 import { cn } from "../../lib/cn";
+import { MermaidDiagram } from "../../lib/mermaid-diagram";
 import { usePrefersReducedMotion } from "../../lib/chat-shared";
+import {
+  PENDING_CODE_ATTRIBUTE,
+  PENDING_MARKDOWN_ATTRIBUTE,
+  streamingMarkdownPlugin,
+} from "../../lib/streaming-markdown";
 import {
   BLUR_IN_DELAY_PROPERTY,
   BLUR_IN_FALLBACK_DURATION_MS,
@@ -48,15 +56,25 @@ export type MarkdownProps = {
   /** Streaming answer: mark the answer busy and blur in newly arrived plain text. */
   streaming?: boolean;
   /**
-   * Whether streaming shows the trailing caret. Defaults to true; blur-in and
-   * aria-busy are unaffected when false.
-   */
-  caret?: boolean;
-  /**
    * Flash committed markdown tokens (bold, links, inline code) once with
    * markdown-flash; under reduced motion they keep an accent container fill.
    */
   flash?: boolean;
+  /**
+   * Render `$...$` and `$$...$$` math with KaTeX. Defaults to true; parse errors
+   * keep the source text instead of throwing.
+   */
+  math?: boolean;
+  /**
+   * Render fenced `mermaid` code as a diagram through the client-only Mermaid
+   * renderer; the source renders through CodeBlock while loading or on error.
+   * Defaults to true.
+   */
+  mermaid?: boolean;
+  /** Accessible name of rendered diagrams. Defaults to "Mermaid diagram". */
+  diagramLabel?: string;
+  /** Error text under a diagram whose source failed to render. Defaults to "Could not render diagram.". */
+  diagramErrorLabel?: string;
   /** Labels forwarded to copy buttons in fenced code blocks. */
   codeLabels?: CodeBlockLabels;
   /** Extra classes merged onto the rendered root. */
@@ -114,11 +132,15 @@ function cleanProps<T extends Record<string, unknown>>(props: T): Omit<T, "node"
   return rest as Omit<T, "node">;
 }
 
-function firstElement(
-  children: ReactNode,
-): ReactElement<{ className?: string; children?: ReactNode }> | null {
+type MarkdownElementProps = {
+  className?: string;
+  children?: ReactNode;
+  [key: string]: unknown;
+};
+
+function firstElement(children: ReactNode): ReactElement<MarkdownElementProps> | null {
   for (const child of Children.toArray(children)) {
-    if (isValidElement<{ className?: string; children?: ReactNode }>(child)) return child;
+    if (isValidElement<MarkdownElementProps>(child)) return child;
   }
   return null;
 }
@@ -126,6 +148,9 @@ function firstElement(
 type MarkdownOptions = {
   citations?: Record<string, MarkdownCitation>;
   flash: boolean;
+  mermaid: boolean;
+  diagramLabel: string;
+  diagramErrorLabel: string;
   codeLabels?: CodeBlockLabels;
 };
 
@@ -281,8 +306,9 @@ function streamingBlurPlugin(prefixLength: number, duration: number) {
 }
 
 type MarkdownRemarkPlugins = NonNullable<ComponentProps<typeof ReactMarkdown>["remarkPlugins"]>;
+type MarkdownRehypePlugins = NonNullable<ComponentProps<typeof ReactMarkdown>["rehypePlugins"]>;
 
-const BASE_REMARK_PLUGINS: MarkdownRemarkPlugins = [remarkGfm];
+const MATH_REHYPE_PLUGINS: MarkdownRehypePlugins = [[rehypeKatex, { throwOnError: false }]];
 
 function buildComponents(optionsRef: { current: MarkdownOptions }): Components {
   const tokenFlashClass = () => (optionsRef.current.flash ? TOKEN_FLASH : "");
@@ -327,11 +353,22 @@ function buildComponents(optionsRef: { current: MarkdownOptions }): Components {
         {content}
       </h6>
     ),
-    p: ({ children: content, ...props }) => (
-      <p {...cleanProps(props)} className={cn(BLOCK_FADE, "text-body-md text-content-primary")}>
-        {content}
-      </p>
-    ),
+    p: ({ children: content, ...props }) => {
+      const pending = (props as Record<string, unknown>)[PENDING_MARKDOWN_ATTRIBUTE] === "math";
+      return (
+        <p
+          {...cleanProps(props)}
+          className={cn(
+            BLOCK_FADE,
+            pending
+              ? "whitespace-pre-wrap font-mono text-code text-content-secondary"
+              : "text-body-md text-content-primary",
+          )}
+        >
+          {content}
+        </p>
+      );
+    },
     ul: ({ className: listClassName, children: content, ...props }) => (
       <ul
         {...cleanProps(props)}
@@ -464,13 +501,29 @@ function buildComponents(optionsRef: { current: MarkdownOptions }): Components {
         );
       }
       const codeClassName = codeElement.props.className ?? "";
+      const pending = codeElement.props[PENDING_CODE_ATTRIBUTE] === "code";
       const languageMatch = /(?:^|\s)language-([\w-]+)/.exec(codeClassName);
+      const language = languageMatch?.[1];
       const code = textFromChildren(codeElement.props.children);
+      if (language?.toLowerCase() === "mermaid" && optionsRef.current.mermaid) {
+        return (
+          <MermaidDiagram
+            code={code}
+            pending={pending}
+            label={optionsRef.current.diagramLabel}
+            errorLabel={optionsRef.current.diagramErrorLabel}
+            codeLabels={optionsRef.current.codeLabels}
+            className={BLOCK_FADE}
+          />
+        );
+      }
       return (
         <CodeBlock
           code={code}
-          language={languageMatch?.[1]}
+          language={language}
           labels={optionsRef.current.codeLabels}
+          highlight={!pending}
+          data-markdown-pending={pending ? "code" : undefined}
           className={BLOCK_FADE}
         />
       );
@@ -485,20 +538,30 @@ function buildComponents(optionsRef: { current: MarkdownOptions }): Components {
 /**
  * Renders assistant answers as GitHub Flavored Markdown with bdesign
  * typography and surfaces. Raw HTML is ignored; link URLs pass a scheme
- * allowlist; fenced code renders through CodeBlock; links to `citation:<id>`
+ * allowlist; fenced code renders through CodeBlock (syntax-highlighted by its
+ * lazy Shiki tokenizer); `mermaid` fences render diagrams through the
+ * client-only Mermaid renderer unless `mermaid` is false; `$...$` and `$$...$$`
+ * math renders with KaTeX unless `math` is false; links to `citation:<id>`
  * resolve through `citations` to InlineCitation. Newly mounted blocks fade in
  * with the stream-in token, committed tokens flash once with markdown-flash,
  * and `streaming` adds blur-in for newly arrived plain-text units (code,
- * tables, raw HTML, math and SVG are skipped) plus the trailing caret unless
- * `caret` is false. Reduced motion removes blur, fades and blink and keeps a
- * static accent container on flashed tokens.
+ * tables, raw HTML, math and SVG are skipped). Unclosed display-math blocks
+ * stay as plain pending text and unclosed code fences stay as plain code (and
+ * never mount Mermaid) until their closing delimiter arrives, so partial
+ * chunks never make KaTeX or Mermaid flicker between errors and partial
+ * output. Streaming answers never render a trailing caret. Reduced motion
+ * removes blur and fades and keeps a static accent container on flashed
+ * tokens.
  */
 export function Markdown({
   children,
   citations,
   streaming = false,
-  caret = true,
   flash = false,
+  math = true,
+  mermaid = true,
+  diagramLabel = "Mermaid diagram",
+  diagramErrorLabel = "Could not render diagram.",
   codeLabels,
   className,
 }: MarkdownProps) {
@@ -508,20 +571,41 @@ export function Markdown({
   const blurActive = streaming && !reducedMotion;
   const blurTracker = useStreamingBlurTracker(children, blurActive);
   const remarkPlugins = useMemo<MarkdownRemarkPlugins>(
-    () =>
-      blurActive
+    () => [
+      remarkGfm,
+      ...(math ? [remarkMath] : []),
+      streamingMarkdownPlugin as MarkdownRemarkPlugins[number],
+      ...(blurActive
         ? [
-            remarkGfm,
             streamingBlurPlugin(
               blurTracker.prefixLength,
               blurDuration,
             ) as MarkdownRemarkPlugins[number],
           ]
-        : BASE_REMARK_PLUGINS,
-    [blurActive, blurTracker.prefixLength, blurDuration],
+        : []),
+    ],
+    [blurActive, blurTracker.prefixLength, blurDuration, math],
   );
-  const optionsRef = useRef<MarkdownOptions>({ citations, flash, codeLabels });
-  optionsRef.current = { citations, flash, codeLabels };
+  const rehypePlugins = useMemo<MarkdownRehypePlugins>(
+    () => (math ? MATH_REHYPE_PLUGINS : []),
+    [math],
+  );
+  const optionsRef = useRef<MarkdownOptions>({
+    citations,
+    flash,
+    mermaid,
+    diagramLabel,
+    diagramErrorLabel,
+    codeLabels,
+  });
+  optionsRef.current = {
+    citations,
+    flash,
+    mermaid,
+    diagramLabel,
+    diagramErrorLabel,
+    codeLabels,
+  };
   const components = useMemo(() => buildComponents(optionsRef), []);
 
   return (
@@ -538,20 +622,13 @@ export function Markdown({
       <ReactMarkdown
         key={blurTracker.generation}
         remarkPlugins={remarkPlugins}
+        rehypePlugins={rehypePlugins}
         skipHtml
         urlTransform={safeMarkdownUrl}
         components={components}
       >
         {children}
       </ReactMarkdown>
-      {streaming && caret ? (
-        <span className="-mt-1.5 flex h-4 items-center" aria-hidden="true">
-          <span
-            data-chat-caret=""
-            className="inline-block h-4 w-2 bg-content-primary motion-safe:animate-chat-caret motion-reduce:animate-none"
-          />
-        </span>
-      ) : null}
     </div>
   );
 }

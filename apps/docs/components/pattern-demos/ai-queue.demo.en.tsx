@@ -13,7 +13,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 const TRANSITIONS = [{ delay: 900 }, { delay: 1900 }, { delay: 1800 }];
 
@@ -142,7 +142,7 @@ export const QueueFlow = () => {
                   status={generating ? "running" : "done"}
                 />
                 {step >= 1 ? (
-                  <Markdown streaming={generating && !controller.reducedMotion} caret={false}>
+                  <Markdown streaming={generating && !controller.reducedMotion}>
                     {generating ? ANSWER_PARTIAL : ANSWER_FULL}
                   </Markdown>
                 ) : null}

@@ -4,7 +4,8 @@
  * Compiles to dist/styles.css, which contains:
  *   - bdesign tokens (:root / .dark / component tokens)
  *   - the Tailwind utilities actually used by bdesign components
- *   - the .md-state layer and the chat-family motion utilities
+ *   - the .md-state layer, chat-family motion utilities and rich-content rules
+ *     (KaTeX, Shiki token variables, Mermaid container)
  *
  * Preflight is intentionally not imported: a component library must not reset the
  * consumer's page.
@@ -17,8 +18,12 @@
 @import "../../tokens/src/styles.css";
 @import "./md-state.css";
 @import "./chat.css";
+@import "./progressive-blur.css";
+@import "./sidebar.css";
+@import "./rich-content.css";
 
 @source "./components";
+@source "./lib";
 
 /* display-lg tracking is Latin-only: CJK headings keep zero tracking (DESIGN.md Typography). */
 :lang(zh) .text-display-lg {

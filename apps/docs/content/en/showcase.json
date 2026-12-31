@@ -240,7 +240,12 @@
       {
         "id": "subject-lines",
         "user": "Suggest three subject lines.",
-        "assistant": "1. **A warmer ride starts here**\n2. **20% off launch week**\n3. **Cold-weather range, measured**"
+        "assistant": "1. **A warmer ride starts here**\n2. **20% off launch week**\n3. **Cold-weather range, measured**",
+        "work": {
+          "title": "Worked for 2s",
+          "meta": "1 step",
+          "step": "Checked the launch brief"
+        }
       }
     ],
     "suggestions": [
@@ -271,6 +276,8 @@
     "assistantLabel": "Assistant answer",
     "railLabel": "Conversation message minimap",
     "suggestionsLabel": "Suggested follow-ups",
-    "attachmentOnly": "Attachment only"
+    "attachmentOnly": "Attachment only",
+    "copyActionLabel": "Copy answer",
+    "jumpLabel": "Jump to latest"
   }
 }

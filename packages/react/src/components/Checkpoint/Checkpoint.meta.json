@@ -3,7 +3,7 @@
   "category": "Conversation",
   "status": "stable",
   "since": "0.8.0",
-  "description": "扁平对话检查点行：旗帜图标、标题、可选 meta 与恢复前的 Restore Button；恢复后显示成功色图标与已恢复文案。",
+  "description": "扁平对话检查点行：旗帜图标、标题、可选 meta 与恢复前的 Restore Button；恢复后图标提亮并显示已恢复文案。",
   "whenToUse": "Agent 即将改动文件或进入关键分支前保存可回退点，并让用户一键恢复到该检查点、丢弃之后的对话与改动时。",
   "whenNotToUse": [
     {
@@ -21,8 +21,8 @@
   ],
   "variants": {},
   "states": {
-    "saved": "已保存：中性旗帜图标与标题，传入 onRestore 时尾部显示 text Button。",
-    "restored": "已恢复：图标切换为 success 色，尾部只显示已恢复文字，不再显示 Restore。",
+    "saved": "已保存：旗帜图标用 content.tertiary，传入 onRestore 时尾部显示 text Button。",
+    "restored": "已恢复：图标提亮到 content.secondary，尾部只显示已恢复文字，不再显示 Restore。",
     "no-action": "未传 onRestore 时只显示只读检查点行。",
     "disabled": "恢复进行中时 Restore 按钮禁用并降低透明度。",
     "reduced-motion": "组件没有动画；reduced motion 下外观与交互一致。"
@@ -40,7 +40,6 @@
   "tokens": [
     "--content-secondary",
     "--content-tertiary",
-    "--success-base",
     "--error-base",
     "--focus-ring",
     "--rounded-md",

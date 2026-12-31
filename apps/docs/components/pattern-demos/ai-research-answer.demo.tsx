@@ -8,13 +8,14 @@ import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
 import { Sources } from "@bdesign-react/Sources";
 import { ToolTimeline, type ToolTimelineItem } from "@bdesign-react/ToolTimeline";
+import { WorkLog } from "@bdesign-react/WorkLog";
 import { useState } from "react";
 import {
   ScenarioStage,
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 export const ResearchAnswer = () => {
   const controller = useScriptedScenario(TRANSITIONS);
@@ -63,12 +64,14 @@ export const ResearchAnswer = () => {
             </Message>
             {step >= 1 ? (
               <Message from="assistant" label="研究进度">
-                <ToolTimeline
-                  label="研究步骤"
-                  heading={heading}
+                <WorkLog
+                  status={stepsDone ? "done" : "running"}
+                  title={heading}
+                  announcement={stepsDone ? "研究完成" : "正在研究"}
                   className="max-w-md"
-                  items={items}
-                />
+                >
+                  <ToolTimeline label="研究步骤" items={items} />
+                </WorkLog>
               </Message>
             ) : null}
             {step >= 4 ? (
@@ -84,7 +87,6 @@ export const ResearchAnswer = () => {
                       failed: "复制失败",
                       ariaLabel: "复制代码",
                     }}
-                    caret={false}
                   >
                     {answerComplete ? ANSWER_FULL : ANSWER_LEAD}
                   </Markdown>
