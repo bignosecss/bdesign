@@ -180,8 +180,9 @@ DESIGN.md
 
 `check.mjs` 在内存里重新生成所有产物并与磁盘比对；同时要求明暗角色同名、通过 WCAG 对比度矩阵
 （正文 4.5:1、UI 3:1）、每个语义角色都有 prose。`check-components.mjs` 按
-`packages/react/scripts/meta.schema.json` 校验每个组件的 `meta.json`，要求每个组件都有 metadata、
-demo、test 和 index，双向校验文档中的 variant 与源码完全一致，并确认列出的 token 都真实存在。
+`packages/react/scripts/meta.schema.json` 校验每个组件的 `meta.json`，要求每个组件都有实现、
+metadata、demo、test 和 index（`check-translations.mjs` 另外要求英文 demo 副本），双向校验文档中的
+variant 与源码完全一致，并确认列出的 token 都真实存在。
 `check-docs.mjs` 保证文档 registry 与 `@bdesign` shadcn registry 新鲜（schema、依赖图与样式）、
 链接可解析，且文档 CSS 与品牌 SVG 中没有裸色。`pnpm lint` 用 `tools/eslint-plugin-bdesign`
 执行 TS/TSX 的逐文件设计规则（裸色、primitive 工具类、原文排版、style props、控件形状、
@@ -199,9 +200,10 @@ AI pattern 流式规则与动效契约）。`pnpm test` 用官方 shadcn CLI 对
 
 ## 参与贡献
 
-一个组件是 `packages/react/src/components/` 下的一个目录，包含五个文件：实现、`meta.json`、
-demo、test 和 index。新增目录后运行 `pnpm check && pnpm lint && pnpm test`，再运行 `pnpm docs:build`。改 token
-只改 `DESIGN.md` 并运行 `pnpm build`；不要手改生成物。
+一个组件是 `packages/react/src/components/` 下的一个目录，包含实现、`meta.json`、demo 与英文 demo 副本、
+test 和 index。新增目录后从 `packages/react/src/index.ts` 导出，把文档路由链接加入中英文 README 的
+组件表，运行 `pnpm --filter @pterosaurscannotfly/docs registry` 与 `pnpm verify:fast` 后再运行
+`pnpm docs:build`。改 token 只改 `DESIGN.md` 并运行 `pnpm build`；不要手改生成物。
 
 视觉测试在 Linux 上使用 Playwright 自带的 Chromium；提交的基线使用 `*-chromium.png` 命名，目标环境
 为 Ubuntu 24.04，并安装 `fonts-noto-cjk`、`fonts-liberation`、`fonts-dejavu-core`、

@@ -200,9 +200,10 @@ DESIGN.md
 `check.mjs` regenerates every output in memory and compares it with disk. It also enforces
 identical light/dark role sets, a WCAG contrast matrix (4.5:1 text, 3:1 UI) and prose for every
 semantic role. `check-components.mjs` validates each component's `meta.json` against
-`packages/react/scripts/meta.schema.json`, requires metadata, a demo, a test and an index for every
-component, cross-checks the documented `variant`, `size` and `tone` sets against the source, and
-verifies that every listed token exists; `check-docs.mjs` keeps the docs registry and the `@bdesign`
+`packages/react/scripts/meta.schema.json`, requires implementation, metadata, a demo, a test and an
+index for every component (and `check-translations.mjs` requires the English demo sibling),
+cross-checks the documented `variant`, `size` and `tone` sets against the source, and verifies that
+every listed token exists; `check-docs.mjs` keeps the docs registry and the `@bdesign`
 shadcn registry fresh (schema, dependency graph and styles), links resolving, and raw colors out of
 docs CSS and brand SVGs. `pnpm lint` enforces the per-file TS/TSX design rules from
 `tools/eslint-plugin-bdesign` (raw colors, primitive utilities, raw typography, style props, control
@@ -222,8 +223,10 @@ packages together and publishes them with `pnpm publish`; a bare `npm publish` d
 
 ## Contributing
 
-A component is a directory under `packages/react/src/components/` with five files: implementation,
-`meta.json`, demo, test and index. Add the directory, run `pnpm check && pnpm lint && pnpm test`, then
+A component is a directory under `packages/react/src/components/` containing its implementation,
+`meta.json`, demo and English demo sibling, test and index. Add the directory, export it from
+`packages/react/src/index.ts`, add its docs route link to both README component tables, run
+`pnpm --filter @pterosaurscannotfly/docs registry` and `pnpm verify:fast` before committing, then
 `pnpm docs:build`. If you change a token, edit `DESIGN.md` and run `pnpm build`; never edit
 generated files.
 

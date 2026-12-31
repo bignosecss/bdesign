@@ -6,6 +6,9 @@
  *   - docs/README.md misses a repository doc (orphan) or a relative markdown link breaks
  *   - a repository script is named by no other scanned file (dead script; substring match over
  *     the working tree, including untracked files)
+ *   - README.md or README.zh-CN.md stops linking every component's docs route
+ *   - a template docs component list (either locale) drifts from the components imported from
+ *     `@pterosaurscannotfly/bdesign-react` in that template's source
  *   - a scanned `.css` source file uses a `*-primitive-*` utility instead of a semantic token
  *   - a transition in a scanned `.css` source file names `transform` (also `_transform`), which
  *     Tailwind v4 does not emit for scale/translate/rotate
@@ -83,6 +86,65 @@ function walk(dir, out = []) {
 
 const toRel = (file) => relative(ROOT, file).split(sep).join("/");
 const read = (rel) => readFileSync(join(ROOT, rel), "utf8");
+
+/* README + template coverage helpers -------------------------------------- */
+export function exportedValueNames(source) {
+  const names = new Set();
+  for (const match of source.matchAll(
+    /\bexport\s+(?:async\s+)?(?:function|const|let|var|class|enum)\s+([A-Za-z_$][\w$]*)/g,
+  )) {
+    names.add(match[1]);
+  }
+  for (const match of source.matchAll(/\bexport\s*\{([^}]*)\}/g)) {
+    for (const raw of match[1].split(",")) {
+      let part = raw.trim();
+      if (!part || /^type\s+/.test(part)) continue;
+      part = part.replace(/^type\s+/, "");
+      const aliased = part.match(/^([A-Za-z_$][\w$]*)\s+as\s+([A-Za-z_$][\w$]*)$/);
+      if (aliased) names.add(aliased[2]);
+      else if (/^[A-Za-z_$][\w$]*$/.test(part)) names.add(part);
+    }
+  }
+  return names;
+}
+
+export function namedImportsFromModule(source, moduleName) {
+  const escaped = moduleName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(
+    `import\\s+(type\\s+)?\\{([\\s\\S]*?)\\}\\s*from\\s*["']${escaped}["']`,
+    "g",
+  );
+  const names = new Set();
+  for (const match of source.matchAll(pattern)) {
+    if (match[1]) continue;
+    for (const raw of match[2].split(",")) {
+      let part = raw.trim();
+      if (!part || /^type\s+/.test(part)) continue;
+      part = part.replace(/^type\s+/, "");
+      const imported = part.split(/\s+as\s+/)[0].trim();
+      if (/^[A-Za-z_$][\w$]*$/.test(imported)) names.add(imported);
+    }
+  }
+  return names;
+}
+
+function registryEntriesFromSource(source) {
+  const start = "export const registry: RegistryEntry[] = ";
+  const end = "\n\nexport const categories:";
+  const startIndex = source.indexOf(start);
+  const endIndex = source.indexOf(end, startIndex);
+  if (startIndex === -1 || endIndex === -1) return null;
+  try {
+    return JSON.parse(
+      source
+        .slice(startIndex + start.length, endIndex)
+        .trim()
+        .replace(/;$/, ""),
+    );
+  } catch {
+    return null;
+  }
+}
 
 /* Markdown links + orphan docs -------------------------------------------- */
 function linkTargets(content) {
@@ -408,6 +470,130 @@ export function checkContext() {
     }
   }
 
+  /* README component tables + template docs component lists --------------- */
+  const registrySource = existsSync(join(ROOT, "apps/docs/lib/registry.ts"))
+    ? read("apps/docs/lib/registry.ts")
+    : "";
+  const registryEntries = registryEntriesFromSource(registrySource);
+  if (!registryEntries) {
+    errors.push("could not parse registry entries from apps/docs/lib/registry.ts");
+  } else {
+    const componentSlugs = new Set(registryEntries.map((entry) => entry.slug));
+    for (const readme of [
+      { file: "README.md", zh: false },
+      { file: "README.zh-CN.md", zh: true },
+    ]) {
+      if (!existsSync(join(ROOT, readme.file))) {
+        errors.push(`${readme.file} is missing`);
+        continue;
+      }
+      const source = read(readme.file);
+      const pattern = new RegExp(
+        `https://bdesign\\.bignose\\.xyz/${readme.zh ? "zh/" : ""}docs/components/([a-z0-9-]+)/`,
+        "g",
+      );
+      const linked = new Set([...source.matchAll(pattern)].map((match) => match[1]));
+      for (const entry of registryEntries) {
+        if (!linked.has(entry.slug)) {
+          errors.push(
+            `${readme.file}: component table is missing ${entry.name} (/${readme.zh ? "zh/" : ""}docs/components/${entry.slug}/)`,
+          );
+        }
+      }
+    }
+
+    const componentExports = new Map();
+    const conflicted = new Set();
+    for (const entry of registryEntries) {
+      const dir = join(ROOT, "packages/react/src/components", entry.name);
+      const sources = [`${entry.name}.tsx`, "index.ts"]
+        .map((name) => join(dir, name))
+        .filter((file) => existsSync(file))
+        .map((file) => readFileSync(file, "utf8"));
+      for (const source of sources) {
+        for (const symbol of exportedValueNames(source)) {
+          if (conflicted.has(symbol)) continue;
+          const existing = componentExports.get(symbol);
+          if (existing && existing !== entry.slug) {
+            componentExports.delete(symbol);
+            conflicted.add(symbol);
+          } else {
+            componentExports.set(symbol, entry.slug);
+          }
+        }
+      }
+    }
+
+    const templateRoot = join(ROOT, "templates/ai-chat/src");
+    const usedSlugs = new Set();
+    if (!existsSync(templateRoot)) {
+      errors.push("templates/ai-chat/src is missing");
+    } else {
+      for (const file of walk(templateRoot)) {
+        const rel = toRel(file);
+        if (!/\.(?:ts|tsx)$/.test(rel) || /\.test\.tsx?$/.test(rel)) continue;
+        if (rel.includes("/test/")) continue;
+        for (const symbol of namedImportsFromModule(
+          readFileSync(file, "utf8"),
+          "@pterosaurscannotfly/bdesign-react",
+        )) {
+          const slug = componentExports.get(symbol);
+          if (!slug) {
+            errors.push(
+              `template ai-chat: ${rel} imports "${symbol}" from @pterosaurscannotfly/bdesign-react, which maps to no component`,
+            );
+          } else {
+            usedSlugs.add(slug);
+          }
+        }
+      }
+    }
+
+    for (const locale of ["en", "zh-CN"]) {
+      const manifestPath = `apps/docs/content/${locale}/templates.json`;
+      if (!existsSync(join(ROOT, manifestPath))) {
+        errors.push(`${manifestPath} is missing`);
+        continue;
+      }
+      let manifest;
+      try {
+        manifest = JSON.parse(read(manifestPath));
+      } catch (error) {
+        errors.push(`${manifestPath}: invalid JSON (${error.message})`);
+        continue;
+      }
+      const listed = manifest?.preview?.components;
+      if (!Array.isArray(listed)) {
+        errors.push(`${manifestPath}: preview.components must be an array`);
+        continue;
+      }
+      const listedSet = new Set();
+      for (const slug of listed) {
+        if (listedSet.has(slug)) {
+          errors.push(`${manifestPath}: preview.components repeats "${slug}"`);
+        }
+        listedSet.add(slug);
+        if (!componentSlugs.has(slug)) {
+          errors.push(`${manifestPath}: preview.components has unknown component "${slug}"`);
+        }
+      }
+      for (const slug of usedSlugs) {
+        if (!listedSet.has(slug)) {
+          errors.push(
+            `${manifestPath}: preview.components is missing "${slug}", imported by templates/ai-chat`,
+          );
+        }
+      }
+      for (const slug of listedSet) {
+        if (!usedSlugs.has(slug)) {
+          errors.push(
+            `${manifestPath}: preview.components lists "${slug}", not imported by templates/ai-chat`,
+          );
+        }
+      }
+    }
+  }
+
   /* Dead scripts ------------------------------------------------------------ */
   const TEXT_EXT = new Set([".mjs", ".js", ".ts", ".tsx", ".json", ".yml", ".yaml", ".md", ".css"]);
   const textFiles = files.filter(
@@ -477,6 +663,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 
   console.log(
     `context check passed: AGENTS.md ${agentsBytes}/${AGENTS_BUDGET} bytes, ${mdFiles.length} markdown files linked, ` +
-      `${scripts.length} scripts referenced, CSS source rules and architecture fresh`,
+      `${scripts.length} scripts referenced, README and template component coverage fresh, ` +
+      `CSS source rules and architecture fresh`,
   );
 }

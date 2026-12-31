@@ -2,8 +2,9 @@
 /**
  * Component contract gate.
  *
- * Every component directory must ship:
- *   Component.tsx, Component.meta.json, Component.demo.tsx, Component.test.tsx, index.ts
+ * Every component directory must ship Component.tsx, Component.meta.json, Component.demo.tsx,
+ * Component.test.tsx and index.ts; apps/docs/scripts/check-translations.mjs additionally requires
+ * the English sibling Component.demo.en.tsx.
  *
  * It also enforces the rules that are cheap to verify from source:
  *   - meta.json matches scripts/meta.schema.json (required fields, field types, exact key set,

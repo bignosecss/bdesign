@@ -83,9 +83,10 @@ Add or restore prose when code, types and structure omit a required contract.
 4. Classify candidates keep, add, trim, restore, restructure or defer; never manufacture edits.
 5. Fix the owner first, regenerate derivatives with repo scripts; re-check analogous passages;
    confirm no excluded or generated file was hand-edited.
-6. Run `pnpm verify:fast` while editing and `pnpm verify:pr` before finishing; also `pnpm lint:design`
-   for `DESIGN.md`, and full `pnpm test:e2e` (after `pnpm docs:build`; `pnpm test:e2e:smoke` for a
-   quick subset) before changing visible copy. Run `git diff --check`.
+6. Run `pnpm verify:edit` while editing, `pnpm verify:fast` before committing and `pnpm verify:pr`
+   before finishing; also `pnpm lint:design` for `DESIGN.md`, and full `pnpm test:e2e` (after
+   `pnpm docs:build`; `pnpm test:e2e:smoke` for a quick subset) before changing visible copy. Run
+   `git diff --check`.
 7. Report as specified under Report format.
 
 ## Borderline decisions

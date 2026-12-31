@@ -105,3 +105,26 @@ test("pre-commit hook is executable and delegates staged files to verify:edit", 
   const source = readFileSync(hook, "utf8");
   assert.match(source, /scripts\/verify\.mjs edit --staged/);
 });
+
+test("T1 react plans check English demos and component coverage", () => {
+  const react = planFast(["packages/react/src/components/Button/Button.tsx"]).find(
+    (group) => group.id === "react",
+  );
+  assert.ok(
+    react.commands.some(
+      (step) => step.label === "pnpm --filter @pterosaurscannotfly/docs run check:translations",
+    ),
+  );
+  assert.ok(react.commands.some((step) => step.label === "pnpm check:context"));
+});
+
+test("T1 docs and template plans run the README/template context gate", () => {
+  const docs = planFast(["apps/docs/content/en/templates.json"]).find(
+    (group) => group.id === "docs",
+  );
+  assert.ok(docs.commands.some((step) => step.label === "pnpm check:context"));
+  const templates = planFast(["templates/ai-chat/src/app.tsx"]).find(
+    (group) => group.id === "templates",
+  );
+  assert.ok(templates.commands.some((step) => step.label === "pnpm check:context"));
+});

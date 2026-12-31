@@ -397,6 +397,14 @@ const FAST_RULES = [
         label: "pnpm --filter @pterosaurscannotfly/bdesign-react run test",
         argv: [PNPM, "--filter", "@pterosaurscannotfly/bdesign-react", "run", "test"],
       },
+      {
+        label: "pnpm --filter @pterosaurscannotfly/docs run check:translations",
+        argv: [PNPM, "--filter", "@pterosaurscannotfly/docs", "run", "check:translations"],
+      },
+      {
+        label: "pnpm check:context",
+        argv: [PNPM, "run", "check:context"],
+      },
     ],
   },
   {
@@ -411,6 +419,10 @@ const FAST_RULES = [
       {
         label: "pnpm --filter @pterosaurscannotfly/template-ai-chat run test",
         argv: [PNPM, "--filter", "@pterosaurscannotfly/template-ai-chat", "run", "test"],
+      },
+      {
+        label: "pnpm check:context",
+        argv: [PNPM, "run", "check:context"],
       },
     ],
   },
@@ -438,6 +450,10 @@ const FAST_RULES = [
       {
         label: "pnpm --filter @pterosaurscannotfly/docs run test:seo",
         argv: [PNPM, "--filter", "@pterosaurscannotfly/docs", "run", "test:seo"],
+      },
+      {
+        label: "pnpm check:context",
+        argv: [PNPM, "run", "check:context"],
       },
     ],
   },

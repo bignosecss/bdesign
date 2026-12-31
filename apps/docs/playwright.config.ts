@@ -4,9 +4,10 @@ import { defineConfig, devices } from "@playwright/test";
  * Visual baselines are rendered on Linux (Ubuntu 24.04) with the Playwright
  * bundled Chromium pinned by the lockfile, and the CI visual job runs on
  * ubuntu-24.04 with the same browser and the explicit font packages installed
- * there. Snapshot filenames carry no OS tag because every committed baseline
- * targets that one runner; regenerate them with `pnpm test:e2e --update-snapshots`
- * inside the pinned Linux environment.
+ * there. Snapshot filenames carry the `-chromium` project suffix and no OS tag
+ * because every committed baseline targets that one runner; regenerate them with
+ * `pnpm --filter @pterosaurscannotfly/docs exec playwright test e2e/visual.spec.ts
+ * --update-snapshots` inside the pinned Linux environment.
  */
 export default defineConfig({
   testDir: "./e2e",
