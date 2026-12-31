@@ -22,7 +22,7 @@
   "variants": {},
   "states": {
     "stacked": "默认：children 与 composer 都在正常流中，按顺序排列并沿用 gap-3；不给 composerPlacement 时保持原有用法。",
-    "overlay": "覆盖：根元素为 relative；composer 通道在测到非零高度前留在正常流中（服务端与首帧不会盖住内容），测量后位于底部 inset-x-0 bottom-0 z-20 的绝对定位通道；通道 pointer-events-none，只有 composer 容器接收指针事件。"
+    "overlay": "覆盖：根元素为 relative；composer 通道在测到非零高度前留在正常流中（服务端与首帧不会盖住内容），测量后位于底部 inset-x-0 bottom-0 z-20 的绝对定位通道；通道本身 pointer-events-none，只有 composer 自身的交互表面（例如 PromptInput 的 shell）接收指针事件，通道上的透明区域不会拦截对话里的图标或文字。"
   },
   "limits": {
     "layout": "默认 stacked 仅提供 flex min-h-0 flex-col gap-3 的布局语义；overlay 在测量前按 stacked 排版，测量后把 composer 移出正常流；消息、滚动、输入与产物行为由各自组件负责。",

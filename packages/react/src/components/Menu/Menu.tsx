@@ -1,7 +1,14 @@
 "use client";
 
 import { Menu as Primitive } from "@base-ui/react/menu";
-import type { ComponentProps } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ComponentProps,
+} from "react";
 import { cn } from "../../lib/cn";
 
 export type MenuProps = ComponentProps<typeof Primitive.Root>;
@@ -26,8 +33,32 @@ export type MenuRadioItemProps = ComponentProps<typeof Primitive.RadioItem>;
 export type MenuRadioItemIndicatorProps = ComponentProps<typeof Primitive.RadioItemIndicator>;
 export type MenuSeparatorProps = ComponentProps<typeof Primitive.Separator>;
 
-function Menu(props: MenuProps) {
-  return <Primitive.Root {...props} />;
+type MenuCloseState = { closeReason: string | null };
+type MenuOpenChangeDetails = Parameters<NonNullable<MenuProps["onOpenChange"]>>[1];
+type FinalFocusOption = NonNullable<MenuContentProps["finalFocus"]>;
+type FinalFocusFn = Extract<FinalFocusOption, (...args: never[]) => unknown>;
+
+const MenuCloseContext = createContext<MenuCloseState | null>(null);
+
+/**
+ * Tracks the close reason so pointer outside presses can skip returning focus to
+ * the trigger, while every other close keeps Base UI's default focus handling
+ * (dialogs and inline rename inputs that move focus still win).
+ */
+function Menu({ onOpenChange, children, ...props }: MenuProps) {
+  const [closeReason, setCloseReason] = useState<string | null>(null);
+  const context = useMemo(() => ({ closeReason }), [closeReason]);
+  const handleOpenChange = (open: boolean, details: MenuOpenChangeDetails) => {
+    setCloseReason(open || !details ? null : String(details.reason));
+    onOpenChange?.(open, details);
+  };
+  return (
+    <MenuCloseContext.Provider value={context}>
+      <Primitive.Root {...props} onOpenChange={handleOpenChange}>
+        {children}
+      </Primitive.Root>
+    </MenuCloseContext.Provider>
+  );
 }
 
 function MenuTrigger({ ref, ...props }: MenuTriggerProps) {
@@ -43,8 +74,19 @@ function MenuContent({
   sideOffset = 6,
   alignOffset,
   collisionPadding,
+  finalFocus,
   ...props
 }: MenuContentProps) {
+  const closeState = useContext(MenuCloseContext);
+  const outsidePressFinalFocus = useCallback<FinalFocusFn>(
+    (closeType) => closeType === "keyboard",
+    [],
+  );
+  // Only override the default focus return for pointer outside presses; item presses and
+  // keyboard closes keep Base UI's default so dialogs and inline editors keep their focus.
+  const resolvedFinalFocus =
+    finalFocus ??
+    (closeState?.closeReason === "outside-press" ? outsidePressFinalFocus : undefined);
   return (
     <Primitive.Portal>
       <Primitive.Positioner
@@ -57,6 +99,7 @@ function MenuContent({
       >
         <Primitive.Popup
           ref={ref}
+          finalFocus={resolvedFinalFocus}
           className={cn(
             "min-w-44 rounded-lg border border-border-default bg-surface-default p-1 shadow-overlay outline-none",
             "origin-[var(--transform-origin)] scale-100 transition-[opacity,scale] duration-150 motion-reduce:transition-none",

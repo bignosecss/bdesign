@@ -63,7 +63,7 @@ function DialogTitle({ className, ref, ...props }: DialogTitleProps) {
   return (
     <Primitive.Title
       ref={ref}
-      className={cn("text-headline-md text-content-primary", className as string)}
+      className={cn("text-headline-sm text-content-primary", className as string)}
       {...props}
     />
   );

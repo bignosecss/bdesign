@@ -13,6 +13,7 @@ import {
   MenuSeparator,
 } from "../Menu/Menu";
 import { Text } from "../Text/Text";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../Tooltip/Tooltip";
 import { PromptInput, type PromptInputAttachment, type PromptInputQueuedItem } from "./PromptInput";
 
 function PaperclipIcon() {
@@ -53,7 +54,7 @@ export const Composer = () => {
   const [sent, setSent] = useState<string | null>(null);
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-2">
+    <div className="flex w-full max-w-2xl flex-col gap-2">
       <PromptInput
         label="消息"
         keyboardHint="按 Enter 发送，Shift+Enter 换行。"
@@ -138,20 +139,37 @@ export const ComposerToolbar = () => {
           setAttachments((current) => current.filter((item) => item.id !== id))
         }
         toolbar={
-          <IconButton
-            label="添加附件"
-            variant="ghost"
-            size="sm"
-            onClick={attach}
-            disabled={attachments.length >= FILES.length}
-          >
-            <PaperclipIcon />
-          </IconButton>
+          <Tooltip>
+            <TooltipTrigger
+              disabled={attachments.length >= FILES.length}
+              render={
+                <IconButton
+                  label="添加附件"
+                  variant="ghost"
+                  size="sm"
+                  className="text-content-navigation hover:text-content-primary focus-visible:text-content-primary"
+                  onClick={attach}
+                  disabled={attachments.length >= FILES.length}
+                />
+              }
+            >
+              <PaperclipIcon />
+            </TooltipTrigger>
+            <TooltipContent>添加附件</TooltipContent>
+          </Tooltip>
         }
         toolbarEnd={
           <>
             <Menu>
-              <MenuTrigger render={<Button variant="ghost" size="sm" />}>
+              <MenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-content-navigation hover:text-content-primary focus-visible:text-content-primary"
+                  />
+                }
+              >
                 {`模型：${model} · 强度：${effortLabel}`}
               </MenuTrigger>
               <MenuContent aria-label="模型与强度">
@@ -274,15 +292,24 @@ export const ComposerQueue = () => {
         removeLabel="移除排队消息"
         queuedAddLabel="生成中按 Enter 将下一条消息加入队列。"
         toolbar={
-          <IconButton
-            label="添加附件"
-            variant="ghost"
-            size="sm"
-            onClick={attach}
-            disabled={attachments.length >= FILES.length}
-          >
-            <PaperclipIcon />
-          </IconButton>
+          <Tooltip>
+            <TooltipTrigger
+              disabled={attachments.length >= FILES.length}
+              render={
+                <IconButton
+                  label="添加附件"
+                  variant="ghost"
+                  size="sm"
+                  className="text-content-navigation hover:text-content-primary focus-visible:text-content-primary"
+                  onClick={attach}
+                  disabled={attachments.length >= FILES.length}
+                />
+              }
+            >
+              <PaperclipIcon />
+            </TooltipTrigger>
+            <TooltipContent>添加附件</TooltipContent>
+          </Tooltip>
         }
       />
       <Text as="p" size="body-sm" tone="secondary" role="status">

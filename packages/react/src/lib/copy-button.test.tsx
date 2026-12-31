@@ -65,6 +65,37 @@ describe("CopyButton", () => {
     expect(button).toHaveClass("text-error-base");
   });
 
+  it("wraps icon-only controls in a tooltip that follows copied state", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    render(
+      <CopyButton
+        iconOnly
+        text="code"
+        labels={{
+          copy: "Copy code",
+          copied: "Copied",
+          failed: "Copy failed",
+          ariaLabel: "Copy code",
+        }}
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Copy code" });
+    expect(button.querySelector("[data-copy-label]")).toBeNull();
+    await userEvent.hover(button);
+    const tooltip = await screen.findByRole("tooltip", {}, { timeout: 1500 });
+    expect(tooltip).toHaveTextContent("Copy code");
+    expect(button).toHaveAttribute("aria-describedby", tooltip.id);
+    expect(button).toHaveAccessibleName("Copy code");
+
+    await userEvent.click(button);
+    await waitFor(() => expect(tooltip).toHaveTextContent("Copied"));
+    expect(button).toHaveAccessibleName("Copied: Copy code");
+  });
+
   it("holds a page-level button opaque and width-stable with stacked complete content groups", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", {

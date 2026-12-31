@@ -59,19 +59,17 @@ export const ConversationRail = () => {
 
   return (
     <div className="relative h-72 w-full max-w-md">
-      <MessageScroller
-        ref={listRef}
-        label="Demo conversation"
-        className="h-full rounded-lg ps-12 pe-2 sm:pe-12"
-      >
-        {RAIL_ITEMS.map((item, index) => (
-          <div key={item.id} className="flex flex-col gap-3">
-            <Message from="user" data-rail-message={index}>
-              <Bubble>{item.user}</Bubble>
-            </Message>
-            {item.assistant ? <Message from="assistant">{item.assistant}</Message> : null}
-          </div>
-        ))}
+      <MessageScroller ref={listRef} label="Demo conversation" className="h-full rounded-lg">
+        <div className="ps-12 pe-2 sm:pe-12">
+          {RAIL_ITEMS.map((item, index) => (
+            <div key={item.id} className="flex flex-col gap-3">
+              <Message from="user" data-rail-message={index}>
+                <Bubble>{item.user}</Bubble>
+              </Message>
+              {item.assistant ? <Message from="assistant">{item.assistant}</Message> : null}
+            </div>
+          ))}
+        </div>
       </MessageScroller>
       <MessageRail
         label="Conversation message minimap"

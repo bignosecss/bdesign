@@ -39,6 +39,10 @@ export function MessageScroller({
   // effect must not snap scrollTop and cancel the smooth scroll, and intermediate
   // scroll events must not re-arm the Jump to latest button.
   const jumpingRef = useRef(false);
+  // Last observed scrollTop; any upward movement inside the bottom threshold
+  // means the reader (or a programmatic rail jump) left the bottom, so stickiness
+  // must break instead of snapping back on the next render.
+  const lastScrollTopRef = useRef(0);
   const jumpCleanupRef = useRef<(() => void) | null>(null);
   const [canJump, setCanJump] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
@@ -55,12 +59,21 @@ export function MessageScroller({
     const node = scrollRef.current;
     if (!node || !stickToBottom || !stickRef.current || jumpingRef.current) return;
     node.scrollTop = node.scrollHeight;
+    lastScrollTopRef.current = node.scrollTop;
   });
 
   const handleScroll = () => {
     const node = scrollRef.current;
     if (!node) return;
-    const distance = node.scrollHeight - node.scrollTop - node.clientHeight;
+    const top = node.scrollTop;
+    const movedUp = top < lastScrollTopRef.current - 1;
+    lastScrollTopRef.current = top;
+    const distance = node.scrollHeight - top - node.clientHeight;
+    if (movedUp && !jumpingRef.current) {
+      stickRef.current = false;
+      setCanJump(distance > STICK_THRESHOLD_PX);
+      return;
+    }
     if (distance <= STICK_THRESHOLD_PX) {
       jumpingRef.current = false;
       stickRef.current = true;
@@ -155,16 +168,7 @@ export function MessageScroller({
         onTouchMove={stopJump}
         className="min-h-0 flex-1 overflow-y-auto p-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring"
       >
-        <div
-          className={cn(
-            "flex flex-col gap-3",
-            stickToBottom
-              ? "pb-[calc(var(--chat-composer-inset,0px)+3rem)]"
-              : "pb-[var(--chat-composer-inset,0px)]",
-          )}
-        >
-          {children}
-        </div>
+        <div className="flex flex-col gap-3 pb-[var(--chat-composer-inset,0px)]">{children}</div>
       </div>
       {stickToBottom ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-[calc(var(--chat-composer-inset,0px)+0.5rem)] flex justify-center">

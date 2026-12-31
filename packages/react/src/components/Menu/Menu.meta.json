@@ -31,6 +31,11 @@
     "MenuRadioItemIndicator": "选中项的勾选标记。",
     "MenuSeparator": "分组之间的分隔线。"
   },
+  "states": {
+    "open": "打开：MenuContent 以 Portal 渲染，键盘与指针高亮由底座管理。",
+    "focus-return": "关闭时：键盘关闭（Escape）与菜单项选择沿用底座默认行为，焦点回到触发按钮或被动作移动到的新控件；点击外部（outside press）且非键盘操作时不抢回焦点，避免指针用户看到触发按钮的 focus ring，同时让外部可聚焦目标保持自己的焦点。",
+    "reduced-motion": "菜单开合过渡移除，选择与焦点行为不变。"
+  },
   "limits": {
     "items": 8,
     "nesting": "no-submenus-in-v0.1"

@@ -159,7 +159,7 @@ describe("PromptInput", () => {
     expect(input).toHaveFocus();
   });
 
-  it("renders a rounded shell around an auto-growing borderless textarea and removes attachments", async () => {
+  it("renders a soft rounded shell around an auto-growing borderless textarea and removes attachments", async () => {
     render(<ComposerHarness />);
 
     const form = screen.getByRole("textbox", { name: "Message" }).closest("form");
@@ -167,25 +167,27 @@ describe("PromptInput", () => {
     const input = screen.getByRole("textbox", { name: "Message" });
 
     expect(shell).toHaveClass(
-      "rounded-2xl",
+      "rounded-3xl",
       "border-border-control",
-      "bg-surface-raised",
-      "shadow-sm",
-      "p-2",
+      "bg-surface-default",
+      "px-3",
+      "py-2.5",
     );
+    expect(shell).not.toHaveClass("shadow-sm");
     expect(shell?.className).toContain("has-[textarea:focus-visible]:outline-2");
     expect(input.tagName).toBe("TEXTAREA");
     expect(input).toHaveClass(
       "field-sizing-content",
       "text-body-lg",
       "pointer-fine:text-body-md",
-      "min-h-14",
-      "sm:min-h-12",
+      "min-h-10",
+      "pointer-coarse:min-h-14",
       "max-h-52",
       "w-full",
       "resize-none",
       "overflow-y-auto",
     );
+    expect(input.parentElement).toHaveAttribute("data-part", "input-row");
     expect(input.className).not.toContain("sm:text-body-md");
     expect(input.className).not.toMatch(/(?:^|\s)sm:text-/);
     expect(input.className).not.toContain("border");
@@ -196,12 +198,30 @@ describe("PromptInput", () => {
     expect(screen.queryByRole("button", { name: "Remove brief.pdf" })).not.toBeInTheDocument();
   });
 
+  it("marks the shell as multiline when the textarea holds a newline", async () => {
+    render(<DraftHarness onSubmit={() => {}} />);
+
+    const input = screen.getByRole("textbox", { name: "Message" });
+    const shell = input.closest('[data-part="shell"]');
+    expect(input.parentElement?.parentElement).toHaveAttribute("data-part", "shell-content");
+    expect(shell).not.toHaveAttribute("data-multiline");
+    await userEvent.type(input, "Line one{Shift>}{Enter}{/Shift}Line two");
+    expect(shell).toHaveAttribute("data-multiline", "true");
+    await userEvent.clear(input);
+    expect(shell).not.toHaveAttribute("data-multiline");
+  });
+
   it("disables Send when there is no text and no attachment", async () => {
     const onSubmit = vi.fn();
     render(<PromptInput label="Message" value="" onValueChange={() => {}} onSubmit={onSubmit} />);
 
     const send = screen.getByRole("button", { name: "Send" });
     expect(send).toBeDisabled();
+    expect(send).toHaveClass(
+      "disabled:bg-surface-muted",
+      "disabled:text-content-navigation",
+      "disabled:opacity-100",
+    );
 
     const input = screen.getByRole("textbox", { name: "Message" });
     await userEvent.type(input, "   ");
@@ -495,6 +515,26 @@ describe("PromptInput", () => {
     expect(screen.getByRole("button", { name: "Stop generating" })).toBeDisabled();
   });
 
+  it("renders a leading control before the textarea and keeps the keyboard order", () => {
+    render(
+      <PromptInput
+        label="Message"
+        value="Draft"
+        onValueChange={() => {}}
+        onSubmit={() => {}}
+        leading={<button type="button">Composer options</button>}
+      />,
+    );
+
+    const leading = screen.getByRole("button", { name: "Composer options" });
+    const input = screen.getByRole("textbox", { name: "Message" });
+    const send = screen.getByRole("button", { name: "Send" });
+    expect(leading.parentElement).toHaveAttribute("data-part", "leading");
+    expect(leading.parentElement?.parentElement).toHaveAttribute("data-part", "input-row");
+    expect(leading.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(input.compareDocumentPosition(send) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("renders a toolbar in the footer before the primary action", () => {
     render(
       <PromptInput
@@ -512,6 +552,7 @@ describe("PromptInput", () => {
     expect(form).toContainElement(toolbar);
     expect(toolbar.compareDocumentPosition(send) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // The flexible toolbar keeps a full 40px control width instead of collapsing to zero.
+    expect(toolbar.parentElement).toHaveAttribute("data-part", "toolbar");
     expect(toolbar.parentElement).toHaveClass("min-w-10", "flex-1", "overflow-x-auto");
   });
 

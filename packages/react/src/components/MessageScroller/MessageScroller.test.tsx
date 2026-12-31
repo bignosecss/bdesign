@@ -121,6 +121,36 @@ describe("MessageScroller", () => {
     expect(state.scrollTop).toBe(400);
   });
 
+  it("breaks stickiness on an upward scroll even within the bottom threshold", () => {
+    const { rerender } = render(
+      <MessageScroller label="Conversation messages" stickToBottom>
+        <Message from="assistant">Hello</Message>
+      </MessageScroller>,
+    );
+    const region = screen.getByRole("region", { name: "Conversation messages" });
+    const state = prepareScrollRegion(region);
+
+    rerender(
+      <MessageScroller label="Conversation messages" stickToBottom>
+        <Message from="assistant">Hello again</Message>
+      </MessageScroller>,
+    );
+    expect(state.scrollTop).toBe(400);
+
+    // An upward jump (for example from a message rail) starts inside the 40px threshold.
+    state.scrollTop = 390;
+    fireEvent.scroll(region);
+    rerender(
+      <MessageScroller label="Conversation messages" stickToBottom>
+        <Message from="assistant">Hello once more</Message>
+      </MessageScroller>,
+    );
+    expect(state.scrollTop).toBe(390);
+
+    const jump = screen.getByRole("button", { name: /jump to latest/i });
+    expect(jump).toHaveAttribute("inert");
+  });
+
   it("jumps instantly under reduced motion", () => {
     mockReducedMotion(true);
     render(
@@ -151,7 +181,7 @@ describe("MessageScroller", () => {
     expect(region.firstElementChild).toHaveClass("pb-[var(--chat-composer-inset,0px)]");
   });
 
-  it("reserves the composer inset for sticky content and lifts Jump to latest above it", () => {
+  it("reserves only the composer inset for sticky content and lifts Jump to latest above it", () => {
     render(
       <MessageScroller label="Conversation messages" stickToBottom>
         <Message from="assistant">Hello</Message>
@@ -159,7 +189,8 @@ describe("MessageScroller", () => {
     );
 
     const region = screen.getByRole("region", { name: "Conversation messages" });
-    expect(region.firstElementChild).toHaveClass("pb-[calc(var(--chat-composer-inset,0px)+3rem)]");
+    expect(region.firstElementChild).toHaveClass("pb-[var(--chat-composer-inset,0px)]");
+    expect(region.firstElementChild?.className).not.toContain("3rem");
     const jump = screen.getByRole("button", { name: /jump to latest/i });
     expect(jump.parentElement).toHaveClass("bottom-[calc(var(--chat-composer-inset,0px)+0.5rem)]");
   });

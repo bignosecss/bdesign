@@ -105,7 +105,7 @@ export function Chat({
               overlayActive && "absolute inset-x-0 bottom-0 z-20",
             )}
           >
-            <div className="pointer-events-auto">{composer}</div>
+            {composer}
           </div>
         ) : (
           composer

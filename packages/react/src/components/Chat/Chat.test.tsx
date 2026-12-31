@@ -112,7 +112,7 @@ describe("Chat", () => {
     // the transcript without reserving any bottom inset.
     expect(lane).toHaveClass("pointer-events-none");
     expect(lane).not.toHaveClass("absolute");
-    expect(screen.getByTestId("composer").parentElement).toHaveClass("pointer-events-auto");
+    expect(screen.getByTestId("composer").parentElement).toBe(lane);
     expect(observers).toHaveLength(1);
     expect(observers[0]?.observe).toHaveBeenCalledWith(lane);
 

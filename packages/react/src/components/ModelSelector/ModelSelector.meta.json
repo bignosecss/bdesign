@@ -3,7 +3,7 @@
   "category": "Conversation",
   "status": "stable",
   "since": "0.7.0",
-  "description": "受控的模型与推理强度选择器：同时展示两者时合并为一个触发按钮，用 Menu 的单选分组呈现，选中后保持菜单打开并只调用回调。",
+  "description": "受控的模型与推理强度选择器：同时展示两者时合并为一个紧凑触发按钮，用 Menu 的单选分组呈现，选中后保持菜单打开并只调用回调。",
   "whenToUse": "在 PromptInput 的 toolbar 插槽或紧凑工具栏里切换模型与推理强度，且两者可以合并成一个触发标签时。",
   "whenNotToUse": [
     {
@@ -21,7 +21,7 @@
   ],
   "variants": {},
   "states": {
-    "idle": "空闲：触发按钮显示当前模型与强度（例如“Wrenfield 2 · Medium”）。",
+    "idle": "空闲：触发按钮以 label-md 显示当前模型与强度（例如“Wrenfield 2 · Medium”），使用导航色文字与 ghost 静止态，悬停或聚焦时显示 state layer 并提升到主文字色。",
     "open": "打开：Menu 列出模型与推理强度两个单选分组，选中项带 aria-checked 与勾选标记。",
     "selecting": "选择：点击或键盘选择只触发 onModelChange / onEffortChange，菜单保持打开以便连续调整。",
     "disabled": "禁用：触发按钮禁用，点击不打开菜单。",
@@ -43,12 +43,13 @@
     "--border-default",
     "--content-primary",
     "--content-secondary",
+    "--content-navigation",
     "--content-tertiary",
     "--accent-text",
     "--focus-ring",
     "--elevation-overlay-shadow",
     "--text-body-sm",
-    "--text-label-sm",
+    "--text-label-md",
     "--text-caption",
     "--rounded-lg",
     "--rounded-md"
