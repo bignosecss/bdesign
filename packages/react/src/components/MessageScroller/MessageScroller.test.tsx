@@ -44,8 +44,27 @@ function prepareScrollRegion(region: HTMLElement) {
   };
 }
 
+function stubResizeObserver() {
+  const callbacks: ResizeObserverCallback[] = [];
+  class MockResizeObserver {
+    constructor(callback: ResizeObserverCallback) {
+      callbacks.push(callback);
+    }
+    observe = vi.fn();
+    unobserve = vi.fn();
+    disconnect = vi.fn();
+  }
+  vi.stubGlobal("ResizeObserver", MockResizeObserver);
+  return {
+    fire: () => {
+      for (const callback of callbacks) callback([], {} as ResizeObserver);
+    },
+  };
+}
+
 afterEach(() => {
   mockReducedMotion(false);
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -119,6 +138,36 @@ describe("MessageScroller", () => {
       </MessageScroller>,
     );
     expect(state.scrollTop).toBe(400);
+  });
+
+  it("re-pins when content or the composer inset resizes while stuck", () => {
+    const observer = stubResizeObserver();
+    const { rerender } = render(
+      <MessageScroller label="Conversation messages" stickToBottom>
+        <Message from="assistant">Hello</Message>
+      </MessageScroller>,
+    );
+    const region = screen.getByRole("region", { name: "Conversation messages" });
+    const state = prepareScrollRegion(region);
+
+    rerender(
+      <MessageScroller label="Conversation messages" stickToBottom>
+        <Message from="assistant">Hello again</Message>
+      </MessageScroller>,
+    );
+    expect(state.scrollTop).toBe(400);
+
+    // A late layout change (KaTeX, font load or a measured composer inset) can
+    // grow the content without re-rendering MessageScroller.
+    state.scrollTop = 120;
+    observer.fire();
+    expect(state.scrollTop).toBe(400);
+
+    // Once the reader leaves the bottom, resize must not pull them back.
+    state.scrollTop = 50;
+    fireEvent.scroll(region);
+    observer.fire();
+    expect(state.scrollTop).toBe(50);
   });
 
   it("breaks stickiness on an upward scroll even within the bottom threshold", () => {

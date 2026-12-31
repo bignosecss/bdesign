@@ -6,7 +6,7 @@
  *     per-locale `search-pages-*.json` records used by the client search panel
  *   - run the translation gate against the built HTML (English visible text free of CJK,
  *     Chinese pages present and localized)
- *   - generate `<route>.md` for all 91 docs routes in both locales (templates excluded) plus
+ *   - generate `<route>.md` for all 92 docs routes in both locales (templates excluded) plus
  *     mds/llms manifests
  *   - copy DESIGN.md to out/design.md and verify every endpoint, front matter field,
  *     llms.txt listing, llms-full.txt body and raw source
@@ -130,8 +130,8 @@ if (pagefindEntry) {
     (sum, entry) => sum + (entry.page_count ?? 0),
     0,
   );
-  if (indexed !== 182) {
-    pagefindProblems.push(`Pagefind indexed ${indexed} pages; expected 182 (91 per locale)`);
+  if (indexed !== 184) {
+    pagefindProblems.push(`Pagefind indexed ${indexed} pages; expected 184 (92 per locale)`);
   }
 }
 if (pagefindProblems.length > 0) {
@@ -279,8 +279,8 @@ if (
 }
 
 const discovered = discoverMarkdownRoutes(OUT);
-if (discovered.length !== 184) {
-  markdownProblems.push(`discovered ${discovered.length} Markdown routes; expected 184`);
+if (discovered.length !== 186) {
+  markdownProblems.push(`discovered ${discovered.length} Markdown routes; expected 186`);
 }
 
 if (markdownProblems.length > 0) {

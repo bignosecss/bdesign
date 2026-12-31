@@ -38,6 +38,7 @@ describe("Message", () => {
 
     const actions = screen.getByRole("button", { name: "Copy" }).parentElement;
     expect(actions).toHaveAttribute("inert");
+    expect(actions).toHaveClass("mt-2", "min-h-7");
 
     rerender(
       <Message from="assistant" actions={<Button>Copy</Button>} actionsOpen>

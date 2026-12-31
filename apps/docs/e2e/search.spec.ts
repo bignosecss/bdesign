@@ -260,7 +260,7 @@ test.describe("search panel", () => {
 
     ({ dialog, input } = await openSearch(page, EN.search));
     await dialog.locator('[role="option"][data-search-category="Components"]').click();
-    await expect(dialog.getByRole("status")).toHaveText("57 pages");
+    await expect(dialog.getByRole("status")).toHaveText("58 pages");
     await input.fill("button");
     await expect(firstPageOption(dialog)).toHaveAttribute("data-url", "/docs/components/button/");
     await expect(dialog.getByRole("button", { name: EN.search.clearAria })).toBeVisible();

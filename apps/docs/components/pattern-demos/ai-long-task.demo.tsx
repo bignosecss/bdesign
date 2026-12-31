@@ -10,6 +10,7 @@ import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
 import { Text } from "@bdesign-react/Text";
 import { ToolTimeline, type ToolTimelineItem } from "@bdesign-react/ToolTimeline";
+import { WorkLog } from "@bdesign-react/WorkLog";
 import { useEffect, useRef, useState } from "react";
 import { ScenarioStage, useScriptedScenario } from "@/components/ai-patterns/scenario";
 import { ComposerLane } from "@bdesign-react/ComposerLane";
@@ -89,12 +90,14 @@ export const LongTaskWithArtifact = () => {
             </Message>
             {step >= 1 ? (
               <Message from="assistant" label="任务进度">
-                <ToolTimeline
-                  label="任务步骤"
-                  heading={heading}
+                <WorkLog
+                  status={finished ? "done" : "running"}
+                  title={heading}
+                  announcement={finished ? "任务完成" : "正在处理任务"}
                   className="max-w-md"
-                  items={items}
-                />
+                >
+                  <ToolTimeline label="任务步骤" items={items} />
+                </WorkLog>
               </Message>
             ) : null}
             {finished ? (

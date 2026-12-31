@@ -129,7 +129,8 @@
         "/docs/components/test-results",
         "/docs/components/tool-call",
         "/docs/components/tool-timeline",
-        "/docs/components/trace"
+        "/docs/components/trace",
+        "/docs/components/work-log"
       ]
     },
     {
@@ -190,6 +191,7 @@
     "/docs/components/tool-call",
     "/docs/components/tool-timeline",
     "/docs/components/trace",
+    "/docs/components/work-log",
     "/docs/components/checkpoint",
     "/docs/components/stack-trace",
     "/docs/components/suggestion",
@@ -1035,7 +1037,7 @@
       "slug": "tool-call",
       "title": "ToolCall",
       "heading": "ToolCall",
-      "description": "One tool call on a flat Trace line: the conclusion collapsed and the evidence expanded; expansion changes layout instantly and animates only opacity and translate.",
+      "description": "Single tool call on the shared flat Trace row: text-only by default, optional real tool icon and inline summary; collapsed gives the outcome, expanded gives evidence.",
       "navLabel": "ToolCall"
     },
     "/docs/components/tool-timeline": {
@@ -1043,7 +1045,7 @@
       "slug": "tool-timeline",
       "title": "ToolTimeline",
       "heading": "ToolTimeline",
-      "description": "Flat ordered tool rows: each row pairs a bare status icon or tool icon with its label, the running title carries shimmer, new rows enter with row-in, and there is no vertical rail or circular base.",
+      "description": "Flat ordered tool log with text-only rows and optional real tool icons; running rows shimmer, errors take the error tone, new rows enter with row-in.",
       "navLabel": "ToolTimeline"
     },
     "/docs/components/model-selector": {
@@ -1059,7 +1061,7 @@
       "slug": "plan",
       "title": "Plan",
       "heading": "Plan",
-      "description": "Ordered plan of work shown through a flat Trace summary row with the running-title shimmer and a done-count summary; expanded steps use bare status icons and no cards.",
+      "description": "Ordered plan of work shown through a text-only Trace summary row with a done-count summary; expanded steps use muted status marks and no cards.",
       "navLabel": "Plan"
     },
     "/docs/components/reasoning": {
@@ -1067,7 +1069,7 @@
       "slug": "reasoning",
       "title": "Reasoning",
       "heading": "Reasoning",
-      "description": "Collapsible reasoning content shown while a model thinks: a flat Trace row carries status and the running-title shimmer, expanded content shows ordered steps or free text without numbered circles, plus a streaming caret.",
+      "description": "Collapsible reasoning row shown while a model thinks: text-only title, optional first-line preview and chevron; expanded content shows ordered steps or free text without numbered circles.",
       "navLabel": "Reasoning"
     },
     "/docs/components/sources": {
@@ -1075,7 +1077,7 @@
       "slug": "sources",
       "title": "Sources",
       "heading": "Sources",
-      "description": "Collapsible cited sources: a single flat Trace row collapsed by default, expanding to keyboard-reachable title and domain links in citation order, with no numbered circle bases.",
+      "description": "Collapsible cited-source row: a text-only Trace line that expands to keyboard-reachable title and domain links in citation order.",
       "navLabel": "Sources"
     },
     "/docs/components/terminal": {
@@ -1091,8 +1093,16 @@
       "slug": "trace",
       "title": "Trace",
       "heading": "Trace",
-      "description": "Shared flat Agent step row: a bare status icon or custom icon, title, optional meta, trailing action and collapsible detail; expanded content is indented under a left hairline and only opacity and translate animate.",
+      "description": "Shared flat Agent step row: text-only by default with an optional semantic icon, inline summary, trailing meta/action and collapsible detail aligned under the title; only opacity and translate animate.",
       "navLabel": "Trace"
+    },
+    "/docs/components/work-log": {
+      "kind": "component",
+      "slug": "work-log",
+      "title": "WorkLog",
+      "heading": "WorkLog",
+      "description": "Turn-level agent work summary that folds completed work and keeps failures open.",
+      "navLabel": "WorkLog"
     },
     "/docs/components/menu": {
       "kind": "component",
@@ -1195,7 +1205,7 @@
       "slug": "test-results",
       "title": "TestResults",
       "heading": "TestResults",
-      "description": "Flat test results list with optional heading, summary and rerun action; rows pair status icons with names, durations and failure output.",
+      "description": "Flat test results list with optional heading, summary and rerun action; rows pair muted status glyphs with names, durations and failure output.",
       "navLabel": "TestResults"
     },
     "/docs/patterns/ai/queue": {

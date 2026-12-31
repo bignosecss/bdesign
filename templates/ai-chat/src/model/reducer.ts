@@ -10,7 +10,13 @@ export type AppAction =
   | { type: "message/add"; conversationId: string; message: Conversation["messages"][number] }
   | { type: "message/remove"; conversationId: string; messageId: string }
   | { type: "message/append"; conversationId: string; messageId: string; chunk: string }
-  | { type: "message/finish"; conversationId: string; messageId: string; status: MessageStatus }
+  | {
+      type: "message/finish";
+      conversationId: string;
+      messageId: string;
+      status: MessageStatus;
+      durationMs?: number;
+    }
   | { type: "model/set"; model: string }
   | { type: "effort/set"; effort: string };
 
@@ -113,7 +119,15 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return mapConversation(state, action.conversationId, (conversation) => ({
         ...conversation,
         messages: conversation.messages.map((message) =>
-          message.id === action.messageId ? { ...message, status: action.status } : message,
+          message.id === action.messageId
+            ? {
+                ...message,
+                status: action.status,
+                ...(action.durationMs !== undefined && message.meta
+                  ? { meta: { ...message.meta, durationMs: action.durationMs } }
+                  : {}),
+              }
+            : message,
         ),
       }));
     case "model/set":

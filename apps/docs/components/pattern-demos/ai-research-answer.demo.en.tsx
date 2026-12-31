@@ -8,6 +8,7 @@ import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
 import { Sources } from "@bdesign-react/Sources";
 import { ToolTimeline, type ToolTimelineItem } from "@bdesign-react/ToolTimeline";
+import { WorkLog } from "@bdesign-react/WorkLog";
 import { useState } from "react";
 import {
   ScenarioStage,
@@ -63,12 +64,14 @@ export const ResearchAnswer = () => {
             </Message>
             {step >= 1 ? (
               <Message from="assistant" label="Research activity">
-                <ToolTimeline
-                  label="Research steps"
-                  heading={heading}
+                <WorkLog
+                  status={stepsDone ? "done" : "running"}
+                  title={heading}
+                  announcement={stepsDone ? "Research complete" : "Researching"}
                   className="max-w-md"
-                  items={items}
-                />
+                >
+                  <ToolTimeline label="Research steps" items={items} />
+                </WorkLog>
               </Message>
             ) : null}
             {step >= 4 ? (

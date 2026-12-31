@@ -145,7 +145,7 @@ export function Message({
         <div
           inert={!showActions}
           className={cn(
-            "mt-1 flex min-h-7 items-center gap-1",
+            "mt-2 flex min-h-7 items-center gap-1",
             "transition-[opacity,translate] duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none",
             showActions ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0",
             from === "user" ? "justify-end" : "justify-start",

@@ -222,6 +222,37 @@ test.describe("templates", () => {
     expect(Math.abs(metrics.iconRightGap - metrics.titleLeftGap)).toBeLessThanOrEqual(2);
   });
 
+  test("work log folds reasoning and tool calls into a quiet summary and reveals flat rows", async ({
+    page,
+  }) => {
+    await page.goto("/templates/ai-chat/app/?lang=en&theme=light", { waitUntil: "networkidle" });
+    const workLog = page.locator("[data-worklog]").first();
+    await expect(workLog).toHaveAttribute("data-status", "done");
+    const trigger = workLog.locator("button").first();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toContainText("Worked for 3s");
+    await expect(trigger).toContainText("2 thoughts · 2 tools");
+    expect(await workLog.locator("[data-tool-status-mark]").count()).toBe(0);
+    await expect(workLog).not.toContainText("Thought");
+
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(workLog).toContainText("Thought");
+    await expect(workLog).toContainText(
+      "Collect the strongest signals from this week's research notes.",
+    );
+    await expect(workLog).toContainText("Searched research notes");
+    await expect(workLog).toContainText("Queried metrics");
+    await expect(workLog.locator("[data-tool-status-mark]")).toHaveCount(0);
+    await expect(workLog.locator("button[aria-expanded]")).toHaveCount(4);
+
+    const sources = page.locator("[data-sources]").first();
+    const sourcesTrigger = sources.getByRole("button");
+    await expect(sourcesTrigger).toContainText("Sources");
+    await expect(sourcesTrigger).toContainText("2 sources");
+    await expect(sourcesTrigger.locator(":scope > svg")).toHaveCount(1);
+  });
+
   test("message actions are icon buttons with tooltips and copied feedback", async ({
     page,
     context,
@@ -1179,6 +1210,17 @@ test.describe("templates", () => {
     });
     expect(hit.outsideCornerIsShell).toBe(false);
     expect(hit.insideShellIsShell).toBe(true);
+
+    // Growing the composer updates --chat-composer-inset; the transcript must
+    // stay pinned instead of sliding under the shell.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const region = document.querySelector('[role="region"]') as HTMLElement;
+          return region.scrollHeight - region.scrollTop - region.clientHeight;
+        }),
+      )
+      .toBeLessThanOrEqual(2);
   });
 
   test("transcript scrollport reaches the viewport edge so the scrollbar sits like a page scrollbar", async ({
@@ -1199,7 +1241,9 @@ test.describe("templates", () => {
     expect(Math.abs(metrics.right - metrics.innerWidth)).toBeLessThanOrEqual(1);
   });
 
-  test("transcript ends just above the composer without a blank band", async ({ page }) => {
+  test("transcript keeps a 16px clearance above the composer without a blank band", async ({
+    page,
+  }) => {
     await page.goto("/templates/ai-chat/app/?lang=en&theme=light", { waitUntil: "networkidle" });
     const region = page.getByRole("region", { name: "Conversation" });
     await region.evaluate((element) => {
@@ -1230,8 +1274,30 @@ test.describe("templates", () => {
       1,
     );
     const gap = layout.shellTop - layout.messageBottom;
-    expect(gap).toBeGreaterThanOrEqual(6);
-    expect(gap).toBeLessThanOrEqual(16);
+    expect(gap).toBeGreaterThanOrEqual(15);
+    expect(gap).toBeLessThanOrEqual(17);
+  });
+
+  test("transcript stays pinned when the composer wraps at a narrow viewport", async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 500 });
+    await page.goto("/templates/ai-chat/app/?lang=en&theme=dark", { waitUntil: "networkidle" });
+    await page.locator("[data-sidebar-item-id='seed-math']").click();
+    const region = page.getByRole("region", { name: "Conversation" });
+    await expect
+      .poll(() =>
+        region.evaluate(
+          (element) => element.scrollHeight - element.scrollTop - element.clientHeight,
+        ),
+      )
+      .toBeLessThanOrEqual(2);
+    const gap = await page.evaluate(() => {
+      const assistant = document.querySelectorAll('[data-from="assistant"]');
+      const message = assistant[assistant.length - 1] as HTMLElement;
+      const shell = document.querySelector('[data-part="shell"]') as HTMLElement;
+      return shell.getBoundingClientRect().top - message.getBoundingClientRect().bottom;
+    });
+    expect(gap).toBeGreaterThanOrEqual(15);
+    expect(gap).toBeLessThanOrEqual(17);
   });
 
   test("search finds conversations by title and message text and selects a result", async ({

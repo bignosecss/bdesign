@@ -26,7 +26,7 @@
       "slug": "research-answer",
       "title": "研究并回答",
       "category": "研究",
-      "summary": "用户问结账部署为什么变慢；Agent 把三步研究作为扁平 ToolTimeline 行依次运行，再用带 bash CodeBlock 和可折叠 Sources 行的引用 Markdown 回答流式输出。",
+      "summary": "用户问结账部署为什么变慢；Agent 在三步研究流程外包一层 WorkLog，回答开始时自动收起为安静摘要，再用带 bash CodeBlock 和可折叠 Sources 行的引用 Markdown 回答流式输出。",
       "demoName": "ResearchAnswer",
       "elements": [
         {
@@ -67,11 +67,15 @@
         },
         {
           "component": "Sources",
-          "role": "把引用来源折叠成标题为「来源」、meta 为「1 个来源」的 Trace 行，展开后显示链接。"
+          "role": "把引用来源折叠成标题为「来源」、行内摘要为「1 个来源」的纯文本 Trace 行，展开后显示链接。"
         },
         {
           "component": "ToolTimeline",
-          "role": "以扁平行呈现三个有序研究步骤，并带工作标题、活跃行 shimmer 与时态变化。"
+          "role": "以纯文本扁平行呈现三个有序研究步骤，活跃行带 shimmer 与时态变化。"
+        },
+        {
+          "component": "WorkLog",
+          "role": "包裹研究 ToolTimeline：运行中展开显示「正在执行第 1/3 步」，回答开始后自动收起为「已完成 3 步研究」，按需展开查看扁平行。"
         }
       ],
       "decisions": [],
@@ -79,27 +83,27 @@
         {
           "state": "研究中",
           "trigger": "舞台进入视口，或在减少动态效果下按下「播放」。",
-          "copy": "ToolTimeline 标题「正在执行第 1/3 步」；「正在搜索构建日志」带标题 shimmer 运行，「读取部署历史」和「检查最近变更」保持排队。"
+          "copy": "WorkLog 展开，标题「正在执行第 1/3 步」；「正在搜索构建日志」带标题 shimmer 运行，「读取部署历史」和「检查最近变更」保持排队。"
         },
         {
           "state": "收集证据",
           "trigger": "每次过渡推进下一个工具行。",
-          "copy": "标题依次经过「正在执行第 2/3 步」和「正在执行第 3/3 步」；行变成「已搜索构建日志」「已读取部署历史」和「已检查最近变更」，最后标题显示「已完成 3 步研究」。"
+          "copy": "WorkLog 标题依次经过「正在执行第 2/3 步」和「正在执行第 3/3 步」；行变成「已搜索构建日志」「读取部署历史」和「检查最近变更」；回答开始时 WorkLog 变为完成并自动收起为「已完成 3 步研究」。"
         },
         {
           "state": "回答中",
           "trigger": "三个步骤全部完成，回答开始流式输出。",
-          "copy": "Markdown 流式显示「变慢是从 14:05 那次部署开始的，它从头重建了结账缓存。」，新词带 blur-in 和 InlineCitation「1」；此时尚未显示 Sources 行。"
+          "copy": "WorkLog 已收起为单行摘要；Markdown 流式显示「变慢是从 14:05 那次部署开始的，它从头重建了结账缓存。」，新词带 blur-in 和 InlineCitation「1」；此时尚未显示 Sources 行。"
         },
         {
           "state": "完成",
           "trigger": "最后一次过渡提交完整回答。",
-          "copy": "Markdown 补充要点「冷启动把结账 p95 从 2.1 秒推到 6.8 秒」和「下一次部署可以跳过重建：」以及 bash CodeBlock「npm run deploy -- --warm-cache」；Sources 显示「来源」与 meta「1 个来源」，流式状态结束。"
+          "copy": "Markdown 补充要点「冷启动把结账 p95 从 2.1 秒推到 6.8 秒」和「下一次部署可以跳过重建：」以及 bash CodeBlock「npm run deploy -- --warm-cache」；Sources 显示「来源」与行内摘要「1 个来源」，流式状态结束。"
         },
         {
           "state": "减少动态效果",
           "trigger": "系统偏好减少动态效果。",
-          "copy": "「播放」与「下一步」即时推进；没有 ToolTimeline 行入场、shimmer、blur-in 或 markdown-flash；每一步仍呈现完整行、回答与 Sources 行。"
+          "copy": "「播放」与「下一步」即时推进；WorkLog 状态切换没有 shimmer 或高度动画，没有 ToolTimeline 行入场、blur-in 或 markdown-flash；展开摘要仍能看到完整行、回答与 Sources 行。"
         }
       ],
       "whenToUse": "回答依赖有序的工具证据，以及一到两个读者无需离开对话就能打开的来源时。",
@@ -332,7 +336,7 @@
       "slug": "long-task",
       "title": "长任务与产物",
       "category": "产物",
-      "summary": "多步骤任务在「已运行 N 秒」标题下以扁平 ToolTimeline 行运行；完成后清单在 ArtifactPanel 中打开，同时覆盖式输入区与对话仍可使用。",
+      "summary": "多步骤任务在 WorkLog 内以扁平 ToolTimeline 行运行；完成后摘要收起，清单在 ArtifactPanel 中打开，同时覆盖式输入区与对话仍可使用。",
       "demoName": "LongTaskWithArtifact",
       "elements": [
         {
@@ -365,7 +369,11 @@
         },
         {
           "component": "ToolTimeline",
-          "role": "在「已运行 N 秒」或「3 步完成」标题下以扁平行呈现三个有序任务步骤，活跃行带 shimmer。"
+          "role": "以纯文本扁平行呈现三个有序任务步骤，活跃行带 shimmer。"
+        },
+        {
+          "component": "WorkLog",
+          "role": "包裹任务 ToolTimeline：运行中展开显示「已运行 N 秒」，完成后自动收起为「3 步完成」，展开可查看行。"
         }
       ],
       "decisions": [
@@ -378,17 +386,17 @@
         {
           "state": "工作中",
           "trigger": "舞台进入视口，或在减少动态效果下按下「播放」。",
-          "copy": "ToolTimeline 标题「已运行 1 秒」；「正在读取来源笔记」带标题 shimmer 运行，「起草清单条目」和「排版产物」保持排队。"
+          "copy": "WorkLog 展开，标题「已运行 1 秒」；「正在读取来源笔记」带标题 shimmer 运行，「起草清单条目」和「排版产物」保持排队。"
         },
         {
           "state": "推进中",
           "trigger": "每个任务步骤完成。",
-          "copy": "标题依次变为「已运行 2 秒」和「已运行 3 秒」；行在各自步骤完成时依次落定为「已读取来源笔记」「已起草清单条目」和「已排版产物」。"
+          "copy": "WorkLog 标题依次变为「已运行 2 秒」和「已运行 3 秒」；行在各自步骤完成时依次落定为「已读取来源笔记」「已起草清单条目」和「已排版产物」。"
         },
         {
           "state": "完成",
           "trigger": "三个步骤全部完成。",
-          "copy": "标题显示「3 步完成」；ArtifactPanel 以推挤模式打开，显示「发布清单」、说明「根据 4 条发布笔记整理。」和四条条目；Markdown 显示「发布清单已在产物面板中准备好。」，焦点留在对话中。"
+          "copy": "WorkLog 变为完成「3 步完成」并自动收起为单行摘要；ArtifactPanel 以推挤模式打开，显示「发布清单」、说明「根据 4 条发布笔记整理。」和四条条目；Markdown 显示「发布清单已在产物面板中准备好。」，焦点留在对话中。"
         },
         {
           "state": "已关闭",
@@ -403,7 +411,7 @@
         {
           "state": "减少动态效果",
           "trigger": "系统偏好减少动态效果。",
-          "copy": "「播放」与「下一步」即时推进；面板开关没有 translate 动效或 View Transition，显式打开或关闭仍会移动焦点。"
+          "copy": "「播放」与「下一步」即时推进；WorkLog 收起没有高度动画，面板开关没有 translate 动效或 View Transition，显式打开或关闭仍会移动焦点。"
         }
       ],
       "whenToUse": "任务会生成需要比聊天气泡更多空间的文档、代码或图片，同时对话仍有价值时。",
@@ -431,7 +439,7 @@
       "slug": "failure-retry",
       "title": "失败与重试",
       "category": "恢复",
-      "summary": "更新日志同步在中途失败；扁平 ToolTimeline 行转为错误，部分 Markdown 保留在 Message 的错误状态中，只有用户要求时内联「重试」才恢复失败的步骤。",
+      "summary": "更新日志同步在中途失败；WorkLog 转为 error 并保持静态展开，扁平 ToolTimeline 行显示 error 色，部分 Markdown 保留在 Message 的错误状态中，只有用户要求时内联「重试」才恢复失败的步骤。",
       "demoName": "FailureAndRetry",
       "elements": [
         {
@@ -460,7 +468,11 @@
         },
         {
           "component": "ToolTimeline",
-          "role": "以扁平行呈现两个同步步骤；失败行转为错误并显示「未能生成发布说明」，标题概括失败。"
+          "role": "以纯文本扁平行呈现两个同步步骤；失败行转为 error 色并显示「未能生成发布说明」。"
+        },
+        {
+          "component": "WorkLog",
+          "role": "包裹同步 ToolTimeline：运行中展开，失败时转为 error 并保持展开静态，完成后自动收起为单行摘要。"
         }
       ],
       "decisions": [
@@ -473,27 +485,27 @@
         {
           "state": "运行中",
           "trigger": "舞台进入视口，或在减少动态效果下按下「播放」。",
-          "copy": "ToolTimeline 标题「正在执行第 2/2 步」；「已读取更新日志」已完成，「正在生成发布说明」带标题 shimmer 运行。"
+          "copy": "WorkLog 展开，标题「正在执行第 2/2 步」；「已读取更新日志」已完成，「正在生成发布说明」带标题 shimmer 运行。"
         },
         {
           "state": "失败",
           "trigger": "第二步失败；舞台停在手动决策点。",
-          "copy": "标题显示「2 步后失败」；错误行显示「未能生成发布说明」；Message 错误状态显示警报「回复失败」、内联「重试」按钮和部分 Markdown「我找到了 v0.5.2 以来的 4 项变更，并开始撰写发布说明。」"
+          "copy": "WorkLog 切换为 error 并保持展开，静态标题「2 步后失败」；错误行显示「未能生成发布说明」；Message 错误状态显示警报「回复失败」、内联「重试」按钮和部分 Markdown「我找到了 v0.5.2 以来的 4 项变更，并开始撰写发布说明。」"
         },
         {
           "state": "重试中",
           "trigger": "用户点击「重试」。不会自动重试。",
-          "copy": "标题显示「正在重试第 2/2 步」；第二行带 shimmer 运行「正在生成发布说明」；Message 流式状态显示部分说明加「从上次中断处继续…」，新词带 blur-in。"
+          "copy": "WorkLog 回到 running，标题「正在重试第 2/2 步」；第二行带 shimmer 运行「正在生成发布说明」；Message 流式状态显示部分说明加「从上次中断处继续…」，新词带 blur-in。"
         },
         {
           "state": "完成",
           "trigger": "重试步骤完成。",
-          "copy": "标题显示「2 步完成」；行显示「已生成发布说明」；Markdown 显示「已同步更新日志并起草发布说明。」和「说明涵盖 4 项修复和 1 项性能改进（自 v0.5.2 起）。」，并带 markdown-flash。"
+          "copy": "WorkLog 变为完成「2 步完成」并自动收起；行显示「已生成发布说明」；Markdown 显示「已同步更新日志并起草发布说明。」和「说明涵盖 4 项修复和 1 项性能改进（自 v0.5.2 起）。」，并带 markdown-flash。"
         },
         {
           "state": "减少动态效果",
           "trigger": "系统偏好减少动态效果。",
-          "copy": "「播放」与「下一步」即时推进；重试决策点仍等待点击「重试」；shimmer、blur-in 与 markdown-flash 保持关闭，完整文本一次出现。"
+          "copy": "「播放」与「下一步」即时推进；重试决策点仍等待点击「重试」；WorkLog 状态切换没有高度动画，shimmer、blur-in 与 markdown-flash 保持关闭，完整文本一次出现。"
         }
       ],
       "whenToUse": "可恢复的工具失败打断了回答，用户需要决定是否再尝试一次时。",
@@ -725,7 +737,7 @@
       "slug": "coding-agent",
       "title": "编码 Agent",
       "category": "编码",
-      "summary": "提出代码修改请求；Agent 在扁平 Trace 中推理，写出 Plan 并暂停等待批准，在 ToolTimeline 中修改文件，在 Terminal 中运行测试，最后流式输出带 tsx CodeBlock 的 Markdown 总结。",
+      "summary": "提出代码修改请求；Agent 显示安静的纯文本 Reasoning 行，写出 Plan 并在 WorkLog 外等待批准，在 WorkLog 中集中文件修改与测试，最后流式输出带 tsx CodeBlock 的 Markdown 总结。",
       "demoName": "CodingAgent",
       "elements": [
         {
@@ -758,7 +770,7 @@
         },
         {
           "component": "Plan",
-          "role": "在扁平的「计划」Trace 下以裸状态行列出四个有序计划步骤，并带完成计数摘要。"
+          "role": "在纯文本「计划」Trace 行下以弱化状态行列出四个有序计划步骤，并带完成计数摘要。"
         },
         {
           "component": "PromptInput",
@@ -766,19 +778,23 @@
         },
         {
           "component": "Reasoning",
-          "role": "思考时作为扁平 Trace 打开并带标题 shimmer，显示两个思考步骤，随后折叠为「已思考 3 秒」。"
+          "role": "显示纯文本「思考」行与首行预览，思考中带 shimmer，完成后安静保留预览，不渲染状态图标。"
         },
         {
           "component": "Terminal",
-          "role": "在扁平 Trace 中运行 pnpm test src/sync，边运行边输出内容并支持复制命令。"
+          "role": "在纯文本 Trace 中运行 pnpm test src/sync，边运行边输出内容并支持复制命令。"
         },
         {
           "component": "ToolTimeline",
-          "role": "以扁平行渲染文件工作，标题在「正在修改第 1/2 个文件」到「已修改 2 个文件」之间变化，活跃行带 shimmer。"
+          "role": "在 WorkLog 内以纯文本扁平行渲染文件工作，活跃行带 shimmer。"
         },
         {
           "component": "Trace",
-          "role": "为 Reasoning、Plan 和 Terminal 提供扁平行、状态标记和主体。"
+          "role": "为 Reasoning、Plan 和 Terminal 提供纯文本扁平行、可选摘要与主体。"
+        },
+        {
+          "component": "WorkLog",
+          "role": "包裹文件改动与测试 Terminal：编辑时展开，完成后自动收起为「已完成，用时 3 秒」；Plan、Confirmation 与 Reasoning 留在外部，决策始终可见。"
         }
       ],
       "decisions": [
@@ -791,37 +807,37 @@
         {
           "state": "思考中",
           "trigger": "舞台进入视口，或在减少动态效果下按下「播放」。",
-          "copy": "Reasoning 以「正在思考同步提示条」打开，包含两个思考步骤和标题 shimmer；输入区覆盖在表面底部。"
+          "copy": "Reasoning 显示「思考」与预览「确认失败提示条的位置，以及是否已有重试回调。」并带标题 shimmer；输入区覆盖在表面底部。"
         },
         {
           "state": "计划就绪",
           "trigger": "前两次过渡完成。",
-          "copy": "Reasoning 折叠为「已思考 3 秒」并显示三个步骤；Plan 显示为带 meta「已完成 0/4 步」的扁平 Trace 行「计划」及四个排队步骤；Confirmation 显示「应用计划并运行测试？」和「修改 SyncStatus 和对应测试，然后运行 pnpm test src/sync。」，以及「应用计划」「停止」。"
+          "copy": "Reasoning 落定为安静的纯文本行；Plan 显示为带 meta「已完成 0/4 步」的纯文本 Trace 行「计划」及四个排队步骤；Confirmation 显示「应用计划并运行测试？」和「修改 SyncStatus 和对应测试，然后运行 pnpm test src/sync。」，以及「应用计划」「停止」。"
         },
         {
           "state": "已批准",
           "trigger": "点击「应用计划」并解除「批准计划」决策点。",
-          "copy": "Confirmation 报告「已批准 — 正在修改文件」；下一次过渡显示 ToolTimeline，标题为「正在修改第 1/2 个文件」，第一行文件正在运行，同时 Plan 把第一步标为运行中。"
+          "copy": "Confirmation 报告「已批准 — 正在修改文件」；下一次过渡显示展开的 WorkLog，标题「正在修改第 1/2 个文件」，ToolTimeline 中第一行文件正在运行，同时 Plan 把第一步标为运行中。"
         },
         {
           "state": "编辑与测试",
           "trigger": "批准后的每次过渡。",
-          "copy": "标题依次变为「正在修改第 2/2 个文件」和「已修改 2 个文件」；Plan 推进到「已完成 2/4 步」和「已完成 3/4 步」；Terminal 出现并流式显示「RUN  v3.2.4 /app」和第一条通过的测试，随后提交「Tests  3 passed (3)」。"
+          "copy": "WorkLog 标题依次变为「正在修改第 2/2 个文件」和「已修改 2 个文件」；Plan 推进到「已完成 2/4 步」和「已完成 3/4 步」；Terminal 在 WorkLog 内流式显示「RUN  v3.2.4 /app」和第一条通过的测试，随后提交「Tests  3 passed (3)」。"
         },
         {
           "state": "总结",
           "trigger": "最后一次过渡完成。",
-          "copy": "Plan 显示「已完成 4/4 步」；Reasoning、Plan 和 Terminal 仍是三条 Trace 行；Markdown 显示「已在同步失败提示条上添加 重试 按钮。」、两条要点和 tsx CodeBlock。"
+          "copy": "WorkLog 变为完成「已完成，用时 3 秒」并自动收起为一行摘要；Plan 显示「已完成 4/4 步」；Reasoning 和 Plan 仍是安静的纯文本行；Markdown 显示「已在同步失败提示条上添加 重试 按钮。」、两条要点和 tsx CodeBlock。"
         },
         {
           "state": "已停止",
           "trigger": "在「批准计划」决策点按下「停止」。",
-          "copy": "Confirmation 报告「已停止 — 未修改文件」；ToolTimeline 与 Terminal 不会渲染；Plan 保持在「已完成 0/4 步」；最终 Markdown 显示「已停止，未修改任何文件。」"
+          "copy": "Confirmation 报告「已停止 — 未修改文件」；WorkLog、ToolTimeline 与 Terminal 不会渲染；Plan 保持在「已完成 0/4 步」；最终 Markdown 显示「已停止，未修改任何文件。」"
         },
         {
           "state": "减少动态效果",
           "trigger": "系统偏好减少动态效果。",
-          "copy": "没有 shimmer、行入场、blur、markdown-flash 或 Trace 展开动效；「播放」与「下一步」即时推进，「批准计划」决策点仍等待「应用计划」或「停止」。"
+          "copy": "没有 shimmer、行入场、blur、markdown-flash 或 Trace 展开动效；WorkLog 状态切换没有高度动画；「播放」与「下一步」即时推进，「批准计划」决策点仍等待「应用计划」或「停止」。"
         }
       ],
       "whenToUse": "代码修改请求包含多个 Agent 步骤：可见推理、带批准决策的有序计划、文件修改、shell 测试运行和总结。",
@@ -1173,7 +1189,7 @@
         {
           "state": "展开或折叠",
           "trigger": "用户激活某个 Subagent 行。",
-          "copy": "其子 ToolTimeline 在左侧细线下展开或折叠，chevron 跟随状态旋转。"
+          "copy": "其子 ToolTimeline 展开或折叠时与行标题左对齐，chevron 跟随状态旋转。"
         },
         {
           "state": "减少动态",
@@ -1435,7 +1451,7 @@
         },
         {
           "component": "TestResults",
-          "role": "列出每项测试的状态图标、屏幕阅读器状态词、耗时、失败输出与重跑操作。"
+          "role": "列出每项测试的弱化状态图标、屏幕阅读器状态词、耗时、失败输出与重跑操作。"
         },
         {
           "component": "Trace",
@@ -1445,7 +1461,7 @@
       "decisions": [
         {
           "title": "失败信息留在对应行",
-          "body": "断言输出用等宽 error 文本留在失败测试行下方；TestResults 摘要与 Trace meta 概括结果，但不隐藏是哪一项失败。"
+          "body": "断言输出用等宽 error 文本留在失败测试行下方，并与测试名左对齐；TestResults 摘要与 Trace meta 概括结果，但不隐藏是哪一项失败。"
         },
         {
           "title": "原地重跑",
@@ -1827,7 +1843,7 @@
         },
         {
           "component": "Task",
-          "role": "列出具体工作项，带裸状态标记、文件 chip、进度摘要与折叠控制。"
+          "role": "列出具体工作项，带弱化状态标记、文件 chip、进度摘要与折叠控制。"
         }
       ],
       "decisions": [
@@ -1837,7 +1853,7 @@
         },
         {
           "title": "一个可折叠摘要",
-          "body": "Task 标题可折叠成单行进度，每项仍保留裸状态标记与可访问状态词。"
+          "body": "Task 标题可折叠成单行进度，每项仍保留弱化状态标记与可访问状态词。"
         }
       ],
       "states": [

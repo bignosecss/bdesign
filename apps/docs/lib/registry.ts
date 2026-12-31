@@ -1764,13 +1764,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.8.0",
-    "description": "扁平对话检查点行：旗帜图标、标题、可选 meta 与恢复前的 Restore Button；恢复后显示成功色图标与已恢复文案。",
+    "description": "扁平对话检查点行：旗帜图标、标题、可选 meta 与恢复前的 Restore Button；恢复后图标提亮并显示已恢复文案。",
     "meta": {
       "name": "Checkpoint",
       "category": "Conversation",
       "status": "stable",
       "since": "0.8.0",
-      "description": "扁平对话检查点行：旗帜图标、标题、可选 meta 与恢复前的 Restore Button；恢复后显示成功色图标与已恢复文案。",
+      "description": "扁平对话检查点行：旗帜图标、标题、可选 meta 与恢复前的 Restore Button；恢复后图标提亮并显示已恢复文案。",
       "whenToUse": "Agent 即将改动文件或进入关键分支前保存可回退点，并让用户一键恢复到该检查点、丢弃之后的对话与改动时。",
       "whenNotToUse": [
         {
@@ -1788,8 +1788,8 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "saved": "已保存：中性旗帜图标与标题，传入 onRestore 时尾部显示 text Button。",
-        "restored": "已恢复：图标切换为 success 色，尾部只显示已恢复文字，不再显示 Restore。",
+        "saved": "已保存：旗帜图标用 content.tertiary，传入 onRestore 时尾部显示 text Button。",
+        "restored": "已恢复：图标提亮到 content.secondary，尾部只显示已恢复文字，不再显示 Restore。",
         "no-action": "未传 onRestore 时只显示只读检查点行。",
         "disabled": "恢复进行中时 Restore 按钮禁用并降低透明度。",
         "reduced-motion": "组件没有动画；reduced motion 下外观与交互一致。"
@@ -1813,7 +1813,6 @@ export const registry: RegistryEntry[] = [
       "tokens": [
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
         "--error-base",
         "--focus-ring",
         "--rounded-md",
@@ -2972,7 +2971,7 @@ export const registry: RegistryEntry[] = [
       },
       "limits": {
         "surface": "不自动包气泡；需要表面时显式组合 Bubble，助手回答不要套 Bubble。",
-        "actions": "操作栏始终挂载在固定行高内；隐藏时 inert 且不进入 Tab 顺序。",
+        "actions": "操作栏以 mt-2（8px）上间距挂在正文下方并保持固定 28px 行高；隐藏时 inert 且不进入 Tab 顺序。",
         "error": "失败时不得清空已生成文本；Retry 必须在行内。",
         "label": "默认按发送者给出无障碍名称，可用 label 覆盖。"
       },
@@ -3219,7 +3218,7 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "stickToBottom": "新消息到达或重渲染后自动滚到底部；用户向上滚轮、触摸上滑或滚出 40px 阈值时立即放手。",
+        "stickToBottom": "新消息到达或重渲染后自动滚到底部；内容与视口尺寸变化（含异步内容和 composer inset 变化）也通过 ResizeObserver 重新贴底；用户向上滚轮、触摸上滑或滚出 40px 阈值时立即放手。",
         "jump": "离开底部后 Jump to latest 按钮可聚焦并可点击操作；回到阈值内时重新 inert 并淡出。",
         "composer-inset": "内容底部使用 var(--chat-composer-inset, 0px) 精确预留浮层 composer 高度，不叠加额外留白；Jump to latest 按钮 bottom 仍上移到 composer 上方 0.5rem。",
         "reduced-motion": "Jump to latest 的滚动使用 instant，按钮淡入淡出过渡移除。"
@@ -3229,7 +3228,8 @@ export const registry: RegistryEntry[] = [
         "threshold": "距底部 40px 内视为贴底；向上滚动后停止自动跟随。",
         "scrollbar": "保留原生滚动条；滚动区域可 Tab 聚焦并带 focus-visible 焦点环。",
         "inset": "未设置 --chat-composer-inset 时按 0px 处理，原有间距不变；该变量由 Chat 的 overlay composer 测量并写入。贴底时最后一条内容只与 composer 保留容器自身的内边距，避免出现大块空白。",
-        "gutter": "横向 gutter 必须加在滚动内容内部，不要加在滚动容器本身；滚动区域应铺满内容面板到视口边缘，使原生滚动条像页面滚动一样贴在窗口右缘。"
+        "gutter": "横向 gutter 必须加在滚动内容内部，不要加在滚动容器本身；滚动区域应铺满内容面板到视口边缘，使原生滚动条像页面滚动一样贴在窗口右缘。",
+        "resize": "stickToBottom 下观察内容 border-box 与滚动视口；异步内容、字体或 composer inset 引起的高度变化会重新贴底，读者离开底部后不再抢回滚动。"
       },
       "aliases": [
         "message list",
@@ -3572,13 +3572,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.7.0",
-    "description": "有序的计划步骤列表：复用扁平 Trace 行展示进度摘要与运行中标题 shimmer，展开后每步使用裸状态图标，不套卡片。",
+    "description": "有序的计划步骤列表：复用纯文本 Trace 行展示进度摘要；展开后每步使用弱化的状态标记而非绿色完成对勾，不套卡片。",
     "meta": {
       "name": "Plan",
       "category": "Conversation",
       "status": "stable",
       "since": "0.7.0",
-      "description": "有序的计划步骤列表：复用扁平 Trace 行展示进度摘要与运行中标题 shimmer，展开后每步使用裸状态图标，不套卡片。",
+      "description": "有序的计划步骤列表：复用纯文本 Trace 行展示进度摘要；展开后每步使用弱化的状态标记而非绿色完成对勾，不套卡片。",
       "whenToUse": "Agent 在动手前或执行中列出分步计划，需要让读者看到每步状态和整体进度摘要时。",
       "whenNotToUse": [
         {
@@ -3596,10 +3596,10 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "全部等待或尚未开始：摘要行显示裸时钟图标，摘要显示已完成步数。",
-        "running": "至少一步执行中：摘要行显示裸旋转弧与标题 shimmer，对应步骤显示裸旋转弧。",
-        "done": "全部步骤完成：摘要行切换为裸对勾图标，摘要显示全部完成。",
-        "error": "任一步骤失败：摘要行与失败步骤使用裸三角感叹号及 error 色，失败步骤保留在列表中。",
+        "queued": "等待：摘要行为纯文本，步骤状态标记使用 content.tertiary。",
+        "running": "至少一步执行中：摘要行标题带 shimmer，对应步骤显示状态标记与旋转弧。",
+        "done": "完成：摘要行保持纯文本，不显示完成对勾；步骤状态标记使用 content.tertiary。",
+        "error": "任一步骤失败：摘要行标题使用 error 色，失败步骤显示 error 色与状态标记，失败步骤保留在列表中。",
         "collapsed": "默认展开；可通过摘要行的 disclosure 按钮折叠或由 open 控制。",
         "reduced-motion": "行入场位移、标题 shimmer 与状态弧立即静止，步骤与状态词保持可读。"
       },
@@ -3626,7 +3626,6 @@ export const registry: RegistryEntry[] = [
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
         "--error-base",
         "--focus-ring",
         "--rounded-md",
@@ -4278,14 +4277,14 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.7.0",
-    "description": "模型思考时展示的可折叠推理内容：扁平 Trace 行承载状态与运行中标题 shimmer，展开后显示无编号圆点的有序步骤或自由文本、流式光标。",
+    "description": "模型思考时展示的可折叠推理行：默认纯文本「思考」标题 + 可选首行预览 + chevron；展开后显示无编号圆点的有序步骤或自由文本，运行中标题 shimmer、流式光标。",
     "meta": {
       "name": "Reasoning",
       "category": "Conversation",
       "status": "stable",
       "since": "0.7.0",
-      "description": "模型思考时展示的可折叠推理内容：扁平 Trace 行承载状态与运行中标题 shimmer，展开后显示无编号圆点的有序步骤或自由文本、流式光标。",
-      "whenToUse": "模型还在推理、回答尚未开始时，把思考步骤或推理文本收成可展开的一段，并在结束后保留“思考了多久”的结论行。",
+      "description": "模型思考时展示的可折叠推理行：默认纯文本「思考」标题 + 可选首行预览 + chevron；展开后显示无编号圆点的有序步骤或自由文本，运行中标题 shimmer、流式光标。",
+      "whenToUse": "模型还在推理、回答尚未开始时，把思考步骤或推理文本收成带首行预览的一段，并在外部 WorkLog 或标题中表达时长；展开后查看完整推理。",
       "whenNotToUse": [
         {
           "case": "执行工具或命令的进度与输出",
@@ -4302,16 +4301,17 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "thinking": "思考中：Trace 行显示裸旋转弧与标题 shimmer，默认展开时末尾显示流式光标。",
-        "done": "已完成：裸对勾替代旋转弧，默认不显示光标，标题可改为“已思考 N 秒”。",
-        "error": "失败：裸三角感叹号与 error 色标题替代运行状态，推理内容保留。",
-        "collapsed": "折叠：只显示扁平标题行与状态，不渲染面板内容。",
+        "thinking": "思考中：Trace 标题走 shimmer，不渲染默认状态图标；显式 streaming 时末尾显示流式光标。",
+        "done": "已完成：标题保持次要色，不渲染对勾；可由外部 WorkLog 或标题给出完成时长。",
+        "error": "失败：标题使用 error-base，推理内容保留。",
+        "collapsed": "折叠：只显示标题、可选 preview（圆点分隔的次要摘要）与 chevron，不渲染面板内容。",
         "streaming": "streaming 显式控制末尾光标；缺省时仅在 thinking 状态显示。",
-        "reduced-motion": "步骤入场位移、标题 shimmer、状态弧与光标闪烁全部静止，内容与状态词保持可读。"
+        "reduced-motion": "步骤入场位移、标题 shimmer 与光标闪烁全部静止，内容与状态词保持可读。"
       },
       "limits": {
         "steps": "步骤按顺序渲染为 ol 并保留 list 语义；不绘制编号圆点或嵌套卡片，每步 id 必须唯一。",
         "streaming": "光标只挂在最后一步或自由文本末尾；只做流式指示，不做计时。",
+        "preview": "preview 为可选首行/当前推理摘要，折叠态显示在标题后并以圆点分隔；完整文本仍放在 steps 或 children 中。",
         "body": "需要可展开内容；steps 与 children 都没有时不渲染面板。"
       },
       "aliases": [
@@ -4323,27 +4323,21 @@ export const registry: RegistryEntry[] = [
       "replaces": [
         "手写 details/summary 思考卡片"
       ],
-      "example": "<Reasoning title=\"Thinking through the fix\" status=\"thinking\" steps={[{ id: \"hook\", text: \"Reuse the retry callback.\" }]} />",
+      "example": "<Reasoning title=\"思考\" preview=\"先确认分页与错误码约定\" status=\"thinking\" steps={[{ id: \"hook\", text: \"Reuse the retry callback.\" }]} />",
       "counterExample": "<Reasoning title=\"Thinking\" status=\"thinking\" defaultOpen />（没有 steps 或 children，没有可展开内容）",
       "tokens": [
-        "--surface-muted",
-        "--border-default",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
         "--error-base",
         "--focus-ring",
         "--rounded-md",
-        "--text-caption",
-        "--text-label-sm",
+        "--text-body-md",
         "--text-body-sm",
         "--motion-row-in-duration",
         "--motion-row-in-timing-function",
         "--motion-shimmer-duration",
         "--motion-shimmer-timing-function",
-        "--motion-spin-duration",
-        "--motion-spin-timing-function",
         "--motion-caret-blink-duration",
         "--motion-caret-blink-timing-function",
         "--motion-state-change-duration",
@@ -4362,7 +4356,13 @@ export const registry: RegistryEntry[] = [
         "type": "undefined | \"thinking\" | \"done\" | \"error\"",
         "required": false,
         "defaultValue": "thinking",
-        "description": "Reasoning status: thinking keeps the spinner; done and error stop it. Defaults to \"thinking\"."
+        "description": "Reasoning status: thinking shimmers the title; done and error stop it. Defaults to \"thinking\"."
+      },
+      {
+        "name": "preview",
+        "type": "string",
+        "required": false,
+        "description": "Optional one-line preview shown after the title, e.g. the first sentence or latest thought."
       },
       {
         "name": "steps",
@@ -4416,7 +4416,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "ReasoningSteps",
-        "code": "export const ReasoningSteps = () => {\n  const [open, setOpen] = useState(true);\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-1\">\n      <Reasoning\n        title=\"正在思考修复方案\"\n        status=\"thinking\"\n        open={open}\n        onOpenChange={setOpen}\n        steps={[\n          { id: \"hook\", text: \"失败提示条已经拿到同步失败状态。\" },\n          { id: \"retry\", text: \"Hook 已经暴露重试回调，可以直接复用。\" },\n        ]}\n      />\n      <Reasoning\n        title={\"已思考 3\\u00a0秒\"}\n        status=\"done\"\n        defaultOpen\n        steps={[\n          { id: \"reuse\", text: \"复用现有的重试回调，不新增请求状态。\" },\n          { id: \"test\", text: \"补一条点击路径测试。\" },\n        ]}\n      />\n    </div>\n  );\n};"
+        "code": "export const ReasoningSteps = () => {\n  const [open, setOpen] = useState(true);\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-1\">\n      <Reasoning\n        title=\"正在思考修复方案\"\n        status=\"thinking\"\n        preview={\"识别失败提示条的同步状态。\"}\n        open={open}\n        onOpenChange={setOpen}\n        steps={[\n          { id: \"hook\", text: \"失败提示条已经拿到同步失败状态。\" },\n          { id: \"retry\", text: \"Hook 已经暴露重试回调，可以直接复用。\" },\n        ]}\n      />\n      <Reasoning\n        title={\"已思考 3\\u00a0秒\"}\n        status=\"done\"\n        preview={\"复用现有的重试回调。\"}\n        defaultOpen\n        steps={[\n          { id: \"reuse\", text: \"复用现有的重试回调，不新增请求状态。\" },\n          { id: \"test\", text: \"补一条点击路径测试。\" },\n        ]}\n      />\n    </div>\n  );\n};"
       }
     ]
   },
@@ -4426,13 +4426,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.7.0",
-    "description": "折叠为单条扁平 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接，不再使用编号圆底。",
+    "description": "折叠为单条纯文本 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接；不加默认地球图标或编号圆底。",
     "meta": {
       "name": "Sources",
       "category": "Conversation",
       "status": "stable",
       "since": "0.7.0",
-      "description": "折叠为单条扁平 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接，不再使用编号圆底。",
+      "description": "折叠为单条纯文本 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接；不加默认地球图标或编号圆底。",
       "whenToUse": "回答中引用了来源后，在正文下方以“Used N sources”或自定义标题收成一行，需要时再展开逐条打开。",
       "whenNotToUse": [
         {
@@ -4450,7 +4450,7 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "collapsed": "默认折叠：单行显示地球图标、heading（缺省为 Used N sources）、数量标签与 chevron。",
+        "collapsed": "默认折叠：单行显示 heading（缺省为 Used N sources）、可选数量摘要与 chevron，不带前置图标。",
         "expanded": "展开后按引用顺序显示有序来源行：裸序号、标题链接与域名。",
         "empty": "items 为空时不渲染任何内容。",
         "controlled": "可通过 defaultOpen 非受控展开，或通过 open / onOpenChange 受控展开。",
@@ -4458,7 +4458,7 @@ export const registry: RegistryEntry[] = [
       },
       "limits": {
         "label": "label 必填，成为展开后有序列表的无障碍名称；heading 可选，作为折叠行标题。",
-        "summary": "summary 可本地化自定义标题旁的数量标签；缺省显示 N source(s)。",
+        "summary": "summary 可本地化自定义标题后的行内摘要；缺省显示 N source(s)。",
         "order": "按引用顺序排列，列表使用 ol 语义；裸序号 aria-hidden，不重复播报。",
         "href": "href 由调用方提供并直接渲染为同标签页链接，不强制 target=_blank，也不附加新标签页提示。",
         "trailing": "没有关闭动作；折叠由 Trace 的 disclosure 按钮承担，空列表直接不渲染。"
@@ -4487,8 +4487,8 @@ export const registry: RegistryEntry[] = [
         "--rounded-md",
         "--rounded-sm",
         "--text-label-md",
-        "--text-label-sm",
         "--text-caption",
+        "--text-body-md",
         "--text-body-sm",
         "--motion-row-in-duration",
         "--motion-row-in-timing-function",
@@ -4970,13 +4970,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.8.0",
-    "description": "子 Agent 任务的扁平 Trace 行：分叉图标、状态、标题、agent meta、尾部动作与可折叠的返回工作或结果。",
+    "description": "子 Agent 任务的扁平 Trace 行：带语义分叉图标、状态、标题、agent meta、尾部动作与可折叠的返回工作或结果。",
     "meta": {
       "name": "Subagent",
       "category": "Conversation",
       "status": "stable",
       "since": "0.8.0",
-      "description": "子 Agent 任务的扁平 Trace 行：分叉图标、状态、标题、agent meta、尾部动作与可折叠的返回工作或结果。",
+      "description": "子 Agent 任务的扁平 Trace 行：带语义分叉图标、状态、标题、agent meta、尾部动作与可折叠的返回工作或结果。",
       "whenToUse": "主线程把一项独立任务委派给子 Agent 时，用一行显示委派任务、运行状态、角色或工具计数，展开查看子线程的工作或返回结果。",
       "whenNotToUse": [
         {
@@ -4994,12 +4994,12 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "等待：分叉图标，标题用次要色，sr-only 补全 Queued。",
-        "running": "执行中：标题带 shimmer，分叉图标用次要色；reduced motion 下 shimmer 静止。",
-        "done": "完成：分叉图标回到次要色，标题为次要色。",
+        "queued": "等待：分叉图标用 content.tertiary，标题用次要色，sr-only 补全 Queued。",
+        "running": "执行中：标题带 shimmer，分叉图标用 content.secondary；reduced motion 下 shimmer 静止。",
+        "done": "完成：分叉图标回到 content.tertiary，标题保持次要色。",
         "error": "失败：分叉图标与标题使用 error 色。",
         "collapsed": "默认折叠，只显示一行任务标题、meta 与可选动作。",
-        "expanded": "展开内容缩进在左侧细线下，只有 opacity / translate 过渡。",
+        "expanded": "展开内容与行标题左对齐，只有 opacity / translate 过渡。",
         "reduced-motion": "chevron、面板与 shimmer 全部静止但状态文字仍可读。"
       },
       "limits": {
@@ -5024,7 +5024,6 @@ export const registry: RegistryEntry[] = [
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
         "--error-base",
         "--focus-ring",
         "--rounded-md",
@@ -5071,7 +5070,7 @@ export const registry: RegistryEntry[] = [
         "name": "children",
         "type": "ReactNode",
         "required": false,
-        "description": "Optional child work or result shown under the left hairline."
+        "description": "Optional child work or result shown aligned with the row title."
       },
       {
         "name": "collapsible",
@@ -5242,13 +5241,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.8.0",
-    "description": "可折叠的具体任务清单：复用 Trace 扁平行显示进度摘要与运行中 shimmer，清单项以裸状态图标、可选文件 chip 与 meta 列出。",
+    "description": "可折叠的具体任务清单：复用纯文本 Trace 行显示进度摘要与运行中 shimmer，清单项以弱化状态标记、可选文件 chip 与 meta 列出。",
     "meta": {
       "name": "Task",
       "category": "Conversation",
       "status": "stable",
       "since": "0.8.0",
-      "description": "可折叠的具体任务清单：复用 Trace 扁平行显示进度摘要与运行中 shimmer，清单项以裸状态图标、可选文件 chip 与 meta 列出。",
+      "description": "可折叠的具体任务清单：复用纯文本 Trace 行显示进度摘要与运行中 shimmer，清单项以弱化状态标记、可选文件 chip 与 meta 列出。",
       "whenToUse": "Agent 执行一组具体工作项（例如重构清单中的多个条目，并关联改动文件）时，用 Task 展示每项状态、涉及文件和整体进度。",
       "whenNotToUse": [
         {
@@ -5266,10 +5265,10 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "全部未开始：摘要行显示裸时钟图标，摘要显示已完成任务数。",
-        "running": "至少一项进行中：摘要行显示旋转弧与标题 shimmer，对应项也显示旋转弧。",
-        "done": "全部完成：摘要行切换为裸对勾图标并显示全部完成。",
-        "error": "任一项失败：摘要行与失败项使用 error 色和三角感叹号。",
+        "queued": "等待：摘要行为纯文本，任务状态标记使用 content.tertiary。",
+        "running": "至少一项进行中：摘要行标题带 shimmer，对应项显示旋转弧。",
+        "done": "完成：摘要行保持纯文本，不显示完成对勾；任务状态标记使用 content.tertiary。",
+        "error": "任一项失败：摘要行标题与失败项使用 error 色，失败项显示状态标记。",
         "collapsed": "默认展开；点击摘要行可折叠或通过 open / onOpenChange 控制。",
         "file": "传入 file 时在任务标题旁显示等宽文件 chip；不改变任务语义。",
         "reduced-motion": "行入场位移、标题 shimmer 与旋转弧立即静止，任务与状态词保持可读。"
@@ -5296,7 +5295,6 @@ export const registry: RegistryEntry[] = [
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
         "--error-base",
         "--focus-ring",
         "--rounded-md",
@@ -5409,10 +5407,10 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "等待执行：标题行状态点为中性圆点，状态词默认 Queued。",
-        "running": "执行中：旋转弧播放，状态词默认 Running；可配合 streaming 显示光标。",
-        "done": "完成：状态标记切换为对勾，状态词默认 Done。",
-        "error": "失败：状态点切换为 error 色，状态词默认 Error。",
+        "queued": "等待执行：标题使用次要色，状态词默认 Queued，不渲染状态图标。",
+        "running": "执行中：标题带 shimmer，状态词默认 Running；可配合 streaming 显示光标。",
+        "done": "完成：标题保持次要色，状态词默认 Done，不渲染完成对勾。",
+        "error": "失败：标题使用 error-base，状态词默认 Error。",
         "copy": "复制命令：图标按钮通过 Tooltip 与 role=status 反馈成功或失败；成功切换对勾与 accent 色，失败显示错误图标与 error 色，失败不禁用。",
         "reduced-motion": "光标闪烁与状态过渡移除，命令、输出和状态词保持可见。"
       },
@@ -5536,13 +5534,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.8.0",
-    "description": "扁平的测试结果列表：可选标题、摘要与重跑动作，每行裸状态图标 + sr-only 状态词、测试名、耗时与失败输出。",
+    "description": "扁平的测试结果列表：可选标题、摘要与重跑动作，每行弱化状态图标 + sr-only 状态词、测试名、耗时与失败输出。",
     "meta": {
       "name": "TestResults",
       "category": "Conversation",
       "status": "stable",
       "since": "0.8.0",
-      "description": "扁平的测试结果列表：可选标题、摘要与重跑动作，每行裸状态图标 + sr-only 状态词、测试名、耗时与失败输出。",
+      "description": "扁平的测试结果列表：可选标题、摘要与重跑动作，每行弱化状态图标 + sr-only 状态词、测试名、耗时与失败输出。",
       "whenToUse": "Agent 运行测试后，用紧凑列表展示通过、失败、跳过与运行中的测试，并让失败详情在对应行下方展开。",
       "whenNotToUse": [
         {
@@ -5560,11 +5558,11 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "passed": "通过：裸对勾图标用 success 色，行名用 content.primary。",
-        "failed": "失败：裸 X 图标与测试名用 error 色，failure 输出左侧细线缩进显示。",
-        "skipped": "跳过：裸横线图标，测试名用次要色。",
+        "passed": "通过：弱化对勾图标使用 content.tertiary，测试名用 content.primary。",
+        "failed": "失败：X 图标与测试名用 error 色，failure 输出与测试名左对齐，不带左侧细线。",
+        "skipped": "跳过：弱化横线图标，测试名用次要色。",
         "running": "运行中：旋转弧播放；reduced motion 下静止，由状态词表达运行。",
-        "queued": "等待：裸时钟图标，测试名用次要色。",
+        "queued": "等待：弱化时钟图标，测试名用次要色。",
         "summary": "标题行显示可选 heading、summary 和尾部 action；没有这三者时不渲染标题行。",
         "reduced-motion": "旋转弧停止且无过渡动画，状态词与失败输出保持可见。"
       },
@@ -5585,14 +5583,11 @@ export const registry: RegistryEntry[] = [
       "example": "<TestResults label=\"Test suite\" heading=\"Tests\" summary=\"1 passed · 1 failed\" items={[{ id: \"sync\", name: \"retries a failed sync\", status: \"passed\", duration: \"8ms\" }, { id: \"banner\", name: \"renders a sync banner\", status: \"failed\", duration: \"14ms\", failure: \"Expected ‘Saved’\" }]} />",
       "counterExample": "<TestResults label=\"\" items={[]} />（label 必填；失败详情只能放在对应行的 failure 中）",
       "tokens": [
-        "--border-default",
         "--error-base",
         "--surface-muted",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
-        "--error-base",
         "--focus-ring",
         "--rounded-md",
         "--font-mono",
@@ -5666,13 +5661,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
-    "description": "共享扁平 Trace 行上的单次工具调用：折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
+    "description": "共享扁平 Trace 行上的单次工具调用：默认纯文本，可选真实工具图标与行内摘要；折叠态给结论、展开态给证据，展开即时改变布局，只让 opacity / translate 动。",
     "meta": {
       "name": "ToolCall",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
-      "description": "共享扁平 Trace 行上的单次工具调用：折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
+      "description": "共享扁平 Trace 行上的单次工具调用：默认纯文本，可选真实工具图标与行内摘要；折叠态给结论、展开态给证据，展开即时改变布局，只让 opacity / translate 动。",
       "whenToUse": "把一次工具调用收成可展开的一行，在对话里保留 input / output 证据而不倾倒原始 JSON。",
       "whenNotToUse": [
         {
@@ -5690,18 +5685,19 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "等待执行：裸时钟图标，状态名经 sr-only 补全。",
-        "running": "执行中：旋转弧播放且标题带 shimmer，状态名经 sr-only 补全。",
-        "done": "完成：裸对勾图标。",
-        "error": "失败：裸警示三角与 error 色标题。",
-        "collapsed": "默认折叠，只显示标题、状态、meta 与 chevron。",
-        "expanded": "展开内容缩进在左侧细线下，只有 opacity / translate 过渡。",
+        "queued": "等待执行：标题使用次要色，状态名经 sr-only 补全；不渲染默认状态图标。",
+        "running": "执行中：标题带 shimmer，状态名经 sr-only 补全。",
+        "done": "完成：标题保持次要色，不渲染完成对勾。",
+        "error": "失败：标题使用 error-base，状态名经 sr-only 补全。",
+        "collapsed": "默认折叠，只显示标题、可选 summary、meta 与 chevron。",
+        "expanded": "展开内容与标题左对齐（无 icon 时不缩进），只有 opacity / translate 过渡。",
         "reduced-motion": "chevron 旋转与面板淡入位移立即完成，shimmer 静止。"
       },
       "limits": {
         "layout": "展开即时改变布局，不得对 height / grid-template 做过渡。",
-        "titleRow": "标题单行省略；完整标题与状态仍可被辅助技术读取。",
-        "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除。"
+        "titleRow": "标题单行省略；可选 summary 在圆点后显示并截断；完整标题、摘要与状态仍可被辅助技术读取。",
+        "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除；正文与标题文字左对齐。",
+        "icon": "icon 仅用于真实工具/技能图标，不提供 sparkle、brain 或完成对勾等默认装饰。"
       },
       "aliases": [
         "tool-call line",
@@ -5714,26 +5710,20 @@ export const registry: RegistryEntry[] = [
       "example": "<ToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>…</ToolCall>",
       "counterExample": "<ToolCall title=\"Searched the web\" status=\"running\">…</ToolCall> 嵌套在 ToolTimeline 中（两者只选其一）",
       "tokens": [
-        "--surface-muted",
-        "--border-default",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
         "--error-base",
         "--focus-ring",
         "--rounded-md",
-        "--text-caption",
-        "--text-label-sm",
+        "--text-body-md",
         "--text-body-sm",
         "--motion-state-change-duration",
         "--motion-state-change-timing-function",
         "--motion-row-in-duration",
         "--motion-row-in-timing-function",
         "--motion-shimmer-duration",
-        "--motion-shimmer-timing-function",
-        "--motion-spin-duration",
-        "--motion-spin-timing-function"
+        "--motion-shimmer-timing-function"
       ]
     },
     "props": [
@@ -5748,7 +5738,7 @@ export const registry: RegistryEntry[] = [
         "type": "undefined | \"queued\" | \"running\" | \"done\" | \"error\"",
         "required": false,
         "defaultValue": "queued",
-        "description": "Tool status shown by the status mark and screen-reader suffix. Defaults to \"queued\"."
+        "description": "Tool status used for the title shimmer, error tone and screen-reader suffix. Defaults to \"queued\"."
       },
       {
         "name": "meta",
@@ -5757,10 +5747,16 @@ export const registry: RegistryEntry[] = [
         "description": "Optional trailing metadata rendered at the end of the trigger row."
       },
       {
+        "name": "summary",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Optional inline summary rendered after a dot, e.g. a path or result count."
+      },
+      {
         "name": "icon",
         "type": "ReactNode",
         "required": false,
-        "description": "Optional decorative leading icon; replaces the default status mark when provided."
+        "description": "Optional semantic leading icon, e.g. a real tool or skill glyph."
       },
       {
         "name": "children",
@@ -5812,13 +5808,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
-    "description": "扁平的有序工具行：每行使用裸状态图标或工具图标，运行中标题展示 shimmer；新行用 row-in 进入，不再使用竖轨或圆底。",
+    "description": "扁平的有序工具行：默认纯文本，可选真实工具图标；运行中标题 shimmer，完成态保持次要色、错误态使用 error 色，新行用 row-in 进入，不再使用状态圆点或竖轨。",
     "meta": {
       "name": "ToolTimeline",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
-      "description": "扁平的有序工具行：每行使用裸状态图标或工具图标，运行中标题展示 shimmer；新行用 row-in 进入，不再使用竖轨或圆底。",
+      "description": "扁平的有序工具行：默认纯文本，可选真实工具图标；运行中标题 shimmer，完成态保持次要色、错误态使用 error 色，新行用 row-in 进入，不再使用状态圆点或竖轨。",
       "whenToUse": "一次回答包含多个工具调用，需要按顺序展示进度与结果，并给出计数标题时。",
       "whenNotToUse": [
         {
@@ -5836,18 +5832,18 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "等待执行：显示裸时钟图标，状态词经 sr-only 补全 Queued。",
-        "running": "执行中：显示裸旋转弧，标题走 bds-chat-shimmer-text 扫光，sr-only 补全 Running。",
-        "done": "完成：显示裸对勾图标，状态词经 sr-only 补全 Done。",
-        "error": "失败：显示裸三角感叹号与 error 色标题，状态词经 sr-only 补全 Error。",
-        "icon": "传入 icon 时替代默认状态图标；状态仍保留在 data-status 与 sr-only 文本中。",
-        "heading": "传入 heading 时作为 aria-live=polite 的计数标签显示在列表上方。",
-        "reduced-motion": "新行 row-in、标题 shimmer 与状态弧立即静止，标题和状态词保持可读。"
+        "queued": "等待执行：标题使用 content.tertiary，状态词经 sr-only 补全 Queued。",
+        "running": "执行中：标题走 bds-chat-shimmer-text 扫光，状态词经 sr-only 补全 Running。",
+        "done": "完成：标题使用 content.secondary，不渲染绿色对勾，状态词经 sr-only 补全 Done。",
+        "error": "失败：标题使用 error-base，状态词经 sr-only 补全 Error。",
+        "icon": "传入 icon 时显示可选真实工具图标；没有默认状态图标兜底。",
+        "heading": "传入 heading 时作为 aria-live=polite 的辅助标题显示在列表上方，使用 body-sm secondary。",
+        "reduced-motion": "新行 row-in 与标题 shimmer 立即静止，标题和状态词保持可读。"
       },
       "limits": {
         "order": "列表使用 ol；每条 item 的 id 必须唯一，顺序即展示顺序。",
         "label": "label 必填，成为列表的无障碍名称。",
-        "row": "行不套卡片、竖轨或圆形底座；图标固定为 16px，只有可选的 tool icon 可覆盖默认状态图标。"
+        "row": "行不套卡片、竖轨或圆形底座；默认为文本行，可选 icon 必须来自真实工具语义；标题 text-body-md 400，meta 使用 body-sm content.tertiary。"
       },
       "aliases": [
         "tool log",
@@ -5860,20 +5856,16 @@ export const registry: RegistryEntry[] = [
       "example": "<ToolTimeline label=\"Tool activity\" heading=\"Running 2 tools\" items={[{ id: \"search\", title: \"Searching\", status: \"running\" }]} />",
       "counterExample": "<ToolTimeline items={items} label=\"\" />（label 必填）",
       "tokens": [
-        "--content-primary",
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
         "--error-base",
         "--rounded-md",
-        "--text-caption",
+        "--text-body-md",
         "--text-body-sm",
         "--motion-row-in-duration",
         "--motion-row-in-timing-function",
         "--motion-shimmer-duration",
-        "--motion-shimmer-timing-function",
-        "--motion-spin-duration",
-        "--motion-spin-timing-function"
+        "--motion-shimmer-timing-function"
       ]
     },
     "props": [
@@ -5915,13 +5907,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.7.0",
-    "description": "共享的扁平 Agent 步骤行：裸状态图标或自定义图标、标题、可选 meta、尾部动作和可折叠详情；展开内容缩进在左侧细线下，仅 opacity / translate 过渡。",
+    "description": "共享的扁平 Agent 步骤行：默认纯文本，可选真实语义前置图标、行内摘要、尾部 meta 与动作，以及可折叠详情；展开内容与标题左对齐，仅 opacity / translate 过渡，不做高度动画。",
     "meta": {
       "name": "Trace",
       "category": "Conversation",
       "status": "stable",
       "since": "0.7.0",
-      "description": "共享的扁平 Agent 步骤行：裸状态图标或自定义图标、标题、可选 meta、尾部动作和可折叠详情；展开内容缩进在左侧细线下，仅 opacity / translate 过渡。",
+      "description": "共享的扁平 Agent 步骤行：默认纯文本，可选真实语义前置图标、行内摘要、尾部 meta 与动作，以及可折叠详情；展开内容与标题左对齐，仅 opacity / translate 过渡，不做高度动画。",
       "whenToUse": "展示 Agent 工作流里的单个步骤（推理、计划、终端命令等），并让 Reasoning、Plan、Terminal 共享同一套扁平行、运行中标题 shimmer 与折叠交互时。",
       "whenNotToUse": [
         {
@@ -5939,23 +5931,23 @@ export const registry: RegistryEntry[] = [
       ],
       "variants": {},
       "states": {
-        "queued": "等待：显示裸时钟图标，标题用次要色，状态词经 sr-only 补全 Queued。",
-        "running": "执行中：显示裸旋转弧，标题走 bds-chat-shimmer-text 扫光，sr-only 补全 Running；reduced motion 下弧静止、标题可读。",
-        "done": "完成：显示裸对勾图标，标题用次要色，sr-only 补全 Done。",
-        "error": "失败：显示裸三角感叹号，图标与标题使用 error 色，sr-only 补全 Error。",
-        "icon": "传入 icon 时替代默认状态图标；状态仍保留在 data-status 与 sr-only 文本中。",
-        "collapsed": "默认折叠，只显示标题行；有 children 时标题行是 disclosure 触发按钮。",
-        "expanded": "展开内容缩进在标题下方并带左侧 border 细线；只有 opacity / translate 过渡，不做高度动画。",
+        "queued": "等待：标题使用次要色，状态词经 sr-only 补全 Queued；不渲染默认前置图标。",
+        "running": "执行中：标题走 bds-chat-shimmer-text 扫光，状态词经 sr-only 补全 Running；reduced motion 下静止但可读。",
+        "done": "完成：标题保持 content.secondary，不渲染完成对勾；hover、focus 或展开时提亮到 content.primary。",
+        "error": "失败：标题使用 error-base，状态词经 sr-only 补全 Error。",
+        "icon": "传入 icon 时显示可选的真实语义图标（如调用方提供的工具或来源图标）；没有默认状态图标兜底。",
+        "collapsed": "默认折叠，只显示标题行、可选 summary、meta 与 chevron；有 children 时标题行是 disclosure 触发按钮。",
+        "expanded": "展开内容与标题左对齐：无 icon 时 pl-0，有 icon 时 pl-6；只有 opacity / translate 过渡，不做高度动画。",
         "action": "action 作为触发按钮的兄弟节点渲染，不进入触发按钮的无障碍名称。",
-        "static": "collapsible=false 或没有 children 时只渲染静态标题行；children 仍显示在左侧细线下方。",
-        "reduced-motion": "chevron 旋转与面板淡入位移立即完成，标题 shimmer 与状态弧保持静止且文本可读。"
+        "static": "collapsible=false 或没有 children 时只渲染静态标题行；children 仍与标题左对齐展示。",
+        "reduced-motion": "chevron 旋转与面板淡入位移立即完成，标题 shimmer 静止且文本可读。"
       },
       "limits": {
-        "layout": "展开即时改变布局，不得对 height 或 grid-template 做过渡；扁平行不套 Card。",
-        "heading": "title 必填；标题单行省略，完整标题与状态名仍可被辅助技术读取。",
+        "layout": "展开即时改变布局，不得对 height 或 grid-template 做过渡；扁平行不套 Card；hover/focus 不用整行背景块，只提亮文字并旋转 chevron。",
+        "heading": "title 必填；标题单行省略，完整标题、summary 与状态名仍可被辅助技术读取。",
         "action": "action 放在触发按钮之外，避免按钮内嵌套按钮。",
-        "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除；左侧细线与正文一起缩进。",
-        "row": "行使用 min-h-7 / py-1 的紧凑扁平行，hover 与 focus 背景为 surface.muted 圆角。"
+        "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除；正文与标题文字左对齐，不再绘制左侧竖线。",
+        "row": "行使用 min-h-7 / py-1 的紧凑扁平行；标题 text-body-md 14/20 400，rest content.secondary，hover/focus/open content.primary；meta 使用 body-sm content.tertiary。"
       },
       "aliases": [
         "flat trace",
@@ -5968,26 +5960,20 @@ export const registry: RegistryEntry[] = [
       "example": "<Trace title=\"Read the sync hook\" status=\"done\" meta=\"12 lines\" defaultOpen><p>Reuses the existing retry callback.</p></Trace>",
       "counterExample": "<Trace title=\"Read the sync hook\" status=\"done\" action={<button>复制</button>}>{/* 可折叠时 action 不放进 trigger 内部 */}</Trace>",
       "tokens": [
-        "--surface-muted",
-        "--border-default",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
-        "--success-base",
         "--error-base",
         "--focus-ring",
         "--rounded-md",
-        "--text-caption",
-        "--text-label-sm",
+        "--text-body-md",
         "--text-body-sm",
         "--motion-state-change-duration",
         "--motion-state-change-timing-function",
         "--motion-row-in-duration",
         "--motion-row-in-timing-function",
         "--motion-shimmer-duration",
-        "--motion-shimmer-timing-function",
-        "--motion-spin-duration",
-        "--motion-spin-timing-function"
+        "--motion-shimmer-timing-function"
       ]
     },
     "props": [
@@ -6002,7 +5988,7 @@ export const registry: RegistryEntry[] = [
         "type": "undefined | \"queued\" | \"running\" | \"done\" | \"error\"",
         "required": false,
         "defaultValue": "queued",
-        "description": "Step status shown by the status mark and screen-reader suffix. Defaults to \"queued\"."
+        "description": "Step status shown by the visual tone and screen-reader suffix. Defaults to \"queued\"."
       },
       {
         "name": "meta",
@@ -6011,10 +5997,16 @@ export const registry: RegistryEntry[] = [
         "description": "Optional trailing metadata rendered at the end of the heading row."
       },
       {
+        "name": "summary",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Optional inline summary rendered after a dot, e.g. a reasoning preview or file path."
+      },
+      {
         "name": "icon",
         "type": "ReactNode",
         "required": false,
-        "description": "Optional decorative leading icon; replaces the default status mark when provided."
+        "description": "Optional semantic leading icon, such as a caller-supplied tool or source glyph."
       },
       {
         "name": "action",
@@ -6070,6 +6062,159 @@ export const registry: RegistryEntry[] = [
       {
         "name": "TraceSteps",
         "code": "export const TraceSteps = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-1\">\n    <Trace title=\"已读取同步 Hook\" status=\"done\" meta=\"12 行\" defaultOpen>\n      <p>Hook 已经维护 pending 与 failed 状态，失败提示条可以直接调用重试回调。</p>\n    </Trace>\n    <Trace title=\"正在运行同步测试\" status=\"running\" meta=\"2 个套件\" />\n    <Trace title=\"等待更新更新日志\" status=\"queued\" />\n  </div>\n);"
+      }
+    ]
+  },
+  {
+    "name": "WorkLog",
+    "slug": "work-log",
+    "category": "Conversation",
+    "status": "stable",
+    "since": "0.9.0",
+    "description": "轮级工作摘要：运行中展开、完成后自动收起为安静的单行摘要，错误与停止保持展开；头部与工作行均为纯文本，不带 sparkle 等装饰图标，内部承载扁平的 Reasoning / ToolCall / ToolTimeline 行。",
+    "meta": {
+      "name": "WorkLog",
+      "category": "Conversation",
+      "status": "stable",
+      "since": "0.9.0",
+      "description": "轮级工作摘要：运行中展开、完成后自动收起为安静的单行摘要，错误与停止保持展开；头部与工作行均为纯文本，不带 sparkle 等装饰图标，内部承载扁平的 Reasoning / ToolCall / ToolTimeline 行。",
+      "whenToUse": "把一轮 Agent 的思考与工具调用收成一个可展开的工作记录，在运行中显示进度，完成后让答案成为主角，按需展开查看证据。",
+      "whenNotToUse": [
+        {
+          "case": "只需要展示单个步骤的详情，没有多个工作行需要成组折叠",
+          "useInstead": "Trace 或 ToolCall"
+        },
+        {
+          "case": "需要用户批准或拒绝才能继续",
+          "useInstead": "Confirmation"
+        },
+        {
+          "case": "需要展示可测量的完成百分比",
+          "useInstead": "Progress"
+        }
+      ],
+      "variants": {},
+      "states": {
+        "running": "运行中：默认展开，标题带 shimmer，meta 可显示计时或步数；用户仍可手动收起。",
+        "done": "已完成：从运行态进入完成态时，在未手动切换且焦点不在内容内的情况下自动收起；之后可手动展开。",
+        "error": "失败：保持展开且头部为不可折叠的静态行，标题使用 error-base。",
+        "stopped": "已停止：保持展开且头部不可折叠，未完成条目不伪装成完成。",
+        "focus": "焦点保护：自动收起不会隐藏当前焦点所在的内容；手动收起经由 trigger 的键盘或指针操作。",
+        "controlled": "支持受控 open / onOpenChange；error 与 stopped 强制展开，不会被受控关闭。",
+        "reduced-motion": "标题 shimmer、chevron 旋转与面板位移立即静止，文案与状态保持可读。"
+      },
+      "limits": {
+        "header": "头部为纯文本行：title 必填；不渲染 sparkle、spinner 或完成对勾等前置图标；meta 右对齐；只有存在 children 且状态不是 error/stopped 时才渲染 chevron。",
+        "layout": "展开即时改变布局，不对高度做动画；展开后的子行整体缩进 16px、间距 4px；子行详情与子行标题左对齐，答案正文回到外层左缘。",
+        "body": "children 为扁平工作行（如 Reasoning、ToolCall、ToolTimeline、Plan）；不要套卡片；没有 children 时只渲染静态摘要行。",
+        "autoCollapse": "默认 autoCollapse=true：仅在 running→done、用户未手动切换且焦点不在内容内时自动收起；error/stopped 始终展开；需要“下次输入再收起”时使用受控 open 或 autoCollapse=false。",
+        "announcement": "可选 announcement 以 sr-only role=status aria-live=polite 播报非计时状态短语，例如开始处理/已完成/处理失败；不要传入每秒变化的计时或推理正文。",
+        "a11y": "可折叠时头部由 Base UI Collapsible Trigger 驱动，提供 aria-expanded 与 aria-controls，Enter/Space 可切换；静态 error/stopped 头部不渲染为按钮。"
+      },
+      "aliases": [
+        "agent work log",
+        "activity log",
+        "turn work summary",
+        "work group",
+        "thinking group"
+      ],
+      "replaces": [
+        "手写轮级折叠 + 多行 Trace 堆叠"
+      ],
+      "example": "<WorkLog status=\"running\" title=\"正在运行 pnpm test src/retry\" meta=\"用时 3 秒\" announcement=\"开始处理\"><Reasoning title=\"思考\" preview=\"…\" status=\"done\" streaming={false} /><ToolCall title=\"运行\" meta=\"12 passed\" status=\"running\">…</ToolCall></WorkLog>",
+      "counterExample": "<WorkLog status=\"done\"><div className=\"rounded-lg border\">…</div></WorkLog>（工作行使用扁平行，不套卡片；WorkLog 需要 title）",
+      "tokens": [
+        "--surface-page",
+        "--content-primary",
+        "--content-secondary",
+        "--content-tertiary",
+        "--error-base",
+        "--focus-ring",
+        "--rounded-md",
+        "--text-body-md",
+        "--text-body-sm",
+        "--motion-state-change-duration",
+        "--motion-state-change-timing-function",
+        "--motion-row-in-duration",
+        "--motion-row-in-timing-function",
+        "--motion-shimmer-duration",
+        "--motion-shimmer-timing-function"
+      ]
+    },
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Visible summary for the work, e.g. \"Completed in 3s\" or \"Running pnpm test\". Required."
+      },
+      {
+        "name": "status",
+        "type": "undefined | \"running\" | \"done\" | \"error\" | \"stopped\"",
+        "required": false,
+        "defaultValue": "done",
+        "description": "Work state; error and stopped lock the body open. Defaults to \"done\"."
+      },
+      {
+        "name": "meta",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Optional right-aligned summary such as elapsed time or step/tool counts."
+      },
+      {
+        "name": "autoCollapse",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Collapse automatically when running becomes done unless the user toggled it or focus is inside. Defaults to true."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Start expanded when uncontrolled. Defaults to true unless status is \"done\"."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled expanded state. Ignored while status is \"error\" or \"stopped\"."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean) => void)",
+        "required": false,
+        "description": "Called when the disclosure requests an expand or collapse."
+      },
+      {
+        "name": "announcement",
+        "type": "string",
+        "required": false,
+        "description": "Localized, non-ticking status phrase announced to assistive technology; omit to stay silent."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Flat work rows revealed when expanded."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Extra classes merged onto the root."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "demos": [
+      {
+        "name": "WorkLogStates",
+        "code": "export const WorkLogStates = () => (\n  <div className=\"flex w-full max-w-lg flex-col gap-4\">\n    <WorkLog\n      status=\"running\"\n      title=\"正在运行 pnpm test src/retry\"\n      meta=\"用时 2 秒\"\n      announcement=\"开始处理\"\n    >\n      <ReasoningRows />\n    </WorkLog>\n    <WorkLog status=\"done\" title=\"已完成，用时 3 秒\" meta=\"3 段思考 · 5 个工具\">\n      <ReasoningRows />\n    </WorkLog>\n    <WorkLog status=\"error\" title=\"处理失败，用时 2 秒\" meta=\"3 段思考 · 5 个工具\">\n      <ReasoningRows />\n      <ToolCall\n        title=\"运行\"\n        summary=\"pnpm test src/retry\"\n        meta=\"1 failed\"\n        status=\"error\"\n        defaultOpen\n      >\n        <pre className=\"font-mono text-body-sm whitespace-pre-wrap\">\n          Expected 2 retries, received 3\n        </pre>\n      </ToolCall>\n    </WorkLog>\n    <WorkLog status=\"stopped\" title=\"已停止，用时 2 秒\" meta=\"3 段思考 · 5 个工具\">\n      <ReasoningRows />\n    </WorkLog>\n  </div>\n);"
       }
     ]
   },
@@ -7413,7 +7558,8 @@ export const categories: { name: string; components: string[] }[] = [
       "test-results",
       "tool-call",
       "tool-timeline",
-      "trace"
+      "trace",
+      "work-log"
     ]
   },
   {

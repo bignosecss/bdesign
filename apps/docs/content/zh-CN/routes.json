@@ -129,7 +129,8 @@
         "/docs/components/test-results",
         "/docs/components/tool-call",
         "/docs/components/tool-timeline",
-        "/docs/components/trace"
+        "/docs/components/trace",
+        "/docs/components/work-log"
       ]
     },
     {
@@ -190,6 +191,7 @@
     "/docs/components/tool-call",
     "/docs/components/tool-timeline",
     "/docs/components/trace",
+    "/docs/components/work-log",
     "/docs/components/checkpoint",
     "/docs/components/stack-trace",
     "/docs/components/suggestion",
@@ -1035,7 +1037,7 @@
       "slug": "tool-call",
       "title": "ToolCall 组件",
       "heading": "ToolCall",
-      "description": "共享扁平 Trace 行上的单次工具调用：折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
+      "description": "共享扁平 Trace 行上的单次工具调用：默认纯文本，可选真实工具图标与行内摘要；折叠态给结论、展开态给证据。",
       "navLabel": "ToolCall"
     },
     "/docs/components/tool-timeline": {
@@ -1043,7 +1045,7 @@
       "slug": "tool-timeline",
       "title": "ToolTimeline 组件",
       "heading": "ToolTimeline",
-      "description": "扁平的有序工具行：每行使用裸状态图标或工具图标，运行中标题展示 shimmer；新行用 row-in 进入，不再使用竖轨或圆底。",
+      "description": "扁平的有序工具行：默认纯文本、可选真实工具图标；运行中标题 shimmer，错误使用 error 色，新行用 row-in 进入。",
       "navLabel": "ToolTimeline"
     },
     "/docs/components/model-selector": {
@@ -1059,7 +1061,7 @@
       "slug": "plan",
       "title": "Plan 组件",
       "heading": "Plan",
-      "description": "有序的计划步骤列表：复用扁平 Trace 摘要行展示进度摘要与运行中标题 shimmer，展开后每步使用裸状态图标，不套卡片。",
+      "description": "有序的计划步骤列表：复用纯文本 Trace 摘要行展示进度，展开后每步使用弱化状态标记，不套卡片。",
       "navLabel": "Plan"
     },
     "/docs/components/reasoning": {
@@ -1067,7 +1069,7 @@
       "slug": "reasoning",
       "title": "Reasoning 组件",
       "heading": "Reasoning",
-      "description": "模型思考时展示的可折叠推理内容：扁平 Trace 行承载状态与运行中标题 shimmer，展开后显示无编号圆点的有序步骤或自由文本、流式光标。",
+      "description": "模型思考时展示的可折叠推理行：纯文本标题、可选首行预览与 chevron；展开后显示无编号圆点的有序步骤或自由文本。",
       "navLabel": "Reasoning"
     },
     "/docs/components/sources": {
@@ -1075,7 +1077,7 @@
       "slug": "sources",
       "title": "Sources 组件",
       "heading": "Sources",
-      "description": "折叠为单条扁平 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接，不再使用编号圆底。",
+      "description": "折叠为单条纯文本 Trace 行的引用来源，展开后按引用顺序列出可键盘触达的标题与域名链接。",
       "navLabel": "Sources"
     },
     "/docs/components/terminal": {
@@ -1091,8 +1093,16 @@
       "slug": "trace",
       "title": "Trace 组件",
       "heading": "Trace",
-      "description": "共享的扁平 Agent 步骤行：裸状态图标或自定义图标、标题、可选 meta、尾部动作和可折叠详情；展开内容缩进在左侧细线下，仅 opacity / translate 过渡。",
+      "description": "共享的扁平 Agent 步骤行：默认纯文本，可选真实语义前置图标、行内摘要、尾部 meta/动作与和标题左对齐的可折叠详情；仅 opacity / translate 过渡，不做高度动画。",
       "navLabel": "Trace"
+    },
+    "/docs/components/work-log": {
+      "kind": "component",
+      "slug": "work-log",
+      "title": "WorkLog 组件",
+      "heading": "WorkLog",
+      "description": "轮级 Agent 工作摘要：完成后收起工作内容，失败与停止保持展开。",
+      "navLabel": "WorkLog"
     },
     "/docs/components/menu": {
       "kind": "component",
@@ -1195,7 +1205,7 @@
       "slug": "test-results",
       "title": "TestResults 组件",
       "heading": "TestResults",
-      "description": "扁平测试结果列表，带可选标题、摘要与重跑动作，每行包含状态图标、名称、耗时与失败输出。",
+      "description": "扁平测试结果列表，带可选标题、摘要与重跑动作，每行包含弱化状态图标、名称、耗时与失败输出。",
       "navLabel": "TestResults"
     },
     "/docs/patterns/ai/queue": {

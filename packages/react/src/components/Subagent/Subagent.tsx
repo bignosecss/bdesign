@@ -34,7 +34,7 @@ export type SubagentProps = {
   meta?: ReactNode;
   /** Optional trailing action rendered outside the disclosure trigger. */
   action?: ReactNode;
-  /** Optional child work or result shown under the left hairline. */
+  /** Optional child work or result shown aligned with the row title. */
   children?: ReactNode;
   /** Wrap the row in a disclosure trigger when children exist. Defaults to true. */
   collapsible?: boolean;
@@ -50,9 +50,9 @@ export type SubagentProps = {
 };
 
 /**
- * One delegated subagent task as a flat Trace row with a fork icon. The row
- * follows Trace's status mark, running-title shimmer, trailing meta/action and
- * collapsible child work contract.
+ * One delegated subagent task as a flat Trace row with a semantic fork icon.
+ * The row follows Trace's text-only row, running-title shimmer, trailing
+ * meta/action and collapsible child work contract.
  */
 export function Subagent({
   title,

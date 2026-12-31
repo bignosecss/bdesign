@@ -13,6 +13,8 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
+  WorkLog,
+  type WorkLogStatus,
 } from "@pterosaurscannotfly/bdesign-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Copy } from "../i18n/messages";
@@ -54,6 +56,25 @@ function AssistantTurn({
     id: `${message.id}-step-${index}`,
     text: step,
   }));
+  const reasoningCount = meta?.reasoningSteps?.length ?? 0;
+  const toolCount = meta?.tools?.length ?? 0;
+  const hasWork = reasoningCount > 0 || toolCount > 0;
+  const workStatus: WorkLogStatus =
+    message.status === "error" ? "error" : thinking ? "running" : "done";
+  const durationSeconds = Math.max(1, Math.round((meta?.durationMs ?? 3000) / 1000));
+  const workTitle =
+    workStatus === "running"
+      ? copy.work.thinking
+      : workStatus === "error"
+        ? copy.work.failed
+        : copy.work.worked(copy.work.duration(durationSeconds));
+  const workMeta = workStatus === "running" ? undefined : copy.work.meta(reasoningCount, toolCount);
+  const workAnnouncement =
+    workStatus === "running"
+      ? copy.work.announceRunning
+      : workStatus === "error"
+        ? copy.work.announceFailed
+        : copy.work.announceDone;
 
   return (
     <Message
@@ -64,7 +85,7 @@ function AssistantTurn({
       errorLabel={copy.responseFailed}
       onRetry={message.status === "error" ? onRegenerate : undefined}
       actions={
-        <>
+        <div className="-ms-1.5 flex items-center gap-1 pointer-coarse:ms-0">
           <Tooltip>
             <TooltipTrigger
               closeOnClick={false}
@@ -103,28 +124,38 @@ function AssistantTurn({
               <TooltipContent>{copy.regenerate}</TooltipContent>
             </Tooltip>
           ) : null}
-        </>
+        </div>
       }
     >
       <div className="flex w-full min-w-0 flex-col gap-2">
-        {reasoningSteps && reasoningSteps.length > 0 ? (
-          <Reasoning
-            title={thinking ? copy.reasoning.thinking : copy.reasoning.done}
-            status={thinking ? "thinking" : "done"}
-            steps={reasoningSteps}
-            streaming={false}
-          />
-        ) : null}
-        {meta?.tools?.map((tool) => (
-          <ToolCall
-            key={tool.id}
-            title={tool.title}
-            status={thinking ? "running" : "done"}
-            className="max-w-full"
+        {hasWork ? (
+          <WorkLog
+            status={workStatus}
+            title={workTitle}
+            meta={workMeta}
+            announcement={workAnnouncement}
           >
-            <p className="text-body-sm text-content-secondary">{tool.detail}</p>
-          </ToolCall>
-        ))}
+            {reasoningSteps && reasoningSteps.length > 0 ? (
+              <Reasoning
+                title={copy.work.reasoning}
+                preview={meta?.reasoningSteps?.[0]}
+                status={thinking ? "thinking" : "done"}
+                steps={reasoningSteps}
+                streaming={false}
+              />
+            ) : null}
+            {meta?.tools?.map((tool) => (
+              <ToolCall
+                key={tool.id}
+                title={tool.title}
+                status={thinking ? "running" : "done"}
+                className="max-w-full"
+              >
+                <p className="text-body-md text-content-secondary">{tool.detail}</p>
+              </ToolCall>
+            ))}
+          </WorkLog>
+        ) : null}
         {streaming || message.text.length > 0 ? (
           <Markdown
             streaming={streaming}
@@ -139,7 +170,7 @@ function AssistantTurn({
         {!streaming && meta?.sources && meta.sources.length > 0 ? (
           <Sources
             label={copy.sourcesLabel}
-            heading={copy.sourcesHeading(meta.sources.length)}
+            heading={copy.sourcesHeading}
             summary={copy.sourcesSummary(meta.sources.length)}
             items={meta.sources}
           />

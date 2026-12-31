@@ -14,6 +14,8 @@ export type AssistantMeta = {
   tools?: ToolActivity[];
   sources?: SourceItem[];
   citations?: Record<string, MarkdownCitation>;
+  /** Completed work duration in milliseconds, used by the work log summary. */
+  durationMs?: number;
 };
 
 export type ChatMessage = {

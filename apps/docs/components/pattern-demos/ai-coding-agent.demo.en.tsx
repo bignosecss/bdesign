@@ -11,6 +11,7 @@ import { PromptInput } from "@bdesign-react/PromptInput";
 import { Reasoning } from "@bdesign-react/Reasoning";
 import { Terminal } from "@bdesign-react/Terminal";
 import { ToolTimeline, type ToolTimelineItem } from "@bdesign-react/ToolTimeline";
+import { WorkLog } from "@bdesign-react/WorkLog";
 import { useEffect, useState } from "react";
 import {
   ScenarioStage,
@@ -23,7 +24,6 @@ export const CodingAgent = () => {
   const controller = useScriptedScenario(TRANSITIONS);
   const [value, setValue] = useState("");
   const [branch, setBranch] = useState<"approved" | "denied" | null>(null);
-  const [reasoningOpen, setReasoningOpen] = useState(false);
   const step = controller.step;
   const finished = step >= TRANSITIONS.length;
   const thinking = step === 1;
@@ -36,11 +36,6 @@ export const CodingAgent = () => {
   useEffect(() => {
     setBranch(null);
   }, [controller.run]);
-
-  useEffect(() => {
-    if (step === 1) setReasoningOpen(true);
-    if (step === 2) setReasoningOpen(false);
-  }, [controller.run, step]);
 
   const decide = (next: "approved" | "denied") => {
     if (controller.gate !== "approve-plan") return;
@@ -123,13 +118,10 @@ export const CodingAgent = () => {
               <Message from="assistant" label="Agent work">
                 <div className="flex w-full flex-col gap-3">
                   <Reasoning
-                    title={
-                      thinking ? "Thinking through the sync banner" : "Thought for 3\u00a0seconds"
-                    }
+                    title="Thought"
+                    preview="Check where the failed banner lives and whether a retry callback already exists."
                     status={thinking ? "thinking" : "done"}
                     streaming={false}
-                    open={reasoningOpen}
-                    onOpenChange={setReasoningOpen}
                     steps={
                       thinking
                         ? [
@@ -182,29 +174,30 @@ export const CodingAgent = () => {
                     />
                   ) : null}
                   {showWork ? (
-                    <>
-                      <ToolTimeline
-                        label="File work"
-                        heading={
-                          tested
+                    <WorkLog
+                      status={finished ? "done" : "running"}
+                      title={
+                        finished
+                          ? "Worked for 3s"
+                          : tested
                             ? "Edited 2 files"
                             : step >= 5
                               ? "Editing file 2 of 2"
                               : "Editing file 1 of 2"
-                        }
-                        className="max-w-md"
-                        items={timelineItems}
-                      />
+                      }
+                      announcement={finished ? "Work completed" : "Editing files"}
+                      className="max-w-md"
+                    >
+                      <ToolTimeline label="File work" items={timelineItems} />
                       {step >= 5 ? (
                         <Terminal
                           label="Test run"
                           command="pnpm test src/sync"
                           status={tested ? "done" : "running"}
                           output={tested ? TEST_OUTPUT_FULL : TEST_OUTPUT_PARTIAL}
-                          className="max-w-md"
                         />
                       ) : null}
-                    </>
+                    </WorkLog>
                   ) : null}
                 </div>
               </Message>

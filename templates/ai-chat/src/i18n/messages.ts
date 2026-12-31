@@ -121,10 +121,18 @@ const en = {
     { id: "medium", label: "Medium" },
     { id: "high", label: "High" },
   ],
-  reasoning: {
+  work: {
     thinking: "Thinking",
-    done: "Reasoning",
-    error: "Reasoning failed",
+    reasoning: "Thought",
+    worked: (duration: string) => `Worked for ${duration}`,
+    failed: "Failed",
+    stopped: "Stopped",
+    duration: (seconds: number) => `${seconds}s`,
+    meta: (reasoningCount: number, toolCount: number) =>
+      `${reasoningCount} ${reasoningCount === 1 ? "thought" : "thoughts"} · ${toolCount} ${toolCount === 1 ? "tool" : "tools"}`,
+    announceRunning: "Work started",
+    announceDone: "Work completed",
+    announceFailed: "Work failed",
   },
   messageLabels: {
     user: "Your message",
@@ -134,7 +142,7 @@ const en = {
   responseFailed: "Response failed",
   retry: "Retry",
   sourcesLabel: "Cited sources",
-  sourcesHeading: (count: number) => `Used ${count} source${count === 1 ? "" : "s"}`,
+  sourcesHeading: "Sources",
   sourcesSummary: (count: number) => `${count} source${count === 1 ? "" : "s"}`,
   scrollLabel: "Conversation",
   railLabel: "Conversation message minimap",
@@ -285,10 +293,18 @@ const zh: Copy = {
     { id: "medium", label: "中" },
     { id: "high", label: "高" },
   ],
-  reasoning: {
-    thinking: "思考中",
-    done: "思考过程",
-    error: "思考失败",
+  work: {
+    thinking: "正在思考",
+    reasoning: "思考",
+    worked: (duration: string) => `已完成，用时 ${duration}`,
+    failed: "处理失败",
+    stopped: "已停止",
+    duration: (seconds: number) => `${seconds} 秒`,
+    meta: (reasoningCount: number, toolCount: number) =>
+      `${reasoningCount} 段思考 · ${toolCount} 个工具`,
+    announceRunning: "开始处理",
+    announceDone: "处理完成",
+    announceFailed: "处理失败",
   },
   messageLabels: {
     user: "你的消息",
@@ -298,7 +314,7 @@ const zh: Copy = {
   responseFailed: "生成失败",
   retry: "重试",
   sourcesLabel: "引用来源",
-  sourcesHeading: (count) => `引用了 ${count} 个来源`,
+  sourcesHeading: "来源",
   sourcesSummary: (count) => `${count} 个来源`,
   scrollLabel: "对话",
   railLabel: "对话消息迷你地图",

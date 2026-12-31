@@ -169,7 +169,7 @@
     "keyboard": ["列表本身不可聚焦；条目标题与状态按文档顺序被朗读。"],
     "semantics": [
       "使用有序列表 ol，label 提供无障碍名称。",
-      "heading 以 aria-live=polite 播报计数；每行的裸状态图标为 aria-hidden，状态通过 sr-only 补全。"
+      "heading 以 aria-live=polite 播报计数；每行为纯文本，状态通过 sr-only 补全。"
     ]
   },
   "Confirmation": {
@@ -293,7 +293,18 @@
     ],
     "semantics": [
       "触发按钮暴露 aria-expanded；标题带读屏状态后缀（Queued、Running、Done 或 Error）。",
-      "扁平行不增加卡片地标；状态图标与装饰图标为 aria-hidden；折叠时面板离开 DOM。"
+      "扁平行不增加卡片地标；传入的语义图标为 aria-hidden；折叠时面板离开 DOM。"
+    ]
+  },
+  "WorkLog": {
+    "keyboard": [
+      "可折叠时头部是 disclosure 按钮，Enter 与 Space 切换展开或折叠；error 与 stopped 状态的头部为不可聚焦的静态行。",
+      "自动收起不会在焦点位于工作内容内时触发；内部工作行保留各自的可聚焦顺序。"
+    ],
+    "semantics": [
+      "头部为纯文本：按顺序朗读标题与可选 meta；状态来自标题、文案与 sr-only 状态词，而不是前置图标。",
+      "可选 announcement 渲染在 sr-only role=status aria-live=polite 区域，只播报非计时状态短语；不播报每秒计时或推理正文。",
+      "内容体是扁平的 WorkLog 工作行；折叠后面板离开 DOM。"
     ]
   },
   "Reasoning": {
@@ -329,7 +340,7 @@
       "展开后每条来源按引用顺序是一个链接停靠点；Tab 依次经过列表。"
     ],
     "semantics": [
-      "Trace disclosure 暴露 aria-expanded；折叠行朗读标题或 Used N sources，并带装饰性 globe 图标。",
+      "Trace disclosure 暴露 aria-expanded；折叠行朗读标题或 Used N sources，不带前置图标。",
       "展开的有序列表由 label 命名；数字标记为 aria-hidden；链接文本是来源标题，域名位于链接旁边的正文中。"
     ]
   },

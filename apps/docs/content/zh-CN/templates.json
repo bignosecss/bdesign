@@ -4,7 +4,7 @@
     "card": {
       "name": "AI Chat",
       "tagline": "用对话组件拼出的完整聊天工作区。",
-      "description": "多会话侧栏、脚本化流式回答、思考过程、工具调用、引用来源、KaTeX 公式、Mermaid 图表、Shiki 高亮代码、带 Tooltip 的图标操作与 MessageRail 迷你地图——每个可见控件都来自 bdesign-react。",
+      "description": "多会话侧栏、脚本化流式回答、折叠式 WorkLog（思考与工具调用）、引用来源、KaTeX 公式、Mermaid 图表、Shiki 代码高亮、带 Tooltip 的图标操作与 MessageRail 迷你地图——每个可见控件都来自 bdesign-react。",
       "features": [
         "会话的新建、重命名、删除与重置保存在 localStorage",
         "可编辑的排队消息、停止、重新生成与模拟附件",
@@ -55,6 +55,7 @@
       "markdown",
       "code-block",
       "reasoning",
+      "work-log",
       "tool-call",
       "sources",
       "suggestion",

@@ -45,7 +45,6 @@ const DEFAULT_LABELS: Record<TestResultStatus, string> = {
 };
 
 function iconTone(status: TestResultStatus) {
-  if (status === "passed") return "text-success-base";
   if (status === "failed") return "text-error-base";
   if (status === "running") return "text-content-secondary";
   return "text-content-tertiary";
@@ -132,7 +131,7 @@ function StatusIcon({ status }: { status: TestResultStatus }) {
 
 /**
  * A flat ordered list of test results with optional heading, summary and
- * rerun action. Each row pairs a bare status icon and screen-reader status
+ * rerun action. Each row pairs a muted status glyph and screen-reader status
  * word with the test name, duration and optional failure output.
  */
 export function TestResults({
@@ -197,7 +196,7 @@ export function TestResults({
                 ) : null}
               </div>
               {item.failure ? (
-                <div className="ml-6 min-w-0 rounded-md border-l border-error-base pl-2.5 font-mono text-caption text-error-base wrap-anywhere whitespace-pre-wrap">
+                <div className="ml-6 min-w-0 font-mono text-caption text-error-base wrap-anywhere whitespace-pre-wrap">
                   {item.failure}
                 </div>
               ) : null}

@@ -62,7 +62,7 @@ test.describe("docs information architecture", () => {
       "/docs/patterns/feedback/",
     );
     const aiElements = sidebar.getByRole("list", { name: "AI Elements" });
-    await expect(aiElements.getByRole("link")).toHaveCount(33);
+    await expect(aiElements.getByRole("link")).toHaveCount(34);
     expect(await aiElements.getByRole("link").allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
     for (const name of CONVERSATION_COMPONENTS) {
       const link = aiElements.getByRole("link", { name, exact: true });
@@ -660,7 +660,7 @@ test.describe("docs information architecture", () => {
     await expect(page.locator("#components")).toBeVisible();
 
     const entries = main.locator("[data-registry-entry]");
-    await expect(entries).toHaveCount(57);
+    await expect(entries).toHaveCount(58);
     const detail = main.locator("[data-registry-detail]");
     await expect(detail).toHaveAttribute("data-registry-detail", "button");
     await expect(detail.getByRole("heading", { level: 3, name: "Button" })).toBeVisible();
@@ -1243,13 +1243,13 @@ test.describe("docs information architecture", () => {
     await expect(page.getByRole("button", { name: "Stop generating" }).first()).toBeVisible();
   });
 
-  test("AI Elements lists 33 flat Conversation component pages", async ({ page }) => {
+  test("AI Elements lists 34 flat Conversation component pages", async ({ page }) => {
     await page.goto("/docs/components/streaming-text/", { waitUntil: "networkidle" });
 
     const sidebar = page.getByRole("navigation", { name: en.sidebar.navAria, exact: true });
     const aiElements = sidebar.getByRole("list", { name: "AI Elements" });
     const links = aiElements.getByRole("link");
-    await expect(links).toHaveCount(33);
+    await expect(links).toHaveCount(34);
     expect(await links.allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
     const hrefs = await links.evaluateAll((items) =>
       items.map((item) => item.getAttribute("href")),
@@ -1507,7 +1507,7 @@ test.describe("Chinese docs structure", () => {
       "/zh/docs/patterns/feedback/",
     );
     const aiElements = sidebar.getByRole("list", { name: "AI 元素" });
-    await expect(aiElements.getByRole("link")).toHaveCount(33);
+    await expect(aiElements.getByRole("link")).toHaveCount(34);
     expect(await aiElements.getByRole("link").allInnerTexts()).toEqual(CONVERSATION_COMPONENTS);
     const aiPatterns = sidebar.getByRole("list", { name: "AI 场景" });
     await expect(aiPatterns.getByRole("link")).toHaveCount(19);
@@ -1722,7 +1722,7 @@ test.describe("Chinese docs structure", () => {
     await expect(setup).toHaveAttribute("href", "/zh/docs/getting-started/#cli-install");
     await expect(main.getByRole("heading", { level: 2, name: "组件命令" })).toBeVisible();
     await expect(main.getByLabel("筛选")).toBeVisible();
-    await expect(main.locator("[data-registry-entry]")).toHaveCount(57);
+    await expect(main.locator("[data-registry-entry]")).toHaveCount(58);
     const detail = main.locator("[data-registry-detail]");
     await expect(detail).toHaveAttribute("data-registry-detail", "button");
     await expect(detail.locator("[data-registry-command]")).toHaveText(

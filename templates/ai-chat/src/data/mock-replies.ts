@@ -365,5 +365,6 @@ export function replyToMeta(reply: MockReply, locale: Locale): AssistantMeta {
     tools: reply.tools,
     sources: reply.sources,
     citations: reply.sources ? citationsFor(reply.sources, locale) : undefined,
+    durationMs: 3000,
   };
 }

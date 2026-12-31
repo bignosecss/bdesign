@@ -198,7 +198,7 @@
     ],
     "semantics": [
       "Uses an ordered list ol; label provides the accessible name.",
-      "heading is announced as a count with aria-live=polite; each row's bare status mark is aria-hidden and its status is completed via sr-only."
+      "heading is announced as a count with aria-live=polite; rows are text-only and their status is completed via sr-only."
     ]
   },
   "Confirmation": {
@@ -322,7 +322,18 @@
     ],
     "semantics": [
       "The trigger exposes aria-expanded; the title includes a screen-reader status suffix (Queued, Running, Done or Error).",
-      "The flat row adds no card landmark; the status mark and decorative icon are aria-hidden and the panel leaves the DOM when collapsed."
+      "The flat row adds no card landmark; any provided semantic icon is aria-hidden and the panel leaves the DOM when collapsed."
+    ]
+  },
+  "WorkLog": {
+    "keyboard": [
+      "When expandable, the header is a disclosure button; Enter and Space toggle the body, while error and stopped headers are static and not focusable.",
+      "Automatic collapse never runs while focus is inside the work body; child rows keep their own focus order."
+    ],
+    "semantics": [
+      "The header is text-only: the title and optional meta are read in order; state comes from the title, copy and sr-only status words rather than a leading icon.",
+      "The optional announcement renders in an sr-only role=status aria-live=polite region for non-ticking state phrases; per-second timers and reasoning text are not announced.",
+      "The body is a flat list of work rows; when collapsed its panel leaves the DOM."
     ]
   },
   "Reasoning": {
@@ -360,7 +371,7 @@
       "When expanded, each source is a single link stop in citation order; Tab moves through the list."
     ],
     "semantics": [
-      "The Trace disclosure exposes aria-expanded; the collapsed row reads the heading or Used N sources with a decorative globe icon.",
+      "The Trace disclosure exposes aria-expanded; the collapsed row reads the heading or Used N sources with no leading icon.",
       "The expanded ordered list is named by label; numeric markers are aria-hidden; link text is the source title and the domain sits beside it outside the link."
     ]
   },

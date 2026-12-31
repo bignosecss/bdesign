@@ -226,6 +226,7 @@ function AppContent() {
           conversationId,
           messageId: message.id,
           status: "complete",
+          durationMs: Math.max(1000, Date.now() - message.createdAt),
         });
         const next = queuedRef.current[conversationId]?.[0];
         if (!next) return;

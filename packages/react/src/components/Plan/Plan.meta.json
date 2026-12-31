@@ -3,7 +3,7 @@
   "category": "Conversation",
   "status": "stable",
   "since": "0.7.0",
-  "description": "有序的计划步骤列表：复用扁平 Trace 行展示进度摘要与运行中标题 shimmer，展开后每步使用裸状态图标，不套卡片。",
+  "description": "有序的计划步骤列表：复用纯文本 Trace 行展示进度摘要；展开后每步使用弱化的状态标记而非绿色完成对勾，不套卡片。",
   "whenToUse": "Agent 在动手前或执行中列出分步计划，需要让读者看到每步状态和整体进度摘要时。",
   "whenNotToUse": [
     {
@@ -21,10 +21,10 @@
   ],
   "variants": {},
   "states": {
-    "queued": "全部等待或尚未开始：摘要行显示裸时钟图标，摘要显示已完成步数。",
-    "running": "至少一步执行中：摘要行显示裸旋转弧与标题 shimmer，对应步骤显示裸旋转弧。",
-    "done": "全部步骤完成：摘要行切换为裸对勾图标，摘要显示全部完成。",
-    "error": "任一步骤失败：摘要行与失败步骤使用裸三角感叹号及 error 色，失败步骤保留在列表中。",
+    "queued": "等待：摘要行为纯文本，步骤状态标记使用 content.tertiary。",
+    "running": "至少一步执行中：摘要行标题带 shimmer，对应步骤显示状态标记与旋转弧。",
+    "done": "完成：摘要行保持纯文本，不显示完成对勾；步骤状态标记使用 content.tertiary。",
+    "error": "任一步骤失败：摘要行标题使用 error 色，失败步骤显示 error 色与状态标记，失败步骤保留在列表中。",
     "collapsed": "默认展开；可通过摘要行的 disclosure 按钮折叠或由 open 控制。",
     "reduced-motion": "行入场位移、标题 shimmer 与状态弧立即静止，步骤与状态词保持可读。"
   },
@@ -44,7 +44,6 @@
     "--content-primary",
     "--content-secondary",
     "--content-tertiary",
-    "--success-base",
     "--error-base",
     "--focus-ring",
     "--rounded-md",

@@ -76,35 +76,34 @@ test.describe("pattern spacing and alignment", () => {
     await expect(page.getByRole("tooltip")).toHaveText("Copy code");
   });
 
-  test("Trace and ToolTimeline marks align to the content column", async ({ page }) => {
+  test("text-only Trace and ToolTimeline rows align to the content column", async ({ page }) => {
     await page.goto("/docs/patterns/ai/basic-answer/", { waitUntil: "networkidle" });
     const trace = page.locator("[data-trace]").first();
     await expect(trace).toBeVisible();
     await expect(page.locator("[data-markdown]").first()).toBeVisible();
+    await expect(trace.locator("[data-tool-status-mark]")).toHaveCount(0);
     const basic = await trace.evaluate((node) => {
-      const icon = node.querySelector("[data-tool-status-mark]") as HTMLElement;
       const markdown = document.querySelector("[data-markdown]") as HTMLElement;
       return {
-        iconLeft: icon.getBoundingClientRect().left,
         traceLeft: node.getBoundingClientRect().left,
         markdownLeft: markdown.getBoundingClientRect().left,
       };
     });
-    expect(basic.iconLeft).toBeCloseTo(basic.traceLeft, 1);
-    expect(basic.iconLeft).toBeCloseTo(basic.markdownLeft, 1);
+    expect(basic.traceLeft).toBeCloseTo(basic.markdownLeft, 1);
 
     await page.goto("/docs/patterns/ai/research-answer/", { waitUntil: "networkidle" });
+    await page.locator("[data-worklog] button").first().click();
     const list = page.locator('ol[aria-label="Research steps"]');
     await expect(list).toBeVisible();
     const timeline = await list.evaluate((node) => {
       const row = node.querySelector("li") as HTMLElement;
-      const mark = row.querySelector("span") as HTMLElement;
+      const title = row.firstElementChild as HTMLElement;
       return {
-        markLeft: mark.getBoundingClientRect().left,
+        titleLeft: title.getBoundingClientRect().left,
         rowLeft: row.getBoundingClientRect().left,
       };
     });
-    expect(timeline.markLeft).toBeCloseTo(timeline.rowLeft, 1);
+    expect(timeline.titleLeft).toBeCloseTo(timeline.rowLeft, 1);
   });
 
   test("long conversation reserves a compact rail gutter and aligns transcript with composer", async ({
@@ -126,7 +125,6 @@ test.describe("pattern spacing and alignment", () => {
         document.querySelector("[data-markdown]") as HTMLElement
       ).getBoundingClientRect();
       const trace = document.querySelector("[data-trace]") as HTMLElement;
-      const icon = trace.querySelector("[data-tool-status-mark]") as HTMLElement;
       const form = (document.querySelector("form") as HTMLElement).getBoundingClientRect();
       return {
         railWidth: railBox.width,
@@ -134,7 +132,7 @@ test.describe("pattern spacing and alignment", () => {
         regionLeft: regionBox.left,
         leftInset: markdownBox.left - scrollerBox.left,
         rightInset: scrollerBox.right - markdownBox.right,
-        iconLeft: icon.getBoundingClientRect().left,
+        titleLeft: trace.getBoundingClientRect().left,
         markdownLeft: markdownBox.left,
         formLeft: form.left,
         formRight: form.right,
@@ -146,7 +144,7 @@ test.describe("pattern spacing and alignment", () => {
     expect(metrics.railRight).toBeCloseTo(metrics.regionLeft, 1);
     expect(metrics.leftInset).toBeCloseTo(56, 1);
     expect(metrics.rightInset).toBeCloseTo(56, 1);
-    expect(metrics.iconLeft).toBeCloseTo(metrics.markdownLeft, 1);
+    expect(metrics.titleLeft).toBeCloseTo(metrics.markdownLeft, 1);
     expect(metrics.formLeft).toBeCloseTo(metrics.markdownLeft, 1);
     expect(metrics.formRight).toBeCloseTo(metrics.markdownRight, 1);
   });

@@ -208,7 +208,7 @@ test.describe("crawl and machine-readable endpoints", () => {
   });
 
   test(
-    "sitemap.xml lists exactly the 188 indexable URLs with en/zh-CN/x-default alternates",
+    "sitemap.xml lists exactly the 190 indexable URLs with en/zh-CN/x-default alternates",
     { tag: "@smoke" },
     async ({ request }) => {
       const response = await request.get("/sitemap.xml");
@@ -217,7 +217,7 @@ test.describe("crawl and machine-readable endpoints", () => {
       const xml = await response.text();
       const blocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => match[1] ?? "");
       expect(blocks).toHaveLength(LOGICAL_ROUTES.length * 2);
-      expect(blocks).toHaveLength(188);
+      expect(blocks).toHaveLength(190);
 
       const byLoc = new Map<string, string>();
       for (const block of blocks) {
@@ -245,7 +245,7 @@ test.describe("crawl and machine-readable endpoints", () => {
           expect(links, url).toHaveLength(3);
         }
       }
-      expect(byLoc.size).toBe(188);
+      expect(byLoc.size).toBe(190);
     },
   );
 

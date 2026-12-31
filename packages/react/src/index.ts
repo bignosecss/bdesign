@@ -55,3 +55,4 @@ export * from "./components/Sources";
 export * from "./components/StackTrace";
 export * from "./components/Terminal";
 export * from "./components/Trace";
+export * from "./components/WorkLog";

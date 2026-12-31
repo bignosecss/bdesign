@@ -3,7 +3,7 @@
   "category": "Conversation",
   "status": "stable",
   "since": "0.8.0",
-  "description": "扁平的测试结果列表：可选标题、摘要与重跑动作，每行裸状态图标 + sr-only 状态词、测试名、耗时与失败输出。",
+  "description": "扁平的测试结果列表：可选标题、摘要与重跑动作，每行弱化状态图标 + sr-only 状态词、测试名、耗时与失败输出。",
   "whenToUse": "Agent 运行测试后，用紧凑列表展示通过、失败、跳过与运行中的测试，并让失败详情在对应行下方展开。",
   "whenNotToUse": [
     {
@@ -21,11 +21,11 @@
   ],
   "variants": {},
   "states": {
-    "passed": "通过：裸对勾图标用 success 色，行名用 content.primary。",
-    "failed": "失败：裸 X 图标与测试名用 error 色，failure 输出左侧细线缩进显示。",
-    "skipped": "跳过：裸横线图标，测试名用次要色。",
+    "passed": "通过：弱化对勾图标使用 content.tertiary，测试名用 content.primary。",
+    "failed": "失败：X 图标与测试名用 error 色，failure 输出与测试名左对齐，不带左侧细线。",
+    "skipped": "跳过：弱化横线图标，测试名用次要色。",
     "running": "运行中：旋转弧播放；reduced motion 下静止，由状态词表达运行。",
-    "queued": "等待：裸时钟图标，测试名用次要色。",
+    "queued": "等待：弱化时钟图标，测试名用次要色。",
     "summary": "标题行显示可选 heading、summary 和尾部 action；没有这三者时不渲染标题行。",
     "reduced-motion": "旋转弧停止且无过渡动画，状态词与失败输出保持可见。"
   },
@@ -40,14 +40,11 @@
   "example": "<TestResults label=\"Test suite\" heading=\"Tests\" summary=\"1 passed · 1 failed\" items={[{ id: \"sync\", name: \"retries a failed sync\", status: \"passed\", duration: \"8ms\" }, { id: \"banner\", name: \"renders a sync banner\", status: \"failed\", duration: \"14ms\", failure: \"Expected ‘Saved’\" }]} />",
   "counterExample": "<TestResults label=\"\" items={[]} />（label 必填；失败详情只能放在对应行的 failure 中）",
   "tokens": [
-    "--border-default",
     "--error-base",
     "--surface-muted",
     "--content-primary",
     "--content-secondary",
     "--content-tertiary",
-    "--success-base",
-    "--error-base",
     "--focus-ring",
     "--rounded-md",
     "--font-mono",

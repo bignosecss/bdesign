@@ -3,7 +3,7 @@
   "category": "Conversation",
   "status": "stable",
   "since": "0.4.0",
-  "description": "共享扁平 Trace 行上的单次工具调用：折叠态给结论、展开态给证据；展开即时改变布局，只让 opacity / translate 动。",
+  "description": "共享扁平 Trace 行上的单次工具调用：默认纯文本，可选真实工具图标与行内摘要；折叠态给结论、展开态给证据，展开即时改变布局，只让 opacity / translate 动。",
   "whenToUse": "把一次工具调用收成可展开的一行，在对话里保留 input / output 证据而不倾倒原始 JSON。",
   "whenNotToUse": [
     {
@@ -21,43 +21,38 @@
   ],
   "variants": {},
   "states": {
-    "queued": "等待执行：裸时钟图标，状态名经 sr-only 补全。",
-    "running": "执行中：旋转弧播放且标题带 shimmer，状态名经 sr-only 补全。",
-    "done": "完成：裸对勾图标。",
-    "error": "失败：裸警示三角与 error 色标题。",
-    "collapsed": "默认折叠，只显示标题、状态、meta 与 chevron。",
-    "expanded": "展开内容缩进在左侧细线下，只有 opacity / translate 过渡。",
+    "queued": "等待执行：标题使用次要色，状态名经 sr-only 补全；不渲染默认状态图标。",
+    "running": "执行中：标题带 shimmer，状态名经 sr-only 补全。",
+    "done": "完成：标题保持次要色，不渲染完成对勾。",
+    "error": "失败：标题使用 error-base，状态名经 sr-only 补全。",
+    "collapsed": "默认折叠，只显示标题、可选 summary、meta 与 chevron。",
+    "expanded": "展开内容与标题左对齐（无 icon 时不缩进），只有 opacity / translate 过渡。",
     "reduced-motion": "chevron 旋转与面板淡入位移立即完成，shimmer 静止。"
   },
   "limits": {
     "layout": "展开即时改变布局，不得对 height / grid-template 做过渡。",
-    "titleRow": "标题单行省略；完整标题与状态仍可被辅助技术读取。",
-    "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除。"
+    "titleRow": "标题单行省略；可选 summary 在圆点后显示并截断；完整标题、摘要与状态仍可被辅助技术读取。",
+    "panel": "面板通过 overflow-hidden 裁切，关闭时从 DOM 移除；正文与标题文字左对齐。",
+    "icon": "icon 仅用于真实工具/技能图标，不提供 sparkle、brain 或完成对勾等默认装饰。"
   },
   "aliases": ["tool-call line", "function-call line", "tool line"],
   "replaces": ["手写 details/summary 工具调用"],
   "example": "<ToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>…</ToolCall>",
   "counterExample": "<ToolCall title=\"Searched the web\" status=\"running\">…</ToolCall> 嵌套在 ToolTimeline 中（两者只选其一）",
   "tokens": [
-    "--surface-muted",
-    "--border-default",
     "--content-primary",
     "--content-secondary",
     "--content-tertiary",
-    "--success-base",
     "--error-base",
     "--focus-ring",
     "--rounded-md",
-    "--text-caption",
-    "--text-label-sm",
+    "--text-body-md",
     "--text-body-sm",
     "--motion-state-change-duration",
     "--motion-state-change-timing-function",
     "--motion-row-in-duration",
     "--motion-row-in-timing-function",
     "--motion-shimmer-duration",
-    "--motion-shimmer-timing-function",
-    "--motion-spin-duration",
-    "--motion-spin-timing-function"
+    "--motion-shimmer-timing-function"
   ]
 }

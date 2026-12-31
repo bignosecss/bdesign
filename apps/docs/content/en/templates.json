@@ -4,7 +4,7 @@
     "card": {
       "name": "AI Chat",
       "tagline": "A complete chat workspace built from the conversation components.",
-      "description": "Multi-conversation sidebar, streaming scripted answers, reasoning traces, tool calls, cited sources, KaTeX math, Mermaid diagrams, Shiki-highlighted code, tooltip-backed icon actions and a MessageRail minimap — every visible control comes from bdesign-react.",
+      "description": "Multi-conversation sidebar, streaming scripted answers, a folded WorkLog for reasoning and tool calls, cited sources, KaTeX math, Mermaid diagrams, Shiki-highlighted code, tooltip-backed icon actions and a MessageRail minimap — every visible control comes from bdesign-react.",
       "features": [
         "Conversations, rename, delete and reset persisted in localStorage",
         "Editable queued follow-ups, stop, regenerate and mock attachments",
@@ -55,6 +55,7 @@
       "markdown",
       "code-block",
       "reasoning",
+      "work-log",
       "tool-call",
       "sources",
       "suggestion",

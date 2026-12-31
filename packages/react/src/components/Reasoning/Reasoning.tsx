@@ -26,8 +26,10 @@ export type ReasoningStep = {
 export type ReasoningProps = {
   /** Visible heading describing the reasoning state, e.g. "Thinking" or "Thought for 4 seconds". Required. */
   title: string;
-  /** Reasoning status: thinking keeps the spinner; done and error stop it. Defaults to "thinking". */
+  /** Reasoning status: thinking shimmers the title; done and error stop it. Defaults to "thinking". */
   status?: ReasoningStatus;
+  /** Optional one-line preview shown after the title, e.g. the first sentence or latest thought. */
+  preview?: string;
   /** Ordered reasoning steps rendered in the collapsible panel. */
   steps?: ReasoningStep[];
   /** Free-form reasoning copy rendered when steps are omitted. */
@@ -52,14 +54,14 @@ const TRACE_STATUS: Record<ReasoningStatus, "running" | "done" | "error"> = {
 };
 
 /**
- * Collapsible reasoning copy shown while a model thinks. The body reveals
- * ordered steps or free-form text with a trailing caret while streaming; the
- * flat Trace row supplies the accessible disclosure, running shimmer and
- * status glyph.
+ * Collapsible reasoning copy shown while a model thinks. The compact row is
+ * text-only: title, optional preview, and chevron; the body reveals ordered
+ * steps or free-form text with a trailing caret while streaming.
  */
 export function Reasoning({
   title,
   status = "thinking",
+  preview,
   steps,
   children,
   streaming,
@@ -98,6 +100,7 @@ export function Reasoning({
     <Trace
       ref={ref}
       title={title}
+      summary={preview}
       status={TRACE_STATUS[status]}
       defaultOpen={defaultOpen}
       open={open}

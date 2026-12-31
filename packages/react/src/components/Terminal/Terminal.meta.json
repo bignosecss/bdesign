@@ -21,10 +21,10 @@
   ],
   "variants": {},
   "states": {
-    "queued": "等待执行：标题行状态点为中性圆点，状态词默认 Queued。",
-    "running": "执行中：旋转弧播放，状态词默认 Running；可配合 streaming 显示光标。",
-    "done": "完成：状态标记切换为对勾，状态词默认 Done。",
-    "error": "失败：状态点切换为 error 色，状态词默认 Error。",
+    "queued": "等待执行：标题使用次要色，状态词默认 Queued，不渲染状态图标。",
+    "running": "执行中：标题带 shimmer，状态词默认 Running；可配合 streaming 显示光标。",
+    "done": "完成：标题保持次要色，状态词默认 Done，不渲染完成对勾。",
+    "error": "失败：标题使用 error-base，状态词默认 Error。",
     "copy": "复制命令：图标按钮通过 Tooltip 与 role=status 反馈成功或失败；成功切换对勾与 accent 色，失败显示错误图标与 error 色，失败不禁用。",
     "reduced-motion": "光标闪烁与状态过渡移除，命令、输出和状态词保持可见。"
   },

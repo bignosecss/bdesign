@@ -8,6 +8,7 @@ const NEW_COMPONENTS = [
   "sources",
   "terminal",
   "trace",
+  "work-log",
 ] as const;
 
 const NEW_PATTERNS = ["basic-answer", "coding-agent", "composer"] as const;
@@ -84,6 +85,45 @@ test.describe("new Conversation components", () => {
         }).length,
     );
     expect(running).toBe(0);
+  });
+
+  test("WorkLog opens while running, folds completed work and keeps failures static", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/work-log/", { waitUntil: "networkidle" });
+    const preview = demo(page, "WorkLogStates");
+    await preview.scrollIntoViewIfNeeded();
+
+    const running = preview.locator('[data-worklog][data-status="running"]');
+    const runningTrigger = running.locator("button").first();
+    await expect(runningTrigger).toHaveAttribute("aria-expanded", "true");
+    await expect(running).toContainText("Running pnpm test src/retry");
+    expect(
+      await runningTrigger.evaluate((node) => {
+        const first = node.firstElementChild as HTMLElement | null;
+        return { tag: first?.tagName, text: first?.textContent ?? "" };
+      }),
+    ).toEqual({ tag: "SPAN", text: "Running pnpm test src/retry" });
+    await expect(running).toContainText(
+      "Check the API's current paging and error conventions first.",
+    );
+    expect(await running.locator("[data-tool-status-mark]").count()).toBe(0);
+
+    const done = preview.locator('[data-worklog][data-status="done"]');
+    const doneTrigger = done.locator("button").first();
+    await expect(doneTrigger).toHaveAttribute("aria-expanded", "false");
+    await expect(doneTrigger).toHaveAccessibleName(/Worked for 3s/);
+    await expect(done).not.toContainText("docs/api-reference.md");
+    expect(await done.locator("[data-tool-status-mark]").count()).toBe(0);
+
+    const error = preview.locator('[data-worklog][data-status="error"]');
+    await expect(error).toContainText("Failed after 2s");
+    await expect(error).toContainText("Expected 2 retries, received 3");
+    expect(await error.evaluate((node) => node.firstElementChild?.tagName)).toBe("DIV");
+
+    const stopped = preview.locator('[data-worklog][data-status="stopped"]');
+    await expect(stopped).toContainText("Stopped after 2s");
+    expect(await stopped.evaluate((node) => node.firstElementChild?.tagName)).toBe("DIV");
   });
 
   test("Plan renders ordered steps, statuses, summaries and collapses from the keyboard", async ({

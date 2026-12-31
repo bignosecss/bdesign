@@ -52,6 +52,7 @@ export const demoMapEn: Record<string, () => Promise<DemoModule>> = {
   ToolCall: () => import("../../../packages/react/src/components/ToolCall/ToolCall.demo.en"),
   ToolTimeline: () => import("../../../packages/react/src/components/ToolTimeline/ToolTimeline.demo.en"),
   Trace: () => import("../../../packages/react/src/components/Trace/Trace.demo.en"),
+  WorkLog: () => import("../../../packages/react/src/components/WorkLog/WorkLog.demo.en"),
   Menu: () => import("../../../packages/react/src/components/Menu/Menu.demo.en"),
   Sidebar: () => import("../../../packages/react/src/components/Sidebar/Sidebar.demo.en"),
   Tabs: () => import("../../../packages/react/src/components/Tabs/Tabs.demo.en"),

@@ -34,6 +34,7 @@ export function MessageScroller({
 }: MessageScrollerProps) {
   const innerRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(stickToBottom);
   // True while a smooth jump is travelling to the bottom: the post-render sticky
   // effect must not snap scrollTop and cancel the smooth scroll, and intermediate
@@ -61,6 +62,25 @@ export function MessageScroller({
     node.scrollTop = node.scrollHeight;
     lastScrollTopRef.current = node.scrollTop;
   });
+
+  // Layout can also change without a render: async content (math, diagrams),
+  // font loading or the composer's measured inset moving the content padding.
+  // Re-pin when either the content or the viewport box resizes while stuck.
+  useEffect(() => {
+    const node = scrollRef.current;
+    const content = contentRef.current;
+    if (!stickToBottom || !node || !content || typeof ResizeObserver === "undefined") {
+      return;
+    }
+    const observer = new ResizeObserver(() => {
+      if (!stickRef.current || jumpingRef.current) return;
+      node.scrollTop = node.scrollHeight;
+      lastScrollTopRef.current = node.scrollTop;
+    });
+    observer.observe(content, { box: "border-box" });
+    observer.observe(node, { box: "border-box" });
+    return () => observer.disconnect();
+  }, [stickToBottom]);
 
   const handleScroll = () => {
     const node = scrollRef.current;
@@ -168,7 +188,9 @@ export function MessageScroller({
         onTouchMove={stopJump}
         className="min-h-0 flex-1 overflow-y-auto p-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring"
       >
-        <div className="flex flex-col gap-3 pb-[var(--chat-composer-inset,0px)]">{children}</div>
+        <div ref={contentRef} className="flex flex-col gap-3 pb-[var(--chat-composer-inset,0px)]">
+          {children}
+        </div>
       </div>
       {stickToBottom ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-[calc(var(--chat-composer-inset,0px)+0.5rem)] flex justify-center">

@@ -370,7 +370,7 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
   "Reasoning": [
     {
       "name": "ReasoningSteps",
-      "code": "export const ReasoningSteps = () => {\n  const [open, setOpen] = useState(true);\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-1\">\n      <Reasoning\n        title=\"Thinking through the fix\"\n        status=\"thinking\"\n        open={open}\n        onOpenChange={setOpen}\n        steps={[\n          {\n            id: \"hook\",\n            text: \"The failure banner already receives the failed sync state.\",\n          },\n          {\n            id: \"retry\",\n            text: \"The hook exposes a retry callback, so the banner can reuse it.\",\n          },\n        ]}\n      />\n      <Reasoning\n        title={\"Thought for 3\\u00a0seconds\"}\n        status=\"done\"\n        defaultOpen\n        steps={[\n          { id: \"reuse\", text: \"Reuse the existing retry callback without new request state.\" },\n          { id: \"test\", text: \"Add one test for the click path.\" },\n        ]}\n      />\n    </div>\n  );\n};"
+      "code": "export const ReasoningSteps = () => {\n  const [open, setOpen] = useState(true);\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-1\">\n      <Reasoning\n        title=\"Thinking through the fix\"\n        status=\"thinking\"\n        preview={\"Identify the failed banner state.\"}\n        open={open}\n        onOpenChange={setOpen}\n        steps={[\n          {\n            id: \"hook\",\n            text: \"The failure banner already receives the failed sync state.\",\n          },\n          {\n            id: \"retry\",\n            text: \"The hook exposes a retry callback, so the banner can reuse it.\",\n          },\n        ]}\n      />\n      <Reasoning\n        title={\"Thought for 3\\u00a0seconds\"}\n        status=\"done\"\n        preview={\"Reuse the existing retry callback.\"}\n        defaultOpen\n        steps={[\n          { id: \"reuse\", text: \"Reuse the existing retry callback without new request state.\" },\n          { id: \"test\", text: \"Add one test for the click path.\" },\n        ]}\n      />\n    </div>\n  );\n};"
     }
   ],
   "Sources": [
@@ -443,6 +443,12 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = {
     {
       "name": "TraceSteps",
       "code": "export const TraceSteps = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-1\">\n    <Trace title=\"Read the sync hook\" status=\"done\" meta=\"12 lines\" defaultOpen>\n      <p>\n        The hook already tracks pending and failed states, so the failure banner can call its retry\n        callback directly.\n      </p>\n    </Trace>\n    <Trace title=\"Running the sync tests\" status=\"running\" meta=\"2 suites\" />\n    <Trace title=\"Waiting to update the changelog\" status=\"queued\" />\n  </div>\n);"
+    }
+  ],
+  "WorkLog": [
+    {
+      "name": "WorkLogStates",
+      "code": "export const WorkLogStates = () => (\n  <div className=\"flex w-full max-w-lg flex-col gap-4\">\n    <WorkLog\n      status=\"running\"\n      title=\"Running pnpm test src/retry\"\n      meta=\"2s elapsed\"\n      announcement=\"Work started\"\n    >\n      <ReasoningRows />\n    </WorkLog>\n    <WorkLog status=\"done\" title=\"Worked for 3s\" meta=\"3 thoughts · 5 tools\">\n      <ReasoningRows />\n    </WorkLog>\n    <WorkLog status=\"error\" title=\"Failed after 2s\" meta=\"3 thoughts · 5 tools\">\n      <ReasoningRows />\n      <ToolCall\n        title=\"Run\"\n        summary=\"pnpm test src/retry\"\n        meta=\"1 failed\"\n        status=\"error\"\n        defaultOpen\n      >\n        <pre className=\"font-mono text-body-sm whitespace-pre-wrap\">\n          Expected 2 retries, received 3\n        </pre>\n      </ToolCall>\n    </WorkLog>\n    <WorkLog status=\"stopped\" title=\"Stopped after 2s\" meta=\"3 thoughts · 5 tools\">\n      <ReasoningRows />\n    </WorkLog>\n  </div>\n);"
     }
   ],
   "Menu": [

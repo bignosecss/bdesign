@@ -65,7 +65,9 @@ export function Composer({
     // Match the transcript text column at every width: MessageScroller p-2 (8px)
     // + column px-1 (4px) = 12px inset; fine-pointer rail gutters add 3rem on the
     // left and, from sm, the right. The shell therefore caps at 768 - 8 = 760px.
-    <ComposerLane className="mx-auto w-full max-w-[49rem] pt-0 pointer-fine:max-w-[55rem] pointer-fine:pl-[3.75rem] pointer-fine:sm:pr-[3.75rem]">
+    // Keep ComposerLane's default top padding: with MessageScroller's p-2 bottom
+    // gutter it gives the transcript 16px of clearance above the shell.
+    <ComposerLane className="mx-auto w-full max-w-[49rem] pointer-fine:max-w-[55rem] pointer-fine:pl-[3.75rem] pointer-fine:sm:pr-[3.75rem]">
       <PromptInput
         label={copy.composer.label}
         value={value}

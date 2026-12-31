@@ -659,7 +659,7 @@
     "counterExample": "<Message from=\"assistant\" state=\"error\" onRetry={retry}>…</Message> plus a separate Toast (keep the text and retry inline)",
     "limits": {
       "surface": "Draws no automatic bubble; compose Bubble when a surface is needed, and never wrap an assistant answer in Bubble.",
-      "actions": "The action bar stays mounted within its fixed row height; while hidden it is inert and removed from tab order.",
+      "actions": "The action bar uses an 8px top margin (mt-2) below the body, stays mounted within its fixed 28px row height; while hidden it is inert and removed from tab order.",
       "error": "A failure must not clear generated text; Retry must stay inline.",
       "label": "By default the accessible name follows the sender; label can override it."
     }
@@ -684,7 +684,7 @@
     ],
     "variants": {},
     "states": {
-      "stickToBottom": "Scrolls to the bottom automatically when a new message arrives or after a re-render; releases immediately when the user scrolls up with the wheel, swipes up on touch, or scrolls out of the 40px threshold.",
+      "stickToBottom": "Scrolls to the bottom automatically when a new message arrives or after a re-render; ResizeObserver also re-pins when content or the viewport resizes (including async content and composer inset changes); releases immediately when the user scrolls up with the wheel, swipes up on touch, or scrolls out of the 40px threshold.",
       "jump": "After leaving the bottom, the Jump to latest button is focusable and clickable; once back inside the threshold it becomes inert again and fades out.",
       "composer-inset": "Content bottom reserves var(--chat-composer-inset, 0px) for an overlay composer; with stickToBottom the Jump to latest offset adds 3rem and the button bottom moves up to match.",
       "reduced-motion": "Jump to latest scrolls with instant; the button fade transition is removed."
@@ -696,7 +696,8 @@
       "threshold": "Within 40px of the bottom counts as stuck to the bottom; scrolling up stops auto-follow.",
       "scrollbar": "Keep the native scrollbar; the scroll area is Tab-focusable with a focus-visible ring.",
       "inset": "Missing --chat-composer-inset is treated as 0px with no spacing change; Chat's overlay composer measures and writes the variable.",
-      "gutter": "Horizontal gutters belong on the scrolled content, never on the scroll container itself; the scrollport should reach the viewport edge so the native scrollbar sits at the window edge like a page scrollbar."
+      "gutter": "Horizontal gutters belong on the scrolled content, never on the scroll container itself; the scrollport should reach the viewport edge so the native scrollbar sits at the window edge like a page scrollbar.",
+      "resize": "With stickToBottom it observes the content border box and the scroll viewport; height changes from async content, fonts or the composer inset re-pin the view, and leaving the bottom releases it."
     }
   },
   "message-rail": {
@@ -828,7 +829,7 @@
     }
   },
   "tool-call": {
-    "description": "One tool call on a flat Trace line: the conclusion collapsed and the evidence expanded; expansion changes layout instantly and animates only opacity and translate.",
+    "description": "Single tool call on the shared flat Trace row: text-only by default with optional real tool icon and inline summary; collapsed gives the outcome, expanded gives evidence, layout changes immediately with only opacity/translate motion.",
     "registryDescription": "One tool call on a flat Trace row: conclusion collapsed, evidence expanded.",
     "whenToUse": "Collapsing a tool call into one expandable line that keeps input / output evidence in the conversation without dumping raw JSON.",
     "whenNotToUse": [
@@ -847,25 +848,26 @@
     ],
     "variants": {},
     "states": {
-      "queued": "Waiting to run: shows a bare clock icon; the status name is supplied through sr-only.",
-      "running": "Running: the spinning arc plays, the title carries shimmer, and the status name is supplied through sr-only.",
-      "done": "Done: shows a bare check icon.",
-      "error": "Failed: shows a bare alert triangle and the title uses the error colour.",
-      "collapsed": "Collapsed by default; shows only the title, status, meta, and chevron.",
-      "expanded": "The expanded content is indented under a left hairline; only opacity / translate transition.",
-      "reduced-motion": "The chevron rotation and panel fade and translation complete immediately; shimmer is static."
+      "queued": "Queued: title uses secondary ink and sr-only Queued; no default status icon.",
+      "running": "Running: title shimmers and sr-only Running completes the state.",
+      "done": "Done: title stays secondary with no completion check.",
+      "error": "Error: title uses error-base and sr-only Error.",
+      "collapsed": "Collapsed by default; shows title, optional summary, meta and chevron.",
+      "expanded": "Expanded content aligns with the title (no indent without an icon) with only opacity/translate motion.",
+      "reduced-motion": "Chevron rotation and panel fade/translate resolve immediately; shimmer is static."
     },
     "example": "<ToolCall title=\"Searched the web\" status=\"done\" meta=\"12 results\" defaultOpen>…</ToolCall>",
     "counterExample": "<ToolCall title=\"Searched the web\" status=\"running\">…</ToolCall> nested in ToolTimeline (choose one or the other)",
     "limits": {
-      "layout": "Expanding changes layout immediately; never transition height / grid-template.",
-      "titleRow": "The title truncates to one line; the full title and status remain available to assistive technology.",
-      "panel": "The panel clips with overflow-hidden and is removed from the DOM when closed."
+      "layout": "Expansion changes layout immediately; never transition height or grid-template.",
+      "titleRow": "Title truncates to one line; optional summary truncates after a dot; the full title, summary and state stay readable to assistive technology.",
+      "panel": "Panel clips with overflow-hidden and unmounts when closed; body text aligns with the title.",
+      "icon": "icon is only for a real tool/skill glyph — no sparkle, brain or completion-check decoration."
     }
   },
   "tool-timeline": {
-    "description": "Flat ordered tool rows: each row pairs a bare status icon or tool icon with its label, the running title carries shimmer, new rows enter with row-in, and there is no vertical rail or circular base.",
-    "registryDescription": "Flat ordered tool rows with bare status icons; new rows enter with row-in.",
+    "description": "Flat ordered tool log: text-only rows with optional real tool icons; the running row shimmers, done stays secondary, error uses error-base, new rows enter with row-in, with no status dots or vertical rails.",
+    "registryDescription": "Flat tool rows with optional real icons; new rows enter with row-in.",
     "whenToUse": "When one answer contains multiple tool calls that need progress and results in order, with a count heading.",
     "whenNotToUse": [
       {
@@ -883,20 +885,20 @@
     ],
     "variants": {},
     "states": {
-      "queued": "Waiting to run: bare clock icon; sr-only Queued suffix.",
-      "running": "Running: bare spinning arc and a bds-chat-shimmer-text title sweep; sr-only Running suffix.",
-      "done": "Done: bare check icon; sr-only Done suffix.",
-      "error": "Failed: bare alert triangle with an error-colored title; sr-only Error suffix.",
-      "icon": "A passed icon replaces the default status icon; status stays in data-status and the sr-only text.",
-      "heading": "When heading is passed, it renders as an aria-live=polite count label.",
-      "reduced-motion": "New-row row-in, title shimmer and status arc resolve instantly; titles and status words stay readable."
+      "queued": "Queued: title uses content.tertiary and sr-only Queued.",
+      "running": "Running: title uses the bds-chat-shimmer-text sweep and sr-only Running.",
+      "done": "Done: title uses content.secondary with no green check and sr-only Done.",
+      "error": "Error: title uses error-base and sr-only Error.",
+      "icon": "A provided icon renders a real tool glyph; there is no default status-glyph fallback.",
+      "heading": "heading renders above the list as a body-sm secondary aria-live=polite caption.",
+      "reduced-motion": "Row-in and title shimmer stop immediately; titles and state words stay readable."
     },
     "example": "<ToolTimeline label=\"Tool activity\" heading=\"Running 2 tools\" items={[{ id: \"search\", title: \"Searching\", status: \"running\" }]} />",
     "counterExample": "<ToolTimeline items={items} label=\"\" /> (label is required)",
     "limits": {
-      "order": "The list uses ol; every item id must be unique.",
-      "label": "label is required and becomes the list's accessible name.",
-      "row": "Rows use no card, vertical rail or circular base; icons are fixed at 16px and only an optional tool icon overrides the default status mark."
+      "order": "Rendered as an ol; each item id is unique and order is display order.",
+      "label": "label is required and names the list for assistive technology.",
+      "row": "No cards, rails or round bases; text-only by default, optional icons must carry real tool meaning; titles use body-md 400 and meta uses body-sm content.tertiary."
     }
   },
   "menu": {
@@ -1285,8 +1287,8 @@
     }
   },
   "trace": {
-    "description": "Shared flat Agent step row: a bare status icon or custom icon, title, optional meta, trailing action and collapsible detail; expanded content is indented under a left hairline and only opacity and translate animate.",
-    "registryDescription": "Shared flat agent step row with collapsible detail under a left hairline.",
+    "description": "Shared flat Agent step row: text-only by default, with an optional real semantic icon, inline summary, trailing meta/action and collapsible detail; expanded content aligns with the title and only opacity/translate animate.",
+    "registryDescription": "Flat agent step row: text-only with optional semantic icon and details.",
     "whenToUse": "Showing one step of an agent workflow (reasoning, plan, terminal command) so Reasoning, Plan and Terminal share the same flat row, running-title shimmer and disclosure.",
     "whenNotToUse": [
       {
@@ -1304,29 +1306,29 @@
     ],
     "variants": {},
     "states": {
-      "queued": "Queued: bare clock icon, secondary title, sr-only Queued suffix.",
-      "running": "Running: bare spinning arc and the title carries the bds-chat-shimmer-text sweep; sr-only Running suffix; under reduced motion the arc and shimmer stay still and the title remains readable.",
-      "done": "Done: bare check icon, secondary title, sr-only Done suffix.",
-      "error": "Error: bare alert triangle with error-colored icon and title, sr-only Error suffix.",
-      "icon": "A passed icon replaces the default status icon; status still lives in data-status and the sr-only text.",
-      "collapsed": "Collapsed by default: only the heading row shows; with children the row is the disclosure trigger.",
-      "expanded": "Expanded content is indented under the row with a left border hairline; only opacity and translate transition, never height.",
-      "action": "The action renders as a sibling of the disclosure trigger and stays outside the trigger's accessible name.",
-      "static": "With collapsible=false or no children only the heading row renders; children still show under the left hairline.",
-      "reduced-motion": "Chevron rotation and panel fade-translate resolve instantly; title shimmer and status arc stay still with readable text."
+      "queued": "Queued: title uses secondary ink and the state word is completed by sr-only Queued; no default leading icon.",
+      "running": "Running: the title uses the bds-chat-shimmer-text sweep and sr-only Running; stays static and readable under reduced motion.",
+      "done": "Done: title stays content.secondary with no completion check; hover, focus or open brightens it to content.primary.",
+      "error": "Error: title uses error-base and sr-only Error.",
+      "icon": "A provided icon renders a real semantic glyph (e.g. a caller-supplied tool or source icon); there is no default status-glyph fallback.",
+      "collapsed": "Collapsed: shows only the title row, optional summary, meta and chevron; with children the title row is the disclosure trigger.",
+      "expanded": "Expanded content aligns with the title (pl-0 without an icon, pl-6 with one); only opacity/translate animate, never height.",
+      "action": "action renders as a sibling of the trigger and stays out of its accessible name.",
+      "static": "With collapsible=false or no children only the static heading row renders; children still align with the title.",
+      "reduced-motion": "Chevron rotation and panel fade/translate finish immediately; title shimmer is static and readable."
     },
     "example": "<Trace title=\"Read the sync hook\" status=\"done\" meta=\"12 lines\" defaultOpen><p>Reuses the existing retry callback.</p></Trace>",
     "counterExample": "<Trace title=\"Read the sync hook\" status=\"done\" action={<button>Copy</button>}>{/* an action never nests inside the trigger */}</Trace>",
     "limits": {
-      "layout": "Expansion changes layout immediately; never transition height or grid-template; the flat row never wraps in a Card.",
-      "heading": "title is required; the title truncates to one line while the full title and status stay readable to assistive technology.",
-      "action": "The action sits outside the trigger so buttons never nest.",
-      "panel": "The panel clips with overflow-hidden and leaves the DOM when closed; the left hairline and body indent together.",
-      "row": "Compact flat row at min-h-7 / py-1 with a rounded surface-muted hover and focus background."
+      "layout": "Expansion changes layout immediately, never transition height or grid-template; no Card, no full-row hover fill — hover/focus brighten text and rotate the chevron.",
+      "heading": "title is required and truncates to one line; the full title, summary and state word remain available to assistive technology.",
+      "action": "action sits outside the trigger to avoid nested buttons.",
+      "panel": "The panel clips with overflow-hidden and unmounts when closed; body text aligns with the title and draws no left hairline.",
+      "row": "Compact min-h-7 / py-1 flat row; title uses body-md 14/20 400, rest content.secondary, hover/focus/open content.primary; meta uses body-sm content.tertiary."
     }
   },
   "reasoning": {
-    "description": "Collapsible reasoning content shown while a model thinks: a flat Trace row carries status and the running-title shimmer, expanded content shows ordered steps or free text without numbered circles, plus a streaming caret.",
+    "description": "Collapsible reasoning row shown while a model thinks: a text-only “Thought” title, optional first-line preview and chevron; expanding shows ordered steps or free text without numbered circles, with title shimmer while running and a streaming caret.",
     "registryDescription": "Collapsible reasoning through a flat Trace row with optional step text.",
     "whenToUse": "While the model is still reasoning and no answer exists yet, keep the thinking steps or reasoning text in a collapsible block and keep a finished duration row afterwards.",
     "whenNotToUse": [
@@ -1345,24 +1347,25 @@
     ],
     "variants": {},
     "states": {
-      "thinking": "Thinking: the Trace row shows a bare spinning arc with the shimmering title; when open by default the body ends with a streaming caret.",
-      "done": "Done: a bare check replaces the arc, the caret hides by default, and the title can read “Thought for N seconds”.",
-      "error": "Error: bare alert triangle with an error-colored title replaces the running state; the reasoning copy stays.",
-      "collapsed": "Collapsed: only the heading row and status show; panel content is not rendered.",
-      "streaming": "streaming explicitly controls the caret; by default it only shows while status is thinking.",
-      "reduced-motion": "Step entry movement, title shimmer, status arc and caret blinking are all removed; content and status words stay readable."
+      "thinking": "Thinking: the Trace title shimmers with no default status icon; an explicit streaming prop adds the trailing caret.",
+      "done": "Done: the title stays secondary with no checkmark; completion duration lives in WorkLog or the supplied title.",
+      "error": "Error: title uses error-base and reasoning content stays available.",
+      "collapsed": "Collapsed: title, optional preview after a dot separator, and chevron; panel content is not rendered.",
+      "streaming": "streaming explicitly controls the caret; defaults to showing only while thinking.",
+      "reduced-motion": "Step row-in, title shimmer and caret blink stop; content and state words stay readable."
     },
     "example": "<Reasoning title=\"Thinking through the fix\" status=\"thinking\" steps={[{ id: \"hook\", text: \"Reuse the retry callback.\" }]} />",
     "counterExample": "<Reasoning title=\"Thinking\" status=\"thinking\" defaultOpen /> (no steps or children means nothing to expand)",
     "limits": {
-      "steps": "Steps render in order as an ol with list semantics; no numbered circles or nested cards; each step id must be unique.",
-      "streaming": "The caret only hangs off the last step or free-form text; it signals streaming and never a duration.",
-      "body": "Provide expandable content; when neither steps nor children exist the panel is omitted."
+      "steps": "Steps render as a semantic ol without numbered circles or nested cards; each id must be unique.",
+      "streaming": "The caret attaches only to the final step or free text; it indicates streaming only, not a timer.",
+      "preview": "preview is an optional first-line/current summary shown after the title with a dot; keep the complete text in steps or children.",
+      "body": "Requires expandable content; without steps or children no panel renders."
     }
   },
   "plan": {
-    "description": "Ordered plan of work shown through a flat Trace summary row with the running-title shimmer and a done-count summary; expanded steps use bare status icons and no cards.",
-    "registryDescription": "Ordered plan summary through a flat Trace row; steps expand without cards.",
+    "description": "Ordered plan steps that reuse the text-only Trace row for the progress summary; expanded steps use muted status marks instead of green completion checks and never nest cards.",
+    "registryDescription": "Ordered plan summary with muted step marks and no cards.",
     "whenToUse": "When the agent lists a step-by-step plan before or during work and readers need each step's status plus an overall progress summary.",
     "whenNotToUse": [
       {
@@ -1380,10 +1383,10 @@
     ],
     "variants": {},
     "states": {
-      "queued": "All steps waiting or not started: the summary row shows a bare clock icon and the done-count summary.",
-      "running": "At least one step runs: the summary row shows a bare spinning arc with the shimmering title and that step shows a spinner.",
-      "done": "Every step done: the summary row switches to a bare check and the summary shows all done.",
-      "error": "Any step failed: the summary row and the failed step show a bare alert triangle with error color and the failed step stays in the list.",
+      "queued": "All steps waiting or not started: the summary row stays text-only with the done-count summary, and waiting steps show muted marks.",
+      "running": "At least one step runs: the summary title carries the shimmer and the running step shows its mark spinning.",
+      "done": "Every step done: the summary row stays text-only with no completion check and the summary shows all done; step marks use content.tertiary.",
+      "error": "Any step failed: the summary title uses error color, the failed step keeps its mark in error color and stays in the list.",
       "collapsed": "Open by default; the summary row disclosure collapses it or open controls it.",
       "reduced-motion": "Row entry movement, title shimmer and status arcs resolve instantly; steps and status words stay readable."
     },
@@ -1416,10 +1419,10 @@
     ],
     "variants": {},
     "states": {
-      "queued": "Queued: the heading status dot is neutral and the state word defaults to Queued.",
-      "running": "Running: the spinner plays, the state word defaults to Running, and streaming may add the caret.",
-      "done": "Done: the mark becomes a check and the state word defaults to Done.",
-      "error": "Error: the dot switches to the error color and the state word defaults to Error.",
+      "queued": "Queued: title uses secondary ink and the state word defaults to Queued; no leading status icon.",
+      "running": "Running: the title shimmers, the state word defaults to Running, and streaming may add the caret.",
+      "done": "Done: title stays secondary with no completion check and the state word defaults to Done.",
+      "error": "Error: the title uses error-base and the state word defaults to Error.",
       "copy": "Copy command: the icon button reports success or failure through its tooltip and role=status; success swaps to a check in accent color, failure shows an error icon in error color and stays clickable.",
       "reduced-motion": "Caret blinking and status transitions are removed; the command, output and state word stay visible."
     },
@@ -1433,7 +1436,7 @@
     }
   },
   "sources": {
-    "description": "Collapsible cited sources: a single flat Trace row collapsed by default, expanding to keyboard-reachable title and domain links in citation order, with no numbered circle bases.",
+    "description": "Collapsible cited-source row: a text-only Trace line that collapses by default and expands to keyboard-reachable title and domain links in citation order, with no default globe icon or numbered circle base.",
     "registryDescription": "Cited sources collapsed into one flat Trace row that expands to links.",
     "whenToUse": "After an answer cites sources, collapse them into one “Used N sources” or custom-heading row below the reply and expand when readers want to open each source.",
     "whenNotToUse": [
@@ -1452,7 +1455,7 @@
     ],
     "variants": {},
     "states": {
-      "collapsed": "Collapsed by default: one row shows a globe icon, the heading (default “Used N sources”), count label and chevron.",
+      "collapsed": "Collapsed by default: one line with heading (or Used N sources), optional inline count summary and chevron, with no leading icon.",
       "expanded": "Expanded: shows ordered source rows with bare numbers, title links and domains in citation order.",
       "empty": "Renders nothing when items is empty.",
       "controlled": "Uncontrolled via defaultOpen, or controlled via open / onOpenChange.",
@@ -1461,8 +1464,8 @@
     "example": "<Sources heading=\"Sources\" summary=\"2 sources\" label=\"Cited sources\" items={[{ id: \"wrenfield\", title: \"Battery guide\", domain: \"wrenfield.com\", href: \"https://wrenfield.com/battery-guide\" }]} />",
     "counterExample": "<Sources items={[]} label=\"\" /> (label is required; an empty list renders nothing)",
     "limits": {
-      "label": "label is required and names the expanded ordered list; heading is optional visible row copy.",
-      "summary": "summary localizes the count label next to a custom heading; defaults to N source(s).",
+      "label": "label is required as the accessible name of the expanded ordered list; heading is optional as the collapsed row title.",
+      "summary": "summary localizes the inline count after a custom heading; defaults to N source(s).",
       "order": "Ordered as cited with ol semantics; bare numbers are aria-hidden and never announced twice.",
       "href": "The caller supplies href and it renders as a same-tab link; no forced target=_blank.",
       "trailing": "No dismiss action; collapse is handled by the Trace disclosure button; an empty list renders nothing."
@@ -1610,8 +1613,8 @@
     }
   },
   "subagent": {
-    "description": "A delegated subagent task as a flat Trace row: fork icon, status, title, agent metadata, optional action and collapsible returned work or result.",
-    "registryDescription": "Subagent task as a flat Trace row with status and collapsible result.",
+    "description": "A delegated subagent task as a flat Trace row: semantic fork icon, status, title, agent metadata, optional action and collapsible returned work or result aligned under the title.",
+    "registryDescription": "Subagent task row with semantic fork icon and collapsible result.",
     "whenToUse": "When the parent thread delegates an independent task to a child agent, show the task, status, role or tool count in one row and expand for child work or result.",
     "whenNotToUse": [
       {
@@ -1629,12 +1632,12 @@
     ],
     "variants": {},
     "states": {
-      "queued": "Queued: fork icon, secondary title, sr-only Queued suffix.",
+      "queued": "Queued: muted fork icon, secondary title, sr-only Queued suffix.",
       "running": "Running: title shimmer; the fork icon stays secondary; shimmer stops under reduced motion.",
-      "done": "Done: fork icon and secondary title settle with a Done suffix.",
+      "done": "Done: muted fork icon and secondary title settle with a Done suffix.",
       "error": "Error: fork icon and title turn error color.",
       "collapsed": "Collapsed by default: only the task title row, meta and optional action show.",
-      "expanded": "Expanded content sits under the left hairline and transitions opacity and translate only.",
+      "expanded": "Expanded content aligns with the row title and transitions opacity and translate only.",
       "reduced-motion": "Chevron, panel and shimmer stop moving while status text stays readable."
     },
     "example": "<Subagent title=\"Audit the auth middleware\" status=\"running\" meta=\"Explore agent · 4 tool calls\">…</Subagent>",
@@ -1647,8 +1650,8 @@
     }
   },
   "test-results": {
-    "description": "Flat test results list: optional heading, summary and rerun action; each row pairs a bare status icon and sr-only status word with the test name, duration and failure output.",
-    "registryDescription": "Flat test list with status icons, names, durations and failure output.",
+    "description": "Flat test results list: optional heading, summary and rerun action; each row pairs a muted status glyph and sr-only status word with the test name, duration and failure output.",
+    "registryDescription": "Flat test list with muted status glyphs, names, durations and failure output.",
     "whenToUse": "After an agent runs tests, show passed, failed, skipped and running tests in a compact list with failure detail under the matching row.",
     "whenNotToUse": [
       {
@@ -1666,11 +1669,11 @@
     ],
     "variants": {},
     "states": {
-      "passed": "Passed: bare check icon in success color and test name in content.primary.",
-      "failed": "Failed: bare X icon and test name in error color; failure output sits indented under the row with a left hairline.",
-      "skipped": "Skipped: bare dash icon with secondary test name.",
+      "passed": "Passed: muted check glyph in content.tertiary and test name in content.primary.",
+      "failed": "Failed: X glyph and test name in error color; failure output aligns under the test name with no left hairline.",
+      "skipped": "Skipped: muted dash glyph with secondary test name.",
       "running": "Running: spinning arc; under reduced motion it stays still and the status word carries the state.",
-      "queued": "Queued: bare clock icon with secondary test name.",
+      "queued": "Queued: muted clock glyph with secondary test name.",
       "summary": "The header row shows optional heading, summary and trailing action; it is omitted when all three are absent.",
       "reduced-motion": "The spinner stops and no transitions run; status words and failure output remain visible."
     },
@@ -1754,7 +1757,7 @@
     }
   },
   "checkpoint": {
-    "description": "Flat conversation checkpoint row: flag icon, title, optional metadata and a Restore Button; once restored it shows the success icon and Restored word.",
+    "description": "Flat conversation checkpoint row: flag icon, title, optional metadata and a Restore Button; once restored the icon steps up in contrast and the Restored word replaces the action.",
     "registryDescription": "Flat checkpoint row with flag, meta and a Restore button.",
     "whenToUse": "Save a revert point before an agent edits files or enters a risky branch and let the reader restore that point in one action.",
     "whenNotToUse": [
@@ -1773,8 +1776,8 @@
     ],
     "variants": {},
     "states": {
-      "saved": "Saved: neutral flag icon and title; a text Button shows when onRestore is provided.",
-      "restored": "Restored: icon turns success color, the trailing word shows Restored and the Restore Button disappears.",
+      "saved": "Saved: muted flag icon and title; a text Button shows when onRestore is provided.",
+      "restored": "Restored: icon brightens to secondary ink, the trailing word shows Restored and the Restore Button disappears.",
       "no-action": "Without onRestore a read-only checkpoint row renders.",
       "disabled": "Restore disables while a restore is in flight.",
       "reduced-motion": "The component has no animation and looks and behaves the same under reduced motion."
@@ -1789,8 +1792,8 @@
     }
   },
   "task": {
-    "description": "Collapsible concrete task checklist: reuses Trace's flat row for progress summary and shimmer, with bare status marks, optional file chips and metadata per item.",
-    "registryDescription": "Collapsible task checklist through a flat Trace row with per-item status.",
+    "description": "Collapsible checklist of concrete tasks that reuses the text-only Trace row for progress; items show muted status marks, optional file chips and meta.",
+    "registryDescription": "Collapsible task checklist with progress summary and file chips.",
     "whenToUse": "An agent runs a concrete checklist of work items tied to files and readers need item status plus an overall progress summary.",
     "whenNotToUse": [
       {
@@ -1808,13 +1811,13 @@
     ],
     "variants": {},
     "states": {
-      "queued": "All items waiting: summary row shows a bare clock icon and the done count.",
-      "running": "At least one item running: summary row shows a spinner and title shimmer; the active item spins too.",
-      "done": "All items done: summary row switches to a bare check icon and shows all complete.",
-      "error": "Any item failed: summary row and item use error color with an alert triangle.",
+      "queued": "All items waiting: the summary row stays text-only with the done count, and waiting items show muted marks.",
+      "running": "At least one item running: the summary title shimmers and the active item's mark spins.",
+      "done": "All items done: the summary row stays text-only with no completion check and shows all complete; item marks use content.tertiary.",
+      "error": "Any item failed: the summary title and failed item use error color, and the failed item keeps its mark.",
       "collapsed": "Expanded by default; activate the summary row to collapse or control with open / onOpenChange.",
       "file": "Passing file shows a monospace file chip beside the item label without changing task semantics.",
-      "reduced-motion": "Row-in, title shimmer and spinners stop instantly while items and status words stay readable."
+      "reduced-motion": "Row-in, title shimmer and spinner motion stop instantly while items and status words stay readable."
     },
     "example": "<Task label=\"Refactor tasks\" heading=\"Refactor sync pipeline\" items={[{ id: \"read\", title: \"Read the sync helper\", status: \"done\", file: \"src/lib/sync.ts\" }]} />",
     "counterExample": "<Task label=\"\" heading=\"\" items={[]} /> (label and heading are required)",
@@ -2008,5 +2011,44 @@
     },
     "example": "<Sidebar open={open} width={width} resizeLabel=\"Resize sidebar\" panel={<SidebarPanel><SidebarHeader>…</SidebarHeader><SidebarList label=\"Conversations\"><ul><SidebarItem itemId=\"a\" title=\"Chat\" active onSelect={select} /></ul></SidebarList></SidebarPanel>} rail={<SidebarRail>…</SidebarRail>}>{children}</Sidebar>",
     "counterExample": "<Sidebar open width={w} panel={<SidebarPanel />} /> (missing children leaves the workspace without main content)"
+  },
+  "work-log": {
+    "description": "Turn-level work summary: opens while running and folds into one quiet line when done, keeps error and stopped states open and static; text-only header and rows with no sparkle or status-glyph decoration, holding flat Reasoning / ToolCall / ToolTimeline rows.",
+    "registryDescription": "Turn-level agent work summary that folds completed work and keeps failures open.",
+    "whenToUse": "Group one turn's reasoning and tool calls behind a single summary so progress stays visible while running and the answer leads once complete; expand on demand for evidence.",
+    "whenNotToUse": [
+      {
+        "case": "Only one step needs details, with no group to fold",
+        "useInstead": "Trace or ToolCall"
+      },
+      {
+        "case": "The user must approve or deny before work continues",
+        "useInstead": "Confirmation"
+      },
+      {
+        "case": "A measurable completion percentage is available",
+        "useInstead": "Progress"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "running": "Running: opens by default with a shimmering title; meta can show elapsed time or step counts, and the user can still collapse it.",
+      "done": "Done: collapses automatically when moving from running to done unless the user toggled it or focus is inside; can then be expanded manually.",
+      "error": "Error: stays open with a static, non-collapsible header whose title uses error-base.",
+      "stopped": "Stopped: stays open with a static header; unfinished rows stay visibly incomplete.",
+      "focus": "Focus protection: automatic collapse never hides focused content; manual collapse happens through the trigger.",
+      "controlled": "Supports controlled open / onOpenChange; error and stopped stay forced open and cannot be closed by a controlled open value.",
+      "reduced-motion": "Title shimmer, chevron rotation and panel translate stop immediately while copy and state stay readable."
+    },
+    "example": "<WorkLog status=\"running\" title=\"Running pnpm test src/retry\" meta=\"2s elapsed\" announcement=\"Work started\"><Reasoning title=\"Thought\" preview=\"…\" status=\"done\" streaming={false} /><ToolCall title=\"Run\" meta=\"12 passed\" status=\"running\">…</ToolCall></WorkLog>",
+    "counterExample": "<WorkLog status=\"done\"><div className=\"rounded-lg border\">…</div></WorkLog> (use flat rows, not cards; title is required)",
+    "limits": {
+      "header": "Text-only header: title is required; no sparkle, spinner or completion check leading icon; meta is right-aligned; chevron renders only when children exist and status is neither error nor stopped.",
+      "layout": "Expansion changes layout immediately with no height animation; child rows indent 16px with 4px rhythm; child details align with the child title, and the answer returns to the outer left edge.",
+      "body": "children are flat work rows (Reasoning, ToolCall, ToolTimeline, Plan); never nest cards; without children only the static summary row renders.",
+      "autoCollapse": "autoCollapse defaults to true: only running→done collapses when the user has not toggled it and focus is outside the body; error/stopped always stay open; use controlled open or autoCollapse=false for next-input folding.",
+      "announcement": "Optional announcement renders in an sr-only role=status aria-live=polite region for non-ticking phrases such as started/completed/failed; never pass per-second timers or reasoning text.",
+      "a11y": "When collapsible, the header is a Base UI Collapsible Trigger with aria-expanded and aria-controls and Enter/Space toggling; static error/stopped headers are not buttons."
+    }
   }
 }

@@ -104,7 +104,7 @@ function AlertIcon({ className }: { className?: string }) {
 const STATUS_TONE: Record<ToolStatus, string> = {
   queued: "text-content-tertiary",
   running: "text-content-secondary",
-  done: "text-success-base",
+  done: "text-content-tertiary",
   error: "text-error-base",
 };
 

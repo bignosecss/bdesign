@@ -7,6 +7,7 @@ import { Message } from "@bdesign-react/Message";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { PromptInput } from "@bdesign-react/PromptInput";
 import { ToolTimeline, type ToolTimelineItem } from "@bdesign-react/ToolTimeline";
+import { WorkLog } from "@bdesign-react/WorkLog";
 import { useEffect, useState } from "react";
 import {
   ScenarioStage,
@@ -88,12 +89,14 @@ export const FailureAndRetry = () => {
             </Message>
             {step >= 1 ? (
               <Message from="assistant" label="Sync progress">
-                <ToolTimeline
-                  label="Sync steps"
-                  heading={heading}
+                <WorkLog
+                  status={failed ? "error" : finished ? "done" : "running"}
+                  title={heading}
+                  announcement={failed ? "Sync failed" : finished ? "Sync complete" : "Syncing"}
                   className="max-w-md"
-                  items={items}
-                />
+                >
+                  <ToolTimeline label="Sync steps" items={items} />
+                </WorkLog>
               </Message>
             ) : null}
             {failed ? (

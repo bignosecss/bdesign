@@ -53,6 +53,7 @@ const conversationPaths = [
   "/docs/components/tool-call",
   "/docs/components/tool-timeline",
   "/docs/components/trace",
+  "/docs/components/work-log",
 ];
 
 export const conversationComponentPaths: readonly string[] = conversationPaths;

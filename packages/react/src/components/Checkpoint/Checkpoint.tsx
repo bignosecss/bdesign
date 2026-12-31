@@ -72,7 +72,7 @@ export function Checkpoint({
         aria-hidden="true"
         className={cn(
           "flex size-4 shrink-0 items-center justify-center",
-          restored ? "text-success-base" : "text-content-tertiary",
+          restored ? "text-content-secondary" : "text-content-tertiary",
         )}
       >
         <CheckpointIcon />

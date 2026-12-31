@@ -8,8 +8,10 @@ key, no backend and no network request.
 
 - Multiple conversations with rename, delete, reset and `localStorage` persistence.
 - Streaming scripted answers (stop, regenerate, queued follow-ups with edit/remove, mock attachments).
-- Rich assistant turns: reasoning trace, tool calls, cited sources, Markdown, KaTeX math, Mermaid
-  diagrams and Shiki-highlighted fenced code.
+- Rich assistant turns: a turn-level `WorkLog` groups flat reasoning and tool rows (open while
+  working, auto-collapsed to a quiet summary once the answer starts, expanded on demand),
+  followed by cited sources, Markdown, KaTeX math, Mermaid diagrams and Shiki-highlighted fenced
+  code.
 - `MessageRail` minimap on fine pointers: preview and jump between user turns; streaming answers
   use blur-in without a trailing caret.
 - Icon-only message actions with `Tooltip` hints (copy with copied state, regenerate) and a

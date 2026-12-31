@@ -86,7 +86,7 @@ export const BasicAnswer = () => {
               <Message
                 from="assistant"
                 actions={
-                  <>
+                  <div className="-ms-1.5 flex items-center gap-1 pointer-coarse:ms-0">
                     <CopyButton iconOnly text={ANSWER_PLAIN} ariaLabel="Copy answer" />
                     <Tooltip>
                       <TooltipTrigger
@@ -104,7 +104,7 @@ export const BasicAnswer = () => {
                       </TooltipTrigger>
                       <TooltipContent>Retry</TooltipContent>
                     </Tooltip>
-                  </>
+                  </div>
                 }
               >
                 <div className="flex w-full flex-col gap-2">

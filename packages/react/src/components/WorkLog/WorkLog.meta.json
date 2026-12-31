@@ -1,0 +1,67 @@
+{
+  "name": "WorkLog",
+  "category": "Conversation",
+  "status": "stable",
+  "since": "0.9.0",
+  "description": "轮级工作摘要：运行中展开、完成后自动收起为安静的单行摘要，错误与停止保持展开；头部与工作行均为纯文本，不带 sparkle 等装饰图标，内部承载扁平的 Reasoning / ToolCall / ToolTimeline 行。",
+  "whenToUse": "把一轮 Agent 的思考与工具调用收成一个可展开的工作记录，在运行中显示进度，完成后让答案成为主角，按需展开查看证据。",
+  "whenNotToUse": [
+    {
+      "case": "只需要展示单个步骤的详情，没有多个工作行需要成组折叠",
+      "useInstead": "Trace 或 ToolCall"
+    },
+    {
+      "case": "需要用户批准或拒绝才能继续",
+      "useInstead": "Confirmation"
+    },
+    {
+      "case": "需要展示可测量的完成百分比",
+      "useInstead": "Progress"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "running": "运行中：默认展开，标题带 shimmer，meta 可显示计时或步数；用户仍可手动收起。",
+    "done": "已完成：从运行态进入完成态时，在未手动切换且焦点不在内容内的情况下自动收起；之后可手动展开。",
+    "error": "失败：保持展开且头部为不可折叠的静态行，标题使用 error-base。",
+    "stopped": "已停止：保持展开且头部不可折叠，未完成条目不伪装成完成。",
+    "focus": "焦点保护：自动收起不会隐藏当前焦点所在的内容；手动收起经由 trigger 的键盘或指针操作。",
+    "controlled": "支持受控 open / onOpenChange；error 与 stopped 强制展开，不会被受控关闭。",
+    "reduced-motion": "标题 shimmer、chevron 旋转与面板位移立即静止，文案与状态保持可读。"
+  },
+  "limits": {
+    "header": "头部为纯文本行：title 必填；不渲染 sparkle、spinner 或完成对勾等前置图标；meta 右对齐；只有存在 children 且状态不是 error/stopped 时才渲染 chevron。",
+    "layout": "展开即时改变布局，不对高度做动画；展开后的子行整体缩进 16px、间距 4px；子行详情与子行标题左对齐，答案正文回到外层左缘。",
+    "body": "children 为扁平工作行（如 Reasoning、ToolCall、ToolTimeline、Plan）；不要套卡片；没有 children 时只渲染静态摘要行。",
+    "autoCollapse": "默认 autoCollapse=true：仅在 running→done、用户未手动切换且焦点不在内容内时自动收起；error/stopped 始终展开；需要“下次输入再收起”时使用受控 open 或 autoCollapse=false。",
+    "announcement": "可选 announcement 以 sr-only role=status aria-live=polite 播报非计时状态短语，例如开始处理/已完成/处理失败；不要传入每秒变化的计时或推理正文。",
+    "a11y": "可折叠时头部由 Base UI Collapsible Trigger 驱动，提供 aria-expanded 与 aria-controls，Enter/Space 可切换；静态 error/stopped 头部不渲染为按钮。"
+  },
+  "aliases": [
+    "agent work log",
+    "activity log",
+    "turn work summary",
+    "work group",
+    "thinking group"
+  ],
+  "replaces": ["手写轮级折叠 + 多行 Trace 堆叠"],
+  "example": "<WorkLog status=\"running\" title=\"正在运行 pnpm test src/retry\" meta=\"用时 3 秒\" announcement=\"开始处理\"><Reasoning title=\"思考\" preview=\"…\" status=\"done\" streaming={false} /><ToolCall title=\"运行\" meta=\"12 passed\" status=\"running\">…</ToolCall></WorkLog>",
+  "counterExample": "<WorkLog status=\"done\"><div className=\"rounded-lg border\">…</div></WorkLog>（工作行使用扁平行，不套卡片；WorkLog 需要 title）",
+  "tokens": [
+    "--surface-page",
+    "--content-primary",
+    "--content-secondary",
+    "--content-tertiary",
+    "--error-base",
+    "--focus-ring",
+    "--rounded-md",
+    "--text-body-md",
+    "--text-body-sm",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function",
+    "--motion-row-in-duration",
+    "--motion-row-in-timing-function",
+    "--motion-shimmer-duration",
+    "--motion-shimmer-timing-function"
+  ]
+}

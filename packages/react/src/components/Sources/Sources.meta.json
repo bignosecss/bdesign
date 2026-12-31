@@ -3,7 +3,7 @@
   "category": "Conversation",
   "status": "stable",
   "since": "0.7.0",
-  "description": "折叠为单条扁平 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接，不再使用编号圆底。",
+  "description": "折叠为单条纯文本 Trace 行的引用来源：默认收起，展开后按引用顺序列出可键盘触达的标题与域名链接；不加默认地球图标或编号圆底。",
   "whenToUse": "回答中引用了来源后，在正文下方以“Used N sources”或自定义标题收成一行，需要时再展开逐条打开。",
   "whenNotToUse": [
     {
@@ -21,7 +21,7 @@
   ],
   "variants": {},
   "states": {
-    "collapsed": "默认折叠：单行显示地球图标、heading（缺省为 Used N sources）、数量标签与 chevron。",
+    "collapsed": "默认折叠：单行显示 heading（缺省为 Used N sources）、可选数量摘要与 chevron，不带前置图标。",
     "expanded": "展开后按引用顺序显示有序来源行：裸序号、标题链接与域名。",
     "empty": "items 为空时不渲染任何内容。",
     "controlled": "可通过 defaultOpen 非受控展开，或通过 open / onOpenChange 受控展开。",
@@ -29,7 +29,7 @@
   },
   "limits": {
     "label": "label 必填，成为展开后有序列表的无障碍名称；heading 可选，作为折叠行标题。",
-    "summary": "summary 可本地化自定义标题旁的数量标签；缺省显示 N source(s)。",
+    "summary": "summary 可本地化自定义标题后的行内摘要；缺省显示 N source(s)。",
     "order": "按引用顺序排列，列表使用 ol 语义；裸序号 aria-hidden，不重复播报。",
     "href": "href 由调用方提供并直接渲染为同标签页链接，不强制 target=_blank，也不附加新标签页提示。",
     "trailing": "没有关闭动作；折叠由 Trace 的 disclosure 按钮承担，空列表直接不渲染。"
@@ -51,8 +51,8 @@
     "--rounded-md",
     "--rounded-sm",
     "--text-label-md",
-    "--text-label-sm",
     "--text-caption",
+    "--text-body-md",
     "--text-body-sm",
     "--motion-row-in-duration",
     "--motion-row-in-timing-function",

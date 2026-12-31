@@ -11,6 +11,7 @@ import { PromptInput } from "@bdesign-react/PromptInput";
 import { Reasoning } from "@bdesign-react/Reasoning";
 import { Terminal } from "@bdesign-react/Terminal";
 import { ToolTimeline, type ToolTimelineItem } from "@bdesign-react/ToolTimeline";
+import { WorkLog } from "@bdesign-react/WorkLog";
 import { useEffect, useState } from "react";
 import {
   ScenarioStage,
@@ -23,7 +24,6 @@ export const CodingAgent = () => {
   const controller = useScriptedScenario(TRANSITIONS);
   const [value, setValue] = useState("");
   const [branch, setBranch] = useState<"approved" | "denied" | null>(null);
-  const [reasoningOpen, setReasoningOpen] = useState(false);
   const step = controller.step;
   const finished = step >= TRANSITIONS.length;
   const thinking = step === 1;
@@ -36,11 +36,6 @@ export const CodingAgent = () => {
   useEffect(() => {
     setBranch(null);
   }, [controller.run]);
-
-  useEffect(() => {
-    if (step === 1) setReasoningOpen(true);
-    if (step === 2) setReasoningOpen(false);
-  }, [controller.run, step]);
 
   const decide = (next: "approved" | "denied") => {
     if (controller.gate !== "approve-plan") return;
@@ -123,11 +118,10 @@ export const CodingAgent = () => {
               <Message from="assistant" label="Agent 工作">
                 <div className="flex w-full flex-col gap-3">
                   <Reasoning
-                    title={thinking ? "正在思考同步提示条" : "已思考 3\u00a0秒"}
+                    title="思考"
+                    preview="确认失败提示条的位置，以及是否已有重试回调。"
                     status={thinking ? "thinking" : "done"}
                     streaming={false}
-                    open={reasoningOpen}
-                    onOpenChange={setReasoningOpen}
                     steps={
                       thinking
                         ? [
@@ -180,19 +174,21 @@ export const CodingAgent = () => {
                     />
                   ) : null}
                   {showWork ? (
-                    <>
-                      <ToolTimeline
-                        label="文件改动"
-                        heading={
-                          tested
+                    <WorkLog
+                      status={finished ? "done" : "running"}
+                      title={
+                        finished
+                          ? "已完成，用时 3 秒"
+                          : tested
                             ? "已修改 2 个文件"
                             : step >= 5
                               ? "正在修改第 2/2 个文件"
                               : "正在修改第 1/2 个文件"
-                        }
-                        className="max-w-md"
-                        items={timelineItems}
-                      />
+                      }
+                      announcement={finished ? "任务完成" : "正在修改文件"}
+                      className="max-w-md"
+                    >
+                      <ToolTimeline label="文件改动" items={timelineItems} />
                       {step >= 5 ? (
                         <Terminal
                           label="测试运行"
@@ -212,10 +208,9 @@ export const CodingAgent = () => {
                               error: "失败",
                             },
                           }}
-                          className="max-w-md"
                         />
                       ) : null}
-                    </>
+                    </WorkLog>
                   ) : null}
                 </div>
               </Message>
