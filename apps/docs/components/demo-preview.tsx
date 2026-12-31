@@ -2,6 +2,7 @@
 
 import { Heading } from "@bdesign-react/Heading";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@bdesign-react/Tabs";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bdesign-react/Tooltip";
 import { useState, type ReactNode } from "react";
 import { getUi } from "@/lib/content/ui";
 import { cn } from "@/lib/cn";
@@ -57,12 +58,11 @@ function ResetAction({
   onReset: () => void;
 }) {
   const ui = getUi(useLocale());
-  return (
+  const action = (
     <button
       type="button"
       onClick={onReset}
       aria-label={ariaLabel}
-      title={label ?? ui.demo.reset}
       className={cn(
         compactActionClass,
         compactActionIdleClass,
@@ -72,6 +72,13 @@ function ResetAction({
       <ResetIcon />
       {label ? <span>{label}</span> : null}
     </button>
+  );
+  if (label) return action;
+  return (
+    <Tooltip>
+      <TooltipTrigger render={action} />
+      <TooltipContent>{ui.demo.reset}</TooltipContent>
+    </Tooltip>
   );
 }
 

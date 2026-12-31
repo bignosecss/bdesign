@@ -14,7 +14,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 export const ResearchAnswer = () => {
   const controller = useScriptedScenario(TRANSITIONS);
@@ -84,7 +84,6 @@ export const ResearchAnswer = () => {
                       failed: "Copy failed",
                       ariaLabel: "Copy code",
                     }}
-                    caret={false}
                   >
                     {answerComplete ? ANSWER_FULL : ANSWER_LEAD}
                   </Markdown>

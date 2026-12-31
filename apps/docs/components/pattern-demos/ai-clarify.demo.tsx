@@ -19,7 +19,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 export const ClarifyBeforeActing = () => {
   const controller = useScriptedScenario(TRANSITIONS);
@@ -75,7 +75,6 @@ export const ClarifyBeforeActing = () => {
                     variant="blur-in"
                     text="可以，不过我需要先确认三件事。"
                     streaming={step === 1 && !controller.reducedMotion}
-                    caret={false}
                   />
                   <Trace title={traceTitle} status={finished ? "done" : "running"} />
                 </div>
@@ -102,7 +101,7 @@ export const ClarifyBeforeActing = () => {
             ) : null}
             {step >= 3 ? (
               <Message from="assistant" label="助手消息">
-                <Markdown streaming={!finished && !controller.reducedMotion} flash caret={false}>
+                <Markdown streaming={!finished && !controller.reducedMotion} flash>
                   {finished ? RESULT_MARKDOWN : RESULT_LEAD}
                 </Markdown>
               </Message>

@@ -14,7 +14,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 const TRANSITIONS = [{ delay: 1000 }, { delay: 2400 }];
 

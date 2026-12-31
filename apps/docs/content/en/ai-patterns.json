@@ -42,6 +42,10 @@
           "role": "Renders the fenced bash deploy command inside the final Markdown answer."
         },
         {
+          "component": "ComposerLane",
+          "role": "Keeps the overlay lane transparent above the composer shell and opaque only below it so transcript text meets only the composer surface."
+        },
+        {
           "component": "InlineCitation",
           "role": "Marks the 14:05 deploy claim with a quiet numbered citation and opens its source card on hover or focus."
         },

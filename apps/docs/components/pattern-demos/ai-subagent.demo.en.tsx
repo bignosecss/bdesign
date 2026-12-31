@@ -15,7 +15,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 const TRANSITIONS = [{ delay: 900 }, { delay: 1500 }, { delay: 1700 }];
 
@@ -106,7 +106,7 @@ export const SubagentDelegation = () => {
                   <ToolTimeline label="Docs agent activity" items={docsItems} />
                 </Subagent>
                 {finished ? (
-                  <Markdown streaming={step === 3 && !controller.reducedMotion} caret={false}>
+                  <Markdown streaming={step === 3 && !controller.reducedMotion}>
                     {
                       "Both delegated tasks finished: the audit found two unchecked redirect handlers, and the migration guide now names the session-cookie step."
                     }

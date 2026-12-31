@@ -98,6 +98,17 @@
       "Opening on hover or focus does not steal focus; the popup portals to document.body, so content needs its own accessible name."
     ]
   },
+  "Tooltip": {
+    "keyboard": [
+      "Opens after a delay on hover or keyboard focus of the trigger; stays open when the pointer moves onto the hint and closes after the close delay.",
+      "Escape dismisses the hint without moving focus; focus stays on the trigger while the hint is shown."
+    ],
+    "semantics": [
+      "The hint carries role=tooltip and the trigger exposes aria-describedby pointing at it while open.",
+      "The hint supplements the trigger's accessible name (aria-label or visible text) and never replaces it.",
+      "The hint holds plain text only; interactive content belongs in HoverCard or Menu."
+    ]
+  },
   "Tabs": {
     "keyboard": [
       "Left / Right move between tabs.",
@@ -207,7 +218,7 @@
   "StreamingText": {
     "keyboard": ["Not focusable; pure reading content."],
     "semantics": [
-      "Blur-in wraps newly arrived words or graphemes in ordinary inline spans; the caret is aria-hidden and does not change the text content.",
+      "Blur-in wraps newly arrived words or graphemes in ordinary inline spans and never adds a trailing caret; the explicit caret variant is aria-hidden and does not change the text content.",
       "typewriter only affects visual reveal; blur-in is visual only, and the full text shows immediately without blur or fade under reduced motion."
     ]
   },
@@ -301,7 +312,7 @@
     "semantics": [
       "Raw HTML is ignored and link URLs pass a scheme allowlist; external links open with rel=noopener noreferrer.",
       "Citation links render as InlineCitation buttons named by the citation label; missing ids fall back to plain text.",
-      "The streaming caret is aria-hidden; the root marks aria-busy while streaming, newly arrived words blur in as ordinary text, and reduced motion removes fade, blink, flash and blur animation."
+      "The root marks aria-busy while streaming; newly arrived words blur in as ordinary text, streaming answers never render a caret, and reduced motion removes fade, flash and blur animation."
     ]
   },
   "Trace": {

@@ -1,0 +1,69 @@
+{
+  "index": {
+    "lead": "用 bdesign 组件搭建的自包含模板应用。打开体验真实交互，再把源码复制到自己的项目里。",
+    "card": {
+      "name": "AI Chat",
+      "tagline": "用对话组件拼出的完整聊天工作区。",
+      "description": "多会话侧栏、脚本化流式回答、思考过程、工具调用、引用来源、KaTeX 公式、Mermaid 图表、Shiki 高亮代码、带 Tooltip 的图标操作与 MessageRail 迷你地图——每个可见控件都来自 bdesign-react。",
+      "features": [
+        "会话的新建、重命名、删除与重置保存在 localStorage",
+        "可编辑的排队消息、停止、重新生成与模拟附件",
+        "可调整宽度、可收起为图标栏的无边框侧栏，带滚动渐隐、超长标题渐隐与悬停滚动及对话搜索",
+        "按标题和消息内容搜索对话（⌘K / Ctrl+K），高亮匹配片段",
+        "柔和圆角输入区、左侧附件菜单、外置的模型与强度选择器、多行堆叠增长、仅悬停显示的 state layer，以及带 Tooltip 提示与就地复制反馈的图标消息操作",
+        "脚本化回答离线运行，不需要 API Key，也不发起网络请求"
+      ],
+      "previewLabel": "打开在线模板",
+      "sourceLabel": "查看源码"
+    }
+  },
+  "preview": {
+    "lead": "完全由 bdesign 组件搭建的自包含 AI 对话演示。回答脚本化生成并在本地流式输出，所有状态离线可用，无需 API Key。",
+    "openLabel": "全屏打开",
+    "sourceLabel": "查看模板源码",
+    "frameTitle": "AI Chat 模板预览",
+    "interactiveHeading": "试一试",
+    "interactive": [
+      "从建议问题开始，或直接输入自己的问题。",
+      "让它画流程图、讲公式或写 React 代码，查看 Markdown、Mermaid、KaTeX 与高亮代码块。",
+      "回答流式输出时按停止，排队一条后续消息，再试试重新生成或复制。",
+      "在会话行菜单里、双击会话或按 F2 原地重命名；删除前会先二次确认；「重置演示」会恢复种子数据。",
+      "把鼠标移到左侧消息轨道上预览某一轮，点击或用方向键跳转。",
+      "从侧栏底部打开设置切换外观（系统、浅色或深色）或语言；悬停复制、重新生成图标可查看 Tooltip。",
+      "滚动长回答经过顶部标题栏时查看渐进模糊；悬停超长侧栏标题可滚动查看完整标题。",
+      "按 ⌘K / Ctrl+K 或点击侧栏搜索图标，按标题或消息内容查找对话；使用方向键和 Enter 打开结果。",
+      "拖动侧栏边缘调整宽度，或把侧栏收起为图标栏；悬停图标栏顶部的标记会变为展开按钮。"
+    ],
+    "notesHeading": "实现方式",
+    "notes": [
+      "应用是 templates/ai-chat 下的独立 Vite 项目，从包入口导入 @pterosaurscannotfly/bdesign-react，而不是 docs 的源码别名。",
+      "会话状态由 reducer、localStorage 持久化和一个小的脚本化流式调度器组成，没有后端，也不发起网络请求。",
+      "文档页用 iframe 嵌入构建后的静态应用，并通过 postMessage 同步主题与语言变化。",
+      "设计 token、KaTeX 字体、Shiki 令牌颜色与 Mermaid 主题变量全部来自 bdesign 语义 token。"
+    ],
+    "componentsHeading": "使用的组件",
+    "componentsNote": "每个链接都指向组件契约与实时示例。",
+    "components": [
+      "chat",
+      "message-scroller",
+      "message",
+      "bubble",
+      "prompt-input",
+      "composer-lane",
+      "model-selector",
+      "menu",
+      "markdown",
+      "code-block",
+      "reasoning",
+      "tool-call",
+      "sources",
+      "suggestion",
+      "message-rail",
+      "dialog",
+      "tooltip",
+      "segmented-control",
+      "progressive-blur",
+      "sidebar"
+    ]
+  }
+}

@@ -79,6 +79,17 @@
       "悬停或聚焦打开时不抢焦点；弹层 Portal 到 document.body，内容需要自己的可访问名称。"
     ]
   },
+  "Tooltip": {
+    "keyboard": [
+      "悬停或键盘聚焦触发器后延迟打开；指针移入提示本身保持打开，移出后经 closeDelay 关闭。",
+      "Escape 关闭提示且不移动焦点；提示显示期间焦点留在触发器上。"
+    ],
+    "semantics": [
+      "提示带 role=tooltip，打开时触发器通过 aria-describedby 指向它。",
+      "提示是触发器可访问名称（aria-label 或可见文字）的补充，不能替代它。",
+      "提示内只放纯文本；可交互内容应使用 HoverCard 或 Menu。"
+    ]
+  },
   "Tabs": {
     "keyboard": [
       "Left / Right 在标签之间移动。",
@@ -178,7 +189,7 @@
   "StreamingText": {
     "keyboard": ["不可聚焦；纯阅读内容。"],
     "semantics": [
-      "新到达的词或字素用普通行内 span 包住；caret 为 aria-hidden，且不改变文本内容。",
+      "新到达的词或字素用普通行内 span 包住且不加末尾光标；显式 caret 变体的光标为 aria-hidden，且不改变文本内容。",
       "typewriter 只影响视觉揭示；blur-in 仅作用于视觉，reduced motion 下完整文本立即显示且不做模糊或淡入。"
     ]
   },
@@ -272,7 +283,7 @@
     "semantics": [
       "原始 HTML 被忽略，链接 URL 通过协议白名单；外链带 rel=noopener noreferrer。",
       "引用链接渲染成以 citation label 命名的 InlineCitation 按钮；缺失 id 退化为纯文本。",
-      "流式光标 aria-hidden；流式时根节点标记 aria-busy，新到达的词以普通文本模糊浮现，减少动态下移除淡入、闪烁、flash 与模糊动效。"
+      "流式时根节点标记 aria-busy，新到达的词以普通文本模糊浮现，流式回答不渲染光标；减少动态下移除淡入、flash 与模糊动效。"
     ]
   },
   "Trace": {

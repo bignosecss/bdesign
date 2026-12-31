@@ -230,5 +230,5 @@ export function buildSearchSite({ outDir, siteDir }) {
   return pages;
 }
 
-/** Expected page count per locale (matches Pagefind's 86 + 86). */
-export const SEARCH_PAGE_COUNT_PER_LOCALE = 86;
+/** Expected page count per locale (matches Pagefind's 91 + 91). */
+export const SEARCH_PAGE_COUNT_PER_LOCALE = 91;

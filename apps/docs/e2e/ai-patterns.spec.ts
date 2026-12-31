@@ -115,7 +115,7 @@ test.describe("AI pattern routes and information architecture", () => {
       for (const element of pattern.elements) covered.add(element.component);
     }
     expect(patternElementNames.every((name) => covered.has(name))).toBe(true);
-    expect(covered.size).toBe(32);
+    expect(covered.size).toBe(33);
     expect(conversationNames.filter((name) => !covered.has(name))).toEqual([]);
 
     for (const component of patternElementNames) {
@@ -648,10 +648,10 @@ test.describe("conversation surface and composer overlay", () => {
       expect(geometry.shellTop, pattern.slug).toBeGreaterThanOrEqual(
         geometry.composerLaneTop + geometry.composerPaddingTop - 1,
       );
-      if (pattern.slug === "composer") {
-        // Stick-to-bottom transcripts clear the lane plus its 3rem breathing room.
-        expect(geometry.paddingBottom, pattern.slug).toBeGreaterThanOrEqual(geometry.inset + 47);
-      }
+      // Stick-to-bottom transcripts reserve exactly the measured composer lane, without an
+      // extra blank band above the composer.
+      expect(geometry.paddingBottom, pattern.slug).toBeLessThanOrEqual(geometry.inset + 1);
+      expect(geometry.paddingBottom, pattern.slug).toBeGreaterThanOrEqual(geometry.inset - 1);
     }
   });
 

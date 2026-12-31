@@ -1,0 +1,69 @@
+{
+  "index": {
+    "lead": "Self-contained example apps built with bdesign components. Open one to explore real interactions, then copy its source into your own project.",
+    "card": {
+      "name": "AI Chat",
+      "tagline": "A complete chat workspace built from the conversation components.",
+      "description": "Multi-conversation sidebar, streaming scripted answers, reasoning traces, tool calls, cited sources, KaTeX math, Mermaid diagrams, Shiki-highlighted code, tooltip-backed icon actions and a MessageRail minimap — every visible control comes from bdesign-react.",
+      "features": [
+        "Conversations, rename, delete and reset persisted in localStorage",
+        "Editable queued follow-ups, stop, regenerate and mock attachments",
+        "Resizable, collapsible borderless sidebar with a scroll fade, fading and hover-scrolling titles, icon-only rail and searchable history",
+        "Conversation search (⌘K / Ctrl+K) across titles and messages with highlighted excerpts",
+        "Soft rounded composer with a leading attachment menu, an external model/effort picker, stacked multiline growth, hover-only state layers, plus icon-only message actions with Tooltip hints and inline copied feedback",
+        "Runs offline with scripted replies — no API key or network"
+      ],
+      "previewLabel": "Open live template",
+      "sourceLabel": "View source"
+    }
+  },
+  "preview": {
+    "lead": "A self-contained AI chat demo built entirely from bdesign components. Replies are scripted and stream locally, so every state works offline without an API key.",
+    "openLabel": "Open full screen",
+    "sourceLabel": "View template source",
+    "frameTitle": "AI Chat template preview",
+    "interactiveHeading": "Try it",
+    "interactive": [
+      "Start from a suggested prompt or type your own question.",
+      "Ask for a flowchart, a formula, or React code to see Markdown, Mermaid, KaTeX and highlighted fenced code.",
+      "Press Stop while an answer streams, queue a follow-up, then try Regenerate or Copy.",
+      "Rename a conversation inline from its row menu, by double-clicking it or with F2; Delete asks for confirmation before removing it; Reset demo restores the seed data.",
+      "Hover the left message rail to preview a turn, then click or use the arrow keys to jump.",
+      "Open Settings from the sidebar footer to switch appearance (System, Light or Dark) or language; hover the copy and regenerate icons for their tooltips.",
+      "Scroll a long answer under the header to see the progressive top blur, and hover a long sidebar title to reveal the full name.",
+      "Press ⌘K / Ctrl+K or use the sidebar search icon to find chats by title or message text; use the arrow keys and Enter to open a result.",
+      "Drag the sidebar edge to resize it, or collapse the sidebar into an icon-only rail; hovering the rail mark reveals the expand control."
+    ],
+    "notesHeading": "How it is wired",
+    "notes": [
+      "The app is a standalone Vite project under templates/ai-chat that imports @pterosaurscannotfly/bdesign-react from its package entry, not from docs source aliases.",
+      "Conversation state uses a reducer, localStorage persistence and a small scripted streaming scheduler; no backend or network request is made.",
+      "The docs page embeds the built static app in an iframe and forwards theme and locale changes with postMessage.",
+      "Design tokens, KaTeX fonts, Shiki token colors and Mermaid theme variables all come from bdesign semantic tokens."
+    ],
+    "componentsHeading": "Components used",
+    "componentsNote": "Each link opens the component contract and live examples.",
+    "components": [
+      "chat",
+      "message-scroller",
+      "message",
+      "bubble",
+      "prompt-input",
+      "composer-lane",
+      "model-selector",
+      "menu",
+      "markdown",
+      "code-block",
+      "reasoning",
+      "tool-call",
+      "sources",
+      "suggestion",
+      "message-rail",
+      "dialog",
+      "tooltip",
+      "segmented-control",
+      "progressive-blur",
+      "sidebar"
+    ]
+  }
+}

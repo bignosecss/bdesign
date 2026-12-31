@@ -12,7 +12,7 @@ import { Text } from "@bdesign-react/Text";
 import { ToolTimeline, type ToolTimelineItem } from "@bdesign-react/ToolTimeline";
 import { useEffect, useRef, useState } from "react";
 import { ScenarioStage, useScriptedScenario } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 export const LongTaskWithArtifact = () => {
   const controller = useScriptedScenario(TRANSITIONS);

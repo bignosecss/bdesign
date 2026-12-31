@@ -5,7 +5,8 @@
     "aiElements": "AI Elements",
     "aiPatterns": "AI Patterns",
     "foundations": "Foundations",
-    "resources": "Resources"
+    "resources": "Resources",
+    "templates": "Templates"
   },
   "primaryNav": [
     {
@@ -17,6 +18,11 @@
       "id": "components",
       "label": "Components",
       "href": "/docs/components/"
+    },
+    {
+      "id": "templates",
+      "label": "Templates",
+      "href": "/templates/"
     },
     {
       "id": "foundations",
@@ -48,12 +54,16 @@
         "/docs/components/input",
         "/docs/components/menu",
         "/docs/components/progress",
+        "/docs/components/progressive-blur",
+        "/docs/components/segmented-control",
         "/docs/components/select",
+        "/docs/components/sidebar",
         "/docs/components/skeleton",
         "/docs/components/tabs",
         "/docs/components/text",
         "/docs/components/textarea",
         "/docs/components/toast",
+        "/docs/components/tooltip",
         "/docs/patterns/forms",
         "/docs/patterns/feedback"
       ]
@@ -92,6 +102,7 @@
         "/docs/components/chat",
         "/docs/components/checkpoint",
         "/docs/components/code-block",
+        "/docs/components/composer-lane",
         "/docs/components/confirmation",
         "/docs/components/context",
         "/docs/components/diff",
@@ -150,6 +161,7 @@
     "/docs/components/input",
     "/docs/components/select",
     "/docs/components/textarea",
+    "/docs/components/segmented-control",
     "/docs/components/avatar",
     "/docs/components/badge",
     "/docs/components/card",
@@ -159,6 +171,7 @@
     "/docs/components/bubble",
     "/docs/components/chat",
     "/docs/components/code-block",
+    "/docs/components/composer-lane",
     "/docs/components/confirmation",
     "/docs/components/inline-citation",
     "/docs/components/markdown",
@@ -188,9 +201,12 @@
     "/docs/components/subagent",
     "/docs/components/test-results",
     "/docs/components/menu",
+    "/docs/components/sidebar",
     "/docs/components/tabs",
     "/docs/components/dialog",
     "/docs/components/hover-card",
+    "/docs/components/progressive-blur",
+    "/docs/components/tooltip",
     "/docs/components/progress",
     "/docs/components/skeleton",
     "/docs/components/toast",
@@ -1110,6 +1126,14 @@
       "description": "Floating card shown on hover, focus, or click of its trigger; carries links, buttons, or option groups with keyboard entry, Escape, and focus-leave dismissal.",
       "navLabel": "HoverCard"
     },
+    "/docs/components/tooltip": {
+      "kind": "component",
+      "slug": "tooltip",
+      "title": "Tooltip",
+      "heading": "Tooltip",
+      "description": "Short text hint shown on hover or keyboard focus of a trigger; appears without stealing focus, dismisses with Escape, and explains icon-only actions without replacing the trigger's accessible name.",
+      "navLabel": "Tooltip"
+    },
     "/docs/components/progress": {
       "kind": "component",
       "slug": "progress",
@@ -1593,6 +1617,53 @@
           "label": "Related patterns"
         }
       ]
+    },
+    "/templates": {
+      "kind": "template-index",
+      "title": "Templates",
+      "heading": "Templates",
+      "description": "Self-contained template apps built with bdesign components, ready to preview and copy into your own project.",
+      "navLabel": "Templates"
+    },
+    "/templates/ai-chat": {
+      "kind": "template",
+      "slug": "ai-chat",
+      "title": "AI Chat template",
+      "heading": "AI Chat template",
+      "description": "A self-contained AI chat demo built with bdesign components: conversations, streaming answers, reasoning, tools, sources, math, diagrams and highlighted code.",
+      "navLabel": "AI Chat template"
+    },
+    "/docs/components/composer-lane": {
+      "kind": "component",
+      "slug": "composer-lane",
+      "title": "ComposerLane",
+      "heading": "ComposerLane",
+      "description": "Overlay composer lane surface: transparent above the composer shell so transcript content is covered only by the shell's own rounded surface, with a 12px surface.page strip below the shell and pointer-events disabled for the lane.",
+      "navLabel": "ComposerLane"
+    },
+    "/docs/components/progressive-blur": {
+      "kind": "component",
+      "slug": "progressive-blur",
+      "title": "ProgressiveBlur",
+      "heading": "ProgressiveBlur",
+      "description": "Progressive edge blur: five stacked backdrop-filter bands growing from 0.5px to 8px plus a page-colored scrim let scrolling content soften toward a header or footer edge instead of clipping at a hard line.",
+      "navLabel": "ProgressiveBlur"
+    },
+    "/docs/components/segmented-control": {
+      "kind": "component",
+      "slug": "segmented-control",
+      "title": "SegmentedControl",
+      "heading": "SegmentedControl",
+      "description": "Neutral segmented single-select control: puts 2–5 mutually exclusive short options in one rounded track, with the selected option shown as a surface.default thumb and elevation-sm for settings rows and compact controls.",
+      "navLabel": "SegmentedControl"
+    },
+    "/docs/components/sidebar": {
+      "kind": "component",
+      "slug": "sidebar",
+      "title": "Sidebar",
+      "heading": "Sidebar",
+      "description": "Overlay sidebar layout and navigation primitives: controlled open/width, collapsible icon rail crossfade, pointer and keyboard resizing, scroll edge fade, and conversation rows with fading titles, hover marquee, action slot and inline rename.",
+      "navLabel": "Sidebar"
     }
   }
 }

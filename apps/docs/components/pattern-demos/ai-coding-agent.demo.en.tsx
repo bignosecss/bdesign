@@ -17,7 +17,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 export const CodingAgent = () => {
   const controller = useScriptedScenario(TRANSITIONS);

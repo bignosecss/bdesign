@@ -26,7 +26,9 @@ export type RouteKind =
   | "component"
   | "pattern"
   | "ai-pattern"
-  | "resource";
+  | "resource"
+  | "template-index"
+  | "template";
 
 export type RouteTocItem = { id: string; label: string };
 
@@ -55,9 +57,10 @@ export type RoutesContent = {
     aiPatterns: string;
     foundations: string;
     resources: string;
+    templates: string;
   };
   primaryNav: {
-    id: "docs" | "components" | "foundations";
+    id: "docs" | "components" | "foundations" | "templates";
     label: string;
     href: string;
   }[];
@@ -565,5 +568,32 @@ export type ResourcesContent = {
     noResults: string;
     selectedStatus: string;
     copyCommandAria: string;
+  };
+};
+
+export type TemplatesContent = {
+  index: {
+    lead: string;
+    card: {
+      name: string;
+      tagline: string;
+      description: string;
+      features: string[];
+      previewLabel: string;
+      sourceLabel: string;
+    };
+  };
+  preview: {
+    lead: string;
+    openLabel: string;
+    sourceLabel: string;
+    frameTitle: string;
+    interactiveHeading: string;
+    interactive: string[];
+    notesHeading: string;
+    notes: string[];
+    componentsHeading: string;
+    componentsNote: string;
+    components: string[];
   };
 };

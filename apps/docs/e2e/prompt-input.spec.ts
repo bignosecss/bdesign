@@ -21,13 +21,49 @@ test.describe("PromptInput composer", () => {
     const preview = await openDemo(page, "Composer");
     const textarea = preview.getByRole("textbox", { name: "Message" });
     const initialHeight = (await textarea.boundingBox())?.height ?? 0;
-    expect(initialHeight).toBeGreaterThanOrEqual(47);
-
+    expect(initialHeight).toBeGreaterThanOrEqual(39);
+    expect(initialHeight).toBeLessThanOrEqual(44);
+    const shell = preview.locator('[data-part="shell"]');
+    await expect(shell).toHaveClass(/rounded-3xl/);
+    await expect(shell).toHaveClass(/bg-surface-default/);
+    await expect(shell).not.toHaveClass(/shadow-sm/);
+    await expect(shell).toHaveCSS("border-top-left-radius", "24px");
+    const sendBox = await preview.getByRole("button", { name: "Send" }).boundingBox();
+    expect(sendBox?.height).toBeCloseTo(40, 0);
+    const textareaBox = await textarea.boundingBox();
+    expect(sendBox?.width).toBeCloseTo(40, 0);
+    expect(
+      Math.abs(
+        (textareaBox?.y ?? 0) +
+          (textareaBox?.height ?? 0) -
+          ((sendBox?.y ?? 0) + (sendBox?.height ?? 0)),
+      ),
+    ).toBeLessThanOrEqual(2);
+    const rowLayout = await preview.locator('[data-part="input-row"]').evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        display: style.display,
+        areas: style.gridTemplateAreas,
+        alignItems: style.alignItems,
+      };
+    });
+    expect(rowLayout.display).toBe("grid");
+    expect(rowLayout.areas).toContain("text");
+    expect(rowLayout.areas).toContain("tools");
+    expect(rowLayout.alignItems).toBe("end");
     await textarea.click();
     await page.keyboard.type("First line");
     await page.keyboard.press("Shift+Enter");
     await page.keyboard.type("Second line");
     await expect(textarea).toHaveValue("First line\nSecond line");
+    await expect(shell).toHaveAttribute("data-multiline", "true");
+    const stackedLayout = await preview.locator('[data-part="input-row"]').evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { areas: style.gridTemplateAreas, columns: style.gridTemplateColumns };
+    });
+    expect(stackedLayout.areas).toContain("text");
+    expect(stackedLayout.areas).toContain("tools");
+    expect(stackedLayout.areas).not.toBe(rowLayout.areas);
 
     for (let line = 3; line <= 8; line += 1) {
       await page.keyboard.press("Shift+Enter");
@@ -40,6 +76,40 @@ test.describe("PromptInput composer", () => {
     await expect(textarea).toHaveValue("");
     await expect(preview.locator('p[role="status"]')).toContainText("First line");
     await expect(textarea).toBeFocused();
+    await expect(shell).not.toHaveAttribute("data-multiline");
+  });
+
+  test("animates shell height between measured sizes when wrapping", async ({ page }) => {
+    const preview = await openDemo(page, "Composer");
+    const textarea = preview.getByRole("textbox", { name: "Message" });
+    const shell = preview.locator('[data-part="shell"]');
+    await textarea.click();
+    await page.keyboard.type("One line");
+    const before = (await shell.boundingBox())?.height ?? 0;
+    await page.keyboard.press("Shift+Enter");
+    const started = await shell.evaluate((node) => ({
+      animations: node.getAnimations().length,
+      height: node.getBoundingClientRect().height,
+      multiline: node.getAttribute("data-multiline"),
+      overflow: getComputedStyle(node).overflow,
+    }));
+    expect(started.multiline).toBe("true");
+    expect(started.animations).toBeGreaterThan(0);
+    expect(started.overflow).toBe("clip");
+    expect(started.height).toBeGreaterThanOrEqual(before - 1);
+    await page.waitForTimeout(80);
+    const mid = await shell.evaluate((node) => node.getBoundingClientRect().height);
+    expect(mid).toBeGreaterThanOrEqual(started.height - 0.5);
+    await expect
+      .poll(() => shell.evaluate((node) => node.getAnimations().length), { timeout: 2000 })
+      .toBe(0);
+    const finished = await shell.evaluate((node) => ({
+      height: node.getBoundingClientRect().height,
+      overflow: getComputedStyle(node).overflow,
+    }));
+    expect(finished.height).toBeGreaterThan(before + 10);
+    expect(finished.height).toBeGreaterThanOrEqual(mid - 0.5);
+    expect(finished.overflow).not.toBe("clip");
   });
 
   test("sends attachments alone, swaps send for stop, and restores send on stop", async ({
@@ -154,7 +224,9 @@ test.describe("PromptInput composer", () => {
     const preview = await openDemo(page, "ComposerDisabled");
     const textarea = preview.getByRole("textbox", { name: "Message" });
     await expect(textarea).toBeDisabled();
-    await expect(preview.getByRole("button", { name: "Send" })).toBeDisabled();
+    const send = preview.getByRole("button", { name: "Send" });
+    await expect(send).toBeDisabled();
+    await expect(send).toHaveClass(/disabled:bg-surface-muted/);
     const shell = preview.locator('[data-part="shell"]');
     await expect(shell).toHaveAttribute("data-disabled", "true");
     await expect(shell).toHaveCSS("opacity", "0.5");
@@ -187,13 +259,29 @@ test.describe("PromptInput composer", () => {
     await expect(preview.getByRole("button", { name: "Send" })).toBeVisible();
   });
 
-  test("removes icon and attachment motion under prefers-reduced-motion", async ({ page }) => {
+  test("removes icon, attachment and composer growth motion under prefers-reduced-motion", async ({
+    page,
+  }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const preview = await openDemo(page, "Composer");
     const sendIcon = preview.locator('button[aria-label="Send"] svg').first();
     const chip = preview.locator('[data-part="shell"] .motion-safe\\:animate-chat-row-in');
     await expect(sendIcon).toHaveCSS("transition-property", "none");
     await expect(chip).toHaveCSS("animation-name", "none");
+    const textarea = preview.getByRole("textbox", { name: "Message" });
+    const shell = preview.locator('[data-part="shell"]');
+    await textarea.click();
+    await page.keyboard.type("One line");
+    const before = (await shell.boundingBox())?.height ?? 0;
+    await page.keyboard.press("Shift+Enter");
+    const after = await shell.evaluate((node) => ({
+      animations: node.getAnimations().length,
+      height: node.getBoundingClientRect().height,
+      overflow: getComputedStyle(node).overflow,
+    }));
+    expect(after.animations).toBe(0);
+    expect(after.height).toBeGreaterThan(before + 10);
+    expect(after.overflow).not.toBe("clip");
   });
 
   test("loads and interacts with every composer demo without console errors", async ({ page }) => {

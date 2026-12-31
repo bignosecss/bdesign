@@ -34,6 +34,7 @@ test.describe("site shell", () => {
       expect(primaryNav.map((item) => item.label)).toEqual([
         "Documentation",
         "Components",
+        "Templates",
         "Foundations",
       ]);
       await expect(nav.getByRole("link")).toHaveCount(primaryNav.length);
@@ -104,7 +105,12 @@ test.describe("site shell", () => {
     );
 
     const nav = header.getByRole("navigation", { name: ZH.header.navAria });
-    expect(ZH_ROUTES.primaryNav.map((item) => item.label)).toEqual(["文档", "组件", "基础"]);
+    expect(ZH_ROUTES.primaryNav.map((item) => item.label)).toEqual([
+      "文档",
+      "组件",
+      "模板",
+      "基础",
+    ]);
     await expect(nav.getByRole("link")).toHaveCount(ZH_ROUTES.primaryNav.length);
     for (const item of ZH_ROUTES.primaryNav) {
       await expect(nav.getByRole("link", { name: item.label, exact: true })).toHaveAttribute(

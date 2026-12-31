@@ -14,7 +14,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 const LIMIT = 128000;
 
@@ -111,7 +111,7 @@ export const ContextBudget = () => {
                   meta={compacted ? `${contextPercent(stage.used)}% used` : undefined}
                 />
                 {step >= 1 ? (
-                  <Markdown flash streaming={streaming} caret={false}>
+                  <Markdown flash streaming={streaming}>
                     {
                       "The slowdown started with the **14:05 deploy**, which rebuilt the checkout cache from scratch.\n\nCold starts pushed `p95` from 2.1 s to 6.8 s."
                     }

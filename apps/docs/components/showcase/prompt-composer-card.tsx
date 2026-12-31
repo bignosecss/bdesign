@@ -12,7 +12,7 @@ import { ModelSelector } from "@bdesign-react/ModelSelector";
 import { PromptInput, type PromptInputAttachment } from "@bdesign-react/PromptInput";
 import { Suggestion, type SuggestionItem } from "@bdesign-react/Suggestion";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 import { getShowcase } from "@/lib/content/showcase";
 import { formatMessage, localePath } from "@/lib/i18n";
 import { useCoarsePointer } from "@/lib/use-coarse-pointer";
@@ -193,6 +193,7 @@ export function PromptComposerCard() {
                   label={copy.input.addAttachmentLabel}
                   variant="ghost"
                   size="sm"
+                  className="text-content-navigation hover:text-content-primary focus-visible:text-content-primary"
                   onClick={addAttachment}
                   disabled={attachments.length >= copy.attachments.length}
                 >
@@ -234,38 +235,42 @@ export function PromptComposerCard() {
           <MessageScroller
             ref={listRef}
             label={copy.conversationLabel}
-            className="bd-composer-scroller h-full ps-3 pe-3 pointer-fine:ps-14"
+            className="bd-composer-scroller h-full"
           >
-            {turns.map((turn, index) => (
-              <div key={turn.id} data-rail-message={index} className="flex flex-col gap-2">
-                <Message from="user">
-                  <Bubble>
-                    {turn.user}
-                    {turn.files?.length ? (
-                      <span className="mt-1 block text-caption text-content-secondary">
-                        {turn.files.map((file) => file.label).join(", ")}
-                      </span>
-                    ) : null}
-                  </Bubble>
-                </Message>
-                <Message from="assistant" label={copy.assistantLabel}>
-                  <Markdown>{turn.assistant}</Markdown>
-                </Message>
+            <div className="ps-3 pe-3 pointer-fine:ps-14">
+              {turns.map((turn, index) => (
+                <div key={turn.id} data-rail-message={index} className="flex flex-col gap-2">
+                  <Message from="user">
+                    <Bubble>
+                      {turn.user}
+                      {turn.files?.length ? (
+                        <span className="mt-1 block text-caption text-content-secondary">
+                          {turn.files.map((file) => file.label).join(", ")}
+                        </span>
+                      ) : null}
+                    </Bubble>
+                  </Message>
+                  <Message from="assistant" label={copy.assistantLabel}>
+                    <Markdown>{turn.assistant}</Markdown>
+                  </Message>
+                </div>
+              ))}
+              <div className="pt-1 [scroll-initial-target:nearest]">
+                <Suggestion
+                  label={copy.suggestionsLabel}
+                  items={suggestions}
+                  onSelect={(item) => {
+                    const suggestion = copy.suggestions.find(
+                      (candidate) => candidate.id === item.id,
+                    );
+                    sendPrompt(
+                      suggestion?.prompt ?? item.prompt ?? item.label,
+                      [],
+                      suggestion?.reply,
+                    );
+                  }}
+                />
               </div>
-            ))}
-            <div className="pt-1 [scroll-initial-target:nearest]">
-              <Suggestion
-                label={copy.suggestionsLabel}
-                items={suggestions}
-                onSelect={(item) => {
-                  const suggestion = copy.suggestions.find((candidate) => candidate.id === item.id);
-                  sendPrompt(
-                    suggestion?.prompt ?? item.prompt ?? item.label,
-                    [],
-                    suggestion?.reply,
-                  );
-                }}
-              />
             </div>
           </MessageScroller>
           <MessageRail

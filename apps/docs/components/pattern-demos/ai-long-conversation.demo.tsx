@@ -14,7 +14,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 export const LongConversation = () => {
   const controller = useScriptedScenario(TRANSITIONS);
@@ -104,7 +104,7 @@ export const LongConversation = () => {
                             }
                             status={streaming ? "running" : "done"}
                           />
-                          <Markdown flash streaming={streaming} caret={false}>
+                          <Markdown flash streaming={streaming}>
                             {item.assistant}
                           </Markdown>
                         </div>

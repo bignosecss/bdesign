@@ -13,7 +13,7 @@ import {
   StageSurface,
   useScriptedScenario,
 } from "@/components/ai-patterns/scenario";
-import { ComposerLane } from "@/components/composer-lane";
+import { ComposerLane } from "@bdesign-react/ComposerLane";
 
 export const FailureAndRetry = () => {
   const controller = useScriptedScenario(TRANSITIONS);
@@ -106,7 +106,7 @@ export const FailureAndRetry = () => {
             ) : null}
             {retrying ? (
               <Message from="assistant" label="助手消息" state="streaming">
-                <Markdown streaming={!controller.reducedMotion} flash caret={false}>
+                <Markdown streaming={!controller.reducedMotion} flash>
                   {RETRY_MARKDOWN}
                 </Markdown>
               </Message>

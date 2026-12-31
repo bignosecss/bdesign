@@ -42,6 +42,10 @@
           "role": "在最终 Markdown 回答中渲染围栏 bash 部署命令。"
         },
         {
+          "component": "ComposerLane",
+          "role": "保持浮层通道在 composer 外壳上方透明、仅下方条带不透明，让对话文字只与 composer 表面相遇。"
+        },
+        {
           "component": "InlineCitation",
           "role": "用轻量的编号引用标出 14:05 部署结论，并在悬停或聚焦时打开来源卡。"
         },

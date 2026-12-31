@@ -1330,16 +1330,18 @@ function MessageMinimap({ playing }: ChatDemoProps) {
           <MessageScroller
             ref={listRef}
             label="Minimap demo conversation"
-            className="h-full rounded-lg ps-2 pe-2 pointer-fine:ps-12 pointer-fine:sm:pe-12"
+            className="h-full rounded-lg"
           >
-            {MINIMAP_ITEMS.map((item, index) => (
-              <div key={item.id} className="flex flex-col gap-3">
-                <Message from="user" data-minimap-message={index}>
-                  <Bubble>{item.user}</Bubble>
-                </Message>
-                {item.assistant ? <Message from="assistant">{item.assistant}</Message> : null}
-              </div>
-            ))}
+            <div className="ps-2 pe-2 pointer-fine:ps-12 pointer-fine:sm:pe-12">
+              {MINIMAP_ITEMS.map((item, index) => (
+                <div key={item.id} className="flex flex-col gap-3">
+                  <Message from="user" data-minimap-message={index}>
+                    <Bubble>{item.user}</Bubble>
+                  </Message>
+                  {item.assistant ? <Message from="assistant">{item.assistant}</Message> : null}
+                </div>
+              ))}
+            </div>
           </MessageScroller>
           <MessageRail
             label="Conversation message minimap"

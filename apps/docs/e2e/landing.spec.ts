@@ -395,7 +395,7 @@ test.describe("landing mobile touch", () => {
         );
         const lane = tile.querySelector<HTMLElement>('[data-part="composer-lane"]');
         const rail = tile.querySelector<HTMLElement>("[data-message-rail-group]");
-        const scroller = region?.parentElement;
+        const scroller = region?.firstElementChild?.firstElementChild;
         if (!region || !shell || !toolbar || !attach || !icon || !suggestion) return null;
         const rect = (node: Element) => {
           const box = node.getBoundingClientRect();

@@ -695,7 +695,8 @@
       "label": "label is required and becomes the accessible name for role=region.",
       "threshold": "Within 40px of the bottom counts as stuck to the bottom; scrolling up stops auto-follow.",
       "scrollbar": "Keep the native scrollbar; the scroll area is Tab-focusable with a focus-visible ring.",
-      "inset": "Missing --chat-composer-inset is treated as 0px with no spacing change; Chat's overlay composer measures and writes the variable."
+      "inset": "Missing --chat-composer-inset is treated as 0px with no spacing change; Chat's overlay composer measures and writes the variable.",
+      "gutter": "Horizontal gutters belong on the scrolled content, never on the scroll container itself; the scrollport should reach the viewport edge so the native scrollbar sits at the window edge like a page scrollbar."
     }
   },
   "message-rail": {
@@ -814,14 +815,14 @@
     "states": {
       "typewriter-playing": "When playing=false, the character timer pauses and already visible characters stay.",
       "typewriter-complete": "Fires onComplete once after the full text is shown.",
-      "streaming": "The caret variant shows the caret when streaming=true; blur-in blurs newly arrived units and shows the caret only when caret=true (the default; pass caret={false} to omit it).",
+      "streaming": "The caret variant shows the caret when streaming=true; blur-in blurs newly arrived units and never renders a trailing caret.",
       "reduced-motion": "Blur-in, fades and flashes are removed; text appears at full opacity immediately and the typewriter shows the full text."
     },
     "example": "<StreamingText variant=\"blur-in\" text=\"Battery life is the strongest angle.\" streaming />",
     "counterExample": "<StreamingText variant=\"caret\" text=\"…\" streaming={false} /> while still expecting a caret (the caret is kept only when streaming is true)",
     "limits": {
       "typewriter": "Only for short lines or intros; character-by-character output makes long answers wait.",
-      "blur-in": "New units are detected by prefix growth and reset on full replacement; stagger 40ms with a 320ms schedule cap; `caret={false}` hides only the trailing caret.",
+      "blur-in": "New units are detected by prefix growth and reset on full replacement; stagger 40ms with a 320ms schedule cap; blur-in never renders a trailing caret.",
       "markdown": "Callers commit emphasis fragments only at semantic boundaries; the component does not parse incrementally.",
       "durations": "Cadence comes only from motion tokens; custom durations are not accepted."
     }
@@ -1041,6 +1042,50 @@
       "noClickToggle": "Activating the trigger again does not close the card; closing is triggered by pointer leave, outside click, Escape or focus leaving."
     }
   },
+  "tooltip": {
+    "description": "Short text hint shown on hover or keyboard focus of a trigger; appears without stealing focus, dismisses with Escape, and explains icon-only actions without replacing the trigger's accessible name.",
+    "registryDescription": "Short hover/focus hint for icon actions; does not steal focus.",
+    "whenToUse": "When an icon-only button, toolbar action or abbreviated control needs a short clarification and the trigger already has its own accessible name.",
+    "whenNotToUse": [
+      {
+        "case": "Content needs links, buttons or other interactive controls",
+        "useInstead": "HoverCard"
+      },
+      {
+        "case": "The user must confirm, enter information or finish an interrupting task",
+        "useInstead": "Dialog"
+      },
+      {
+        "case": "A set of commands for the current object",
+        "useInstead": "Menu"
+      },
+      {
+        "case": "The information is required reading rather than a hint",
+        "useInstead": "Field hint or body text"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "closed": "Default state; the hint is not mounted and the trigger has no aria-describedby.",
+      "hover-open": "Opens after the pointer rests on the trigger for delay milliseconds; stays open while the pointer moves onto the hint and closes after closeDelay once outside.",
+      "focus-open": "Opens after the trigger receives keyboard focus without stealing focus; Escape closes it and leaves focus on the trigger.",
+      "reduced-motion": "Only opacity and scale transition; under prefers-reduced-motion it appears and disappears immediately."
+    },
+    "parts": {
+      "TooltipTrigger": "Trigger that renders a button by default; supports render, delay and closeDelay; while open, aria-describedby points at the hint id without changing its accessible name.",
+      "TooltipContent": "Portal + Positioner + Popup; role=tooltip, accepts side, align, sideOffset, alignOffset, collisionPadding and className.",
+      "TooltipProvider": "Optional grouping wrapper; adjacent tooltips share the open delay so moving across a toolbar shows the next hint immediately."
+    },
+    "limits": {
+      "content": "Plain text or a short clarification only; never put focusable controls inside. Use HoverCard for interactive content.",
+      "name": "The hint is supplemental description, not a replacement for the trigger's accessible name; the trigger must have aria-label or visible text.",
+      "delay": "Defaults are a 500ms open delay and 0ms close delay; wrap toolbars in TooltipProvider to share timing.",
+      "keyboard": "Both hover and keyboard focus open it; Escape dismisses without moving focus; touch has no hover, so never put essential information only in a tooltip.",
+      "portal": "Portals to document.body; the trigger references it through aria-describedby while open, and it mounts only when open."
+    },
+    "example": "<Tooltip><TooltipTrigger render={<IconButton label=\"Copy\" />}>…</TooltipTrigger><TooltipContent>Copy</TooltipContent></Tooltip>",
+    "counterExample": "<Tooltip><TooltipTrigger><button /></TooltipTrigger><TooltipContent><Button>Open settings</Button></TooltipContent></Tooltip> (tooltips hold text, not controls; the trigger needs its own accessible name)"
+  },
   "progress": {
     "description": "Determinate progress ring or bar for measurable work; value and label are required.",
     "registryDescription": "Determinate progress bar or ring; value and label are required.",
@@ -1164,8 +1209,8 @@
     }
   },
   "code-block": {
-    "description": "Code surface with a language label and copy button: fixed-width feedback, role=status announcement, optional line numbers, all styling from semantic and typography tokens.",
-    "registryDescription": "Code surface with language label, copy button and optional line numbers.",
+    "description": "Code surface with a language label and icon-only copy action: Shiki highlights tokens asynchronously, the copy button shows tooltip-backed feedback and announces through role=status, and optional line numbers stay out of copied text.",
+    "registryDescription": "Code surface with highlighting, language label, copy button and line numbers.",
     "whenToUse": "Showing a fenced code block in an answer or document and letting the reader copy the raw code without line numbers.",
     "whenNotToUse": [
       {
@@ -1183,23 +1228,26 @@
     ],
     "variants": {},
     "states": {
-      "idle": "Not copied: the copy button shows the copy icon and label.",
-      "copied": "Copied: the button swaps to a check and copied label and announces through role=status.",
-      "failed": "Copy failed: the button shows the failure label in error color and announces through role=status.",
+      "idle": "Not copied: the icon-only copy button is idle and reveals its tooltip on hover or focus.",
+      "copied": "Copied: the button swaps to a check, its tooltip and aria-label update to Copied, and role=status announces the result.",
+      "failed": "Copy failed: the button shows an error icon in error color, its tooltip and aria-label update to Copy failed, stays clickable and announces through role=status.",
       "line-numbers": "Optional non-selectable line-number gutter, aria-hidden and excluded from copied text.",
-      "reduced-motion": "Button color transitions are removed; copy state still updates immediately."
+      "reduced-motion": "Button color transitions are removed; copy state still updates immediately.",
+      "highlighted": "Highlighted: Shiki token colors resolve through --shiki-* variables mapped to semantic tokens; while loading, for plain labels, unknown languages or failures the same text renders plain with unchanged layout."
     },
     "example": "<CodeBlock language=\"tsx\" lineNumbers code=\"const total = items.length;\" />",
     "counterExample": "<CodeBlock code=\"…\" lineNumbers /> copying line numbers to the clipboard (line numbers must stay aria-hidden and display-only)",
     "limits": {
-      "copy": "Copy writes through the Async Clipboard API; failure must show a visible label and announcement, never fail silently.",
+      "copy": "Copy writes through the Async Clipboard API; failure must show an error icon, error color, tooltip text and a role=status announcement, never fail silently; success resets after 2s, failure after 4s, and repeated clicks restart the timer.",
       "line-numbers": "Line numbers never enter copied text and are not read by assistive technology.",
-      "width": "The copy button keeps its width and is not disabled during feedback; repeated clicks restart the timer."
+      "width": "The copy action is a 28px icon button that swaps icons and tooltip text across copy / copied / failed states without changing width or disabling; repeated clicks restart the timer.",
+      "highlight": "Syntax highlighting loads Shiki on demand in the client (JavaScript regex engine) and caches tokens by language and code; unsupported labels or load failures fall back to plain text. Token colors reference semantic tokens only, so theme changes do not re-tokenize.",
+      "header": "The header uses py-2 ps-4 pe-2: the 28px copy button keeps its 14px icon optically 15px from the top and right edges while the language label keeps a 16px left inset."
     }
   },
   "markdown": {
-    "description": "Renders assistant answers as GFM: headings, lists, tables, blockquotes, links, inline code and fenced code; raw HTML is ignored, links are validated, fenced code goes through CodeBlock, and streaming answers blur in newly arrived words.",
-    "registryDescription": "GFM renderer for assistant answers; raw HTML is ignored and links are checked.",
+    "description": "Renders assistant answers as GFM: headings, lists, tables, blockquotes, links, inline code and highlighted fenced code, with optional KaTeX math and Mermaid diagrams; raw HTML is ignored, links are validated, fenced code goes through CodeBlock, and streaming answers blur in newly arrived words.",
+    "registryDescription": "GFM renderer with highlighted code, KaTeX math, Mermaid diagrams and safe links.",
     "whenToUse": "Rendering assistant answers, document fragments or any authored Markdown body that needs bdesign typography, safe links and citation pills.",
     "whenNotToUse": [
       {
@@ -1218,9 +1266,11 @@
     "variants": {},
     "states": {
       "static": "Static body: blocks fade in once with stream-in on mount and do not replay.",
-      "streaming": "Streaming answer: root is aria-busy; committed blocks fade in and newly arrived plain-text words or graphemes blur in over 150ms; old text never replays. `caret` defaults to true and adds the trailing blinking caret; pass `caret={false}` to omit it.",
+      "streaming": "Streaming answer: root is aria-busy; committed blocks fade in and newly arrived plain-text words or graphemes blur in over 150ms; old text never replays and streaming answers never render a trailing caret. Unclosed `$$` blocks stay as pending plain text and unclosed fences stay as plain code; KaTeX and Mermaid render only after the closing delimiter arrives.",
       "flash": "Committed bold, links and inline code flash once with markdown-flash.",
-      "reduced-motion": "Blur-in, block fade and caret blink (when enabled) are removed; text appears at full opacity immediately while flashed tokens keep a static accent-container fill."
+      "reduced-motion": "Blur-in and block fade are removed; text appears at full opacity immediately while flashed tokens keep a static accent-container fill.",
+      "math": "Math: $...$ and $$...$$ render through remark-math and rehype-katex; parse errors keep the source text.",
+      "diagram": "Mermaid: a mermaid fence shows its source through CodeBlock first, then swaps to a figure with role img once the client render succeeds; parse errors keep the source and announce the error."
     },
     "example": "<Markdown citations={{ \"source-1\": { label: \"Source 1: wrenfield.com\", domain: \"wrenfield.com\", title: \"Deploy timings\" } }}>{\"The slowdown started with **the 14:05 deploy**[1](citation:source-1).\"}</Markdown>",
     "counterExample": "<Markdown>{\"<script>alert(1)</script>\"}</Markdown> (raw HTML is ignored, not executed)",
@@ -1228,7 +1278,10 @@
       "html": "Raw HTML is always ignored; rehype-raw is not loaded. Sanitize HTML separately if needed.",
       "links": "Links allow only http(s), mailto, tel, relative URLs and citation:; other schemes render as an empty URL.",
       "citations": "Only citation: links with a matching citations id render InlineCitation; missing ids fall back to plain text.",
-      "streaming": "flash fires only when semantic blocks commit; blur-in skips code, tables, raw HTML, math and svg and resets when a replacement arrives; `caret={false}` hides only the trailing caret and keeps blur-in and aria-busy."
+      "streaming": "flash fires only when semantic blocks commit; blur-in skips code, tables, raw HTML, math and svg and resets when a replacement arrives; streaming answers never render a trailing caret. Unclosed math and fences stay plain instead of re-running KaTeX or Mermaid on every chunk.",
+      "math": "math defaults to true; when false, dollar syntax renders as plain text. KaTeX renders HTML plus MathML with the stylesheet and fonts shipped in the package.",
+      "mermaid": "mermaid defaults to true; when false, mermaid fences render as ordinary code blocks. Mermaid loads on demand in the client, reads semantic tokens for colors and re-renders when the document theme changes; parse errors keep the source fallback.",
+      "highlight": "Fenced code highlights asynchronously through CodeBlock; token colors map to semantic tokens and plain code shows while loading or on failure."
     }
   },
   "trace": {
@@ -1344,7 +1397,7 @@
     }
   },
   "terminal": {
-    "description": "Shell command block with streamed monospace output, a status word and command copy feedback that follows CodeBlock's clipboard contract.",
+    "description": "Shell command block with streamed output, a status word and an icon-only copy command action: the monospace surface reuses the Trace shell and CodeBlock clipboard contract, with tooltip and localized labels.",
     "registryDescription": "Command block with streamed output, status word and copy feedback.",
     "whenToUse": "When an agent runs one shell command and streams its output line by line, showing the command, status and copyable command text.",
     "whenNotToUse": [
@@ -1367,16 +1420,16 @@
       "running": "Running: the spinner plays, the state word defaults to Running, and streaming may add the caret.",
       "done": "Done: the mark becomes a check and the state word defaults to Done.",
       "error": "Error: the dot switches to the error color and the state word defaults to Error.",
-      "copy": "Copy command: success and failure keep a fixed width, update the visible label and announce through role=status.",
+      "copy": "Copy command: the icon button reports success or failure through its tooltip and role=status; success swaps to a check in accent color, failure shows an error icon in error color and stays clickable.",
       "reduced-motion": "Caret blinking and status transitions are removed; the command, output and state word stay visible."
     },
     "example": "<Terminal label=\"Test run\" command=\"pnpm test src/sync\" status=\"done\" output=\"✓ 3 tests passed\" />",
     "counterExample": "<Terminal command=\"pnpm build\" /> (label is required)",
     "limits": {
-      "copy": "Copy writes the command with its trailing newline removed and never includes output; failure keeps the button enabled for retry.",
+      "copy": "Copies the command with its trailing newline removed and never includes output; failure keeps the button enabled for retry; success resets after 2s, failure after 4s, and repeated clicks restart the timer; the tooltip mirrors copy / copied / failed.",
       "output": "Output preserves newlines and wraps so long commands and lines never overflow a 320px viewport.",
       "label": "label is required and names the group; the heading defaults to Terminal and can be localized with title.",
-      "labels": "Default state words and copy labels are English; pass labels to localize them."
+      "labels": "Default state words and copy tooltip labels are English; pass labels to localize them. copy / copied / failed feed both the tooltip and aria-label."
     }
   },
   "sources": {
@@ -1808,5 +1861,151 @@
       "descriptions": "description is required per option and feeds both the accessible description and the preview; disabledReason replaces it and disables the option.",
       "shape": "The trigger uses Button ghost sm with the default full radius and the segmented modes use a full-radius pill; never override with rounded-*."
     }
+  },
+  "segmented-control": {
+    "description": "Neutral segmented single-select control: puts 2–5 mutually exclusive short options in one rounded track, with the selected option shown as a surface.default thumb and elevation-sm for settings rows and compact controls.",
+    "registryDescription": "Neutral segmented radio control with a raised thumb.",
+    "whenToUse": "Choosing 2–5 mutually exclusive short options that should be scanned at a glance in settings panels, popovers or compact forms.",
+    "whenNotToUse": [
+      {
+        "case": "Switching view content under the same object",
+        "useInstead": "Tabs"
+      },
+      {
+        "case": "Multi-select, removable or filter-like choices",
+        "useInstead": "Chip"
+      },
+      {
+        "case": "More than 5 options or long labels",
+        "useInstead": "Select"
+      },
+      {
+        "case": "Triggering a one-off action",
+        "useInstead": "Button"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "selected": "Selected option uses bg-surface-default, text-content-primary and shadow-sm; state is expressed by neutral hierarchy rather than brand color.",
+      "unselected": "Unselected options stay transparent with text-content-secondary and move to content.primary on hover.",
+      "disabled": "Disabled groups or options lower opacity and ignore clicks.",
+      "focus": "Native radio semantics: Tab enters the group and arrow keys move between options; keyboard focus uses the focus ring.",
+      "reduced-motion": "Color changes apply instantly without transitions."
+    },
+    "limits": {
+      "label": "label is required and renders as a visually hidden legend inside the fieldset as the group's accessible name.",
+      "options": "Prefer 2–5 short labels; values must be unique inside the group.",
+      "controlled": "value / onValueChange are controlled; the component stores no internal selection.",
+      "keyboard": "Native radio semantics: Tab enters the group, arrow keys move and select, Space selects the focused option.",
+      "touchTargetPx": 40
+    },
+    "example": "<SegmentedControl label=\"Appearance\" options={[{ value: \"system\", label: \"System\" }, { value: \"light\", label: \"Light\" }, { value: \"dark\", label: \"Dark\" }]} value={theme} onValueChange={setTheme} />",
+    "counterExample": "<SegmentedControl label=\"View\" … /> (use Tabs to switch view content)"
+  },
+  "composer-lane": {
+    "description": "Overlay composer lane surface: transparent above the composer shell so transcript content is covered only by the shell's own rounded surface, with a 12px surface.page strip below the shell and pointer-events disabled for the lane.",
+    "registryDescription": "Transparent overlay lane for a floating composer.",
+    "whenToUse": "As the outer wrapper around PromptInput or another composer when it floats absolutely above a scrolling transcript.",
+    "whenNotToUse": [
+      {
+        "case": "Composer sits in normal document flow",
+        "useInstead": "PromptInput directly, without an overlay lane"
+      },
+      {
+        "case": "Full-page scroll mask or top progressive blur",
+        "useInstead": "ProgressiveBlur"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "transparent": "By default the area above the shell is fully transparent and paints no rectangular background.",
+      "strip": "Only the bottom 12px strip uses surface.page to cover scroll content that might peek below the shell.",
+      "rail": "rail / railEnd reserve a 3.5rem gutter for transcript rails on fine pointers."
+    },
+    "limits": {
+      "pointer-events": "The lane itself is pointer-events: none; interactive children (such as PromptInput's shell) restore pointer events themselves.",
+      "background": "Only the bottom strip is painted; override the background with className when the surrounding surface is not surface.page.",
+      "inset": "Use with Chat overlay and MessageScroller; the scroll content's bottom inset must equal the measured lane height.",
+      "rail": "rail / railEnd only apply on fine pointers; railEnd also requires a viewport at least 40rem wide."
+    },
+    "example": "<Chat composerPlacement=\"overlay\" composer={<ComposerLane className=\"mx-auto max-w-3xl\"><PromptInput … /></ComposerLane>}>…</Chat>",
+    "counterExample": "<div className=\"bg-surface-page\"><PromptInput … /></div> (a rectangular background covers transcript content outside the rounded corners)"
+  },
+  "progressive-blur": {
+    "description": "Progressive edge blur: five stacked backdrop-filter bands growing from 0.5px to 8px plus a page-colored scrim let scrolling content soften toward a header or footer edge instead of clipping at a hard line.",
+    "registryDescription": "Five-band edge blur plus a page scrim.",
+    "whenToUse": "When a translucent or floating header / footer overlays scrollable content and you want content to fade softly from the edge.",
+    "whenNotToUse": [
+      {
+        "case": "Content must be fully hidden below the area",
+        "useInstead": "An opaque surface (surface.page) or ComposerLane's bottom strip"
+      },
+      {
+        "case": "A one-off element entrance or fade",
+        "useInstead": "Opacity or blur-in motion"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "top": "Default: fades downward from the top edge, 5.5rem high, for content scrolling under a header.",
+      "bottom": "Fades upward from the bottom edge for a fixed footer or bottom action area.",
+      "reduced-motion": "Static visual layer with no animation; unchanged under reduced motion."
+    },
+    "limits": {
+      "parent": "Must live inside a positioned (relative) container; the component is absolute with inset-inline: 0 and defaults to top 0 (or bottom 0).",
+      "layers": "Five fixed layers with 0.5 / 1 / 2 / 4 / 8px blur and fade ends at 100 / 88 / 68 / 48 / 30%; each layer masks a linear gradient to transparent.",
+      "scrim": "The scrim uses surface.page: opaque at 0%, 72% opaque at 38%, transparent at 100%.",
+      "pointer": "aria-hidden with pointer-events: none; it never blocks clicks or hover on content below.",
+      "decorative": "Purely decorative; text contrast is carried by the header surface and text above it."
+    },
+    "example": "<div className=\"relative overflow-hidden\"><div className=\"overflow-y-auto\">…</div><ProgressiveBlur /></div>",
+    "counterExample": "<ProgressiveBlur /> (placed directly at the page root without a positioned parent, it covers the whole viewport top)"
+  },
+  "sidebar": {
+    "description": "Overlay sidebar layout and navigation primitives: controlled open/width, collapsible icon rail crossfade, pointer and keyboard resizing, scroll edge fade, and conversation rows with fading titles, hover marquee, action slot and inline rename.",
+    "registryDescription": "Overlay sidebar layout, resize handle and navigation rows.",
+    "whenToUse": "Building a chat or workspace sidebar that needs a collapsible rail, resizable desktop edge, and reusable conversation row interactions.",
+    "whenNotToUse": [
+      {
+        "case": "Only horizontal tabs within a page",
+        "useInstead": "Tabs"
+      },
+      {
+        "case": "A one-off modal navigation menu",
+        "useInstead": "Dialog or Menu"
+      },
+      {
+        "case": "A plain vertical list of links",
+        "useInstead": "Native nav with links"
+      }
+    ],
+    "variants": {},
+    "states": {
+      "open": "Expanded: the panel is visible and interactive, the rail is hidden and inert, and main content shifts by the current width.",
+      "collapsed": "Collapsed: the panel is hidden and inert, the icon rail shows, and main content shifts by the collapsed width.",
+      "resizing": "Desktop resize: a 16px drag target and pointer-following line highlight appear; layout transitions are disabled while dragging through body.bd-sidebar-resizing.",
+      "editing": "Inline rename: the row keeps the 40px geometry and raised background; the borderless input selects the whole title; Enter/blur commits and Escape cancels; Enter/Escape restore focus to the row button.",
+      "marquee": "Long titles: fade on the right at rest; on fine pointers hovering or focusing the row scrolls the title linearly in 3–8s; static under reduced motion.",
+      "reduced-motion": "Expand/collapse, row transitions, rename and marquee motion are removed; panel and rail switch instantly."
+    },
+    "parts": {
+      "SidebarPanel": "Expanded sidebar surface; also used inside a mobile navigation dialog.",
+      "SidebarHeader": "Top brand and actions row; defaults to 56px height, 12px horizontal padding and 8px gap.",
+      "SidebarList": "Scrollable navigation region (nav) with scroll-driven top/bottom edge fade; label is required as its accessible name.",
+      "SidebarItem": "Single conversation/navigation row: active surface, navigation-to-primary ink, fading/truncating title with hover/focus marquee, trailing action layer, double-click/F2 inline rename and focus restoration.",
+      "SidebarFooter": "Bottom action region; defaults to 12px/8px/4px padding.",
+      "SidebarRail": "Inner layout for the collapsed icon rail: top and bottom groups justified between."
+    },
+    "limits": {
+      "controlled": "open and width are controlled; the component does not own persistence or collapsed state. Overlay layout transitions are driven by --bd-sidebar-edge and motion.panel tokens.",
+      "resize": "The separator renders only when open, resizeLabel and onWidthChange are provided; double-click resets defaultWidth; Arrow keys move ±16px (±32px with Shift), Home/End jump to min/max.",
+      "overlay": "At ≥48rem the desktop sidebar overlays main content and main reserves the same offset; below 48rem the desktop shell hides and mobile navigation uses SidebarPanel inside a Dialog. External FLIP choreography remains the app's responsibility.",
+      "pointer-events": "The collapsed panel and the rail when expanded are inert and non-interactive; row actions appear on hover/focus-within or coarse pointers.",
+      "rename": "editing is controlled; onRename receives the trimmed non-empty title; empty values and Escape call onCancelRename and the caller leaves edit mode.",
+      "marquee": "Overflow is measured with ResizeObserver; the duplicated title is aria-hidden and the marquee distance is content width + 32px.",
+      "persistence": "Storage keys, localized copy and business data stay in the application; Sidebar only provides structure and interaction primitives."
+    },
+    "example": "<Sidebar open={open} width={width} resizeLabel=\"Resize sidebar\" panel={<SidebarPanel><SidebarHeader>…</SidebarHeader><SidebarList label=\"Conversations\"><ul><SidebarItem itemId=\"a\" title=\"Chat\" active onSelect={select} /></ul></SidebarList></SidebarPanel>} rail={<SidebarRail>…</SidebarRail>}>{children}</Sidebar>",
+    "counterExample": "<Sidebar open width={w} panel={<SidebarPanel />} /> (missing children leaves the workspace without main content)"
   }
 }

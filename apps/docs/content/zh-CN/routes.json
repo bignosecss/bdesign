@@ -5,7 +5,8 @@
     "aiElements": "AI 元素",
     "aiPatterns": "AI 场景",
     "foundations": "基础",
-    "resources": "资源"
+    "resources": "资源",
+    "templates": "模板"
   },
   "primaryNav": [
     {
@@ -17,6 +18,11 @@
       "id": "components",
       "label": "组件",
       "href": "/docs/components/"
+    },
+    {
+      "id": "templates",
+      "label": "模板",
+      "href": "/templates/"
     },
     {
       "id": "foundations",
@@ -48,12 +54,16 @@
         "/docs/components/input",
         "/docs/components/menu",
         "/docs/components/progress",
+        "/docs/components/progressive-blur",
+        "/docs/components/segmented-control",
         "/docs/components/select",
+        "/docs/components/sidebar",
         "/docs/components/skeleton",
         "/docs/components/tabs",
         "/docs/components/text",
         "/docs/components/textarea",
         "/docs/components/toast",
+        "/docs/components/tooltip",
         "/docs/patterns/forms",
         "/docs/patterns/feedback"
       ]
@@ -92,6 +102,7 @@
         "/docs/components/chat",
         "/docs/components/checkpoint",
         "/docs/components/code-block",
+        "/docs/components/composer-lane",
         "/docs/components/confirmation",
         "/docs/components/context",
         "/docs/components/diff",
@@ -150,6 +161,7 @@
     "/docs/components/input",
     "/docs/components/select",
     "/docs/components/textarea",
+    "/docs/components/segmented-control",
     "/docs/components/avatar",
     "/docs/components/badge",
     "/docs/components/card",
@@ -159,6 +171,7 @@
     "/docs/components/bubble",
     "/docs/components/chat",
     "/docs/components/code-block",
+    "/docs/components/composer-lane",
     "/docs/components/confirmation",
     "/docs/components/inline-citation",
     "/docs/components/markdown",
@@ -188,9 +201,12 @@
     "/docs/components/subagent",
     "/docs/components/test-results",
     "/docs/components/menu",
+    "/docs/components/sidebar",
     "/docs/components/tabs",
     "/docs/components/dialog",
     "/docs/components/hover-card",
+    "/docs/components/progressive-blur",
+    "/docs/components/tooltip",
     "/docs/components/progress",
     "/docs/components/skeleton",
     "/docs/components/toast",
@@ -1110,6 +1126,14 @@
       "description": "悬停、聚焦或点击触发器时出现的浮动卡片：可承载链接、按钮或选项组，支持键盘进入、Escape 与焦点离开关闭。",
       "navLabel": "HoverCard"
     },
+    "/docs/components/tooltip": {
+      "kind": "component",
+      "slug": "tooltip",
+      "title": "Tooltip 组件",
+      "heading": "Tooltip",
+      "description": "指针悬停或键盘聚焦触发器时出现的简短文字提示：不抢焦点，Escape 可关闭，用于解释只有图标的动作或简写控件。",
+      "navLabel": "Tooltip"
+    },
     "/docs/components/progress": {
       "kind": "component",
       "slug": "progress",
@@ -1593,6 +1617,53 @@
           "label": "相关场景"
         }
       ]
+    },
+    "/templates": {
+      "kind": "template-index",
+      "title": "模板",
+      "heading": "模板",
+      "description": "用 bdesign 组件搭建的自包含模板应用，可在线预览，也可复制到自己的项目。",
+      "navLabel": "模板"
+    },
+    "/templates/ai-chat": {
+      "kind": "template",
+      "slug": "ai-chat",
+      "title": "AI Chat 模板",
+      "heading": "AI Chat 模板",
+      "description": "用 bdesign 组件搭建的自包含 AI 对话演示：多会话、流式回答、思考过程、工具调用、引用来源、公式、图表与代码高亮。",
+      "navLabel": "AI Chat 模板"
+    },
+    "/docs/components/composer-lane": {
+      "kind": "component",
+      "slug": "composer-lane",
+      "title": "ComposerLane 组件",
+      "heading": "ComposerLane",
+      "description": "浮层 composer 的底部通道表面：外壳上方保持透明，让 transcript 内容只被 composer 自身的圆角表面遮挡；仅外壳下方一条 12px 条带使用 surface.page，且整个通道不接收指针事件。",
+      "navLabel": "ComposerLane"
+    },
+    "/docs/components/progressive-blur": {
+      "kind": "component",
+      "slug": "progressive-blur",
+      "title": "ProgressiveBlur 组件",
+      "heading": "ProgressiveBlur",
+      "description": "贴边的渐进模糊层：五层按 0.5px→8px 递增的 backdrop-filter 带与一层页面色 scrim 叠加，让滚动内容在头部或底部边缘逐渐柔化而不是被硬线裁断。",
+      "navLabel": "ProgressiveBlur"
+    },
+    "/docs/components/segmented-control": {
+      "kind": "component",
+      "slug": "segmented-control",
+      "title": "SegmentedControl 组件",
+      "heading": "SegmentedControl",
+      "description": "中性分段单选控件：把 2–5 个互斥选项放在一条圆角轨道里，选中项使用 surface.default 滑块与 elevation-sm，适合设置面板和紧凑控件行。",
+      "navLabel": "SegmentedControl"
+    },
+    "/docs/components/sidebar": {
+      "kind": "component",
+      "slug": "sidebar",
+      "title": "Sidebar 组件",
+      "heading": "Sidebar",
+      "description": "覆盖式侧栏布局与导航原语：受控展开/收起、折叠图标栏交叉淡入、可拖拽与键盘调整宽度、滚动边缘渐隐，以及带渐隐标题、悬停滚动、操作层与行内重命名的会话行。",
+      "navLabel": "Sidebar"
     }
   }
 }
