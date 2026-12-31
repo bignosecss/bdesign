@@ -526,16 +526,15 @@ describe("bdesign/control-shape", () => {
   });
 });
 
-describe("bdesign/ai-pattern-streaming", () => {
+describe("bdesign/ai-streaming", () => {
+  const templateFile = "templates/ai-chat/src/components/chat-view.tsx";
   const pattern = (code, filename = patternFile) => ({ code, filename });
-  ruleTester.run("ai-pattern-streaming", plugin.rules["ai-pattern-streaming"], {
+  ruleTester.run("ai-streaming", plugin.rules["ai-streaming"], {
     valid: [
-      pattern(
-        `export function Demo() { return <Markdown streaming={streaming} caret={false}>Hi</Markdown>; }`,
-      ),
+      pattern(`export function Demo() { return <Markdown streaming={streaming}>Hi</Markdown>; }`),
       pattern(`export function Demo() { return <Markdown streaming={false}>Hi</Markdown>; }`),
       pattern(
-        `export function Demo() { return <StreamingText variant="blur-in" streaming={segments} caret={false} />; }`,
+        `export function Demo() { return <StreamingText variant="blur-in" streaming={segments} />; }`,
       ),
       pattern(`export function Demo() { return <StreamingText variant="blur-in" text="Hi" />; }`),
       pattern(
@@ -543,31 +542,46 @@ describe("bdesign/ai-pattern-streaming", () => {
       ),
       pattern(`export function Demo() { return <Terminal streaming={false} lines={lines} />; }`),
       pattern(
-        `export function Demo() { return <Markdown streaming>Hi</Markdown>; }`,
+        `export function Demo() { return <Markdown streaming caret>Hi</Markdown>; }`,
         "packages/react/src/components/Markdown/Markdown.demo.tsx",
       ),
       pattern(
         `export function Demo() { return <StreamingText variant="typewriter" text="Hi" />; }`,
         "apps/docs/components/pattern-demos/other.demo.tsx",
       ),
+      pattern(
+        `export function Demo() { return <Markdown streaming={streaming}>Hi</Markdown>; }`,
+        templateFile,
+      ),
+      pattern(
+        `export function Demo() { return <Reasoning streaming={false}>Thinking</Reasoning>; }`,
+        templateFile,
+      ),
     ],
     invalid: [
       {
         ...pattern(
-          `export function Demo() { return <Markdown streaming={streaming}>Hi</Markdown>; }`,
+          `export function Demo() { return <Markdown streaming={streaming} caret>Hi</Markdown>; }`,
         ),
-        errors: [
-          {
-            message:
-              /ai-pattern-streaming: AI Pattern demo streams Markdown without caret=\{false\}.*DESIGN\.md/,
-          },
-        ],
+        errors: [{ message: /ai-streaming: AI surface passes caret to Markdown.*DESIGN\.md/ }],
       },
       {
         ...pattern(
-          `export function Demo() { return <StreamingText variant="blur-in" streaming={segments} />; }`,
+          `export function Demo() { return <Markdown streaming={streaming} caret={true}>Hi</Markdown>; }`,
         ),
-        errors: [{ message: /streams StreamingText without caret=\{false\}/ }],
+        errors: [{ message: /AI surface passes caret to Markdown/ }],
+      },
+      {
+        ...pattern(
+          `export function Demo() { return <Markdown streaming={streaming} caret={false}>Hi</Markdown>; }`,
+        ),
+        errors: [{ message: /the caret prop is removed/ }],
+      },
+      {
+        ...pattern(
+          `export function Demo() { return <StreamingText variant="blur-in" streaming={segments} caret={streaming} />; }`,
+        ),
+        errors: [{ message: /AI surface passes caret to StreamingText/ }],
       },
       {
         ...pattern(
@@ -599,6 +613,27 @@ describe("bdesign/ai-pattern-streaming", () => {
           "apps/docs/components/pattern-demos/ai-demo.demo.en.tsx",
         ),
         errors: [{ message: /Reasoning without streaming=\{false\}/ }],
+      },
+      {
+        ...pattern(
+          `export function Demo() { return <Markdown streaming={streaming} caret>Hi</Markdown>; }`,
+          templateFile,
+        ),
+        errors: [{ message: /ai-streaming: AI surface passes caret to Markdown/ }],
+      },
+      {
+        ...pattern(
+          `export function Demo() { return <Reasoning streaming={thinking}>Thinking</Reasoning>; }`,
+          templateFile,
+        ),
+        errors: [{ message: /Reasoning without streaming=\{false\}/ }],
+      },
+      {
+        ...pattern(
+          `export function Demo() { return <StreamingText variant="caret" text="Hi" streaming />; }`,
+          templateFile,
+        ),
+        errors: [{ message: /variant="caret"/ }],
       },
     ],
   });

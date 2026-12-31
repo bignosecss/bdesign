@@ -11,6 +11,8 @@ const SCANNED_TS = [
   "apps/docs/components/**/*.tsx",
   "apps/docs/lib/**/*.ts",
   "apps/docs/lib/**/*.tsx",
+  "templates/*/src/**/*.ts",
+  "templates/*/src/**/*.tsx",
 ];
 const GENERATED_DOCS = [
   "apps/docs/lib/registry.ts",
@@ -20,7 +22,7 @@ const GENERATED_DOCS = [
   "apps/docs/lib/pattern-demo-map.ts",
 ];
 const BDESIGN_RULES = {
-  "bdesign/ai-pattern-streaming": "error",
+  "bdesign/ai-streaming": "error",
   "bdesign/composer-lane": "error",
   "bdesign/control-shape": "error",
   "bdesign/demo-preview-slot": "error",

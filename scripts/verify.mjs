@@ -400,6 +400,21 @@ const FAST_RULES = [
     ],
   },
   {
+    id: "templates",
+    label: "template apps",
+    match: (rel) => rel.startsWith("templates/"),
+    commands: () => [
+      {
+        label: "pnpm --filter @pterosaurscannotfly/template-ai-chat run check",
+        argv: [PNPM, "--filter", "@pterosaurscannotfly/template-ai-chat", "run", "check"],
+      },
+      {
+        label: "pnpm --filter @pterosaurscannotfly/template-ai-chat run test",
+        argv: [PNPM, "--filter", "@pterosaurscannotfly/template-ai-chat", "run", "test"],
+      },
+    ],
+  },
+  {
     id: "docs",
     label: "docs / content",
     match: (rel) => rel.startsWith("apps/docs/"),
