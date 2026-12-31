@@ -1,0 +1,41 @@
+@layer theme, base, components, utilities;
+
+@import "@pterosaurscannotfly/bdesign-react/styles.css";
+@import "tailwindcss";
+@import "@pterosaurscannotfly/bdesign/tailwind.css";
+
+@source "./";
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background-color: var(--surface-page);
+    color: var(--content-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: var(--accent-base);
+    color: var(--accent-foreground);
+  }
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}

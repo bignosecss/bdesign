@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <title>bdesign Chat — Template</title>
+    <script>
+      (function () {
+        try {
+          var params = new URLSearchParams(location.search);
+          var lang = params.get("lang");
+          if (lang !== "en" && lang !== "zh-CN")
+            lang = localStorage.getItem("bdesign-template-locale");
+          if (lang !== "en" && lang !== "zh-CN") {
+            lang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh-CN" : "en";
+          }
+          document.documentElement.lang = lang;
+          var theme = params.get("theme");
+          if (theme !== "light" && theme !== "dark")
+            theme = localStorage.getItem("bdesign-template-theme");
+          if (theme !== "light" && theme !== "dark") {
+            theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          document.documentElement.classList.toggle("dark", theme === "dark");
+          document.documentElement.style.colorScheme = theme;
+        } catch (error) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
