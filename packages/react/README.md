@@ -27,7 +27,10 @@ export function SaveForm() {
 ```
 
 The compiled `styles.css` includes the token layer and component utilities, so Tailwind is not
-required.
+required. `CodeBlock` highlights code on demand with Shiki, and `Markdown` renders KaTeX math and
+Mermaid diagrams; unclosed streaming math blocks and fences stay as pending plain text/code until
+the closing delimiter arrives, so partial chunks never make the rich renderers flicker. Their
+styles, fonts and token colors ship in `styles.css` and use semantic tokens.
 
 ## Composition
 

@@ -1,0 +1,57 @@
+{
+  "name": "SegmentedControl",
+  "category": "Forms",
+  "status": "stable",
+  "since": "0.9.0",
+  "description": "中性分段单选控件：把 2–5 个互斥选项放在一条圆角轨道里，选中项使用 surface.default 滑块与 elevation-sm，适合设置面板和紧凑控件行。",
+  "whenToUse": "在设置面板、弹出层或紧凑表单中选择 2–5 个互斥且需要一眼扫完的短选项时。",
+  "whenNotToUse": [
+    {
+      "case": "在同一对象下切换不同的视图内容",
+      "useInstead": "Tabs"
+    },
+    {
+      "case": "可多选、可移除或作为筛选条件",
+      "useInstead": "Chip"
+    },
+    {
+      "case": "选项超过 5 个或标签较长",
+      "useInstead": "Select"
+    },
+    {
+      "case": "只需要触发一次性动作",
+      "useInstead": "Button"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "selected": "选中项使用 bg-surface-default、text-content-primary 与 shadow-sm，靠中性层级而不是品牌色表达状态。",
+    "unselected": "未选中项透明底、text-content-secondary，hover 提升到 content.primary。",
+    "disabled": "整个控件或单个选项禁用时降低透明度并禁止点击。",
+    "focus": "原生 radio 通过 Tab 进入组，方向键切换选项；键盘焦点用 focus ring 标出当前项。",
+    "reduced-motion": "颜色变化直接生效，不做过渡。"
+  },
+  "limits": {
+    "label": "label 必填，渲染为 fieldset 内的视觉隐藏 legend，作为整组的无障碍名称。",
+    "options": "建议 2–5 个短标签；value 在组内必须唯一。",
+    "controlled": "value / onValueChange 受控，组件不保存内部状态。",
+    "keyboard": "原生 radio 语义：Tab 进入组，方向键在选项间移动并选择；Space 选择当前项。",
+    "touchTargetPx": 40
+  },
+  "aliases": ["分段控件", "Segmented control", "segmented", "radio group"],
+  "replaces": ["手写 aria-pressed 按钮组", "手写 fieldset + radio 样式"],
+  "example": "<SegmentedControl label=\"外观\" options={[{ value: \"system\", label: \"System\" }, { value: \"light\", label: \"Light\" }, { value: \"dark\", label: \"Dark\" }]} value={theme} onValueChange={setTheme} />",
+  "tokens": [
+    "--surface-muted",
+    "--surface-default",
+    "--content-primary",
+    "--content-secondary",
+    "--focus-ring",
+    "--rounded-full",
+    "--text-label-md",
+    "--elevation-sm-shadow",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function"
+  ],
+  "counterExample": "<SegmentedControl label=\"视图\" … />（切换不同视图内容用 Tabs）"
+}

@@ -1,0 +1,92 @@
+/*
+ * Progressive edge blur: five masked backdrop-filter bands plus a page-colored
+ * scrim. Place inside a positioned container; the layer is decorative and never
+ * captures pointer events.
+ */
+@layer components {
+  .bds-progressive-blur {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    z-index: 10;
+    height: 5.5rem;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .bds-progressive-blur[data-edge="bottom"] {
+    top: auto;
+    bottom: 0;
+  }
+
+  .bds-progressive-blur-layer {
+    position: absolute;
+    inset: 0;
+    -webkit-backdrop-filter: blur(var(--bds-progressive-blur-radius));
+    backdrop-filter: blur(var(--bds-progressive-blur-radius));
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      black 0%,
+      transparent var(--bds-progressive-blur-fade-end)
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      black 0%,
+      transparent var(--bds-progressive-blur-fade-end)
+    );
+  }
+
+  .bds-progressive-blur-layer:nth-child(1) {
+    --bds-progressive-blur-radius: 0.5px;
+    --bds-progressive-blur-fade-end: 100%;
+  }
+
+  .bds-progressive-blur-layer:nth-child(2) {
+    --bds-progressive-blur-radius: 1px;
+    --bds-progressive-blur-fade-end: 88%;
+  }
+
+  .bds-progressive-blur-layer:nth-child(3) {
+    --bds-progressive-blur-radius: 2px;
+    --bds-progressive-blur-fade-end: 68%;
+  }
+
+  .bds-progressive-blur-layer:nth-child(4) {
+    --bds-progressive-blur-radius: 4px;
+    --bds-progressive-blur-fade-end: 48%;
+  }
+
+  .bds-progressive-blur-layer:nth-child(5) {
+    --bds-progressive-blur-radius: 8px;
+    --bds-progressive-blur-fade-end: 30%;
+  }
+
+  .bds-progressive-blur-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      var(--surface-page) 0%,
+      color-mix(in srgb, var(--surface-page) 72%, transparent) 38%,
+      transparent 100%
+    );
+  }
+
+  .bds-progressive-blur[data-edge="bottom"] .bds-progressive-blur-layer {
+    -webkit-mask-image: linear-gradient(
+      to top,
+      black 0%,
+      transparent var(--bds-progressive-blur-fade-end)
+    );
+    mask-image: linear-gradient(to top, black 0%, transparent var(--bds-progressive-blur-fade-end));
+  }
+
+  .bds-progressive-blur[data-edge="bottom"] .bds-progressive-blur-scrim {
+    background: linear-gradient(
+      to top,
+      var(--surface-page) 0%,
+      color-mix(in srgb, var(--surface-page) 72%, transparent) 38%,
+      transparent 100%
+    );
+  }
+}

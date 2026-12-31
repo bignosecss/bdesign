@@ -31,7 +31,7 @@
   "scripts": {
     "build": "pnpm run build:js && pnpm run build:css",
     "build:js": "tsup",
-    "build:css": "tailwindcss -i src/styles.css -o dist/styles.css",
+    "build:css": "tailwindcss -i src/styles.css -o dist/styles.css && node scripts/copy-fonts.mjs",
     "check": "node scripts/check-components.mjs && tsc --noEmit",
     "test": "vitest run && node --test scripts/meta-schema.test.mjs scripts/check-components.test.mjs"
   },
@@ -44,8 +44,13 @@
     "@pterosaurscannotfly/bdesign": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "katex": "^0.19.5",
+    "mermaid": "^13.0.0",
     "react-markdown": "^10.1.0",
+    "rehype-katex": "^7.0.1",
     "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "shiki": "^4.6.1",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {

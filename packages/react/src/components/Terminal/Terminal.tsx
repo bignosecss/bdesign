@@ -7,11 +7,11 @@ import { CopyButton } from "../../lib/copy-button";
 import { Trace } from "../Trace/Trace";
 
 export type TerminalLabels = {
-  /** Visible copy label; stays visible through feedback states. Defaults to "Copy command". */
+  /** Copy label used for the tooltip and accessible name. Defaults to "Copy command". */
   copy?: string;
-  /** Announced feedback after a successful copy. Defaults to "Copied". */
+  /** Tooltip and announcement after a successful copy. Defaults to "Copied". */
   copied?: string;
-  /** Announced feedback after a failed copy. Defaults to "Copy failed". */
+  /** Tooltip and announcement after a failed copy. Defaults to "Copy failed". */
   failed?: string;
   /** Accessible name of the copy button at rest. Defaults to the copy label. */
   ariaLabel?: string;
@@ -93,6 +93,7 @@ export function Terminal({
         collapsible={false}
         action={
           <CopyButton
+            iconOnly
             text={displayCommand}
             labels={{ copy: copyText, copied: copiedText, failed: failedText, ariaLabel: ariaText }}
           />

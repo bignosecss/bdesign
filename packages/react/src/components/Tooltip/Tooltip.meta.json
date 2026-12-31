@@ -1,0 +1,58 @@
+{
+  "name": "Tooltip",
+  "category": "Overlays",
+  "status": "stable",
+  "since": "0.9.0",
+  "description": "指针悬停或键盘聚焦触发器时出现的简短文字提示：不抢焦点，Escape 可关闭，用于解释只有图标的动作或简写控件。",
+  "whenToUse": "为图标按钮、工具栏动作或简写控件补充简短说明，同时触发器本身已有可访问名称时。",
+  "whenNotToUse": [
+    {
+      "case": "需要承载链接、按钮等可交互内容",
+      "useInstead": "HoverCard"
+    },
+    {
+      "case": "用户需要确认、填写信息或完成打断式任务",
+      "useInstead": "Dialog"
+    },
+    {
+      "case": "需要针对对象的一组命令",
+      "useInstead": "Menu"
+    },
+    {
+      "case": "说明是用户必须阅读的主要信息",
+      "useInstead": "Field 的帮助文字或正文"
+    }
+  ],
+  "variants": {},
+  "states": {
+    "closed": "默认状态，提示不挂载；触发器不带 aria-describedby。",
+    "hover-open": "指针在触发器上停留 delay 毫秒后打开；移入提示本身保持打开，离开后经 closeDelay 关闭。",
+    "focus-open": "键盘聚焦触发器后打开，不抢焦点；Escape 关闭后焦点留在触发器。",
+    "reduced-motion": "只过渡 opacity 与 scale；prefers-reduced-motion 下立即显示与消失。"
+  },
+  "parts": {
+    "TooltipTrigger": "默认渲染 button 的触发器，支持 render、delay、closeDelay；打开时把 aria-describedby 指向提示 id，不改变触发器可访问名称。",
+    "TooltipContent": "Portal + Positioner + Popup；role=tooltip，接受 side、align、sideOffset、alignOffset、collisionPadding 与 className。",
+    "TooltipProvider": "可选分组；相邻 Tooltip 共享打开延迟，一个打开后移到相邻触发器可立即显示。"
+  },
+  "limits": {
+    "content": "只放纯文字或简短说明，不放可聚焦控件；需要交互内容时用 HoverCard。",
+    "name": "提示是补充描述，不替代触发器的可访问名称；触发器必须自带 aria-label 或可见文字。",
+    "delay": "默认打开延迟 500ms、关闭延迟 0ms；工具栏可放进 TooltipProvider 共享节奏。",
+    "keyboard": "hover 与键盘 focus 都可打开，Escape 关闭且不移动焦点；触屏没有 hover，关键信息不要只放提示里。",
+    "portal": "Portal 到 document.body；提示通过触发器的 aria-describedby 关联，打开时才挂载。"
+  },
+  "aliases": ["提示", "提示气泡", "hint", "icon tooltip"],
+  "replaces": ["title 属性原生提示", "手写 hover label"],
+  "example": "<Tooltip><TooltipTrigger render={<IconButton label=\"复制\" />}>…</TooltipTrigger><TooltipContent>复制</TooltipContent></Tooltip>",
+  "counterExample": "<Tooltip><TooltipTrigger><button /></TooltipTrigger><TooltipContent><Button>打开设置</Button></TooltipContent></Tooltip>（提示内不放可交互控件，触发器也需要自己的可访问名称）",
+  "tokens": [
+    "--content-primary",
+    "--surface-default",
+    "--rounded-md",
+    "--text-label-sm",
+    "--elevation-overlay-shadow",
+    "--motion-state-change-duration",
+    "--motion-state-change-timing-function"
+  ]
+}

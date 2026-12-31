@@ -49,3 +49,35 @@ export const StreamingAnswer = () => (
     </Markdown>
   </div>
 );
+
+const MATH_ANSWER = [
+  "能量守恒写作 $E = mc^2$，高斯积分给出：",
+  "",
+  "$$",
+  "\\int_0^\\infty e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}",
+  "$$",
+].join("\n");
+
+const DIAGRAM_ANSWER = [
+  "回答生成流程：",
+  "",
+  "```mermaid",
+  "flowchart LR",
+  '  P["提示词"] --> M["模型"]',
+  '  M --> A["回答"]',
+  "```",
+].join("\n");
+
+export const MathAnswer = () => (
+  <div className="w-full max-w-lg">
+    <Markdown>{MATH_ANSWER}</Markdown>
+  </div>
+);
+
+export const DiagramAnswer = () => (
+  <div className="w-full max-w-lg">
+    <Markdown diagramLabel="流程示意图" diagramErrorLabel="图表渲染失败。">
+      {DIAGRAM_ANSWER}
+    </Markdown>
+  </div>
+);
