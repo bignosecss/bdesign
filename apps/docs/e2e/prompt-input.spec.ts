@@ -79,7 +79,7 @@ test.describe("PromptInput composer", () => {
     await expect(shell).not.toHaveAttribute("data-multiline");
   });
 
-  test("animates shell height between measured sizes when wrapping", async ({ page }) => {
+  test("switches to the stacked layout immediately without height animation", async ({ page }) => {
     const preview = await openDemo(page, "Composer");
     const textarea = preview.getByRole("textbox", { name: "Message" });
     const shell = preview.locator('[data-part="shell"]');
@@ -94,22 +94,43 @@ test.describe("PromptInput composer", () => {
       overflow: getComputedStyle(node).overflow,
     }));
     expect(started.multiline).toBe("true");
-    expect(started.animations).toBeGreaterThan(0);
-    expect(started.overflow).toBe("clip");
-    expect(started.height).toBeGreaterThanOrEqual(before - 1);
-    await page.waitForTimeout(80);
-    const mid = await shell.evaluate((node) => node.getBoundingClientRect().height);
-    expect(mid).toBeGreaterThanOrEqual(started.height - 0.5);
-    await expect
-      .poll(() => shell.evaluate((node) => node.getAnimations().length), { timeout: 2000 })
-      .toBe(0);
-    const finished = await shell.evaluate((node) => ({
-      height: node.getBoundingClientRect().height,
-      overflow: getComputedStyle(node).overflow,
+    expect(started.animations).toBe(0);
+    expect(started.overflow).not.toBe("clip");
+    expect(started.height).toBeGreaterThan(before + 10);
+    await page.waitForTimeout(120);
+    const settled = await shell.evaluate((node) => node.getBoundingClientRect().height);
+    expect(Math.abs(settled - started.height)).toBeLessThanOrEqual(1);
+  });
+
+  test("keeps wrapping stable and wraps long unbroken tokens without horizontal overflow", async ({
+    page,
+  }) => {
+    const preview = await openDemo(page, "Composer");
+    const textarea = preview.getByRole("textbox", { name: "Message" });
+    const shell = preview.locator('[data-part="shell"]');
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    const wrappingText = "A long prompt that wraps in the inline row ".repeat(4);
+    await textarea.fill(wrappingText);
+    await expect(shell).toHaveAttribute("data-multiline", "true");
+    await page.waitForTimeout(250);
+    await expect(shell).toHaveAttribute("data-multiline", "true");
+    await expect(textarea).toHaveValue(wrappingText);
+
+    const longToken = `https://example.com/${"a".repeat(180)}`;
+    await textarea.fill(longToken);
+    await page.waitForTimeout(250);
+    const metrics = await textarea.evaluate((node) => ({
+      clientWidth: node.clientWidth,
+      scrollWidth: node.scrollWidth,
+      overflowX: getComputedStyle(node).overflowX,
+      bodyOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     }));
-    expect(finished.height).toBeGreaterThan(before + 10);
-    expect(finished.height).toBeGreaterThanOrEqual(mid - 0.5);
-    expect(finished.overflow).not.toBe("clip");
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
+    expect(metrics.overflowX).toBe("hidden");
+    expect(metrics.bodyOverflow).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
   });
 
   test("sends attachments alone, swaps send for stop, and restores send on stop", async ({
@@ -232,7 +253,7 @@ test.describe("PromptInput composer", () => {
     await expect(shell).toHaveCSS("opacity", "0.5");
   });
 
-  test("caps long text at 208px and scrolls internally without height transition", async ({
+  test("caps long text at five lines and scrolls internally without height transition", async ({
     page,
   }) => {
     const preview = await openDemo(page, "ComposerToolbar");
@@ -245,23 +266,30 @@ test.describe("PromptInput composer", () => {
         height: node.getBoundingClientRect().height,
         scrollHeight: node.scrollHeight,
         clientHeight: node.clientHeight,
+        lineHeight: Number.parseFloat(style.lineHeight),
+        paddingY: Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom),
         overflowY: style.overflowY,
+        overflowX: style.overflowX,
+        scrollbarWidth: style.scrollbarWidth,
+        overscrollBehaviorY: style.overscrollBehaviorY,
         transitionDuration: style.transitionDuration,
         fieldSizing: style.getPropertyValue("field-sizing"),
       };
     });
-    expect(metrics.height).toBeLessThanOrEqual(209);
-    expect(metrics.height).toBeGreaterThanOrEqual(207);
+    const fiveLines = metrics.lineHeight * 5 + metrics.paddingY;
+    expect(metrics.height).toBeLessThanOrEqual(fiveLines + 1);
+    expect(metrics.height).toBeGreaterThanOrEqual(fiveLines - 1);
     expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
     expect(metrics.overflowY).toBe("auto");
+    expect(metrics.overflowX).toBe("hidden");
+    expect(metrics.scrollbarWidth).toBe("thin");
+    expect(metrics.overscrollBehaviorY).toBe("contain");
     expect(metrics.transitionDuration).toBe("0s");
     expect(["content", ""]).toContain(metrics.fieldSizing);
     await expect(preview.getByRole("button", { name: "Send" })).toBeVisible();
   });
 
-  test("removes icon, attachment and composer growth motion under prefers-reduced-motion", async ({
-    page,
-  }) => {
+  test("removes icon and attachment motion under prefers-reduced-motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const preview = await openDemo(page, "Composer");
     const sendIcon = preview.locator('button[aria-label="Send"] svg').first();

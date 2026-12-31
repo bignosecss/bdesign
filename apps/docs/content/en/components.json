@@ -577,7 +577,7 @@
     }
   },
   "prompt-input": {
-    "description": "Single-layer agent composer: a rounded shell holding queued follow-up rows, removable attachment chips, a controlled auto-growing multiline textarea, a split footer toolbar, and a send/stop button that switches with the generating state.",
+    "description": "Single-layer agent composer: a rounded shell holding queued follow-up rows, removable attachment chips, a controlled auto-growing multiline textarea, a split footer toolbar, and a send/stop button that switches with the generating state; when multiline the text takes the upper row with actions below, and long input shows five lines before scrolling internally.",
     "registryDescription": "Agent composer with queued follow-ups, attachments and a send/stop button.",
     "whenToUse": "Collecting a multiline controlled prompt at the bottom of an agent conversation, with removable attachments, queued or steered follow-ups, toolbar controls such as model or effort, and a stop action while generating.",
     "whenNotToUse": [
@@ -602,21 +602,21 @@
       "attachments": "With attachments, removable Chips wrap above the textarea inside the shell; attachments alone are sendable, and each remove target is at least 24px on coarse pointers.",
       "error": "Error: the textarea is marked aria-invalid and described by the message; the shell border becomes border-error-base; the message renders below the shell with role=alert; no default error copy.",
       "disabled": "Disabled: the textarea and primary action are natively disabled; the shell carries data-disabled and opacity-50; toolbar controls must be disabled by the caller.",
-      "long-text": "Long text: the textarea grows with content without height animation, scrolls internally past 208px, and keeps the footer and Send pinned.",
+      "long-text": "Long text: the textarea grows immediately with content and never animates height; wrapping is measured against a stable single-row text width independent of the current layout, and a newline or overflow switches to the stacked layout; after five visible lines it scrolls internally with a thin visible scrollbar, while long tokens wrap without horizontal scrolling.",
       "reduced-motion": "The send and stop icons replace each other immediately and attachment entry drops its translate and fade; height and layout never animate."
     },
     "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} state=\"generating\" onStop={stop} queued={queued} onQueueAdd={queue} onQueueEdit={edit} onQueueSteer={steer} onQueueRemove={remove} toolbar={attach} toolbarEnd={<ModelSelector … />} />",
     "counterExample": "<PromptInput value={value} onValueChange={setValue} onSubmit={send} /> (label is required)",
     "limits": {
       "input": "Controlled native multiline textarea; an empty or whitespace-only string with no attachments does not submit.",
-      "height": "Minimum height 56px on mobile / 48px from sm, maximum 208px; field-sizing-content is used first with a scrollHeight fallback on older browsers.",
+      "height": "Minimum height 40px (56px on coarse pointers); maximum height is five lines (calc(5lh + vertical padding), about 136px on desktop and 152px on coarse pointers); inline layout applies above 32rem when single-row; multiline detection uses a stable single-row text width (container content width minus leading, natural toolbar width and column gaps) instead of the textarea's current layout width; shell height is not transitioned; field-sizing-content is used first with a scrollHeight fallback on older browsers; the textarea uses a thin scrollbar and overscroll-behavior: contain.",
       "keyboard": "Enter submits when idle, not composing, not repeating and sendable; while generating with onQueueAdd it queues instead; Shift+Enter inserts a newline; Cmd/Ctrl+Enter submits only while idle; IME, touch keyboards whose Enter has an empty code, Alt and Escape are not hijacked.",
       "queue": "PromptInput does not own queue or draft state: onQueueAdd only notifies the caller (value and attachments are cleared by the caller); onQueueEdit, onQueueSteer and onQueueRemove receive item.id; queued rows do not change send/stop availability.",
       "queue-labels": "queueLabel, steerLabel, editLabel, removeLabel and queuedAddLabel are localizable; queuedAddLabel is sr-only, wired to the textarea through aria-describedby while generating with onQueueAdd, and can be omitted with an empty string.",
       "send": "Send and stop share one 40px filled IconButton whose label switches between submitLabel and stopLabel; focus returns to the textarea with preventScroll after submit.",
       "attachments": "The remove button accessible name is fixed as Remove <label>; attachments alone can be sent.",
-      "shell": "The single-layer shell is rounded-2xl with bg-surface-raised, border-border-control and shadow-sm; the focused textarea shows a focus ring; an error switches the shell border to border-error-base.",
-      "toolbar": "toolbar renders in the flexible left side of the footer row (min-w-0 flex-1 overflow-x-auto); toolbarEnd sits on the same row immediately before send or stop; omitting toolbarEnd keeps the original layout; the caller keeps controls disabled and handles overflow.",
+      "shell": "The single-layer shell is rounded-3xl, bg-surface-default, border-border-control and px-3 py-2.5 with no shadow; the focused textarea shows a focus ring; an error switches the shell border to border-error-base. The shell is the pointer-events-auto surface while the form is pointer-events-none, so overlay compositions only hit-test the rounded shell and never the transparent area.",
+      "toolbar": "toolbar renders in the left side of the footer row inside a min-w-10 me-auto overflow-x-auto container; inline layout shares the row with the textarea, while narrow or stacked layout puts it in the row below; at least one 40px control width stays available and additional content scrolls horizontally; toolbarEnd sits immediately before send or stop; the caller keeps controls disabled and handles overflow. Disabled send uses the neutral surface and keeps the accent only when actionable or generating.",
       "hint": "keyboardHint is localizable, wired to the textarea through aria-describedby; pass an empty string to omit it.",
       "error": "The error message comes from the caller and sets aria-invalid and aria-describedby on the textarea."
     }

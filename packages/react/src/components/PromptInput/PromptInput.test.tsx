@@ -182,10 +182,13 @@ describe("PromptInput", () => {
       "pointer-fine:text-body-md",
       "min-h-10",
       "pointer-coarse:min-h-14",
-      "max-h-52",
+      "max-h-[calc(5lh+1rem)]",
+      "pointer-coarse:max-h-[calc(5lh+2rem)]",
       "w-full",
       "resize-none",
       "overflow-y-auto",
+      "overflow-x-hidden",
+      "break-words",
     );
     expect(input.parentElement).toHaveAttribute("data-part", "input-row");
     expect(input.className).not.toContain("sm:text-body-md");
@@ -203,7 +206,9 @@ describe("PromptInput", () => {
 
     const input = screen.getByRole("textbox", { name: "Message" });
     const shell = input.closest('[data-part="shell"]');
+    const mirror = shell?.querySelector('[data-part="measure"]');
     expect(input.parentElement?.parentElement).toHaveAttribute("data-part", "shell-content");
+    expect(mirror).toHaveAttribute("aria-hidden", "true");
     expect(shell).not.toHaveAttribute("data-multiline");
     await userEvent.type(input, "Line one{Shift>}{Enter}{/Shift}Line two");
     expect(shell).toHaveAttribute("data-multiline", "true");
@@ -553,7 +558,7 @@ describe("PromptInput", () => {
     expect(toolbar.compareDocumentPosition(send) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // The flexible toolbar keeps a full 40px control width instead of collapsing to zero.
     expect(toolbar.parentElement).toHaveAttribute("data-part", "toolbar");
-    expect(toolbar.parentElement).toHaveClass("min-w-10", "flex-1", "overflow-x-auto");
+    expect(toolbar.parentElement).toHaveClass("min-w-10", "me-auto", "overflow-x-auto");
   });
 
   it("renders toolbarEnd between the flexible toolbar and the primary action", () => {

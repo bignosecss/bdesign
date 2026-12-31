@@ -460,12 +460,6 @@ Motion carries state, not decoration.
   enters in 320ms with a short overlap. Exit faster than enter, or the change feels stuck.
 - **Panel** is a surface that changes the layout beside it. Move the panel with `translate` and
   use FLIP or View Transitions for the reflow; never animate `width`, `height`, `top` or `left`.
-- **Composer growth** is the one intentional height transition: the prompt composer resize from its measured
-  content height when text wraps or unwraps may animate the shell height with `motion.panel`, because the
-  change originates from the caret in the direct-typing surface. Keep the content inside at its natural
-  size while the rounded shell grows around it, and switch the layout to stacked rows when multiline.
-  Under reduced motion (or when measurement is unavailable) the height changes instantly; no other
-  component animates height directly.
 - **Activity loops** (`spin`) mark work with no known duration. A loop may run only while the
   work is real, and it must be paired with a status word; a bare spinner is not a status.
 - **Shimmer** is a slow linear highlight over a status word: a constant dim base stays visible for
@@ -499,8 +493,8 @@ Motion carries state, not decoration.
 - **Shake** is a one-shot error signal. It fires once per failure; under reduced motion the error
   text and retry action carry the information without movement.
 - **What does not move:** page layout, lists reordering without a clear cause, and layout
-  properties animated directly (the measured composer growth above is the sole exception). Animate
-  `transform` and `opacity`; animate color or border-color when the color change is the point.
+  properties animated directly. Animate `transform` and `opacity`; animate color or border-color
+  when the color change is the point.
 - **Reduced motion:** under `prefers-reduced-motion: reduce`, remove transforms, filters, fades and
   loops but keep the information. Streamed text appears at full opacity, the phase swap becomes an
   instant replacement, and the activity loop becomes a static status word. Markdown commits keep a
@@ -704,7 +698,7 @@ components:
 - Don't use `content.navigation` for body copy, explanatory text or static metadata; it is only
   for resting navigation labels.
 - Don't add a second `filled` button to the same view.
-- Don't animate `height`, `width` or `top`, except for the measured composer growth above.
+- Don't animate `height`, `width` or `top`.
 - Don't import from `@base-ui/react` in application code; import bdesign's wrapped components
   instead.
 - Don't hand-edit generated CSS or JSON. Edit this file and rebuild.

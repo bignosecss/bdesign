@@ -317,6 +317,12 @@
   grid-area: tools;
 }
 
+[data-part="shell"] textarea {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--content-tertiary) 42%, transparent) transparent;
+  overscroll-behavior: contain;
+}
+
 @container (width >= 32rem) {
   [data-part="shell"] [data-part="input-row"] {
     grid-template-columns: minmax(0, 1fr) auto;

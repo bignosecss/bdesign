@@ -175,23 +175,13 @@ const ICON_TRANSITION =
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-/** Parses a CSS time token (ms or s) from a custom property into milliseconds. */
-function parseCssTime(value: string): number {
-  const trimmed = value.trim();
-  if (!trimmed) return 0;
-  const numeric = Number.parseFloat(trimmed);
-  if (!Number.isFinite(numeric)) return 0;
-  if (trimmed.endsWith("ms")) return numeric;
-  if (trimmed.endsWith("s")) return numeric * 1000;
-  return numeric;
-}
-
 /**
  * Controlled single-layer composer: a filled shell around queued follow-up rows,
  * removable Chip attachments, an auto-growing native textarea, a split toolbar
  * footer and one filled IconButton that swaps send for stop while generating.
  * Enter submits sendable drafts when idle and queues them when generating with
- * `onQueueAdd`; the height grows with content without animating and caps at 208px.
+ * `onQueueAdd`; the textarea grows immediately with content, shows five lines,
+ * then scrolls internally. Long tokens wrap instead of scrolling horizontally.
  */
 export function PromptInput({
   label,
@@ -230,6 +220,9 @@ export function PromptInput({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const mirrorRef = useRef<HTMLDivElement>(null);
+  const leadingRef = useRef<HTMLDivElement>(null);
+  const toolbarRowRef = useRef<HTMLDivElement>(null);
   const [multiline, setMultiline] = useState(false);
   const generating = state === "generating";
   const canSubmit = value.trim().length > 0 || attachments.length > 0;
@@ -254,9 +247,20 @@ export function PromptInput({
   // Once the content needs more than one line, the composer switches from the
   // inline single-row arrangement to the stacked ChatGPT-style layout: text on
   // its own full-width row, leading actions and send on the row below.
+  //
+  // Decide wrapping against the width the textarea would have in the inline
+  // layout, never against its current rendered width. The current width is
+  // itself controlled by `multiline`, so measuring it directly would flip the
+  // state back and forth for text that wraps inline but fits when stacked.
   const syncMultiline = () => {
     const textarea = textareaRef.current;
-    if (!textarea) return;
+    const content = contentRef.current;
+    const mirror = mirrorRef.current;
+    if (!textarea || !content || !mirror) return;
+    if (textarea.value.includes("\n")) {
+      setMultiline((current) => (current ? current : true));
+      return;
+    }
     const style = getComputedStyle(textarea);
     const lineHeight = Number.parseFloat(style.lineHeight);
     const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
@@ -265,8 +269,34 @@ export function PromptInput({
       Number.isFinite(lineHeight) && Number.isFinite(padding) ? lineHeight + padding : 0,
       Number.isFinite(minHeight) ? minHeight : 0,
     );
-    const next =
-      textarea.value.includes("\n") || (singleLine > 0 && textarea.scrollHeight > singleLine + 1);
+    const rowWidth = content.clientWidth;
+    if (rowWidth <= 0) {
+      const next = singleLine > 0 && textarea.scrollHeight > singleLine + 1;
+      setMultiline((current) => (current === next ? current : next));
+      return;
+    }
+    const inputRow = textarea.closest<HTMLElement>('[data-part="input-row"]');
+    const columnGap = inputRow ? Number.parseFloat(getComputedStyle(inputRow).columnGap) || 6 : 6;
+    const leadingWidth = leadingRef.current?.getBoundingClientRect().width ?? 0;
+    // The toolbar row stretches across the stacked layout, so sum its natural
+    // control widths instead of reading the row box. Clamp to the inline
+    // column's 65cqw cap so the estimate stays identical in both layouts.
+    const toolbarRow = toolbarRowRef.current;
+    let toolbarWidth = 0;
+    if (toolbarRow) {
+      const items = Array.from(toolbarRow.children).filter(
+        (child): child is HTMLElement => child instanceof HTMLElement,
+      );
+      const itemGap = Number.parseFloat(getComputedStyle(toolbarRow).columnGap) || 0;
+      toolbarWidth =
+        items.reduce((total, item) => total + item.getBoundingClientRect().width, 0) +
+        itemGap * Math.max(0, items.length - 1);
+      toolbarWidth = Math.min(toolbarWidth, rowWidth * 0.65);
+    }
+    const gaps = columnGap * (leadingRef.current ? 2 : 1);
+    const inlineWidth = Math.max(1, rowWidth - leadingWidth - toolbarWidth - gaps);
+    mirror.style.width = `${inlineWidth}px`;
+    const next = singleLine > 0 && mirror.scrollHeight > singleLine + 1;
     setMultiline((current) => (current === next ? current : next));
   };
 
@@ -275,70 +305,18 @@ export function PromptInput({
   });
 
   useIsomorphicLayoutEffect(() => {
-    const textarea = textareaRef.current;
-    if (!textarea || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(syncMultiline);
-    observer.observe(textarea);
-    return () => observer.disconnect();
-  }, []);
-
-  // Animate shell height between measured content sizes when lines are added
-  // or removed. The content wrapper keeps a stable natural height, so the
-  // animation interpolates the shell box around it without scaling text.
-  useIsomorphicLayoutEffect(() => {
-    const shell = shellRef.current;
-    const content = contentRef.current;
-    if (!shell || !content) return;
-    let animation: Animation | null = null;
-    const measure = () => {
-      const style = getComputedStyle(shell);
-      const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
-      const border =
-        Number.parseFloat(style.borderTopWidth) + Number.parseFloat(style.borderBottomWidth);
-      return content.getBoundingClientRect().height + padding + border;
-    };
-    let target = measure();
-    const clearAnimation = (instance: Animation) => {
-      if (animation !== instance) return;
-      animation = null;
-      shell.style.overflow = "";
-    };
-    const resize = () => {
-      const next = measure();
-      if (Math.abs(next - target) < 0.5) return;
-      const from =
-        animation && animation.playState === "running"
-          ? shell.getBoundingClientRect().height
-          : target;
-      target = next;
-      if (typeof shell.animate !== "function") return;
-      const reduced =
-        typeof window.matchMedia === "function" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const style = getComputedStyle(shell);
-      const duration = parseCssTime(style.getPropertyValue("--motion-panel-duration"));
-      const easing =
-        style.getPropertyValue("--motion-panel-timing-function").trim() ||
-        "cubic-bezier(0.32, 0.72, 0, 1)";
-      if (reduced || duration <= 0) return;
-      animation?.cancel();
-      shell.style.overflow = "clip";
-      const instance = shell.animate([{ height: `${from}px` }, { height: `${next}px` }], {
-        duration,
-        easing,
-      });
-      animation = instance;
-      instance.addEventListener("finish", () => clearAnimation(instance));
-      instance.addEventListener("cancel", () => clearAnimation(instance));
-    };
     if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(resize);
-    observer.observe(content);
-    return () => {
-      observer.disconnect();
-      animation?.cancel();
-      shell.style.overflow = "";
-    };
+    const observer = new ResizeObserver(syncMultiline);
+    for (const element of [
+      textareaRef.current,
+      shellRef.current,
+      contentRef.current,
+      leadingRef.current,
+      toolbarRowRef.current,
+    ]) {
+      if (element) observer.observe(element);
+    }
+    return () => observer.disconnect();
   }, []);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -496,7 +474,7 @@ export function PromptInput({
 
           <div data-part="input-row" className="min-w-0">
             {leading ? (
-              <div data-part="leading" className="flex min-w-0 items-center gap-1">
+              <div ref={leadingRef} data-part="leading" className="flex min-w-0 items-center gap-1">
                 {leading}
               </div>
             ) : null}
@@ -511,14 +489,18 @@ export function PromptInput({
               aria-invalid={error ? true : undefined}
               aria-describedby={describedBy}
               className={cn(
-                "block max-h-52 min-h-10 w-full resize-none overflow-y-auto bg-transparent px-1 py-2 text-body-lg pointer-fine:text-body-md pointer-coarse:min-h-14 pointer-coarse:py-4 text-content-primary outline-none placeholder:text-content-secondary",
+                "block max-h-[calc(5lh+1rem)] min-h-10 w-full resize-none overflow-x-hidden overflow-y-auto break-words bg-transparent px-1 py-2 text-body-lg pointer-fine:text-body-md pointer-coarse:max-h-[calc(5lh+2rem)] pointer-coarse:min-h-14 pointer-coarse:py-4 text-content-primary outline-none placeholder:text-content-secondary",
                 "field-sizing-content disabled:cursor-not-allowed",
               )}
             />
 
-            <div data-part="toolbar-row" className="flex min-w-0 items-center justify-end gap-1">
+            <div
+              ref={toolbarRowRef}
+              data-part="toolbar-row"
+              className="flex min-w-0 items-center justify-end gap-1"
+            >
               {toolbar ? (
-                <div data-part="toolbar" className="min-w-10 flex-1 overflow-x-auto">
+                <div data-part="toolbar" className="me-auto min-w-10 overflow-x-auto">
                   {toolbar}
                 </div>
               ) : null}
@@ -578,6 +560,16 @@ export function PromptInput({
               {queuedAddLabel}
             </p>
           ) : null}
+        </div>
+        <div
+          ref={mirrorRef}
+          aria-hidden="true"
+          data-part="measure"
+          className="pointer-events-none invisible fixed top-0 -z-10 block whitespace-pre-wrap break-words px-1 py-2 text-body-lg pointer-fine:text-body-md pointer-coarse:py-4"
+          style={{ left: -9999 }}
+        >
+          {value}
+          {"\u200b"}
         </div>
       </div>
 

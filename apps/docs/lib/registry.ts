@@ -3713,13 +3713,13 @@ export const registry: RegistryEntry[] = [
     "category": "Conversation",
     "status": "stable",
     "since": "0.4.0",
-    "description": "Agent 对话的柔和单层输入区：受控自适应多行 textarea、可选的左侧 leading 动作与右侧工具栏、队列中的后续消息、可移除附件 Chip，以及随生成态切换的发送/停止按钮；多行时切换为文字在上、操作在下的堆叠布局并平滑过渡高度。",
+    "description": "Agent 对话的柔和单层输入区：受控自适应多行 textarea、可选的左侧 leading 动作与右侧工具栏、队列中的后续消息、可移除附件 Chip，以及随生成态切换的发送/停止按钮；多行时切换为文字在上、操作在下的堆叠布局，长文本最多显示五行后内部滚动。",
     "meta": {
       "name": "PromptInput",
       "category": "Conversation",
       "status": "stable",
       "since": "0.4.0",
-      "description": "Agent 对话的柔和单层输入区：受控自适应多行 textarea、可选的左侧 leading 动作与右侧工具栏、队列中的后续消息、可移除附件 Chip，以及随生成态切换的发送/停止按钮；多行时切换为文字在上、操作在下的堆叠布局并平滑过渡高度。",
+      "description": "Agent 对话的柔和单层输入区：受控自适应多行 textarea、可选的左侧 leading 动作与右侧工具栏、队列中的后续消息、可移除附件 Chip，以及随生成态切换的发送/停止按钮；多行时切换为文字在上、操作在下的堆叠布局，长文本最多显示五行后内部滚动。",
       "whenToUse": "在 agent 对话底部收集多行受控输入，附带可移除附件、排队/插队后续消息与模型等工具控件，并在生成中提供停止动作。",
       "whenNotToUse": [
         {
@@ -3743,12 +3743,12 @@ export const registry: RegistryEntry[] = [
         "attachments": "有附件时在 textarea 上方换行渲染可移除 Chip；仅附件也可发送；移除按钮在粗指针下至少 24px。",
         "error": "错误：textarea 标记 aria-invalid 并关联错误文案；外壳边框为 border-error-base；错误以 role=alert 渲染在外壳下方；无默认错误文案。",
         "disabled": "禁用：textarea 与主按钮原生禁用，外壳带 data-disabled 与 opacity-50；工具栏控件由调用方同步禁用。",
-        "long-text": "长文本：textarea 随内容增长并在换行或自动换行时切换为堆叠布局（文字独占一行，leading 与工具栏在下方），外壳高度按实测内容高度以 motion.panel 平滑过渡；最大 208px 后内部滚动；textarea 本身不做高度过渡。",
-        "reduced-motion": "发送与停止图标直接替换，附件入场不做位移或淡入，外壳高度变化直接生效不做动画；多行布局切换保留。"
+        "long-text": "长文本：textarea 随内容即时增长，不做高度动画；按稳定的单行文本列宽判断是否换行（不依赖当前布局宽度），包含换行或超出单行容量时切换为堆叠布局；最多显示 5 行后内部滚动，滚动条细而可见，长串强制折行且不产生横向滚动。",
+        "reduced-motion": "发送与停止图标直接替换，附件入场不做位移或淡入；高度与布局始终即时变化，不参与动画；多行布局切换保留。"
       },
       "limits": {
         "input": "受控原生多行 textarea；空字符串、纯空白且无附件不会提交。",
-        "height": "文本区最小高度 40px（粗指针 56px），最大 208px；单行且容器宽于 32rem 时 leading、文本与工具栏同行，多行或窄容器中文本独占一行、leading 与工具栏位于下方；外壳高度变化以 motion.panel 过渡，reduced motion 下直接生效；优先 field-sizing-content，旧浏览器用 scrollHeight 回退。",
+        "height": "文本区最小高度 40px（粗指针 56px），最大高度为 5 行（calc(5lh + 垂直内边距)，桌面约 136px、粗指针约 152px）；单行且容器宽于 32rem 时 leading、文本与工具栏同行，多行或窄容器中文本独占一行、leading 与工具栏位于下方；多行判定基于稳定的单行文本列宽（容器内容宽度减去 leading、工具栏自然宽度与列间距），不依赖 textarea 当前布局宽度；外壳高度无过渡动画；优先 field-sizing-content，旧浏览器用 scrollHeight 回退；textarea 使用细滚动条与 overscroll-behavior: contain。",
         "keyboard": "Enter 在空闲、非输入法组合、未长按且可发送时提交；生成中且提供 onQueueAdd 时，同样的 Enter 触发排队；Shift+Enter 换行；Cmd/Ctrl+Enter 仅空闲时提交；IME、Enter code 为空的触摸键盘、Alt 与 Escape 均不劫持。",
         "queue": "PromptInput 不拥有队列或草稿状态：onQueueAdd 只通知调用方，value 与 attachments 由调用方清空；onQueueEdit / onQueueSteer / onQueueRemove 以 item.id 回调；队列行不改变发送/停止按钮的可用性。",
         "queue-labels": "queueLabel、steerLabel、editLabel、removeLabel 与 queuedAddLabel 均可本地化；queuedAddLabel 仅在生成中且提供 onQueueAdd 时作为 sr-only 文本经 aria-describedby 关联到 textarea，传空字符串可省略。",
@@ -3756,7 +3756,7 @@ export const registry: RegistryEntry[] = [
         "attachments": "移除按钮的无障碍名称固定为 Remove <label>；仅附件也可发送。",
         "shell": "柔和单层外壳为 rounded-3xl、bg-surface-default、border-border-control、px-3 py-2.5，无阴影；聚焦 textarea 时显示 focus ring，错误时外壳边框改为 border-error-base。外壳是 pointer-events-auto 的交互表面，form 为 pointer-events-none，浮层组合中只有圆角外壳接收指针事件，透明区域不会拦截 transcript。",
         "leading": "leading：可选控件渲染在 input-row 的 leading 区域，宽容器中位于 textarea 左侧并与底部对齐，窄容器中位于文本下方、工具行左侧；适合单一「+」选项菜单这类入口。",
-        "toolbar": "toolbar 仅在有传入时渲染于工具行左侧的 min-w-10 flex-1 overflow-x-auto 容器：宽容器中与 textarea 同行并贴底，窄容器中位于文本下方；至少保留一个 40px 控件宽度，更多内容横向滚动；toolbarEnd 在同一行紧邻发送/停止按钮左侧；禁用与溢出由调用方同步处理。发送按钮禁用时使用中性表面，仅在可执行或生成时保留强调色。",
+        "toolbar": "toolbar 仅在有传入时渲染于工具行左侧的 min-w-10 me-auto overflow-x-auto 容器：宽容器中与 textarea 同行并贴底，窄容器中位于文本下方、工具行左侧；至少保留一个 40px 控件宽度，之后内容横向滚动；toolbarEnd 在同一行紧邻发送/停止按钮左侧；禁用与溢出由调用方同步处理。发送按钮禁用时使用中性表面，仅在可执行或生成时保留强调色。",
         "hint": "keyboardHint 为本地化文案，经 aria-describedby 关联到 textarea；传空字符串可省略。",
         "error": "错误文案由调用方提供，同时设置 aria-invalid 与 aria-describedby。"
       },
@@ -3802,9 +3802,7 @@ export const registry: RegistryEntry[] = [
         "--motion-state-change-duration",
         "--motion-state-change-timing-function",
         "--motion-row-in-duration",
-        "--motion-row-in-timing-function",
-        "--motion-panel-duration",
-        "--motion-panel-timing-function"
+        "--motion-row-in-timing-function"
       ]
     },
     "props": [

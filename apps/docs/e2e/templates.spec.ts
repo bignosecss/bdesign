@@ -991,6 +991,68 @@ test.describe("templates", () => {
     await expect(page.getByRole("button", { name: "Model and effort: Pro · High" })).toBeFocused();
   });
 
+  test("long wrapping composer text never crashes or oscillates and stays capped at five lines", async ({
+    page,
+  }) => {
+    await page.goto("/templates/ai-chat/app/?lang=en&theme=light", { waitUntil: "networkidle" });
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const textarea = page.getByRole("textbox", { name: "Message" });
+    const shell = page.locator('[data-part="shell"]');
+    // Wraps in the inline text column (about 492px) but fits on one line when stacked (about 718px).
+    const unstable = "暗示冬奥请问附近请问".repeat(4);
+    await textarea.click();
+    await page.keyboard.insertText(unstable);
+    await expect(shell).toHaveAttribute("data-multiline", "true");
+    await expect(textarea).toHaveValue(unstable);
+    await page.waitForTimeout(300);
+    await expect(shell).toHaveAttribute("data-multiline", "true");
+    await expect(shell).toHaveCount(1);
+    await expect(shell).toHaveJSProperty("tagName", "DIV");
+    expect(errors).toEqual([]);
+
+    const longUrl = `https://example.com/${"a".repeat(160)}`;
+    await textarea.fill(longUrl);
+    const wrapped = await textarea.evaluate((node) => ({
+      clientWidth: node.clientWidth,
+      scrollWidth: node.scrollWidth,
+      overflowX: getComputedStyle(node).overflowX,
+      bodyOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }));
+    expect(wrapped.scrollWidth).toBeLessThanOrEqual(wrapped.clientWidth + 1);
+    expect(wrapped.overflowX).toBe("hidden");
+    expect(wrapped.bodyOverflow).toBeLessThanOrEqual(0);
+
+    const manyLines = Array.from({ length: 12 }, (_, index) => `第${index + 1}行：长文本`).join(
+      "\n",
+    );
+    await textarea.fill(manyLines);
+    const metrics = await textarea.evaluate((node) => {
+      const style = getComputedStyle(node);
+      const shell = node.closest('[data-part="shell"]') as HTMLElement;
+      return {
+        height: node.getBoundingClientRect().height,
+        scrollHeight: node.scrollHeight,
+        clientHeight: node.clientHeight,
+        lineHeight: Number.parseFloat(style.lineHeight),
+        paddingY: Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom),
+        overflowY: style.overflowY,
+        scrollbarWidth: style.scrollbarWidth,
+        shellHeight: shell.getBoundingClientRect().height,
+        animations: shell.getAnimations().length,
+      };
+    });
+    const fiveLines = metrics.lineHeight * 5 + metrics.paddingY;
+    expect(metrics.height).toBeLessThanOrEqual(fiveLines + 1);
+    expect(metrics.height).toBeGreaterThanOrEqual(fiveLines - 1);
+    expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
+    expect(metrics.overflowY).toBe("auto");
+    expect(metrics.scrollbarWidth).toBe("thin");
+    expect(metrics.animations).toBe(0);
+    expect(metrics.shellHeight).toBeLessThanOrEqual(fiveLines + 70);
+    expect(errors).toEqual([]);
+  });
+
   test("composer stacks rows when multiline and leaves transcript actions clickable", async ({
     page,
   }) => {
