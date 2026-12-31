@@ -3117,7 +3117,8 @@ export const registry: RegistryEntry[] = [
         "railWidth": "固定 48px；命中 strip 在 start-3、宽 32px；刻度 24×2px 从 strip 左缘开始。",
         "previewWidth": "320px；user 单行省略，assistant 最多 3 行、60px。",
         "focus": "整条 rail 是一个原生 button；预览卡不抢焦点、不进入 tab 顺序。",
-        "motion": "只使用 motion.state-change；只动 scale / translate / opacity。"
+        "motion": "只使用 motion.state-change；只动 scale / translate / opacity。",
+        "scrollOffset": "onJump 的定位由调用方负责：覆盖式 header 或顶部渐隐下，目标偏移应等于正文顶部 inset（滚动区上内边距 + 内容列上内边距，模板中为 8 + 64 = 72px），activeIndex 也使用同一值，避免目标落在 header 下。"
       },
       "aliases": [
         "message minimap",

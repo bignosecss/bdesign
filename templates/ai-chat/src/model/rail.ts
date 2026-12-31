@@ -35,17 +35,24 @@ export function buildRailItems(
   return items;
 }
 
+/** Sums scrollport and column top padding into the transcript's resting top inset. */
+export function resolveTranscriptTopInset(scrollPaddingTop: number, columnPaddingTop: number) {
+  const scroll = Number.isFinite(scrollPaddingTop) ? Math.max(0, scrollPaddingTop) : 0;
+  const column = Number.isFinite(columnPaddingTop) ? Math.max(0, columnPaddingTop) : 0;
+  return scroll + column;
+}
+
 /**
  * Picks the active rail tick from user-turn anchor positions. At the bottom the
  * newest turn is active even when it cannot reach the top edge; otherwise the
- * last turn whose top has crossed the viewport's top offset wins.
+ * last turn whose top has crossed the transcript's resting top inset wins.
  */
 export function resolveActiveRailIndex(
   anchorTops: readonly number[],
   regionTop: number,
   remainingScroll: number,
   stickThreshold = 40,
-  topOffset = 24,
+  topOffset = 72,
 ): number {
   if (anchorTops.length === 0) return 0;
   if (remainingScroll <= stickThreshold) return anchorTops.length - 1;

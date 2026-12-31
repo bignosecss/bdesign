@@ -1300,6 +1300,125 @@ test.describe("templates", () => {
     expect(gap).toBeLessThanOrEqual(17);
   });
 
+  test("message rail jumps keep targets below the header and track active turns", async ({
+    page,
+  }) => {
+    await page.goto("/templates/ai-chat/app/?lang=en&theme=light", { waitUntil: "networkidle" });
+    const region = page.getByRole("region", { name: "Conversation" });
+    const rail = page.locator("[data-message-rail]");
+    const ticks = page.locator("[data-message-rail-tick]");
+    await expect(ticks).toHaveCount(2);
+    await expect
+      .poll(() =>
+        region.evaluate(
+          (element) => element.scrollHeight - element.scrollTop - element.clientHeight,
+        ),
+      )
+      .toBeLessThanOrEqual(2);
+    await expect(ticks.nth(1)).toHaveAttribute("data-active", "true");
+
+    await rail.focus();
+    await page.keyboard.press("Home");
+    const preview = page.locator("[data-message-rail-preview]");
+    await expect(preview).toHaveAttribute("data-state", "open");
+    await expect(preview).toContainText("Summarise the weekly research");
+    await page.keyboard.press("Enter");
+
+    await expect.poll(() => region.evaluate((element) => element.scrollTop)).toBeLessThanOrEqual(1);
+    const clearance = await page.evaluate(() => {
+      const header = document.querySelector("header") as HTMLElement;
+      const anchor = document.querySelector('[data-rail-message="0"]') as HTMLElement;
+      return anchor.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+    });
+    expect(clearance).toBeGreaterThanOrEqual(15);
+    expect(clearance).toBeLessThanOrEqual(17);
+    await expect(ticks.nth(0)).toHaveAttribute("data-active", "true");
+
+    await rail.focus();
+    await page.keyboard.press("End");
+    await page.keyboard.press("Enter");
+    await expect
+      .poll(() =>
+        region.evaluate(
+          (element) => element.scrollHeight - element.scrollTop - element.clientHeight,
+        ),
+      )
+      .toBeLessThanOrEqual(2);
+    await expect(ticks.nth(1)).toHaveAttribute("data-active", "true");
+
+    await region.evaluate((element) => {
+      element.scrollTop = 0;
+      element.dispatchEvent(new Event("scroll"));
+    });
+    await expect(ticks.nth(0)).toHaveAttribute("data-active", "true");
+    await region.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+      element.dispatchEvent(new Event("scroll"));
+    });
+    await expect(ticks.nth(1)).toHaveAttribute("data-active", "true");
+
+    await page.locator("[data-sidebar-item-id='seed-math']").click();
+    await expect(page.locator("[data-rail-message]")).toHaveCount(1);
+    await expect(page.locator("[data-message-rail-group]")).toHaveCount(0);
+    await page.locator("[data-sidebar-item-id='seed-research']").click();
+    await expect(ticks).toHaveCount(2);
+    await expect(ticks.nth(1)).toHaveAttribute("data-active", "true");
+  });
+
+  test("message rail jumps to another turn below the header at a short viewport", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 340 });
+    await page.goto("/templates/ai-chat/app/?lang=en&theme=light", { waitUntil: "networkidle" });
+    const region = page.getByRole("region", { name: "Conversation" });
+    const rail = page.locator("[data-message-rail]");
+    const ticks = page.locator("[data-message-rail-tick]");
+    await expect(ticks).toHaveCount(2);
+    const box = await rail.boundingBox();
+    if (!box) throw new Error("rail has no bounding box");
+    await rail.click({ position: { x: box.width / 2, y: box.height - 1 } });
+
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const header = document.querySelector("header") as HTMLElement;
+          const anchor = document.querySelector('[data-rail-message="1"]') as HTMLElement;
+          return anchor.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+        }),
+      )
+      .toBeGreaterThanOrEqual(15);
+    const clearance = await page.evaluate(() => {
+      const header = document.querySelector("header") as HTMLElement;
+      const anchor = document.querySelector('[data-rail-message="1"]') as HTMLElement;
+      return anchor.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+    });
+    expect(clearance).toBeLessThanOrEqual(17);
+    await expect(ticks.nth(1)).toHaveAttribute("data-active", "true");
+    const scrolled = await region.evaluate((element) => element.scrollTop);
+    expect(scrolled).toBeGreaterThan(0);
+  });
+
+  test("message rail jumps instantly under reduced motion and keeps the target clear", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 340 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/templates/ai-chat/app/?lang=en&theme=light", { waitUntil: "networkidle" });
+    const region = page.getByRole("region", { name: "Conversation" });
+    const rail = page.locator("[data-message-rail]");
+    await rail.focus();
+    await page.keyboard.press("Home");
+    await page.keyboard.press("Enter");
+    await expect.poll(() => region.evaluate((element) => element.scrollTop)).toBeLessThanOrEqual(1);
+    const clearance = await page.evaluate(() => {
+      const header = document.querySelector("header") as HTMLElement;
+      const anchor = document.querySelector('[data-rail-message="0"]') as HTMLElement;
+      return anchor.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+    });
+    expect(clearance).toBeGreaterThanOrEqual(15);
+    expect(clearance).toBeLessThanOrEqual(17);
+  });
+
   test("search finds conversations by title and message text and selects a result", async ({
     page,
   }) => {
@@ -1380,6 +1499,7 @@ test.describe("templates on a phone", () => {
 
   test("composer shell aligns with the transcript text column", async ({ page }) => {
     await page.goto("/templates/ai-chat/app/?lang=en&theme=light", { waitUntil: "networkidle" });
+    await expect(page.locator("[data-message-rail-group]")).toBeHidden();
     const bounds = await page.evaluate(() => {
       const region = document.querySelector('[role="region"]') as HTMLElement;
       const inner = region.firstElementChild?.firstElementChild as HTMLElement;

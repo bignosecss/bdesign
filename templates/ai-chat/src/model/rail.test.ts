@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ChatMessage } from "./types";
-import { buildRailItems, resolveActiveRailIndex } from "./rail";
+import { buildRailItems, resolveActiveRailIndex, resolveTranscriptTopInset } from "./rail";
 
 function message(partial: Partial<ChatMessage> & Pick<ChatMessage, "id" | "role">): ChatMessage {
   return {
@@ -42,16 +42,31 @@ describe("buildRailItems", () => {
   });
 });
 
+describe("resolveTranscriptTopInset", () => {
+  it("sums scrollport and column padding and ignores invalid values", () => {
+    expect(resolveTranscriptTopInset(8, 64)).toBe(72);
+    expect(resolveTranscriptTopInset(Number.NaN, 64)).toBe(64);
+    expect(resolveTranscriptTopInset(8, -4)).toBe(8);
+  });
+});
+
 describe("resolveActiveRailIndex", () => {
   it("marks the newest turn active at the bottom of the transcript", () => {
     expect(resolveActiveRailIndex([-200, 400], 0, 10)).toBe(1);
   });
 
-  it("picks the last turn whose top crossed the viewport offset", () => {
+  it("picks the last turn whose top crossed the transcript top inset", () => {
     expect(resolveActiveRailIndex([-300, -40, 180], 0, 900)).toBe(1);
     expect(resolveActiveRailIndex([-300, 20, 180], 0, 900)).toBe(1);
-    expect(resolveActiveRailIndex([-300, 30, 180], 0, 900)).toBe(0);
+    expect(resolveActiveRailIndex([-300, 72, 180], 0, 900)).toBe(1);
+    expect(resolveActiveRailIndex([-300, 73, 180], 0, 900)).toBe(0);
     expect(resolveActiveRailIndex([10, 400], 0, 900)).toBe(0);
     expect(resolveActiveRailIndex([], 0, 900)).toBe(0);
+  });
+
+  it("honors an explicit top inset and stick threshold", () => {
+    expect(resolveActiveRailIndex([-300, 20, 180], 0, 900, 40, 24)).toBe(1);
+    expect(resolveActiveRailIndex([-300, 25, 180], 0, 900, 40, 24)).toBe(0);
+    expect(resolveActiveRailIndex([-300, 20, 180], 0, 40)).toBe(2);
   });
 });

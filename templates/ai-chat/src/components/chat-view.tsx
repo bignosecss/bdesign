@@ -18,7 +18,7 @@ import {
 } from "@pterosaurscannotfly/bdesign-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Copy } from "../i18n/messages";
-import { buildRailItems, resolveActiveRailIndex } from "../model/rail";
+import { buildRailItems, resolveActiveRailIndex, resolveTranscriptTopInset } from "../model/rail";
 import type { ChatMessage } from "../model/types";
 import { CheckIcon, CopyIcon, LogoIcon, ResetIcon } from "./icons";
 
@@ -242,8 +242,15 @@ function EmptyState({
 }
 
 const STICK_THRESHOLD_PX = 40;
-const ACTIVE_TOP_OFFSET_PX = 24;
-const JUMP_OFFSET_PX = 8;
+
+function transcriptTopInset(root: HTMLElement, region: HTMLElement): number | null {
+  const column = root.querySelector<HTMLElement>("[data-transcript-column]");
+  if (!column) return null;
+  return resolveTranscriptTopInset(
+    Number.parseFloat(getComputedStyle(region).paddingTop),
+    Number.parseFloat(getComputedStyle(column).paddingTop),
+  );
+}
 
 /** Transcript region: empty state with starter prompts, or the scrolled message list with minimap rail. */
 export function ChatView({
@@ -286,12 +293,14 @@ export function ChatView({
     const root = rootRef.current;
     const region = root?.querySelector<HTMLElement>('[role="region"]');
     const target = root?.querySelector<HTMLElement>(`[data-rail-message="${index}"]`);
-    if (!region || !target) return;
+    if (!root || !region || !target) return;
+    const topInset = transcriptTopInset(root, region);
+    if (topInset === null) return;
     const top =
       target.getBoundingClientRect().top -
       region.getBoundingClientRect().top +
       region.scrollTop -
-      JUMP_OFFSET_PX;
+      topInset;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     region.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
   }
@@ -318,6 +327,8 @@ export function ChatView({
     if (anchors.length === 0) return;
 
     const update = () => {
+      const topInset = transcriptTopInset(root, region);
+      if (topInset === null) return;
       const remaining = region.scrollHeight - region.scrollTop - region.clientHeight;
       const regionTop = region.getBoundingClientRect().top;
       const anchorTops = anchors.map((anchor) => anchor.getBoundingClientRect().top);
@@ -328,7 +339,7 @@ export function ChatView({
           jumpTargetRef.current = null;
         } else {
           const offset = target.getBoundingClientRect().top - regionTop;
-          if (Math.abs(offset - JUMP_OFFSET_PX) <= 1 || remaining <= 0) {
+          if (Math.abs(offset - topInset) <= 1 || remaining <= 0) {
             jumpTargetRef.current = null;
           } else {
             setActiveIndex(jumpTarget);
@@ -337,22 +348,34 @@ export function ChatView({
         }
       }
       setActiveIndex(
-        resolveActiveRailIndex(
-          anchorTops,
-          regionTop,
-          remaining,
-          STICK_THRESHOLD_PX,
-          ACTIVE_TOP_OFFSET_PX,
-        ),
+        resolveActiveRailIndex(anchorTops, regionTop, remaining, STICK_THRESHOLD_PX, topInset),
       );
     };
     const cancelJump = () => {
       jumpTargetRef.current = null;
     };
+    const cancelJumpOnPointer = (event: PointerEvent) => {
+      if (event.target === region) cancelJump();
+    };
+    const cancelJumpOnKey = (event: KeyboardEvent) => {
+      if (
+        event.key === "ArrowUp" ||
+        event.key === "ArrowDown" ||
+        event.key === "PageUp" ||
+        event.key === "PageDown" ||
+        event.key === "Home" ||
+        event.key === "End" ||
+        event.key === " "
+      ) {
+        cancelJump();
+      }
+    };
 
     region.addEventListener("scroll", update, { passive: true });
     region.addEventListener("wheel", cancelJump, { passive: true });
     region.addEventListener("touchmove", cancelJump, { passive: true });
+    region.addEventListener("pointerdown", cancelJumpOnPointer, { passive: true });
+    region.addEventListener("keydown", cancelJumpOnKey);
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
     observer?.observe(region);
     update();
@@ -360,6 +383,8 @@ export function ChatView({
       region.removeEventListener("scroll", update);
       region.removeEventListener("wheel", cancelJump);
       region.removeEventListener("touchmove", cancelJump);
+      region.removeEventListener("pointerdown", cancelJumpOnPointer);
+      region.removeEventListener("keydown", cancelJumpOnKey);
       observer?.disconnect();
     };
   }, [userIdsKey]);
@@ -379,7 +404,10 @@ export function ChatView({
         className="h-full min-h-0"
       >
         <div className="pointer-fine:ps-12 pointer-fine:sm:pe-12">
-          <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-1 pt-16">
+          <div
+            data-transcript-column=""
+            className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-1 pt-16"
+          >
             {messages.map((message, index) => {
               if (message.role === "user") {
                 const railIndex = railIndexByUser.get(message.id) ?? 0;

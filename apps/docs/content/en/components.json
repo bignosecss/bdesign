@@ -741,7 +741,8 @@
       "railWidth": "Fixed 72px; the hit strip starts at start-8 and is 40px wide; ticks are 24×2px from the strip's left edge.",
       "previewWidth": "320px; user messages truncate to one line, assistant messages to at most 3 lines and 60px.",
       "focus": "The whole rail is one native button; the preview card does not steal focus and stays out of tab order.",
-      "motion": "Uses only motion.state-change; only scale / translate / opacity animate."
+      "motion": "Uses only motion.state-change; only scale / translate / opacity animate.",
+      "scrollOffset": "The caller owns onJump scroll positioning: with an overlay header or top fade, the target offset should equal the transcript top inset (scrollport top padding + column top padding, 8 + 64 = 72px in the template), and activeIndex should use the same value so targets never land under the header."
     }
   },
   "status-indicator": {

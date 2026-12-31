@@ -92,7 +92,14 @@ test.describe("pattern spacing and alignment", () => {
     expect(basic.traceLeft).toBeCloseTo(basic.markdownLeft, 1);
 
     await page.goto("/docs/patterns/ai/research-answer/", { waitUntil: "networkidle" });
-    await page.locator("[data-worklog] button").first().click();
+    await expect(page.locator("[data-scenario-phase]").first()).toHaveAttribute(
+      "data-scenario-phase",
+      "done",
+      { timeout: 15_000 },
+    );
+    const workLogTrigger = page.locator("[data-worklog] button").first();
+    await expect(workLogTrigger).toHaveAttribute("aria-expanded", "false");
+    await workLogTrigger.click();
     const list = page.locator('ol[aria-label="Research steps"]');
     await expect(list).toBeVisible();
     const timeline = await list.evaluate((node) => {
