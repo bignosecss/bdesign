@@ -1053,6 +1053,62 @@ test.describe("templates", () => {
     expect(errors).toEqual([]);
   });
 
+  test("composer shell aligns with the transcript column at every width and fades only its scrolled top", async ({
+    page,
+  }) => {
+    await page.goto("/templates/ai-chat/app/?lang=en&theme=light", { waitUntil: "networkidle" });
+    for (const width of [1440, 1024, 820, 600]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.waitForTimeout(120);
+      const bounds = await page.evaluate(() => {
+        const region = document.querySelector('[role="region"]') as HTMLElement;
+        const inner = region.firstElementChild?.firstElementChild as HTMLElement;
+        const column = inner.querySelector(".max-w-3xl") as HTMLElement;
+        const columnStyle = getComputedStyle(column);
+        const columnRect = column.getBoundingClientRect();
+        const shell = document.querySelector('[data-part="shell"]') as HTMLElement;
+        const shellRect = shell.getBoundingClientRect();
+        return {
+          textLeft: columnRect.left + Number.parseFloat(columnStyle.paddingLeft),
+          textRight: columnRect.right - Number.parseFloat(columnStyle.paddingRight),
+          shellLeft: shellRect.left,
+          shellRight: shellRect.right,
+        };
+      });
+      expect(Math.abs(bounds.shellLeft - bounds.textLeft), `left at ${width}`).toBeLessThanOrEqual(
+        1,
+      );
+      expect(
+        Math.abs(bounds.shellRight - bounds.textRight),
+        `right at ${width}`,
+      ).toBeLessThanOrEqual(1);
+    }
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const textarea = page.getByRole("textbox", { name: "Message" });
+    await textarea.fill(
+      Array.from({ length: 12 }, (_, index) => `第${index + 1}行：长文本`).join("\n"),
+    );
+    await textarea.evaluate((node) => {
+      node.scrollTop = node.scrollHeight;
+    });
+    await expect(textarea).toHaveAttribute("data-scrolled", "true");
+    const scrolled = await textarea.evaluate((node) => ({
+      scrollTop: node.scrollTop,
+      maskImage: getComputedStyle(node).maskImage,
+    }));
+    expect(scrolled.scrollTop).toBeGreaterThan(0);
+    expect(scrolled.maskImage).toContain("linear-gradient");
+    expect(scrolled.maskImage).toContain("24px");
+    await textarea.evaluate((node) => {
+      node.scrollTop = 0;
+    });
+    await expect(textarea).not.toHaveAttribute("data-scrolled");
+    await expect
+      .poll(() => textarea.evaluate((node) => getComputedStyle(node).maskImage))
+      .toBe("none");
+  });
+
   test("composer stacks rows when multiline and leaves transcript actions clickable", async ({
     page,
   }) => {
@@ -1250,5 +1306,30 @@ test.describe("templates", () => {
       .poll(() => frame.locator("html").evaluate((element) => (element as HTMLElement).lang))
       .toBe("zh-CN");
     await expect(frame.locator("h1")).toHaveText("本周调研摘要");
+  });
+});
+
+test.describe("templates on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("composer shell aligns with the transcript text column", async ({ page }) => {
+    await page.goto("/templates/ai-chat/app/?lang=en&theme=light", { waitUntil: "networkidle" });
+    const bounds = await page.evaluate(() => {
+      const region = document.querySelector('[role="region"]') as HTMLElement;
+      const inner = region.firstElementChild?.firstElementChild as HTMLElement;
+      const column = inner.querySelector(".max-w-3xl") as HTMLElement;
+      const columnStyle = getComputedStyle(column);
+      const columnRect = column.getBoundingClientRect();
+      const shell = document.querySelector('[data-part="shell"]') as HTMLElement;
+      const shellRect = shell.getBoundingClientRect();
+      return {
+        textLeft: columnRect.left + Number.parseFloat(columnStyle.paddingLeft),
+        textRight: columnRect.right - Number.parseFloat(columnStyle.paddingRight),
+        shellLeft: shellRect.left,
+        shellRight: shellRect.right,
+      };
+    });
+    expect(Math.abs(bounds.shellLeft - bounds.textLeft)).toBeLessThanOrEqual(1);
+    expect(Math.abs(bounds.shellRight - bounds.textRight)).toBeLessThanOrEqual(1);
   });
 });

@@ -216,6 +216,29 @@ describe("PromptInput", () => {
     expect(shell).not.toHaveAttribute("data-multiline");
   });
 
+  it("marks the textarea as scrolled so only its top edge receives the fade mask", () => {
+    render(
+      <PromptInput
+        label="Message"
+        value={"One\nTwo\nThree"}
+        onValueChange={() => {}}
+        onSubmit={() => {}}
+      />,
+    );
+    const input = screen.getByRole("textbox", { name: "Message" });
+    expect(input).not.toHaveAttribute("data-scrolled");
+    Object.defineProperty(input, "scrollTop", {
+      configurable: true,
+      writable: true,
+      value: 24,
+    });
+    fireEvent.scroll(input);
+    expect(input).toHaveAttribute("data-scrolled", "true");
+    input.scrollTop = 0;
+    fireEvent.scroll(input);
+    expect(input).not.toHaveAttribute("data-scrolled");
+  });
+
   it("disables Send when there is no text and no attachment", async () => {
     const onSubmit = vi.fn();
     render(<PromptInput label="Message" value="" onValueChange={() => {}} onSubmit={onSubmit} />);

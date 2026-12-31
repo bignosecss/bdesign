@@ -174,7 +174,7 @@ export function PromptComposerCard() {
         // transcript can never pass under the floating composer; fine pointers get the overlay.
         composerPlacement={coarsePointer ? "stacked" : "overlay"}
         composer={
-          <ComposerLane rail>
+          <ComposerLane rail className="pl-5 pr-5 pointer-fine:pl-16">
             <PromptInput
               label={copy.input.label}
               placeholder={copy.input.placeholder}

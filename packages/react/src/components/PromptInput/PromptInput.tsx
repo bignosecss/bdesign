@@ -224,6 +224,7 @@ export function PromptInput({
   const leadingRef = useRef<HTMLDivElement>(null);
   const toolbarRowRef = useRef<HTMLDivElement>(null);
   const [multiline, setMultiline] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const generating = state === "generating";
   const canSubmit = value.trim().length > 0 || attachments.length > 0;
   const sendDisabled = disabled || (generating ? !onStop : !canSubmit);
@@ -300,8 +301,19 @@ export function PromptInput({
     setMultiline((current) => (current === next ? current : next));
   };
 
+  // Fade the top edge of the textarea only once its own content has scrolled;
+  // the bottom edge stays crisp. A native mask keeps the fade in sync with the
+  // text, selection and IME composition while the scrollbar stays native.
+  const syncScrolled = () => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    const next = textarea.scrollTop > 0;
+    setScrolled((current) => (current === next ? current : next));
+  };
+
   useIsomorphicLayoutEffect(() => {
     syncMultiline();
+    syncScrolled();
   });
 
   useIsomorphicLayoutEffect(() => {
@@ -484,6 +496,8 @@ export function PromptInput({
               value={value}
               onChange={(event) => onValueChange(event.target.value)}
               onKeyDown={handleKeyDown}
+              onScroll={syncScrolled}
+              data-scrolled={scrolled ? "true" : undefined}
               placeholder={placeholder}
               disabled={disabled}
               aria-invalid={error ? true : undefined}

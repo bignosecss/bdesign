@@ -286,6 +286,25 @@ test.describe("PromptInput composer", () => {
     expect(metrics.overscrollBehaviorY).toBe("contain");
     expect(metrics.transitionDuration).toBe("0s");
     expect(["content", ""]).toContain(metrics.fieldSizing);
+
+    await textarea.evaluate((node) => {
+      node.scrollTop = node.scrollHeight;
+    });
+    await expect(textarea).toHaveAttribute("data-scrolled", "true");
+    const scrolled = await textarea.evaluate((node) => ({
+      scrollTop: node.scrollTop,
+      maskImage: getComputedStyle(node).maskImage,
+    }));
+    expect(scrolled.scrollTop).toBeGreaterThan(0);
+    expect(scrolled.maskImage).toContain("linear-gradient");
+    expect(scrolled.maskImage).toContain("24px");
+    await textarea.evaluate((node) => {
+      node.scrollTop = 0;
+    });
+    await expect(textarea).not.toHaveAttribute("data-scrolled");
+    await expect
+      .poll(() => textarea.evaluate((node) => getComputedStyle(node).maskImage))
+      .toBe("none");
     await expect(preview.getByRole("button", { name: "Send" })).toBeVisible();
   });
 

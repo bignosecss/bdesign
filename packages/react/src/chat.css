@@ -323,6 +323,12 @@
   overscroll-behavior: contain;
 }
 
+/* Long input fades softly at the top only while scrolled; the bottom stays crisp. */
+[data-part="shell"] textarea[data-scrolled="true"] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 1.5rem);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 1.5rem);
+}
+
 @container (width >= 32rem) {
   [data-part="shell"] [data-part="input-row"] {
     grid-template-columns: minmax(0, 1fr) auto;

@@ -35,10 +35,12 @@ key, no backend and no network request.
   immediately with content and switches to a stacked layout (text above, actions below) once the
   text wraps at the single-row width or a newline is added; that wrap decision is measured against
   the stable single-row width, never the current layout width. It shows five lines before scrolling
-  internally with a thin scrollbar, and long unbroken tokens wrap instead of scrolling
-  horizontally. The overlay lane stays transparent above the shell so transcript content only
-  meets the composer's rounded surface, with only the strip below the shell opaque and pointer
-  events limited to the shell itself.
+  internally with a thin scrollbar whose top edge fades over 1.5rem while scrolled (the bottom
+  stays crisp), and long unbroken tokens wrap instead of scrolling horizontally. The shell shares
+  the transcript text column's left and right edges at every breakpoint, including the rail
+  gutters, so transcript content scrolling behind it is fully covered. The overlay lane stays
+  transparent above the shell so transcript content only meets the composer's rounded surface,
+  with only the strip below the shell opaque and pointer events limited to the shell itself.
 - `New chat`, `Settings` and conversation titles share the same `body-md` 14/20 400 typography;
   hierarchy comes from the raised `New chat` surface, icons and the navigation-to-primary ink
   transition instead of a larger font size.

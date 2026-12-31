@@ -25,7 +25,8 @@
     "pointer-events": "通道本身 pointer-events: none；交互由其子元素（例如 PromptInput 的 shell）负责重新开启。",
     "background": "只绘制底部条带；如果外层背景不是 surface.page，请通过 className 覆盖背景而不是改通道内部颜色。",
     "inset": "配合 Chat overlay 与 MessageScroller 的 --chat-composer-inset 使用：滚动内容底部预留量必须等于通道高度。",
-    "rail": "rail / railEnd 只在 pointer: fine 下生效；railEnd 另要求视口至少 40rem。"
+    "rail": "rail / railEnd 只在 pointer: fine 下生效；railEnd 另要求视口至少 40rem。",
+    "alignment": "壳体左右边界必须与 transcript 文本列一致：通道横向 padding 需等于 MessageScroller 的 p-2（8px）加内容列内边距/轨道 gutter，max-width 应包含这些 padding；rail/railEnd 只预留 3.5rem 轨道 gutter，列内边距不同时需在 className 覆盖。"
   },
   "aliases": ["composer lane", "overlay composer lane", "输入区通道"],
   "replaces": ["手写绝对定位底部通道 + 整块背景"],

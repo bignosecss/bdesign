@@ -602,14 +602,14 @@
       "attachments": "有附件时在 textarea 上方换行渲染可移除 Chip；仅附件也可发送；移除按钮在粗指针下至少 24px。",
       "error": "错误：textarea 标记 aria-invalid 并关联错误文案；外壳边框为 border-error-base；错误以 role=alert 渲染在外壳下方；无默认错误文案。",
       "disabled": "禁用：textarea 与主按钮原生禁用，外壳带 data-disabled 与 opacity-50；工具栏控件由调用方同步禁用。",
-      "long-text": "长文本：textarea 随内容即时增长，不做高度动画；按稳定的单行文本列宽判断是否换行（不依赖当前布局宽度），包含换行或超出单行容量时切换为堆叠布局；最多显示 5 行后内部滚动，滚动条细而可见，长串强制折行且不产生横向滚动。",
+      "long-text": "长文本：textarea 随内容即时增长，不做高度动画；按稳定的单行文本列宽判断是否换行（不依赖当前布局宽度），包含换行或超出单行容量时切换为堆叠布局；最多显示 5 行后内部滚动，滚动条细而可见，长串强制折行且不产生横向滚动。滚动离开顶部后 textarea 顶部应用 1.5rem 渐隐遮罩（底部不渐隐），回到顶部时移除。",
       "reduced-motion": "发送与停止图标直接替换，附件入场不做位移或淡入；高度与布局始终即时变化，不参与动画；多行布局切换保留。"
     },
     "example": "<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} state=\"generating\" onStop={stop} queued={queued} onQueueAdd={queue} onQueueEdit={edit} onQueueSteer={steer} onQueueRemove={remove} toolbar={attach} toolbarEnd={<ModelSelector … />} />",
     "counterExample": "<PromptInput value={value} onValueChange={setValue} onSubmit={send} />（label 必填）",
     "limits": {
       "input": "受控原生多行 textarea；空字符串、纯空白且无附件不会提交。",
-      "height": "文本区最小高度 40px（粗指针 56px），最大高度为 5 行（calc(5lh + 垂直内边距)，桌面约 136px、粗指针约 152px）；单行且容器宽于 32rem 时 leading、文本与工具栏同行，多行或窄容器中文本独占一行、leading 与工具栏位于下方；多行判定基于稳定的单行文本列宽（容器内容宽度减去 leading、工具栏自然宽度与列间距），不依赖 textarea 当前布局宽度；外壳高度无过渡动画；优先 field-sizing-content，旧浏览器用 scrollHeight 回退；textarea 使用细滚动条与 overscroll-behavior: contain。",
+      "height": "文本区最小高度 40px（粗指针 56px），最大高度为 5 行（calc(5lh + 垂直内边距)，桌面约 136px、粗指针约 152px）；单行且容器宽于 32rem 时 leading、文本与工具栏同行，多行或窄容器中文本独占一行、leading 与工具栏位于下方；多行判定基于稳定的单行文本列宽（容器内容宽度减去 leading、工具栏自然宽度与列间距），不依赖 textarea 当前布局宽度；外壳高度无过渡动画；优先 field-sizing-content，旧浏览器用 scrollHeight 回退；textarea 使用细滚动条与 overscroll-behavior: contain。仅在 scrollTop > 0 时对 textarea 顶部应用 1.5rem 渐隐 mask，底部保持清晰，回到顶部时移除。",
       "keyboard": "Enter 在空闲、非输入法组合、未长按且可发送时提交；生成中且提供 onQueueAdd 时，同样的 Enter 触发排队；Shift+Enter 换行；Cmd/Ctrl+Enter 仅空闲时提交；IME、Enter code 为空的触摸键盘、Alt 与 Escape 均不劫持。",
       "queue": "PromptInput 不拥有队列或草稿状态：onQueueAdd 只通知调用方（value 与 attachments 由调用方清空）；onQueueEdit / onQueueSteer / onQueueRemove 以 item.id 回调；队列行不改变发送/停止按钮的可用性。",
       "queue-labels": "queueLabel、steerLabel、editLabel、removeLabel 与 queuedAddLabel 均可本地化；queuedAddLabel 仅在生成中且提供 onQueueAdd 时作为 sr-only 文本经 aria-describedby 关联到 textarea，传空字符串可省略。",
@@ -1926,7 +1926,8 @@
       "pointer-events": "通道本身 pointer-events: none；交互由其子元素（例如 PromptInput 的 shell）负责重新开启。",
       "background": "只绘制底部条带；如果外层背景不是 surface.page，请通过 className 覆盖背景而不是改通道内部颜色。",
       "inset": "配合 Chat overlay 与 MessageScroller 使用：滚动内容底部预留量必须等于通道高度。",
-      "rail": "rail / railEnd 只在 pointer: fine 下生效；railEnd 另要求视口至少 40rem。"
+      "rail": "rail / railEnd 只在 pointer: fine 下生效；railEnd 另要求视口至少 40rem。",
+      "alignment": "壳体的左右边界必须与 transcript 文本列一致：通道横向 padding 需等于 MessageScroller 的 p-2（8px）加内容列内边距/轨道 gutter，max-width 应包含这些 padding；rail/railEnd 只预留 3.5rem 轨道 gutter，列内边距不同时可在 className 覆盖。"
     },
     "example": "<Chat composerPlacement=\"overlay\" composer={<ComposerLane className=\"mx-auto max-w-3xl\"><PromptInput … /></ComposerLane>}>…</Chat>",
     "counterExample": "<div className=\"bg-surface-page\"><PromptInput … /></div>（整块矩形背景会在圆角外盖住 transcript 内容）"
