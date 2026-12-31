@@ -20,7 +20,7 @@ export function TemplateShell({
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader version={releaseVersion} locale={locale} path={path} />
-      <main id="content" tabIndex={-1} className="w-full flex-1 px-5 py-8">
+      <main id="content" tabIndex={-1} data-markdown-root className="w-full flex-1 px-5 py-8">
         {children}
       </main>
       <SiteFooter locale={locale} />

@@ -1,6 +1,5 @@
 {
   "index": {
-    "lead": "Self-contained example apps built with bdesign components. Open one to explore real interactions, then copy its source into your own project.",
     "card": {
       "name": "AI Chat",
       "tagline": "A complete chat workspace built from the conversation components.",
@@ -19,7 +18,6 @@
     }
   },
   "preview": {
-    "lead": "A self-contained AI chat demo built entirely from bdesign components. Replies are scripted and stream locally, so every state works offline without an API key.",
     "openLabel": "Open full screen",
     "sourceLabel": "View template source",
     "frameTitle": "AI Chat template preview",

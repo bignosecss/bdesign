@@ -37,7 +37,7 @@ export function TemplateIndexView({ locale }: { locale: Locale }) {
             {meta.heading}
           </Heading>
           <Text as="p" size="body-lg" tone="secondary" className="bd-measure-prose">
-            {content.index.lead}
+            {meta.description}
           </Text>
         </header>
 

@@ -46,7 +46,7 @@ export function TemplatePreviewView({ locale }: { locale: Locale }) {
               {meta.heading}
             </Heading>
             <Text as="p" size="body-lg" tone="secondary" className="bd-measure-prose">
-              {content.lead}
+              {meta.description}
             </Text>
           </div>
           <div className="flex flex-wrap items-center gap-2 lg:shrink-0" data-pagefind-ignore>

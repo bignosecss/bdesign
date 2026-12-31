@@ -6,8 +6,8 @@
  *     per-locale `search-pages-*.json` records used by the client search panel
  *   - run the translation gate against the built HTML (English visible text free of CJK,
  *     Chinese pages present and localized)
- *   - generate `<route>.md` for all 92 docs routes in both locales (templates excluded) plus
- *     mds/llms manifests
+ *   - generate `<route>.md` for all 95 routes per locale (190 endpoints, including home,
+ *     docs and templates) plus llms manifests
  *   - copy DESIGN.md to out/design.md and verify every endpoint, front matter field,
  *     llms.txt listing, llms-full.txt body and raw source
  *   - emit the 301 redirect manifest (out/_redirects.json) and nginx snippet
@@ -161,7 +161,6 @@ try {
 }
 
 const targetRoutes = JSON.parse(readFileSync("content/en/routes.json", "utf8")).routes;
-const TEMPLATE_ROUTE_KINDS = new Set(["template-index", "template"]);
 const markdownProblems = [];
 const expectedLocales = [
   { locale: "en", prefix: "" },
@@ -170,8 +169,7 @@ const expectedLocales = [
 const expectedMdUrls = { en: [], "zh-CN": [] };
 for (const { locale, prefix } of expectedLocales) {
   const langValue = JSON.stringify(locale);
-  for (const [logical, meta] of Object.entries(targetRoutes)) {
-    if (TEMPLATE_ROUTE_KINDS.has(meta.kind)) continue;
+  for (const logical of Object.keys(targetRoutes)) {
     const base = logical === "/" ? "index" : logical.slice(1);
     const mdRelative = `${prefix}${base}.md`;
     const mdPath = join(OUT, mdRelative);
@@ -279,8 +277,8 @@ if (
 }
 
 const discovered = discoverMarkdownRoutes(OUT);
-if (discovered.length !== 186) {
-  markdownProblems.push(`discovered ${discovered.length} Markdown routes; expected 186`);
+if (discovered.length !== 190) {
+  markdownProblems.push(`discovered ${discovered.length} Markdown routes; expected 190`);
 }
 
 if (markdownProblems.length > 0) {

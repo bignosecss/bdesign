@@ -581,7 +581,6 @@ export type ResourcesContent = {
 
 export type TemplatesContent = {
   index: {
-    lead: string;
     card: {
       name: string;
       tagline: string;
@@ -592,7 +591,6 @@ export type TemplatesContent = {
     };
   };
   preview: {
-    lead: string;
     openLabel: string;
     sourceLabel: string;
     frameTitle: string;

@@ -69,12 +69,13 @@ const HEAD_ROUTES = [
   "/docs/patterns/forms",
   "/docs/resources/design-md",
   "/docs/components/chat",
+  "/templates",
+  "/templates/ai-chat",
 ] as const;
 
 const LOCALES: readonly Locale[] = ["en", "zh-CN"];
 
-const TEMPLATE_ROUTES = new Set(["/templates", "/templates/ai-chat"]);
-const MARKDOWN_ROUTES = LOGICAL_ROUTES.filter((logical) => !TEMPLATE_ROUTES.has(logical));
+const MARKDOWN_ROUTES = LOGICAL_ROUTES;
 
 for (const logical of HEAD_ROUTES) {
   for (const locale of LOCALES) {

@@ -54,13 +54,13 @@ test("urls.current.json is the 49-route current production set", () => {
   assert.ok(current.urls.includes("/docs/patterns/forms/"));
 });
 
-test("urls.target.json is the 180-URL en root + /zh mirror set with renamed components", () => {
+test("urls.target.json is the 190-URL en root + /zh mirror set with renamed components", () => {
   assert.equal(validateUrlSet(target).valid, true);
   assert.equal(target.name, "target");
   assert.equal(target.requireHreflang, true);
   assert.equal(target.requireRobotsTxt, true);
-  assert.equal(target.urls.length, 180);
-  assert.equal(new Set(target.urls).size, 180);
+  assert.equal(target.urls.length, 190);
+  assert.equal(new Set(target.urls).size, 190);
   const renamedCurrent = current.urls.map((path) => {
     for (const [oldSlug, newSlug] of Object.entries(RENAMED_COMPONENTS)) {
       if (path === `/docs/components/${oldSlug}/`) return `/docs/components/${newSlug}/`;
@@ -116,6 +116,11 @@ test("urls.target.json is the 180-URL en root + /zh mirror set with renamed comp
       "/docs/components/suggestion/",
       "/docs/components/task/",
       "/docs/components/permission-mode/",
+      "/docs/components/composer-lane/",
+      "/docs/components/progressive-blur/",
+      "/docs/components/segmented-control/",
+      "/docs/components/sidebar/",
+      "/docs/components/work-log/",
     ],
   );
   expectedEnglish.splice(
@@ -125,11 +130,11 @@ test("urls.target.json is the 180-URL en root + /zh mirror set with renamed comp
   );
   expectedEnglish.splice(expectedEnglish.indexOf("/docs/resources/design-md/"), 0, ...aiPatterns);
   expectedEnglish.push("/templates/", "/templates/ai-chat/");
-  assert.deepEqual(target.urls.slice(0, 90), expectedEnglish);
-  assert.deepEqual(target.urls.slice(90), mirrorPaths(expectedEnglish, "/zh"));
+  assert.deepEqual(target.urls.slice(0, 95), expectedEnglish);
+  assert.deepEqual(target.urls.slice(95), mirrorPaths(expectedEnglish, "/zh"));
   const count = (pattern) => target.urls.filter((path) => pattern.test(path)).length;
-  assert.equal(count(/^\/docs\/components\/[^/]+\/$/), 53);
-  assert.equal(count(/^\/zh\/docs\/components\/[^/]+\/$/), 53);
+  assert.equal(count(/^\/docs\/components\/[^/]+\/$/), 58);
+  assert.equal(count(/^\/zh\/docs\/components\/[^/]+\/$/), 58);
   for (const [oldSlug, newSlug] of Object.entries(RENAMED_COMPONENTS)) {
     assert.ok(!target.urls.includes(`/docs/components/${oldSlug}/`), oldSlug);
     assert.ok(!target.urls.includes(`/zh/docs/components/${oldSlug}/`), oldSlug);
