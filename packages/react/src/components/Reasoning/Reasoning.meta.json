@@ -34,7 +34,7 @@
     "preview": "preview 为可选首行/当前推理摘要，折叠态显示在标题后并以圆点分隔；完整文本仍放在 steps 或 children 中。",
     "body": "需要可展开内容；steps 与 children 都没有时不渲染面板。"
   },
-  "aliases": ["chain of thought", "flat reasoning", "thinking disclosure", "work log"],
+  "aliases": ["chain of thought", "flat reasoning", "thinking disclosure"],
   "replaces": ["手写 details/summary 思考卡片"],
   "example": "<Reasoning title=\"思考\" preview=\"先确认分页与错误码约定\" status=\"thinking\" steps={[{ id: \"hook\", text: \"Reuse the retry callback.\" }]} />",
   "counterExample": "<Reasoning title=\"Thinking\" status=\"thinking\" defaultOpen />（没有 steps 或 children，没有可展开内容）",

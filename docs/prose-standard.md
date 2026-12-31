@@ -11,14 +11,14 @@ spec values: fix a wrong value at its owner (`DESIGN.md` or code), not the text.
 ## Scope and exclusions
 
 In scope: Markdown (`AGENTS.md`, `CLAUDE.md`, `README.md`, `README.zh-CN.md`, `DESIGN.md`,
-`DECISIONS.md`, `docs/**/*.md`, `packages/*/README.md`, `apps/docs/AGENTS.md`); authored comments,
-JSDoc and docstrings (`packages/tokens/{scripts,test}/**`, `packages/react/src/**`,
-`apps/docs/{app,components,lib,e2e,scripts}/**`, `docs/architecture/*.mjs`, `scripts/*.mjs`);
-`packages/react/src/components/*/*.meta.json` prose; `apps/docs/lib/a11y.ts` and peers.
+`DECISIONS.md`, `docs/**/*.md`, `packages/*/README.md`, `templates/*/README.md`, `apps/docs/AGENTS.md`);
+authored comments, JSDoc and docstrings (`packages/tokens/{scripts,test}/**`, `packages/react/src/**`,
+`apps/docs/{app,components,lib,e2e,scripts}/**`, `templates/*/src/**`, `docs/architecture/*.mjs`,
+`scripts/*.mjs`); `packages/react/src/components/*/*.meta.json` prose; `apps/docs/lib/a11y.ts` and peers.
 
 Never hand-edit: generated `packages/tokens/src/{styles.css,tailwind.css,tokens.json,tokens.d.ts}`,
 `apps/docs/lib/{registry.ts,demo-map.ts,pattern-registry.ts}`, `docs/architecture/index.html`, `docs/architecture/exports/*`;
-`CHANGELOG.md`, `packages/*/CHANGELOG.md` (Changesets) and `.changeset/*.md` (tooling input);
+`CHANGELOG.md` and `packages/*/CHANGELOG.md` (Changesets output; author `.changeset/*.md` input instead);
 Playwright snapshots, visual baselines, media binaries; `node_modules/`, `dist/`, `.next/`, `out/`,
 `.venv/`, `coverage/`, `playwright-report/`, `test-results/`; git-ignored `.agents/skills/**`,
 `.claude/skills/**`; `docs/architecture/isometric.mjs` (vendored: treat like `vendor/`, never edit).
@@ -44,10 +44,11 @@ Add or restore prose when code, types and structure omit a required contract.
 - **Public JSDoc** (exported components, props, hooks, helpers): caller-visible returns, throws,
   side effects, ownership, timing, cancellation.
 - **Metadata prose** (`*.meta.json`): `description`, `whenNotToUse`, `parts`, `limits` are the
-  rendered contract; real behavior and limits only: no planning phases, version-bound limits or
-  missing components. The machine-readable contract is
-  `packages/react/scripts/meta.schema.json`; meta copy is Chinese: keep its language, then
-  regenerate.
+  source contract; real behavior and limits only: no planning phases, version-bound limits or
+  missing components. Both locale overlays in `apps/docs/content/{en,zh-CN}/components.json` mirror
+  the meta and render instead of it on component pages, so update meta and both overlays together.
+  The machine-readable contract is `packages/react/scripts/meta.schema.json`; meta copy is Chinese:
+  keep its language, then regenerate.
 - **Internal comments:** invariants, ordering, ownership, reduced-motion constraints, surprising
   failures.
 - **Module comments:** role, dependencies, responsibilities, non-obvious choices, linked owner.

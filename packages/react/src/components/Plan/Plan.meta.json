@@ -39,8 +39,6 @@
   "example": "<Plan label=\"Refactor steps\" items={[{ id: \"read\", title: \"Read the sync hook\", status: \"done\" }, { id: \"edit\", title: \"Add a retry button\", status: \"running\" }]} />",
   "counterExample": "<Plan items={[]} label=\"\" />（label 必填）",
   "tokens": [
-    "--surface-muted",
-    "--border-default",
     "--content-primary",
     "--content-secondary",
     "--content-tertiary",

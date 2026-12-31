@@ -4,13 +4,14 @@
     "card": {
       "name": "AI Chat",
       "tagline": "用对话组件拼出的完整聊天工作区。",
-      "description": "多会话侧栏、脚本化流式回答、折叠式 WorkLog（思考与工具调用）、引用来源、KaTeX 公式、Mermaid 图表、Shiki 代码高亮、带 Tooltip 的图标操作与 MessageRail 迷你地图——每个可见控件都来自 bdesign-react。",
+      "description": "多会话侧栏、脚本化流式回答、聚焦安全的 WorkLog（安静文本行、弱化完成标记）、引用来源、KaTeX 公式、Mermaid 图表、Shiki 代码高亮、带 Tooltip 的图标操作与 MessageRail 迷你地图——每个可见控件都来自 bdesign-react。",
       "features": [
         "会话的新建、重命名、删除与重置保存在 localStorage",
         "可编辑的排队消息、停止、重新生成与模拟附件",
         "可调整宽度、可收起为图标栏的无边框侧栏，带滚动渐隐、超长标题渐隐与悬停滚动及对话搜索",
         "按标题和消息内容搜索对话（⌘K / Ctrl+K），高亮匹配片段",
-        "柔和圆角输入区、左侧附件菜单、外置的模型与强度选择器、多行堆叠增长、仅悬停显示的 state layer，以及带 Tooltip 提示与就地复制反馈的图标消息操作",
+        "柔和圆角输入区、左侧附件菜单、外置的模型与强度选择器、多行堆叠增长、仅悬停显示的 state layer，以及带 Tooltip 提示、与 composer 保持 16px 留白与就地复制反馈的图标消息操作",
+        "安静的纯文本 Agent 行，rail 定位保持在 header 下方；WorkLog 完成时自动收起，焦点在内部时不收起，错误与停止保持静态展开",
         "脚本化回答离线运行，不需要 API Key，也不发起网络请求"
       ],
       "previewLabel": "打开在线模板",
@@ -28,7 +29,7 @@
       "让它画流程图、讲公式或写 React 代码，查看 Markdown、Mermaid、KaTeX 与高亮代码块。",
       "回答流式输出时按停止，排队一条后续消息，再试试重新生成或复制。",
       "在会话行菜单里、双击会话或按 F2 原地重命名；删除前会先二次确认；「重置演示」会恢复种子数据。",
-      "把鼠标移到左侧消息轨道上预览某一轮，点击或用方向键跳转。",
+      "把鼠标移到左侧消息轨道上预览某一轮，点击或用方向键跳转，目标消息会落在标题栏下方。",
       "从侧栏底部打开设置切换外观（系统、浅色或深色）或语言；悬停复制、重新生成图标可查看 Tooltip。",
       "滚动长回答经过顶部标题栏时查看渐进模糊；悬停超长侧栏标题可滚动查看完整标题。",
       "按 ⌘K / Ctrl+K 或点击侧栏搜索图标，按标题或消息内容查找对话；使用方向键和 Enter 打开结果。",
@@ -53,7 +54,6 @@
       "model-selector",
       "menu",
       "markdown",
-      "code-block",
       "reasoning",
       "work-log",
       "tool-call",
@@ -64,7 +64,11 @@
       "tooltip",
       "segmented-control",
       "progressive-blur",
-      "sidebar"
+      "sidebar",
+      "badge",
+      "button",
+      "icon-button",
+      "toast"
     ]
   }
 }

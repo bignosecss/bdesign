@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Bubble } from "../Bubble/Bubble";
 import { IconButton } from "../IconButton/IconButton";
 import { PromptInput } from "../PromptInput/PromptInput";
+import { ComposerLane } from "../ComposerLane/ComposerLane";
 import { Message } from "../Message/Message";
 import { MessageScroller } from "../MessageScroller/MessageScroller";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../Tooltip/Tooltip";
@@ -56,49 +57,72 @@ export const Conversation = () => {
 
   return (
     <Chat className="w-full max-w-md">
-      <MessageScroller label="Conversation" className="h-64">
+      <MessageScroller label="对话" className="h-64">
         <Message from="user">
-          <Bubble>What is the strongest angle for Wrenfield?</Bubble>
+          <Bubble>Wrenfield 最有力的宣传角度是什么？</Bubble>
         </Message>
         <Message
           from="assistant"
           actions={
             <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger
-                  render={<IconButton label="Copy" variant="ghost" size="sm" className="size-7" />}
-                >
-                  <CopyIcon />
-                </TooltipTrigger>
-                <TooltipContent>Copy</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger
-                  render={<IconButton label="Retry" variant="ghost" size="sm" className="size-7" />}
-                >
-                  <RetryIcon />
-                </TooltipTrigger>
-                <TooltipContent>Retry</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger
-                  render={<IconButton label="Good" variant="ghost" size="sm" className="size-7" />}
-                >
-                  <GoodIcon />
-                </TooltipTrigger>
-                <TooltipContent>Good</TooltipContent>
-              </Tooltip>
+              <div className="-ms-1.5 flex items-center gap-1 pointer-coarse:ms-0">
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <IconButton
+                        label="复制"
+                        variant="ghost"
+                        size="sm"
+                        className="size-7 pointer-coarse:size-11"
+                      />
+                    }
+                  >
+                    <CopyIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>复制</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <IconButton
+                        label="重试"
+                        variant="ghost"
+                        size="sm"
+                        className="size-7 pointer-coarse:size-11"
+                      />
+                    }
+                  >
+                    <RetryIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>重试</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <IconButton
+                        label="不错"
+                        variant="ghost"
+                        size="sm"
+                        className="size-7 pointer-coarse:size-11"
+                      />
+                    }
+                  >
+                    <GoodIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>不错</TooltipContent>
+                </Tooltip>
+              </div>
             </TooltipProvider>
           }
         >
-          Battery life is the strongest angle. I drafted three ads around it.
+          电池续航是最有力的角度。我围绕它起草了三条广告。
         </Message>
         <Message from="assistant" state="streaming">
-          Prompt volumes exceed 5,000 a week
+          每周提示量超过 5,000 次
         </Message>
       </MessageScroller>
       <PromptInput
-        label="Message"
+        label="消息"
         value={value}
         onValueChange={setValue}
         onSubmit={() => setValue("")}
@@ -115,12 +139,14 @@ export const ConversationOverlay = () => {
       className="h-72 w-full max-w-md"
       composerPlacement="overlay"
       composer={
-        <PromptInput
-          label="消息"
-          value={value}
-          onValueChange={setValue}
-          onSubmit={() => setValue("")}
-        />
+        <ComposerLane>
+          <PromptInput
+            label="消息"
+            value={value}
+            onValueChange={setValue}
+            onSubmit={() => setValue("")}
+          />
+        </ComposerLane>
       }
     >
       <MessageScroller label="对话" stickToBottom className="min-h-0 flex-1">
@@ -131,30 +157,53 @@ export const ConversationOverlay = () => {
           from="assistant"
           actions={
             <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger
-                  render={<IconButton label="复制" variant="ghost" size="sm" className="size-7" />}
-                >
-                  <CopyIcon />
-                </TooltipTrigger>
-                <TooltipContent>复制</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger
-                  render={<IconButton label="重试" variant="ghost" size="sm" className="size-7" />}
-                >
-                  <RetryIcon />
-                </TooltipTrigger>
-                <TooltipContent>重试</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger
-                  render={<IconButton label="不错" variant="ghost" size="sm" className="size-7" />}
-                >
-                  <GoodIcon />
-                </TooltipTrigger>
-                <TooltipContent>不错</TooltipContent>
-              </Tooltip>
+              <div className="-ms-1.5 flex items-center gap-1 pointer-coarse:ms-0">
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <IconButton
+                        label="复制"
+                        variant="ghost"
+                        size="sm"
+                        className="size-7 pointer-coarse:size-11"
+                      />
+                    }
+                  >
+                    <CopyIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>复制</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <IconButton
+                        label="重试"
+                        variant="ghost"
+                        size="sm"
+                        className="size-7 pointer-coarse:size-11"
+                      />
+                    }
+                  >
+                    <RetryIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>重试</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <IconButton
+                        label="不错"
+                        variant="ghost"
+                        size="sm"
+                        className="size-7 pointer-coarse:size-11"
+                      />
+                    }
+                  >
+                    <GoodIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>不错</TooltipContent>
+                </Tooltip>
+              </div>
             </TooltipProvider>
           }
         >

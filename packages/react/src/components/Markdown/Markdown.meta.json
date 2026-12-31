@@ -22,7 +22,7 @@
   "variants": {},
   "states": {
     "static": "静态正文：块在挂载时按 stream-in 淡入一次，之后不再重播。",
-    "streaming": "流式回答：根节点 aria-busy；新到达的纯文本词或字素按 blur-in 浮现，旧文本不重播；流式回答不渲染末尾光标。未闭合的 $$ 块按待定文本显示、未闭合围栏按纯代码块显示，闭合后才渲染 KaTeX/Mermaid。",
+    "streaming": "流式回答：根节点 aria-busy；新到达的纯文本词或字素按 150ms blur-in 浮现，旧文本不重播；流式回答不渲染末尾光标。未闭合的 $$ 块按待定文本显示、未闭合围栏按纯代码块显示，闭合后才渲染 KaTeX/Mermaid。",
     "flash": "已提交的 bold、链接与行内 code 用 markdown-flash 闪一次。",
     "reduced-motion": "模糊浮现与块淡入移除，文字立即完整显示，闪烁 token 保留静态 accent-container 底色。",
     "math": "公式：$...$ 与 $$...$$ 经 remark-math 与 rehype-katex 渲染；解析错误保留源文本。",

@@ -39,8 +39,6 @@
   "example": "<Sources heading=\"Sources\" summary=\"2 sources\" label=\"Cited sources\" items={[{ id: \"wrenfield\", title: \"Battery guide\", domain: \"wrenfield.com\", href: \"https://wrenfield.com/battery-guide\" }]} />",
   "counterExample": "<Sources items={[]} label=\"\" />（label 必填；空列表不渲染）",
   "tokens": [
-    "--surface-muted",
-    "--border-default",
     "--border-strong",
     "--content-primary",
     "--content-secondary",

@@ -52,6 +52,7 @@ const CHAT_CSS = resolve(REACT_SRC_DIR, "chat.css");
 const SITE_FILE = resolve(APP_DIR, "lib/site.ts");
 const DOCS_REGISTRY_FILE = resolve(APP_DIR, "lib/registry.ts");
 const COMPONENTS_EN_FILE = resolve(APP_DIR, "content/en/components.json");
+const COMPONENTS_ZH_FILE = resolve(APP_DIR, "content/zh-CN/components.json");
 const REACT_PACKAGE_FILE = resolve(REPO_DIR, "packages/react/package.json");
 const TOKENS_PACKAGE_FILE = resolve(REPO_DIR, "packages/tokens/package.json");
 
@@ -493,12 +494,55 @@ export function serializeJson(value) {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
 
+const MEASUREMENT_TOKEN = /\d+(?:\.\d+)?(?:px|rem|ms|%|lh|ch|em|s\b)/g;
+
+function measurementTokens(value) {
+  if (typeof value === "string") {
+    const normalized = value
+      .replace(/(\d)\s*秒/g, "$1s")
+      .replace(/(\d)\s*毫秒/g, "$1ms")
+      .replace(/(\d)\s*像素/g, "$1px");
+    return [...normalized.matchAll(MEASUREMENT_TOKEN)].map((match) => match[0]);
+  }
+  if (Array.isArray(value)) return value.flatMap(measurementTokens);
+  if (value && typeof value === "object") return Object.values(value).flatMap(measurementTokens);
+  return [];
+}
+
+function validateOverlayParity(slug, meta, overlay, locale) {
+  for (const section of ["states", "limits"]) {
+    if (!(section in meta)) continue;
+    if (!(section in overlay)) {
+      throw new Error(
+        `Component overlay "${slug}" (${locale}) is missing ${section}; overlays must mirror meta sections`,
+      );
+    }
+    const metaKeys = roleNames(meta[section]).sort();
+    const overlayKeys = roleNames(overlay[section]).sort();
+    if (metaKeys.join(",") !== overlayKeys.join(",")) {
+      throw new Error(
+        `Component overlay "${slug}" (${locale}) ${section} keys [${overlayKeys.join(", ")}] must mirror meta keys [${metaKeys.join(", ")}]`,
+      );
+    }
+    const metaMeasurements = new Set(measurementTokens(meta[section]));
+    const overlayMeasurements = new Set(measurementTokens(overlay[section]));
+    const missing = [...metaMeasurements].filter((token) => !overlayMeasurements.has(token));
+    const extra = [...overlayMeasurements].filter((token) => !metaMeasurements.has(token));
+    if (missing.length > 0 || extra.length > 0) {
+      throw new Error(
+        `Component overlay "${slug}" (${locale}) ${section} measurements drifted from meta (missing: ${missing.join(", ") || "none"}; extra: ${extra.join(", ") || "none"})`,
+      );
+    }
+  }
+}
+
 function discoverComponents() {
   const directories = readdirSync(COMPONENTS_DIR, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
   const overlays = readJson(COMPONENTS_EN_FILE);
+  const overlaysZh = readJson(COMPONENTS_ZH_FILE);
   return directories.map((directory) => {
     const componentFile = join(COMPONENTS_DIR, directory, `${directory}.tsx`);
     const metaFile = join(COMPONENTS_DIR, directory, `${directory}.meta.json`);
@@ -530,6 +574,12 @@ function discoverComponents() {
     if (!Array.isArray(overlay.whenNotToUse) || overlay.whenNotToUse.length === 0) {
       throw new Error(`Component overlay "${slug}" must define whenNotToUse`);
     }
+    validateOverlayParity(slug, meta, overlay, "en");
+    const overlayZh = overlaysZh[slug];
+    if (!overlayZh) {
+      throw new Error(`Missing Chinese component overlay for "${slug}" in ${COMPONENTS_ZH_FILE}`);
+    }
+    validateOverlayParity(slug, meta, overlayZh, "zh-CN");
     return { directory, slug, componentFile, meta, overlay };
   });
 }

@@ -148,7 +148,7 @@ test.describe("pattern spacing and alignment", () => {
     });
 
     expect(metrics.railWidth).toBeCloseTo(48, 1);
-    expect(metrics.railRight).toBeCloseTo(metrics.regionLeft, 1);
+    expect(metrics.railRight).toBeCloseTo(metrics.regionLeft + metrics.railWidth, 1);
     expect(metrics.leftInset).toBeCloseTo(56, 1);
     expect(metrics.rightInset).toBeCloseTo(56, 1);
     expect(metrics.titleLeft).toBeCloseTo(metrics.markdownLeft, 1);

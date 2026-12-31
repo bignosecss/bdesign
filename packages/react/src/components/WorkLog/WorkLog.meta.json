@@ -48,7 +48,6 @@
   "example": "<WorkLog status=\"running\" title=\"正在运行 pnpm test src/retry\" meta=\"用时 3 秒\" announcement=\"开始处理\"><Reasoning title=\"思考\" preview=\"…\" status=\"done\" streaming={false} /><ToolCall title=\"运行\" meta=\"12 passed\" status=\"running\">…</ToolCall></WorkLog>",
   "counterExample": "<WorkLog status=\"done\"><div className=\"rounded-lg border\">…</div></WorkLog>（工作行使用扁平行，不套卡片；WorkLog 需要 title）",
   "tokens": [
-    "--surface-page",
     "--content-primary",
     "--content-secondary",
     "--content-tertiary",

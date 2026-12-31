@@ -1750,11 +1750,11 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Conversation",
-        "code": "export const Conversation = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n\n  return (\n    <Chat className=\"w-full max-w-md\">\n      <MessageScroller label=\"Conversation\" className=\"h-64\">\n        <Message from=\"user\">\n          <Bubble>What is the strongest angle for Wrenfield?</Bubble>\n        </Message>\n        <Message\n          from=\"assistant\"\n          actions={\n            <TooltipProvider>\n              <Tooltip>\n                <TooltipTrigger\n                  render={<IconButton label=\"Copy\" variant=\"ghost\" size=\"sm\" className=\"size-7\" />}\n                >\n                  <CopyIcon />\n                </TooltipTrigger>\n                <TooltipContent>Copy</TooltipContent>\n              </Tooltip>\n              <Tooltip>\n                <TooltipTrigger\n                  render={<IconButton label=\"Retry\" variant=\"ghost\" size=\"sm\" className=\"size-7\" />}\n                >\n                  <RetryIcon />\n                </TooltipTrigger>\n                <TooltipContent>Retry</TooltipContent>\n              </Tooltip>\n              <Tooltip>\n                <TooltipTrigger\n                  render={<IconButton label=\"Good\" variant=\"ghost\" size=\"sm\" className=\"size-7\" />}\n                >\n                  <GoodIcon />\n                </TooltipTrigger>\n                <TooltipContent>Good</TooltipContent>\n              </Tooltip>\n            </TooltipProvider>\n          }\n        >\n          Battery life is the strongest angle. I drafted three ads around it.\n        </Message>\n        <Message from=\"assistant\" state=\"streaming\">\n          Prompt volumes exceed 5,000 a week\n        </Message>\n      </MessageScroller>\n      <PromptInput\n        label=\"Message\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => setValue(\"\")}\n      />\n    </Chat>\n  );\n};"
+        "code": "export const Conversation = () => {\n  const [value, setValue] = useState(\"Summarize the battery research\");\n\n  return (\n    <Chat className=\"w-full max-w-md\">\n      <MessageScroller label=\"对话\" className=\"h-64\">\n        <Message from=\"user\">\n          <Bubble>Wrenfield 最有力的宣传角度是什么？</Bubble>\n        </Message>\n        <Message\n          from=\"assistant\"\n          actions={\n            <TooltipProvider>\n              <div className=\"-ms-1.5 flex items-center gap-1 pointer-coarse:ms-0\">\n                <Tooltip>\n                  <TooltipTrigger\n                    render={\n                      <IconButton\n                        label=\"复制\"\n                        variant=\"ghost\"\n                        size=\"sm\"\n                        className=\"size-7 pointer-coarse:size-11\"\n                      />\n                    }\n                  >\n                    <CopyIcon />\n                  </TooltipTrigger>\n                  <TooltipContent>复制</TooltipContent>\n                </Tooltip>\n                <Tooltip>\n                  <TooltipTrigger\n                    render={\n                      <IconButton\n                        label=\"重试\"\n                        variant=\"ghost\"\n                        size=\"sm\"\n                        className=\"size-7 pointer-coarse:size-11\"\n                      />\n                    }\n                  >\n                    <RetryIcon />\n                  </TooltipTrigger>\n                  <TooltipContent>重试</TooltipContent>\n                </Tooltip>\n                <Tooltip>\n                  <TooltipTrigger\n                    render={\n                      <IconButton\n                        label=\"不错\"\n                        variant=\"ghost\"\n                        size=\"sm\"\n                        className=\"size-7 pointer-coarse:size-11\"\n                      />\n                    }\n                  >\n                    <GoodIcon />\n                  </TooltipTrigger>\n                  <TooltipContent>不错</TooltipContent>\n                </Tooltip>\n              </div>\n            </TooltipProvider>\n          }\n        >\n          电池续航是最有力的角度。我围绕它起草了三条广告。\n        </Message>\n        <Message from=\"assistant\" state=\"streaming\">\n          每周提示量超过 5,000 次\n        </Message>\n      </MessageScroller>\n      <PromptInput\n        label=\"消息\"\n        value={value}\n        onValueChange={setValue}\n        onSubmit={() => setValue(\"\")}\n      />\n    </Chat>\n  );\n};"
       },
       {
         "name": "ConversationOverlay",
-        "code": "export const ConversationOverlay = () => {\n  const [value, setValue] = useState(\"\");\n\n  return (\n    <Chat\n      className=\"h-72 w-full max-w-md\"\n      composerPlacement=\"overlay\"\n      composer={\n        <PromptInput\n          label=\"消息\"\n          value={value}\n          onValueChange={setValue}\n          onSubmit={() => setValue(\"\")}\n        />\n      }\n    >\n      <MessageScroller label=\"对话\" stickToBottom className=\"min-h-0 flex-1\">\n        <Message from=\"user\">\n          <Bubble>Wrenfield 最有力的宣传角度是什么？</Bubble>\n        </Message>\n        <Message\n          from=\"assistant\"\n          actions={\n            <TooltipProvider>\n              <Tooltip>\n                <TooltipTrigger\n                  render={<IconButton label=\"复制\" variant=\"ghost\" size=\"sm\" className=\"size-7\" />}\n                >\n                  <CopyIcon />\n                </TooltipTrigger>\n                <TooltipContent>复制</TooltipContent>\n              </Tooltip>\n              <Tooltip>\n                <TooltipTrigger\n                  render={<IconButton label=\"重试\" variant=\"ghost\" size=\"sm\" className=\"size-7\" />}\n                >\n                  <RetryIcon />\n                </TooltipTrigger>\n                <TooltipContent>重试</TooltipContent>\n              </Tooltip>\n              <Tooltip>\n                <TooltipTrigger\n                  render={<IconButton label=\"不错\" variant=\"ghost\" size=\"sm\" className=\"size-7\" />}\n                >\n                  <GoodIcon />\n                </TooltipTrigger>\n                <TooltipContent>不错</TooltipContent>\n              </Tooltip>\n            </TooltipProvider>\n          }\n        >\n          电池续航是最有力的角度。我围绕它起草了三条广告。\n        </Message>\n        <Message from=\"assistant\" state=\"streaming\">\n          每周提示量超过 5,000 次\n        </Message>\n      </MessageScroller>\n    </Chat>\n  );\n};"
+        "code": "export const ConversationOverlay = () => {\n  const [value, setValue] = useState(\"\");\n\n  return (\n    <Chat\n      className=\"h-72 w-full max-w-md\"\n      composerPlacement=\"overlay\"\n      composer={\n        <ComposerLane>\n          <PromptInput\n            label=\"消息\"\n            value={value}\n            onValueChange={setValue}\n            onSubmit={() => setValue(\"\")}\n          />\n        </ComposerLane>\n      }\n    >\n      <MessageScroller label=\"对话\" stickToBottom className=\"min-h-0 flex-1\">\n        <Message from=\"user\">\n          <Bubble>Wrenfield 最有力的宣传角度是什么？</Bubble>\n        </Message>\n        <Message\n          from=\"assistant\"\n          actions={\n            <TooltipProvider>\n              <div className=\"-ms-1.5 flex items-center gap-1 pointer-coarse:ms-0\">\n                <Tooltip>\n                  <TooltipTrigger\n                    render={\n                      <IconButton\n                        label=\"复制\"\n                        variant=\"ghost\"\n                        size=\"sm\"\n                        className=\"size-7 pointer-coarse:size-11\"\n                      />\n                    }\n                  >\n                    <CopyIcon />\n                  </TooltipTrigger>\n                  <TooltipContent>复制</TooltipContent>\n                </Tooltip>\n                <Tooltip>\n                  <TooltipTrigger\n                    render={\n                      <IconButton\n                        label=\"重试\"\n                        variant=\"ghost\"\n                        size=\"sm\"\n                        className=\"size-7 pointer-coarse:size-11\"\n                      />\n                    }\n                  >\n                    <RetryIcon />\n                  </TooltipTrigger>\n                  <TooltipContent>重试</TooltipContent>\n                </Tooltip>\n                <Tooltip>\n                  <TooltipTrigger\n                    render={\n                      <IconButton\n                        label=\"不错\"\n                        variant=\"ghost\"\n                        size=\"sm\"\n                        className=\"size-7 pointer-coarse:size-11\"\n                      />\n                    }\n                  >\n                    <GoodIcon />\n                  </TooltipTrigger>\n                  <TooltipContent>不错</TooltipContent>\n                </Tooltip>\n              </div>\n            </TooltipProvider>\n          }\n        >\n          电池续航是最有力的角度。我围绕它起草了三条广告。\n        </Message>\n        <Message from=\"assistant\" state=\"streaming\">\n          每周提示量超过 5,000 次\n        </Message>\n      </MessageScroller>\n    </Chat>\n  );\n};"
       }
     ]
   },
@@ -2051,7 +2051,8 @@ export const registry: RegistryEntry[] = [
         "background": "只绘制底部条带；如果外层背景不是 surface.page，请通过 className 覆盖背景而不是改通道内部颜色。",
         "inset": "配合 Chat overlay 与 MessageScroller 的 --chat-composer-inset 使用：滚动内容底部预留量必须等于通道高度。",
         "rail": "rail / railEnd 只在 pointer: fine 下生效；railEnd 另要求视口至少 40rem。",
-        "alignment": "壳体左右边界必须与 transcript 文本列一致：通道横向 padding 需等于 MessageScroller 的 p-2（8px）加内容列内边距/轨道 gutter，max-width 应包含这些 padding；rail/railEnd 只预留 3.5rem 轨道 gutter，列内边距不同时需在 className 覆盖。"
+        "alignment": "壳体左右边界必须与 transcript 文本列一致：通道横向 padding 需等于 MessageScroller 的 p-2（8px）加内容列内边距/轨道 gutter，max-width 应包含这些 padding；rail/railEnd 只预留 3.5rem 轨道 gutter，列内边距不同时需在 className 覆盖。",
+        "clearance": "默认顶部 padding 为 0.5rem（8px），与 MessageScroller 底部 p-2（8px）叠加成壳体上方 16px 留白；不要用 pt-0 清零，也不要再叠加额外留白带。"
       },
       "aliases": [
         "composer lane",
@@ -2772,7 +2773,7 @@ export const registry: RegistryEntry[] = [
       "variants": {},
       "states": {
         "static": "静态正文：块在挂载时按 stream-in 淡入一次，之后不再重播。",
-        "streaming": "流式回答：根节点 aria-busy；新到达的纯文本词或字素按 blur-in 浮现，旧文本不重播；流式回答不渲染末尾光标。未闭合的 $$ 块按待定文本显示、未闭合围栏按纯代码块显示，闭合后才渲染 KaTeX/Mermaid。",
+        "streaming": "流式回答：根节点 aria-busy；新到达的纯文本词或字素按 150ms blur-in 浮现，旧文本不重播；流式回答不渲染末尾光标。未闭合的 $$ 块按待定文本显示、未闭合围栏按纯代码块显示，闭合后才渲染 KaTeX/Mermaid。",
         "flash": "已提交的 bold、链接与行内 code 用 markdown-flash 闪一次。",
         "reduced-motion": "模糊浮现与块淡入移除，文字立即完整显示，闪烁 token 保留静态 accent-container 底色。",
         "math": "公式：$...$ 与 $$...$$ 经 remark-math 与 rehype-katex 渲染；解析错误保留源文本。",
@@ -2971,7 +2972,7 @@ export const registry: RegistryEntry[] = [
       },
       "limits": {
         "surface": "不自动包气泡；需要表面时显式组合 Bubble，助手回答不要套 Bubble。",
-        "actions": "操作栏以 mt-2（8px）上间距挂在正文下方并保持固定 28px 行高；隐藏时 inert 且不进入 Tab 顺序。",
+        "actions": "操作栏以 mt-2（8px）上间距挂在正文下方并保持固定 28px 行高；隐藏时 inert 且不进入 Tab 顺序。28px 图标操作在精细指针下用 -ms-1.5 光学左移 6px，使 16px 图标与正文左缘对齐；粗指针下重置并保留 44px 触控目标。",
         "error": "失败时不得清空已生成文本；Retry 必须在行内。",
         "label": "默认按发送者给出无障碍名称，可用 label 覆盖。"
       },
@@ -3064,15 +3065,15 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "Senders",
-        "code": "export const Senders = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message from=\"user\">\n      <Bubble>What is the strongest angle for Wrenfield?</Bubble>\n    </Message>\n    <Message from=\"assistant\">Battery life is the strongest angle.</Message>\n    <Message from=\"system\">Conversation started · 10:42</Message>\n  </div>\n);"
+        "code": "export const Senders = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message from=\"user\">\n      <Bubble>Wrenfield 最有力的宣传角度是什么？</Bubble>\n    </Message>\n    <Message from=\"assistant\">电池续航是最有力的角度。</Message>\n    <Message from=\"system\">对话开始于 · 10:42</Message>\n  </div>\n);\n\nconst CopyIcon = () => (\n  <svg aria-hidden=\"true\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" className=\"size-4\">\n    <rect x=\"5.5\" y=\"5.5\" width=\"7\" height=\"8\" rx=\"1.5\" strokeWidth=\"1.25\" />\n    <path\n      d=\"M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v6A1.5 1.5 0 0 0 4 10.5h.5\"\n      strokeWidth=\"1.25\"\n      strokeLinecap=\"round\"\n    />\n  </svg>\n);\n\nconst RetryIcon = () => (\n  <svg\n    aria-hidden=\"true\"\n    viewBox=\"0 0 16 16\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"1.5\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    className=\"size-4\"\n  >\n    <path d=\"M13 8a5 5 0 1 1-1.5-3.5\" />\n    <path d=\"M13 2.5V5h-2.5\" />\n  </svg>\n);\n\nconst GoodIcon = () => (\n  <svg\n    aria-hidden=\"true\"\n    viewBox=\"0 0 16 16\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"1.4\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    className=\"size-4\"\n  >\n    <path d=\"M5.5 7v6H3V7h2.5ZM5.5 7l2.4-4.4a1.2 1.2 0 0 1 2.2.9L9.6 6h3a1.2 1.2 0 0 1 1.17 1.5l-.9 4A1.2 1.2 0 0 1 11.7 13H5.5\" />\n  </svg>\n);"
       },
       {
         "name": "Actions",
-        "code": "export const Actions = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message\n      from=\"assistant\"\n      label=\"Assistant answer\"\n      actions={\n        <>\n          <Button variant=\"text\" size=\"xs\">\n            Copy\n          </Button>\n          <Button variant=\"text\" size=\"xs\">\n            Retry\n          </Button>\n          <Button variant=\"text\" size=\"xs\">\n            Good\n          </Button>\n        </>\n      }\n    >\n      Battery life is the strongest angle. I drafted three ads around it.\n    </Message>\n  </div>\n);"
+        "code": "export const Actions = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message\n      from=\"assistant\"\n      label=\"助手回答\"\n      actions={\n        <TooltipProvider>\n          <div className=\"-ms-1.5 flex items-center gap-1 pointer-coarse:ms-0\">\n            <Tooltip>\n              <TooltipTrigger\n                render={\n                  <IconButton\n                    label=\"复制\"\n                    variant=\"ghost\"\n                    size=\"sm\"\n                    className=\"size-7 pointer-coarse:size-11\"\n                  />\n                }\n              >\n                <CopyIcon />\n              </TooltipTrigger>\n              <TooltipContent>复制</TooltipContent>\n            </Tooltip>\n            <Tooltip>\n              <TooltipTrigger\n                render={\n                  <IconButton\n                    label=\"重试\"\n                    variant=\"ghost\"\n                    size=\"sm\"\n                    className=\"size-7 pointer-coarse:size-11\"\n                  />\n                }\n              >\n                <RetryIcon />\n              </TooltipTrigger>\n              <TooltipContent>重试</TooltipContent>\n            </Tooltip>\n            <Tooltip>\n              <TooltipTrigger\n                render={\n                  <IconButton\n                    label=\"不错\"\n                    variant=\"ghost\"\n                    size=\"sm\"\n                    className=\"size-7 pointer-coarse:size-11\"\n                  />\n                }\n              >\n                <GoodIcon />\n              </TooltipTrigger>\n              <TooltipContent>不错</TooltipContent>\n            </Tooltip>\n          </div>\n        </TooltipProvider>\n      }\n    >\n      电池续航是最有力的角度。我围绕它起草了三条广告。\n    </Message>\n  </div>\n);"
       },
       {
         "name": "ErrorRetry",
-        "code": "export const ErrorRetry = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message from=\"assistant\" state=\"error\" onRetry={() => {}}>\n      Battery life is the strongest angle.\n    </Message>\n  </div>\n);"
+        "code": "export const ErrorRetry = () => (\n  <div className=\"flex w-full max-w-md flex-col gap-3\">\n    <Message\n      from=\"assistant\"\n      state=\"error\"\n      onRetry={() => {}}\n      retryLabel=\"重试\"\n      errorLabel=\"回复失败\"\n    >\n      Battery life is the strongest angle.\n    </Message>\n  </div>\n);"
       }
     ]
   },
@@ -3185,7 +3186,7 @@ export const registry: RegistryEntry[] = [
     "demos": [
       {
         "name": "ConversationRail",
-        "code": "export const ConversationRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n  const [previewIndex, setPreviewIndex] = useState<number | null>(null);\n  const listRef = useRef<HTMLDivElement>(null);\n\n  const jumpToMessage = (index: number) => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const target = root?.querySelector<HTMLElement>(`[data-rail-message=\"${index}\"]`);\n    if (!region || !target) return;\n\n    const top =\n      target.getBoundingClientRect().top -\n      region.getBoundingClientRect().top +\n      region.scrollTop -\n      8;\n    const reduced = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n    region.scrollTo({ top, behavior: reduced ? \"auto\" : \"smooth\" });\n  };\n\n  return (\n    <div className=\"relative h-72 w-full max-w-md\">\n      <MessageScroller ref={listRef} label=\"Demo conversation\" className=\"h-full rounded-lg\">\n        <div className=\"ps-12 pe-2 sm:pe-12\">\n          {RAIL_ITEMS.map((item, index) => (\n            <div key={item.id} className=\"flex flex-col gap-3\">\n              <Message from=\"user\" data-rail-message={index}>\n                <Bubble>{item.user}</Bubble>\n              </Message>\n              {item.assistant ? <Message from=\"assistant\">{item.assistant}</Message> : null}\n            </div>\n          ))}\n        </div>\n      </MessageScroller>\n      <MessageRail\n        label=\"Conversation message minimap\"\n        items={RAIL_ITEMS}\n        activeIndex={activeIndex}\n        previewIndex={previewIndex}\n        onPreviewIndexChange={setPreviewIndex}\n        onJump={(item, index) => {\n          setActiveIndex(RAIL_ITEMS.indexOf(item));\n          jumpToMessage(index);\n        }}\n      />\n    </div>\n  );\n};"
+        "code": "export const ConversationRail = () => {\n  const [activeIndex, setActiveIndex] = useState(0);\n  const [previewIndex, setPreviewIndex] = useState<number | null>(null);\n  const listRef = useRef<HTMLDivElement>(null);\n\n  const jumpToMessage = (index: number) => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const column = root?.querySelector<HTMLElement>(\"[data-rail-column]\");\n    const target = root?.querySelector<HTMLElement>(`[data-rail-message=\"${index}\"]`);\n    if (!root || !region || !column || !target) return;\n\n    const top =\n      target.getBoundingClientRect().top -\n      region.getBoundingClientRect().top +\n      region.scrollTop -\n      topInsetFor(region, column);\n    const reduced = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n    region.scrollTo({ top, behavior: reduced ? \"auto\" : \"smooth\" });\n  };\n\n  useEffect(() => {\n    const root = listRef.current;\n    const region = root?.querySelector<HTMLElement>('[role=\"region\"]');\n    const column = root?.querySelector<HTMLElement>(\"[data-rail-column]\");\n    if (!root || !region || !column) return;\n    const anchors = Array.from(root.querySelectorAll<HTMLElement>(\"[data-rail-message]\"));\n    if (anchors.length === 0) return;\n    const update = () => {\n      const inset = topInsetFor(region, column);\n      const regionTop = region.getBoundingClientRect().top;\n      const remaining = region.scrollHeight - region.scrollTop - region.clientHeight;\n      if (remaining <= 40) {\n        setActiveIndex(anchors.length - 1);\n        return;\n      }\n      let next = 0;\n      anchors.forEach((anchor, anchorIndex) => {\n        if (anchor.getBoundingClientRect().top <= regionTop + inset) next = anchorIndex;\n      });\n      setActiveIndex(next);\n    };\n    region.addEventListener(\"scroll\", update, { passive: true });\n    const observer = typeof ResizeObserver !== \"undefined\" ? new ResizeObserver(update) : null;\n    observer?.observe(region);\n    update();\n    return () => {\n      region.removeEventListener(\"scroll\", update);\n      observer?.disconnect();\n    };\n  }, []);\n\n  return (\n    <div className=\"relative h-72 w-full max-w-md\">\n      <MessageScroller ref={listRef} label=\"Demo conversation\" className=\"h-full rounded-lg\">\n        <div\n          data-rail-column=\"\"\n          className=\"flex flex-col gap-3 ps-2 pe-2 pointer-fine:ps-12 pointer-fine:sm:pe-12\"\n        >\n          {RAIL_ITEMS.map((item, index) => (\n            <div key={item.id} className=\"flex flex-col gap-3\">\n              <Message from=\"user\" data-rail-message={index}>\n                <Bubble>{item.user}</Bubble>\n              </Message>\n              {item.assistant ? <Message from=\"assistant\">{item.assistant}</Message> : null}\n            </div>\n          ))}\n        </div>\n      </MessageScroller>\n      <MessageRail\n        label=\"Conversation message minimap\"\n        items={RAIL_ITEMS}\n        activeIndex={activeIndex}\n        previewIndex={previewIndex}\n        onPreviewIndexChange={setPreviewIndex}\n        onJump={(item, index) => {\n          setActiveIndex(RAIL_ITEMS.indexOf(item));\n          jumpToMessage(index);\n        }}\n      />\n    </div>\n  );\n};"
       }
     ]
   },
@@ -3622,8 +3623,6 @@ export const registry: RegistryEntry[] = [
       "example": "<Plan label=\"Refactor steps\" items={[{ id: \"read\", title: \"Read the sync hook\", status: \"done\" }, { id: \"edit\", title: \"Add a retry button\", status: \"running\" }]} />",
       "counterExample": "<Plan items={[]} label=\"\" />（label 必填）",
       "tokens": [
-        "--surface-muted",
-        "--border-default",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
@@ -4318,8 +4317,7 @@ export const registry: RegistryEntry[] = [
       "aliases": [
         "chain of thought",
         "flat reasoning",
-        "thinking disclosure",
-        "work log"
+        "thinking disclosure"
       ],
       "replaces": [
         "手写 details/summary 思考卡片"
@@ -4476,8 +4474,6 @@ export const registry: RegistryEntry[] = [
       "example": "<Sources heading=\"Sources\" summary=\"2 sources\" label=\"Cited sources\" items={[{ id: \"wrenfield\", title: \"Battery guide\", domain: \"wrenfield.com\", href: \"https://wrenfield.com/battery-guide\" }]} />",
       "counterExample": "<Sources items={[]} label=\"\" />（label 必填；空列表不渲染）",
       "tokens": [
-        "--surface-muted",
-        "--border-default",
         "--border-strong",
         "--content-primary",
         "--content-secondary",
@@ -4752,7 +4748,8 @@ export const registry: RegistryEntry[] = [
       "limits": {
         "label": "label 必填；循环不能脱离状态词单独使用。",
         "phase": "phase 变体用旧词宽度做定位，标签应保持短句；reduced motion 下直接替换。",
-        "durations": "不能传入任意时长；节奏只来自 motion token。"
+        "durations": "不能传入任意时长；节奏只来自 motion token。",
+        "shimmer": "shimmer 变体的底色用 content.secondary 混透明（不用 content.tertiary），在 surface.muted 上保持至少 4.5:1；reduced motion 与 forced colors 下文字静止可读。"
       },
       "aliases": [
         "status label",
@@ -5020,8 +5017,6 @@ export const registry: RegistryEntry[] = [
       "example": "<Subagent title=\"Audit the auth middleware\" status=\"running\" meta=\"Explore agent · 4 tool calls\" defaultOpen>…</Subagent>",
       "counterExample": "<Subagent title=\"Audit auth\" status=\"running\" action={<button>Open</button>}>{/* action 不能放在 trigger 内 */}</Subagent>",
       "tokens": [
-        "--surface-muted",
-        "--border-default",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
@@ -5292,7 +5287,6 @@ export const registry: RegistryEntry[] = [
       "counterExample": "<Task label=\"\" heading=\"\" items={[]} />（label 与 heading 必填）",
       "tokens": [
         "--surface-muted",
-        "--border-default",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
@@ -5585,7 +5579,6 @@ export const registry: RegistryEntry[] = [
       "counterExample": "<TestResults label=\"\" items={[]} />（label 必填；失败详情只能放在对应行的 failure 中）",
       "tokens": [
         "--error-base",
-        "--surface-muted",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
@@ -6125,7 +6118,6 @@ export const registry: RegistryEntry[] = [
       "example": "<WorkLog status=\"running\" title=\"正在运行 pnpm test src/retry\" meta=\"用时 3 秒\" announcement=\"开始处理\"><Reasoning title=\"思考\" preview=\"…\" status=\"done\" streaming={false} /><ToolCall title=\"运行\" meta=\"12 passed\" status=\"running\">…</ToolCall></WorkLog>",
       "counterExample": "<WorkLog status=\"done\"><div className=\"rounded-lg border\">…</div></WorkLog>（工作行使用扁平行，不套卡片；WorkLog 需要 title）",
       "tokens": [
-        "--surface-page",
         "--content-primary",
         "--content-secondary",
         "--content-tertiary",
@@ -7020,7 +7012,8 @@ export const registry: RegistryEntry[] = [
         "layers": "固定五层 0.5 / 1 / 2 / 4 / 8px 模糊与 100 / 88 / 68 / 48 / 30% 的渐隐终点；每层用 mask-image 线性渐隐到 transparent。",
         "scrim": "scrim 使用 surface.page：0% 不透明、38% 混合 72% 不透明、100% 透明；不跟随主题以外的背景色。",
         "pointer": "aria-hidden 且 pointer-events: none，不会拦截下方内容的点击或悬停。",
-        "decorative": "纯装饰；需要文字对比时由上方 header 自身的表面或文字承担。"
+        "decorative": "纯装饰；需要文字对比时由上方 header 自身的表面或文字承担。",
+        "overlay": "覆盖式 header 的正文顶部安全距离由滚动区顶部 padding 与内容列顶部 padding 组成（模板中 8 + 64 = 72px）；顶部 5.5rem（88px）模糊层只负责柔化穿过的内容，不代替间距，也不得让跳转目标落入 header 下。"
       },
       "aliases": [
         "渐进模糊",

@@ -25,7 +25,10 @@
       "md": "18/28, default section title.",
       "sm": "16/24, card or subsection titles."
     },
-    "example": "<Heading level={2} size=\"md\">Projects</Heading>"
+    "example": "<Heading level={2} size=\"md\">Projects</Heading>",
+    "limits": {
+      "levelsPerPage": "One h1 per page."
+    }
   },
   "text": {
     "description": "Semantic wrapper for body and supporting copy.",
@@ -59,7 +62,10 @@
       "secondary": "Supporting copy and metadata.",
       "tertiary": "Skippable information; do not place on raised surfaces."
     },
-    "example": "<Text tone=\"secondary\" size=\"body-sm\">Updated 3 minutes ago</Text>"
+    "example": "<Text tone=\"secondary\" size=\"body-sm\">Updated 3 minutes ago</Text>",
+    "limits": {
+      "tertiaryOnRaisedSurfaces": "forbidden"
+    }
   },
   "button": {
     "description": "Triggers an action; use a link for navigation.",
@@ -93,7 +99,15 @@
       "lg": "Primary action in a page header"
     },
     "example": "<Button variant=\"filled\">Save</Button>",
-    "counterExample": "<Button bg=\"#ffcbf1\" paddingX={24}>Save</Button>"
+    "counterExample": "<Button bg=\"#ffcbf1\" paddingX={24}>Save</Button>",
+    "limits": {
+      "labelChars": 16,
+      "filledPerView": 1,
+      "children": "text-only",
+      "minTouchTargetPx": 48,
+      "xsMinTouchTargetPx": 28,
+      "xsUse": "inline citations and dense message toolbars only; never a primary action"
+    }
   },
   "icon-button": {
     "description": "Icon-only action button that requires an accessible label.",
@@ -125,7 +139,12 @@
       "md": "48px",
       "lg": "56px"
     },
-    "example": "<IconButton label=\"Close\" variant=\"ghost\"><CloseIcon /></IconButton>"
+    "example": "<IconButton label=\"Close\" variant=\"ghost\"><CloseIcon /></IconButton>",
+    "limits": {
+      "minTouchTargetPx": 40,
+      "label": "required",
+      "children": "single-icon"
+    }
   },
   "field": {
     "description": "Associates a label, description, and error with one form control.",
@@ -147,7 +166,11 @@
     ],
     "variants": {},
     "example": "<Field label=\"Project name\" description=\"Shown on the board\"><Input /></Field>",
-    "counterExample": "<Input placeholder=\"Email\" />"
+    "counterExample": "<Input placeholder=\"Email\" />",
+    "limits": {
+      "children": "exactly-one-control",
+      "errorChars": 120
+    }
   },
   "input": {
     "description": "Single-line text input.",
@@ -172,7 +195,11 @@
       "sm": "36px, dense forms.",
       "md": "40px, default."
     },
-    "example": "<Field label=\"Name\"><Input placeholder=\"Project name\" /></Field>"
+    "example": "<Field label=\"Name\"><Input placeholder=\"Project name\" /></Field>",
+    "limits": {
+      "placeholderIsNotLabel": true,
+      "minFontSizePx": 14
+    }
   },
   "select": {
     "description": "Picks one value from a fixed set of options; the base component handles list navigation, typeahead, and portaling.",
@@ -202,7 +229,12 @@
       "SelectGroup": "Option group.",
       "SelectGroupLabel": "Group heading."
     },
-    "example": "<Select defaultValue=\"todo\"><SelectTrigger aria-label=\"Status\" /><SelectContent><SelectItem value=\"todo\"><SelectItemText>To do</SelectItemText></SelectItem></SelectContent></Select>"
+    "example": "<Select defaultValue=\"todo\"><SelectTrigger aria-label=\"Status\" /><SelectContent><SelectItem value=\"todo\"><SelectItemText>To do</SelectItemText></SelectItem></SelectContent></Select>",
+    "limits": {
+      "options": 20,
+      "valueType": "string",
+      "placeholderIsNotLabel": true
+    }
   },
   "textarea": {
     "description": "Multi-line text input.",
@@ -223,7 +255,11 @@
       "sm": "80px min, dense forms.",
       "md": "96px min, default."
     },
-    "example": "<Field label=\"Notes\"><Textarea rows={4} /></Field>"
+    "example": "<Field label=\"Notes\"><Textarea rows={4} /></Field>",
+    "limits": {
+      "resize": "vertical-only",
+      "placeholderIsNotLabel": true
+    }
   },
   "avatar": {
     "description": "Identity marker for a person or entity that falls back to initials when no image is available.",
@@ -250,7 +286,11 @@
       "lg": "48px, detail pages."
     },
     "example": "<Avatar alt=\"Avery\" fallback=\"A\" src=\"/me.png\" />",
-    "counterExample": "<Avatar alt=\"\" fallback=\"A\" />"
+    "counterExample": "<Avatar alt=\"\" fallback=\"A\" />",
+    "limits": {
+      "fallbackChars": 2,
+      "alt": "required"
+    }
   },
   "badge": {
     "description": "Non-interactive short status label.",
@@ -284,7 +324,12 @@
       "error": "Failed or blocked."
     },
     "example": "<Badge tone=\"success\">Done</Badge>",
-    "counterExample": "<Badge onClick={() => setFilter(\"doing\")}>In progress</Badge>"
+    "counterExample": "<Badge onClick={() => setFilter(\"doing\")}>In progress</Badge>",
+    "limits": {
+      "chars": 12,
+      "lines": 1,
+      "interactive": false
+    }
   },
   "card": {
     "description": "Groups related content on a bounded surface whose structure comes from compound parts.",
@@ -312,7 +357,11 @@
       "CardContent": "Main content.",
       "CardFooter": "Footer action area."
     },
-    "example": "<Card><CardHeader><CardTitle>Projects</CardTitle></CardHeader><CardContent>…</CardContent></Card>"
+    "example": "<Card><CardHeader><CardTitle>Projects</CardTitle></CardHeader><CardContent>…</CardContent></Card>",
+    "limits": {
+      "nestedCards": "avoid",
+      "shadow": "none"
+    }
   },
   "chip": {
     "description": "Selectable and optionally removable filter token.",
@@ -341,6 +390,11 @@
     "counterExample": "<Chip>In progress</Chip>",
     "propDefaults": {
       "removeLabel": "Remove"
+    },
+    "limits": {
+      "chars": 12,
+      "touchTargetPx": 28,
+      "removableNeedsLabel": true
     }
   },
   "dot": {
@@ -375,7 +429,11 @@
       "error": "Abnormal."
     },
     "example": "<Dot tone=\"success\" label=\"Online\" />",
-    "counterExample": "<Dot tone=\"error\" />"
+    "counterExample": "<Dot tone=\"error\" />",
+    "limits": {
+      "colorOnlyInformation": "forbidden",
+      "labelWhenMeaningful": true
+    }
   },
   "questionnaire": {
     "description": "Inline question card for agent conversations that asks single-choice, multi-choice, and free-text questions one at a time, with progress, skip, collapse, and explicit submit.",
@@ -464,7 +522,7 @@
     "variants": {},
     "states": {
       "stacked": "Default: children and composer stay in normal flow in one column with gap-3; omitting composerPlacement keeps the original behavior.",
-      "overlay": "Overlay: the root is relative, children stay in normal flow, and the composer sits in an absolute inset-x-0 bottom-0 z-20 lane; the lane is pointer-events-none and only the composer wrapper receives pointer events."
+      "overlay": "Overlay: the root is relative, children stay in normal flow, and the composer sits in an absolute inset-x-0 bottom-0 z-20 lane; the lane is pointer-events-none and only the composer's own interactive surface (for example the PromptInput rounded shell) receives pointer events."
     },
     "example": "<Chat className=\"h-96\" composerPlacement=\"overlay\" composer={<PromptInput label=\"Message\" value={value} onValueChange={setValue} onSubmit={send} />}><MessageScroller label=\"Conversation\" stickToBottom className=\"min-h-0 flex-1\">…</MessageScroller></Chat>",
     "counterExample": "<div className=\"flex flex-col gap-2\"><PromptInput … /></div> (missing min-h-0; the scroll area cannot shrink)",
@@ -618,7 +676,8 @@
       "shell": "The single-layer shell is rounded-3xl, bg-surface-default, border-border-control and px-3 py-2.5 with no shadow; the focused textarea shows a focus ring; an error switches the shell border to border-error-base. The shell is the pointer-events-auto surface while the form is pointer-events-none, so overlay compositions only hit-test the rounded shell and never the transparent area.",
       "toolbar": "toolbar renders in the left side of the footer row inside a min-w-10 me-auto overflow-x-auto container; inline layout shares the row with the textarea, while narrow or stacked layout puts it in the row below; at least one 40px control width stays available and additional content scrolls horizontally; toolbarEnd sits immediately before send or stop; the caller keeps controls disabled and handles overflow. Disabled send uses the neutral surface and keeps the accent only when actionable or generating.",
       "hint": "keyboardHint is localizable, wired to the textarea through aria-describedby; pass an empty string to omit it.",
-      "error": "The error message comes from the caller and sets aria-invalid and aria-describedby on the textarea."
+      "error": "The error message comes from the caller and sets aria-invalid and aria-describedby on the textarea.",
+      "leading": "leading renders an optional control in the input row's leading region: beside the textarea at the bottom on wide single-row layouts, or below the text and left of the tool row in narrow or stacked layouts; suited to a single + options menu."
     }
   },
   "message": {
@@ -659,7 +718,7 @@
     "counterExample": "<Message from=\"assistant\" state=\"error\" onRetry={retry}>…</Message> plus a separate Toast (keep the text and retry inline)",
     "limits": {
       "surface": "Draws no automatic bubble; compose Bubble when a surface is needed, and never wrap an assistant answer in Bubble.",
-      "actions": "The action bar uses an 8px top margin (mt-2) below the body, stays mounted within its fixed 28px row height; while hidden it is inert and removed from tab order.",
+      "actions": "The action bar uses an 8px top margin (mt-2) below the body and stays mounted within its fixed 28px row height; while hidden it is inert and removed from tab order. On fine pointers, 28px icon actions pull 6px left (-ms-1.5) so their 16px glyphs align with the text edge; coarse pointers reset the offset and keep 44px targets.",
       "error": "A failure must not clear generated text; Retry must stay inline.",
       "label": "By default the accessible name follows the sender; label can override it."
     }
@@ -686,7 +745,7 @@
     "states": {
       "stickToBottom": "Scrolls to the bottom automatically when a new message arrives or after a re-render; ResizeObserver also re-pins when content or the viewport resizes (including async content and composer inset changes); releases immediately when the user scrolls up with the wheel, swipes up on touch, or scrolls out of the 40px threshold.",
       "jump": "After leaving the bottom, the Jump to latest button is focusable and clickable; once back inside the threshold it becomes inert again and fades out.",
-      "composer-inset": "Content bottom reserves var(--chat-composer-inset, 0px) for an overlay composer; with stickToBottom the Jump to latest offset adds 3rem and the button bottom moves up to match.",
+      "composer-inset": "Content bottom reserves var(--chat-composer-inset, 0px) for an overlay composer; with stickToBottom the Jump to latest offset adds 0.5rem and the button bottom moves up to match.",
       "reduced-motion": "Jump to latest scrolls with instant; the button fade transition is removed."
     },
     "example": "<MessageScroller label=\"Conversation\" stickToBottom className=\"h-64\">…</MessageScroller>",
@@ -695,7 +754,7 @@
       "label": "label is required and becomes the accessible name for role=region.",
       "threshold": "Within 40px of the bottom counts as stuck to the bottom; scrolling up stops auto-follow.",
       "scrollbar": "Keep the native scrollbar; the scroll area is Tab-focusable with a focus-visible ring.",
-      "inset": "Missing --chat-composer-inset is treated as 0px with no spacing change; Chat's overlay composer measures and writes the variable.",
+      "inset": "Missing --chat-composer-inset is treated as 0px with no spacing change; Chat's overlay composer measures and writes the variable. When pinned to the bottom, the last content keeps only the container's own padding above the composer, never a blank band.",
       "gutter": "Horizontal gutters belong on the scrolled content, never on the scroll container itself; the scrollport should reach the viewport edge so the native scrollbar sits at the window edge like a page scrollbar.",
       "resize": "With stickToBottom it observes the content border box and the scroll viewport; height changes from async content, fonts or the composer inset re-pin the view, and leaving the bottom releases it."
     }
@@ -733,12 +792,12 @@
         "heading": "Recording: message minimap",
         "description": "The pointer slides along the rail to preview each user message, then clicks the 4th tick to jump to that message.",
         "videoLabel": "Message minimap interaction recording",
-        "videoCaption": "Hover preview, click the 4th tick to jump, and fade out on leave; muted, 60 fps, 6.3 seconds."
+        "videoCaption": "Hover preview, click the 4th tick to jump, and fade out on leave; muted, 25 fps, 6.3 seconds."
       }
     },
     "limits": {
       "itemCount": "Returns null when there are fewer than two messages.",
-      "railWidth": "Fixed 72px; the hit strip starts at start-8 and is 40px wide; ticks are 24×2px from the strip's left edge.",
+      "railWidth": "Fixed 48px; the hit strip starts at start-3 and is 32px wide; ticks are 24×2px from the strip's left edge.",
       "previewWidth": "320px; user messages truncate to one line, assistant messages to at most 3 lines and 60px.",
       "focus": "The whole rail is one native button; the preview card does not steal focus and stays out of tab order.",
       "motion": "Uses only motion.state-change; only scale / translate / opacity animate.",
@@ -933,7 +992,16 @@
       "MenuSeparator": "Divider between groups."
     },
     "example": "<Menu><MenuTrigger render={<Button />}>More</MenuTrigger><MenuContent><MenuItem>Rename</MenuItem></MenuContent></Menu>",
-    "counterExample": "<Menu><MenuTrigger>Status</MenuTrigger><MenuContent><MenuItem>Done</MenuItem></MenuContent></Menu>"
+    "counterExample": "<Menu><MenuTrigger>Status</MenuTrigger><MenuContent><MenuItem>Done</MenuItem></MenuContent></Menu>",
+    "states": {
+      "open": "Open: MenuContent renders through a Portal; keyboard and pointer highlight are managed by the primitive.",
+      "focus-return": "On close: keyboard dismissal (Escape) and item selection keep the primitive default, returning focus to the trigger or the control the action moved focus to; a non-keyboard outside press does not pull focus back, so pointer users do not see a focus ring on the trigger and the outside target keeps its own focus.",
+      "reduced-motion": "Menu open/close transitions are removed; selection and focus behavior stay the same."
+    },
+    "limits": {
+      "items": 8,
+      "nesting": "no-submenus-in-v0.1"
+    }
   },
   "tabs": {
     "description": "Switches between sibling views; the base component handles roving tabindex and aria-controls.",
@@ -968,6 +1036,11 @@
       "TabsTrigger": "A tab control; selects its panel and joins roving tabindex.",
       "TabsContent": "The panel shown for its matching tab value.",
       "TabsIndicator": "Optional active indicator inside the tab list."
+    },
+    "limits": {
+      "tabs": 6,
+      "labelChars": 10,
+      "deepLink": "use-value"
     }
   },
   "dialog": {
@@ -999,7 +1072,12 @@
       "DialogFooter": "Footer action area."
     },
     "example": "<Dialog><DialogTrigger render={<Button />}>Delete</DialogTrigger><DialogContent><DialogTitle>Delete this item?</DialogTitle></DialogContent></Dialog>",
-    "counterExample": "<DialogContent>This action cannot be undone.</DialogContent>"
+    "counterExample": "<DialogContent>This action cannot be undone.</DialogContent>",
+    "limits": {
+      "title": "required",
+      "filledButtons": 1,
+      "escapeCloses": true
+    }
   },
   "hover-card": {
     "description": "Floating card shown on hover, focus, or click of its trigger; carries links, buttons, or option groups with keyboard entry, Escape, and focus-leave dismissal. The root manages open / defaultOpen / onOpenChange and focus handoff between trigger and card.",
@@ -1175,7 +1253,12 @@
       "useToast": "Returns add / close / update / promise.",
       "ToastAction": "Optional action button."
     },
-    "example": "<ToastProvider><App /></ToastProvider>; const toast = useToast(); toast.add({ title: \"Saved\" })"
+    "example": "<ToastProvider><App /></ToastProvider>; const toast = useToast(); toast.add({ title: \"Saved\" })",
+    "limits": {
+      "visible": 3,
+      "timeoutMs": 5000,
+      "textChars": 60
+    }
   },
   "bubble": {
     "description": "Explicit message surface: a raised fill carries user turns, an outlined surface adds the default border; capped width without wrapping whole message rows.",
@@ -1331,7 +1414,7 @@
   "reasoning": {
     "description": "Collapsible reasoning row shown while a model thinks: a text-only “Thought” title, optional first-line preview and chevron; expanding shows ordered steps or free text without numbered circles, with title shimmer while running and a streaming caret.",
     "registryDescription": "Collapsible reasoning through a flat Trace row with optional step text.",
-    "whenToUse": "While the model is still reasoning and no answer exists yet, keep the thinking steps or reasoning text in a collapsible block and keep a finished duration row afterwards.",
+    "whenToUse": "While the model is still reasoning and no answer exists yet, keep the thinking steps or reasoning text in a collapsible block; completion duration lives in the enclosing WorkLog or the supplied title.",
     "whenNotToUse": [
       {
         "case": "Tool or command progress and output",
@@ -1931,7 +2014,8 @@
       "background": "Only the bottom strip is painted; override the background with className when the surrounding surface is not surface.page.",
       "inset": "Use with Chat overlay and MessageScroller; the scroll content's bottom inset must equal the measured lane height.",
       "rail": "rail / railEnd only apply on fine pointers; railEnd also requires a viewport at least 40rem wide.",
-      "alignment": "The shell left/right edges must match the transcript text column: lane horizontal padding must equal MessageScroller p-2 (8px) plus the content column padding/rail gutter, and max-width must include that padding; rail/railEnd only reserve the 3.5rem rail gutter and can be overridden when the column padding differs."
+      "alignment": "The shell left/right edges must match the transcript text column: lane horizontal padding must equal MessageScroller p-2 (8px) plus the content column padding/rail gutter, and max-width must include that padding; rail/railEnd only reserve the 3.5rem rail gutter and can be overridden when the column padding differs.",
+      "clearance": "The default 0.5rem (8px) top padding composes with MessageScroller p-2 (8px) for 16px clearance above the shell; never zero it with pt-0 or stack an extra blank band."
     },
     "example": "<Chat composerPlacement=\"overlay\" composer={<ComposerLane className=\"mx-auto max-w-3xl\"><PromptInput … /></ComposerLane>}>…</Chat>",
     "counterExample": "<div className=\"bg-surface-page\"><PromptInput … /></div> (a rectangular background covers transcript content outside the rounded corners)"
@@ -1961,7 +2045,8 @@
       "layers": "Five fixed layers with 0.5 / 1 / 2 / 4 / 8px blur and fade ends at 100 / 88 / 68 / 48 / 30%; each layer masks a linear gradient to transparent.",
       "scrim": "The scrim uses surface.page: opaque at 0%, 72% opaque at 38%, transparent at 100%.",
       "pointer": "aria-hidden with pointer-events: none; it never blocks clicks or hover on content below.",
-      "decorative": "Purely decorative; text contrast is carried by the header surface and text above it."
+      "decorative": "Purely decorative; text contrast is carried by the header surface and text above it.",
+      "overlay": "The transcript top inset for an overlay header is scrollport top padding plus column top padding (8 + 64 = 72px in the template); the 5.5rem (88px) top blur softens passing content but never replaces spacing or lets rail targets land under the header."
     },
     "example": "<div className=\"relative overflow-hidden\"><div className=\"overflow-y-auto\">…</div><ProgressiveBlur /></div>",
     "counterExample": "<ProgressiveBlur /> (placed directly at the page root without a positioned parent, it covers the whole viewport top)"

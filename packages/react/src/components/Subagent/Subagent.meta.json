@@ -40,8 +40,6 @@
   "example": "<Subagent title=\"Audit the auth middleware\" status=\"running\" meta=\"Explore agent · 4 tool calls\" defaultOpen>…</Subagent>",
   "counterExample": "<Subagent title=\"Audit auth\" status=\"running\" action={<button>Open</button>}>{/* action 不能放在 trigger 内 */}</Subagent>",
   "tokens": [
-    "--surface-muted",
-    "--border-default",
     "--content-primary",
     "--content-secondary",
     "--content-tertiary",

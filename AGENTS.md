@@ -11,8 +11,8 @@ decisions and skills live in [docs/README.md](docs/README.md).
 - `packages/tokens` — compiles `DESIGN.md` into `styles.css`, `tailwind.css`, `tokens.json` and
   `tokens.d.ts`.
 - `packages/react` — React components (`@pterosaurscannotfly/bdesign-react`) built on Base UI.
-- `apps/docs` — Next.js static documentation site (root export at
-  https://bdesign.bignose.xyz/). `apps/docs/AGENTS.md`, maintained by Next.js, applies inside it.
+- `apps/docs` — Next.js static docs site (bdesign.bignose.xyz); its `AGENTS.md` applies inside it.
+- `templates/<slug>` — standalone apps importing the published package entry; `pnpm docs:build` embeds them into docs.
 
 ## Verification
 
@@ -22,7 +22,7 @@ every edit, `pnpm verify:fast` (T1) before committing or pushing, `pnpm verify:p
 and `pnpm verify:release` (T3) before a release. `pnpm hooks:install` enables the native pre-commit
 hook; CI is authoritative. A change is done when T0/T1 pass locally, T2 passes before the PR, and
 CI's full gate including full e2e passes before merge; release adds
-`pnpm seo:gate --validator-ssh <host>` with a reachable validator host. Never use `test.skip` to get
+`pnpm seo:gate --validator-ssh <host>`. Never use `test.skip` to get
 a green run; when a gate fails, fix the source, never the gate.
 
 ## Invariants
@@ -32,8 +32,8 @@ a green run; when a gate fails, fix the source, never the gate.
 - Generated docs files under `apps/docs/lib/` and `apps/docs/content/generated/` are refreshed
   with `pnpm --filter @pterosaurscannotfly/docs registry`; never hand-edit them (list in `docs/README.md`).
 - Every component directory ships `Component.tsx`, `Component.meta.json`, `Component.demo.tsx`,
-  `Component.test.tsx`, `index.ts`; metadata satisfies `packages/react/scripts/meta.schema.json`
-  and agrees with source in both directions.
+  `Component.demo.en.tsx`, `Component.test.tsx`, `index.ts`; metadata satisfies
+  `packages/react/scripts/meta.schema.json` and agrees with source in both directions.
 - Component exports are flat named exports only: root bare `Name`, parts `NamePart`, hooks `use*`;
   no namespace objects or legacy `*Root` aliases (DECISIONS D48, `pnpm eval:api-shape`).
 - Consume colors, typography and motion through semantic or component tokens; per-file TS/TSX rules

@@ -322,11 +322,19 @@ export type ShowcaseContent = {
       efforts: { id: string; label: string }[];
     };
     attachments: { id: string; label: string }[];
-    turns: { id: string; user: string; files?: string[]; assistant: string }[];
+    turns: {
+      id: string;
+      user: string;
+      files?: string[];
+      assistant: string;
+      work?: { title: string; meta: string; step: string };
+    }[];
     suggestions: { id: string; label: string; prompt: string; reply: string }[];
     replies: { withFiles: string; fallback: string };
     conversationLabel: string;
     assistantLabel: string;
+    copyActionLabel: string;
+    jumpLabel: string;
     railLabel: string;
     suggestionsLabel: string;
     attachmentOnly: string;

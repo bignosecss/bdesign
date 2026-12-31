@@ -53,12 +53,12 @@
       "term": "Streaming caret",
       "aliases": ["streaming cursor", "blink caret"],
       "category": "streaming",
-      "description": "A blinking block caret at the end of the text that disappears only when generation ends.",
-      "note": "Gives more of a sense of text being present than three dots. It should appear only in streaming text, not on buttons or headings.",
-      "sayThis": "Keep a blinking block caret at the end of the text while the answer streams, and remove it when done.",
-      "impl": "motion.caret-blink · 8×16px · hide on done",
+      "description": "Explicit caret presentation for StreamingText's caret variant and Reasoning while thinking. Streamed answers never render a trailing caret; blur-in is the streaming answer presentation.",
+      "note": "Use only for explicit caret or thinking states, never default answers or buttons. The caret signals streaming, never a timer, and stays still under reduced motion.",
+      "sayThis": "Use the blinking caret only for explicit StreamingText caret or Reasoning thinking states; streamed answers use blur-in.",
+      "impl": "motion.caret-blink · 8×16px · explicit caret/thinking only",
       "related": ["streaming-blur-in", "typewriter"],
-      "buildWith": ["StreamingText", "--motion-caret-blink"]
+      "buildWith": ["StreamingText", "Reasoning", "--motion-caret-blink"]
     },
     {
       "id": "typewriter",
@@ -147,7 +147,7 @@
       "description": "Flat ordered tool rows: text-only by default with an optional real tool glyph, running-title shimmer and no vertical rail or circular base.",
       "note": "Stagger is driven by real events, not decoration. A count label such as “Running N tools” tells people the scale; done rows settle to secondary text with no check glyph and the running row carries the shimmer.",
       "sayThis": "Render tool calls as flat text rows with an optional real tool glyph and shimmer on the running title.",
-      "impl": "flat text rows · optional tool glyph · shimmer on running title · row-in 150ms",
+      "impl": "flat text rows · optional tool glyph · shimmer on running title · row-in 300ms",
       "related": ["tool-call-card", "status-ticker", "crossfade-swap"],
       "buildWith": ["ToolTimeline", "--motion-row-in", "--motion-shimmer"]
     },
@@ -167,15 +167,15 @@
     {
       "id": "tool-call-card",
       "component": "ToolCall",
-      "term": "Tool-call card",
-      "aliases": ["function-call card", "tool card"],
+      "term": "Tool-call row",
+      "aliases": ["tool call row", "tool evidence", "tool row"],
       "category": "agents",
-      "description": "Collapses one tool call into a single-line card that expands to show input / output when opened.",
-      "note": "Cleaner than dumping JSON into the conversation. Collapsed gives the conclusion; expanded gives the evidence.",
-      "sayThis": "Collapse each tool call into a one-line card that expands to show its input and output.",
-      "impl": "instant layout · opacity/translate motion.row-in · chevron rotate",
+      "description": "Collapses one tool call into a flat text-only Trace row with an optional real tool icon and inline summary, expanding to input / output evidence.",
+      "note": "Cleaner than dumping JSON into the conversation. Collapsed gives the conclusion; expanded gives the evidence; no card or default status glyph.",
+      "sayThis": "Collapse each tool call into a flat text row that expands to show its input and output.",
+      "impl": "flat text row · optional tool icon · instant layout · opacity/translate row-in · chevron rotate",
       "related": ["tool-timeline", "approval-card"],
-      "buildWith": ["ToolCall", "Card"]
+      "buildWith": ["ToolCall", "Trace", "--motion-row-in"]
     },
     {
       "id": "approval-card",
@@ -235,12 +235,12 @@
       "term": "Message actions",
       "aliases": ["hover actions", "message toolbar"],
       "category": "conversation",
-      "description": "Actions such as copy, retry, and feedback appear on hover or focus.",
-      "note": "Always showing them creates noise; when they appear, they must not change the message row height or it will jitter.",
-      "sayThis": "Reveal copy, retry, and feedback actions on message hover and keyboard focus.",
-      "impl": "opacity/translate · motion.state-change · hover/focus · fixed row",
+      "description": "Icon-only copy, retry and feedback actions appear on hover or focus in a fixed 28px row.",
+      "note": "Always showing them creates noise; when they appear they must not change the row height. Place the row 8px below the body, pull 28px icon actions 6px toward the text edge on fine pointers (reset on coarse), and keep 16px clearance above an overlay composer.",
+      "sayThis": "Reveal icon-only copy and feedback actions on hover and keyboard focus with tooltips and optical alignment.",
+      "impl": "opacity/translate · motion.state-change · hover/focus · fixed 28px row · 8px gap · optical -6px",
       "related": ["citation-chip", "composer-states"],
-      "buildWith": ["Message", "Button", "--motion-state-change"]
+      "buildWith": ["Message", "IconButton", "Tooltip", "--motion-state-change"]
     },
     {
       "id": "message-minimap",
@@ -248,10 +248,10 @@
       "term": "Message minimap",
       "aliases": ["message rail", "conversation map", "timeline minimap"],
       "category": "conversation",
-      "description": "A 72px minimap on the left of a long conversation: one 24×2px tick per user message; hovering or using the keyboard selects the nearest tick and shows a preview card on the right.",
-      "note": "Pointer Y selects the nearest tick; ticks scale by distance to 1 / 0.667 / 0.417 / 0.333. The whole rail is one button; the preview card is only an aria-hidden visual layer and does not take focus. The rail hides under pointer: coarse to avoid accidental touch activation.",
-      "sayThis": "Add a 72px message minimap where hovering or arrowing along the rail previews the nearest user message and clicking jumps to it.",
-      "impl": "nearest tick by pointer Y · scale 1/.667/.417/.333 · 150ms scale/opacity · preview 320px · click jump",
+      "description": "A 48px minimap on the left of a long conversation: one 24×2px tick per user message; hovering or using the keyboard selects the nearest tick and shows a preview card on the right.",
+      "note": "Pointer Y selects the nearest tick; ticks scale by distance to 1 / 0.667 / 0.417 / 0.333. The whole rail is one button; the preview card is only an aria-hidden visual layer and does not take focus. The rail hides under pointer: coarse. The caller owns the scroll offset: both jumps and activeIndex use the transcript top inset (scroll padding + column top padding; 72px below the template's 56px overlay header) so targets never land under the header.",
+      "sayThis": "Add a 48px message minimap where hovering or arrowing along the rail previews the nearest user message and clicking jumps to it safely below the header.",
+      "impl": "nearest tick by pointer Y · scale 1/.667/.417/.333 · 150ms scale/opacity · preview 320px · 48px rail · inset-aware jump",
       "related": ["message-actions", "stick-to-bottom", "citation-chip"],
       "buildWith": ["MessageRail", "--motion-state-change", "--elevation-overlay"]
     },
@@ -262,11 +262,18 @@
       "aliases": ["composer morph", "send/stop toggle"],
       "category": "composer",
       "description": "Attachments enter the single-layer composer shell as wrapping chips, and the send / stop button swaps both icon and state within 150ms.",
-      "note": "The shell is one raised surface; attachments wrap above the textarea, toolbar controls sit on the left and toolbarEnd controls sit right before the send / stop button. Stop must sit in the same position as send so users can “hold the same spot” to stop; Enter sends, Shift+Enter adds a line, and height changes stay instant.",
+      "note": "The shell is a single surface.default layer with no shadow; attachments wrap above the textarea, toolbar controls sit on the left and toolbarEnd controls sit right before the send / stop button. Stop must sit in the same position as send so users can “hold the same spot” to stop; Enter sends, Shift+Enter adds a line, and height changes stay instant. Multiline stacks at the stable single-row width, caps at five visible lines with a top-only 1.5rem fade, and ComposerLane's 8px top padding plus MessageScroller p-2 yields 16px clearance above the shell.",
       "sayThis": "Grow a native textarea inside one rounded shell, wrap removable chips above it, and morph the send icon into a stop square while generating.",
-      "impl": "single-layer shell · 150ms send/stop morph · row-in chip entry · split toolbar",
+      "impl": "single-layer shell · 150ms send/stop morph · row-in chip entry · stacked multiline · five-line cap · top fade",
       "related": ["message-actions", "stick-to-bottom"],
-      "buildWith": ["PromptInput", "IconButton", "Chip", "Textarea", "--motion-state-change"]
+      "buildWith": [
+        "PromptInput",
+        "ComposerLane",
+        "IconButton",
+        "Chip",
+        "Textarea",
+        "--motion-state-change"
+      ]
     },
     {
       "id": "queue-steer",
@@ -347,6 +354,26 @@
       "impl": "text-only Trace row · preview · running title shimmer · streaming caret",
       "related": ["trace-shell", "plan-checklist"],
       "buildWith": ["Reasoning", "Trace", "--motion-caret-blink", "--motion-shimmer"]
+    },
+    {
+      "id": "work-log",
+      "component": "WorkLog",
+      "term": "Work log",
+      "aliases": ["turn summary", "work disclosure", "agent work summary"],
+      "category": "agents",
+      "description": "Turn-level work summary: a text-only header folds reasoning and tool rows into one quiet line when work finishes, while errors and stopped work stay open and static.",
+      "note": "Open while running; auto-collapse on running→done unless the user toggled it or focus is inside; error/stopped stay static and open. Child rows indent 16px with a 4px rhythm and align details to their titles; never use cards, rails, sparkle glyphs or green completion checks.",
+      "sayThis": "Group one turn's reasoning and tool work behind a quiet WorkLog line that folds on completion and stays open for failures.",
+      "impl": "text-only summary · auto-collapse running→done · focus-safe · error/stopped static · 16px child indent",
+      "related": ["reasoning-disclosure", "tool-timeline", "plan-checklist"],
+      "buildWith": [
+        "WorkLog",
+        "Reasoning",
+        "ToolCall",
+        "Trace",
+        "--motion-row-in",
+        "--motion-state-change"
+      ]
     },
     {
       "id": "plan-checklist",

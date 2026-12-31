@@ -35,7 +35,8 @@
   "limits": {
     "label": "label 必填；循环不能脱离状态词单独使用。",
     "phase": "phase 变体用旧词宽度做定位，标签应保持短句；reduced motion 下直接替换。",
-    "durations": "不能传入任意时长；节奏只来自 motion token。"
+    "durations": "不能传入任意时长；节奏只来自 motion token。",
+    "shimmer": "shimmer 变体的底色用 content.secondary 混透明（不用 content.tertiary），在 surface.muted 上保持至少 4.5:1；reduced motion 与 forced colors 下文字静止可读。"
   },
   "aliases": ["status label", "typing dots", "shimmer label", "phase label", "status ticker"],
   "replaces": ["无限旋转 spinner"],

@@ -41,7 +41,6 @@
   "counterExample": "<Task label=\"\" heading=\"\" items={[]} />（label 与 heading 必填）",
   "tokens": [
     "--surface-muted",
-    "--border-default",
     "--content-primary",
     "--content-secondary",
     "--content-tertiary",

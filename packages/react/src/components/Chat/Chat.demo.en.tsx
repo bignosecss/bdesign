@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Bubble } from "../Bubble/Bubble";
 import { IconButton } from "../IconButton/IconButton";
 import { PromptInput } from "../PromptInput/PromptInput";
+import { ComposerLane } from "../ComposerLane/ComposerLane";
 import { Message } from "../Message/Message";
 import { MessageScroller } from "../MessageScroller/MessageScroller";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../Tooltip/Tooltip";
@@ -64,30 +65,53 @@ export const Conversation = () => {
           from="assistant"
           actions={
             <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger
-                  render={<IconButton label="Copy" variant="ghost" size="sm" className="size-7" />}
-                >
-                  <CopyIcon />
-                </TooltipTrigger>
-                <TooltipContent>Copy</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger
-                  render={<IconButton label="Retry" variant="ghost" size="sm" className="size-7" />}
-                >
-                  <RetryIcon />
-                </TooltipTrigger>
-                <TooltipContent>Retry</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger
-                  render={<IconButton label="Good" variant="ghost" size="sm" className="size-7" />}
-                >
-                  <GoodIcon />
-                </TooltipTrigger>
-                <TooltipContent>Good</TooltipContent>
-              </Tooltip>
+              <div className="-ms-1.5 flex items-center gap-1 pointer-coarse:ms-0">
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <IconButton
+                        label="Copy"
+                        variant="ghost"
+                        size="sm"
+                        className="size-7 pointer-coarse:size-11"
+                      />
+                    }
+                  >
+                    <CopyIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>Copy</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <IconButton
+                        label="Retry"
+                        variant="ghost"
+                        size="sm"
+                        className="size-7 pointer-coarse:size-11"
+                      />
+                    }
+                  >
+                    <RetryIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>Retry</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <IconButton
+                        label="Good"
+                        variant="ghost"
+                        size="sm"
+                        className="size-7 pointer-coarse:size-11"
+                      />
+                    }
+                  >
+                    <GoodIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>Good</TooltipContent>
+                </Tooltip>
+              </div>
             </TooltipProvider>
           }
         >
@@ -115,12 +139,14 @@ export const ConversationOverlay = () => {
       className="h-72 w-full max-w-md"
       composerPlacement="overlay"
       composer={
-        <PromptInput
-          label="Message"
-          value={value}
-          onValueChange={setValue}
-          onSubmit={() => setValue("")}
-        />
+        <ComposerLane>
+          <PromptInput
+            label="Message"
+            value={value}
+            onValueChange={setValue}
+            onSubmit={() => setValue("")}
+          />
+        </ComposerLane>
       }
     >
       <MessageScroller label="Conversation" stickToBottom className="min-h-0 flex-1">
@@ -131,30 +157,53 @@ export const ConversationOverlay = () => {
           from="assistant"
           actions={
             <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger
-                  render={<IconButton label="Copy" variant="ghost" size="sm" className="size-7" />}
-                >
-                  <CopyIcon />
-                </TooltipTrigger>
-                <TooltipContent>Copy</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger
-                  render={<IconButton label="Retry" variant="ghost" size="sm" className="size-7" />}
-                >
-                  <RetryIcon />
-                </TooltipTrigger>
-                <TooltipContent>Retry</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger
-                  render={<IconButton label="Good" variant="ghost" size="sm" className="size-7" />}
-                >
-                  <GoodIcon />
-                </TooltipTrigger>
-                <TooltipContent>Good</TooltipContent>
-              </Tooltip>
+              <div className="-ms-1.5 flex items-center gap-1 pointer-coarse:ms-0">
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <IconButton
+                        label="Copy"
+                        variant="ghost"
+                        size="sm"
+                        className="size-7 pointer-coarse:size-11"
+                      />
+                    }
+                  >
+                    <CopyIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>Copy</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <IconButton
+                        label="Retry"
+                        variant="ghost"
+                        size="sm"
+                        className="size-7 pointer-coarse:size-11"
+                      />
+                    }
+                  >
+                    <RetryIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>Retry</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <IconButton
+                        label="Good"
+                        variant="ghost"
+                        size="sm"
+                        className="size-7 pointer-coarse:size-11"
+                      />
+                    }
+                  >
+                    <GoodIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>Good</TooltipContent>
+                </Tooltip>
+              </div>
             </TooltipProvider>
           }
         >

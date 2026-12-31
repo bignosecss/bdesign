@@ -6,6 +6,7 @@ import { Button } from "@bdesign-react/Button";
 import { Dot } from "@bdesign-react/Dot";
 import { HoverCard, HoverCardTrigger, HoverCardContent } from "@bdesign-react/HoverCard";
 import { IconButton } from "@bdesign-react/IconButton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bdesign-react/Tooltip";
 import { useState, type ReactNode } from "react";
 import { getShowcase } from "@/lib/content/showcase";
 import { localePath } from "@/lib/i18n";
@@ -127,15 +128,22 @@ export function WorkspaceCard() {
               role={member.role}
               action={
                 index === 0 ? (
-                  <IconButton
-                    label={done ? copy.reopenLabel : copy.markDoneLabel}
-                    variant={done ? "tonal" : "outlined"}
-                    size="sm"
-                    aria-pressed={done}
-                    onClick={() => setDone((value) => !value)}
-                  >
-                    <CheckIcon done={done} />
-                  </IconButton>
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <IconButton
+                          label={done ? copy.reopenLabel : copy.markDoneLabel}
+                          variant={done ? "tonal" : "outlined"}
+                          size="sm"
+                          aria-pressed={done}
+                          onClick={() => setDone((value) => !value)}
+                        />
+                      }
+                    >
+                      <CheckIcon done={done} />
+                    </TooltipTrigger>
+                    <TooltipContent>{done ? copy.reopenLabel : copy.markDoneLabel}</TooltipContent>
+                  </Tooltip>
                 ) : null
               }
             />

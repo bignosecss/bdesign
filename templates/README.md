@@ -25,8 +25,9 @@ route checks. A docs page under `apps/docs/app/(en)/templates/<slug>/` embeds
 `/templates/<slug>/app/` in an iframe and forwards theme and locale changes.
 
 Adding a template means adding `templates/<slug>/`, its docs routes in `content/{en,zh-CN}/routes.json`,
-content, and a preview page. Template builds and unit tests are wired into `pnpm check`, `pnpm test`
-and `pnpm verify:fast`.
+content, and a preview page. Template typecheck and unit tests are wired into `pnpm check`,
+`pnpm test` and `pnpm verify:fast`; the bundle is built and embedded during `pnpm docs:build` by
+`embed-templates.mjs`.
 
 ## Templates
 

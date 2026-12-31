@@ -11,21 +11,31 @@ import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { ModelSelector } from "@bdesign-react/ModelSelector";
 import { PromptInput, type PromptInputAttachment } from "@bdesign-react/PromptInput";
 import { Suggestion, type SuggestionItem } from "@bdesign-react/Suggestion";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bdesign-react/Tooltip";
+import { Trace } from "@bdesign-react/Trace";
+import { WorkLog } from "@bdesign-react/WorkLog";
+import { useEffect, useRef, useState } from "react";
 import { ComposerLane } from "@bdesign-react/ComposerLane";
+import { CopyButton } from "@/components/copy-button";
 import { getShowcase } from "@/lib/content/showcase";
 import { formatMessage, localePath } from "@/lib/i18n";
+import { jumpToRailTarget, resolveRailActiveIndex, transcriptTopInset } from "@/lib/rail-scroll";
 import { useCoarsePointer } from "@/lib/use-coarse-pointer";
 import { useLocale } from "@/lib/use-locale";
 import { ShowcaseTile } from "./tile";
 
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+type TurnWork = {
+  title: string;
+  meta: string;
+  step: string;
+};
 
 type Turn = {
   id: string;
   user: string;
   files?: PromptInputAttachment[];
   assistant: string;
+  work?: TurnWork;
 };
 
 function PaperclipIcon() {
@@ -58,16 +68,10 @@ function findRegion(root: HTMLElement | null) {
 
 function jumpToMessage(root: HTMLElement | null, index: number, behavior: ScrollBehavior) {
   const region = findRegion(root);
+  const column = root?.querySelector<HTMLElement>("[data-transcript-column]");
   const target = root?.querySelector<HTMLElement>(`[data-rail-message="${index}"]`);
-  if (!region || !target) return;
-  const top =
-    target.getBoundingClientRect().top - region.getBoundingClientRect().top + region.scrollTop - 8;
-  region.scrollTo({ top, behavior });
-}
-
-function scrollToBottom(root: HTMLElement | null, behavior: ScrollBehavior) {
-  const region = findRegion(root);
-  if (region) region.scrollTo({ top: region.scrollHeight, behavior });
+  if (!region || !column || !target) return;
+  jumpToRailTarget(region, target, transcriptTopInset(region, column), behavior);
 }
 
 export function PromptComposerCard() {
@@ -90,13 +94,14 @@ export function PromptComposerCard() {
       user: turn.user,
       files: turn.files?.map((label) => ({ id: label, label })),
       assistant: turn.assistant,
+      ...(turn.work ? { work: turn.work } : {}),
     })),
   );
   const [seq, setSeq] = useState(0);
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
   const [activeIndex, setActiveIndex] = useState(copy.turns.length - 1);
   const listRef = useRef<HTMLDivElement>(null);
-  const pendingBottomRef = useRef(false);
+  const turnIdsKey = turns.map((turn) => turn.id).join("|");
 
   const modelLabel = copy.selector.models.find((item) => item.id === model)?.label ?? model;
   const effortLabel = copy.selector.efforts.find((item) => item.id === effort)?.label ?? effort;
@@ -112,18 +117,28 @@ export function PromptComposerCard() {
   }));
 
   useEffect(() => {
-    if (!pendingBottomRef.current) return;
-    pendingBottomRef.current = false;
-    scrollToBottom(listRef.current, scrollBehavior());
-  }, [turns]);
-
-  // `scroll-initial-target` on the last block brings the newest content into view during the
-  // first layout, before hydration; this layout effect is the fallback for browsers without it
-  // and still runs before paint after hydration. Chat measures and applies the overlay inset in
-  // its own layout effect before this runs, and any later clamp lands on the bottom position.
-  useIsomorphicLayoutEffect(() => {
-    scrollToBottom(listRef.current, "auto");
-  }, []);
+    const root = listRef.current;
+    const region = findRegion(root);
+    const column = root?.querySelector<HTMLElement>("[data-transcript-column]");
+    if (!root || !region || !column) return;
+    const anchors = Array.from(root.querySelectorAll<HTMLElement>("[data-rail-message]"));
+    if (anchors.length === 0) return;
+    const update = () => {
+      const inset = transcriptTopInset(region, column);
+      const remaining = region.scrollHeight - region.scrollTop - region.clientHeight;
+      const regionTop = region.getBoundingClientRect().top;
+      const anchorTops = anchors.map((anchor) => anchor.getBoundingClientRect().top);
+      setActiveIndex(resolveRailActiveIndex(anchorTops, regionTop, remaining, inset));
+    };
+    region.addEventListener("scroll", update, { passive: true });
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    observer?.observe(region);
+    update();
+    return () => {
+      region.removeEventListener("scroll", update);
+      observer?.disconnect();
+    };
+  }, [turnIdsKey]);
 
   function addAttachment() {
     const next = copy.attachments.find((file) => !attachments.some((item) => item.id === file.id));
@@ -144,7 +159,6 @@ export function PromptComposerCard() {
             effort: effortLabel,
           })
         : formatMessage(copy.replies.fallback, { model: modelLabel, effort: effortLabel }));
-    pendingBottomRef.current = true;
     setTurns((current) => [
       ...current,
       {
@@ -189,16 +203,23 @@ export function PromptComposerCard() {
                 setAttachments((current) => current.filter((item) => item.id !== id))
               }
               toolbar={
-                <IconButton
-                  label={copy.input.addAttachmentLabel}
-                  variant="ghost"
-                  size="sm"
-                  className="text-content-navigation hover:text-content-primary focus-visible:text-content-primary"
-                  onClick={addAttachment}
-                  disabled={attachments.length >= copy.attachments.length}
-                >
-                  <PaperclipIcon />
-                </IconButton>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <IconButton
+                        label={copy.input.addAttachmentLabel}
+                        variant="ghost"
+                        size="sm"
+                        className="text-content-navigation hover:text-content-primary focus-visible:text-content-primary"
+                        onClick={addAttachment}
+                        disabled={attachments.length >= copy.attachments.length}
+                      />
+                    }
+                  >
+                    <PaperclipIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>{copy.input.addAttachmentLabel}</TooltipContent>
+                </Tooltip>
               }
               toolbarEnd={
                 <>
@@ -235,9 +256,11 @@ export function PromptComposerCard() {
           <MessageScroller
             ref={listRef}
             label={copy.conversationLabel}
+            stickToBottom
+            jumpLabel={copy.jumpLabel}
             className="bd-composer-scroller h-full"
           >
-            <div className="ps-3 pe-3 pointer-fine:ps-14">
+            <div data-transcript-column="" className="ps-3 pe-3 pointer-fine:ps-14">
               {turns.map((turn, index) => (
                 <div key={turn.id} data-rail-message={index} className="flex flex-col gap-2">
                   <Message from="user">
@@ -250,8 +273,32 @@ export function PromptComposerCard() {
                       ) : null}
                     </Bubble>
                   </Message>
-                  <Message from="assistant" label={copy.assistantLabel}>
-                    <Markdown>{turn.assistant}</Markdown>
+                  <Message
+                    from="assistant"
+                    label={copy.assistantLabel}
+                    actions={
+                      <div className="-ms-1.5 flex items-center gap-1 pointer-coarse:ms-0">
+                        <CopyButton
+                          iconOnly
+                          text={turn.assistant}
+                          ariaLabel={copy.copyActionLabel}
+                        />
+                      </div>
+                    }
+                  >
+                    <div className="flex w-full min-w-0 flex-col gap-2">
+                      {turn.work ? (
+                        <WorkLog
+                          status="done"
+                          title={turn.work.title}
+                          meta={turn.work.meta}
+                          className="w-full"
+                        >
+                          <Trace title={turn.work.step} status="done" />
+                        </WorkLog>
+                      ) : null}
+                      <Markdown>{turn.assistant}</Markdown>
+                    </div>
                   </Message>
                 </div>
               ))}

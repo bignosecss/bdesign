@@ -41,7 +41,6 @@
   "counterExample": "<TestResults label=\"\" items={[]} />（label 必填；失败详情只能放在对应行的 failure 中）",
   "tokens": [
     "--error-base",
-    "--surface-muted",
     "--content-primary",
     "--content-secondary",
     "--content-tertiary",

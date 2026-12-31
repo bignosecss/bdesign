@@ -4,6 +4,7 @@ import { Button } from "@bdesign-react/Button";
 import { Card } from "@bdesign-react/Card";
 import { Confirmation } from "@bdesign-react/Confirmation";
 import { ArtifactPanel, type ArtifactPanelHandle } from "@bdesign-react/ArtifactPanel";
+import { IconButton } from "@bdesign-react/IconButton";
 import { InlineCitation } from "@bdesign-react/InlineCitation";
 import { PromptInput, type PromptInputQueuedItem } from "@bdesign-react/PromptInput";
 import { Bubble } from "@bdesign-react/Bubble";
@@ -19,7 +20,9 @@ import { Sources } from "@bdesign-react/Sources";
 import { Terminal } from "@bdesign-react/Terminal";
 import { ToolCall } from "@bdesign-react/ToolCall";
 import { ToolTimeline } from "@bdesign-react/ToolTimeline";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@bdesign-react/Tooltip";
 import { Trace } from "@bdesign-react/Trace";
+import { WorkLog } from "@bdesign-react/WorkLog";
 import { Chip } from "@bdesign-react/Chip";
 import { Progress } from "@bdesign-react/Progress";
 import { Skeleton } from "@bdesign-react/Skeleton";
@@ -27,6 +30,7 @@ import { Text } from "@bdesign-react/Text";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { jumpToRailTarget, resolveRailActiveIndex, transcriptTopInset } from "@/lib/rail-scroll";
 import { usePlayback } from "./playback";
 
 /*
@@ -1196,6 +1200,73 @@ function CitationChip({ playing }: ChatDemoProps) {
 /* 16. Message actions                                                         */
 /* -------------------------------------------------------------------------- */
 
+function ActionIcon({ kind }: { kind: "copy" | "retry" | "good" | "bad" }) {
+  const paths: Record<typeof kind, ReactNode> = {
+    copy: (
+      <>
+        <rect x="5.5" y="5.5" width="7" height="8" rx="1.5" strokeWidth="1.25" />
+        <path
+          d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v6A1.5 1.5 0 0 0 4 10.5h.5"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+        />
+      </>
+    ),
+    retry: (
+      <>
+        <path d="M13 8a5 5 0 1 1-1.5-3.5" />
+        <path d="M13 2.5V5h-2.5" />
+      </>
+    ),
+    good: (
+      <path d="M5.5 7v6H3V7h2.5ZM5.5 7l2.4-4.4a1.2 1.2 0 0 1 2.2.9L9.6 6h3a1.2 1.2 0 0 1 1.17 1.5l-.9 4A1.2 1.2 0 0 1 11.7 13H5.5" />
+    ),
+    bad: (
+      <path d="M10.5 9V3h2.5v6h-2.5ZM10.5 9l-2.4 4.4a1.2 1.2 0 0 1-2.2-.9L6.4 10h-3a1.2 1.2 0 0 1-1.17-1.5l.9-4A1.2 1.2 0 0 1 4.3 3h6.2" />
+    ),
+  };
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4"
+    >
+      {paths[kind]}
+    </svg>
+  );
+}
+
+function MessageAction({
+  label,
+  kind,
+}: {
+  label: string;
+  kind: "copy" | "retry" | "good" | "bad";
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <IconButton
+            label={label}
+            variant="ghost"
+            size="sm"
+            className="size-7 pointer-coarse:size-11"
+          />
+        }
+      >
+        <ActionIcon kind={kind} />
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 function MessageActions({ playing }: ChatDemoProps) {
   const [show, setShow] = useState(false);
   const { replayKey, replay } = useReplayKey();
@@ -1242,20 +1313,14 @@ function MessageActions({ playing }: ChatDemoProps) {
         label="Assistant message with actions"
         className="w-full max-w-sm"
         actions={
-          <>
-            <Button variant="text" size="xs">
-              Copy
-            </Button>
-            <Button variant="text" size="xs">
-              Retry
-            </Button>
-            <Button variant="text" size="xs">
-              Good
-            </Button>
-            <Button variant="text" size="xs">
-              Bad
-            </Button>
-          </>
+          <TooltipProvider>
+            <div className="-ms-1.5 flex items-center gap-1 pointer-coarse:ms-0">
+              <MessageAction label="Copy" kind="copy" />
+              <MessageAction label="Retry" kind="retry" />
+              <MessageAction label="Good" kind="good" />
+              <MessageAction label="Bad" kind="bad" />
+            </div>
+          </TooltipProvider>
         }
       >
         Battery life is the strongest angle. I drafted three ads around it.
@@ -1307,16 +1372,35 @@ function MessageMinimap({ playing }: ChatDemoProps) {
   const jumpToMessage = (index: number) => {
     const root = listRef.current;
     const region = root?.querySelector<HTMLElement>('[role="region"]');
+    const column = root?.querySelector<HTMLElement>("[data-transcript-column]");
     const target = root?.querySelector<HTMLElement>(`[data-minimap-message="${index}"]`);
-    if (!region || !target) return;
-
-    const top =
-      target.getBoundingClientRect().top -
-      region.getBoundingClientRect().top +
-      region.scrollTop -
-      8;
-    region.scrollTo({ top, behavior: "auto" });
+    if (!region || !column || !target) return;
+    jumpToRailTarget(region, target, transcriptTopInset(region, column), "auto");
   };
+
+  useEffect(() => {
+    const root = listRef.current;
+    const region = root?.querySelector<HTMLElement>('[role="region"]');
+    const column = root?.querySelector<HTMLElement>("[data-transcript-column]");
+    if (!root || !region || !column) return;
+    const anchors = Array.from(root.querySelectorAll<HTMLElement>("[data-minimap-message]"));
+    if (anchors.length === 0) return;
+    const update = () => {
+      const inset = transcriptTopInset(region, column);
+      const remaining = region.scrollHeight - region.scrollTop - region.clientHeight;
+      const regionTop = region.getBoundingClientRect().top;
+      const anchorTops = anchors.map((anchor) => anchor.getBoundingClientRect().top);
+      setActiveIndex(resolveRailActiveIndex(anchorTops, regionTop, remaining, inset));
+    };
+    region.addEventListener("scroll", update, { passive: true });
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    observer?.observe(region);
+    update();
+    return () => {
+      region.removeEventListener("scroll", update);
+      observer?.disconnect();
+    };
+  }, []);
 
   const handleReplay = () => {
     setActiveIndex(0);
@@ -1332,7 +1416,10 @@ function MessageMinimap({ playing }: ChatDemoProps) {
             label="Minimap demo conversation"
             className="h-full rounded-lg"
           >
-            <div className="ps-2 pe-2 pointer-fine:ps-12 pointer-fine:sm:pe-12">
+            <div
+              data-transcript-column=""
+              className="ps-2 pe-2 pointer-fine:ps-12 pointer-fine:sm:pe-12"
+            >
               {MINIMAP_ITEMS.map((item, index) => (
                 <div key={item.id} className="flex flex-col gap-3">
                   <Message from="user" data-minimap-message={index}>
@@ -2049,6 +2136,44 @@ function QueueSteer({ playing }: ChatDemoProps) {
 }
 
 /* -------------------------------------------------------------------------- */
+/* 29. WorkLog                                                                  */
+/* -------------------------------------------------------------------------- */
+
+function WorkLogDemo({ playing }: ChatDemoProps) {
+  const { replayKey, replay } = useReplayKey();
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    if (!playing) {
+      setDone(true);
+      return;
+    }
+    setDone(false);
+    const timer = setTimeout(() => setDone(true), 2000);
+    return () => clearTimeout(timer);
+  }, [playing, replayKey]);
+
+  const running = playing && !done;
+  return (
+    <Frame term="work log" playing={playing} onReplay={replay} align="start">
+      <WorkLog
+        key={replayKey}
+        status={running ? "running" : "done"}
+        title={running ? "Running sync checks" : "Worked for 2s"}
+        meta={running ? undefined : "1 step"}
+        announcement={running ? "Work started" : "Work completed"}
+        className="w-full max-w-sm"
+      >
+        <Trace
+          title={running ? "Checking the retry hook" : "Checked the retry hook"}
+          status={running ? "running" : "done"}
+        />
+      </WorkLog>
+    </Frame>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
 /* Registry                                                                    */
 /* -------------------------------------------------------------------------- */
 
@@ -2081,4 +2206,5 @@ export const chatDemos: Record<string, ComponentType<ChatDemoProps>> = {
   "model-effort-trigger": ModelEffortTrigger,
   "sources-list": CitedSources,
   "queue-steer": QueueSteer,
+  "work-log": WorkLogDemo,
 };

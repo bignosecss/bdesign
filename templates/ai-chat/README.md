@@ -8,14 +8,17 @@ key, no backend and no network request.
 
 - Multiple conversations with rename, delete, reset and `localStorage` persistence.
 - Streaming scripted answers (stop, regenerate, queued follow-ups with edit/remove, mock attachments).
-- Rich assistant turns: a turn-level `WorkLog` groups flat reasoning and tool rows (open while
-  working, auto-collapsed to a quiet summary once the answer starts, expanded on demand),
-  followed by cited sources, Markdown, KaTeX math, Mermaid diagrams and Shiki-highlighted fenced
-  code.
-- `MessageRail` minimap on fine pointers: preview and jump between user turns; streaming answers
-  use blur-in without a trailing caret.
-- Icon-only message actions with `Tooltip` hints (copy with copied state, regenerate) and a
-  `Tooltip` on the composer options button.
+- Rich assistant turns: a turn-level `WorkLog` groups flat text-only reasoning and tool rows (open
+  while working, auto-collapsed to one quiet line on completion unless manually toggled or focus is
+  inside, forced open and static for errors or stopped work, expanded on demand), followed by cited
+  sources, Markdown, KaTeX math, Mermaid diagrams and Shiki-highlighted fenced code. Completion
+  marks stay muted instead of green checks.
+- `MessageRail` minimap on fine pointers: preview and jump between user turns; jumps and active
+  ticks use the transcript's measured top inset (72px, below the 56px overlay header) and streaming
+  answers use blur-in without a trailing caret.
+- Icon-only message actions with `Tooltip` hints (copy with copied state, regenerate) that sit 8px
+  below the body, align optically with the text edge on fine pointers and leave 16px clearance above
+  the composer shell; the composer options button also carries a `Tooltip`.
 - Minimal borderless sidebar with low-contrast surfaces, raised New chat and hover states, a
   scroll-driven edge fade on long conversation lists, a resizable edge handle (pointer and
   keyboard), and an icon-only collapsed state with clip and FLIP translate motion. The header shows
@@ -61,8 +64,8 @@ key, no backend and no network request.
 
 1. Copy the `templates/ai-chat` directory into your project.
 2. In `package.json`, replace the two `workspace:*` ranges with published versions, for example
-   `"@pterosaurscannotfly/bdesign": "^0.8.0"` and
-   `"@pterosaurscannotfly/bdesign-react": "^0.8.0"` (both are required because `src/styles.css`
+   `"@pterosaurscannotfly/bdesign": "^0.9.0"` and
+   `"@pterosaurscannotfly/bdesign-react": "^0.9.0"` (both are required because `src/styles.css`
    imports the token stylesheet directly).
 3. Run `pnpm install`, then `pnpm dev`, `pnpm build` or `pnpm test`.
 
@@ -109,5 +112,8 @@ would land after `utilities` and override component padding and spacing utilitie
 ## Components used
 
 `Chat`, `ComposerLane`, `MessageScroller`, `MessageRail`, `Message`, `Bubble`, `PromptInput`, `ModelSelector`,
-`Markdown`, `CodeBlock`, `Reasoning`, `ToolCall`, `Sources`, `Suggestion`, `Dialog`, `Menu`,
-`Sidebar`, `SegmentedControl`, `ProgressiveBlur`, `Tooltip`, `Button`, `IconButton`, `Input`, `Badge` and `ToastProvider`.
+`Markdown`, `Reasoning`, `WorkLog`, `ToolCall`, `Sources`, `Suggestion`, `Dialog` (`DialogContent`,
+`DialogTitle`, `DialogDescription`), `Menu` (`MenuContent`, `MenuItem`, `MenuTrigger`), `Sidebar`
+(`SidebarPanel`, `SidebarHeader`, `SidebarList`, `SidebarItem`, `SidebarFooter`, `SidebarRail`),
+`SegmentedControl`, `ProgressiveBlur`, `Tooltip` (`TooltipProvider`, `TooltipContent`, `TooltipTrigger`),
+`Button`, `IconButton`, `Badge` and `ToastProvider`.

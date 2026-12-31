@@ -1,5 +1,6 @@
 "use client";
 
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bdesign-react/Tooltip";
 import { cn } from "@/lib/cn";
 import { getShowcase } from "@/lib/content/showcase";
 import { formatMessage, localePath } from "@/lib/i18n";
@@ -49,32 +50,38 @@ export function TokenCard({
             const isCopied = copied === swatch.token;
             return (
               <li key={swatch.token} className="min-w-0">
-                <button
-                  type="button"
-                  data-shape="surface"
-                  onClick={() => copyToken(swatch.token)}
-                  aria-label={formatMessage(copy.copyAria, {
-                    label: swatch.label,
-                    token: swatch.token,
-                  })}
-                  title={swatch.label}
-                  className={cn(
-                    "relative inline-flex h-10 w-full items-center justify-center rounded-lg border border-border-default hover:border-border-strong",
-                    stateTransition,
-                    focusRing,
-                  )}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-lg"
-                    style={{ backgroundColor: `var(${swatch.token})` }}
-                  />
-                  {isCopied ? (
-                    <span className="relative rounded-full bg-surface-default p-0.5 text-accent-text">
-                      <CheckIcon className="size-3 shrink-0" />
-                    </span>
-                  ) : null}
-                </button>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <button
+                        type="button"
+                        data-shape="surface"
+                        onClick={() => copyToken(swatch.token)}
+                        aria-label={formatMessage(copy.copyAria, {
+                          label: swatch.label,
+                          token: swatch.token,
+                        })}
+                        className={cn(
+                          "relative inline-flex h-10 w-full items-center justify-center rounded-lg border border-border-default hover:border-border-strong",
+                          stateTransition,
+                          focusRing,
+                        )}
+                      />
+                    }
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-lg"
+                      style={{ backgroundColor: `var(${swatch.token})` }}
+                    />
+                    {isCopied ? (
+                      <span className="relative rounded-full bg-surface-default p-0.5 text-accent-text">
+                        <CheckIcon className="size-3 shrink-0" />
+                      </span>
+                    ) : null}
+                  </TooltipTrigger>
+                  <TooltipContent>{swatch.label}</TooltipContent>
+                </Tooltip>
               </li>
             );
           })}

@@ -4,13 +4,14 @@
     "card": {
       "name": "AI Chat",
       "tagline": "A complete chat workspace built from the conversation components.",
-      "description": "Multi-conversation sidebar, streaming scripted answers, a folded WorkLog for reasoning and tool calls, cited sources, KaTeX math, Mermaid diagrams, Shiki-highlighted code, tooltip-backed icon actions and a MessageRail minimap — every visible control comes from bdesign-react.",
+      "description": "Multi-conversation sidebar, streaming scripted answers, a focus-safe WorkLog for quiet reasoning and tool calls with muted completion marks, cited sources, KaTeX math, Mermaid diagrams, Shiki-highlighted code, tooltip-backed icon actions and a MessageRail minimap — every visible control comes from bdesign-react.",
       "features": [
         "Conversations, rename, delete and reset persisted in localStorage",
         "Editable queued follow-ups, stop, regenerate and mock attachments",
         "Resizable, collapsible borderless sidebar with a scroll fade, fading and hover-scrolling titles, icon-only rail and searchable history",
         "Conversation search (⌘K / Ctrl+K) across titles and messages with highlighted excerpts",
-        "Soft rounded composer with a leading attachment menu, an external model/effort picker, stacked multiline growth, hover-only state layers, plus icon-only message actions with Tooltip hints and inline copied feedback",
+        "Soft rounded composer with a leading attachment menu, an external model/effort picker, stacked multiline growth, hover-only state layers, plus icon-only message actions with Tooltip hints, 16px clearance above the composer and inline copied feedback",
+        "Quiet text-only agent rows with rail targets kept below the header; WorkLog collapses on completion unless focus is inside and stays static for errors or stopped work",
         "Runs offline with scripted replies — no API key or network"
       ],
       "previewLabel": "Open live template",
@@ -28,7 +29,7 @@
       "Ask for a flowchart, a formula, or React code to see Markdown, Mermaid, KaTeX and highlighted fenced code.",
       "Press Stop while an answer streams, queue a follow-up, then try Regenerate or Copy.",
       "Rename a conversation inline from its row menu, by double-clicking it or with F2; Delete asks for confirmation before removing it; Reset demo restores the seed data.",
-      "Hover the left message rail to preview a turn, then click or use the arrow keys to jump.",
+      "Hover the left message rail to preview a turn, then click or use the arrow keys to jump; the target lands below the header.",
       "Open Settings from the sidebar footer to switch appearance (System, Light or Dark) or language; hover the copy and regenerate icons for their tooltips.",
       "Scroll a long answer under the header to see the progressive top blur, and hover a long sidebar title to reveal the full name.",
       "Press ⌘K / Ctrl+K or use the sidebar search icon to find chats by title or message text; use the arrow keys and Enter to open a result.",
@@ -53,7 +54,6 @@
       "model-selector",
       "menu",
       "markdown",
-      "code-block",
       "reasoning",
       "work-log",
       "tool-call",
@@ -64,7 +64,11 @@
       "tooltip",
       "segmented-control",
       "progressive-blur",
-      "sidebar"
+      "sidebar",
+      "badge",
+      "button",
+      "icon-button",
+      "toast"
     ]
   }
 }

@@ -53,12 +53,12 @@
       "term": "Streaming caret",
       "aliases": ["streaming cursor", "blink caret"],
       "category": "streaming",
-      "description": "文本末尾一枚闪烁的方块光标，生成结束才消失。",
-      "note": "比“三点”更有文本在场感。它只该出现在流式文本里，不该出现在按钮或标题上。",
-      "sayThis": "Keep a blinking block caret at the end of the text while the answer streams, and remove it when done.",
-      "impl": "motion.caret-blink · 8×16px · hide on done",
+      "description": "显式光标呈现：仅用于 StreamingText 的 caret 变体与 Reasoning 思考态；流式回答不渲染末尾光标，改用 blur-in。",
+      "note": "只用于显式 caret / thinking 状态，不用于默认回答或按钮。光标只表示流式，不表示时长；reduced motion 下保持静止。",
+      "sayThis": "Use the blinking caret only for explicit StreamingText caret or Reasoning thinking states; streamed answers use blur-in.",
+      "impl": "motion.caret-blink · 8×16px · explicit caret/thinking only",
       "related": ["streaming-blur-in", "typewriter"],
-      "buildWith": ["StreamingText", "--motion-caret-blink"]
+      "buildWith": ["StreamingText", "Reasoning", "--motion-caret-blink"]
     },
     {
       "id": "typewriter",
@@ -147,7 +147,7 @@
       "description": "扁平的有序工具行：默认纯文本，可选真实工具图标，运行中标题带 shimmer 扫光，不再使用竖轨或圆底。",
       "note": "stagger 由真实事件驱动，不做装饰。计数标签 “Running N tools” 让人知道规模；完成行安静落为次要色、不显示对勾，运行中行带 shimmer。",
       "sayThis": "Render tool calls as flat text rows with an optional real tool glyph and shimmer on the running title.",
-      "impl": "flat text rows · optional tool glyph · shimmer on running title · row-in 150ms",
+      "impl": "flat text rows · optional tool glyph · shimmer on running title · row-in 300ms",
       "related": ["tool-call-card", "status-ticker", "crossfade-swap"],
       "buildWith": ["ToolTimeline", "--motion-row-in", "--motion-shimmer"]
     },
@@ -167,15 +167,15 @@
     {
       "id": "tool-call-card",
       "component": "ToolCall",
-      "term": "Tool-call card",
-      "aliases": ["function-call card", "tool card"],
+      "term": "Tool-call row",
+      "aliases": ["工具调用行", "工具证据", "工具行"],
       "category": "agents",
-      "description": "把一次工具调用收成一行卡片，点开才展开 input / output。",
-      "note": "比把 JSON 倒进对话里干净。折叠态给结论，展开态给证据。",
-      "sayThis": "Collapse each tool call into a one-line card that expands to show its input and output.",
-      "impl": "instant layout · opacity/translate motion.row-in · chevron rotate",
+      "description": "把一次工具调用收成纯文本 Trace 行：可选真实工具图标与行内摘要，展开后显示 input / output 证据。",
+      "note": "比把 JSON 倒进对话里干净。折叠态给结论，展开态给证据；不要套卡片或默认状态图标。",
+      "sayThis": "Collapse each tool call into a flat text row that expands to show its input and output.",
+      "impl": "flat text row · optional tool icon · instant layout · opacity/translate row-in · chevron rotate",
       "related": ["tool-timeline", "approval-card"],
-      "buildWith": ["ToolCall", "Card"]
+      "buildWith": ["ToolCall", "Trace", "--motion-row-in"]
     },
     {
       "id": "approval-card",
@@ -235,12 +235,12 @@
       "term": "Message actions",
       "aliases": ["hover actions", "message toolbar"],
       "category": "conversation",
-      "description": "复制、重试、反馈这些操作，悬停或聚焦时才出现。",
-      "note": "常驻会制造噪音；但出现时不能改变消息行高度，否则会抖。",
-      "sayThis": "Reveal copy, retry, and feedback actions on message hover and keyboard focus.",
-      "impl": "opacity/translate · motion.state-change · hover/focus · fixed row",
+      "description": "复制、重试与反馈等图标操作在悬停或聚焦时出现在固定的 28px 操作行内。",
+      "note": "常驻会制造噪音；出现时不能改变消息行高度。操作行距正文 8px；精细指针下 28px 图标操作向左光学移动 6px 与正文对齐，粗指针重置；覆盖式 composer 上方保留 16px 留白。",
+      "sayThis": "Reveal icon-only copy and feedback actions on hover and keyboard focus with tooltips and optical alignment.",
+      "impl": "opacity/translate · motion.state-change · hover/focus · fixed 28px row · 8px gap · optical -6px",
       "related": ["citation-chip", "composer-states"],
-      "buildWith": ["Message", "Button", "--motion-state-change"]
+      "buildWith": ["Message", "IconButton", "Tooltip", "--motion-state-change"]
     },
     {
       "id": "message-minimap",
@@ -248,10 +248,10 @@
       "term": "Message minimap",
       "aliases": ["message rail", "conversation map", "timeline minimap"],
       "category": "conversation",
-      "description": "长对话左侧的 72px 迷你地图：每条用户消息一个 24×2px 刻度，悬停或键盘选择最近的刻度，右侧弹出预览卡。",
-      "note": "指针 Y 决定最近的刻度，刻度按距离缩成 1 / 0.667 / 0.417 / 0.333；整个轨道是一个 button，预览卡只是 aria-hidden 的视觉层，不抢焦点。pointer: coarse 时轨道隐藏，避免触摸误触。",
-      "sayThis": "Add a 72px message minimap where hovering or arrowing along the rail previews the nearest user message and clicking jumps to it.",
-      "impl": "nearest tick by pointer Y · scale 1/.667/.417/.333 · 150ms scale/opacity · preview 320px · click jump",
+      "description": "长对话左侧的 48px 迷你地图：每条用户消息一个 24×2px 刻度，悬停或键盘选择最近的刻度，右侧弹出预览卡。",
+      "note": "指针 Y 决定最近的刻度，刻度按距离缩成 1 / 0.667 / 0.417 / 0.333；整个轨道是一个 button，预览卡只是 aria-hidden 的视觉层，不抢焦点。pointer: coarse 时轨道隐藏。定位偏移由调用方负责：跳转与 activeIndex 都使用正文顶部 inset（滚动内边距 + 内容列上内边距；模板 56px header 下为 72px），避免落在 header 下。",
+      "sayThis": "Add a 48px message minimap where hovering or arrowing along the rail previews the nearest user message and clicking jumps to it safely below the header.",
+      "impl": "nearest tick by pointer Y · scale 1/.667/.417/.333 · 150ms scale/opacity · preview 320px · 48px rail · inset-aware jump",
       "related": ["message-actions", "stick-to-bottom", "citation-chip"],
       "buildWith": ["MessageRail", "--motion-state-change", "--elevation-overlay"]
     },
@@ -262,11 +262,18 @@
       "aliases": ["composer morph", "send/stop toggle"],
       "category": "composer",
       "description": "附件 chip 进入单层输入外壳并换行排列，发送 / 停止按钮在 150ms 内切换图标与状态。",
-      "note": "外壳是单层 raised 表面；附件在 textarea 上方换行，toolbar 控件在底部左侧，toolbarEnd 控件紧邻发送 / 停止按钮左侧。停止按钮必须和发送按钮同位置，用户才能“按住同一个地方”中止；Enter 发送、Shift+Enter 换行，高度变化不做动画。",
+      "note": "外壳是单层 surface.default、无阴影的表面；附件在 textarea 上方换行，toolbar 控件在底部左侧，toolbarEnd 控件紧邻发送 / 停止按钮左侧。停止按钮必须和发送按钮同位置；Enter 发送、Shift+Enter 换行，高度变化不做动画。多行按稳定单行宽度切换为堆叠布局，最多显示五行，仅顶部 1.5rem 渐隐；ComposerLane 顶部 8px 与 MessageScroller 底部 p-2 叠加出壳体上方 16px 留白。",
       "sayThis": "Grow a native textarea inside one rounded shell, wrap removable chips above it, and morph the send icon into a stop square while generating.",
-      "impl": "single-layer shell · 150ms send/stop morph · row-in chip entry · split toolbar",
+      "impl": "single-layer shell · 150ms send/stop morph · row-in chip entry · stacked multiline · five-line cap · top fade",
       "related": ["message-actions", "stick-to-bottom"],
-      "buildWith": ["PromptInput", "IconButton", "Chip", "Textarea", "--motion-state-change"]
+      "buildWith": [
+        "PromptInput",
+        "ComposerLane",
+        "IconButton",
+        "Chip",
+        "Textarea",
+        "--motion-state-change"
+      ]
     },
     {
       "id": "queue-steer",
@@ -347,6 +354,26 @@
       "impl": "text-only Trace row · preview · running title shimmer · streaming caret",
       "related": ["trace-shell", "plan-checklist"],
       "buildWith": ["Reasoning", "Trace", "--motion-caret-blink", "--motion-shimmer"]
+    },
+    {
+      "id": "work-log",
+      "component": "WorkLog",
+      "term": "Work log",
+      "aliases": ["turn summary", "work disclosure", "agent work summary"],
+      "category": "agents",
+      "description": "轮级工作摘要：纯文本头部在工作完成后把思考与工具行收成安静的一行；错误与停止状态保持展开且头部静态。",
+      "note": "运行中默认展开；仅在 running→done 且用户未手动切换、焦点不在内容内时自动收起；error/stopped 保持展开且静态。子行缩进 16px、间距 4px，子行详情与标题左对齐；不要套卡片、竖线、sparkle 或绿色完成对勾。",
+      "sayThis": "Group one turn's reasoning and tool work behind a quiet WorkLog line that folds on completion and stays open for failures.",
+      "impl": "text-only summary · auto-collapse running→done · focus-safe · error/stopped static · 16px child indent",
+      "related": ["reasoning-disclosure", "tool-timeline", "plan-checklist"],
+      "buildWith": [
+        "WorkLog",
+        "Reasoning",
+        "ToolCall",
+        "Trace",
+        "--motion-row-in",
+        "--motion-state-change"
+      ]
     },
     {
       "id": "plan-checklist",

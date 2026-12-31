@@ -1760,7 +1760,7 @@
       "decisions": [
         {
           "title": "Restore sits on the checkpoint row",
-          "body": "The saved Checkpoint row carries the only Restore action; once restored it switches to the success icon and the Restored word while the action disappears."
+          "body": "The saved Checkpoint row carries the only Restore action; once restored it switches to the brightened icon and the Restored word while the action disappears."
         },
         {
           "title": "Rollback removes post-checkpoint work",
@@ -1781,7 +1781,7 @@
         {
           "state": "Restored",
           "trigger": "The user presses Restore or the second transition auto-restores.",
-          "copy": "Checkpoint switches to the success icon with the Restored word and no button; the edit Trace and Markdown disappear and a system notice reads “Restored the checkpoint and undid 3 file edits.”"
+          "copy": "Checkpoint switches to the brightened icon with the Restored word and no button; the edit Trace and Markdown disappear and a system notice reads “Restored the checkpoint and undid 3 file edits.”"
         },
         {
           "state": "Reduced motion",

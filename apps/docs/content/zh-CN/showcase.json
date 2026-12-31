@@ -240,7 +240,12 @@
       {
         "id": "subject-lines",
         "user": "给我三个主题行建议。",
-        "assistant": "1. **更温暖的骑行，从这里开始**\n2. **发布周 8 折**\n3. **寒冷天气续航，实测数据**"
+        "assistant": "1. **更温暖的骑行，从这里开始**\n2. **发布周 8 折**\n3. **寒冷天气续航，实测数据**",
+        "work": {
+          "title": "已完成，用时 2 秒",
+          "meta": "1 步",
+          "step": "已核对发布简报"
+        }
       }
     ],
     "suggestions": [
@@ -271,6 +276,8 @@
     "assistantLabel": "助手回答",
     "railLabel": "对话消息迷你地图",
     "suggestionsLabel": "后续建议",
-    "attachmentOnly": "仅附件"
+    "attachmentOnly": "仅附件",
+    "copyActionLabel": "复制回答",
+    "jumpLabel": "跳到最新"
   }
 }
