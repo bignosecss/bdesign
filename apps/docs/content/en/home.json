@@ -10,12 +10,8 @@
     "copyInstallAria": "Copy install command"
   },
   "templatePreview": {
-    "label": "Live template · AI Chat",
     "linkLabel": "Open live template",
     "alt": "The bdesign AI Chat template: a conversation sidebar with recent chats, a weekly research digest answer with a data table, code block and sources, a follow-up reply, and a message composer."
-  },
-  "showcase": {
-    "title": "Live components"
   },
   "principles": {
     "title": "Principles",

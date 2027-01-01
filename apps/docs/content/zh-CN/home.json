@@ -10,12 +10,8 @@
     "copyInstallAria": "复制安装命令"
   },
   "templatePreview": {
-    "label": "实时模板 · AI Chat",
     "linkLabel": "打开在线模板",
     "alt": "bdesign 的 AI Chat 模板：左侧是最近对话列表，右侧是一篇带表格、代码块和来源的每周调研摘要回答、追问回复，以及底部输入框。"
-  },
-  "showcase": {
-    "title": "正在运行的组件"
   },
   "principles": {
     "title": "原则",

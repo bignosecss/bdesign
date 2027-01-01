@@ -353,11 +353,9 @@ export type HomeContent = {
     copyInstallAria: string;
   };
   templatePreview: {
-    label: string;
     linkLabel: string;
     alt: string;
   };
-  showcase: { title: string };
   principles: {
     title: string;
     scrollHint: string;

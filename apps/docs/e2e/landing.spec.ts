@@ -82,12 +82,14 @@ test.describe("landing page", () => {
       "pnpm add bdesign-react",
     );
 
-    const preview = page.getByRole("region", { name: "Live template · AI Chat" });
-    await expect(preview).toBeVisible();
-    await expect(preview.getByRole("link", { name: /Open live template/ })).toHaveAttribute(
-      "href",
-      "/templates/ai-chat/",
-    );
+    const preview = page.getByRole("link", { name: "Open live template" });
+    await expect(preview).toHaveAttribute("href", "/templates/ai-chat/");
+    await expect(preview.locator("..")).toHaveAttribute("data-template-preview", "");
+    // The screenshot owns the surface: no border, padding or mat from the wrapper/link.
+    const window = page.locator("[data-template-preview]");
+    await expect(window).toHaveCSS("border-top-width", "0px");
+    await expect(window).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(preview).toHaveCSS("border-top-width", "0px");
     const light = preview.locator(".template-shot-light");
     await expect(light).toBeVisible();
     await expect(preview.locator(".template-shot-dark")).toBeHidden();
@@ -101,7 +103,7 @@ test.describe("landing page", () => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/", { waitUntil: "networkidle" });
     await page.waitForFunction(() => document.documentElement.classList.contains("dark"));
-    const preview = page.getByRole("region", { name: "Live template · AI Chat" });
+    const preview = page.getByRole("link", { name: "Open live template" });
     await expect(preview.locator(".template-shot-light")).toBeHidden();
     const dark = preview.locator(".template-shot-dark");
     await expect(dark).toBeVisible();
@@ -452,8 +454,7 @@ test.describe("Chinese landing page", () => {
     await expect(hero.locator("dl")).toHaveCount(0);
     await expect(hero).toContainText("pnpm add bdesign-react");
     await expect(hero.getByRole("button", { name: "复制安装命令" })).toBeVisible();
-    const preview = page.getByRole("region", { name: "实时模板 · AI Chat" });
-    await expect(preview.getByRole("link", { name: /打开在线模板/ })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "打开在线模板" })).toHaveAttribute(
       "href",
       "/zh/templates/ai-chat/",
     );

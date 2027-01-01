@@ -1059,21 +1059,25 @@ loop, or a third consumer package needs shared pipelines.
 
 - **Choice:** the home hero keeps its centered Source Serif 4 title, pill and action pair, and
   adds one quiet mono command chip (`pnpm add bdesign-react`) with the shared `CopyButton` and
-  a `copy-install` analytics event. Directly below the hero, a framed, theme-aware screenshot
-  of the AI Chat template (reusing the template gallery's
-  `templates/ai-chat/<locale>/{light,dark}.png` shots through `lib/template-media.ts`) links
-  to `/templates/ai-chat/` before the Principles story. The section lives in
+  a `copy-install` analytics event. Directly below the hero, a borderless, theme-aware
+  screenshot of the AI Chat template links to `/templates/ai-chat/` and is the single surface
+  there — no wrapper border, padding or mat, and no visible caption row. It reuses the template
+  gallery's `templates/ai-chat/<locale>/{light,dark}.png` shots through
+  `lib/template-media.ts`; the gallery shots are recaptured with the current zero-chroma
+  surface tokens so the app's page background matches the docs canvas. The `Live components`
+  showcase also drops its visible section heading. The window lives in
   `components/home-template-preview.tsx`.
-- **Alternative:** keep the landing unchanged; embed the template app iframe; use a split hero
-  with a miniature chat preview (researched as the `Split` prototype variant); promote the
-  principles story ahead of the proof window (the `Stage` prototype variant); add a new
-  screenshot asset or dark-mode media query.
-- **Reason:** a first-viewport install command and a real product window are the conventions
-  across AI Elements, shadcn/ui, assistant-ui and Tailwind, but the centered editorial hero is
-  bdesign's own voice and needs no split-preview duplicate. Reusing the gallery shots keeps
-  one media set, mirrors the `.template-shot` theme swap with no hydration flash, and avoids
-  the iframe weight on the landing page; the light shot is priority-loaded and the dark shot
-  lazy so LCP stays fast.
+- **Alternative:** keep the bordered/padded frame around the screenshot; keep a caption row
+  with an "Open live template" link; embed the template app iframe; use a new screenshot asset
+  or dark-mode media query; keep the showcase heading for the reading outline.
+- **Reason:** the app screenshot already contains its own surfaces and dividers, so an outer
+  border and mat added a second frame and exposed the stale pre-zero-chroma screenshot tint
+  against the current page background. Letting the screenshot own the single surface while
+  the link wraps it removes both the border noise and the background seam, and the caption
+  row and showcase heading were repeated labels the page did not need. Reusing the gallery
+  shots keeps one media set and mirrors the `.template-shot` theme swap with no hydration
+  flash; the light shot is priority-loaded and the dark shot lazy so LCP stays fast.
 - **Cost:** the landing page grows one section and its visual baselines change; the screenshot
   alt text and command copy live in both `home.json` locales; the framed window shows a static
-  image, so template changes require refreshed gallery shots.
+  image, so template or token changes require recapturing the gallery shots; removing the
+  showcase heading drops a Markdown heading from the home endpoint.

@@ -144,8 +144,8 @@ export async function HomeView({ locale }: { locale: Locale }) {
 
         <PrinciplesStory content={content.principles} />
 
-        <section id="showcase" aria-labelledby="showcase-title" className="mt-20 sm:mt-28">
-          <LiveShowcase title={content.showcase.title} swatches={swatches} typeScale={typeScale} />
+        <section id="showcase" className="mt-20 sm:mt-28">
+          <LiveShowcase swatches={swatches} typeScale={typeScale} />
         </section>
       </div>
     </>
