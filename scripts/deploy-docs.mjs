@@ -13,12 +13,14 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { allowsSameOriginFraming } from "../apps/docs/scripts/lib/security-headers.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = resolve(ROOT, "apps/docs/out");
 const HOST = "seoul-derp";
 const REMOTE_ROOT = "/var/www/bdesign";
 const SITE = "https://bdesign.bignose.xyz/";
+const PREVIEW_URL = "https://bdesign.bignose.xyz/templates/ai-chat/app/";
 
 const args = new Set(process.argv.slice(2));
 
@@ -92,6 +94,34 @@ const probe = spawnSync("curl", ["-fsS", "-o", "/dev/null", "-w", "%{http_code}"
 if (probe.status !== 0 || probe.stdout.trim() !== "200") {
   fail(
     `${SITE} returned ${probe.stdout.trim() || "no response"} — the files are live, check nginx`,
+  );
+}
+
+// The template page embeds the built app in a same-origin iframe, so the live
+// vhost must not send X-Frame-Options: DENY (or a frame-ancestors directive
+// that excludes 'self') on the preview route.
+const previewProbe = spawnSync("curl", ["-fsS", "-o", "/dev/null", "-D", "-", PREVIEW_URL], {
+  encoding: "utf8",
+});
+if (previewProbe.status !== 0) {
+  fail(`${PREVIEW_URL} did not respond — the template preview cannot load`);
+}
+const previewHeaders = {};
+for (const line of previewProbe.stdout.split(/\r?\n/)) {
+  const separator = line.indexOf(":");
+  if (separator <= 0) continue;
+  const name = line.slice(0, separator).trim().toLowerCase();
+  const value = line.slice(separator + 1).trim();
+  if (name) previewHeaders[name] = value;
+}
+if (
+  !allowsSameOriginFraming({
+    "X-Frame-Options": previewHeaders["x-frame-options"],
+    "Content-Security-Policy": previewHeaders["content-security-policy"],
+  })
+) {
+  fail(
+    `${PREVIEW_URL} blocks same-origin framing (x-frame-options: ${previewHeaders["x-frame-options"] ?? "absent"}, content-security-policy: ${previewHeaders["content-security-policy"] ?? "absent"}) — template preview iframe cannot render`,
   );
 }
 
