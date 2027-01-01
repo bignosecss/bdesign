@@ -60,7 +60,7 @@ function MetaDefinitionList({
     <dl className="grid grid-cols-[minmax(5.5rem,8.5rem)_minmax(0,1fr)] gap-x-4 gap-y-3.5 sm:gap-x-5">
       {Object.entries(entries).map(([name, description]) => (
         <Fragment key={name}>
-          <dt className="min-w-0 font-mono text-code wrap-anywhere text-accent-text">
+          <dt className="min-w-0 font-mono text-code wrap-anywhere text-content-primary">
             {name}
             {defaultName === name ? (
               <span className="ml-1 font-sans text-caption text-content-secondary">
@@ -266,7 +266,7 @@ export async function ComponentView({ locale, slug }: { locale: Locale; slug: st
             <li key={token}>
               <Link
                 href={localePath(locale, tokenHref(token))}
-                className="rounded-sm font-mono text-body-sm text-accent-text no-underline hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                className="rounded-sm font-mono text-body-sm text-content-secondary underline decoration-border-default underline-offset-4 hover:text-content-primary hover:decoration-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               >
                 {token}
               </Link>

@@ -197,5 +197,61 @@ for (const scheme of SCHEMES) {
         ).toBeHidden();
       }
     });
+
+    test("Copy page and catalog previews inherit their parent surface", async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+
+      for (const route of ["/docs/", "/docs/components/button/"]) {
+        await page.goto(route, { waitUntil: "networkidle" });
+        await waitForScheme(page, scheme);
+        const palette = await readSurfacePalette(page);
+        const group = page.locator("[data-copy-page]");
+        await expect(group).toHaveCount(1);
+        const surfaces = await group.evaluate((node) => {
+          const copy = node.querySelector<HTMLElement>('button[data-copy-size="button"]');
+          return {
+            group: getComputedStyle(node).backgroundColor,
+            copy: copy ? getComputedStyle(copy).backgroundColor : null,
+          };
+        });
+        expectSurfaceColor(surfaces.group, palette, "raised", `${scheme} ${route}: copy group`);
+        expect(
+          TRANSPARENT_BACKGROUNDS,
+          `${scheme} ${route}: copy action inherits its group surface, got ${surfaces.copy}`,
+        ).toContain(surfaces.copy);
+      }
+
+      await page.goto("/docs/components/", { waitUntil: "networkidle" });
+      await waitForScheme(page, scheme);
+      const palette = await readSurfacePalette(page);
+      const wells = page.locator("[data-catalog-well]");
+      await expect(wells).toHaveCount(77);
+      const backgrounds = await wells.evaluateAll((nodes) =>
+        nodes.map((node) => getComputedStyle(node).backgroundColor),
+      );
+      for (const background of backgrounds) {
+        expect(
+          TRANSPARENT_BACKGROUNDS,
+          `${scheme}: catalog preview well inherits the card surface, got ${background}`,
+        ).toContain(background);
+      }
+
+      // The first pattern card mounts the shipped composer: its surface.default
+      // shell must stay distinct from the raised tile it is previewed on.
+      const card = page.locator('#ai-patterns article[data-catalog-card="research-answer"]');
+      await card.scrollIntoViewIfNeeded();
+      await expect(card.locator('[data-ai-pattern-stage="research-answer"]')).toHaveCount(1, {
+        timeout: 15_000,
+      });
+      const shell = card.locator('[data-part="shell"]');
+      await expect(shell).toHaveCount(1);
+      const composer = await shell.evaluate((node) => ({
+        card: getComputedStyle(node.closest("[data-catalog-card]")!).backgroundColor,
+        shell: getComputedStyle(node).backgroundColor,
+      }));
+      expectSurfaceColor(composer.card, palette, "raised", `${scheme}: catalog card`);
+      expectSurfaceColor(composer.shell, palette, "default", `${scheme}: composer shell`);
+      expect(composer.shell).not.toBe(composer.card);
+    });
   });
 }
