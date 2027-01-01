@@ -59,7 +59,10 @@ function MemberRow({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-2 rounded-lg bg-surface-raised p-2">
+    <div
+      data-workspace-member=""
+      className="flex items-center justify-between gap-2 rounded-lg bg-surface-default p-2"
+    >
       <HoverCard>
         <HoverCardTrigger
           render={

@@ -939,6 +939,20 @@ test.describe("docs information architecture", () => {
     await expect(colors).toHaveAttribute("aria-pressed", "true");
     await expect(overview).toHaveAttribute("aria-pressed", "false");
     await expect(source).toContainText("The palette is built from one saturated brand pink");
+    // The selected reader section lifts off the raised frame instead of matching it.
+    const readerSurfaces = await colors.evaluate((selected) => {
+      const frame = selected.closest<HTMLElement>("[data-md-reader]");
+      return frame
+        ? {
+            frame: getComputedStyle(frame).backgroundColor,
+            selected: getComputedStyle(selected).backgroundColor,
+          }
+        : null;
+    });
+    expect(readerSurfaces).not.toBeNull();
+    expect(readerSurfaces?.selected).not.toBe("rgba(0, 0, 0, 0)");
+    expect(readerSurfaces?.selected).not.toBe(readerSurfaces?.frame);
+
     await expect(sections).toContainText("YAML tokens");
     await expect(sections).toContainText("Appendix — Token naming sits outside the ten");
 

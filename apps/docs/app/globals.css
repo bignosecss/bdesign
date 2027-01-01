@@ -84,9 +84,10 @@ html.dark .shiki span {
 /* Demo source inside the preview frame sits on the flat card surface and
    numbers each line through generated content, so the numbers stay out of
    copied code and Markdown. */
+/* Demo code sits on the same raised surface as every other docs code block and as its
+   preview frame, so the code panel is one continuous tone from header to last line. */
 [data-demo-code] .shiki {
   padding: 1rem 1rem 1.25rem 0.75rem;
-  background: var(--surface-default) !important;
 }
 [data-demo-code] .shiki code {
   counter-reset: line;

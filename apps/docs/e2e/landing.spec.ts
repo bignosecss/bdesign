@@ -157,6 +157,20 @@ test.describe("landing page", () => {
       "true",
     );
 
+    // Member rows keep their own grouping surface on the raised showcase card.
+    const memberSurfaces = await workspace.evaluate((card) => {
+      const row = card.querySelector<HTMLElement>("[data-workspace-member]");
+      return row
+        ? {
+            card: getComputedStyle(card).backgroundColor,
+            row: getComputedStyle(row).backgroundColor,
+          }
+        : null;
+    });
+    expect(memberSurfaces).not.toBeNull();
+    expect(memberSurfaces?.row).not.toBe("rgba(0, 0, 0, 0)");
+    expect(memberSurfaces?.row).not.toBe(memberSurfaces?.card);
+
     // Prompt composer: suggestions, attachments, context, model and send.
     const prompt = showcase.locator('[data-showcase="prompt-composer"]');
     await expect(prompt.getByRole("button", { name: "Shorter subject line" })).toBeVisible();
