@@ -1,6 +1,3 @@
-import { Badge } from "@bdesign-react/Badge";
-import { Button } from "@bdesign-react/Button";
-import { Card } from "@bdesign-react/Card";
 import { Heading } from "@bdesign-react/Heading";
 import { Text } from "@bdesign-react/Text";
 import Link from "next/link";
@@ -9,24 +6,36 @@ import { TemplateShell } from "@/components/templates/template-shell";
 import { getTemplates } from "@/lib/content/pages";
 import { getRoutes } from "@/lib/content/routes";
 import { localePath, type Locale } from "@/lib/i18n";
-import { registry } from "@/lib/registry";
 import { buildJsonLdGraph, routeMetaFor } from "@/lib/seo";
 
-const SOURCE_URL = "https://github.com/bignosecss/bdesign/tree/main/templates/ai-chat";
+const stateTransition =
+  "transition-colors duration-[var(--motion-state-change-duration)] ease-[var(--motion-state-change-timing-function)] motion-reduce:transition-none";
 
-const focusRing =
-  "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
+function ArrowRightIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 shrink-0">
+      <path
+        d="M3 8h9M9 4l3.5 4L9 12"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
-/** Template gallery: currently the AI Chat template, linking to its live preview and source. */
+/**
+ * Template gallery: each template is one card whose whole surface links to its
+ * preview page. The thumbnail swaps between its light and dark shots with the
+ * docs theme (see the `.template-shot` rules in globals.css).
+ */
 export function TemplateIndexView({ locale }: { locale: Locale }) {
   const path = "/templates";
   const meta = routeMetaFor(locale, path);
-  const content = getTemplates(locale);
-  const card = content.index.card;
+  const card = getTemplates(locale).index.card;
   const labels = getRoutes(locale).labels;
-  const components = content.preview.components
-    .map((slug) => registry.find((entry) => entry.slug === slug))
-    .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
 
   return (
     <TemplateShell locale={locale} path={path}>
@@ -41,63 +50,51 @@ export function TemplateIndexView({ locale }: { locale: Locale }) {
           </Text>
         </header>
 
-        <Card className="overflow-hidden">
-          <div className="grid gap-0 md:grid-cols-[minmax(0,1fr)_18rem]">
-            <div className="flex flex-col gap-4 p-6">
-              <div className="flex flex-col gap-1.5">
-                <Heading level={2} size="lg">
-                  {card.name}
-                </Heading>
-                <Text as="p" size="label-md" tone="secondary">
-                  {card.tagline}
-                </Text>
+        <ul className="grid gap-6 md:grid-cols-2">
+          <li className="min-w-0">
+            <Link
+              href={localePath(locale, "/templates/ai-chat")}
+              className={`group flex h-full flex-col overflow-hidden rounded-lg border border-border-default bg-surface-default no-underline hover:bg-surface-raised ${stateTransition} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring`}
+            >
+              <div className="aspect-[16/10] overflow-hidden border-b border-border-default bg-surface-raised">
+                <img
+                  className="template-shot template-shot-light h-full w-full object-cover object-left-top"
+                  src={`/templates/ai-chat/${locale}/light.png`}
+                  alt=""
+                  width={1440}
+                  height={900}
+                  fetchPriority="high"
+                  decoding="async"
+                />
+                <img
+                  className="template-shot template-shot-dark h-full w-full object-cover object-left-top"
+                  src={`/templates/ai-chat/${locale}/dark.png`}
+                  alt=""
+                  width={1440}
+                  height={900}
+                  loading="lazy"
+                  fetchPriority="low"
+                  decoding="async"
+                  data-md-ignore
+                />
               </div>
-              <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
-                {card.description}
-              </Text>
-              <ul className="flex list-disc flex-col gap-1.5 pl-5 text-body-sm text-content-secondary marker:text-content-tertiary">
-                {card.features.map((feature) => (
-                  <li key={feature} className="pl-0.5">
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-              <div className="flex flex-wrap items-center gap-2 pt-2">
-                <Button
-                  variant="filled"
-                  render={<Link href={localePath(locale, "/templates/ai-chat")} />}
-                >
+              <div className="flex flex-1 flex-col gap-4 p-6">
+                <div className="flex flex-col gap-1">
+                  <Heading level={2} size="md">
+                    {card.name}
+                  </Heading>
+                  <Text as="p" size="body-md" tone="secondary">
+                    {card.tagline}
+                  </Text>
+                </div>
+                <span className="mt-auto inline-flex w-fit items-center gap-1.5 text-label-md text-accent-text group-hover:underline group-hover:underline-offset-4">
                   {card.previewLabel}
-                </Button>
-                <Button
-                  variant="outlined"
-                  render={<a href={SOURCE_URL} target="_blank" rel="noreferrer" />}
-                >
-                  {card.sourceLabel}
-                </Button>
+                  <ArrowRightIcon />
+                </span>
               </div>
-            </div>
-            <aside className="flex flex-col gap-3 border-t border-border-default bg-surface-raised p-6 md:border-l md:border-t-0">
-              <p className="text-label-sm text-content-tertiary">
-                {content.preview.componentsHeading}
-              </p>
-              <ul className="flex flex-wrap gap-2">
-                {components.map((entry) => (
-                  <li key={entry.slug}>
-                    <Link
-                      href={localePath(locale, `/docs/components/${entry.slug}`)}
-                      className={`inline-flex ${focusRing}`}
-                    >
-                      <Badge tone="neutral" size="md">
-                        {entry.name}
-                      </Badge>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </aside>
-          </div>
-        </Card>
+            </Link>
+          </li>
+        </ul>
       </article>
     </TemplateShell>
   );

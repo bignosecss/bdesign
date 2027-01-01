@@ -584,10 +584,7 @@ export type TemplatesContent = {
     card: {
       name: string;
       tagline: string;
-      description: string;
-      features: string[];
       previewLabel: string;
-      sourceLabel: string;
     };
   };
   preview: {

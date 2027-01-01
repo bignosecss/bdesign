@@ -24,10 +24,15 @@ template ships in the same static deployment without entering Pagefind, Markdown
 route checks. A docs page under `apps/docs/app/(en)/templates/<slug>/` embeds
 `/templates/<slug>/app/` in an iframe and forwards theme and locale changes.
 
-Adding a template means adding `templates/<slug>/`, its docs routes in `content/{en,zh-CN}/routes.json`,
-content, and a preview page. Template typecheck and unit tests are wired into `pnpm check`,
-`pnpm test` and `pnpm verify:fast`; the bundle is built and embedded during `pnpm docs:build` by
-`embed-templates.mjs`.
+The `/templates/` index lists each template as a card linking to its preview page. Card thumbnails
+live in `apps/docs/public/templates/<slug>/<locale>/` as `light.png` and `dark.png` (1440×900, light
+and dark variants of the running template with `?lang=<locale>&theme=<light|dark>`); the card swaps
+them with the docs theme.
+
+Adding a template means adding `templates/<slug>/`, its docs routes in
+`content/{en,zh-CN}/routes.json`, content, thumbnails for every docs locale, and a preview page.
+Template typecheck and unit tests are wired into `pnpm check`, `pnpm test` and `pnpm verify:fast`;
+the bundle is built and embedded during `pnpm docs:build` by `embed-templates.mjs`.
 
 ## Templates
 

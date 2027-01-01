@@ -127,4 +127,11 @@ test("T1 docs and template plans run the README/template context gate", () => {
     (group) => group.id === "templates",
   );
   assert.ok(templates.commands.some((step) => step.label === "pnpm check:context"));
+  const buildIndex = templates.commands.findIndex(
+    (step) => step.label === "pnpm --filter @pterosaurscannotfly/bdesign-react run build",
+  );
+  const checkIndex = templates.commands.findIndex(
+    (step) => step.label === "pnpm --filter @pterosaurscannotfly/template-ai-chat run check",
+  );
+  assert.ok(buildIndex >= 0 && buildIndex < checkIndex);
 });

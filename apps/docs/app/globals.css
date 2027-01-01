@@ -190,6 +190,21 @@ html.dark .arch-media-dark-motion {
   }
 }
 
+/* Template gallery thumbnails: the light shot is the default; html.dark swaps in the
+   dark shot. Both stay in the DOM so the swap is CSS-only with no hydration flash. */
+.template-shot {
+  display: none;
+}
+.template-shot-light {
+  display: block;
+}
+html.dark .template-shot-light {
+  display: none;
+}
+html.dark .template-shot-dark {
+  display: block;
+}
+
 /* Skip link: visually hidden until focused, then docked above the sticky header.
    opacity: 0 keeps the clipped label out of first contentful paint so the visible
    page content is the first paint; the link stays in the accessibility tree. */
