@@ -22,10 +22,11 @@ const focusWithinRing =
 const nameLink = `inline-flex min-h-11 items-center rounded-sm text-label-md text-content-primary no-underline decoration-[1.5px] underline-offset-4 hover:underline ${focusRing}`;
 
 /**
- * Soft preview tile: a borderless tonal card with an inset 16:10 preview well.
- * The outer radius (24px) minus the 12px padding leaves the inner radius (12px).
- * The whole card is one link; its preview is inert and the caption stays outside
- * the preview surface.
+ * Soft preview tile: one borderless raised card that owns the whole surface,
+ * with a 2:1 preview window cut into it (no second panel tone). The outer
+ * radius (24px) minus the 12px padding leaves the inner radius (12px). The
+ * whole card is one link; its preview is inert and the caption sits above the
+ * window so names stay scannable.
  */
 const tileClass = cn(
   "group relative flex h-full min-w-0 flex-col gap-3 overflow-hidden rounded-3xl bg-surface-raised p-3 hover:bg-surface-raised-high",
@@ -70,7 +71,7 @@ function Caption({
   showCategoryAttr?: boolean;
 }) {
   return (
-    <div className="flex min-w-0 items-center justify-between gap-3 px-2 pb-1 pt-0.5">
+    <div className="flex min-w-0 items-center justify-between gap-3 px-2 pt-0.5">
       <Heading level={3} size="sm" className="min-w-0">
         <Link
           href={href}
@@ -91,7 +92,7 @@ function Caption({
         <span
           aria-hidden="true"
           className={cn(
-            "flex size-7 items-center justify-center rounded-full bg-surface-default text-content-secondary group-hover:text-content-primary",
+            "flex size-7 shrink-0 items-center justify-center text-content-tertiary group-hover:text-content-primary",
             stateTransition,
           )}
         >
@@ -104,7 +105,7 @@ function Caption({
 
 function PatternPreview({ slug, locale }: { slug: string; locale: CatalogData["locale"] }) {
   return (
-    <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-surface-default">
+    <div data-catalog-well="" className="aspect-[2/1] w-full overflow-hidden rounded-lg">
       <div
         aria-hidden="true"
         inert
@@ -122,12 +123,12 @@ function PatternPreview({ slug, locale }: { slug: string; locale: CatalogData["l
 
 function EntryPreview({ entry }: { entry: CatalogEntryItem }) {
   return (
-    <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-surface-default">
+    <div data-catalog-well="" className="aspect-[2/1] w-full overflow-hidden rounded-lg">
       <div
         aria-hidden="true"
         inert
         data-catalog-preview=""
-        className="pointer-events-none flex h-full w-full select-none items-center justify-center overflow-hidden"
+        className="pointer-events-none flex h-full w-full select-none items-center justify-center overflow-hidden [mask-image:linear-gradient(to_bottom,black_88%,transparent)]"
       >
         <ComponentPreviewSlot component={entry.name} demo={entry.demoName} />
       </div>
@@ -149,8 +150,8 @@ function PatternCard({
       title={pattern.summary}
       className={tileClass}
     >
-      <PatternPreview slug={pattern.slug} locale={locale} />
       <Caption title={pattern.title} href={pattern.href} meta={pattern.category} />
+      <PatternPreview slug={pattern.slug} locale={locale} />
     </article>
   );
 }
@@ -164,13 +165,13 @@ function EntryPreviewCard({ entry }: { entry: CatalogEntryItem }) {
       title={entry.description}
       className={tileClass}
     >
-      <EntryPreview entry={entry} />
       <Caption
         title={entry.name}
         href={entry.href}
         meta={meta}
         showCategoryAttr={entry.kind === "component"}
       />
+      <EntryPreview entry={entry} />
     </article>
   );
 }
@@ -191,10 +192,10 @@ function FlatIndex({ entries }: { entries: CatalogEntryItem[] }) {
 
 /**
  * Catalog Switch: AI Patterns, Components and AI Elements share one soft tile
- * grid, two columns for the taller pattern and element scenes and three for
- * compact components. A sticky segmented control keeps the names-only Index
- * mode for the building blocks. Copy and links come from the server data; the
- * density state is local and instant.
+ * grid, two columns for the wide pattern scenes and three for compact
+ * components and elements on wide screens. A sticky segmented control keeps
+ * the names-only Index mode for the building blocks. Copy and links come from
+ * the server data; the density state is local and instant.
  */
 export function CatalogSwitch({ data }: { data: CatalogData }) {
   const [density, setDensity] = useState<Density>("preview");
@@ -283,7 +284,7 @@ export function CatalogSwitch({ data }: { data: CatalogData }) {
       >
         <SectionHeading id="ai-elements" title={data.aiElementsHeading} />
         {density === "preview" ? (
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {data.aiElements.map((entry) => (
               <li key={entry.slug} className="min-w-0">
                 <EntryPreviewCard entry={entry} />

@@ -51,7 +51,7 @@ export function DocsIntroDemos({ locale }: { locale: Locale }) {
               <span className="min-w-0 font-mono text-code text-content-secondary">{hint}</span>
               <Link
                 href={href}
-                className="relative inline-flex min-h-6 shrink-0 items-center rounded-sm text-label-sm text-accent-text no-underline underline-offset-2 after:absolute after:-inset-2.5 after:content-[''] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                className="relative inline-flex min-h-6 shrink-0 items-center rounded-sm text-label-sm text-content-secondary underline decoration-border-default underline-offset-2 after:absolute after:-inset-2.5 after:content-[''] hover:text-content-primary hover:decoration-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               >
                 {linkLabel} <span aria-hidden="true">→</span>
               </Link>

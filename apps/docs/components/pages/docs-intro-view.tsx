@@ -90,9 +90,12 @@ function PipelinePlate({ copy }: { copy: DocsIntroContent["howItWorks"] }) {
             </span>
           </PlateNode>
         </div>
-        <div className="flex flex-col gap-2 rounded-lg bg-accent-container px-3.5 py-3 text-accent-container-foreground sm:flex-row sm:items-center sm:gap-4">
-          <span className="shrink-0 font-mono text-code">{CHECK_COMMAND}</span>
-          <span className="text-body-sm text-pretty">{copy.checkNote}</span>
+        <div className="flex flex-col gap-2 rounded-lg bg-surface-page px-3.5 py-3 sm:flex-row sm:items-center sm:gap-4">
+          <span className="flex shrink-0 items-center gap-2 font-mono text-code text-content-primary">
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent-base" />
+            {CHECK_COMMAND}
+          </span>
+          <span className="text-body-sm text-content-secondary text-pretty">{copy.checkNote}</span>
         </div>
       </div>
     </figure>

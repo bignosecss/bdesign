@@ -4,7 +4,7 @@
     "title": "bdesign — keep every screen in one voice",
     "description": "bdesign is a small design system for product interfaces. Color, type, spacing and components all start from one DESIGN.md, so every screen a team ships reads like it came from the same hand."
   },
-  "ogImageAlt": "bdesign: a design system that verifies itself. Single source of truth, semantic components, verifiable, self-documenting.",
+  "ogImageAlt": "bdesign — keep every screen in one voice. One DESIGN.md holds the values and rules; semantic components, tokens and this site all come from it.",
   "skipLink": "Skip to main content",
   "wordmark": {
     "homeAria": "bdesign home"

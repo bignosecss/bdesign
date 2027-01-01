@@ -48,7 +48,7 @@ export function PropTable({
                   {prop.name}
                   {prop.required ? <span className="text-error-base"> *</span> : null}
                 </td>
-                <td className="border-b border-border-default py-2.5 pr-3 align-top font-mono text-body-sm wrap-anywhere text-accent-text">
+                <td className="border-b border-border-default py-2.5 pr-3 align-top font-mono text-body-sm wrap-anywhere text-content-secondary">
                   {prop.type}
                 </td>
                 <td className="border-b border-border-default py-2.5 pr-3 align-top font-mono text-body-sm text-content-secondary">
