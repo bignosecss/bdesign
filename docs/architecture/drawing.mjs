@@ -14,30 +14,30 @@ export const HOLD_TIME = 5.7; // a moment in the loop where every part is at its
 
 export const TOKENS = {
   light: {
-    page: "#fafdfd",
-    surface: "#f8fafa",
-    ink: "#191c1d",
+    page: "#ffffff",
+    surface: "#f8f8f8",
+    ink: "#1a1a1a",
     accent: "#8c4382",
-    top: "#f8fafa",
-    left: "#f1f2f2",
-    right: "#e8eaea",
-    edge: "#b1b3b3",
-    etch: "#d4d6d6",
-    name: "#697274", // content.tertiary (on the page)
-    file: "#697274", // content.tertiary (on a top face)
+    top: "#f8f8f8",
+    left: "#f1f1f1",
+    right: "#e8e8e8",
+    edge: "#b1b1b1",
+    etch: "#d4d4d4",
+    name: "#6e6e6e", // content.tertiary (on the page)
+    file: "#6e6e6e", // content.tertiary (on a top face)
   },
   dark: {
-    page: "#101415",
-    surface: "#101415",
-    ink: "#e1e3e3",
+    page: "#101010",
+    surface: "#101010",
+    ink: "#e6e6e6",
     accent: "#ffabee",
-    top: "#323536", // raised-highest: lightest face
-    left: "#272b2b", // raised-high
-    right: "#1d2021", // raised
-    edge: "#747778",
-    etch: "#4a4e4f",
-    name: "#8d9698", // content.tertiary (on the page)
-    file: "#bfc8ca", // content.secondary: content.tertiary drops below AA on raised faces
+    top: "#333333", // raised-highest: lightest face
+    left: "#292929", // raised-high
+    right: "#1e1e1e", // raised
+    edge: "#777777",
+    etch: "#4c4c4c",
+    name: "#949494", // content.tertiary (on the page)
+    file: "#c2c2c2", // content.secondary: content.tertiary drops below AA on raised faces
   },
 };
 

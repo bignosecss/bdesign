@@ -57,13 +57,13 @@ floors and the top-lightest face order (face tones in light are mixes of surface
 
 | Role                      | Light                                   | Dark                                     |
 | ------------------------- | --------------------------------------- | ---------------------------------------- |
-| page                      | `#fafdfd` surface.page                  | `#101415` surface.page                   |
-| top face                  | `#f8fafa` surface.default               | `#323536` raised-highest                 |
-| left / right faces        | `#f1f2f2` / `#e8eaea` (3 % / 7 % ink)   | `#272b2b` raised-high / `#1d2021` raised |
-| edge / etch               | `#b1b3b3` / `#d4d6d6` (32 % / 16 % ink) | `#747778` / `#4a4e4f`                    |
-| value text (ink)          | `#191c1d` content.primary               | `#e1e3e3` content.primary                |
-| label name (on the page)  | `#697274` content.tertiary              | `#8d9698` content.tertiary               |
-| file name (on a top face) | `#697274` content.tertiary              | `#bfc8ca` content.secondary              |
+| page                      | `#ffffff` surface.page                  | `#101010` surface.page                   |
+| top face                  | `#f8f8f8` surface.default               | `#333333` raised-highest                 |
+| left / right faces        | `#f1f1f1` / `#e8e8e8` (3 % / 7 % ink)   | `#292929` raised-high / `#1e1e1e` raised |
+| edge / etch               | `#b1b1b1` / `#d4d4d4` (32 % / 16 % ink) | `#777777` / `#4c4c4c`                    |
+| value text (ink)          | `#1a1a1a` content.primary               | `#e6e6e6` content.primary                |
+| label name (on the page)  | `#6e6e6e` content.tertiary              | `#949494` content.tertiary               |
+| file name (on a top face) | `#6e6e6e` content.tertiary              | `#c2c2c2` content.secondary              |
 | accent                    | `#8c4382` accent.text (plum)            | `#ffabee` accent.text (plum-light)       |
 
 Dark file names use `content.secondary` because `DESIGN.md` forbids `content.tertiary` on raised
