@@ -21,6 +21,8 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+      # templates/ai-chat typechecks against the built @pterosaurscannotfly/bdesign-react exports.
+      - run: pnpm build
       - run: pnpm check
       - run: pnpm lint
       - run: pnpm format:check
