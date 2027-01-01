@@ -11,6 +11,8 @@
  * not-found page can be exercised locally. Text assets (HTML, CSS, JS, JSON,
  * SVG, XML, Markdown, plain text) are gzip-compressed when the client accepts
  * gzip, with Vary: Accept-Encoding; the tracked nginx snippet mirrors this.
+ * Site security headers from scripts/lib/security-headers.mjs are sent on every
+ * response so same-origin template preview iframes behave like production.
  */
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
@@ -18,6 +20,7 @@ import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { buildRedirectManifest, redirectMap } from "./lib/redirects.mjs";
+import { SECURITY_HEADERS } from "./lib/security-headers.mjs";
 
 const ROOT = fileURLToPath(new URL("../out/", import.meta.url));
 const NOT_FOUND = join(ROOT, "404.html");
@@ -61,6 +64,10 @@ const COMPRESSIBLE = new Set([
 
 const gzipCache = new Map();
 
+function writeHead(response, status, headers = {}) {
+  response.writeHead(status, { ...SECURITY_HEADERS, ...headers });
+}
+
 function acceptsGzip(request) {
   const header = request.headers["accept-encoding"];
   if (typeof header !== "string" || header.length === 0) return false;
@@ -88,14 +95,14 @@ createServer(async (request, response) => {
   try {
     pathname = decodeURIComponent(url.pathname);
   } catch {
-    response.writeHead(400, { "content-type": "text/plain" });
+    writeHead(response, 400, { "content-type": "text/plain" });
     response.end("bad request");
     return;
   }
 
   const redirectTarget = REDIRECTS.get(pathname);
   if (redirectTarget) {
-    response.writeHead(301, {
+    writeHead(response, 301, {
       location: redirectTarget,
       "content-type": "text/plain; charset=utf-8",
     });
@@ -105,7 +112,8 @@ createServer(async (request, response) => {
 
   let file = resolve(ROOT, `.${normalize(pathname)}`);
   if (file !== resolve(ROOT) && !file.startsWith(resolve(ROOT) + sep)) {
-    response.writeHead(404).end("not found");
+    writeHead(response, 404);
+    response.end("not found");
     return;
   }
 
@@ -132,7 +140,7 @@ createServer(async (request, response) => {
       body = await readFile(NOT_FOUND);
       file = NOT_FOUND;
     } catch {
-      response.writeHead(404, { "content-type": "text/plain" });
+      writeHead(response, 404, { "content-type": "text/plain" });
       response.end("not found");
       return;
     }
@@ -151,7 +159,7 @@ createServer(async (request, response) => {
     }
   }
   headers["content-length"] = String(payload.length);
-  response.writeHead(status, headers);
+  writeHead(response, status, headers);
   response.end(payload);
 }).listen(PORT, "127.0.0.1", () => {
   console.log(`docs static server: http://127.0.0.1:${PORT}/`);

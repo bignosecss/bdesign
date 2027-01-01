@@ -36,6 +36,8 @@
  *     runtime module (never the legacy PagefindUI), and the postbuild step excludes UI noise
  *   - the tracked nginx redirect snippet matches the generated 301 manifest and covers every
  *     legacy alias, removed ai-chat case and renamed component case from seo/redirects.json
+ *   - the tracked nginx security headers snippet matches scripts/lib/security-headers.mjs and
+ *     keeps same-origin framing allowed for the template preview iframe (no DENY)
  *
  * Reads the repository; writes nothing. Fails on any stale generated file, raw color, removed
  * utility, broken link or README site URL, locale parity or route metadata gap, resource page
@@ -53,6 +55,11 @@ import {
   validateRedirectFixtureCoverage,
   validateRedirectManifest,
 } from "./lib/redirects.mjs";
+import {
+  SECURITY_HEADERS,
+  allowsSameOriginFraming,
+  renderNginxHeadersConf,
+} from "./lib/security-headers.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const APP_DIR = join(HERE, "..");
@@ -996,6 +1003,19 @@ if (!existsSync(nginxPath)) {
 } else if (readFileSync(nginxPath, "utf8") !== renderNginxConf(manifest)) {
   errors.push(
     "nginx/redirects.conf is stale — regenerate it from scripts/lib/redirects.mjs renderNginxConf",
+  );
+}
+const headersPath = join(APP_DIR, "nginx/headers.conf");
+if (!allowsSameOriginFraming(SECURITY_HEADERS)) {
+  errors.push(
+    "security-headers: same-origin framing is blocked — template previews embed /templates/<slug>/app/ in a same-origin iframe (use X-Frame-Options SAMEORIGIN and/or CSP frame-ancestors 'self')",
+  );
+}
+if (!existsSync(headersPath)) {
+  errors.push("nginx/headers.conf is missing");
+} else if (readFileSync(headersPath, "utf8") !== renderNginxHeadersConf()) {
+  errors.push(
+    "nginx/headers.conf is stale — regenerate it from scripts/lib/security-headers.mjs renderNginxHeadersConf",
   );
 }
 
