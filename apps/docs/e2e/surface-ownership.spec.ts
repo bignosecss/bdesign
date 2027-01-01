@@ -231,25 +231,22 @@ for (const scheme of SCHEMES) {
         });
         expectSurfaceColor(surfaces.group, palette, "raised", `${scheme} ${route}: copy group`);
         expect(
-          TRANSPARENT_BACKGROUNDS,
+          isTransparentColor(surfaces.copy ?? ""),
           `${scheme} ${route}: copy action inherits its group surface, got ${surfaces.copy}`,
-        ).toContain(surfaces.copy);
+        ).toBe(true);
       }
 
       await page.goto("/docs/components/", { waitUntil: "networkidle" });
       await waitForScheme(page, scheme);
       const palette = await readSurfacePalette(page);
-      const wells = page.locator("[data-catalog-well]");
-      await expect(wells).toHaveCount(77);
-      const backgrounds = await wells.evaluateAll((nodes) =>
-        nodes.map((node) => getComputedStyle(node).backgroundColor),
+      // Dynamic baseline: every catalog card must resolve exactly one transparent
+      // preview well, so the check cannot pass vacuously or break when the
+      // catalog grows.
+      expectCatalogWells(
+        await readCatalogWells(page),
+        palette,
+        `${scheme}: catalog preview wells inherit their card surface`,
       );
-      for (const background of backgrounds) {
-        expect(
-          TRANSPARENT_BACKGROUNDS,
-          `${scheme}: catalog preview well inherits the card surface, got ${background}`,
-        ).toContain(background);
-      }
 
       // The first pattern card mounts the shipped composer: its surface.default
       // shell must stay distinct from the raised tile it is previewed on.
