@@ -1,11 +1,15 @@
 import { expect, test } from "@playwright/test";
 import {
-  TRANSPARENT_BACKGROUNDS,
+  colorAlpha,
+  expectCatalogWells,
   expectDemoFrameChrome,
   expectReaderSurfaces,
   expectSurfaceColor,
   expectSurfaceOwnership,
   expectWorkspaceSurfaces,
+  isOpaqueColor,
+  isTransparentColor,
+  readCatalogWells,
   readDemoCodeSurfaces,
   readDemoFrames,
   readReaderSurfaces,
@@ -40,6 +44,7 @@ const FACADE_ROUTES = [
   "/zh/",
   "/docs/",
   "/docs/components/",
+  "/zh/docs/components/",
   "/docs/components/button/",
   "/docs/components/card/",
   "/docs/resources/design-md/",
@@ -60,7 +65,13 @@ const DEMO_SPECIMENS = [
 ].join(", ");
 
 /** Routes whose primary card or frame must exist, so the sweep can never pass vacuously. */
-const ROUTES_WITH_ROOT_CARDS = ["/", "/zh/", "/docs/components/", "/docs/resources/design-md/"];
+const ROUTES_WITH_ROOT_CARDS = [
+  "/",
+  "/zh/",
+  "/docs/components/",
+  "/zh/docs/components/",
+  "/docs/resources/design-md/",
+];
 const ROUTES_WITH_DEMO_FRAMES = ["/docs/components/button/", "/docs/components/card/"];
 
 const SCHEMES: readonly ColorScheme[] = ["light", "dark"];
@@ -87,6 +98,10 @@ for (const scheme of SCHEMES) {
           roots: SURFACE_ROOTS,
           ignore: DEMO_SPECIMENS,
         });
+
+        if (route === "/docs/components/" || route === "/zh/docs/components/") {
+          expectCatalogWells(await readCatalogWells(page), palette, `${scheme} ${route}`);
+        }
 
         const frames = await readDemoFrames(page);
         if (ROUTES_WITH_DEMO_FRAMES.includes(route)) {
@@ -163,7 +178,7 @@ for (const scheme of SCHEMES) {
           before!.codePanel,
           `${scheme} ${name}: the code panel paints the frame surface`,
         ).toBe(before!.frame);
-        if (!TRANSPARENT_BACKGROUNDS.includes(before!.panel ?? "")) {
+        if (!isTransparentColor(before!.panel ?? "")) {
           expectSurfaceColor(before!.panel, palette, "raised", `${scheme} ${name}: preview pane`);
           expect(before!.coversFrame, `${scheme} ${name}: preview pane fills the frame`).toBe(true);
         }
@@ -182,7 +197,7 @@ for (const scheme of SCHEMES) {
         );
         expectSurfaceColor(code!.codeBlock, palette, "raised", `${scheme} ${name}: code block`);
         expect(
-          TRANSPARENT_BACKGROUNDS.includes(code!.header ?? "") || code!.header === code!.frame,
+          isTransparentColor(code!.header ?? "") || code!.header === code!.frame,
           `${scheme} ${name}: code header inherits the code panel, got ${code!.header}`,
         ).toBe(true);
         expect(
@@ -255,3 +270,49 @@ for (const scheme of SCHEMES) {
     });
   });
 }
+
+test.describe("surface helper colour parsing", () => {
+  test("parses alpha across computed CSS colour formats", () => {
+    const cases: Array<[string, number]> = [
+      ["transparent", 0],
+      ["rgba(0, 0, 0, 0)", 0],
+      ["rgba(0, 0, 0, 0.5)", 0.5],
+      ["rgba(0, 0, 0, 50%)", 0.5],
+      ["rgb(0, 0, 0, 0.5)", 0.5],
+      ["rgb(0 0 0 / 0.5)", 0.5],
+      ["rgb(0 0 0 / 50%)", 0.5],
+      ["rgb(0 0 0 / 0)", 0],
+      ["hsl(0 0% 0% / 0.25)", 0.25],
+      ["hsla(120, 100%, 25%, 0.75)", 0.75],
+      ["lab(93.7482 0 0)", 1],
+      ["lab(93.7482 0 0 / 0.4)", 0.4],
+      ["oklch(0.6 0.1 20 / 0.2)", 0.2],
+      ["oklab(0.217787 -0.00000214577 0.0000050962 / 0.14)", 0.14],
+      ["color(srgb 0.972549 0.972549 0.972549 / 0.3)", 0.3],
+      ["color(srgb 0 0 0 / 0)", 0],
+      ["color(display-p3 1 0 0 / 0.25)", 0.25],
+      ["#0000", 0],
+      ["#00000080", 128 / 255],
+      ["#fff", 1],
+      ["rgb(255, 255, 255)", 1],
+    ];
+    for (const [input, expected] of cases) {
+      expect(colorAlpha(input), input).toBeCloseTo(expected, 5);
+    }
+
+    expect(isTransparentColor("transparent")).toBe(true);
+    expect(isTransparentColor("rgba(0, 0, 0, 0)")).toBe(true);
+    expect(isTransparentColor("rgb(0 0 0 / 0)")).toBe(true);
+    expect(isTransparentColor("color(srgb 0 0 0 / 0)")).toBe(true);
+    expect(isTransparentColor("rgba(0, 0, 0, 0.5)")).toBe(false);
+    expect(isTransparentColor("rgb(0 0 0 / 0.5)")).toBe(false);
+
+    expect(isOpaqueColor("lab(93.7482 0 0)")).toBe(true);
+    expect(isOpaqueColor("color(srgb 0.972549 0.972549 0.972549)")).toBe(true);
+    expect(isOpaqueColor("rgba(0, 0, 0, 0.5)")).toBe(false);
+    expect(isOpaqueColor("rgb(0 0 0 / 0.5)")).toBe(false);
+    expect(isOpaqueColor("hsla(120, 100%, 25%, 0.5)")).toBe(false);
+    expect(isOpaqueColor("oklab(0.217787 -0.00000214577 0.0000050962 / 0.14)")).toBe(false);
+    expect(isOpaqueColor("color(srgb 0.972549 0.972549 0.972549 / 0.3)")).toBe(false);
+  });
+});
