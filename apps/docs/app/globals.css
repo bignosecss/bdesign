@@ -155,6 +155,27 @@ html.dark .shiki span {
   mask-image: linear-gradient(to bottom, black 0%, transparent 92%);
 }
 
+/* Display type for docs chrome: headings in reading areas and on the home page
+   use one editorial serif voice (Source Serif 4 for Latin, Noto Serif CJK /
+   Songti for Chinese). Live component demos and the showcase stay on the
+   neutral shipped stack so examples render what consumers actually get.
+   font-size-adjust keeps Latin and CJK glyphs visually matched. */
+body {
+  --bd-font-display:
+    var(--font-display), "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun",
+    serif;
+}
+.bd-display-scope :is(h1, h2, h3),
+.bd-display {
+  font-family: var(--bd-font-display);
+  font-size-adjust: from-font;
+}
+.bd-display-scope [data-demo-preview] :is(h1, h2, h3),
+.bd-display-scope [data-showcase] :is(h1, h2, h3) {
+  font-family: var(--font-sans);
+  font-size-adjust: none;
+}
+
 /* display-lg tracking is Latin-only: CJK hero copy keeps zero tracking (DESIGN.md Typography). */
 :lang(zh) .bd-hero-title,
 :lang(zh) .text-display-lg {

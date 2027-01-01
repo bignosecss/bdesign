@@ -260,8 +260,8 @@
   "routes": {
     "/": {
       "kind": "home",
-      "title": "bdesign — a design system that verifies itself",
-      "description": "A small design system for product interfaces, verified from one DESIGN.md spec by one command.",
+      "title": "bdesign — keep every screen in one voice",
+      "description": "bdesign is a small design system for product interfaces. Color, type, spacing and components all start from one DESIGN.md, so every screen a team ships reads like it came from the same hand.",
       "navLabel": "Home"
     },
     "/docs": {

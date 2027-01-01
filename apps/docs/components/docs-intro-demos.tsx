@@ -40,7 +40,7 @@ export function DocsIntroDemos({ locale }: { locale: Locale }) {
 
   return (
     <ul
-      className="grid divide-y divide-border-default overflow-hidden rounded-lg border border-border-default bg-surface-default sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+      className="grid divide-y divide-border-default overflow-hidden rounded-lg bg-surface-raised sm:grid-cols-3 sm:divide-x sm:divide-y-0"
       data-md-ignore
     >
       {cards.map(({ component, hint, linkLabel, href }) => {

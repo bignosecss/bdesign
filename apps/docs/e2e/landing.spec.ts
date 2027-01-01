@@ -29,7 +29,7 @@ test.describe("landing page", () => {
     const main = page.getByRole("main");
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "A design system that verifies itself",
+      "Keep every screen in one voice",
     );
     await expect(
       main.getByRole("link", { name: /v\d+\.\d+\.\d+.*DESIGN\.md spec/ }),
@@ -42,9 +42,9 @@ test.describe("landing page", () => {
       main.getByRole("link", { name: "Browse components", exact: true }),
     ).toHaveAttribute("href", "/docs/components/");
 
-    const hero = page.getByRole("region", { name: "A design system that verifies itself" });
+    const hero = page.getByRole("region", { name: "Keep every screen in one voice" });
     await expect(hero).toContainText(
-      "A small design system for product interfaces, verified from one DESIGN.md spec by one command.",
+      "bdesign is a small design system for product interfaces. Color, type, spacing and components all start from one DESIGN.md, so every screen a team ships reads like it came from the same hand.",
     );
     await expect(hero.locator("dl")).toHaveCount(0);
 
@@ -377,7 +377,7 @@ test.describe("Chinese landing page", () => {
     await page.goto("/zh/", { waitUntil: "networkidle" });
     const main = page.getByRole("main");
 
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("一套能自我验证的设计系统");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("让产品界面保持同一种语气");
     await expect(main.getByRole("link", { name: "快速开始", exact: true })).toHaveAttribute(
       "href",
       "/zh/docs/getting-started/",
@@ -386,8 +386,8 @@ test.describe("Chinese landing page", () => {
       "href",
       "/zh/docs/components/",
     );
-    const hero = page.getByRole("region", { name: "一套能自我验证的设计系统" });
-    await expect(hero).toContainText("面向产品界面的小型设计系统");
+    const hero = page.getByRole("region", { name: /让产品界面保持同一种\s?语气/ });
+    await expect(hero).toContainText("bdesign 是一套为产品界面准备的小型设计系统");
     await expect(hero.locator("dl")).toHaveCount(0);
     const firstLink = main.locator("a[href^='/zh/']").first();
     await expect(firstLink).toBeVisible();

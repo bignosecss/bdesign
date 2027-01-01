@@ -1,8 +1,8 @@
 {
   "siteName": "bdesign",
   "meta": {
-    "title": "bdesign — a design system that verifies itself",
-    "description": "bdesign is a verifiable, self-documenting product UI design system: a single-source-of-truth DESIGN.md, semantic components, enforced checks, and a docs site built from its own components."
+    "title": "bdesign — keep every screen in one voice",
+    "description": "bdesign is a small design system for product interfaces. Color, type, spacing and components all start from one DESIGN.md, so every screen a team ships reads like it came from the same hand."
   },
   "ogImageAlt": "bdesign: a design system that verifies itself. Single source of truth, semantic components, verifiable, self-documenting.",
   "skipLink": "Skip to main content",
@@ -198,7 +198,9 @@
     "vocabularyPlay": "Play all demos",
     "vocabularyReducedMotion": "Reduced motion is on, so demos are paused; press “Play all demos” to view them manually.",
     "vocabularyTermCount": "{count} term",
-    "vocabularyTermsCount": "{count} terms"
+    "vocabularyTermsCount": "{count} terms",
+    "doDontLead": "Follow the left column. The right column shows the common counter-example, and the rules below explain why.",
+    "whyLabel": "Why"
   },
   "notFound": {
     "title": "Page not found",

@@ -68,7 +68,7 @@ export function DocsShell({
               <div
                 data-pagefind-body
                 data-reading-column
-                className={cn("mx-auto min-w-0 w-full", columnWidth)}
+                className={cn("bd-display-scope mx-auto min-w-0 w-full", columnWidth)}
               >
                 {children}
               </div>
