@@ -1,4 +1,4 @@
-import type { MessageRailItem } from "@pterosaurscannotfly/bdesign-react";
+import type { MessageRailItem } from "bdesign-react";
 import type { ChatMessage } from "./types";
 
 /** Keeps rail previews readable without leaking fenced blocks or citation syntax. */

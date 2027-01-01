@@ -6,7 +6,7 @@ import {
   IconButton,
   SegmentedControl,
   type SegmentedControlOption,
-} from "@pterosaurscannotfly/bdesign-react";
+} from "bdesign-react";
 import type { Copy, Locale, Theme } from "../i18n/messages";
 import { CloseIcon, ResetIcon } from "./icons";
 

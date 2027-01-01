@@ -8,7 +8,7 @@
  *     the working tree, including untracked files)
  *   - README.md or README.zh-CN.md stops linking every component's docs route
  *   - a template docs component list (either locale) drifts from the components imported from
- *     `@pterosaurscannotfly/bdesign-react` in that template's source
+ *     `bdesign-react` in that template's source
  *   - a scanned `.css` source file uses a `*-primitive-*` utility instead of a semantic token
  *   - a transition in a scanned `.css` source file names `transform` (also `_transform`), which
  *     Tailwind v4 does not emit for scale/translate/rotate
@@ -533,14 +533,11 @@ export function checkContext() {
         const rel = toRel(file);
         if (!/\.(?:ts|tsx)$/.test(rel) || /\.test\.tsx?$/.test(rel)) continue;
         if (rel.includes("/test/")) continue;
-        for (const symbol of namedImportsFromModule(
-          readFileSync(file, "utf8"),
-          "@pterosaurscannotfly/bdesign-react",
-        )) {
+        for (const symbol of namedImportsFromModule(readFileSync(file, "utf8"), "bdesign-react")) {
           const slug = componentExports.get(symbol);
           if (!slug) {
             errors.push(
-              `template ai-chat: ${rel} imports "${symbol}" from @pterosaurscannotfly/bdesign-react, which maps to no component`,
+              `template ai-chat: ${rel} imports "${symbol}" from bdesign-react, which maps to no component`,
             );
           } else {
             usedSlugs.add(slug);

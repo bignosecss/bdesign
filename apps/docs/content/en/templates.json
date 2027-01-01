@@ -28,7 +28,7 @@
     ],
     "notesHeading": "How it is wired",
     "notes": [
-      "The app is a standalone Vite project under templates/ai-chat that imports @pterosaurscannotfly/bdesign-react from its package entry.",
+      "The app is a standalone Vite project under templates/ai-chat that imports bdesign-react from its package entry.",
       "Conversation state uses a reducer, localStorage and a scripted streaming scheduler; no backend or network request is made.",
       "The docs page embeds the built static app in an iframe and syncs theme and locale with postMessage.",
       "Tokens, KaTeX fonts, Shiki colors and Mermaid theme variables all come from bdesign semantic tokens."

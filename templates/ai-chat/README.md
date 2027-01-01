@@ -1,6 +1,6 @@
 # AI Chat template
 
-A self-contained AI chat workspace built entirely from `@pterosaurscannotfly/bdesign-react`. It is a
+A self-contained AI chat workspace built entirely from `bdesign-react`. It is a
 scripted demo: replies stream locally from `src/data/mock-replies.ts`, so it runs offline with no API
 key, no backend and no network request.
 
@@ -64,8 +64,8 @@ key, no backend and no network request.
 
 1. Copy the `templates/ai-chat` directory into your project.
 2. In `package.json`, replace the two `workspace:*` ranges with published versions, for example
-   `"@pterosaurscannotfly/bdesign": "^0.9.0"` and
-   `"@pterosaurscannotfly/bdesign-react": "^0.9.0"` (both are required because `src/styles.css`
+   `"bdesign-tokens": "^0.9.0"` and
+   `"bdesign-react": "^0.9.0"` (both are required because `src/styles.css`
    imports the token stylesheet directly).
 3. Run `pnpm install`, then `pnpm dev`, `pnpm build` or `pnpm test`.
 
@@ -79,7 +79,7 @@ key, no backend and no network request.
 | `pnpm check`   | TypeScript type check                                     |
 | `pnpm test`    | Vitest unit tests for state, scheduler, prefs and replies |
 
-In the repository, build `@pterosaurscannotfly/bdesign-react` first (`pnpm build` at the repo root,
+In the repository, build `bdesign-react` first (`pnpm build` at the repo root,
 or use `pnpm template:dev`), because the template resolves the package through its `dist` exports.
 
 ## Layout

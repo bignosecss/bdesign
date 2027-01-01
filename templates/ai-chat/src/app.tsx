@@ -11,7 +11,7 @@ import {
   type PromptInputAttachment,
   type PromptInputQueuedItem,
   ProgressiveBlur,
-} from "@pterosaurscannotfly/bdesign-react";
+} from "bdesign-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ChatView } from "./components/chat-view";

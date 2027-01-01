@@ -1,5 +1,5 @@
 {
-  "name": "@pterosaurscannotfly/template-ai-chat",
+  "name": "bdesign-template-ai-chat",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,8 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@pterosaurscannotfly/bdesign": "workspace:*",
-    "@pterosaurscannotfly/bdesign-react": "workspace:*",
+    "bdesign-tokens": "workspace:*",
+    "bdesign-react": "workspace:*",
     "react": ">=19",
     "react-dom": ">=19"
   },

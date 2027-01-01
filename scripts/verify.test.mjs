@@ -24,29 +24,15 @@ test("planFast maps changed paths to the documented package/rule groups", () => 
   assert.deepEqual(plan[0].files, ["DESIGN.md", "packages/tokens/scripts/build.mjs"]);
   assert.ok(plan[0].commands.some((step) => step.label === "pnpm lint:design"));
   assert.ok(
-    plan[0].commands.some(
-      (step) => step.label === "pnpm --filter @pterosaurscannotfly/bdesign run check",
-    ),
+    plan[0].commands.some((step) => step.label === "pnpm --filter bdesign-tokens run check"),
+  );
+  assert.ok(plan[1].commands.some((step) => step.label === "pnpm --filter bdesign-react run test"));
+  assert.ok(plan[2].commands.some((step) => step.label === "pnpm --filter bdesign-docs run check"));
+  assert.ok(
+    plan[2].commands.some((step) => step.label === "pnpm --filter bdesign-docs run test:registry"),
   );
   assert.ok(
-    plan[1].commands.some(
-      (step) => step.label === "pnpm --filter @pterosaurscannotfly/bdesign-react run test",
-    ),
-  );
-  assert.ok(
-    plan[2].commands.some(
-      (step) => step.label === "pnpm --filter @pterosaurscannotfly/docs run check",
-    ),
-  );
-  assert.ok(
-    plan[2].commands.some(
-      (step) => step.label === "pnpm --filter @pterosaurscannotfly/docs run test:registry",
-    ),
-  );
-  assert.ok(
-    plan[2].commands.some(
-      (step) => step.label === "pnpm --filter @pterosaurscannotfly/docs run test:search",
-    ),
+    plan[2].commands.some((step) => step.label === "pnpm --filter bdesign-docs run test:search"),
   );
   assert.ok(
     plan[3].commands.some((step) => step.argv.includes("scripts/check-copy-contract.test.mjs")),
@@ -112,7 +98,7 @@ test("T1 react plans check English demos and component coverage", () => {
   );
   assert.ok(
     react.commands.some(
-      (step) => step.label === "pnpm --filter @pterosaurscannotfly/docs run check:translations",
+      (step) => step.label === "pnpm --filter bdesign-docs run check:translations",
     ),
   );
   assert.ok(react.commands.some((step) => step.label === "pnpm check:context"));
@@ -128,10 +114,10 @@ test("T1 docs and template plans run the README/template context gate", () => {
   );
   assert.ok(templates.commands.some((step) => step.label === "pnpm check:context"));
   const buildIndex = templates.commands.findIndex(
-    (step) => step.label === "pnpm --filter @pterosaurscannotfly/bdesign-react run build",
+    (step) => step.label === "pnpm --filter bdesign-react run build",
   );
   const checkIndex = templates.commands.findIndex(
-    (step) => step.label === "pnpm --filter @pterosaurscannotfly/template-ai-chat run check",
+    (step) => step.label === "pnpm --filter bdesign-template-ai-chat run check",
   );
   assert.ok(buildIndex >= 0 && buildIndex < checkIndex);
 });

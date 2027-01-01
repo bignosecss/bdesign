@@ -705,7 +705,7 @@
       "kind": "resource",
       "title": "CLI 注册表",
       "heading": "CLI 注册表",
-      "description": "bdesign 同时提供编译版 npm 包与 shadcn 源码复制注册表；CLI 把组件源码写入项目，token 始终来自 @pterosaurscannotfly/bdesign。",
+      "description": "bdesign 同时提供编译版 npm 包与 shadcn 源码复制注册表；CLI 把组件源码写入项目，token 始终来自 bdesign-tokens。",
       "navLabel": "CLI 注册表",
       "toc": [
         {

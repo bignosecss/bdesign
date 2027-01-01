@@ -371,16 +371,16 @@ const FAST_RULES = [
         ? [{ label: "pnpm lint:design", argv: [PNPM, "run", "lint:design"] }]
         : []),
       {
-        label: "pnpm --filter @pterosaurscannotfly/bdesign run check",
-        argv: [PNPM, "--filter", "@pterosaurscannotfly/bdesign", "run", "check"],
+        label: "pnpm --filter bdesign-tokens run check",
+        argv: [PNPM, "--filter", "bdesign-tokens", "run", "check"],
       },
       {
-        label: "pnpm --filter @pterosaurscannotfly/bdesign run test",
-        argv: [PNPM, "--filter", "@pterosaurscannotfly/bdesign", "run", "test"],
+        label: "pnpm --filter bdesign-tokens run test",
+        argv: [PNPM, "--filter", "bdesign-tokens", "run", "test"],
       },
       {
-        label: "pnpm --filter @pterosaurscannotfly/bdesign-react run check",
-        argv: [PNPM, "--filter", "@pterosaurscannotfly/bdesign-react", "run", "check"],
+        label: "pnpm --filter bdesign-react run check",
+        argv: [PNPM, "--filter", "bdesign-react", "run", "check"],
       },
     ],
   },
@@ -390,16 +390,16 @@ const FAST_RULES = [
     match: (rel) => rel.startsWith("packages/react/"),
     commands: () => [
       {
-        label: "pnpm --filter @pterosaurscannotfly/bdesign-react run check",
-        argv: [PNPM, "--filter", "@pterosaurscannotfly/bdesign-react", "run", "check"],
+        label: "pnpm --filter bdesign-react run check",
+        argv: [PNPM, "--filter", "bdesign-react", "run", "check"],
       },
       {
-        label: "pnpm --filter @pterosaurscannotfly/bdesign-react run test",
-        argv: [PNPM, "--filter", "@pterosaurscannotfly/bdesign-react", "run", "test"],
+        label: "pnpm --filter bdesign-react run test",
+        argv: [PNPM, "--filter", "bdesign-react", "run", "test"],
       },
       {
-        label: "pnpm --filter @pterosaurscannotfly/docs run check:translations",
-        argv: [PNPM, "--filter", "@pterosaurscannotfly/docs", "run", "check:translations"],
+        label: "pnpm --filter bdesign-docs run check:translations",
+        argv: [PNPM, "--filter", "bdesign-docs", "run", "check:translations"],
       },
       {
         label: "pnpm check:context",
@@ -413,16 +413,16 @@ const FAST_RULES = [
     match: (rel) => rel.startsWith("templates/"),
     commands: () => [
       {
-        label: "pnpm --filter @pterosaurscannotfly/bdesign-react run build",
-        argv: [PNPM, "--filter", "@pterosaurscannotfly/bdesign-react", "run", "build"],
+        label: "pnpm --filter bdesign-react run build",
+        argv: [PNPM, "--filter", "bdesign-react", "run", "build"],
       },
       {
-        label: "pnpm --filter @pterosaurscannotfly/template-ai-chat run check",
-        argv: [PNPM, "--filter", "@pterosaurscannotfly/template-ai-chat", "run", "check"],
+        label: "pnpm --filter bdesign-template-ai-chat run check",
+        argv: [PNPM, "--filter", "bdesign-template-ai-chat", "run", "check"],
       },
       {
-        label: "pnpm --filter @pterosaurscannotfly/template-ai-chat run test",
-        argv: [PNPM, "--filter", "@pterosaurscannotfly/template-ai-chat", "run", "test"],
+        label: "pnpm --filter bdesign-template-ai-chat run test",
+        argv: [PNPM, "--filter", "bdesign-template-ai-chat", "run", "test"],
       },
       {
         label: "pnpm check:context",
@@ -436,24 +436,24 @@ const FAST_RULES = [
     match: (rel) => rel.startsWith("apps/docs/"),
     commands: () => [
       {
-        label: "pnpm --filter @pterosaurscannotfly/docs run check",
-        argv: [PNPM, "--filter", "@pterosaurscannotfly/docs", "run", "check"],
+        label: "pnpm --filter bdesign-docs run check",
+        argv: [PNPM, "--filter", "bdesign-docs", "run", "check"],
       },
       {
-        label: "pnpm --filter @pterosaurscannotfly/docs run check:translations",
-        argv: [PNPM, "--filter", "@pterosaurscannotfly/docs", "run", "check:translations"],
+        label: "pnpm --filter bdesign-docs run check:translations",
+        argv: [PNPM, "--filter", "bdesign-docs", "run", "check:translations"],
       },
       {
-        label: "pnpm --filter @pterosaurscannotfly/docs run test:registry",
-        argv: [PNPM, "--filter", "@pterosaurscannotfly/docs", "run", "test:registry"],
+        label: "pnpm --filter bdesign-docs run test:registry",
+        argv: [PNPM, "--filter", "bdesign-docs", "run", "test:registry"],
       },
       {
-        label: "pnpm --filter @pterosaurscannotfly/docs run test:search",
-        argv: [PNPM, "--filter", "@pterosaurscannotfly/docs", "run", "test:search"],
+        label: "pnpm --filter bdesign-docs run test:search",
+        argv: [PNPM, "--filter", "bdesign-docs", "run", "test:search"],
       },
       {
-        label: "pnpm --filter @pterosaurscannotfly/docs run test:seo",
-        argv: [PNPM, "--filter", "@pterosaurscannotfly/docs", "run", "test:seo"],
+        label: "pnpm --filter bdesign-docs run test:seo",
+        argv: [PNPM, "--filter", "bdesign-docs", "run", "test:seo"],
       },
       {
         label: "pnpm check:context",

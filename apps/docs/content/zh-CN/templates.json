@@ -28,7 +28,7 @@
     ],
     "notesHeading": "实现方式",
     "notes": [
-      "应用是 templates/ai-chat 下的独立 Vite 项目，从包入口导入 @pterosaurscannotfly/bdesign-react。",
+      "应用是 templates/ai-chat 下的独立 Vite 项目，从包入口导入 bdesign-react。",
       "会话状态由 reducer、localStorage 和一个小的脚本化流式调度器组成，没有后端，也不发起网络请求。",
       "文档页用 iframe 嵌入构建后的静态应用，并通过 postMessage 同步主题与语言。",
       "token、KaTeX 字体、Shiki 着色与 Mermaid 主题变量都来自 bdesign 语义 token。"

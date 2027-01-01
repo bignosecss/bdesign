@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import tokens from "@pterosaurscannotfly/bdesign/tokens.json";
+import tokens from "bdesign-tokens/tokens.json";
 import { getUi } from "@/lib/content/ui";
 import { alternateOgLocaleByLocale, ogLocaleByLocale, type Locale } from "@/lib/i18n";
 import { siteUrl } from "@/lib/site";

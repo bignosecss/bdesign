@@ -176,7 +176,7 @@ const englishDemos = Object.fromEntries(
 );
 const entriesWithEn = entries.filter((entry) => englishDemos[entry.name]);
 
-const registrySource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannotfly/docs registry\` after changing component metadata.
+const registrySource = `// GENERATED FILE - run \`pnpm --filter bdesign-docs registry\` after changing component metadata.
 export type PropRow = {
   name: string;
   type: string;
@@ -210,7 +210,7 @@ export function getEntry(slug: string): RegistryEntry | undefined {
 }
 `;
 
-const demoMapSource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannotfly/docs registry\` after adding a component.
+const demoMapSource = `// GENERATED FILE - run \`pnpm --filter bdesign-docs registry\` after adding a component.
 "use client";
 
 import type { ComponentType } from "react";
@@ -228,7 +228,7 @@ ${entries
 };
 `;
 
-const demoMapEnSource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannotfly/docs registry\` after adding an English demo.
+const demoMapEnSource = `// GENERATED FILE - run \`pnpm --filter bdesign-docs registry\` after adding an English demo.
 "use client";
 
 import type { DemoModule } from "./demo-map";
@@ -244,7 +244,7 @@ ${entriesWithEn
 };
 `;
 
-const demoCodeEnSource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannotfly/docs registry\` after adding an English demo.
+const demoCodeEnSource = `// GENERATED FILE - run \`pnpm --filter bdesign-docs registry\` after adding an English demo.
 // English demo source when <Name>.demo.en.tsx exists; zh demo source fallback until then.
 export type DemoCodeBlock = { name: string; code: string };
 
@@ -255,7 +255,7 @@ export const demoCodeEn: Record<string, DemoCodeBlock[]> = ${JSON.stringify(
 )};
 `;
 
-const patternRegistrySource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannotfly/docs registry\` after changing pattern demos.
+const patternRegistrySource = `// GENERATED FILE - run \`pnpm --filter bdesign-docs registry\` after changing pattern demos.
 export type PatternDemoCode = { name: string; code: string };
 
 export const patternDemos: Record<string, PatternDemoCode[]> = ${JSON.stringify(patternEntries, null, 2)};
@@ -267,7 +267,7 @@ export function getPatternDemoCode(file: string, name: string): string {
 }
 `;
 
-const patternRegistryEnSource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannotfly/docs registry\` after adding an English pattern demo.
+const patternRegistryEnSource = `// GENERATED FILE - run \`pnpm --filter bdesign-docs registry\` after adding an English pattern demo.
 // English pattern demo code when <file>.demo.en.tsx exists; zh code fallback until then.
 export type PatternDemoCode = { name: string; code: string };
 
@@ -282,7 +282,7 @@ export function getPatternDemoCodeEn(file: string, name: string): string {
 
 const patternKey = (name) => name.replace(/\.demo\.tsx$/, "");
 const patternIdent = (key) => key.replace(/[^A-Za-z0-9_$]/g, "");
-const patternDemoMapSource = `// GENERATED FILE - run \`pnpm --filter @pterosaurscannotfly/docs registry\` after adding an English pattern demo.
+const patternDemoMapSource = `// GENERATED FILE - run \`pnpm --filter bdesign-docs registry\` after adding an English pattern demo.
 "use client";
 
 import type { ComponentType } from "react";
@@ -339,7 +339,7 @@ if (process.argv.includes("--check")) {
   });
   if (stale.length > 0) {
     console.error(`registry is stale: ${stale.map(([file]) => file).join(", ")}`);
-    console.error("run `pnpm --filter @pterosaurscannotfly/docs registry`");
+    console.error("run `pnpm --filter bdesign-docs registry`");
     process.exit(1);
   }
 } else {

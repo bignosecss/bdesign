@@ -1,7 +1,7 @@
 import { Button } from "@bdesign-react/Button";
 import { Heading } from "@bdesign-react/Heading";
 import { Text } from "@bdesign-react/Text";
-import tokens from "@pterosaurscannotfly/bdesign/tokens.json";
+import tokens from "bdesign-tokens/tokens.json";
 import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
 import { PrinciplesStory } from "@/components/principles-story";

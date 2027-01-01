@@ -21,7 +21,7 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      # templates/ai-chat typechecks against the built @pterosaurscannotfly/bdesign-react exports.
+      # templates/ai-chat typechecks against the built bdesign-react exports.
       - run: pnpm build
       - run: pnpm check
       - run: pnpm lint
@@ -83,7 +83,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             fonts-noto-cjk fonts-liberation fonts-dejavu-core fonts-dejavu-mono fonts-urw-base35
-          pnpm --filter @pterosaurscannotfly/docs exec playwright install --with-deps chromium
+          pnpm --filter bdesign-docs exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()

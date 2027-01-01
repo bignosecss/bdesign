@@ -133,16 +133,18 @@ export type { CardVariant };
 
 test("template import mapping keeps value imports and ignores type-only specifiers", () => {
   const source = `
-import { Chat, type ChatMessage, IconButton as Action } from "@pterosaurscannotfly/bdesign-react";
-import type { WorkLogStatus } from "@pterosaurscannotfly/bdesign-react";
+import { Chat, type ChatMessage, IconButton as Action } from "bdesign-react";
+import type { WorkLogStatus } from "bdesign-react";
 import {
   type PromptInputAttachment,
   Tooltip,
   TooltipTrigger,
-} from "@pterosaurscannotfly/bdesign-react";
+} from "bdesign-react";
 `;
-  assert.deepEqual(
-    [...namedImportsFromModule(source, "@pterosaurscannotfly/bdesign-react")].sort(),
-    ["Chat", "IconButton", "Tooltip", "TooltipTrigger"],
-  );
+  assert.deepEqual([...namedImportsFromModule(source, "bdesign-react")].sort(), [
+    "Chat",
+    "IconButton",
+    "Tooltip",
+    "TooltipTrigger",
+  ]);
 });

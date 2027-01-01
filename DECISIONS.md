@@ -1032,3 +1032,25 @@ loop, or a third consumer package needs shared pipelines.
   matching CI.
 - **Cost:** contributors on macOS or Windows cannot regenerate committed baselines with identical
   glyph metrics locally; they need the pinned Linux environment or CI artifacts.
+
+## D54 — Published packages move to unscoped `bdesign-tokens` and `bdesign-react` (2027-01-01)
+
+- **Choice:** the published npm packages are `bdesign-tokens` (tokens) and `bdesign-react`
+  (components), replacing `@pterosaurscannotfly/bdesign` and
+  `@pterosaurscannotfly/bdesign-react` and superseding the package-name part of D37. The private
+  workspace packages follow as `bdesign-docs` and `bdesign-template-ai-chat`. The `@bdesign`
+  shadcn registry alias is a `components.json` namespace, not an npm scope, and stays unchanged
+  (`shadcn add @bdesign/<slug>`). The old npm packages stay at their last published versions
+  and are deprecated after the first new-name publish.
+- **Alternative:** keep the long personal scope; publish under the personal `@bignosecss/*`
+  scope; take a different npm organization name such as `@bdesign-ui/*`; use unscoped `bdesign`
+  for the tokens package.
+- **Reason:** npm rejects `bdesign` as an organization name (an existing npm user or
+  organization owns it), so the planned `@bdesign` scope is unavailable. `bdesign-tokens` and
+  `bdesign-react` are free unscoped names that need no organization and keep the brand, and
+  the old names had no known external dependents at rename time. `bdesign` alone was avoided
+  because it collides with the private workspace root package name and may be held by the same
+  npm user that blocked the organization name.
+- **Cost:** no npm scope groups the two packages in registry listings; anyone who already
+  installed the old names gets no automatic redirect; docs, tests, example snippets and
+  registry output had to move together, and a future rename would face the same sweep.

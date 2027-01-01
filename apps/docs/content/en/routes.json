@@ -705,7 +705,7 @@
       "kind": "resource",
       "title": "CLI registry",
       "heading": "CLI registry",
-      "description": "bdesign ships both compiled npm packages and a shadcn source-copy registry; the CLI writes component source into the project while tokens always come from @pterosaurscannotfly/bdesign.",
+      "description": "bdesign ships both compiled npm packages and a shadcn source-copy registry; the CLI writes component source into the project while tokens always come from bdesign-tokens.",
       "navLabel": "CLI registry",
       "toc": [
         {

@@ -51,7 +51,7 @@
               "title": "Terminal"
             }
           ],
-          "after": "CLI 把组件写入配置的别名路径，安装 `@pterosaurscannotfly/bdesign`，并把 token CSS 的导入加入样式文件；token 本身不会复制。"
+          "after": "CLI 把组件写入配置的别名路径，安装 `bdesign-tokens`，并把 token CSS 的导入加入样式文件；token 本身不会复制。"
         },
         {
           "id": "render",
@@ -77,7 +77,7 @@
       "tab": "npm 包",
       "sectionTitle": "通过 npm 安装",
       "requirement": "需要 React 19 或更高版本。",
-      "intro": "适用于不使用 Tailwind 或偏好版本化编译 CSS 的应用。安装 `@pterosaurscannotfly/bdesign-react`；它依赖 `@pterosaurscannotfly/bdesign`，两者共享版本 v{version}。",
+      "intro": "适用于不使用 Tailwind 或偏好版本化编译 CSS 的应用。安装 `bdesign-react`；它依赖 `bdesign-tokens`，两者共享版本 v{version}。",
       "steps": [
         {
           "id": "install-package",
@@ -112,7 +112,7 @@
   },
   "usage": {
     "usageSourceCode": "import { Button } from \"@/components/ui/button\";\n\nexport function SaveButton() {\n  return <Button variant=\"filled\">保存</Button>;\n}",
-    "usageCode": "import \"@pterosaurscannotfly/bdesign-react/styles.css\";\nimport { Button, Field, Input } from \"@pterosaurscannotfly/bdesign-react\";\n\nexport function SaveForm() {\n  return (\n    <form>\n      <Field label=\"项目名称\" description=\"用于看板展示\">\n        <Input placeholder=\"例如：移动端改版\" />\n      </Field>\n      <Button variant=\"filled\">保存</Button>\n    </form>\n  );\n}"
+    "usageCode": "import \"bdesign-react/styles.css\";\nimport { Button, Field, Input } from \"bdesign-react\";\n\nexport function SaveForm() {\n  return (\n    <form>\n      <Field label=\"项目名称\" description=\"用于看板展示\">\n        <Input placeholder=\"例如：移动端改版\" />\n      </Field>\n      <Button variant=\"filled\">保存</Button>\n    </form>\n  );\n}"
   },
   "optional": {
     "heading": "可选",
@@ -120,7 +120,7 @@
       {
         "id": "tailwind",
         "title": "Tailwind 桥接",
-        "body": "在 `@import \"tailwindcss\"` 之后导入 `@pterosaurscannotfly/bdesign/tailwind.css`，把 DESIGN.md 的 token 映射到 Tailwind v4。shadcn CLI 会自动注入。",
+        "body": "在 `@import \"tailwindcss\"` 之后导入 `bdesign-tokens/tailwind.css`，把 DESIGN.md 的 token 映射到 Tailwind v4。shadcn CLI 会自动注入。",
         "code": {
           "key": "tailwind",
           "title": "app.css"

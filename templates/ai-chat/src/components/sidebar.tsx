@@ -13,7 +13,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@pterosaurscannotfly/bdesign-react";
+} from "bdesign-react";
 import { useState } from "react";
 import type { Copy } from "../i18n/messages";
 import type { Conversation } from "../model/types";

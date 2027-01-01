@@ -9,7 +9,7 @@ axonometric drawing (A). Four other directions sit beside it as prototypes.
 
 ```sh
 node apps/docs/lab/story-plates/server.mjs
-# or: pnpm --filter @pterosaurscannotfly/docs lab:story-plates
+# or: pnpm --filter bdesign-docs lab:story-plates
 ```
 
 Open <http://127.0.0.1:4317/lab/story-plates/>. The server binds to localhost,

@@ -1,10 +1,4 @@
-import {
-  IconButton,
-  SidebarRail,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@pterosaurscannotfly/bdesign-react";
+import { IconButton, SidebarRail, Tooltip, TooltipContent, TooltipTrigger } from "bdesign-react";
 import type { Copy } from "../i18n/messages";
 import { EditIcon, GearIcon, LogoIcon, PanelLeftIcon, SearchIcon } from "./icons";
 

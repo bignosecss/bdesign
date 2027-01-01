@@ -1,4 +1,4 @@
-// GENERATED FILE - run `pnpm --filter @pterosaurscannotfly/docs registry` after adding an English pattern demo.
+// GENERATED FILE - run `pnpm --filter bdesign-docs registry` after adding an English pattern demo.
 "use client";
 
 import type { ComponentType } from "react";

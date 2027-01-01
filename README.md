@@ -75,16 +75,16 @@ inside its own container.
 
 ## Packages
 
-| Package                                                | Contents                                                                  |
-| ------------------------------------------------------ | ------------------------------------------------------------------------- |
-| [`@pterosaurscannotfly/bdesign`](packages/tokens)      | Design tokens: `styles.css`, `tailwind.css`, `tokens.json`, `tokens.d.ts` |
-| [`@pterosaurscannotfly/bdesign-react`](packages/react) | React components, ESM + types + compiled `styles.css`                     |
-| [`@pterosaurscannotfly/docs`](apps/docs)               | Landing page and documentation site (private, not published)              |
+| Package                             | Contents                                                                  |
+| ----------------------------------- | ------------------------------------------------------------------------- |
+| [`bdesign-tokens`](packages/tokens) | Design tokens: `styles.css`, `tailwind.css`, `tokens.json`, `tokens.d.ts` |
+| [`bdesign-react`](packages/react)   | React components, ESM + types + compiled `styles.css`                     |
+| [`bdesign-docs`](apps/docs)         | Landing page and documentation site (private, not published)              |
 
 Both published packages share one version, currently 0.9.0, and are released together with
 Changesets. bdesign ships through two complementary channels: a shadcn-compatible source-copy
 registry under the `@bdesign` namespace and the compiled npm packages. Tokens stay a single npm
-dependency in both channels: the registry installs `@pterosaurscannotfly/bdesign` instead of copying
+dependency in both channels: the registry installs `bdesign-tokens` instead of copying
 token CSS.
 
 ## Quick start
@@ -118,7 +118,7 @@ pnpm dlx shadcn@latest add @bdesign/button
 ```
 
 The CLI writes source into your `components.json` aliases (defaults `@/components/ui/<slug>.tsx`
-and `@/lib/*.ts(x)`), which you own and can edit. It installs `@pterosaurscannotfly/bdesign` from
+and `@/lib/*.ts(x)`), which you own and can edit. It installs `bdesign-tokens` from
 npm and injects the token CSS imports, `md-state` and shared Chat styles into the CSS file
 configured in `components.json`; token CSS is never copied. The catalog is
 <https://bdesign.bignose.xyz/r/registry.json>, and the
@@ -128,17 +128,17 @@ and install command.
 ### Use the compiled npm package (alternative)
 
 ```bash
-pnpm add @pterosaurscannotfly/bdesign-react
+pnpm add bdesign-react
 ```
 
-`@pterosaurscannotfly/bdesign` (tokens) installs as its dependency. The compiled `styles.css`
+`bdesign-tokens` (tokens) installs as its dependency. The compiled `styles.css`
 includes the tokens and component utilities, so Tailwind is not required. If you want token
-utilities in your own code, import `@pterosaurscannotfly/bdesign/tailwind.css` after
+utilities in your own code, import `bdesign-tokens/tailwind.css` after
 `@import "tailwindcss"`.
 
 ```tsx
-import "@pterosaurscannotfly/bdesign-react/styles.css";
-import { Button, Field, Input } from "@pterosaurscannotfly/bdesign-react";
+import "bdesign-react/styles.css";
+import { Button, Field, Input } from "bdesign-react";
 
 export function SaveForm() {
   return (
@@ -194,7 +194,7 @@ DESIGN.md
   docs site (Next.js static export, generated from meta + tokens)
     └─ /r/*.json     @bdesign shadcn registry (source-copy items + catalog)
         ↓
-  Changesets fixed group  →  pnpm publish  →  @pterosaurscannotfly/bdesign + bdesign-react
+  Changesets fixed group  →  pnpm publish  →  bdesign-tokens + bdesign-react
 ```
 
 `check.mjs` regenerates every output in memory and compares it with disk. It also enforces
@@ -226,7 +226,7 @@ packages together and publishes them with `pnpm publish`; a bare `npm publish` d
 A component is a directory under `packages/react/src/components/` containing its implementation,
 `meta.json`, demo and English demo sibling, test and index. Add the directory, export it from
 `packages/react/src/index.ts`, add its docs route link to both README component tables, run
-`pnpm --filter @pterosaurscannotfly/docs registry` and `pnpm verify:fast` before committing, then
+`pnpm --filter bdesign-docs registry` and `pnpm verify:fast` before committing, then
 `pnpm docs:build`. If you change a token, edit `DESIGN.md` and run `pnpm build`; never edit
 generated files.
 
@@ -234,7 +234,7 @@ Visual tests run Playwright's bundled Chromium on Linux; committed baselines use
 `*-chromium.png` naming and target Ubuntu 24.04 with `fonts-noto-cjk`, `fonts-liberation`,
 `fonts-dejavu-core`, `fonts-dejavu-mono` and `fonts-urw-base35`, matching the CI visual job.
 After `pnpm build && pnpm docs:build`, update them with
-`pnpm --filter @pterosaurscannotfly/docs exec playwright test e2e/visual.spec.ts --update-snapshots`.
+`pnpm --filter bdesign-docs exec playwright test e2e/visual.spec.ts --update-snapshots`.
 For fast local feedback after docs changes, `pnpm test:e2e:smoke` runs the tagged smoke subset
 against the exported site; full `pnpm test:e2e` remains the CI merge gate.
 

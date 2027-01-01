@@ -15,7 +15,7 @@ import {
   TooltipTrigger,
   WorkLog,
   type WorkLogStatus,
-} from "@pterosaurscannotfly/bdesign-react";
+} from "bdesign-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Copy } from "../i18n/messages";
 import { buildRailItems, resolveActiveRailIndex, resolveTranscriptTopInset } from "../model/rail";

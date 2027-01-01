@@ -1,13 +1,13 @@
 # Templates
 
-Standalone example apps built with `@pterosaurscannotfly/bdesign-react`. Each template is its own
+Standalone example apps built with `bdesign-react`. Each template is its own
 pnpm workspace project under `templates/<slug>`, builds to a static bundle and is embedded in the
 docs site so it can be previewed and tried without leaving `bdesign.bignose.xyz`.
 
 ## Conventions
 
-- A template imports the published package entry (`@pterosaurscannotfly/bdesign-react` and
-  `@pterosaurscannotfly/bdesign/tailwind.css`), never the docs `@bdesign-react/*` source aliases.
+- A template imports the published package entry (`bdesign-react` and
+  `bdesign-tokens/tailwind.css`), never the docs `@bdesign-react/*` source aliases.
   That is what validates exports, types, compiled styles and dependency metadata.
 - Each template owns its `package.json`, `tsconfig.json`, build config, `styles.css`, tests and
   `README.md`; it does not import anything from `apps/docs`.

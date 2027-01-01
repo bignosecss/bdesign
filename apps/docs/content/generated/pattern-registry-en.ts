@@ -1,4 +1,4 @@
-// GENERATED FILE - run `pnpm --filter @pterosaurscannotfly/docs registry` after adding an English pattern demo.
+// GENERATED FILE - run `pnpm --filter bdesign-docs registry` after adding an English pattern demo.
 // English pattern demo code when <file>.demo.en.tsx exists; zh code fallback until then.
 export type PatternDemoCode = { name: string; code: string };
 
