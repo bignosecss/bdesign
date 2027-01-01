@@ -478,13 +478,14 @@ const FAST_RULES = [
     commands: (paths) => [
       {
         label:
-          "node --test scripts/check-context.test.mjs scripts/check-copy-contract.test.mjs scripts/verify.test.mjs tools/eslint-plugin-bdesign/rules.test.mjs",
+          "node --test scripts/check-context.test.mjs scripts/check-copy-contract.test.mjs scripts/verify.test.mjs scripts/growth/logs.test.mjs tools/eslint-plugin-bdesign/rules.test.mjs",
         argv: [
           process.execPath,
           "--test",
           "scripts/check-context.test.mjs",
           "scripts/check-copy-contract.test.mjs",
           "scripts/verify.test.mjs",
+          "scripts/growth/logs.test.mjs",
           "tools/eslint-plugin-bdesign/rules.test.mjs",
         ],
       },
