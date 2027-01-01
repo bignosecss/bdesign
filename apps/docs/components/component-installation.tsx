@@ -37,10 +37,12 @@ function CommandRow({
   code,
   ariaLabel,
   marker,
+  manager,
 }: {
   code: string;
   ariaLabel: string;
   marker: "cli" | "deps";
+  manager: PackageManager;
 }) {
   const ui = getUi(useLocale());
   return (
@@ -55,7 +57,12 @@ function CommandRow({
       >
         {code}
       </code>
-      <CopyButton text={code} label={ui.installation.copy} ariaLabel={ariaLabel} />
+      <CopyButton
+        text={code}
+        label={ui.installation.copy}
+        ariaLabel={ariaLabel}
+        track={{ event: "copy-install", data: { command: marker, manager } }}
+      />
     </div>
   );
 }
@@ -225,6 +232,7 @@ export function ComponentInstallation({
               code={cliCommands[manager]}
               ariaLabel={formatMessage(ui.installation.copyCli, { name })}
               marker="cli"
+              manager={manager}
             />
           </div>
         </TabsContent>
@@ -238,6 +246,7 @@ export function ComponentInstallation({
                 code={dependencyCommands[manager]}
                 ariaLabel={formatMessage(ui.installation.copyDependencies, { name })}
                 marker="deps"
+                manager={manager}
               />
             </div>
             <div className="flex flex-col gap-3">

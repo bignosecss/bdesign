@@ -50,6 +50,7 @@ function StepCode({
       code={block.code}
       title={codeRef.title}
       copyLabel={`${codeRef.title} · ${stepLabel}`}
+      track={{ event: "copy-install", data: { step: codeRef.key } }}
     />
   );
 }

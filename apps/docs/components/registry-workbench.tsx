@@ -72,7 +72,11 @@ function CommandRow({
       >
         {code}
       </code>
-      <CopyButton text={code} ariaLabel={formatMessage(copyCommandAria, { name })} />
+      <CopyButton
+        text={code}
+        ariaLabel={formatMessage(copyCommandAria, { name })}
+        track={{ event: "copy-install", data: { command: "registry", component: name } }}
+      />
     </div>
   );
 }
