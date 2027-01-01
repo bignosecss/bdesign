@@ -115,169 +115,49 @@
       }
     ]
   },
-  "promptComposer": {
-    "label": "提示词输入区",
-    "badge": "AI 场景",
-    "linkLabel": "Prompt 文档 →",
-    "input": {
-      "label": "消息",
-      "placeholder": "继续提问…",
-      "submitLabel": "发送",
-      "stopLabel": "停止生成",
-      "keyboardHint": "按 Enter 发送，Shift+Enter 换行。",
-      "addAttachmentLabel": "添加附件"
+  "changeReview": {
+    "label": "变更审查",
+    "linkLabel": "Diff 文档 →",
+    "title": "同步重试",
+    "meta": "4 个文件 · +28 −36",
+    "filesLabel": "变更文件",
+    "diffLabel": "变更：{path}",
+    "testsLabel": "同步测试",
+    "testsHeading": "测试",
+    "rerun": "重新运行",
+    "running": "运行中…",
+    "failure": "预期 “已保存”\n实际 “同步失败”",
+    "fileStatus": {
+      "added": "新增",
+      "modified": "修改",
+      "removed": "删除"
     },
-    "context": {
-      "label": "上下文用量",
-      "title": "上下文",
-      "usageLabel": "上下文用量",
-      "breakdownLabel": "token 分类",
-      "used": 97000,
-      "limit": 128000,
-      "items": [
-        {
-          "id": "system",
-          "label": "系统提示词",
-          "tokens": 4200
-        },
-        {
-          "id": "tools",
-          "label": "工具",
-          "tokens": 6800
-        },
-        {
-          "id": "messages",
-          "label": "消息",
-          "tokens": 74200
-        },
-        {
-          "id": "attachments",
-          "label": "附件",
-          "tokens": 11800
-        }
-      ]
+    "diffLabels": {
+      "added": "新增",
+      "removed": "删除"
     },
-    "selector": {
-      "label": "模型与强度",
-      "modelLabel": "模型",
-      "effortLabel": "推理强度",
-      "models": [
-        {
-          "id": "wrenfield-2",
-          "label": "Wrenfield 2"
-        },
-        {
-          "id": "wrenfield-1",
-          "label": "Wrenfield 1"
-        }
-      ],
-      "efforts": [
-        {
-          "id": "low",
-          "label": "低"
-        },
-        {
-          "id": "medium",
-          "label": "中"
-        },
-        {
-          "id": "high",
-          "label": "高"
-        }
-      ]
+    "testStatus": {
+      "passed": "通过",
+      "failed": "失败",
+      "skipped": "跳过",
+      "running": "运行中",
+      "queued": "排队中"
     },
-    "attachments": [
-      {
-        "id": "brief",
-        "label": "brief.pdf"
-      },
-      {
-        "id": "notes",
-        "label": "notes.md"
-      },
-      {
-        "id": "data",
-        "label": "data.csv"
-      }
-    ],
-    "turns": [
-      {
-        "id": "angle",
-        "user": "发布邮件应该以哪个角度开场？",
-        "assistant": "以 **寒冷天气下的续航** 开场——约 40% 的买家提问围绕它。"
-      },
-      {
-        "id": "outline",
-        "user": "把它整理成三部分大纲。",
-        "assistant": "1. 寒冷天气续航\n2. 真实充电时长\n3. 耗电的五个习惯"
-      },
-      {
-        "id": "draft",
-        "user": "用附件里的 brief 来写开头。",
-        "files": ["brief.pdf"],
-        "assistant": "已根据 brief.pdf 起草开头，等你审阅。"
-      },
-      {
-        "id": "subject",
-        "user": "精简主题行。",
-        "assistant": "**更温暖的骑行，从这里开始**——发布周 8 折。"
-      },
-      {
-        "id": "comparison",
-        "user": "加入充电时长对比。",
-        "assistant": "充电对比：\n\n1. 标准充电——4.5 小时\n2. 快充——90 分钟\n3. 低温快充——110 分钟"
-      },
-      {
-        "id": "fast-charge",
-        "user": "在开头提到 90 分钟快充。",
-        "assistant": "已在开头段落补充：**90 分钟快充**，紧邻寒冷天气续航的卖点。"
-      },
-      {
-        "id": "tone",
-        "user": "语气再平静一些。",
-        "assistant": "改成更平静、更事实的语气：**续航稳定，充电迅速，减少规划焦虑。**"
-      },
-      {
-        "id": "subject-lines",
-        "user": "给我三个主题行建议。",
-        "assistant": "1. **更温暖的骑行，从这里开始**\n2. **发布周 8 折**\n3. **寒冷天气续航，实测数据**",
-        "work": {
-          "title": "已完成，用时 2 秒",
-          "meta": "1 步",
-          "step": "已核对发布简报"
-        }
-      }
-    ],
-    "suggestions": [
-      {
-        "id": "subject",
-        "label": "更短的主题行",
-        "prompt": "把主题行缩短到五个词。",
-        "reply": "**更温暖的骑行，8 折优惠**——五个词直接说利益点。"
-      },
-      {
-        "id": "charging",
-        "label": "对比充电时长",
-        "prompt": "对比三款电芯的充电时长。",
-        "reply": "充电对比：\n\n1. 标准充电——4.5 小时\n2. 快充——90 分钟\n3. 低温快充——110 分钟"
-      },
-      {
-        "id": "discount",
-        "label": "首行突出发布优惠",
-        "prompt": "把发布周 8 折写进第一行。",
-        "reply": "首行直接给出优惠：**发布周 8 折**。"
-      }
-    ],
-    "replies": {
-      "withFiles": "已读取 {files}，使用 **{model} · {effort}**。可以开始起草了。",
-      "fallback": "已用 **{model} · {effort}** 起草。告诉我你想展开哪个角度。"
+    "checkState": {
+      "failing": "1 项失败",
+      "checking": "检查中",
+      "passed": "检查通过"
     },
-    "conversationLabel": "输入区对话",
-    "assistantLabel": "助手回答",
-    "railLabel": "对话消息迷你地图",
-    "suggestionsLabel": "后续建议",
-    "attachmentOnly": "仅附件",
-    "copyActionLabel": "复制回答",
-    "jumpLabel": "跳到最新"
+    "summary": {
+      "failed": "通过 2 · 失败 1 · 跳过 1",
+      "running": "正在运行 4 项检查…",
+      "passed": "通过 3 · 跳过 1"
+    },
+    "testNames": {
+      "retry": "重试失败的请求",
+      "banner": "渲染同步提示条",
+      "empty": "空闲时隐藏提示条",
+      "queue": "将后续消息排队"
+    }
   }
 }

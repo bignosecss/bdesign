@@ -23,7 +23,7 @@ const CARD_LINKS = [
   ["Button docs →", "/docs/components/button/"],
   ["Field docs →", "/docs/components/field/"],
   ["Dialog docs →", "/docs/components/dialog/"],
-  ["Prompt docs →", "/docs/components/prompt-input/"],
+  ["Diff docs →", "/docs/components/diff/"],
   ["Tabs docs →", "/docs/components/tabs/"],
   ["Avatar docs →", "/docs/components/avatar/"],
 ] as const;
@@ -244,106 +244,28 @@ test.describe("landing page", () => {
     await page.emulateMedia({ colorScheme: "light" });
     await waitForScheme(page, "light");
 
-    // Prompt composer: suggestions, attachments, context, model and send.
-    const prompt = showcase.locator('[data-showcase="prompt-composer"]');
-    await expect(prompt.getByRole("button", { name: "Shorter subject line" })).toBeVisible();
-    await prompt.getByRole("button", { name: "Add attachment" }).click();
-    await expect(prompt.getByText("notes.md", { exact: true })).toBeVisible();
-    await prompt.getByRole("button", { name: "Remove notes.md" }).click();
-    await expect(prompt.getByText("notes.md", { exact: true })).toHaveCount(0);
-    await prompt.getByRole("button", { name: "Shorter subject line" }).click();
-    await expect(prompt.getByText("Shorten the subject line to five words.")).toHaveCount(1);
-    await expect(
-      prompt.getByText("Warmer rides, 20% off — five words that lead with the benefit."),
-    ).toHaveCount(1);
-
-    // The compact two-column card drops the optional Context chip so the toolbar never
-    // crowds the send button; the single-column card keeps it. Widen the card to cover it.
-    const contextTrigger = prompt.locator('button[aria-label="Context usage: 76%"]');
-    await expect(contextTrigger).toBeHidden();
-    await page.setViewportSize({ width: 1024, height: 900 });
-    await expect(prompt.getByRole("button", { name: "Context usage: 76%" })).toBeVisible();
-    const contextButton = prompt.getByRole("button", { name: "Context usage: 76%" });
-    await expect(contextButton).toHaveClass(/h-10/);
-    await contextButton.hover();
-    await expect(page.getByRole("list", { name: "Token breakdown" })).toBeVisible();
-    await expect(page.getByText("97,000 / 128,000 tokens")).toBeVisible();
-    await page.mouse.move(4, 4);
-    await expect(page.getByRole("list", { name: "Token breakdown" })).toBeHidden();
-
-    const modelTrigger = prompt.getByRole("button", {
-      name: "Model and effort: Wrenfield 2 · Medium",
-    });
-    await expect(modelTrigger).toHaveClass(/h-10/);
-    await modelTrigger.click();
-    const modelMenu = page.getByRole("menu", { name: "Model and effort" });
-    await modelMenu.getByRole("menuitemradio", { name: "Wrenfield 1", exact: true }).click();
-    await modelMenu.getByRole("menuitemradio", { name: "High", exact: true }).click();
-    await page.keyboard.press("Escape");
-    await expect(
-      prompt.getByRole("button", { name: "Model and effort: Wrenfield 1 · High" }),
-    ).toBeVisible();
-
-    await prompt.getByRole("textbox", { name: "Message" }).fill("hey jude");
-    await prompt.getByRole("button", { name: "Send" }).click();
-    await expect(prompt.getByText("hey jude", { exact: true })).toBeVisible();
-    await expect(
-      prompt.getByText("Drafted with Wrenfield 1 · High. Tell me which angle to expand."),
-    ).toHaveCount(1);
-
-    // The compact showcase card has no message rail: the rail stays on the
-    // Chat pattern pages and the template, so the composer keeps its width here.
-    await expect(prompt.locator("[data-message-rail-group]")).toHaveCount(0);
-  });
-
-  test("prompt composer folds work, exposes actions and stays pinned when growing", async ({
-    page,
-  }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
-    const prompt = page.locator('[data-showcase="prompt-composer"]');
-    const transcript = prompt.locator('[role="region"]');
-    const remaining = () =>
-      transcript.evaluate((node) => node.scrollHeight - node.scrollTop - node.clientHeight);
-    await expect.poll(remaining).toBeLessThanOrEqual(2);
-
-    const workLog = prompt.getByRole("button", { name: /Worked for 2s/ });
-    await expect(workLog).toHaveAttribute("aria-expanded", "false");
-    await workLog.click();
-    await expect(workLog).toHaveAttribute("aria-expanded", "true");
-    await expect(prompt).toContainText("Checked the launch brief");
-
-    const lastAssistant = prompt.locator('[data-from="assistant"]').last();
-    await lastAssistant.hover();
-    const copy = lastAssistant.getByRole("button", { name: "Copy answer" });
-    await expect(copy).toBeVisible();
-    await copy.hover();
-    await expect(page.getByRole("tooltip")).toHaveText("Copy");
-    await page.mouse.move(4, 4);
-
-    // Hovering the action row can scroll a clipped message into view; return to
-    // the tail so this check isolates the composer-growth re-pin behavior.
-    await transcript.evaluate((node) => {
-      node.scrollTop = node.scrollHeight;
-      node.dispatchEvent(new Event("scroll"));
-    });
-    await expect.poll(remaining).toBeLessThanOrEqual(2);
-
-    const textarea = prompt.getByRole("textbox", { name: "Message" });
-    await textarea.fill(Array.from({ length: 12 }, (_, index) => `Line ${index + 1}`).join("\n"));
-    await expect(prompt.locator('[data-part="shell"]')).toHaveAttribute("data-multiline", "true");
-    await expect.poll(remaining).toBeLessThanOrEqual(2);
-    const clearance = await prompt.evaluate((node) => {
-      const region = node.querySelector('[role="region"]') as HTMLElement;
-      const shell = node.querySelector('[data-part="shell"]') as HTMLElement;
-      const messages = node.querySelectorAll("[data-rail-message]");
-      const last = messages[messages.length - 1] as HTMLElement;
-      return {
-        remaining: region.scrollHeight - region.scrollTop - region.clientHeight,
-        gap: shell.getBoundingClientRect().top - last.getBoundingClientRect().bottom,
-      };
-    });
-    expect(clearance.remaining).toBeLessThanOrEqual(2);
-    expect(clearance.gap).toBeGreaterThanOrEqual(0);
+    // Change review: selecting a file swaps the diff; rerunning checks settles to passed.
+    const change = showcase.locator('[data-showcase="change-review"]');
+    await expect(change.locator("[data-diff-path]")).toHaveText("src/lib/sync.ts");
+    await expect(change.locator('[data-file-change="test"]')).toHaveAttribute(
+      "data-change-status",
+      "added",
+    );
+    await expect(change.getByText("Expected “Saved”", { exact: false })).toBeVisible();
+    await change.locator('[data-file-change="test"]').click();
+    await expect(change.locator("[data-diff-path]")).toHaveText("src/lib/sync.test.ts");
+    await expect(change.locator('[data-diff-line="added"]')).toHaveCount(8);
+    await change.locator('[data-file-change="legacy"]').click();
+    await expect(change.locator("[data-diff-path]")).toHaveText("src/lib/legacy-sync.ts");
+    await expect(change.locator('[data-diff-line="removed"]')).toHaveCount(5);
+    await expect(change.getByRole("status")).toHaveText("1 failing");
+    await change.getByRole("button", { name: "Rerun", exact: true }).click();
+    await expect(change.getByRole("button", { name: "Running…", exact: true })).toBeDisabled();
+    await expect(change.getByRole("status")).toHaveText("Checking");
+    await expect(change.getByRole("status")).toHaveText("Checks passed");
+    await expect(change.getByRole("button", { name: "Rerun", exact: true })).toBeEnabled();
+    await expect(change.getByText("3 passed · 1 skipped", { exact: true })).toBeVisible();
+    await expect(change.getByText("Expected “Saved”", { exact: false })).toHaveCount(0);
   });
 
   test("token swatches copy CSS variables and show feedback", async ({ page, context }) => {
@@ -482,13 +404,18 @@ test.describe("Chinese landing page", () => {
     await expect(firstLink).toBeVisible();
     await expect(main.locator('a[href^="/docs/"]')).toHaveCount(0);
 
-    const composer = page.locator('[data-showcase="prompt-composer"]');
-    await expect(composer.getByRole("button", { name: "更短的主题行" })).toBeVisible();
-    // 紧凑的两列卡片省略可选的 Context 芯片；单列宽卡片保留它。
-    await expect(composer.locator('button[aria-label="上下文用量: 76%"]')).toBeHidden();
-    await page.setViewportSize({ width: 1024, height: 900 });
-    await expect(composer.getByRole("button", { name: "上下文用量: 76%" })).toBeVisible();
-    await expect(composer.getByRole("button", { name: /模型与强度/ })).toBeVisible();
+    const change = page.locator('[data-showcase="change-review"]');
+    await expect(change.getByRole("link", { name: "Diff 文档 →" })).toHaveAttribute(
+      "href",
+      "/zh/docs/components/diff/",
+    );
+    await expect(change.getByText("同步重试", { exact: true })).toBeVisible();
+    await expect(change.locator('[data-file-change="test"]')).toContainText("新增");
+    await change.locator('[data-file-change="legacy"]').click();
+    await expect(change.locator("[data-diff-path]")).toHaveText("src/lib/legacy-sync.ts");
+    await change.getByRole("button", { name: "重新运行", exact: true }).click();
+    await expect(change.getByRole("button", { name: "运行中…", exact: true })).toBeDisabled();
+    await expect(change.getByRole("status")).toHaveText("检查通过");
   });
 });
 
@@ -517,98 +444,36 @@ test.describe("landing mobile", () => {
 test.describe("landing mobile touch", () => {
   test.use({ viewport: { width: 409, height: 900 }, hasTouch: true, isMobile: true });
 
-  test("prompt composer keeps toolbar controls visible and stacks clear of the transcript", async ({
+  test("change review stacks changed files, diff and checks on a narrow touch screen", async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "networkidle" });
-    const prompt = page.locator('[data-showcase="prompt-composer"]');
-    await prompt.scrollIntoViewIfNeeded();
-    await expect(prompt.getByRole("button", { name: "Shorter subject line" })).toBeVisible();
+    const change = page.locator('[data-showcase="change-review"]');
+    await change.scrollIntoViewIfNeeded();
+    await change.locator('[data-file-change="test"]').tap();
+    await expect(change.locator("[data-diff-path]")).toHaveText("src/lib/sync.test.ts");
+    await change.getByRole("button", { name: "Rerun", exact: true }).tap();
+    await expect(change.getByRole("status")).toHaveText("Checks passed");
 
-    const readGeometry = () =>
-      prompt.evaluate((tile) => {
-        const region = tile.querySelector<HTMLElement>('[role="region"]');
-        const shell = tile.querySelector<HTMLElement>('[data-part="shell"]');
-        const toolbar = shell?.querySelector<HTMLElement>(".overflow-x-auto");
-        const attach = tile.querySelector<HTMLElement>('button[aria-label="Add attachment"]');
-        const icon = attach?.querySelector("svg");
-        const suggestion = [...tile.querySelectorAll("button")].find(
-          (button) => button.textContent?.trim() === "Shorter subject line",
-        );
-        const lane = tile.querySelector<HTMLElement>('[data-part="composer-lane"]');
-        const rail = tile.querySelector<HTMLElement>("[data-message-rail-group]");
-        const scroller = region?.firstElementChild?.firstElementChild;
-        if (!region || !shell || !toolbar || !attach || !icon || !suggestion) return null;
-        const rect = (node: Element) => {
-          const box = node.getBoundingClientRect();
-          return {
-            top: box.top,
-            bottom: box.bottom,
-            left: box.left,
-            right: box.right,
-            width: box.width,
-          };
-        };
-        return {
-          region: rect(region),
-          shell: rect(shell),
-          toolbar: rect(toolbar),
-          attach: rect(attach),
-          icon: rect(icon),
-          suggestion: rect(suggestion),
-          lanePosition: lane ? getComputedStyle(lane).position : null,
-          railDisplay: rail ? getComputedStyle(rail).display : null,
-          scrollerPaddingLeft: scroller ? getComputedStyle(scroller).paddingLeft : null,
-          scrollTop: region.scrollTop,
-          scrollHeight: region.scrollHeight,
-          clientHeight: region.clientHeight,
-          coarse: matchMedia("(pointer: coarse)").matches,
-          pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        };
-      });
-
-    const geometry = await readGeometry();
-    expect(geometry).not.toBeNull();
-    if (!geometry) return;
-    expect(geometry.coarse).toBe(true);
-    // The compact showcase card carries no message rail, so no rail gutter is reserved and the
-    // transcript keeps the same inset on both sides.
-    expect(geometry.railDisplay).toBeNull();
-    expect(geometry.scrollerPaddingLeft).toBe("20px");
-    // On coarse pointers the composer stacks under the transcript instead
-    // of letting a touch-scrolled message pass under the overlay lane.
-    expect(geometry.lanePosition).toBeNull();
-    expect(geometry.shell.top).toBeGreaterThanOrEqual(geometry.region.bottom - 0.5);
-    // The toolbar keeps room for its 40px control and the paperclip icon is not clipped.
-    expect(geometry.toolbar.width).toBeGreaterThanOrEqual(40 - 0.5);
-    expect(geometry.attach.width).toBeGreaterThanOrEqual(40 - 0.5);
-    expect(geometry.attach.right).toBeLessThanOrEqual(geometry.shell.right + 0.5);
-    expect(geometry.icon.left).toBeGreaterThanOrEqual(geometry.toolbar.left - 0.5);
-    expect(geometry.icon.right).toBeLessThanOrEqual(geometry.toolbar.right + 0.5);
-    // The first view starts at the newest turn and the suggestions sit above the composer.
-    expect(geometry.scrollTop + geometry.clientHeight).toBeGreaterThanOrEqual(
-      geometry.scrollHeight - 2,
-    );
-    expect(geometry.suggestion.top).toBeGreaterThanOrEqual(geometry.region.top - 0.5);
-    expect(geometry.suggestion.bottom).toBeLessThanOrEqual(geometry.region.bottom + 0.5);
-    expect(geometry.pageOverflow).toBeLessThanOrEqual(0);
-
-    // Scrolling the transcript back to the top never puts content under the composer.
-    const afterScroll = await prompt.evaluate((tile) => {
-      const region = tile.querySelector<HTMLElement>('[role="region"]');
-      const shell = tile.querySelector<HTMLElement>('[data-part="shell"]');
-      if (!region || !shell) return null;
-      region.scrollTop = 0;
+    const geometry = await change.evaluate((tile) => {
+      const tree = tile.querySelector("[data-file-tree]")?.getBoundingClientRect();
+      const diff = tile.querySelector("[data-diff]")?.getBoundingClientRect();
+      const tests = tile.querySelector("[data-test-results]")?.getBoundingClientRect();
+      if (!tree || !diff || !tests) return null;
       return {
-        shellTop: shell.getBoundingClientRect().top,
-        regionBottom: region.getBoundingClientRect().bottom,
-        scrollTop: region.scrollTop,
+        treeBottom: tree.bottom,
+        diffTop: diff.top,
+        diffBottom: diff.bottom,
+        testsTop: tests.top,
+        pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
     });
-    expect(afterScroll).not.toBeNull();
-    if (!afterScroll) return;
-    expect(afterScroll.scrollTop).toBe(0);
-    expect(afterScroll.shellTop).toBeGreaterThanOrEqual(afterScroll.regionBottom - 0.5);
+    expect(geometry).not.toBeNull();
+    if (!geometry) return;
+    // Single column: the file tree sits above the diff, and checks sit below it.
+    expect(geometry.diffTop).toBeGreaterThanOrEqual(geometry.treeBottom - 0.5);
+    expect(geometry.testsTop).toBeGreaterThanOrEqual(geometry.diffBottom - 0.5);
+    expect(geometry.pageOverflow).toBeLessThanOrEqual(0);
   });
 });
 
@@ -620,48 +485,15 @@ test.describe("landing first paint without JavaScript", () => {
     javaScriptEnabled: false,
   });
 
-  test("server-rendered overlay composer stays in flow and keeps the toolbar visible", async ({
-    page,
-  }) => {
+  test("server-rendered change review shows files, diff and checks", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
-    const prompt = page.locator('[data-showcase="prompt-composer"]');
-    await prompt.scrollIntoViewIfNeeded();
-
-    const geometry = await prompt.evaluate((tile) => {
-      const region = tile.querySelector<HTMLElement>('[role="region"]');
-      const shell = tile.querySelector<HTMLElement>('[data-part="shell"]');
-      const toolbar = shell?.querySelector<HTMLElement>(".overflow-x-auto");
-      const icon = tile.querySelector<HTMLElement>('button[aria-label="Add attachment"] svg');
-      const suggestion = [...tile.querySelectorAll("button")].find(
-        (button) => button.textContent?.trim() === "Shorter subject line",
-      );
-      if (!region || !shell || !toolbar || !icon || !suggestion) return null;
-      const rect = (node: Element) => {
-        const box = node.getBoundingClientRect();
-        return { top: box.top, bottom: box.bottom, left: box.left, right: box.right };
-      };
-      return {
-        region: rect(region),
-        shell: rect(shell),
-        toolbar: rect(toolbar),
-        icon: rect(icon),
-        suggestion: rect(suggestion),
-        scrollTop: region.scrollTop,
-        scrollHeight: region.scrollHeight,
-        clientHeight: region.clientHeight,
-      };
-    });
-
-    expect(geometry).not.toBeNull();
-    if (!geometry) return;
-    expect(geometry.shell.top).toBeGreaterThanOrEqual(geometry.region.bottom - 0.5);
-    expect(geometry.icon.left).toBeGreaterThanOrEqual(geometry.toolbar.left - 0.5);
-    expect(geometry.icon.right).toBeLessThanOrEqual(geometry.toolbar.right + 0.5);
-    // `scroll-initial-target` brings the last block into view during initial layout without JS.
-    expect(geometry.scrollTop + geometry.clientHeight).toBeGreaterThanOrEqual(
-      geometry.scrollHeight - 2,
-    );
-    expect(geometry.suggestion.top).toBeGreaterThanOrEqual(geometry.region.top - 0.5);
-    expect(geometry.suggestion.bottom).toBeLessThanOrEqual(geometry.region.bottom + 0.5);
+    const change = page.locator('[data-showcase="change-review"]');
+    await change.scrollIntoViewIfNeeded();
+    await expect(change.locator("[data-file-change]")).toHaveCount(4);
+    await expect(change.locator("[data-diff-path]")).toHaveText("src/lib/sync.ts");
+    await expect(change.locator("[data-diff-line]")).toHaveCount(9);
+    await expect(change.locator("[data-test-result]")).toHaveCount(4);
+    await expect(change.getByRole("button", { name: "Rerun", exact: true })).toBeVisible();
+    await expect(change.getByText("Expected “Saved”", { exact: false })).toBeVisible();
   });
 });

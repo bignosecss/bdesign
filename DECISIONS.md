@@ -1085,3 +1085,27 @@ loop, or a third consumer package needs shared pipelines.
   baselines depend on the live app; screenshots still need recapturing when tokens or the
   template change; removing the showcase heading drops a Markdown heading from the home
   endpoint.
+
+## D56 — Landing showcase swaps the prompt composer for a change review workbench (2027-01-01)
+
+- **Choice:** the `Live components` showcase keeps its two-column bento, `ShowcaseTile`
+  chrome and six existing cards, and replaces the `Prompt composer` card with a
+  `ChangeReviewCard` (slot `change-review`) built from `FileTree`, `Diff`, `TestResults`,
+  `Badge` and `Button`. Selecting a changed file swaps the unified diff; `Rerun` moves the
+  four checks from one failure through `Checking` to `Checks passed`. The card keeps the
+  original 30rem content height on desktop, stacks file tree, diff and checks on narrow
+  screens, and localizes every label, status and test string through `showcase.json`
+  (en and zh-CN). The prompt composer showcase card and its content block are removed.
+- **Alternative:** keep the prompt composer card; replace the whole showcase with a Role
+  Console concept; tabbed (`Focus`) or inline-accordion (`Stack`) change review layouts; a
+  layout-only polish of the original seven cards.
+- **Reason:** the live AI Chat template directly above already demonstrates the chat
+  transcript, suggestions, model selector and composer, so the old card repeated the
+  largest idea on the page. A file tree, unified diff and test results show a different
+  slice of bdesign's conversation and agent components with one compact, playable scene,
+  and the six remaining cards keep the original showcase rhythm intact.
+- **Cost:** the prompt composer is no longer demonstrated on the landing page (the template
+  and docs still cover it); the file tree, diff and test list add localized content that
+  must stay in sync across en and zh-CN; the stacked mobile card is taller than the fixed
+  desktop slot, and the diff pane scrolls horizontally on narrow screens; visual baselines
+  and landing e2e assertions move to the new card.
