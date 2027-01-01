@@ -74,6 +74,39 @@ test.describe("DemoPreview", () => {
     );
   });
 
+  for (const theme of ["light", "dark"] as const) {
+    test(`code panel fills the frame with one surface — ${theme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      const previews: Array<[string, string]> = [
+        ["/docs/components/button/", "Filled"],
+        ["/docs/components/button/", "Variants"],
+        ["/docs/components/select/", "InField"],
+      ];
+      for (const [path, name] of previews) {
+        await page.goto(path, { waitUntil: "networkidle" });
+        await page.waitForFunction(
+          (dark) => document.documentElement.classList.contains("dark") === dark,
+          theme === "dark",
+        );
+        const preview = page.locator(`[data-demo-preview="${name}"]`);
+        await preview.getByRole("tab", { name: "Code" }).click();
+        const surfaces = await preview.evaluate((section) => {
+          const frame = section.querySelector<HTMLElement>("[data-demo-frame]");
+          const header = section.querySelector<HTMLElement>("[data-demo-code-header]");
+          const pre = section.querySelector<HTMLElement>("[data-demo-code] pre");
+          if (!frame || !header || !pre) return null;
+          const bg = (el: HTMLElement) => getComputedStyle(el).backgroundColor;
+          return { frame: bg(frame), header: bg(header), code: bg(pre) };
+        });
+        expect(surfaces, `${path} ${name}`).not.toBeNull();
+        expect(surfaces?.code, `${path} ${name}`).toBe(surfaces?.frame);
+        expect(["rgba(0, 0, 0, 0)", surfaces?.frame], `${path} ${name}`).toContain(
+          surfaces?.header,
+        );
+      }
+    });
+  }
+
   test("keeps the Usage section as the single import snippet", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/docs/components/button/", { waitUntil: "networkidle" });

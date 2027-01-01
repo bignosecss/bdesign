@@ -136,7 +136,7 @@ test.describe("production polish", () => {
 
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
       "content",
-      "bdesign — a design system that verifies itself",
+      "bdesign — keep every screen in one voice",
     );
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",

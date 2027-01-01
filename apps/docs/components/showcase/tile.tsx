@@ -51,10 +51,7 @@ export function ShowcaseTile({
   return (
     <article
       data-showcase={slot}
-      className={cn(
-        "flex min-w-0 flex-col rounded-3xl border border-border-default bg-surface-default p-5",
-        className,
-      )}
+      className={cn("flex min-w-0 flex-col rounded-lg bg-surface-raised p-5", className)}
     >
       <div className="flex min-w-0 flex-1 flex-col">{children}</div>
       <div className="flex items-center justify-between gap-3 pt-4">

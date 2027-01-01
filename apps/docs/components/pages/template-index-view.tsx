@@ -54,9 +54,9 @@ export function TemplateIndexView({ locale }: { locale: Locale }) {
           <li className="min-w-0">
             <Link
               href={localePath(locale, "/templates/ai-chat")}
-              className={`group flex h-full flex-col overflow-hidden rounded-lg border border-border-default bg-surface-default no-underline hover:bg-surface-raised ${stateTransition} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring`}
+              className={`group flex h-full flex-col overflow-hidden rounded-lg bg-surface-raised no-underline hover:bg-surface-raised-high ${stateTransition} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring`}
             >
-              <div className="aspect-[16/10] overflow-hidden border-b border-border-default bg-surface-raised">
+              <div className="aspect-[16/10] overflow-hidden bg-surface-default">
                 <img
                   className="template-shot template-shot-light h-full w-full object-cover object-left-top"
                   src={`/templates/ai-chat/${locale}/light.png`}

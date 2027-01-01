@@ -84,9 +84,10 @@ html.dark .shiki span {
 /* Demo source inside the preview frame sits on the flat card surface and
    numbers each line through generated content, so the numbers stay out of
    copied code and Markdown. */
+/* Demo code sits on the same raised surface as every other docs code block and as its
+   preview frame, so the code panel is one continuous tone from header to last line. */
 [data-demo-code] .shiki {
   padding: 1rem 1rem 1.25rem 0.75rem;
-  background: var(--surface-default) !important;
 }
 [data-demo-code] .shiki code {
   counter-reset: line;
@@ -153,6 +154,27 @@ html.dark .shiki span {
   background-size: var(--spacing-2xl) var(--spacing-2xl);
   -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 92%);
   mask-image: linear-gradient(to bottom, black 0%, transparent 92%);
+}
+
+/* Display type for docs chrome: headings in reading areas and on the home page
+   use one editorial serif voice (Source Serif 4 for Latin, Noto Serif CJK /
+   Songti for Chinese). Live component demos and the showcase stay on the
+   neutral shipped stack so examples render what consumers actually get.
+   font-size-adjust keeps Latin and CJK glyphs visually matched. */
+body {
+  --bd-font-display:
+    var(--font-display), "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun",
+    serif;
+}
+.bd-display-scope :is(h1, h2, h3),
+.bd-display {
+  font-family: var(--bd-font-display);
+  font-size-adjust: from-font;
+}
+.bd-display-scope [data-demo-preview] :is(h1, h2, h3),
+.bd-display-scope [data-showcase] :is(h1, h2, h3) {
+  font-family: var(--font-sans);
+  font-size-adjust: none;
 }
 
 /* display-lg tracking is Latin-only: CJK hero copy keeps zero tracking (DESIGN.md Typography). */

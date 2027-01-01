@@ -175,7 +175,7 @@ test.describe("permanent redirects from legacy paths", () => {
         expect(response.status()).toBe(200);
         expect(response.headers().location).toBeUndefined();
         const html = await response.text();
-        expect(html).toContain('<html lang="en">');
+        expect(html).toMatch(/<html lang="en"(?: class="[^"]*")?>/);
         expect(html).toContain('rel="canonical" href="https://bdesign.bignose.xyz' + path + '"');
         expect(html).toContain(`<title>${routeContent("en", logical).title} · bdesign</title>`);
       });

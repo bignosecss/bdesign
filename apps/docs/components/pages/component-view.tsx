@@ -304,7 +304,10 @@ export async function ComponentView({ locale, slug }: { locale: Locale; slug: st
         <Heading level={2} size="lg" id={componentSectionIds.doDont}>
           {sectionLabels.doDont}
         </Heading>
-        <div className="grid gap-6 md:grid-cols-2">
+        <Text as="p" size="body-md" tone="secondary" className="bd-measure-prose">
+          {ui.docs.doDontLead}
+        </Text>
+        <div className="grid gap-5 md:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-3">
             <Heading level={3} size="sm">
               {ui.docs.do}
@@ -328,17 +331,24 @@ export async function ComponentView({ locale, slug }: { locale: Locale; slug: st
                 title={ui.docs.counterExampleTitle}
               />
             ) : null}
-            {limits.length > 0 ? (
-              <ul className="flex list-disc flex-col gap-1.5 pl-4 text-body-sm text-content-secondary marker:text-content-tertiary">
-                {limits.map(([name, value]) => (
-                  <li key={name} className="pl-0.5">
-                    {name}: {String(value)}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
           </div>
         </div>
+        {limits.length > 0 ? (
+          <div className="flex min-w-0 flex-col gap-2.5">
+            <Heading level={3} size="sm" className="text-content-secondary">
+              {ui.docs.whyLabel}
+            </Heading>
+            <ul className="flex list-disc flex-col gap-1.5 pl-4 text-body-md text-content-secondary marker:text-content-tertiary">
+              {limits.map(([name, value]) => (
+                <li key={name} className="pl-0.5">
+                  <span className="font-mono text-code text-content-primary">{name}</span>
+                  {" — "}
+                  {String(value)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </section>
     </article>
   );

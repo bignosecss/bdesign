@@ -260,8 +260,8 @@
   "routes": {
     "/": {
       "kind": "home",
-      "title": "bdesign — 一套能自我验证的设计系统",
-      "description": "面向产品界面的小型设计系统：由一份 DESIGN.md 规范定义，用一条命令验证没有漂移。",
+      "title": "bdesign — 让产品界面保持同一种语气",
+      "description": "bdesign 是一套为产品界面准备的小型设计系统：颜色、字体、间距和组件都从一份 DESIGN.md 出发，让团队交付的每一屏都像出自同一个人。",
       "navLabel": "首页"
     },
     "/docs": {

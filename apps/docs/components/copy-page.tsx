@@ -115,7 +115,7 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
     <span
       role="group"
       aria-label={ui.copyPage.groupAria}
-      className="relative inline-flex shrink-0 items-stretch rounded-full bg-button-secondary-bg"
+      className="relative inline-flex shrink-0 items-stretch rounded-full bg-surface-raised"
       data-copy-page
       data-pagefind-ignore
       data-md-ignore
@@ -125,12 +125,13 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
         labels={labels}
         size="button"
         buttonVariant="tonal"
+        className="bg-surface-raised text-content-primary"
         failedClassName="text-error-base"
         failedAriaDescription={ui.copyPage.retryAria}
       />
       <span aria-hidden="true" className="w-px shrink-0 self-stretch bg-border-default" />
       <Menu>
-        <MenuTrigger render={<IconButton label={ui.copyPage.moreAria} variant="tonal" size="md" />}>
+        <MenuTrigger render={<IconButton label={ui.copyPage.moreAria} variant="ghost" size="md" />}>
           <ChevronIcon />
         </MenuTrigger>
         <MenuContent data-pagefind-ignore data-md-ignore>

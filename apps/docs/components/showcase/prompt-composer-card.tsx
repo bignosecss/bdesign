@@ -6,7 +6,6 @@ import { Context } from "@bdesign-react/Context";
 import { IconButton } from "@bdesign-react/IconButton";
 import { Markdown } from "@bdesign-react/Markdown";
 import { Message } from "@bdesign-react/Message";
-import { MessageRail, type MessageRailItem } from "@bdesign-react/MessageRail";
 import { MessageScroller } from "@bdesign-react/MessageScroller";
 import { ModelSelector } from "@bdesign-react/ModelSelector";
 import { PromptInput, type PromptInputAttachment } from "@bdesign-react/PromptInput";
@@ -14,12 +13,11 @@ import { Suggestion, type SuggestionItem } from "@bdesign-react/Suggestion";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@bdesign-react/Tooltip";
 import { Trace } from "@bdesign-react/Trace";
 import { WorkLog } from "@bdesign-react/WorkLog";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ComposerLane } from "@bdesign-react/ComposerLane";
 import { CopyButton } from "@/components/copy-button";
 import { getShowcase } from "@/lib/content/showcase";
 import { formatMessage, localePath } from "@/lib/i18n";
-import { jumpToRailTarget, resolveRailActiveIndex, transcriptTopInset } from "@/lib/rail-scroll";
 import { useCoarsePointer } from "@/lib/use-coarse-pointer";
 import { useLocale } from "@/lib/use-locale";
 import { ShowcaseTile } from "./tile";
@@ -55,25 +53,6 @@ function PaperclipIcon() {
   );
 }
 
-function scrollBehavior(): ScrollBehavior {
-  return typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ? "auto"
-    : "smooth";
-}
-
-function findRegion(root: HTMLElement | null) {
-  return root?.querySelector<HTMLElement>('[role="region"]') ?? null;
-}
-
-function jumpToMessage(root: HTMLElement | null, index: number, behavior: ScrollBehavior) {
-  const region = findRegion(root);
-  const column = root?.querySelector<HTMLElement>("[data-transcript-column]");
-  const target = root?.querySelector<HTMLElement>(`[data-rail-message="${index}"]`);
-  if (!region || !column || !target) return;
-  jumpToRailTarget(region, target, transcriptTopInset(region, column), behavior);
-}
-
 export function PromptComposerCard() {
   const locale = useLocale();
   const coarsePointer = useCoarsePointer();
@@ -98,47 +77,14 @@ export function PromptComposerCard() {
     })),
   );
   const [seq, setSeq] = useState(0);
-  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
-  const [activeIndex, setActiveIndex] = useState(copy.turns.length - 1);
-  const listRef = useRef<HTMLDivElement>(null);
-  const turnIdsKey = turns.map((turn) => turn.id).join("|");
 
   const modelLabel = copy.selector.models.find((item) => item.id === model)?.label ?? model;
   const effortLabel = copy.selector.efforts.find((item) => item.id === effort)?.label ?? effort;
-  const railItems: MessageRailItem[] = turns.map((turn) => ({
-    id: turn.id,
-    user: turn.user,
-    assistant: turn.assistant,
-  }));
   const suggestions: SuggestionItem[] = copy.suggestions.map((item) => ({
     id: item.id,
     label: item.label,
     prompt: item.prompt,
   }));
-
-  useEffect(() => {
-    const root = listRef.current;
-    const region = findRegion(root);
-    const column = root?.querySelector<HTMLElement>("[data-transcript-column]");
-    if (!root || !region || !column) return;
-    const anchors = Array.from(root.querySelectorAll<HTMLElement>("[data-rail-message]"));
-    if (anchors.length === 0) return;
-    const update = () => {
-      const inset = transcriptTopInset(region, column);
-      const remaining = region.scrollHeight - region.scrollTop - region.clientHeight;
-      const regionTop = region.getBoundingClientRect().top;
-      const anchorTops = anchors.map((anchor) => anchor.getBoundingClientRect().top);
-      setActiveIndex(resolveRailActiveIndex(anchorTops, regionTop, remaining, inset));
-    };
-    region.addEventListener("scroll", update, { passive: true });
-    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
-    observer?.observe(region);
-    update();
-    return () => {
-      region.removeEventListener("scroll", update);
-      observer?.disconnect();
-    };
-  }, [turnIdsKey]);
 
   function addAttachment() {
     const next = copy.attachments.find((file) => !attachments.some((item) => item.id === file.id));
@@ -149,7 +95,6 @@ export function PromptComposerCard() {
     const trimmed = text.trim();
     if (!trimmed && files.length === 0) return;
     const id = `follow-up-${seq}`;
-    const nextIndex = turns.length;
     const assistant =
       reply ??
       (files.length > 0
@@ -168,7 +113,6 @@ export function PromptComposerCard() {
         assistant,
       },
     ]);
-    setActiveIndex(nextIndex);
     setSeq((current) => current + 1);
     setValue("");
     setAttachments([]);
@@ -184,11 +128,14 @@ export function PromptComposerCard() {
     >
       <Chat
         className="h-[30rem] min-w-0 overflow-hidden"
-        // Touch devices hide the jump rail and keep the composer in flow so a thumb-scrolled
-        // transcript can never pass under the floating composer; fine pointers get the overlay.
+        // Touch devices keep the composer in flow so a thumb-scrolled transcript can never
+        // pass under the floating composer; fine pointers get the overlay.
         composerPlacement={coarsePointer ? "stacked" : "overlay"}
         composer={
-          <ComposerLane rail className="pl-5 pr-5 pointer-fine:pl-16">
+          // The card is a raised plate, so the lane strip that masks transcript bleed
+          // matches the plate instead of the page canvas. The compact card omits the
+          // message rail, so both gutters stay symmetric and the composer keeps its width.
+          <ComposerLane className="[--surface-page:var(--surface-raised)] px-5">
             <PromptInput
               label={copy.input.label}
               placeholder={copy.input.placeholder}
@@ -223,7 +170,7 @@ export function PromptComposerCard() {
               }
               toolbarEnd={
                 <>
-                  <span className="hidden sm:inline-flex">
+                  <span className="hidden @min-[620px]:inline-flex">
                     <Context
                       size="sm"
                       label={copy.context.label}
@@ -236,6 +183,7 @@ export function PromptComposerCard() {
                     />
                   </span>
                   <ModelSelector
+                    className="min-w-0"
                     label={copy.selector.label}
                     modelLabel={copy.selector.modelLabel}
                     effortLabel={copy.selector.effortLabel}
@@ -254,13 +202,12 @@ export function PromptComposerCard() {
       >
         <div className="relative min-h-0 flex-1">
           <MessageScroller
-            ref={listRef}
             label={copy.conversationLabel}
             stickToBottom
             jumpLabel={copy.jumpLabel}
             className="bd-composer-scroller h-full"
           >
-            <div data-transcript-column="" className="ps-3 pe-3 pointer-fine:ps-14">
+            <div data-transcript-column="" className="px-5">
               {turns.map((turn, index) => (
                 <div key={turn.id} data-rail-message={index} className="flex flex-col gap-2">
                   <Message from="user">
@@ -320,17 +267,6 @@ export function PromptComposerCard() {
               </div>
             </div>
           </MessageScroller>
-          <MessageRail
-            label={copy.railLabel}
-            items={railItems}
-            activeIndex={activeIndex}
-            previewIndex={previewIndex}
-            onPreviewIndexChange={setPreviewIndex}
-            onJump={(_item, index) => {
-              setActiveIndex(index);
-              jumpToMessage(listRef.current, index, scrollBehavior());
-            }}
-          />
         </div>
       </Chat>
     </ShowcaseTile>

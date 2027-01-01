@@ -47,8 +47,8 @@ export function DesignMdReader({
   if (!active) return null;
 
   return (
-    <div className="mt-1 overflow-hidden rounded-lg border border-border-default bg-surface-default">
-      <div className="flex items-center justify-between gap-4 border-b border-border-default px-4 py-3">
+    <div data-md-reader="" className="mt-1 overflow-hidden rounded-lg bg-surface-raised">
+      <div className="flex items-center justify-between gap-4 px-4 py-3">
         <span className="font-mono text-code text-content-primary">DESIGN.md</span>
         <span className="font-mono text-caption text-content-tertiary">{labels.fileLabel}</span>
       </div>
@@ -73,8 +73,8 @@ export function DesignMdReader({
                       stateChange,
                       focusRing,
                       selected
-                        ? "bg-surface-raised text-content-primary"
-                        : "text-content-navigation hover:bg-surface-raised hover:text-content-primary",
+                        ? "bg-surface-default text-content-primary"
+                        : "text-content-navigation hover:bg-surface-default hover:text-content-primary",
                     )}
                   >
                     <span className="min-w-0">{section.short}</span>

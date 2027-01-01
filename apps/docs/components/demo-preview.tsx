@@ -152,11 +152,11 @@ export function DemoPreview({
           </TabsTrigger>
         </TabsList>
 
-        <div className="overflow-hidden rounded-lg border border-border-default bg-surface-default">
+        <div data-demo-frame="" className="overflow-hidden rounded-lg bg-surface-raised">
           <TabsContent
             value="preview"
             keepMounted
-            className="relative flex min-h-48 items-center justify-center px-6 pb-8 pt-16"
+            className="relative flex min-h-48 items-center justify-center px-6 pb-8 pt-14"
           >
             <div className="absolute right-3 top-3 flex items-center gap-2">
               <CopyButton
@@ -175,8 +175,13 @@ export function DemoPreview({
             </div>
           </TabsContent>
 
-          <TabsContent value="code" keepMounted className="min-h-48 pt-0">
-            <div className="flex h-11 items-center justify-between gap-3 border-b border-border-default pr-2 pl-4">
+          {/* The code panel fills the whole frame with the frame's own surface, so a short
+              snippet never leaves a strip of the frame showing under its min-height. */}
+          <TabsContent value="code" keepMounted className="min-h-48 bg-surface-raised pt-0">
+            <div
+              data-demo-code-header=""
+              className="flex h-11 items-center justify-between gap-3 pr-2 pl-4"
+            >
               <div className="flex min-w-0 items-center gap-2">
                 <TypeScriptBadge />
                 <span

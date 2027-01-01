@@ -1,8 +1,8 @@
 {
   "siteName": "bdesign",
   "meta": {
-    "title": "bdesign — 一套能自我验证的设计系统",
-    "description": "bdesign 是一套可验证、能自我展示的产品界面设计系统：单一事实源的 DESIGN.md、语义组件、强制校验与由自己组件构建的文档站。"
+    "title": "bdesign — 让产品界面保持同一种语气",
+    "description": "bdesign 是一套为产品界面准备的小型设计系统：颜色、字体、间距和组件都从一份 DESIGN.md 出发，让团队交付的每一屏都像出自同一个人。"
   },
   "ogImageAlt": "bdesign：一套能自我验证的设计系统。单一事实源、语义组件、可验证、自我展示。",
   "skipLink": "跳到主要内容",
@@ -198,7 +198,9 @@
     "vocabularyPlay": "播放所有演示",
     "vocabularyReducedMotion": "检测到系统开启了“减少动态”，演示已暂停；按“播放所有演示”可以手动查看。",
     "vocabularyTermCount": "{count} 条术语",
-    "vocabularyTermsCount": "{count} 条术语"
+    "vocabularyTermsCount": "{count} 条术语",
+    "doDontLead": "左列照着做；右列是最常见的反例，下面的约束说明为什么。",
+    "whyLabel": "为什么"
   },
   "notFound": {
     "title": "页面不存在",

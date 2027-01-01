@@ -94,6 +94,14 @@
   padding-bottom: 8px;
 }
 
+/* Numerals speak the same serif as the step titles and drop to the softer ink. */
+.bd-step__num,
+.bd-story__num {
+  font-family: var(--bd-font-display);
+  font-size-adjust: from-font;
+  color: var(--content-secondary);
+}
+
 .bd-step__title {
   text-wrap: balance;
 }
@@ -113,9 +121,9 @@
   min-width: 0;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  border: 1px solid var(--border-default);
+  border: 0;
   border-radius: var(--rounded-lg);
-  background: var(--surface-page);
+  background: var(--surface-raised);
 }
 
 /* Plate art: a square SVG drawing centred in the stage. The drawing itself is
@@ -191,9 +199,9 @@
       bottom: 0;
       width: calc(100% - var(--bd-left) - var(--bd-gap));
       overflow: hidden;
-      border: 1px solid var(--border-default);
+      border: 0;
       border-radius: var(--rounded-lg);
-      background: var(--surface-page);
+      background: var(--surface-raised);
       pointer-events: none;
     }
 

@@ -49,7 +49,7 @@ export function PrinciplesStory({ content }: { content: HomeContent["principles"
                     ))}
                   </span>
                 </span>
-                <span className="bd-story__total font-mono text-code text-content-tertiary">
+                <span className="bd-story__total font-mono text-code text-accent-text">
                   / {total}
                 </span>
               </div>
@@ -64,7 +64,7 @@ export function PrinciplesStory({ content }: { content: HomeContent["principles"
                           <span className="bd-step__num text-display-lg">
                             {NUMBERS[index] ?? String(index + 1).padStart(2, "0")}
                           </span>
-                          <span className="bd-step__total font-mono text-code text-content-tertiary">
+                          <span className="bd-step__total font-mono text-code text-accent-text">
                             / {total}
                           </span>
                         </div>

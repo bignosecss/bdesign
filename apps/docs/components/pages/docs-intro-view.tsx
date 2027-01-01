@@ -46,7 +46,7 @@ function PlateNode({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-2 rounded-lg border border-border-default bg-surface-page p-3.5">
+    <div className="flex min-w-0 flex-col gap-2 rounded-lg bg-surface-page p-3.5">
       <span className="font-mono text-code text-content-primary wrap-anywhere">{label}</span>
       {children}
       {note ? (
@@ -58,7 +58,7 @@ function PlateNode({
 
 function PipelinePlate({ copy }: { copy: DocsIntroContent["howItWorks"] }) {
   return (
-    <figure className="relative overflow-hidden rounded-2xl border border-border-default bg-surface-default">
+    <figure className="relative overflow-hidden rounded-2xl bg-surface-raised">
       <div aria-hidden="true" className="bd-paper-grid pointer-events-none absolute inset-0" />
       <div className="relative flex flex-col gap-4 p-4 sm:p-6">
         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_1rem_minmax(0,1.35fr)_1rem_minmax(0,1fr)] md:items-stretch md:gap-2">

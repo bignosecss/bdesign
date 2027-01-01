@@ -6,7 +6,7 @@ export default function HomeLayout({ children }: { children: React.ReactNode }) 
   return (
     <>
       <SiteHeader version={releaseVersion} locale="en" path="/" />
-      <main id="content" tabIndex={-1} className="w-full px-5">
+      <main id="content" tabIndex={-1} className="bd-display-scope w-full px-5">
         {children}
       </main>
       <SiteFooter locale="en" />

@@ -158,7 +158,7 @@ export async function GettingStartedView({ locale }: { locale: Locale }) {
             <li key={item.href} className="min-w-0">
               <Link
                 href={localePath(locale, item.href)}
-                className="group flex h-full flex-col gap-1 rounded-lg border border-border-default bg-surface-raised p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                className="group flex h-full flex-col gap-1 rounded-lg bg-surface-raised p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               >
                 <span className="flex items-center justify-between gap-3 text-label-md text-content-primary group-hover:underline group-hover:underline-offset-4">
                   {item.title}

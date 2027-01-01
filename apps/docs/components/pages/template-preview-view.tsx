@@ -106,7 +106,7 @@ export function TemplatePreviewView({ locale }: { locale: Locale }) {
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-10">
           <section
             aria-label={content.frameTitle}
-            className="overflow-hidden rounded-xl border border-border-default bg-surface-default shadow-sm"
+            className="overflow-hidden rounded-xl bg-surface-raised"
           >
             <div className="h-[min(40rem,calc(100dvh-18rem))] min-h-[26rem]">
               <TemplatePreview locale={locale} src={appUrl} title={content.frameTitle} />

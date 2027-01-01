@@ -1,9 +1,9 @@
 {
   "hero": {
     "versionLinkLabel": "DESIGN.md spec",
-    "titleBefore": "A design system that ",
-    "titleAccent": "verifies",
-    "titleAfter": " itself",
+    "titleBefore": "Keep every screen in ",
+    "titleAccent": "one",
+    "titleAfter": " voice",
     "primaryAction": "Get started",
     "secondaryAction": "Browse components"
   },

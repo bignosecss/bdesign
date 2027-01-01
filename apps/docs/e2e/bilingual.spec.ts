@@ -91,7 +91,7 @@ test.describe("no automatic locale redirect", () => {
       await expect(page.locator("html")).toHaveAttribute("lang", "en");
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${siteUrl}/`);
       await expect(page.getByRole("heading", { level: 1 })).toContainText(
-        "A design system that verifies itself",
+        "Keep every screen in one voice",
       );
     });
 

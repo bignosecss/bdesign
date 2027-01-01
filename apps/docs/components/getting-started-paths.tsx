@@ -180,10 +180,7 @@ export function GettingStartedPaths({
           <ol className="flex flex-col gap-7">
             {path.steps.map((step, index) =>
               step.verify ? (
-                <li
-                  key={step.id}
-                  className="flex flex-col gap-2 rounded-lg border border-border-default bg-surface-raised p-4"
-                >
+                <li key={step.id} className="flex flex-col gap-2 rounded-lg bg-surface-raised p-4">
                   <div className="flex items-center gap-2 text-success-base">
                     <CheckIcon />
                     <Heading level={3} size="sm" className="text-content-primary">
