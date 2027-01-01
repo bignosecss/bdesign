@@ -10,8 +10,6 @@
     "openLabel": "全屏打开",
     "sourceLabel": "查看模板源码",
     "frameTitle": "AI Chat 模板预览",
-    "liveLabel": "实时预览",
-    "liveNote": "可交互 · 同步主题与语言",
     "metaHeading": "概览",
     "metaStackLabel": "技术栈",
     "metaStackValue": "React 19 + Vite",

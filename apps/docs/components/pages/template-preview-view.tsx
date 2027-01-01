@@ -46,7 +46,7 @@ function ComponentChips({ entries, locale }: { entries: ComponentEntry[]; locale
 
 /**
  * Live template preview: an editorial header with one primary action, a
- * bounded live-preview frame with a quiet toolbar, and a metadata rail that
+ * bare live-preview frame, and a metadata rail that
  * keeps the at-a-glance facts and component links beside the demo instead of
  * stacking equal-weight sections below it.
  */
@@ -106,15 +106,8 @@ export function TemplatePreviewView({ locale }: { locale: Locale }) {
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-10">
           <section
             aria-label={content.frameTitle}
-            className="flex flex-col overflow-hidden rounded-xl border border-border-default bg-surface-default shadow-sm"
+            className="overflow-hidden rounded-xl border border-border-default bg-surface-default shadow-sm"
           >
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border-default px-4 py-2.5">
-              <p className="flex items-center gap-2 text-label-sm text-content-primary">
-                <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-success-base" />
-                {content.liveLabel}
-              </p>
-              <p className="text-body-sm text-content-tertiary">{content.liveNote}</p>
-            </div>
             <div className="h-[min(40rem,calc(100dvh-18rem))] min-h-[26rem]">
               <TemplatePreview locale={locale} src={appUrl} title={content.frameTitle} />
             </div>
