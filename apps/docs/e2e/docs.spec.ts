@@ -260,10 +260,10 @@ test.describe("docs information architecture", () => {
       npmPanel.getByRole("heading", { level: 3, name: "Import styles and render" }),
     ).toBeVisible();
     await expect(npmPanel.getByRole("heading", { level: 3, name: "Verify" })).toBeVisible();
-    await expect(npmPanel).toContainText("pnpm add @pterosaurscannotfly/bdesign-react");
-    await expect(npmPanel).toContainText("@pterosaurscannotfly/bdesign");
+    await expect(npmPanel).toContainText("pnpm add bdesign-react");
+    await expect(npmPanel).toContainText("bdesign-tokens");
     await expect(npmPanel).toContainText("It includes the tokens; Tailwind is not required.");
-    await expect(npmPanel).toContainText("@pterosaurscannotfly/bdesign-react/styles.css");
+    await expect(npmPanel).toContainText("bdesign-react/styles.css");
     await expect(npmPanel).toContainText("SaveForm.tsx");
     await expect(npmPanel).toContainText("The Save Button appears in brand pink");
     await expect(npmPanel).toContainText("with the Input styled by the same tokens");
@@ -273,7 +273,7 @@ test.describe("docs information architecture", () => {
     await expect(
       optional.getByRole("heading", { level: 3, name: "Tailwind bridge" }),
     ).toBeVisible();
-    await expect(optional).toContainText("@pterosaurscannotfly/bdesign/tailwind.css");
+    await expect(optional).toContainText("bdesign-tokens/tailwind.css");
     await expect(optional).toContainText("DESIGN.md");
     await expect(optional).toContainText("The shadcn CLI injects it automatically");
     await expect(optional.getByRole("heading", { level: 3, name: "Dark mode" })).toBeVisible();
@@ -507,14 +507,14 @@ test.describe("docs information architecture", () => {
     const depsRow = installation.locator('[data-command-row="deps"]');
     const depsCommand = await depsRow.locator('[data-install-command="deps"]').textContent();
     expect(depsCommand).toBe(
-      "pnpm add @base-ui/react @pterosaurscannotfly/bdesign class-variance-authority clsx tailwind-merge",
+      "pnpm add @base-ui/react bdesign-tokens class-variance-authority clsx tailwind-merge",
     );
     await depsRow.getByRole("button", { name: "Copy dependency install command: Button" }).click();
     await expect(depsRow.getByRole("status")).toHaveText("Copied");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(depsCommand);
 
     const dependencyList =
-      "@base-ui/react @pterosaurscannotfly/bdesign class-variance-authority clsx tailwind-merge";
+      "@base-ui/react bdesign-tokens class-variance-authority clsx tailwind-merge";
     await managers.getByRole("button", { name: "npm", exact: true }).click();
     await expect(depsRow.locator('[data-install-command="deps"]')).toHaveText(
       `npm install ${dependencyList}`,
@@ -565,8 +565,8 @@ test.describe("docs information architecture", () => {
     const styleCards = manualPanel.locator("[data-install-style]");
     await expect(styleCards).toHaveCount(1);
     const appCss = manualPanel.locator('[data-install-style="app.css"]');
-    await expect(appCss).toContainText('@import "@pterosaurscannotfly/bdesign/tailwind.css";');
-    await expect(appCss).toContainText('@import "@pterosaurscannotfly/bdesign/styles.css";');
+    await expect(appCss).toContainText('@import "bdesign-tokens/tailwind.css";');
+    await expect(appCss).toContainText('@import "bdesign-tokens/styles.css";');
     await expect(appCss).toContainText(".md-state");
     await expect(manualPanel.locator('[data-install-style="chat.css"]')).toHaveCount(0);
     await appCss.getByRole("button", { name: "Copy styles: app.css" }).click();
@@ -634,7 +634,7 @@ test.describe("docs information architecture", () => {
     await expect(main).toContainText('"@bdesign": "https://bdesign.bignose.xyz/r/{name}.json"');
     await expect(main).toContainText("pnpm dlx shadcn@latest add @bdesign/button");
     await expect(main).toContainText(
-      "Source is written to your aliases and is yours to edit. Tokens stay a dependency of @pterosaurscannotfly/bdesign.",
+      "Source is written to your aliases and is yours to edit. Tokens stay a dependency of bdesign-tokens.",
     );
 
     const gettingStarted = main.getByRole("link", {
@@ -1651,17 +1651,17 @@ test.describe("Chinese docs structure", () => {
     await expect(npmPanel.getByRole("heading", { level: 3, name: "安装包" })).toBeVisible();
     await expect(npmPanel.getByRole("heading", { level: 3, name: "导入样式并渲染" })).toBeVisible();
     await expect(npmPanel.getByRole("heading", { level: 3, name: "验证" })).toBeVisible();
-    await expect(npmPanel).toContainText("pnpm add @pterosaurscannotfly/bdesign-react");
-    await expect(npmPanel).toContainText("@pterosaurscannotfly/bdesign");
+    await expect(npmPanel).toContainText("pnpm add bdesign-react");
+    await expect(npmPanel).toContainText("bdesign-tokens");
     await expect(npmPanel).toContainText("它已包含 token，不需要 Tailwind。");
-    await expect(npmPanel).toContainText("@pterosaurscannotfly/bdesign-react/styles.css");
+    await expect(npmPanel).toContainText("bdesign-react/styles.css");
     await expect(npmPanel).toContainText("SaveForm.tsx");
     await expect(npmPanel).toContainText("Button 显示为品牌粉色");
 
     const optional = page.locator("section#optional");
     await expect(optional.getByRole("heading", { level: 2, name: "可选" })).toBeVisible();
     await expect(optional.getByRole("heading", { level: 3, name: "Tailwind 桥接" })).toBeVisible();
-    await expect(optional).toContainText("@pterosaurscannotfly/bdesign/tailwind.css");
+    await expect(optional).toContainText("bdesign-tokens/tailwind.css");
     await expect(optional).toContainText("DESIGN.md");
     await expect(optional).toContainText("shadcn CLI 会自动注入");
     await expect(optional.getByRole("heading", { level: 3, name: "深色模式" })).toBeVisible();
@@ -1752,7 +1752,7 @@ test.describe("Chinese docs structure", () => {
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { level: 2, name: "安装方式" })).toBeVisible();
     await expect(main).toContainText('"@bdesign": "https://bdesign.bignose.xyz/r/{name}.json"');
-    await expect(main).toContainText("token 仍是 @pterosaurscannotfly/bdesign 的依赖。");
+    await expect(main).toContainText("token 仍是 bdesign-tokens 的依赖。");
     const setup = main.getByRole("link", { name: "快速开始 · 通过 shadcn CLI 安装" });
     await expect(setup).toHaveAttribute("href", "/zh/docs/getting-started/#cli-install");
     await expect(main.getByRole("heading", { level: 2, name: "组件命令" })).toBeVisible();

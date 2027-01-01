@@ -549,7 +549,7 @@
       "version": "0.1.0",
       "date": "2026-12-12",
       "title": "Initial release",
-      "lead": "The first release of `@pterosaurscannotfly/bdesign` and `@pterosaurscannotfly/bdesign-react`: `DESIGN.md` compiles to tokens, 17 semantic components ship, and the docs site is built with them.",
+      "lead": "The first release of `bdesign-tokens` and `bdesign-react`: `DESIGN.md` compiles to tokens, 17 semantic components ship, and the docs site is built with them.",
       "groups": [
         {
           "label": "Added",

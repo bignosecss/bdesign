@@ -8,7 +8,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@pterosaurscannotfly/bdesign-react";
+} from "bdesign-react";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { Copy, Locale } from "../i18n/messages";
 import {

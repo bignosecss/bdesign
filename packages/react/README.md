@@ -1,18 +1,18 @@
-# @pterosaurscannotfly/bdesign-react
+# bdesign-react
 
 Role-based React components for bdesign, built on Base UI. Components expose `variant`, `size`,
 `tone` and `state` roles instead of raw color or spacing props. React and React DOM 19 or later are
 required.
 
-Install the compiled package from npm; `@pterosaurscannotfly/bdesign` (tokens) installs as its dependency:
+Install the compiled package from npm; `bdesign-tokens` (tokens) installs as its dependency:
 
 ```bash
-pnpm add @pterosaurscannotfly/bdesign-react
+pnpm add bdesign-react
 ```
 
 ```tsx
-import "@pterosaurscannotfly/bdesign-react/styles.css";
-import { Button, Field, Input } from "@pterosaurscannotfly/bdesign-react";
+import "bdesign-react/styles.css";
+import { Button, Field, Input } from "bdesign-react";
 
 export function SaveForm() {
   return (
@@ -46,7 +46,7 @@ import {
   DialogFooter,
   DialogTitle,
   DialogTrigger,
-} from "@pterosaurscannotfly/bdesign-react";
+} from "bdesign-react";
 
 export function SettingsDialog() {
   return (
@@ -87,7 +87,7 @@ a component by slug:
 pnpm dlx shadcn@latest add @bdesign/button
 ```
 
-The CLI installs `@pterosaurscannotfly/bdesign`, injects the token CSS imports and shared styles into your
+The CLI installs `bdesign-tokens`, injects the token CSS imports and shared styles into your
 CSS, and writes editable source into your `components.json` aliases (default
 `@/components/ui/<slug>.tsx`). Tokens stay an npm dependency and are never copied.
 
@@ -95,4 +95,4 @@ See the [documentation](https://bdesign.bignose.xyz/) for every component, its p
 accessibility notes, and [Getting Started](https://bdesign.bignose.xyz/docs/getting-started/#cli-install)
 for the registry prerequisites. The package is published to npm from the
 [bdesign repository](https://github.com/bignosecss/bdesign) and shares its version with
-`@pterosaurscannotfly/bdesign` through Changesets.
+`bdesign-tokens` through Changesets.

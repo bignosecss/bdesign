@@ -549,7 +549,7 @@
       "version": "0.1.0",
       "date": "2026-12-12",
       "title": "首个版本",
-      "lead": "`@pterosaurscannotfly/bdesign` 与 `@pterosaurscannotfly/bdesign-react` 首次发布：`DESIGN.md` 编译为 token，随包发布 17 个语义组件，文档站也用这些组件搭建。",
+      "lead": "`bdesign-tokens` 与 `bdesign-react` 首次发布：`DESIGN.md` 编译为 token，随包发布 17 个语义组件，文档站也用这些组件搭建。",
       "groups": [
         {
           "label": "新增",

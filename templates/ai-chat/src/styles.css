@@ -1,8 +1,8 @@
 @layer theme, base, components, utilities;
 
-@import "@pterosaurscannotfly/bdesign-react/styles.css";
+@import "bdesign-react/styles.css";
 @import "tailwindcss";
-@import "@pterosaurscannotfly/bdesign/tailwind.css";
+@import "bdesign-tokens/tailwind.css";
 
 @source "./";
 

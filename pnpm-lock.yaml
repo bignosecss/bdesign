@@ -32,12 +32,12 @@ importers:
 
   apps/docs:
     dependencies:
-      '@pterosaurscannotfly/bdesign':
-        specifier: workspace:*
-        version: link:../../packages/tokens
-      '@pterosaurscannotfly/bdesign-react':
+      bdesign-react:
         specifier: workspace:*
         version: link:../../packages/react
+      bdesign-tokens:
+        specifier: workspace:*
+        version: link:../../packages/tokens
       next:
         specifier: ^16.5.1
         version: 16.5.1(@babel/core@7.29.21(supports-color@7.2.0))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -96,7 +96,7 @@ importers:
       '@base-ui/react':
         specifier: ^1.10.0
         version: 1.10.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@pterosaurscannotfly/bdesign':
+      bdesign-tokens:
         specifier: workspace:*
         version: link:../tokens
       class-variance-authority:
@@ -184,12 +184,12 @@ importers:
 
   templates/ai-chat:
     dependencies:
-      '@pterosaurscannotfly/bdesign':
-        specifier: workspace:*
-        version: link:../../packages/tokens
-      '@pterosaurscannotfly/bdesign-react':
+      bdesign-react:
         specifier: workspace:*
         version: link:../../packages/react
+      bdesign-tokens:
+        specifier: workspace:*
+        version: link:../../packages/tokens
       react:
         specifier: '>=19'
         version: 19.3.1

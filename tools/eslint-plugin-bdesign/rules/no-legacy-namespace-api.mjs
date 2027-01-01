@@ -13,8 +13,8 @@ function isComponentImplementation(filename) {
 function isBdesignComponentImport(source, imported) {
   if (!source) return false;
   if (
-    source === "@pterosaurscannotfly/bdesign-react" ||
-    source.startsWith("@pterosaurscannotfly/bdesign-react/") ||
+    source === "bdesign-react" ||
+    source.startsWith("bdesign-react/") ||
     source === "@bdesign-react" ||
     source.startsWith("@bdesign-react/")
   ) {

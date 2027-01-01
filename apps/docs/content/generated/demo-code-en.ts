@@ -1,4 +1,4 @@
-// GENERATED FILE - run `pnpm --filter @pterosaurscannotfly/docs registry` after adding an English demo.
+// GENERATED FILE - run `pnpm --filter bdesign-docs registry` after adding an English demo.
 // English demo source when <Name>.demo.en.tsx exists; zh demo source fallback until then.
 export type DemoCodeBlock = { name: string; code: string };
 

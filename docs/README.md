@@ -23,7 +23,7 @@ hand-edit the generated docs files `apps/docs/lib/registry.ts`, `apps/docs/lib/d
 `apps/docs/lib/demo-map.en.ts`, `apps/docs/lib/pattern-registry.ts`,
 `apps/docs/lib/pattern-demo-map.ts`, `apps/docs/content/generated/demo-code-en.ts` and
 `apps/docs/content/generated/pattern-registry-en.ts` — run
-`pnpm --filter @pterosaurscannotfly/docs registry`.
+`pnpm --filter bdesign-docs registry`.
 
 ## Skills
 

@@ -1,4 +1,4 @@
-// GENERATED FILE - run `pnpm --filter @pterosaurscannotfly/docs registry` after adding an English demo.
+// GENERATED FILE - run `pnpm --filter bdesign-docs registry` after adding an English demo.
 "use client";
 
 import type { DemoModule } from "./demo-map";

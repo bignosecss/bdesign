@@ -64,15 +64,15 @@
 
 ## 包
 
-| 包                                                     | 内容                                                                   |
-| ------------------------------------------------------ | ---------------------------------------------------------------------- |
-| [`@pterosaurscannotfly/bdesign`](packages/tokens)      | 设计 token：`styles.css`、`tailwind.css`、`tokens.json`、`tokens.d.ts` |
-| [`@pterosaurscannotfly/bdesign-react`](packages/react) | React 组件，ESM + 类型 + 编译后的 `styles.css`                         |
-| [`@pterosaurscannotfly/docs`](apps/docs)               | 落地页与文档站（私有，不发布）                                         |
+| 包                                  | 内容                                                                   |
+| ----------------------------------- | ---------------------------------------------------------------------- |
+| [`bdesign-tokens`](packages/tokens) | 设计 token：`styles.css`、`tailwind.css`、`tokens.json`、`tokens.d.ts` |
+| [`bdesign-react`](packages/react)   | React 组件，ESM + 类型 + 编译后的 `styles.css`                         |
+| [`bdesign-docs`](apps/docs)         | 落地页与文档站（私有，不发布）                                         |
 
 两个发布包共享同一个版本（当前 0.9.0），由 Changesets 一起发布。bdesign 通过两条互补渠道分发：`@bdesign`
 命名空间下兼容 shadcn 的源码复制 registry，以及编译后的 npm 包。两条渠道里 token 都只作为 npm 依赖存在：
-registry 安装 `@pterosaurscannotfly/bdesign`，不复制 token CSS。
+registry 安装 `bdesign-tokens`，不复制 token CSS。
 
 ## 快速开始
 
@@ -103,7 +103,7 @@ pnpm dlx shadcn@latest add @bdesign/button
 ```
 
 CLI 把源码写入你 `components.json` 的 aliases（默认 `@/components/ui/<slug>.tsx` 与
-`@/lib/*.ts(x)`），源码归你所有、可以直接修改。CLI 会从 npm 安装 `@pterosaurscannotfly/bdesign`，并把
+`@/lib/*.ts(x)`），源码归你所有、可以直接修改。CLI 会从 npm 安装 `bdesign-tokens`，并把
 token CSS 导入、`md-state` 与 Chat 共享样式注入 `components.json` 指定的 CSS 文件；token CSS 不会被复制。
 完整目录见 <https://bdesign.bignose.xyz/r/registry.json>，全部组件的条目名称与安装命令见
 [CLI 注册表](https://bdesign.bignose.xyz/zh/docs/resources/registry/)。
@@ -111,16 +111,16 @@ token CSS 导入、`md-state` 与 Chat 共享样式注入 `components.json` 指�
 ### 使用编译后的 npm 包（备选）
 
 ```bash
-pnpm add @pterosaurscannotfly/bdesign-react
+pnpm add bdesign-react
 ```
 
-`@pterosaurscannotfly/bdesign`（token 包）会作为它的依赖一起安装。编译后的 `styles.css` 已包含 token
+`bdesign-tokens`（token 包）会作为它的依赖一起安装。编译后的 `styles.css` 已包含 token
 与组件用到的工具类，因此不需要 Tailwind。如果想在自己的代码里使用 token 工具类，在
-`@import "tailwindcss"` 之后导入 `@pterosaurscannotfly/bdesign/tailwind.css`。
+`@import "tailwindcss"` 之后导入 `bdesign-tokens/tailwind.css`。
 
 ```tsx
-import "@pterosaurscannotfly/bdesign-react/styles.css";
-import { Button, Field, Input } from "@pterosaurscannotfly/bdesign-react";
+import "bdesign-react/styles.css";
+import { Button, Field, Input } from "bdesign-react";
 
 export function SaveForm() {
   return (
@@ -175,7 +175,7 @@ DESIGN.md
   文档站（Next.js 静态导出，由 meta + token 生成）
     └─ /r/*.json     @bdesign shadcn registry（可复制源码条目 + catalog）
         ↓
-  Changesets 固定组  →  pnpm publish  →  @pterosaurscannotfly/bdesign + bdesign-react
+  Changesets 固定组  →  pnpm publish  →  bdesign-tokens + bdesign-react
 ```
 
 `check.mjs` 在内存里重新生成所有产物并与磁盘比对；同时要求明暗角色同名、通过 WCAG 对比度矩阵
@@ -202,7 +202,7 @@ AI pattern 流式规则与动效契约）。`pnpm test` 用官方 shadcn CLI 对
 
 一个组件是 `packages/react/src/components/` 下的一个目录，包含实现、`meta.json`、demo 与英文 demo 副本、
 test 和 index。新增目录后从 `packages/react/src/index.ts` 导出，把文档路由链接加入中英文 README 的
-组件表，运行 `pnpm --filter @pterosaurscannotfly/docs registry` 与 `pnpm verify:fast` 后再运行
+组件表，运行 `pnpm --filter bdesign-docs registry` 与 `pnpm verify:fast` 后再运行
 `pnpm docs:build`。改 token 只改 `DESIGN.md` 并运行 `pnpm build`；不要手改生成物。
 
 视觉测试在 Linux 上使用 Playwright 自带的 Chromium；提交的基线使用 `*-chromium.png` 命名，目标环境
@@ -211,7 +211,7 @@ test 和 index。新增目录后从 `packages/react/src/index.ts` 导出，把�
 之后更新基线：
 
 ```bash
-pnpm --filter @pterosaurscannotfly/docs exec playwright test e2e/visual.spec.ts --update-snapshots
+pnpm --filter bdesign-docs exec playwright test e2e/visual.spec.ts --update-snapshots
 ```
 
 文档变更后的快速本地反馈可运行 `pnpm test:e2e:smoke`（针对导出站点的 `@smoke` 子集）；完整的

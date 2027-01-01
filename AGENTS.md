@@ -6,7 +6,7 @@ Single source of truth for coding agents; `CLAUDE.md` imports this file. Start w
 ## Repository map
 
 - `DESIGN.md` — normative design spec and only token source; compiled by `packages/tokens`.
-- `packages/react` — React components (`@pterosaurscannotfly/bdesign-react`) built on Base UI.
+- `packages/react` — React components (`bdesign-react`) built on Base UI.
 - `apps/docs` — Next.js static docs site (`bdesign.bignose.xyz`); its `AGENTS.md` applies inside it.
 - `templates/<slug>` — standalone example apps importing the published package entry; embedded into
   docs by `pnpm docs:build`.

@@ -52,7 +52,7 @@
     "cliHeading": "Installation",
     "lead": "Add `@bdesign` to `registries` in `components.json`, then add an entry by slug.",
     "registriesTitle": "components.json",
-    "note": "Source is written to your aliases and is yours to edit. Tokens stay a dependency of `@pterosaurscannotfly/bdesign`.",
+    "note": "Source is written to your aliases and is yours to edit. Tokens stay a dependency of `bdesign-tokens`.",
     "addTitle": "bash · Add component",
     "links": "Setup: [Getting started · CLI install](/docs/getting-started/#cli-install). Without Tailwind: [install from npm](/docs/getting-started/#install). Catalog: [registry.json](https://bdesign.bignose.xyz/r/registry.json).",
     "componentsHeading": "Component commands",

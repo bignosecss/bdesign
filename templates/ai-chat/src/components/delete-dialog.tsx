@@ -5,7 +5,7 @@ import {
   DialogDescription,
   DialogTitle,
   IconButton,
-} from "@pterosaurscannotfly/bdesign-react";
+} from "bdesign-react";
 import { useRef } from "react";
 import type { Copy } from "../i18n/messages";
 import { CloseIcon } from "./icons";

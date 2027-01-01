@@ -1,4 +1,4 @@
-import type { MarkdownCitation, SourceItem } from "@pterosaurscannotfly/bdesign-react";
+import type { MarkdownCitation, SourceItem } from "bdesign-react";
 
 export type MessageStatus = "streaming" | "complete" | "error";
 

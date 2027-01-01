@@ -12,7 +12,7 @@ import {
   TooltipTrigger,
   type PromptInputAttachment,
   type PromptInputQueuedItem,
-} from "@pterosaurscannotfly/bdesign-react";
+} from "bdesign-react";
 import type { Copy } from "../i18n/messages";
 import { PaperclipIcon, PlusIcon } from "./icons";
 

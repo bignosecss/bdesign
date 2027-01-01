@@ -1,4 +1,4 @@
-# @pterosaurscannotfly/bdesign
+# bdesign-tokens
 
 ## 0.9.0
 

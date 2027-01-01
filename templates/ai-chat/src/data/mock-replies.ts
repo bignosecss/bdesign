@@ -1,6 +1,6 @@
 import type { Locale } from "../i18n/messages";
 import type { AssistantMeta, ToolActivity } from "../model/types";
-import type { MarkdownCitation, SourceItem } from "@pterosaurscannotfly/bdesign-react";
+import type { MarkdownCitation, SourceItem } from "bdesign-react";
 
 export type ReplyTopic = "research" | "code" | "math" | "diagram" | "greeting";
 
@@ -170,7 +170,7 @@ function buildCode(locale: Locale): MockReply {
   ];
   const code = [
     "```tsx",
-    'import { ModelSelector, PromptInput } from "@pterosaurscannotfly/bdesign-react";',
+    'import { ModelSelector, PromptInput } from "bdesign-react";',
     "",
     "export function Composer({ value, onChange, model, models, onModelChange, onSend }) {",
     "  return (",

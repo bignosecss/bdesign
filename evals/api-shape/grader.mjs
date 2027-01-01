@@ -221,10 +221,7 @@ function checkDialogUsageScenario(candidateDir, scenario) {
   const visit = (node) => {
     if (ts.isImportDeclaration(node)) {
       const specifier = node.moduleSpecifier;
-      if (
-        ts.isStringLiteral(specifier) &&
-        specifier.text === "@pterosaurscannotfly/bdesign-react"
-      ) {
+      if (ts.isStringLiteral(specifier) && specifier.text === "bdesign-react") {
         packageImport = true;
         const bindings = node.importClause;
         if (
@@ -247,9 +244,7 @@ function checkDialogUsageScenario(candidateDir, scenario) {
   };
   visit(sf);
   if (!packageImport) {
-    errors.push(
-      `${scenario.targetPath} must import named parts from "@pterosaurscannotfly/bdesign-react"`,
-    );
+    errors.push(`${scenario.targetPath} must import named parts from "bdesign-react"`);
   }
   if (namespaceOrDefault) {
     errors.push(
@@ -292,11 +287,10 @@ function runCandidateGates(candidateDir) {
       detail: `candidate check-components failed:\n${(gate.stderr || gate.stdout || "").trim()}`,
     };
   }
-  const check = spawnSync(
-    "pnpm",
-    ["--filter", "@pterosaurscannotfly/bdesign-react", "run", "check"],
-    { cwd: candidateDir, encoding: "utf8" },
-  );
+  const check = spawnSync("pnpm", ["--filter", "bdesign-react", "run", "check"], {
+    cwd: candidateDir,
+    encoding: "utf8",
+  });
   if (check.status !== 0) {
     return {
       name: "candidate-gates",
@@ -308,7 +302,7 @@ function runCandidateGates(candidateDir) {
     name: "candidate-gates",
     passed: true,
     skipped: false,
-    detail: "candidate check-components and @pterosaurscannotfly/bdesign-react check passed",
+    detail: "candidate check-components and bdesign-react check passed",
   };
 }
 

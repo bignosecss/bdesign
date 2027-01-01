@@ -6,7 +6,7 @@ import { defineConfig, devices } from "@playwright/test";
  * ubuntu-24.04 with the same browser and the explicit font packages installed
  * there. Snapshot filenames carry the `-chromium` project suffix and no OS tag
  * because every committed baseline targets that one runner; regenerate them with
- * `pnpm --filter @pterosaurscannotfly/docs exec playwright test e2e/visual.spec.ts
+ * `pnpm --filter bdesign-docs exec playwright test e2e/visual.spec.ts
  * --update-snapshots` inside the pinned Linux environment.
  */
 export default defineConfig({

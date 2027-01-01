@@ -22,9 +22,9 @@ const REGISTRIES_CODE = `{
 const REGISTRY_ADD_CODE =
   "pnpm dlx shadcn@latest registry add @bdesign=https://bdesign.bignose.xyz/r/{name}.json";
 const ADD_COMPONENT_CODE = "pnpm dlx shadcn@latest add @bdesign/button";
-const INSTALL_NPM_CODE = "pnpm add @pterosaurscannotfly/bdesign-react";
+const INSTALL_NPM_CODE = "pnpm add bdesign-react";
 const TAILWIND_CODE = `@import "tailwindcss";
-@import "@pterosaurscannotfly/bdesign/tailwind.css";`;
+@import "bdesign-tokens/tailwind.css";`;
 
 function ArrowRightIcon() {
   return (

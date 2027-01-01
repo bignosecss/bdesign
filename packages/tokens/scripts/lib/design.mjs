@@ -447,7 +447,7 @@ export function validateTypography(tokens) {
 
 const HEADER = `/* GENERATED FILE - do not edit.
  * Source: DESIGN.md
- * Regenerate: pnpm --filter @pterosaurscannotfly/bdesign build
+ * Regenerate: pnpm --filter bdesign-tokens build
  */`;
 
 function cssValue(raw, knownVars, context) {
@@ -668,7 +668,7 @@ function generateDts(tokens) {
   const union = names.map((name) => `  | ${JSON.stringify(name)}`).join("\n");
   return `// GENERATED FILE - do not edit.
 // Source: DESIGN.md
-// Regenerate: pnpm --filter @pterosaurscannotfly/bdesign build
+// Regenerate: pnpm --filter bdesign-tokens build
 
 export type Token =
 ${union};

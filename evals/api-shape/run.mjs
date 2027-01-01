@@ -87,7 +87,7 @@ export { Root as TooltipRoot };
     mk(join(comp("Tooltip"), "index.ts"), `export { Tooltip, TooltipRoot } from "./Tooltip";\n`);
     mk(
       join(root, "examples/dialog-usage.tsx"),
-      `import { Dialog } from "@pterosaurscannotfly/bdesign-react";
+      `import { Dialog } from "bdesign-react";
 export function DialogUsage() {
   return <Dialog.Trigger>Open</Dialog.Trigger>;
 }
@@ -200,7 +200,7 @@ export function TooltipContent({ children }: TooltipContentProps) { return <div>
   DialogTitle,
   DialogDescription,
   DialogClose,
-} from "@pterosaurscannotfly/bdesign-react";
+} from "bdesign-react";
 
 export function DialogUsage() {
   return (

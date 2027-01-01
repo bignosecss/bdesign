@@ -1,6 +1,6 @@
 import { Heading } from "@bdesign-react/Heading";
 import { Text } from "@bdesign-react/Text";
-import tokens from "@pterosaurscannotfly/bdesign/tokens.json";
+import tokens from "bdesign-tokens/tokens.json";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import { RichText } from "@/components/rich-text";

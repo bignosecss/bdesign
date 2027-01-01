@@ -1,4 +1,4 @@
-import tokens from "@pterosaurscannotfly/bdesign/tokens.json";
+import tokens from "bdesign-tokens/tokens.json";
 import { getFoundations } from "./content/pages";
 import { formatMessage, type Locale } from "./i18n";
 

@@ -123,7 +123,7 @@ test.describe("DemoPreview", () => {
     const expected = 'import { Button } from "@/components/ui/button";';
     await expect(snippet).toHaveCount(1);
     await expect(snippet).toContainText(expected);
-    await expect(snippet).not.toContainText("@pterosaurscannotfly/bdesign-react");
+    await expect(snippet).not.toContainText("bdesign-react");
     await snippet.getByRole("button", { name: "Copy usage import statement" }).click();
     await expect(snippet.getByRole("status")).toHaveText("Copied");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expected);

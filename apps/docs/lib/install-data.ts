@@ -60,7 +60,7 @@ export function loadRegistryItems(): Map<string, RegistryItem> {
   if (itemsCache) return itemsCache;
   if (!existsSync(REGISTRY_DIR)) {
     fail(
-      `missing registry directory ${REGISTRY_DIR}; run \`pnpm --filter @pterosaurscannotfly/docs registry\` first`,
+      `missing registry directory ${REGISTRY_DIR}; run \`pnpm --filter bdesign-docs registry\` first`,
     );
   }
   const items = new Map<string, RegistryItem>();

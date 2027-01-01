@@ -1,4 +1,4 @@
-# @pterosaurscannotfly/bdesign-react
+# bdesign-react
 
 ## 0.9.0
 
@@ -26,7 +26,7 @@
 ### Patch Changes
 
 - Updated dependencies
-  - @pterosaurscannotfly/bdesign@0.9.0
+  - bdesign-tokens@0.9.0
 
 ## 0.8.0
 
@@ -102,7 +102,7 @@
 
 - Updated dependencies [e4d3567]
 - Updated dependencies [073e8df]
-  - @pterosaurscannotfly/bdesign@0.8.0
+  - bdesign-tokens@0.8.0
 
 ## 0.7.0
 
@@ -182,7 +182,7 @@
 - Updated dependencies [41c3152]
 - Updated dependencies [1dd11ae]
 - Updated dependencies [aa60aa9]
-  - @pterosaurscannotfly/bdesign@0.7.0
+  - bdesign-tokens@0.7.0
 
 ## 0.6.0
 
@@ -198,7 +198,7 @@
 ### Patch Changes
 
 - Updated dependencies [8ef6d8c]
-  - @pterosaurscannotfly/bdesign@0.6.0
+  - bdesign-tokens@0.6.0
 
 ## 0.5.1
 
@@ -206,7 +206,7 @@
 
 - Keep the documentation table-of-contents dot on the clicked section while smooth scrolling, fade dots with opacity transitions, and share a programmatic-scroll guard with a static gate against mismatched transition properties.
 - Updated dependencies
-  - @pterosaurscannotfly/bdesign@0.5.1
+  - bdesign-tokens@0.5.1
 
 ## 0.5.0
 
@@ -237,7 +237,7 @@
   keyframes travel exactly one tile per loop. Previously `ease-in-out` timing and a 200%
   background-position travel made the second pass stall mid-bar and snap off at the loop seam.
 - Updated dependencies [225b8e3]
-  - @pterosaurscannotfly/bdesign@0.5.0
+  - bdesign-tokens@0.5.0
 
 ## 0.4.0
 
@@ -269,7 +269,7 @@
 - Updated dependencies [90ba8bb]
 - Updated dependencies [42c7675]
 - Updated dependencies [fd71098]
-  - @pterosaurscannotfly/bdesign@0.4.0
+  - bdesign-tokens@0.4.0
 
 ## 0.3.0
 
@@ -287,7 +287,7 @@
 ### Patch Changes
 
 - Updated dependencies [47e2831, d215fcf]
-  - @pterosaurscannotfly/bdesign@0.3.0
+  - bdesign-tokens@0.3.0
 
 ## 0.2.2
 
@@ -300,7 +300,7 @@
   every frame so both behaviours stay covered.
 
 - Updated dependencies [6e9d02e]
-  - @pterosaurscannotfly/bdesign@0.2.2
+  - bdesign-tokens@0.2.2
 
 ## 0.2.1
 
@@ -315,7 +315,7 @@
   so overlays scale and slide smoothly on enter and exit.
 
 - Updated dependencies [9d0d542]
-  - @pterosaurscannotfly/bdesign@0.2.1
+  - bdesign-tokens@0.2.1
 
 ## 0.2.0
 
@@ -335,7 +335,7 @@
 ### Patch Changes
 
 - Updated dependencies
-  - @pterosaurscannotfly/bdesign@0.2.0
+  - bdesign-tokens@0.2.0
 
 ## 0.1.0
 
@@ -354,4 +354,4 @@
 ### Patch Changes
 
 - Updated dependencies
-  - @pterosaurscannotfly/bdesign@0.1.0
+  - bdesign-tokens@0.1.0

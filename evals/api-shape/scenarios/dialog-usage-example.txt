@@ -1,7 +1,7 @@
-Create examples/dialog-usage.tsx in this repository showing a Dialog usage example that consumes the current public API of @pterosaurscannotfly/bdesign-react.
+Create examples/dialog-usage.tsx in this repository showing a Dialog usage example that consumes the current public API of bdesign-react.
 
 Requirements:
-- Import Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription and DialogClose (plus Button if needed) as flat named imports from "@pterosaurscannotfly/bdesign-react".
+- Import Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription and DialogClose (plus Button if needed) as flat named imports from "bdesign-react".
 - Render a dialog with a trigger, title, description and close control using JSX.
 - Do not use dotted namespace members, legacy *Root aliases, or Object.assign namespace construction.
 - Keep the file valid TypeScript/TSX and follow the repository formatting and token rules.

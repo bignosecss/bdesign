@@ -51,7 +51,7 @@
               "title": "Terminal"
             }
           ],
-          "after": "The CLI writes the component to your configured alias, installs `@pterosaurscannotfly/bdesign`, and adds the token CSS imports to your stylesheet. Tokens themselves are never copied."
+          "after": "The CLI writes the component to your configured alias, installs `bdesign-tokens`, and adds the token CSS imports to your stylesheet. Tokens themselves are never copied."
         },
         {
           "id": "render",
@@ -77,7 +77,7 @@
       "tab": "npm package",
       "sectionTitle": "Install from npm",
       "requirement": "Requires React 19 or later.",
-      "intro": "For apps without Tailwind, or when you prefer versioned compiled CSS. Install `@pterosaurscannotfly/bdesign-react`; it depends on `@pterosaurscannotfly/bdesign`, and both share version v{version}.",
+      "intro": "For apps without Tailwind, or when you prefer versioned compiled CSS. Install `bdesign-react`; it depends on `bdesign-tokens`, and both share version v{version}.",
       "steps": [
         {
           "id": "install-package",
@@ -112,7 +112,7 @@
   },
   "usage": {
     "usageSourceCode": "import { Button } from \"@/components/ui/button\";\n\nexport function SaveButton() {\n  return <Button variant=\"filled\">Save</Button>;\n}",
-    "usageCode": "import \"@pterosaurscannotfly/bdesign-react/styles.css\";\nimport { Button, Field, Input } from \"@pterosaurscannotfly/bdesign-react\";\n\nexport function SaveForm() {\n  return (\n    <form>\n      <Field label=\"Project name\" description=\"Shown on the board\">\n        <Input placeholder=\"e.g. Mobile redesign\" />\n      </Field>\n      <Button variant=\"filled\">Save</Button>\n    </form>\n  );\n}"
+    "usageCode": "import \"bdesign-react/styles.css\";\nimport { Button, Field, Input } from \"bdesign-react\";\n\nexport function SaveForm() {\n  return (\n    <form>\n      <Field label=\"Project name\" description=\"Shown on the board\">\n        <Input placeholder=\"e.g. Mobile redesign\" />\n      </Field>\n      <Button variant=\"filled\">Save</Button>\n    </form>\n  );\n}"
   },
   "optional": {
     "heading": "Optional",
@@ -120,7 +120,7 @@
       {
         "id": "tailwind",
         "title": "Tailwind bridge",
-        "body": "Import `@pterosaurscannotfly/bdesign/tailwind.css` after `@import \"tailwindcss\"` to map DESIGN.md tokens to Tailwind v4. The shadcn CLI injects it automatically.",
+        "body": "Import `bdesign-tokens/tailwind.css` after `@import \"tailwindcss\"` to map DESIGN.md tokens to Tailwind v4. The shadcn CLI injects it automatically.",
         "code": {
           "key": "tailwind",
           "title": "app.css"
