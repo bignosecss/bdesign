@@ -159,7 +159,6 @@ test.describe("landing page", () => {
 
     // Prompt composer: suggestions, attachments, context, model and send.
     const prompt = showcase.locator('[data-showcase="prompt-composer"]');
-    const transcript = prompt.locator('[role="region"]');
     await expect(prompt.getByRole("button", { name: "Shorter subject line" })).toBeVisible();
     await prompt.getByRole("button", { name: "Add attachment" }).click();
     await expect(prompt.getByText("notes.md", { exact: true })).toBeVisible();
@@ -171,9 +170,15 @@ test.describe("landing page", () => {
       prompt.getByText("Warmer rides, 20% off — five words that lead with the benefit."),
     ).toHaveCount(1);
 
-    const contextTrigger = prompt.getByRole("button", { name: "Context usage: 76%" });
-    await expect(contextTrigger).toHaveClass(/h-10/);
-    await contextTrigger.hover();
+    // The compact two-column card drops the optional Context chip so the toolbar never
+    // crowds the send button; the single-column card keeps it. Widen the card to cover it.
+    const contextTrigger = prompt.locator('button[aria-label="Context usage: 76%"]');
+    await expect(contextTrigger).toBeHidden();
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await expect(prompt.getByRole("button", { name: "Context usage: 76%" })).toBeVisible();
+    const contextButton = prompt.getByRole("button", { name: "Context usage: 76%" });
+    await expect(contextButton).toHaveClass(/h-10/);
+    await contextButton.hover();
     await expect(page.getByRole("list", { name: "Token breakdown" })).toBeVisible();
     await expect(page.getByText("97,000 / 128,000 tokens")).toBeVisible();
     await page.mouse.move(4, 4);
@@ -199,18 +204,9 @@ test.describe("landing page", () => {
       prompt.getByText("Drafted with Wrenfield 1 · High. Tell me which angle to expand."),
     ).toHaveCount(1);
 
-    // Message rail jumps back to the first turn.
-    const rail = prompt.locator("[data-message-rail]").first();
-    await rail.focus();
-    await page.keyboard.press("Home");
-    await page.keyboard.press("Enter");
-    await expect
-      .poll(() => transcript.evaluate((node) => Math.round(node.scrollTop)))
-      .toBeLessThan(40);
-    await expect(prompt.locator("[data-message-rail-tick]").first()).toHaveAttribute(
-      "data-active",
-      "true",
-    );
+    // The compact showcase card has no message rail: the rail stays on the
+    // Chat pattern pages and the template, so the composer keeps its width here.
+    await expect(prompt.locator("[data-message-rail-group]")).toHaveCount(0);
   });
 
   test("prompt composer folds work, exposes actions and stays pinned when growing", async ({
@@ -395,6 +391,9 @@ test.describe("Chinese landing page", () => {
 
     const composer = page.locator('[data-showcase="prompt-composer"]');
     await expect(composer.getByRole("button", { name: "更短的主题行" })).toBeVisible();
+    // 紧凑的两列卡片省略可选的 Context 芯片；单列宽卡片保留它。
+    await expect(composer.locator('button[aria-label="上下文用量: 76%"]')).toBeHidden();
+    await page.setViewportSize({ width: 1024, height: 900 });
     await expect(composer.getByRole("button", { name: "上下文用量: 76%" })).toBeVisible();
     await expect(composer.getByRole("button", { name: /模型与强度/ })).toBeVisible();
   });
@@ -479,10 +478,11 @@ test.describe("landing mobile touch", () => {
     expect(geometry).not.toBeNull();
     if (!geometry) return;
     expect(geometry.coarse).toBe(true);
-    // The rail is hidden on coarse pointers and its gutter collapses with it.
-    expect(geometry.railDisplay).toBe("none");
-    expect(geometry.scrollerPaddingLeft).toBe("12px");
-    // The rail is hidden on coarse pointers, so the composer stacks under the transcript instead
+    // The compact showcase card carries no message rail, so no rail gutter is reserved and the
+    // transcript keeps the same inset on both sides.
+    expect(geometry.railDisplay).toBeNull();
+    expect(geometry.scrollerPaddingLeft).toBe("20px");
+    // On coarse pointers the composer stacks under the transcript instead
     // of letting a touch-scrolled message pass under the overlay lane.
     expect(geometry.lanePosition).toBeNull();
     expect(geometry.shell.top).toBeGreaterThanOrEqual(geometry.region.bottom - 0.5);
