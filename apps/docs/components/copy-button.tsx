@@ -28,6 +28,22 @@ export {
  * `size="button"`. `scripts/check-copy-contract.mjs` rejects clipboard writes or
  * hand-built copy markup outside the shared core (DECISIONS D47, D51, D52).
  */
+/**
+ * Umami click-tracking metadata placed on a wrapper around a copy control.
+ * The tracker reads `data-umami-event` and `data-umami-event-*` from the nearest
+ * ancestor of the clicked element, so no JavaScript hook is needed here.
+ */
+export type CopyTrack = {
+  event: string;
+  data?: {
+    command?: string;
+    manager?: string;
+    component?: string;
+    step?: string;
+    label?: string;
+  };
+};
+
 export function CopyButton({
   text,
   label,
@@ -35,6 +51,7 @@ export function CopyButton({
   iconOnly = false,
   timeout = 2000,
   className,
+  track,
 }: {
   text: string;
   label?: string;
@@ -43,6 +60,8 @@ export function CopyButton({
   iconOnly?: boolean;
   timeout?: number;
   className?: string;
+  /** Optional analytics metadata; wraps the control in a click-tracking span. */
+  track?: CopyTrack;
 }) {
   const ui = getUi(useLocale());
   const idleLabel = label ?? ui.copy.copy;
@@ -55,7 +74,7 @@ export function CopyButton({
     copiedAria: formatMessage(ui.copy.copiedAria, { context }),
     failedAria: formatMessage(ui.copy.failedAria, { context }),
   };
-  return (
+  const button = (
     <SharedCopyButton
       text={text}
       labels={labels}
@@ -63,5 +82,18 @@ export function CopyButton({
       timeout={timeout}
       className={className}
     />
+  );
+  if (!track) return button;
+  return (
+    <span
+      data-umami-event={track.event}
+      data-umami-event-command={track.data?.command}
+      data-umami-event-manager={track.data?.manager}
+      data-umami-event-component={track.data?.component}
+      data-umami-event-step={track.data?.step}
+      data-umami-event-label={track.data?.label}
+    >
+      {button}
+    </span>
   );
 }
