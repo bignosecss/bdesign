@@ -7,5 +7,5 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@pterosaurscannotfly/docs"]
+  "ignore": ["@pterosaurscannotfly/docs", "@pterosaurscannotfly/template-ai-chat"]
 }

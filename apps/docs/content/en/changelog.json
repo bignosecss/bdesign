@@ -7,6 +7,92 @@
   },
   "releases": [
     {
+      "version": "0.9.0",
+      "date": "2027-01-01",
+      "title": "Chat primitives, rich content and the AI Chat template",
+      "lead": "Six new chat, navigation and work-log primitives, streaming-safe KaTeX and Mermaid in Markdown, Shiki highlighting in CodeBlock, a standalone AI Chat template, zero-chroma neutral surfaces and a quieter composer and agent-row grammar.",
+      "migration": [
+        "Remove the `caret` prop from `Markdown` and `StreamingText` `blur-in`; blur-in is now the only streaming answer presentation. The `bdesign/ai-streaming` lint rule rejects carets and typewriter/caret variants in AI Patterns and templates.",
+        "Neutral surfaces, ink and borders move from a slight tint to zero-chroma gray (r = g = b). Token names, light/dark role sets and contrast floors are unchanged; refresh local snapshots and visual baselines."
+      ],
+      "groups": [
+        {
+          "label": "Added",
+          "items": [
+            {
+              "object": "Tooltip",
+              "body": "Base UI tooltip with ARIA description wiring, delay grouping and reduced-motion-safe motion; icon-only copy and action controls across chat and docs now use it.",
+              "href": "/docs/components/tooltip"
+            },
+            {
+              "object": "Sidebar",
+              "body": "Package sidebar primitives (`Sidebar`, `SidebarPanel`, `SidebarHeader`, `SidebarList`, `SidebarItem`, `SidebarFooter`, `SidebarRail`) with resize handle, icon-rail crossfade, scroll edge fade, row marquee and inline rename.",
+              "href": "/docs/components/sidebar"
+            },
+            {
+              "object": "SegmentedControl, ComposerLane, ProgressiveBlur",
+              "body": "Neutral native-radio segmented control, transparent overlay composer lane and five-band edge blur with page scrim.",
+              "href": "/docs/components/segmented-control"
+            },
+            {
+              "object": "WorkLog",
+              "body": "Turn-level work summary that folds tool and reasoning rows, auto-collapses on completion and stays open for errors or manual expansion.",
+              "href": "/docs/components/work-log"
+            },
+            {
+              "object": "Markdown, CodeBlock",
+              "body": "Streaming-safe KaTeX math and Mermaid fences with source fallback in `Markdown`; on-demand Shiki highlighting mapped to semantic tokens in `CodeBlock`.",
+              "href": "/docs/components/markdown"
+            },
+            {
+              "object": "AI Chat template",
+              "body": "Standalone Vite template and docs Templates section with a live iframe preview: resizable sidebar, searchable history, inline rename, progressive blur, tooltips and a neutral segmented settings dialog.",
+              "href": "/templates/ai-chat"
+            }
+          ]
+        },
+        {
+          "label": "Changed",
+          "items": [
+            {
+              "object": "Markdown, StreamingText",
+              "body": "Breaking: remove the `caret` prop; blur-in is the only streaming answer presentation and `bdesign/ai-streaming` rejects carets and typewriter/caret variants in AI Patterns and templates.",
+              "href": "/docs/components/markdown"
+            },
+            {
+              "object": "PromptInput, Chat, MessageScroller, MessageRail",
+              "body": "Softer single-layer composer shell, measured overlay composer inset with resize re-pinning, caller-owned rail scroll contract, five-line input cap and 8px action spacing.",
+              "href": "/docs/components/chat"
+            },
+            {
+              "object": "Trace, Reasoning, ToolCall, ToolTimeline, Sources, Plan, Task, Subagent, Terminal, TestResults, Checkpoint",
+              "body": "Quiet text-first agent rows with title-aligned details, muted completion marks and no default status glyphs, grouped under `WorkLog` in patterns and templates.",
+              "href": "/docs/components/trace"
+            },
+            {
+              "object": "Tokens, Elevation",
+              "body": "Neutral surfaces, ink, borders and `decoration.grid` become zero-chroma gray within the existing contrast floors; `DESIGN.md` adds Surface ownership rules under Elevation & Depth.",
+              "href": "/docs/foundations/elevation"
+            },
+            {
+              "object": "Docs, menus and copy actions",
+              "mono": false,
+              "body": "Docs chrome and landing surfaces follow one calmer editorial voice with zero-chroma neutrals; shared `md-state` copy feedback, `Menu` focus handling and template preview/SEO coverage are refined.",
+              "href": "/docs"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.9.0",
+        "label": "Tag v0.9.0"
+      },
+      "compare": {
+        "href": "https://github.com/bignosecss/bdesign/compare/v0.8.0...v0.9.0",
+        "label": "Compare v0.8.0…v0.9.0"
+      }
+    },
+    {
       "version": "0.8.0",
       "date": "2026-12-29",
       "title": "Flat component exports and ten new agent components",

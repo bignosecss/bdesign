@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.9.0
+
+### Minor Changes
+
+- Add six chat, navigation and work-log primitives: `Tooltip` on Base UI with ARIA description
+  wiring, delay grouping and reduced-motion-safe motion; `Sidebar` with panel, header, list, item,
+  footer and rail extracted from the AI Chat template; `SegmentedControl` as a neutral native-radio
+  group; `ComposerLane` and `ProgressiveBlur` as the shared overlay composer lane and edge blur;
+  and `WorkLog` as the turn-level work summary.
+- Add rich chat content: `Markdown` renders `$...$` and `$$...$$` math with KaTeX and `mermaid`
+  fences through a client-only Mermaid renderer with a source fallback, keeps unclosed display-math
+  blocks and fences pending while streaming, and `CodeBlock` highlights on demand with Shiki mapped
+  to semantic tokens.
+- Add the standalone `templates/ai-chat` Vite template and the docs Templates section with a live
+  iframe preview: resizable sidebar with scroll edge fade and icon-rail collapse, searchable history
+  with highlights, inline rename, progressive top blur, quiet message actions, neutral segmented
+  settings and a `+` attachment menu.
+- **Breaking:** Remove the `caret` prop from `Markdown` and `StreamingText` `blur-in`; blur-in is
+  the only streaming answer presentation, and `bdesign/ai-streaming` rejects carets, typewriter/caret
+  variants and streaming `Reasoning`/`Terminal` in AI Patterns and templates.
+- Refine the composer and agent row family: softer single-layer `PromptInput`, measured overlay
+  composer inset and resize re-pinning in `MessageScroller`, caller-owned `MessageRail` scroll
+  contract, quiet text-first `Trace`/`Reasoning`/`ToolCall`/`ToolTimeline`/`Sources`/`Plan`/`Task`/
+  `Subagent`/`Terminal`/`TestResults`/`Checkpoint` rows grouped under `WorkLog`, shared `md-state`
+  copy feedback and `Menu` focus handling.
+- Neutralize the neutral roles in `DESIGN.md`: light and dark surfaces, ink, borders and
+  `decoration.grid` become zero-chroma gray within the existing contrast floors, and Surface
+  ownership rules require one frame per surface, nested groups one step down and code/preview panels
+  that cover the whole panel.
+
 ## 0.8.0
 
 ### Minor Changes

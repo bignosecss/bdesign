@@ -1,5 +1,14 @@
 # @pterosaurscannotfly/bdesign
 
+## 0.9.0
+
+### Minor Changes
+
+- Neutralize the neutral roles and document surface ownership:
+
+  - Light and dark surfaces, ink, borders and `decoration.grid` become zero-chroma gray (r = g = b), keeping OKLCH lightness within 0.03 and every `DESIGN.md` contrast floor (primary ≥ 13:1 light / ≥ 9.5:1 dark, navigation ≥ 4.92:1 light / ≥ 4.71:1 dark, border.control ≥ 4:1, tertiary restricted to page/default).
+  - `DESIGN.md` adds the Surface ownership rules under Elevation & Depth: one frame owns one surface, nested groups step down one level, and code/preview panels cover the whole panel.
+
 ## 0.8.0
 
 ### Minor Changes
