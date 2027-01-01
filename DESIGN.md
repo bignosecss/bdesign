@@ -43,8 +43,8 @@ tokens.
 
 ## Colors
 
-The palette is built from one saturated brand pink, a deep plum for text and focus, and a cool
-neutral scale for everything structural.
+The palette is built from one saturated brand pink, a deep plum for text and focus, and a neutral
+gray scale for everything structural.
 
 - **Primary (#FFCBF1):** The brand pink. It is a fill, not a text color: the single most
   important action on a screen, a selected indicator, or a tinted callout. On a page it should
@@ -55,9 +55,10 @@ neutral scale for everything structural.
   ring. It is legible on every light surface, which is why links and text buttons use it.
 - **Plum Light (#FFABEE):** The dark-mode counterpart of plum. It keeps the same hue family and
   restores contrast against near-black surfaces.
-- **Neutral:** Cool gray surfaces and ink. Surfaces step from `#FAFDFD` to `#E1E3E3` in light
-  mode and from `#101415` to `#323536` in dark mode. Steps are small on purpose: hierarchy should
-  be felt, not announced.
+- **Neutral:** Zero-chroma gray surfaces and ink; every neutral role is a pure gray with equal red,
+  green and blue channels. Surfaces step from `#FFFFFF` to `#E2E2E2` in light mode and from
+  `#101010` to `#333333` in dark mode. Steps are small on purpose: hierarchy should be felt, not
+  announced.
 
 **Usage rules**
 
@@ -86,23 +87,23 @@ colors:
     plum-light: "#ffabee"
   light:
     surface:
-      page: "#fafdfd"
-      default: "#f8fafa"
-      raised: "#eceeef"
-      raised-high: "#e6e8e9"
-      raised-highest: "#e1e3e3"
-      muted: "#e1e3e3"
+      page: "#ffffff"
+      default: "#f8f8f8"
+      raised: "#ededed"
+      raised-high: "#e7e7e7"
+      raised-highest: "#e2e2e2"
+      muted: "#e2e2e2"
     content:
-      primary: "#191c1d"
-      secondary: "#3f484a"
-      navigation: "#5c6567"
-      tertiary: "#697274"
+      primary: "#1a1a1a"
+      secondary: "#454545"
+      navigation: "#5f5f5f"
+      tertiary: "#6e6e6e"
     border:
-      default: "#bfc8ca"
-      strong: "#6f797a"
-      control: "#6f797a"
+      default: "#c4c4c4"
+      strong: "#767676"
+      control: "#767676"
     decoration:
-      grid: "#e7eced"
+      grid: "#ececec"
     accent:
       base: "{colors.brand.primary}"
       foreground: "{colors.brand.on-primary}"
@@ -136,23 +137,23 @@ colors:
       container-foreground: "#410002"
   dark:
     surface:
-      page: "#101415"
-      default: "#101415"
-      raised: "#1d2021"
-      raised-high: "#272b2b"
-      raised-highest: "#323536"
-      muted: "#323536"
+      page: "#101010"
+      default: "#101010"
+      raised: "#1e1e1e"
+      raised-high: "#292929"
+      raised-highest: "#333333"
+      muted: "#333333"
     content:
-      primary: "#e1e3e3"
-      secondary: "#bfc8ca"
-      navigation: "#96a1a3"
-      tertiary: "#8d9698"
+      primary: "#e6e6e6"
+      secondary: "#c2c2c2"
+      navigation: "#9e9e9e"
+      tertiary: "#949494"
     border:
-      default: "#3f484a"
-      strong: "#899294"
-      control: "#899294"
+      default: "#3f3f3f"
+      strong: "#8c8c8c"
+      control: "#8c8c8c"
     decoration:
-      grid: "#1f2526"
+      grid: "#1f1f1f"
     accent:
       base: "{colors.brand.primary}"
       foreground: "{colors.brand.on-primary}"
@@ -196,7 +197,7 @@ colors:
 - **`surface.muted`** — de-emphasized surface. Use: muted badges, disabled regions, empty states. Avoid: primary content cards.
 - **`content.primary`** — primary text. Use: headings, body copy, actionable labels. Avoid: supporting metadata. Why: it stays at ≥ 13:1 in light and ≥ 9.5:1 in dark on every surface, so it never needs re-checking.
 - **`content.secondary`** — supporting text. Use: descriptions, metadata, input placeholders. Avoid: long-form paragraphs.
-- **`content.navigation`** — resting navigation text. Use: resting navigation and tab-like interactive labels, such as top-level docs table-of-contents labels; hover and active states move to `content.primary`, while deeper nested anchors may step down to `content.tertiary`. Avoid: body copy, explanatory text, static metadata (use `content.primary`, `content.secondary` or `content.tertiary`). Why: it reaches WCAG AA on every surface in both modes — at least 4.64:1 in light and 4.66:1 in dark — so navigation labels can sit on `surface.page`, `surface.default`, `surface.raised*` or `surface.muted` without the contrast failures of `content.tertiary`.
+- **`content.navigation`** — resting navigation text. Use: resting navigation and tab-like interactive labels, such as top-level docs table-of-contents labels; hover and active states move to `content.primary`, while deeper nested anchors may step down to `content.tertiary`. Avoid: body copy, explanatory text, static metadata (use `content.primary`, `content.secondary` or `content.tertiary`). Why: it reaches WCAG AA on every surface in both modes — at least 4.92:1 in light and 4.71:1 in dark — so navigation labels can sit on `surface.page`, `surface.default`, `surface.raised*` or `surface.muted` without the contrast failures of `content.tertiary`.
 - **`content.tertiary`** — skippable information. Use: table units, timestamps, disabled labels. Avoid: `surface.raised*`; in light mode contrast falls below AA on every raised step and `surface.muted`, and in dark mode on `surface.raised-highest` and `surface.muted`. Why: it trades legibility for hierarchy, and only on page/default.
 - **`border.default`** — decorative divider. Use: card outlines, separators. Avoid: form-control boundaries. Why: it is decorative and does not carry the 3:1 non-text requirement.
 - **`border.strong`** — emphasized edge. Use: containers that need a visible boundary, outlined buttons. Avoid: hairline dividers.
@@ -420,6 +421,20 @@ tint the surface underneath, in either mode.
 `elevation-sm` is the subtle lift used by a selected tab. `elevation-overlay` is the larger lift
 used by every dismissible overlay. Both are component tokens defined in the Components section;
 this section defines when to use them.
+
+**Surface ownership**
+
+A frame owns the surface beneath its panes, and nesting never repeats a surface:
+
+- **One frame, one surface.** The frame decides the background. A pane inside it either stays
+  transparent and inherits that surface, or fills its entire area with one surface — including any
+  space left open by `min-height` — instead of painting a different surface only behind its
+  content. A code or preview panel that needs its own surface must cover the whole panel, not just
+  the content height.
+- **Nested groups step down one level.** A row or selected item on `surface.raised` uses
+  `surface.default` or `surface.page`, never `surface.raised` inside `surface.raised`.
+- **Surface roles** are defined under Colors; the docs gate in
+  `apps/docs/e2e/surface-ownership.spec.ts` enforces these rules in light and dark mode.
 
 ## Shapes
 
@@ -753,6 +768,8 @@ components:
   full-row hover fills to quiet agent rows.
 - Don't paint the overlay composer lane above the shell, zero its top padding, or let rail targets
   land under the overlay header or top blur.
+- Don't repeat a parent surface inside a frame or paint a different surface only behind content;
+  let each frame own one surface and step nested groups down a level (see Elevation & Depth).
 - Don't import from `@base-ui/react` in application code; import bdesign's wrapped components
   instead.
 - Don't hand-edit generated CSS or JSON. Edit this file and rebuild.

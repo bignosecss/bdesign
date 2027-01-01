@@ -27,7 +27,7 @@ test("light and dark expose the same semantic roles", () => {
 });
 
 test("oklch output keeps five decimal places", () => {
-  assert.match(toOklch("#fafdfd"), /^oklch\([\d.]+% [\d.]+ [\d.]+\)$/);
+  assert.match(toOklch("#ffffff"), /^oklch\([\d.]+% [\d.]+ [\d.]+\)$/);
 });
 
 test("there is no alias layer", () => {
@@ -254,10 +254,90 @@ test("the Tailwind bridge maps semantic scales without legacy utilities", () => 
   assert.match(tailwind, /--ease-state-change: var\(--motion-state-change-timing-function\);/);
 });
 
+test("neutral roles are zero-chroma gray and keep their promised contrast floors", () => {
+  const neutralRoles = [
+    ...[
+      "surface.page",
+      "surface.default",
+      "surface.raised",
+      "surface.raised-high",
+      "surface.raised-highest",
+      "surface.muted",
+    ],
+    ...["content.primary", "content.secondary", "content.navigation", "content.tertiary"],
+    ...["border.default", "border.strong", "border.control"],
+    "decoration.grid",
+  ];
+  const surfaces = [
+    "surface.page",
+    "surface.default",
+    "surface.raised",
+    "surface.raised-high",
+    "surface.raised-highest",
+    "surface.muted",
+  ];
+  const channel = (value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  const luminance = (hex) => {
+    const value = Number.parseInt(hex.slice(1), 16);
+    return (
+      0.2126 * channel(((value >> 16) & 255) / 255) +
+      0.7152 * channel(((value >> 8) & 255) / 255) +
+      0.0722 * channel((value & 255) / 255)
+    );
+  };
+  const contrast = (foreground, background) => {
+    const a = luminance(foreground);
+    const b = luminance(background);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  };
+
+  for (const mode of ["light", "dark"]) {
+    const hex = (role) => result.json.colors[mode][role].hex;
+    for (const role of neutralRoles) {
+      const value = hex(role);
+      assert.match(value, /^#[0-9a-f]{6}$/, `${mode} ${role} is an opaque hex`);
+      const [r, g, b] = [1, 3, 5].map((index) => value.slice(index, index + 2));
+      assert.ok(r === g && g === b, `${mode} ${role} (${value}) is zero-chroma gray`);
+    }
+
+    // DESIGN.md promises content.primary >= 13:1 in light and >= 9.5:1 in dark on every surface.
+    const primaryFloor = mode === "light" ? 13 : 9.5;
+    for (const surface of surfaces) {
+      const ratio = contrast(hex("content.primary"), hex(surface));
+      assert.ok(
+        ratio >= primaryFloor,
+        `${mode} content.primary on ${surface} is ${ratio.toFixed(2)}:1 (needs ${primaryFloor}:1)`,
+      );
+    }
+
+    // content.tertiary stays readable on surface.page and surface.default only.
+    for (const surface of ["surface.page", "surface.default"]) {
+      const ratio = contrast(hex("content.tertiary"), hex(surface));
+      assert.ok(ratio >= 4.5, `${mode} content.tertiary on ${surface} is ${ratio.toFixed(2)}:1`);
+    }
+
+    // border.control keeps >= 4:1 against surface.default.
+    const control = contrast(hex("border.control"), hex("surface.default"));
+    assert.ok(
+      control >= 4,
+      `${mode} border.control on surface.default is ${control.toFixed(2)}:1 (needs 4:1)`,
+    );
+
+    // decoration.grid is border.default mixed 32% over surface.page.
+    const border = Number.parseInt(hex("border.default").slice(1), 16);
+    const page = Number.parseInt(hex("surface.page").slice(1), 16);
+    const mixed = [16, 8, 0].map((shift) =>
+      Math.round(0.32 * ((border >> shift) & 255) + 0.68 * ((page >> shift) & 255)),
+    );
+    const expectedGrid = `#${mixed.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+    assert.equal(hex("decoration.grid"), expectedGrid, `${mode} decoration.grid 32% mix`);
+  }
+});
+
 test("content.navigation is emitted in both modes and meets AA on every surface", () => {
   const expected = {
-    light: { hex: "#5c6567", page: 5.85, min: 4.64 },
-    dark: { hex: "#96a1a3", page: 6.99, min: 4.66 },
+    light: { hex: "#5f5f5f", page: 6.39, min: 4.93 },
+    dark: { hex: "#9e9e9e", page: 7.1, min: 4.72 },
   };
   const surfaces = [
     "surface.page",
