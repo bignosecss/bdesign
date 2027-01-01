@@ -474,6 +474,14 @@ export type DemoCodeSurfaceReport = {
   coversFrame: boolean;
 };
 
+/**
+ * Wait for Base UI's keepMounted tab panel transition to settle so exactly one
+ * panel is visible before reading computed surfaces.
+ */
+export async function waitForDemoPanelsSettled(section: Locator): Promise<void> {
+  await expect(section.locator('[role="tabpanel"][hidden]')).toHaveCount(1);
+}
+
 /** Read the DemoPreview frame, its visible pane and its code chrome. */
 export async function readDemoCodeSurfaces(
   section: Locator,

@@ -7,6 +7,92 @@
   },
   "releases": [
     {
+      "version": "0.9.0",
+      "date": "2027-01-01",
+      "title": "聊天基础组件、富内容与 AI Chat 模板",
+      "lead": "新增六个聊天、导航与工作日志基础组件，Markdown 支持流式安全的 KaTeX 公式与 Mermaid 图表，CodeBlock 接入 Shiki 高亮，发布独立的 AI Chat 模板，同时中性表面改为零彩度灰，并收敛输入区与智能体行语法。",
+      "migration": [
+        "移除 `Markdown` 与 `StreamingText` `blur-in` 的 `caret` 属性；blur-in 现在是唯一的流式回答呈现方式。`bdesign/ai-streaming` 规则会在 AI Patterns 与模板中拒绝 caret 以及 typewriter/caret 变体。",
+        "中性表面、墨色与边框从轻微着色改为零彩度灰（r = g = b）。token 名称、明暗角色集合与对比度下限保持不变；请刷新本地快照与视觉基线。"
+      ],
+      "groups": [
+        {
+          "label": "新增",
+          "items": [
+            {
+              "object": "Tooltip",
+              "body": "基于 Base UI 的提示气泡，具备 ARIA 描述关联、延迟分组与遵循减少动效的过渡；聊天与文档里的纯图标复制和操作控件现已改用 Tooltip。",
+              "href": "/docs/components/tooltip"
+            },
+            {
+              "object": "Sidebar",
+              "body": "从 AI Chat 模板抽取的侧边栏基础组件（`Sidebar`、`SidebarPanel`、`SidebarHeader`、`SidebarList`、`SidebarItem`、`SidebarFooter`、`SidebarRail`），支持拖拽调整宽度、图标栏交叉淡入、滚动边缘渐隐、长标题跑马灯与就地重命名。",
+              "href": "/docs/components/sidebar"
+            },
+            {
+              "object": "SegmentedControl、ComposerLane、ProgressiveBlur",
+              "body": "原生单选的中性分段控件、透明的浮层输入区轨道，以及五段边缘模糊加页面遮罩。",
+              "href": "/docs/components/segmented-control"
+            },
+            {
+              "object": "WorkLog",
+              "body": "轮次级工作摘要，折叠工具与推理行，完成后自动收起，错误或手动展开时保持打开。",
+              "href": "/docs/components/work-log"
+            },
+            {
+              "object": "Markdown、CodeBlock",
+              "body": "`Markdown` 支持流式安全的 KaTeX 公式与带回退源码的 Mermaid 图表；`CodeBlock` 按需用 Shiki 高亮，并映射到语义 token。",
+              "href": "/docs/components/markdown"
+            },
+            {
+              "object": "AI Chat 模板",
+              "body": "独立 Vite 模板与文档 Templates 分区的实时 iframe 预览：可调整宽度的侧边栏、可搜索历史、就地重命名、顶部渐进模糊、提示气泡工具与中性分段设置弹窗。",
+              "href": "/templates/ai-chat"
+            }
+          ]
+        },
+        {
+          "label": "变更",
+          "items": [
+            {
+              "object": "Markdown、StreamingText",
+              "body": "破坏性变更：移除 `caret` 属性；blur-in 成为唯一的流式回答呈现方式，`bdesign/ai-streaming` 在 AI Patterns 与模板中拒绝 caret 以及 typewriter/caret 变体。",
+              "href": "/docs/components/markdown"
+            },
+            {
+              "object": "PromptInput、Chat、MessageScroller、MessageRail",
+              "body": "更柔和的单层输入壳、测量得到的浮层输入区内边距与尺寸变化重新贴底、调用方持有的轨道滚动契约、五行驶入上限与 8px 操作间距。",
+              "href": "/docs/components/chat"
+            },
+            {
+              "object": "Trace、Reasoning、ToolCall、ToolTimeline、Sources、Plan、Task、Subagent、Terminal、TestResults、Checkpoint",
+              "body": "安静的文字优先智能体行，详情与标题对齐、完成标记弱化且不再默认显示状态图标，并在 patterns 与模板中归入 `WorkLog`。",
+              "href": "/docs/components/trace"
+            },
+            {
+              "object": "Tokens、Elevation",
+              "body": "中性表面、墨色、边框与 `decoration.grid` 在既有对比度下限内改为零彩度灰；`DESIGN.md` 在 Elevation & Depth 下新增表面归属规则。",
+              "href": "/docs/foundations/elevation"
+            },
+            {
+              "object": "文档、菜单与复制操作",
+              "mono": false,
+              "body": "文档界面与落地页表面围绕更平静的编辑语气统一为零彩度中性色；共享 `md-state` 复制反馈、`Menu` 焦点处理以及模板预览与 SEO 覆盖一并完善。",
+              "href": "/docs"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "href": "https://github.com/bignosecss/bdesign/releases/tag/v0.9.0",
+        "label": "Tag v0.9.0"
+      },
+      "compare": {
+        "href": "https://github.com/bignosecss/bdesign/compare/v0.8.0...v0.9.0",
+        "label": "比较 v0.8.0…v0.9.0"
+      }
+    },
+    {
       "version": "0.8.0",
       "date": "2026-12-29",
       "title": "平铺组件导出与十个新智能体组件",

@@ -7,6 +7,7 @@ import {
   readDemoCodeSurfaces,
   readSurfacePalette,
   waitForScheme,
+  waitForDemoPanelsSettled,
 } from "./surfaces";
 
 const PATTERNS = enPatterns as unknown as AiPatternsContent;
@@ -95,6 +96,7 @@ test.describe("DemoPreview", () => {
         const preview = page.locator(`[data-demo-preview="${name}"]`);
         await preview.getByRole("tab", { name: "Code" }).click();
         await expect(preview.locator("[data-demo-code]")).toBeVisible();
+        await waitForDemoPanelsSettled(preview);
         const surfaces = await readDemoCodeSurfaces(preview);
         expect(surfaces, `${path} ${name}`).not.toBeNull();
         // The frame owns surface.raised; the code tab panel paints that same

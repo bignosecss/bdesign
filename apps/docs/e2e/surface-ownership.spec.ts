@@ -16,6 +16,7 @@ import {
   readSurfacePalette,
   readWorkspaceSurfaces,
   surfaceRolesOf,
+  waitForDemoPanelsSettled,
   waitForScheme,
   type ColorScheme,
 } from "./surfaces";
@@ -188,6 +189,7 @@ for (const scheme of SCHEMES) {
           preview.locator("[data-demo-code]"),
           `${scheme} ${name}: code panel`,
         ).toBeVisible();
+        await waitForDemoPanelsSettled(preview);
         const code = await readDemoCodeSurfaces(preview);
         expect(code, `${scheme} ${name}`).not.toBeNull();
         expectSurfaceColor(code!.frame, palette, "raised", `${scheme} ${name}: frame`);

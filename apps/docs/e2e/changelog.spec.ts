@@ -42,8 +42,8 @@ for (const locale of ["en", "zh-CN"] as const) {
       content.labels.upgrade,
       ...first.groups.map((group) => group.label),
     ]);
-    await expect(firstSection).toContainText("DialogTrigger");
-    await expect(firstSection).toContainText("useToast");
+    await expect(firstSection).toContainText("Tooltip");
+    await expect(firstSection).toContainText("WorkLog");
 
     const firstEntry = first.groups[0]!.items[0]!;
     const firstHref = "href" in firstEntry ? firstEntry.href : null;
