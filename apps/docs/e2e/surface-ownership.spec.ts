@@ -1,0 +1,201 @@
+import { expect, test } from "@playwright/test";
+import {
+  TRANSPARENT_BACKGROUNDS,
+  expectDemoFrameChrome,
+  expectReaderSurfaces,
+  expectSurfaceColor,
+  expectSurfaceOwnership,
+  expectWorkspaceSurfaces,
+  readDemoCodeSurfaces,
+  readDemoFrames,
+  readReaderSurfaces,
+  readSurfacePalette,
+  readWorkspaceSurfaces,
+  surfaceRolesOf,
+  waitForScheme,
+  type ColorScheme,
+} from "./surfaces";
+
+/**
+ * Surface ownership gate (DESIGN.md Elevation & Depth).
+ *
+ * A frame owns one surface: panes inside it inherit that surface or paint the
+ * same surface edge to edge, and nested groups step one level down instead of
+ * repeating their parent's surface (surface.raised rows use surface.default or
+ * surface.page).
+ *
+ * Scope: a fixed facade route set in both light and dark modes. The generic
+ * nested-rounded sweep covers the docs-owned frames that hold one structural
+ * surface — showcase tiles, catalog cards, the DESIGN.md reader, and demo
+ * preview frames. Live demo specimens inside those frames (catalog previews,
+ * the prompt composer transcript and shell contents, token swatches) are
+ * skipped: their surfaces follow each component's own contract, not the docs
+ * chrome. A whole-DOM sweep is not used because nested primitives (inputs on a
+ * card, chat bubbles, token swatches) legitimately share a surface with a
+ * bordered or specimen parent; explicit pattern checks below cover the known
+ * regressions (member rows, reader selection, code panel fill).
+ */
+const FACADE_ROUTES = [
+  "/",
+  "/zh/",
+  "/docs/",
+  "/docs/components/",
+  "/docs/components/button/",
+  "/docs/components/card/",
+  "/docs/resources/design-md/",
+] as const;
+
+/** Primary card/frame containers that own a single surface. */
+const SURFACE_ROOTS = "[data-showcase], [data-catalog-card], [data-md-reader]";
+
+/** Subtrees inside those roots that render live demo specimens, not docs chrome. */
+const DEMO_SPECIMENS = [
+  // Token swatches deliberately display a surface token's own color.
+  '[data-showcase="token"] [aria-hidden="true"]',
+  // The compact chat showcase renders component-owned bubbles and composer contents.
+  '[data-showcase="prompt-composer"] [data-transcript-column]',
+  '[data-showcase="prompt-composer"] [data-part="shell"] *',
+  // Catalog previews host the demo component itself inside the preview well.
+  "[data-catalog-preview]",
+].join(", ");
+
+/** Routes whose primary card or frame must exist, so the sweep can never pass vacuously. */
+const ROUTES_WITH_ROOT_CARDS = ["/", "/zh/", "/docs/components/", "/docs/resources/design-md/"];
+const ROUTES_WITH_DEMO_FRAMES = ["/docs/components/button/", "/docs/components/card/"];
+
+const SCHEMES: readonly ColorScheme[] = ["light", "dark"];
+
+for (const scheme of SCHEMES) {
+  test.describe(`surface ownership — ${scheme}`, () => {
+    test("nested rounded surfaces step down from their card, reader and demo frames", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const route of FACADE_ROUTES) {
+        await page.goto(route, { waitUntil: "networkidle" });
+        await waitForScheme(page, scheme);
+        const palette = await readSurfacePalette(page);
+
+        const report = await page.evaluate((selector) => {
+          return document.querySelectorAll(selector).length;
+        }, SURFACE_ROOTS);
+        if (ROUTES_WITH_ROOT_CARDS.includes(route)) {
+          expect(report, `${scheme} ${route}: primary surface roots`).toBeGreaterThan(0);
+        }
+
+        await expectSurfaceOwnership(page, {
+          roots: SURFACE_ROOTS,
+          ignore: DEMO_SPECIMENS,
+        });
+
+        const frames = await readDemoFrames(page);
+        if (ROUTES_WITH_DEMO_FRAMES.includes(route)) {
+          expect(frames.length, `${scheme} ${route}: demo preview frames`).toBeGreaterThan(0);
+        }
+        expectDemoFrameChrome(frames, palette, `${scheme} ${route}`);
+      }
+    });
+
+    test("workspace member rows and DESIGN.md reader selection step down one level", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const route of ["/", "/zh/"]) {
+        await page.goto(route, { waitUntil: "networkidle" });
+        await waitForScheme(page, scheme);
+        const palette = await readSurfacePalette(page);
+        const card = page.locator('[data-showcase="workspace"]');
+        await expect(card).toHaveCount(1);
+        expectWorkspaceSurfaces(await readWorkspaceSurfaces(card), palette, `${scheme} ${route}`);
+      }
+
+      for (const route of ["/docs/resources/design-md/", "/zh/docs/resources/design-md/"]) {
+        await page.goto(route, { waitUntil: "networkidle" });
+        await waitForScheme(page, scheme);
+        const palette = await readSurfacePalette(page);
+        const reader = page.locator("[data-md-reader]");
+        await expect(reader).toHaveCount(1);
+        expectReaderSurfaces(await readReaderSurfaces(reader), palette, `${scheme} ${route}`);
+
+        const buttons = reader.locator("button[aria-pressed]");
+        await buttons.nth(1).click();
+        await expect(buttons.nth(1)).toHaveAttribute("aria-pressed", "true");
+        await expect
+          .poll(
+            async () => {
+              const report = await readReaderSurfaces(reader);
+              const selectedRoles = surfaceRolesOf(report.selected ?? "", palette);
+              return (
+                report.selected !== null &&
+                report.selected !== report.frame &&
+                selectedRoles.some((role) => role === "default" || role === "page")
+              );
+            },
+            { message: `${scheme} ${route}: selected reader section settles on a lower surface` },
+          )
+          .toBe(true);
+        expectReaderSurfaces(
+          await readReaderSurfaces(reader),
+          palette,
+          `${scheme} ${route} after switching section`,
+        );
+      }
+    });
+
+    test("the demo code panel fills its whole frame on the preview surface", async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto("/docs/components/button/", { waitUntil: "networkidle" });
+      await waitForScheme(page, scheme);
+      const palette = await readSurfacePalette(page);
+      const previews = page.locator("[data-demo-preview]");
+      const count = await previews.count();
+      expect(count, `${scheme}: demo previews on the button page`).toBeGreaterThan(0);
+
+      for (let index = 0; index < count; index += 1) {
+        const preview = previews.nth(index);
+        const name = (await preview.getAttribute("data-demo-preview")) ?? `#${index}`;
+
+        // Preview tab: the visible pane inherits the frame surface or fills it.
+        const before = await readDemoCodeSurfaces(preview);
+        expect(before, `${scheme} ${name}`).not.toBeNull();
+        expectSurfaceColor(before!.frame, palette, "raised", `${scheme} ${name}: frame`);
+        expect(
+          before!.codePanel,
+          `${scheme} ${name}: the code panel paints the frame surface`,
+        ).toBe(before!.frame);
+        if (!TRANSPARENT_BACKGROUNDS.includes(before!.panel ?? "")) {
+          expectSurfaceColor(before!.panel, palette, "raised", `${scheme} ${name}: preview pane`);
+          expect(before!.coversFrame, `${scheme} ${name}: preview pane fills the frame`).toBe(true);
+        }
+
+        await preview.getByRole("tab", { name: "Code" }).click();
+        await expect(
+          preview.locator("[data-demo-code]"),
+          `${scheme} ${name}: code panel`,
+        ).toBeVisible();
+        const code = await readDemoCodeSurfaces(preview);
+        expect(code, `${scheme} ${name}`).not.toBeNull();
+        expectSurfaceColor(code!.frame, palette, "raised", `${scheme} ${name}: frame`);
+        expectSurfaceColor(code!.panel, palette, "raised", `${scheme} ${name}: code panel`);
+        expect(code!.panel, `${scheme} ${name}: code panel repeats the frame surface`).toBe(
+          code!.frame,
+        );
+        expectSurfaceColor(code!.codeBlock, palette, "raised", `${scheme} ${name}: code block`);
+        expect(
+          TRANSPARENT_BACKGROUNDS.includes(code!.header ?? "") || code!.header === code!.frame,
+          `${scheme} ${name}: code header inherits the code panel, got ${code!.header}`,
+        ).toBe(true);
+        expect(
+          code!.coversFrame,
+          `${scheme} ${name}: code panel fills the whole frame, including min-height space`,
+        ).toBe(true);
+
+        await preview.getByRole("tab", { name: "Preview" }).click();
+        await expect(
+          preview.locator("[data-demo-code]"),
+          `${scheme} ${name}: code hidden`,
+        ).toBeHidden();
+      }
+    });
+  });
+}
