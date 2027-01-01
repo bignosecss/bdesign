@@ -8,6 +8,8 @@ apps/docs/public/r/
 coverage/
 playwright-report/
 /apps/docs/test-results/
+# Growth Pulse reports (generated locally by scripts/growth/pulse.mjs)
+/reports/
 # Installed agent artifacts (see scripts/setup-agent-guidance.mjs)
 .agents/skills/
 .claude/skills/
