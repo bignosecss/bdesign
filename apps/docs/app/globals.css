@@ -227,6 +227,26 @@ html.dark .template-shot-dark {
   display: block;
 }
 
+/* Home live template window: settle the full-width frame on scroll entry with a
+   view timeline; static full size without support or with reduced motion. */
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry 0% entry 100%)) {
+    .home-template-reveal {
+      animation: home-template-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes home-template-settle {
+  from {
+    transform: scale(0.92);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
 /* Skip link: visually hidden until focused, then docked above the sticky header.
    opacity: 0 keeps the clipped label out of first contentful paint so the visible
    page content is the first paint; the link stays in the accessibility tree. */

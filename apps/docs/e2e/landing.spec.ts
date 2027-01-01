@@ -82,28 +82,48 @@ test.describe("landing page", () => {
       "pnpm add bdesign-react",
     );
 
-    const preview = page.getByRole("link", { name: "Open live template" });
-    await expect(preview).toHaveAttribute("href", "/templates/ai-chat/");
-    await expect(preview.locator("..")).toHaveAttribute("data-template-preview", "");
+    const preview = page.locator("[data-template-preview]");
+    await expect(preview).toBeVisible();
     // The screenshot owns the surface: no border, padding or mat from the wrapper/link.
-    const window = page.locator("[data-template-preview]");
-    await expect(window).toHaveCSS("border-top-width", "0px");
-    await expect(window).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(preview).toHaveCSS("border-top-width", "0px");
-    const light = preview.locator(".template-shot-light");
+    await expect(preview).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    const link = preview.getByRole("link", { name: "Open live template" });
+    await expect(link).toHaveAttribute("href", "/templates/ai-chat/");
+    await expect(link).toHaveCSS("border-top-width", "0px");
+    const light = link.locator(".template-shot-light");
     await expect(light).toBeVisible();
-    await expect(preview.locator(".template-shot-dark")).toBeHidden();
+    await expect(link.locator(".template-shot-dark")).toBeHidden();
     await expect(light).toHaveAttribute("alt", /AI Chat template/);
     await expect
       .poll(() => light.evaluate((image) => (image as HTMLImageElement).naturalWidth))
       .toBe(1440);
   });
 
+  test("home template preview loads the live template app when scrolled into view", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const preview = page.locator("[data-template-preview]");
+    await expect(preview.locator("iframe")).toHaveCount(0);
+    await preview.evaluate((node) => node.scrollIntoView({ block: "center" }));
+    const frame = preview.locator("iframe");
+    await expect(frame).toBeVisible();
+    await expect(frame).toHaveAttribute("src", /\/templates\/ai-chat\/app\/\?lang=en/);
+    await expect(frame).toHaveAttribute("title", "bdesign AI Chat template live demo");
+    await expect(
+      page
+        .frameLocator("[data-template-preview] iframe")
+        .getByRole("heading", { name: "Weekly research digest" })
+        .first(),
+    ).toBeVisible({ timeout: 15000 });
+    await expect(preview.getByRole("link", { name: "Open live template" })).toHaveCount(0);
+  });
+
   test("home template preview follows the color theme", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/", { waitUntil: "networkidle" });
     await page.waitForFunction(() => document.documentElement.classList.contains("dark"));
-    const preview = page.getByRole("link", { name: "Open live template" });
+    const preview = page.locator("[data-template-preview]");
     await expect(preview.locator(".template-shot-light")).toBeHidden();
     const dark = preview.locator(".template-shot-dark");
     await expect(dark).toBeVisible();

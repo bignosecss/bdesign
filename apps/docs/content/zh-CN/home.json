@@ -11,7 +11,8 @@
   },
   "templatePreview": {
     "linkLabel": "打开在线模板",
-    "alt": "bdesign 的 AI Chat 模板：左侧是最近对话列表，右侧是一篇带表格、代码块和来源的每周调研摘要回答、追问回复，以及底部输入框。"
+    "alt": "bdesign 的 AI Chat 模板：左侧是最近对话列表，右侧是一篇带表格、代码块和来源的每周调研摘要回答、追问回复，以及底部输入框。",
+    "iframeTitle": "bdesign AI Chat 模板实时演示"
   },
   "principles": {
     "title": "原则",

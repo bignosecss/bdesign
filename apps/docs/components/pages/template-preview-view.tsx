@@ -10,11 +10,11 @@ import { TemplateShell } from "@/components/templates/template-shell";
 import { getTemplates } from "@/lib/content/pages";
 import { getRoutes } from "@/lib/content/routes";
 import { localePath, type Locale } from "@/lib/i18n";
+import { TEMPLATE_APP_PATH, templateAppPath } from "@/lib/template-media";
 import { registry } from "@/lib/registry";
 import { buildJsonLdGraph, routeMetaFor } from "@/lib/seo";
 
 const SOURCE_URL = "https://github.com/bignosecss/bdesign/tree/main/templates/ai-chat";
-const TEMPLATE_APP_PATH = "/templates/ai-chat/app/";
 const RAIL_COMPONENT_COUNT = 8;
 
 const focusRing =
@@ -55,7 +55,7 @@ export function TemplatePreviewView({ locale }: { locale: Locale }) {
   const meta = routeMetaFor(locale, path);
   const content = getTemplates(locale).preview;
   const labels = getRoutes(locale).labels;
-  const appUrl = `${TEMPLATE_APP_PATH}?lang=${encodeURIComponent(locale)}`;
+  const appUrl = templateAppPath(locale);
   const components = content.components
     .map((slug) => registry.find((entry) => entry.slug === slug))
     .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));

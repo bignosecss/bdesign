@@ -2,6 +2,7 @@
 
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useRef } from "react";
+import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/i18n";
 
 type OriginLike = { isSameOrigin(other: unknown): boolean };
@@ -36,12 +37,18 @@ export function TemplatePreview({
   locale,
   src,
   title,
+  className,
+  onReady,
 }: {
   locale: Locale;
   src: string;
   title: string;
+  className?: string;
+  onReady?: () => void;
 }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
   const { resolvedTheme } = useTheme();
   const theme = resolvedTheme === "dark" ? "dark" : "light";
 
@@ -56,6 +63,15 @@ export function TemplatePreview({
     postToFrame({ type: "bdesign-template-locale", locale });
   }, [locale, postToFrame, theme]);
 
+  const notifyReady = useCallback(() => {
+    onReadyRef.current?.();
+  }, []);
+
+  const handleLoad = useCallback(() => {
+    syncFrame();
+    notifyReady();
+  }, [notifyReady, syncFrame]);
+
   useEffect(() => {
     syncFrame();
   }, [syncFrame]);
@@ -64,19 +80,22 @@ export function TemplatePreview({
     const onMessage = (event: MessageEvent) => {
       if (!isTrustedIframeMessage(event, frameRef.current)) return;
       const data = event.data as { type?: unknown } | null;
-      if (data?.type === "bdesign-template-ready") syncFrame();
+      if (data?.type === "bdesign-template-ready") {
+        syncFrame();
+        notifyReady();
+      }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [syncFrame]);
+  }, [notifyReady, syncFrame]);
 
   return (
     <iframe
       ref={frameRef}
       src={src}
       title={title}
-      className="h-full w-full border-0 bg-surface-page"
-      onLoad={syncFrame}
+      className={cn("h-full w-full border-0 bg-surface-page", className)}
+      onLoad={handleLoad}
     />
   );
 }

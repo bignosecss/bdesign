@@ -355,6 +355,7 @@ export type HomeContent = {
   templatePreview: {
     linkLabel: string;
     alt: string;
+    iframeTitle: string;
   };
   principles: {
     title: string;

@@ -1055,29 +1055,33 @@ loop, or a third consumer package needs shared pipelines.
   installed the old names gets no automatic redirect; docs, tests, example snippets and
   registry output had to move together, and a future rename would face the same sweep.
 
-## D55 — Landing adds an install command and the AI Chat template window (2027-01-01)
+## D55 — Landing adds an install command and a live AI Chat template window (2027-01-01)
 
 - **Choice:** the home hero keeps its centered Source Serif 4 title, pill and action pair, and
   adds one quiet mono command chip (`pnpm add bdesign-react`) with the shared `CopyButton` and
-  a `copy-install` analytics event. Directly below the hero, a borderless, theme-aware
-  screenshot of the AI Chat template links to `/templates/ai-chat/` and is the single surface
-  there — no wrapper border, padding or mat, and no visible caption row. It reuses the template
-  gallery's `templates/ai-chat/<locale>/{light,dark}.png` shots through
-  `lib/template-media.ts`; the gallery shots are recaptured with the current zero-chroma
-  surface tokens so the app's page background matches the docs canvas. The `Live components`
-  showcase also drops its visible section heading. The window lives in
-  `components/home-template-preview.tsx`.
-- **Alternative:** keep the bordered/padded frame around the screenshot; keep a caption row
-  with an "Open live template" link; embed the template app iframe; use a new screenshot asset
-  or dark-mode media query; keep the showcase heading for the reading outline.
-- **Reason:** the app screenshot already contains its own surfaces and dividers, so an outer
-  border and mat added a second frame and exposed the stale pre-zero-chroma screenshot tint
-  against the current page background. Letting the screenshot own the single surface while
-  the link wraps it removes both the border noise and the background seam, and the caption
-  row and showcase heading were repeated labels the page did not need. Reusing the gallery
-  shots keeps one media set and mirrors the `.template-shot` theme swap with no hydration
-  flash; the light shot is priority-loaded and the dark shot lazy so LCP stays fast.
-- **Cost:** the landing page grows one section and its visual baselines change; the screenshot
-  alt text and command copy live in both `home.json` locales; the framed window shows a static
-  image, so template or token changes require recapturing the gallery shots; removing the
-  showcase heading drops a Markdown heading from the home endpoint.
+  a `copy-install` analytics event. Directly below the hero, a full-width, borderless Live
+  template window owns the single surface. It first shows the theme-aware AI Chat screenshot
+  as a link to `/templates/ai-chat/`; when an IntersectionObserver sees the window approach
+  (`rootMargin: 0px 0px -30% 0px`, `threshold: 0.35`, viewport ≥ 768px — smaller screens keep
+  the poster link because the app is cramped in a 16:10 window), the same-origin
+  `components/templates/template-preview.tsx` iframe mounts with the locale query, syncs the
+  docs theme through the existing postMessage protocol and fades in over the poster. At
+  ≥ 900px with no reduced-motion preference, `.home-template-reveal` settles from 0.92 to 1
+  with a view-timeline on scroll entry; otherwise it is static full size. The template gallery
+  shots stay in `lib/template-media.ts` and are recaptured with the current zero-chroma
+  surface tokens; the `Live components` showcase heading and the template caption row are
+  gone.
+- **Alternative:** a static screenshot only (the Quiet prototype); flow-scroll `Widen` or
+  pinned `Hold` scroll variants; keep the bordered/padded frame or caption row; embed the
+  iframe eagerly or use a separate video asset.
+- **Reason:** Live keeps width consistent with the rest of the page and shows the real
+  workspace — streaming replies, WorkLog, tool rows and composer — instead of a frozen image,
+  while lazy loading and the poster keep the initial landing light. Letting the screenshot own
+  the surface (with zero-chroma captures) removes the old tint seam and border noise, and the
+  shared `TemplatePreview` reuses the theme/locale sync and trusted-message checks already
+  tested on the template page.
+- **Cost:** the template app bundle and iframe load on approach; template app changes must keep
+  the `bdesign-template-*` protocol; the poster and iframe both render template UI, so visual
+  baselines depend on the live app; screenshots still need recapturing when tokens or the
+  template change; removing the showcase heading drops a Markdown heading from the home
+  endpoint.
