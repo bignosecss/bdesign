@@ -71,7 +71,7 @@ export function TemplatePreviewView({ locale }: { locale: Locale }) {
           <Breadcrumbs crumbs={crumbs} currentHref={localePath(locale, path)} locale={locale} />
           <header className="flex flex-col gap-4">
             <div className="flex flex-col gap-3">
-              <Heading level={1} size="xl" className="text-balance">
+              <Heading level={1} size="xl" className="bd-display text-balance">
                 {meta.heading}
               </Heading>
               <Text as="p" size="body-lg" tone="secondary" className="bd-measure-prose">
@@ -94,7 +94,7 @@ export function TemplatePreviewView({ locale }: { locale: Locale }) {
                 href={SOURCE_URL}
                 target="_blank"
                 rel="noreferrer"
-                className={`inline-flex min-h-11 items-center gap-1.5 text-label-md text-accent-text ${focusRing}`}
+                className={`inline-flex min-h-11 items-center gap-1.5 text-label-md text-content-secondary hover:text-content-primary ${focusRing}`}
               >
                 {content.sourceLabel}
                 <span aria-hidden="true">↗</span>
@@ -142,7 +142,7 @@ export function TemplatePreviewView({ locale }: { locale: Locale }) {
                       href={SOURCE_URL}
                       target="_blank"
                       rel="noreferrer"
-                      className={`inline-flex items-center gap-1 text-accent-text ${focusRing}`}
+                      className={`inline-flex items-center gap-1 text-content-primary ${focusRing}`}
                     >
                       {content.metaSourceValue}
                       <span aria-hidden="true">↗</span>
@@ -187,7 +187,7 @@ export function TemplatePreviewView({ locale }: { locale: Locale }) {
 
         <div className="grid gap-8 border-t border-border-default pt-8 lg:grid-cols-2 lg:gap-10">
           <section className="flex flex-col gap-4">
-            <Heading level={2} size="md">
+            <Heading level={2} size="md" className="bd-display">
               {content.interactiveHeading}
             </Heading>
             <ol className="flex list-decimal flex-col gap-2 pl-5 text-body-md text-content-secondary marker:text-content-tertiary">
@@ -199,7 +199,7 @@ export function TemplatePreviewView({ locale }: { locale: Locale }) {
             </ol>
           </section>
           <section className="flex flex-col gap-4">
-            <Heading level={2} size="md">
+            <Heading level={2} size="md" className="bd-display">
               {content.notesHeading}
             </Heading>
             <ul className="flex list-disc flex-col gap-2 pl-5 text-body-md text-content-secondary marker:text-content-tertiary">

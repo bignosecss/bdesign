@@ -125,7 +125,7 @@ export function CopyPageButton({ mdHref }: { mdHref: string }) {
         labels={labels}
         size="button"
         buttonVariant="tonal"
-        className="bg-surface-raised text-content-primary"
+        className="bg-transparent text-content-primary"
         failedClassName="text-error-base"
         failedAriaDescription={ui.copyPage.retryAria}
       />

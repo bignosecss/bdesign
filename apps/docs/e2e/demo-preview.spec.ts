@@ -2,6 +2,12 @@ import { expect, test } from "@playwright/test";
 import enPatterns from "../content/en/ai-patterns.json" with { type: "json" };
 import type { AiPatternsContent } from "../content/types";
 import { registry } from "../lib/registry";
+import {
+  expectSurfaceColor,
+  readDemoCodeSurfaces,
+  readSurfacePalette,
+  waitForScheme,
+} from "./surfaces";
 
 const PATTERNS = enPatterns as unknown as AiPatternsContent;
 const PREVIEW_ROUTES = [
@@ -84,25 +90,23 @@ test.describe("DemoPreview", () => {
       ];
       for (const [path, name] of previews) {
         await page.goto(path, { waitUntil: "networkidle" });
-        await page.waitForFunction(
-          (dark) => document.documentElement.classList.contains("dark") === dark,
-          theme === "dark",
-        );
+        await waitForScheme(page, theme);
+        const palette = await readSurfacePalette(page);
         const preview = page.locator(`[data-demo-preview="${name}"]`);
         await preview.getByRole("tab", { name: "Code" }).click();
-        const surfaces = await preview.evaluate((section) => {
-          const frame = section.querySelector<HTMLElement>("[data-demo-frame]");
-          const header = section.querySelector<HTMLElement>("[data-demo-code-header]");
-          const pre = section.querySelector<HTMLElement>("[data-demo-code] pre");
-          if (!frame || !header || !pre) return null;
-          const bg = (el: HTMLElement) => getComputedStyle(el).backgroundColor;
-          return { frame: bg(frame), header: bg(header), code: bg(pre) };
-        });
+        await expect(preview.locator("[data-demo-code]")).toBeVisible();
+        const surfaces = await readDemoCodeSurfaces(preview);
         expect(surfaces, `${path} ${name}`).not.toBeNull();
-        expect(surfaces?.code, `${path} ${name}`).toBe(surfaces?.frame);
-        expect(["rgba(0, 0, 0, 0)", surfaces?.frame], `${path} ${name}`).toContain(
-          surfaces?.header,
+        // The frame owns surface.raised; the code tab panel paints that same
+        // surface edge to edge, so no strip of another surface shows through.
+        expectSurfaceColor(surfaces!.frame, palette, "raised", `${path} ${name}: frame`);
+        expectSurfaceColor(surfaces!.codePanel, palette, "raised", `${path} ${name}: code panel`);
+        expect(surfaces!.codePanel, `${path} ${name}: code panel`).toBe(surfaces!.frame);
+        expect(surfaces!.codeBlock, `${path} ${name}: code block`).toBe(surfaces!.frame);
+        expect(["rgba(0, 0, 0, 0)", surfaces!.frame], `${path} ${name}`).toContain(
+          surfaces!.header,
         );
+        expect(surfaces!.coversFrame, `${path} ${name}: code panel fills frame`).toBe(true);
       }
     });
   }

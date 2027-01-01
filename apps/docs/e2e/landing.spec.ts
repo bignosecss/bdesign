@@ -1,4 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
+import {
+  expectSurfaceColor,
+  expectWorkspaceSurfaces,
+  readSurfacePalette,
+  readWorkspaceSurfaces,
+  waitForScheme,
+} from "./surfaces";
 
 /** Wait until the Base UI menu exit/enter transition has released its starting style. */
 async function waitForMenuToSettle(page: Page) {
@@ -157,19 +164,21 @@ test.describe("landing page", () => {
       "true",
     );
 
-    // Member rows keep their own grouping surface on the raised showcase card.
+    // Member rows step down from the raised showcase card to surface.default.
+    const palette = await readSurfacePalette(page);
+    expectWorkspaceSurfaces(await readWorkspaceSurfaces(workspace), palette, "light showcase");
     const memberSurfaces = await workspace.evaluate((card) => {
       const row = card.querySelector<HTMLElement>("[data-workspace-member]");
-      return row
-        ? {
-            card: getComputedStyle(card).backgroundColor,
-            row: getComputedStyle(row).backgroundColor,
-          }
-        : null;
+      return row ? getComputedStyle(row).backgroundColor : null;
     });
-    expect(memberSurfaces).not.toBeNull();
-    expect(memberSurfaces?.row).not.toBe("rgba(0, 0, 0, 0)");
-    expect(memberSurfaces?.row).not.toBe(memberSurfaces?.card);
+    expectSurfaceColor(memberSurfaces, palette, ["default", "page"], "light member row");
+    // The same step holds in dark mode, where surface.default matches surface.page.
+    await page.emulateMedia({ colorScheme: "dark" });
+    await waitForScheme(page, "dark");
+    const darkPalette = await readSurfacePalette(page);
+    expectWorkspaceSurfaces(await readWorkspaceSurfaces(workspace), darkPalette, "dark showcase");
+    await page.emulateMedia({ colorScheme: "light" });
+    await waitForScheme(page, "light");
 
     // Prompt composer: suggestions, attachments, context, model and send.
     const prompt = showcase.locator('[data-showcase="prompt-composer"]');

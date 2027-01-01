@@ -136,12 +136,12 @@ const html = `<!doctype html>
       /* Snapshot of bdesign DESIGN.md semantic roles (light / dark). */
       :root {
         color-scheme: light dark;
-        --surface-page: light-dark(#fafdfd, #101415);
-        --surface-card: light-dark(#f8fafa, #101415);
-        --content-primary: light-dark(#191c1d, #e1e3e3);
-        --content-secondary: light-dark(#3f484a, #bfc8ca);
-        --content-tertiary: light-dark(#697274, #8d9698);
-        --border-default: light-dark(#bfc8ca, #3f484a);
+        --surface-page: light-dark(#ffffff, #101010);
+        --surface-card: light-dark(#f8f8f8, #101010);
+        --content-primary: light-dark(#1a1a1a, #e6e6e6);
+        --content-secondary: light-dark(#454545, #c2c2c2);
+        --content-tertiary: light-dark(#6e6e6e, #949494);
+        --border-default: light-dark(#c4c4c4, #3f3f3f);
         --accent-text: light-dark(#8c4382, #ffabee);
       }
       :root[data-theme="light"] {

@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { registry } from "../lib/registry";
 import { chatComponentSlug, fill, routeContent, routeIn, routesFor, uiFor } from "./helpers";
+import {
+  expectReaderSurfaces,
+  readReaderSurfaces,
+  readSurfacePalette,
+  surfaceRolesOf,
+  waitForScheme,
+} from "./surfaces";
 
 const en = uiFor("en");
 const zh = uiFor("zh-CN");
@@ -939,19 +946,33 @@ test.describe("docs information architecture", () => {
     await expect(colors).toHaveAttribute("aria-pressed", "true");
     await expect(overview).toHaveAttribute("aria-pressed", "false");
     await expect(source).toContainText("The palette is built from one saturated brand pink");
-    // The selected reader section lifts off the raised frame instead of matching it.
-    const readerSurfaces = await colors.evaluate((selected) => {
-      const frame = selected.closest<HTMLElement>("[data-md-reader]");
-      return frame
-        ? {
-            frame: getComputedStyle(frame).backgroundColor,
-            selected: getComputedStyle(selected).backgroundColor,
-          }
-        : null;
-    });
-    expect(readerSurfaces).not.toBeNull();
-    expect(readerSurfaces?.selected).not.toBe("rgba(0, 0, 0, 0)");
-    expect(readerSurfaces?.selected).not.toBe(readerSurfaces?.frame);
+    // The selected reader section steps down from the raised frame instead of matching it.
+    const mdReader = page.locator("[data-md-reader]");
+    await expect(mdReader).toHaveCount(1);
+    const palette = await readSurfacePalette(page);
+    await expect
+      .poll(
+        async () => {
+          const report = await readReaderSurfaces(mdReader);
+          const selectedRoles = surfaceRolesOf(report.selected ?? "", palette);
+          return (
+            report.selected !== null &&
+            report.selected !== report.frame &&
+            selectedRoles.some((role) => role === "default" || role === "page")
+          );
+        },
+        { message: "light: selected reader section settles on a lower surface" },
+      )
+      .toBe(true);
+    expectReaderSurfaces(await readReaderSurfaces(mdReader), palette, "light reader");
+
+    // Dark mode: the frame stays surface.raised and the selection stays surface.default/page.
+    await page.emulateMedia({ colorScheme: "dark" });
+    await waitForScheme(page, "dark");
+    const darkPalette = await readSurfacePalette(page);
+    expectReaderSurfaces(await readReaderSurfaces(mdReader), darkPalette, "dark reader");
+    await page.emulateMedia({ colorScheme: "light" });
+    await waitForScheme(page, "light");
 
     await expect(sections).toContainText("YAML tokens");
     await expect(sections).toContainText("Appendix — Token naming sits outside the ten");

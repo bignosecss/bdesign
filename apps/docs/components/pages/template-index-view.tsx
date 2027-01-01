@@ -29,7 +29,10 @@ function ArrowRightIcon() {
 /**
  * Template gallery: each template is one card whose whole surface links to its
  * preview page. The thumbnail swaps between its light and dark shots with the
- * docs theme (see the `.template-shot` rules in globals.css).
+ * docs theme (see the `.template-shot` rules in globals.css). A single
+ * template reads as one wide editorial feature: screenshot on the left, title
+ * and action on the right, so the card fills the wide shell without a second
+ * empty grid column.
  */
 export function TemplateIndexView({ locale }: { locale: Locale }) {
   const path = "/templates";
@@ -42,7 +45,7 @@ export function TemplateIndexView({ locale }: { locale: Locale }) {
       <JsonLd graph={buildJsonLdGraph(locale, path, [{ label: labels.templates }])} />
       <article className="mx-auto flex w-full max-w-[72rem] flex-col gap-8">
         <header className="flex max-w-3xl flex-col gap-2">
-          <Heading level={1} size="xl" className="text-balance">
+          <Heading level={1} size="xl" className="bd-display text-balance">
             {meta.heading}
           </Heading>
           <Text as="p" size="body-lg" tone="secondary" className="bd-measure-prose">
@@ -50,11 +53,11 @@ export function TemplateIndexView({ locale }: { locale: Locale }) {
           </Text>
         </header>
 
-        <ul className="grid gap-6 md:grid-cols-2">
+        <ul className="grid gap-6">
           <li className="min-w-0">
             <Link
               href={localePath(locale, "/templates/ai-chat")}
-              className={`group flex h-full flex-col overflow-hidden rounded-lg bg-surface-raised no-underline hover:bg-surface-raised-high ${stateTransition} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring`}
+              className={`group grid h-full overflow-hidden rounded-lg bg-surface-raised no-underline hover:bg-surface-raised-high md:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] ${stateTransition} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring`}
             >
               <div className="aspect-[16/10] overflow-hidden bg-surface-default">
                 <img
@@ -78,9 +81,9 @@ export function TemplateIndexView({ locale }: { locale: Locale }) {
                   data-md-ignore
                 />
               </div>
-              <div className="flex flex-1 flex-col gap-4 p-6">
-                <div className="flex flex-col gap-1">
-                  <Heading level={2} size="md">
+              <div className="flex flex-1 flex-col gap-4 p-6 md:p-8">
+                <div className="flex flex-col gap-2">
+                  <Heading level={2} size="lg" className="bd-display">
                     {card.name}
                   </Heading>
                   <Text as="p" size="body-md" tone="secondary">
