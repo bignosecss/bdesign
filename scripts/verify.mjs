@@ -10,7 +10,7 @@
  *               staged path that also has unstaged edits
  *   fast    (T1) edit plus affected package checks, unit tests and typecheck
  *               from the path → package/rule mapping in this script
- *   pr      (T2) lint, format:check, check, test, build and docs:build
+ *   pr      (T2) lint, format:check, build, check, test and docs:build
  *   release (T3) pr plus test:e2e and test:architecture; seo:gate is documented
  *               as a release-only gate that needs `--validator-ssh <host>`
  *
@@ -78,7 +78,7 @@ const HELP = `Usage: pnpm verify:<tier> [options]
 Tiers:
   pnpm verify:edit [--staged]   T0 changed-file loop (lint --cache, Prettier, CSS rules)
   pnpm verify:fast              T1 T0 plus affected package checks, unit tests and typecheck
-  pnpm verify:pr                T2 lint, format:check, check, test, build, docs:build
+  pnpm verify:pr                T2 lint, format:check, build, check, test, docs:build
   pnpm verify:release           T3 verify:pr plus test:e2e and test:architecture
 
 See docs/verification.md for the canonical matrix, targets and definition of done.`;
@@ -413,6 +413,10 @@ const FAST_RULES = [
     match: (rel) => rel.startsWith("templates/"),
     commands: () => [
       {
+        label: "pnpm --filter @pterosaurscannotfly/bdesign-react run build",
+        argv: [PNPM, "--filter", "@pterosaurscannotfly/bdesign-react", "run", "build"],
+      },
+      {
         label: "pnpm --filter @pterosaurscannotfly/template-ai-chat run check",
         argv: [PNPM, "--filter", "@pterosaurscannotfly/template-ai-chat", "run", "check"],
       },
@@ -553,9 +557,9 @@ export function runFast({ files } = {}) {
 const PR_STEPS = [
   { label: "pnpm lint", argv: [PNPM, "run", "lint"] },
   { label: "pnpm format:check", argv: [PNPM, "run", "format:check"] },
+  { label: "pnpm build", argv: [PNPM, "run", "build"] },
   { label: "pnpm check", argv: [PNPM, "run", "check"] },
   { label: "pnpm test", argv: [PNPM, "run", "test"] },
-  { label: "pnpm build", argv: [PNPM, "run", "build"] },
   { label: "pnpm docs:build", argv: [PNPM, "run", "docs:build"] },
 ];
 const RELEASE_EXTRA_STEPS = [
