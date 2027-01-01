@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { routeContent } from "./helpers";
 
 test.describe("templates", () => {
-  test("index lists the AI Chat template and links to its preview and source", async ({ page }) => {
+  test("index presents the AI Chat template as a card linking to its preview", async ({ page }) => {
     await page.goto("/templates/", { waitUntil: "networkidle" });
     await expect(
       page.getByRole("heading", {
@@ -10,17 +10,31 @@ test.describe("templates", () => {
         name: routeContent("en", "/templates").heading ?? "Templates",
       }),
     ).toBeVisible();
+    const card = page.getByRole("link", { name: /AI Chat/ });
+    await expect(card).toHaveAttribute("href", "/templates/ai-chat/");
     await expect(
-      page.getByRole("heading", { level: 2, name: "AI Chat", exact: true }),
+      card.getByRole("heading", { level: 2, name: "AI Chat", exact: true }),
     ).toBeVisible();
-    await expect(page.getByRole("link", { name: "Open live template" })).toHaveAttribute(
-      "href",
-      "/templates/ai-chat/",
-    );
-    await expect(page.getByRole("link", { name: "View source" })).toHaveAttribute(
-      "href",
-      "https://github.com/bignosecss/bdesign/tree/main/templates/ai-chat",
-    );
+    await expect(card).toContainText("Open live template");
+    const light = card.locator(".template-shot-light");
+    await expect(light).toBeVisible();
+    await expect(card.locator(".template-shot-dark")).toBeHidden();
+    await expect
+      .poll(() => light.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+      .toBe(1440);
+  });
+
+  test("index thumbnail follows the color theme", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/templates/", { waitUntil: "networkidle" });
+    await page.waitForFunction(() => document.documentElement.classList.contains("dark"));
+    const card = page.getByRole("link", { name: /AI Chat/ });
+    await expect(card.locator(".template-shot-light")).toBeHidden();
+    const dark = card.locator(".template-shot-dark");
+    await expect(dark).toBeVisible();
+    await expect
+      .poll(() => dark.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+      .toBe(1440);
   });
 
   test(
