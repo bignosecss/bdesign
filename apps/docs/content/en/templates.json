@@ -10,8 +10,6 @@
     "openLabel": "Open full screen",
     "sourceLabel": "View template source",
     "frameTitle": "AI Chat template preview",
-    "liveLabel": "Live preview",
-    "liveNote": "Interactive · theme & language synced",
     "metaHeading": "At a glance",
     "metaStackLabel": "Stack",
     "metaStackValue": "React 19 + Vite",

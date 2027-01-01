@@ -591,8 +591,6 @@ export type TemplatesContent = {
     openLabel: string;
     sourceLabel: string;
     frameTitle: string;
-    liveLabel: string;
-    liveNote: string;
     metaHeading: string;
     metaStackLabel: string;
     metaStackValue: string;
