@@ -3,6 +3,8 @@ import { Heading } from "@bdesign-react/Heading";
 import { Text } from "@bdesign-react/Text";
 import tokens from "bdesign-tokens/tokens.json";
 import Link from "next/link";
+import { CopyButton } from "@/components/copy-button";
+import { HomeTemplatePreview } from "@/components/home-template-preview";
 import { JsonLd } from "@/components/json-ld";
 import { PrinciplesStory } from "@/components/principles-story";
 import { LiveShowcase } from "@/components/showcase/live-showcase";
@@ -120,8 +122,25 @@ export async function HomeView({ locale }: { locale: Locale }) {
                 {content.hero.secondaryAction}
               </Button>
             </div>
+
+            <div className="mt-4 flex max-w-full justify-center">
+              <div className="inline-flex h-10 max-w-full items-center gap-2.5 rounded-lg border border-border-default bg-surface-default pr-1.5 pl-3.5 font-mono text-code text-content-primary">
+                <span aria-hidden="true" className="text-content-tertiary">
+                  $
+                </span>
+                <code className="whitespace-nowrap">{content.hero.installCommand}</code>
+                <CopyButton
+                  text={content.hero.installCommand}
+                  iconOnly
+                  ariaLabel={content.hero.copyInstallAria}
+                  track={{ event: "copy-install", data: { command: "hero", manager: "pnpm" } }}
+                />
+              </div>
+            </div>
           </div>
         </section>
+
+        <HomeTemplatePreview content={content.templatePreview} locale={locale} />
 
         <PrinciplesStory content={content.principles} />
 

@@ -68,6 +68,48 @@ test.describe("landing page", () => {
     );
   });
 
+  test("hero installs the package and the template preview links to the live app", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/", { waitUntil: "networkidle" });
+    const hero = page.getByRole("region", { name: "Keep every screen in one voice" });
+    await expect(hero).toContainText("pnpm add bdesign-react");
+    await hero.getByRole("button", { name: "Copy install command" }).click();
+    await expect(hero.getByRole("status")).toHaveText("Copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "pnpm add bdesign-react",
+    );
+
+    const preview = page.getByRole("region", { name: "Live template · AI Chat" });
+    await expect(preview).toBeVisible();
+    await expect(preview.getByRole("link", { name: /Open live template/ })).toHaveAttribute(
+      "href",
+      "/templates/ai-chat/",
+    );
+    const light = preview.locator(".template-shot-light");
+    await expect(light).toBeVisible();
+    await expect(preview.locator(".template-shot-dark")).toBeHidden();
+    await expect(light).toHaveAttribute("alt", /AI Chat template/);
+    await expect
+      .poll(() => light.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+      .toBe(1440);
+  });
+
+  test("home template preview follows the color theme", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.waitForFunction(() => document.documentElement.classList.contains("dark"));
+    const preview = page.getByRole("region", { name: "Live template · AI Chat" });
+    await expect(preview.locator(".template-shot-light")).toBeHidden();
+    const dark = preview.locator(".template-shot-dark");
+    await expect(dark).toBeVisible();
+    await expect
+      .poll(() => dark.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+      .toBe(1440);
+  });
+
   test("showcase cards are really interactive", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     const showcase = page.locator("#showcase");
@@ -408,6 +450,13 @@ test.describe("Chinese landing page", () => {
     const hero = page.getByRole("region", { name: /让产品界面保持同一种\s?语气/ });
     await expect(hero).toContainText("bdesign 是一套为产品界面准备的小型设计系统");
     await expect(hero.locator("dl")).toHaveCount(0);
+    await expect(hero).toContainText("pnpm add bdesign-react");
+    await expect(hero.getByRole("button", { name: "复制安装命令" })).toBeVisible();
+    const preview = page.getByRole("region", { name: "实时模板 · AI Chat" });
+    await expect(preview.getByRole("link", { name: /打开在线模板/ })).toHaveAttribute(
+      "href",
+      "/zh/templates/ai-chat/",
+    );
     const firstLink = main.locator("a[href^='/zh/']").first();
     await expect(firstLink).toBeVisible();
     await expect(main.locator('a[href^="/docs/"]')).toHaveCount(0);

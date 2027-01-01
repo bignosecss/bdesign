@@ -349,6 +349,13 @@ export type HomeContent = {
     titleAfter: string;
     primaryAction: string;
     secondaryAction: string;
+    installCommand: string;
+    copyInstallAria: string;
+  };
+  templatePreview: {
+    label: string;
+    linkLabel: string;
+    alt: string;
   };
   showcase: { title: string };
   principles: {
