@@ -23,7 +23,98 @@ export type SurfaceRole = (typeof SURFACE_ROLES)[number];
 export type SurfacePalette = Record<SurfaceRole, string>;
 export type ColorScheme = "light" | "dark";
 
+/**
+ * Exact transparent strings common in computed styles. Prefer the alpha helpers
+ * below for arbitrary computed colors (`rgb(0 0 0 / 0)`, `color(srgb ... / 0)`, ...).
+ * Kept exported for existing specs that compare computed strings directly.
+ */
 export const TRANSPARENT_BACKGROUNDS = ["rgba(0, 0, 0, 0)", "transparent"];
+
+const ALPHA_EPSILON = 1e-6;
+
+function findTopLevelIndex(value: string, target: string): number {
+  let depth = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const char = value[index];
+    if (char === "(") depth += 1;
+    else if (char === ")") depth -= 1;
+    else if (char === target && depth === 0) return index;
+  }
+  return -1;
+}
+
+function splitTopLevel(value: string, separator: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const char = value[index];
+    if (char === "(") depth += 1;
+    else if (char === ")") depth -= 1;
+    else if (char === separator && depth === 0) {
+      parts.push(value.slice(start, index));
+      start = index + 1;
+    }
+  }
+  parts.push(value.slice(start));
+  return parts;
+}
+
+function parseAlphaComponent(raw: string): number {
+  const token = raw.trim();
+  if (token === "") return 1;
+  const percent = token.endsWith("%");
+  const parsed = Number.parseFloat(percent ? token.slice(0, -1) : token);
+  if (!Number.isFinite(parsed)) return 1;
+  const alpha = percent ? parsed / 100 : parsed;
+  return Math.min(1, Math.max(0, alpha));
+}
+
+/**
+ * Parse the alpha channel (0..1) of any CSS color string a browser may return
+ * from `getComputedStyle`: `transparent`, hex (#rgba / #rrggbbaa), comma-form
+ * `rgba()` / `hsla()` (and legacy 4-argument `rgb()` / `hsl()`), and the
+ * space-separated ` / alpha` form used by `rgb()`, `hsl()`, `lab()`, `lch()`,
+ * `oklab()`, `oklch()`, `hwb()`, `color()` and resolved `color-mix()` output.
+ */
+export function colorAlpha(color: string): number {
+  const value = color.trim().toLowerCase();
+  if (value === "") return 1;
+  if (value === "transparent") return 0;
+  if (value.startsWith("#")) {
+    const hex = value.slice(1);
+    if (hex.length === 4) {
+      const alpha = Number.parseInt(hex[3]!, 16);
+      return Number.isNaN(alpha) ? 1 : alpha / 15;
+    }
+    if (hex.length === 8) {
+      const alpha = Number.parseInt(hex.slice(6), 16);
+      return Number.isNaN(alpha) ? 1 : alpha / 255;
+    }
+    return 1;
+  }
+  const open = value.indexOf("(");
+  if (open === -1 || !value.endsWith(")")) return 1;
+  const fn = value.slice(0, open).trim();
+  const body = value.slice(open + 1, -1);
+  const slash = findTopLevelIndex(body, "/");
+  if (slash !== -1) return parseAlphaComponent(body.slice(slash + 1));
+  if (fn === "rgb" || fn === "rgba" || fn === "hsl" || fn === "hsla") {
+    const parts = splitTopLevel(body, ",");
+    if (parts.length === 4) return parseAlphaComponent(parts[3]!);
+  }
+  return 1;
+}
+
+/** True when the color contributes no paint (alpha === 0). */
+export function isTransparentColor(color: string): boolean {
+  return colorAlpha(color) <= ALPHA_EPSILON;
+}
+
+/** True when the color is fully opaque (alpha === 1); translucent fills are not surfaces. */
+export function isOpaqueColor(color: string): boolean {
+  return colorAlpha(color) >= 1 - ALPHA_EPSILON;
+}
 
 /** Resolve every surface token to the browser's computed backgroundColor string. */
 export async function readSurfacePalette(page: Page): Promise<SurfacePalette> {
@@ -103,36 +194,57 @@ export type NestedSurfaceReport = {
   checked: number;
 };
 
+type RawNestedRect = { left: number; top: number; right: number; bottom: number };
+
+type RawNestedAncestor = {
+  label: string;
+  background: string;
+  box: RawNestedRect;
+  isRoot: boolean;
+};
+
+type RawNestedItem = {
+  element: string;
+  background: string;
+  box: RawNestedRect;
+  ancestors: RawNestedAncestor[];
+};
+
+type RawNestedRoot = {
+  label: string;
+  background: string;
+  items: RawNestedItem[];
+};
+
+function coversBox(box: RawNestedRect, ancestorBox: RawNestedRect): boolean {
+  return (
+    Math.abs(box.left - ancestorBox.left) <= 1 &&
+    Math.abs(box.top - ancestorBox.top) <= 1 &&
+    Math.abs(box.right - ancestorBox.right) <= 1 &&
+    Math.abs(box.bottom - ancestorBox.bottom) <= 1
+  );
+}
+
 /**
  * Reusable nested-surface audit: inside every root, each opaque rounded
  * surface must not repeat its nearest opaque ancestor's surface, unless it is
- * a full-bleed pane covering that ancestor edge to edge.
+ * a full-bleed pane covering that ancestor edge to edge. Alpha is classified
+ * in Node with `colorAlpha`, so translucent fills (comma or slash syntax) are
+ * never mistaken for opaque surfaces.
  */
 export async function collectNestedSurfaceIssues(
   page: Page,
   options: NestedSurfaceOptions,
 ): Promise<NestedSurfaceReport> {
-  return page.evaluate(
-    ({ roots: rootSelector, ignore, allowFullBleed, surfaceRoles }) => {
-      const opaque = (color: string) =>
-        color !== "transparent" && color !== "rgba(0, 0, 0, 0)" && !color.includes("/");
-      const tokens: Record<string, string> = {};
-      for (const role of surfaceRoles) {
-        const probe = document.createElement("div");
-        probe.style.position = "absolute";
-        probe.style.visibility = "hidden";
-        probe.style.pointerEvents = "none";
-        probe.style.backgroundColor = `var(--surface-${role})`;
-        document.body.appendChild(probe);
-        tokens[role] = getComputedStyle(probe).backgroundColor;
-        probe.remove();
-      }
-      const rolesOf = (color: string) => surfaceRoles.filter((role) => tokens[role] === color);
+  const palette = await readSurfacePalette(page);
+  const raw = await page.evaluate(
+    ({ roots: rootSelector, ignore }) => {
       const label = (element: Element) => {
         const parts = [element.tagName.toLowerCase()];
         for (const attribute of [
           "data-showcase",
           "data-catalog-card",
+          "data-catalog-well",
           "data-demo-frame",
           "data-md-reader",
           "data-workspace-member",
@@ -146,17 +258,16 @@ export async function collectNestedSurfaceIssues(
         if (classes.length > 0) parts.push(`.${classes.slice(0, 4).join(".")}`);
         return parts.join("");
       };
-      const rootElements = [...document.querySelectorAll(rootSelector)];
-      const issues: NestedSurfaceIssue[] = [];
-      let checked = 0;
-      for (const root of rootElements) {
-        const rootLabel = label(root);
+      const rect = (element: Element) => {
+        const box = element.getBoundingClientRect();
+        return { left: box.left, top: box.top, right: box.right, bottom: box.bottom };
+      };
+      return [...document.querySelectorAll(rootSelector)].map((root) => {
         const rootColor = getComputedStyle(root).backgroundColor;
+        const items = [];
         for (const element of root.querySelectorAll("*")) {
           if (ignore && element.closest(ignore)) continue;
           const style = getComputedStyle(element);
-          const background = style.backgroundColor;
-          if (!opaque(background)) continue;
           const radius = Math.max(
             ...(
               [
@@ -168,58 +279,66 @@ export async function collectNestedSurfaceIssues(
             ).map((key) => Number.parseFloat(style[key]) || 0),
           );
           if (radius <= 0) continue;
-          const box = element.getBoundingClientRect();
-          if (box.width === 0 || box.height === 0) continue;
-          checked += 1;
+          const elementBox = element.getBoundingClientRect();
+          if (elementBox.width === 0 || elementBox.height === 0) continue;
+          const ancestors = [];
           let ancestor: Element | null = element.parentElement;
-          while (
-            ancestor &&
-            ancestor !== root &&
-            !opaque(getComputedStyle(ancestor).backgroundColor)
-          ) {
+          while (ancestor) {
+            const isRoot = ancestor === root;
+            ancestors.push({
+              label: isRoot ? "root" : label(ancestor),
+              background: isRoot ? rootColor : getComputedStyle(ancestor).backgroundColor,
+              box: rect(ancestor),
+              isRoot,
+            });
+            if (isRoot) break;
             ancestor = ancestor.parentElement;
           }
-          if (!ancestor) continue;
-          const ancestorColor =
-            ancestor === root ? rootColor : getComputedStyle(ancestor).backgroundColor;
-          if (ancestorColor !== background) continue;
-          if (allowFullBleed) {
-            const ancestorBox = ancestor.getBoundingClientRect();
-            const covers =
-              Math.abs(box.left - ancestorBox.left) <= 1 &&
-              Math.abs(box.top - ancestorBox.top) <= 1 &&
-              Math.abs(box.right - ancestorBox.right) <= 1 &&
-              Math.abs(box.bottom - ancestorBox.bottom) <= 1;
-            if (covers) continue;
-          }
-          issues.push({
-            root: rootLabel,
+          items.push({
             element: label(element),
-            background,
-            roles: rolesOf(background).join("|") || "other",
-            ancestor: ancestor === root ? "root" : label(ancestor),
-            ancestorBackground: ancestorColor,
-            ancestorRoles: rolesOf(ancestorColor).join("|") || "other",
+            background: style.backgroundColor,
+            box: rect(element),
+            ancestors,
           });
         }
-      }
-      return {
-        roots: rootElements.map((root) => ({
-          label: label(root),
-          background: getComputedStyle(root).backgroundColor,
-          roles: rolesOf(getComputedStyle(root).backgroundColor),
-        })),
-        issues,
-        checked,
-      };
+        return { label: label(root), background: rootColor, items };
+      }) as RawNestedRoot[];
     },
-    {
-      roots: options.roots,
-      ignore: options.ignore ?? "",
-      allowFullBleed: options.allowFullBleed ?? true,
-      surfaceRoles: [...SURFACE_ROLES],
-    },
+    { roots: options.roots, ignore: options.ignore ?? "" },
   );
+
+  const rolesOfColor = (color: string) => surfaceRolesOf(color, palette).join("|") || "other";
+  const allowFullBleed = options.allowFullBleed ?? true;
+  const issues: NestedSurfaceIssue[] = [];
+  let checked = 0;
+  for (const root of raw) {
+    for (const item of root.items) {
+      if (!isOpaqueColor(item.background)) continue;
+      checked += 1;
+      const ancestor = item.ancestors.find((candidate) => isOpaqueColor(candidate.background));
+      if (!ancestor) continue;
+      if (ancestor.background !== item.background) continue;
+      if (allowFullBleed && coversBox(item.box, ancestor.box)) continue;
+      issues.push({
+        root: root.label,
+        element: item.element,
+        background: item.background,
+        roles: rolesOfColor(item.background),
+        ancestor: ancestor.isRoot ? "root" : ancestor.label,
+        ancestorBackground: ancestor.background,
+        ancestorRoles: rolesOfColor(ancestor.background),
+      });
+    }
+  }
+  return {
+    roots: raw.map((root) => ({
+      label: root.label,
+      background: root.background,
+      roles: surfaceRolesOf(root.background, palette),
+    })),
+    issues,
+    checked,
+  };
 }
 
 /** Assert every root owns the expected surface and no nested rounded surface repeats its parent. */
@@ -339,7 +458,7 @@ export function expectReaderSurfaces(
   );
   for (const [index, background] of report.unselected.entries()) {
     expect(
-      TRANSPARENT_BACKGROUNDS.includes(background),
+      isTransparentColor(background),
       `${message}: unselected reader section ${index + 1} should inherit the frame surface, got ${background}`,
     ).toBe(true);
   }
@@ -454,7 +573,7 @@ export function expectDemoFrameChrome(
   for (const frame of frames) {
     expectSurfaceColor(frame.frame, palette, "raised", `${message} ${frame.label}: frame`);
     for (const pane of frame.panes) {
-      const inherits = TRANSPARENT_BACKGROUNDS.includes(pane.background);
+      const inherits = isTransparentColor(pane.background);
       if (!inherits) {
         expectSurfaceColor(
           pane.background,
@@ -473,10 +592,73 @@ export function expectDemoFrameChrome(
     expectSurfaceColor(frame.codePanel, palette, "raised", `${message} ${frame.label}: code panel`);
     if (frame.header !== null) {
       expect(
-        TRANSPARENT_BACKGROUNDS.includes(frame.header) || frame.header === frame.frame,
+        isTransparentColor(frame.header) || frame.header === frame.frame,
         `${message} ${frame.label}: code header inherits the code panel, got ${frame.header}`,
       ).toBe(true);
     }
     expectSurfaceColor(frame.codeBlock, palette, "raised", `${message} ${frame.label}: code block`);
+  }
+}
+
+export type CatalogWellReport = {
+  cards: number;
+  wells: Array<{ background: string; marked: boolean }>;
+};
+
+/**
+ * Read the catalog preview well for every card. The facade-polished DOM marks
+ * each well with `[data-catalog-well]`; the base docs DOM exposes the same
+ * window as the parent of `[data-catalog-preview]`, so both resolve to one
+ * well per card without depending on a card count.
+ */
+export async function readCatalogWells(page: Page): Promise<CatalogWellReport> {
+  return page.evaluate(() => {
+    const cards = [...document.querySelectorAll<HTMLElement>("[data-catalog-card]")];
+    return {
+      cards: cards.length,
+      wells: cards.map((card) => {
+        const marked = card.querySelector<HTMLElement>("[data-catalog-well]");
+        const preview = card.querySelector<HTMLElement>("[data-catalog-preview]");
+        const well = marked ?? preview?.parentElement ?? null;
+        return {
+          background: well ? getComputedStyle(well).backgroundColor : "",
+          marked: marked !== null,
+        };
+      }),
+    };
+  });
+}
+
+/**
+ * Assert every catalog card has one preview well and that the well follows the
+ * card surface: transparent when marked `[data-catalog-well]` (the raised card
+ * owns the surface), or stepped down to surface.default on the base DOM; it
+ * never repeats the raised card. The count is derived from the page's cards so
+ * adding or removing a catalog entry never needs a hardcoded total, while the
+ * `> 0`, per-card and surface checks keep the gate from passing vacuously.
+ */
+export function expectCatalogWells(
+  report: CatalogWellReport,
+  palette: SurfacePalette,
+  message: string,
+): void {
+  expect(report.cards, `${message}: catalog cards`).toBeGreaterThan(0);
+  expect(report.wells.length, `${message}: every catalog card has a preview well`).toBe(
+    report.cards,
+  );
+  for (const [index, well] of report.wells.entries()) {
+    expect(well.background, `${message}: card ${index + 1} preview well is missing`).not.toBe("");
+    if (well.marked) {
+      expect(
+        isTransparentColor(well.background),
+        `${message}: card ${index + 1} preview well inherits its card surface, got ${well.background}`,
+      ).toBe(true);
+    } else {
+      expect(
+        isTransparentColor(well.background) ||
+          surfaceRolesOf(well.background, palette).includes("default"),
+        `${message}: card ${index + 1} preview well must inherit the card or step down to surface.default, got ${well.background}`,
+      ).toBe(true);
+    }
   }
 }
