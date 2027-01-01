@@ -139,11 +139,11 @@ test.describe("Chinese Copy Page and Markdown parity", () => {
     const markdown = await response.text();
     expect(markdown).toContain('lang: "zh-CN"');
     expect(markdown).toContain("## 安装");
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(markdown);
     await expect(root.getByRole("status")).toHaveText(ZH.copyPage.copied);
     await expect(root.getByRole("button", { name: ZH.copyPage.copied, exact: true })).toHaveCount(
       1,
     );
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(markdown);
 
     await root.getByRole("button", { name: ZH.copyPage.moreAria, exact: true }).click();
     const menu = page.getByRole("menu");
