@@ -7,6 +7,7 @@ import {
   namedImportsFromModule,
   rawTypographyOffences,
   sourceRuleOffences,
+  stalePackageOffences,
 } from "./check-context.mjs";
 
 test("raw typography utility scan covers CSS utility tokens such as @apply", () => {
@@ -104,6 +105,28 @@ test("CSS source rules keep the primitive, transition and typography checks for 
   assert.match(errors.join("\n"), /raw typography utility "text-sm"/);
   assert.deepEqual(sourceRuleOffences("scripts/fixture.tsx", css), []);
   assert.deepEqual(sourceRuleOffences("apps/docs/app/ok.css", ".ok { @apply text-body-md; }"), []);
+});
+
+test("stale package scan flags old scopes in active docs and skips history", () => {
+  const active = stalePackageOffences(
+    "README.md",
+    "pnpm add @pterosaurscannotfly/bdesign-react\npnpm add @bdesign/react",
+  );
+  assert.equal(active.length, 2);
+  assert.match(active[0], /README\.md: stale package name "@pterosaurscannotfly\/bdesign-react"/);
+  assert.match(active[1], /README\.md: stale package name "@bdesign\/react"/);
+  assert.deepEqual(
+    stalePackageOffences("DECISIONS.md", "@pterosaurscannotfly/bdesign @bdesign/react"),
+    [],
+  );
+  assert.deepEqual(
+    stalePackageOffences(
+      "README.md",
+      "pnpm dlx shadcn@latest add @bdesign/button\npnpm add bdesign-react",
+    ),
+    [],
+  );
+  assert.deepEqual(stalePackageOffences("scripts/fixture.ts", "@bdesign/react"), []);
 });
 
 test("check-context CLI passes on the repository", () => {

@@ -29,8 +29,9 @@ authoritative; never use `test.skip` or loosen a gate to get green — fix the s
   `packages/react/src/components/<Name>`.
 - Consume colors, typography and motion through semantic or component tokens; per-file rules live
   in the repo-local ESLint plugin, mapped in [docs/verification.md](docs/verification.md).
-- Durable docs belong in the [docs map](docs/README.md), one fact per home. Plans, phase reports
-  and status notes stay in git history and issues.
+- Durable docs belong in the [docs map](docs/README.md), one fact per home; product positioning and
+  promotion strategy live in [docs/product.md](docs/product.md). Phase reports and status notes
+  stay in git history and issues.
 
 ## Modern Web Guidance
 

@@ -6,6 +6,8 @@
  *   - docs/README.md misses a repository doc (orphan) or a relative markdown link breaks
  *   - a repository script is named by no other scanned file (dead script; substring match over
  *     the working tree, including untracked files)
+ *   - an active markdown doc names an obsolete npm package scope (D54; DECISIONS.md and the
+ *     generated changelogs are historical and exempt)
  *   - README.md or README.zh-CN.md stops linking every component's docs route
  *   - a template docs component list (either locale) drifts from the components imported from
  *     `bdesign-react` in that template's source
@@ -184,6 +186,33 @@ const GENERATED = new Set([
   "apps/docs/lib/demo-map.ts",
   "apps/docs/lib/pattern-registry.ts",
 ]);
+const HISTORICAL_DOCS = new Set([
+  "DECISIONS.md",
+  "CHANGELOG.md",
+  "packages/tokens/CHANGELOG.md",
+  "packages/react/CHANGELOG.md",
+]);
+
+/* Stale package names ----------------------------------------------------- *
+ * D54 renamed the published packages to unscoped bdesign-tokens and
+ * bdesign-react; @bdesign is a registry alias only. Historical ADRs and
+ * changelogs keep the old names. */
+export function stalePackageOffences(rel, source) {
+  if (HISTORICAL_DOCS.has(rel) || !rel.endsWith(".md")) return [];
+  const patterns = [
+    [/@pterosaurscannotfly\/[a-z0-9-]+/g, "old npm scope"],
+    [/@bdesign\/(?:react|tokens)\b/g, "unpublished @bdesign npm scope"],
+  ];
+  const offences = [];
+  for (const [pattern, label] of patterns) {
+    for (const match of source.matchAll(pattern)) {
+      offences.push(
+        `${rel}: stale package name "${match[0]}" (${label}) — published packages are bdesign-tokens and bdesign-react (D54)`,
+      );
+    }
+  }
+  return offences;
+}
 
 /* CSS scanning helpers ---------------------------------------------------- *
  * CSS has no `//` comments: stripping them would swallow the rest of a line
@@ -590,6 +619,12 @@ export function checkContext() {
         }
       }
     }
+  }
+
+  /* Stale package names ----------------------------------------------------- */
+  for (const file of mdFiles) {
+    const rel = toRel(file);
+    errors.push(...stalePackageOffences(rel, readFileSync(file, "utf8")));
   }
 
   /* Dead scripts ------------------------------------------------------------ */

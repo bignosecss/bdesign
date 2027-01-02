@@ -196,6 +196,7 @@ AI pattern 流式规则与动效契约）。`pnpm test` 用官方 shadcn CLI 对
 - [`DECISIONS.md`](DECISIONS.md) —— 架构决策与风险记录。
 - [`AGENTS.md`](AGENTS.md) —— coding agent 需要遵守的规则。
 - [`docs/verification.md`](docs/verification.md) —— 验证分级、命令表、hook、e2e smoke 指南与规则到门禁的映射。
+- [`docs/product.md`](docs/product.md) —— 产品定位、受众、命名与分发约束、风格边界与推广策略。
 - [`docs/README.md`](docs/README.md) —— 文档、决策记录、技能与发布历史的地图，标明每份文档何时该读。
 
 ## 参与贡献
