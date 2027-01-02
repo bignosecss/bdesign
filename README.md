@@ -218,6 +218,7 @@ packages together and publishes them with `pnpm publish`; a bare `npm publish` d
 - [`DECISIONS.md`](DECISIONS.md) — architecture decisions and the risk log.
 - [`AGENTS.md`](AGENTS.md) — the rules coding agents follow.
 - [`docs/verification.md`](docs/verification.md) — verification tiers, command table, hooks, e2e smoke guidance and rule-to-gate mapping.
+- [`docs/product.md`](docs/product.md) — product positioning, audience, naming and distribution constraints, and promotion strategy.
 - [`docs/README.md`](docs/README.md) — the map of docs, decision records, skills and release
   history, with when to read each.
 

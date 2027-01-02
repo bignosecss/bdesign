@@ -1,6 +1,6 @@
 # Decisions
 
-Status: active. Last reviewed: 2026-12-31. Revisit a record when the code contradicts it or its
+Status: active. Last reviewed: 2027-01-02. Revisit a record when the code contradicts it or its
 recorded cost stops being acceptable; supersede with a new dated entry instead of rewriting history.
 
 This file records implementation decisions that are not obvious from `DESIGN.md`, the code or git
@@ -1109,3 +1109,19 @@ loop, or a third consumer package needs shared pipelines.
   must stay in sync across en and zh-CN; the stacked mobile card is taller than the fixed
   desktop slot, and the diff pane scrolls horizontally on narrow screens; visual baselines
   and landing e2e assertions move to the new card.
+
+## D57 — Product positioning and promotion strategy live in `docs/product.md` (2027-01-02)
+
+- **Choice:** durable product positioning, audience, naming and distribution constraints, style
+  guardrails and the Phase 0–2 promotion strategy live in [`docs/product.md`](docs/product.md),
+  linked from [`docs/README.md`](docs/README.md) and both root READMEs. Phase progress, status
+  notes and one-off evidence stay in git history and issues. Harness-level agent memory is not a
+  source of truth for project strategy.
+- **Alternative:** keep strategy only in chat threads and per-harness agent memory; put it in
+  README marketing copy only; track phase status in a repo roadmap document.
+- **Reason:** strategy agreed in a conversation thread was invisible to new threads, other
+  harnesses and other models once the thread ended. Repository files are shared across tools;
+  agent memory is provider- and harness-specific. README sells the consumer contract, and a status
+  checklist in docs would rot.
+- **Cost:** `docs/product.md` must be deliberately updated when positioning or strategy changes;
+  it carries no progress markers, so day-to-day status still needs issues or git history.
