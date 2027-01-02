@@ -32,6 +32,7 @@ export function RootDocument({ locale, children }: { locale: Locale; children: R
             data-website-id={UMAMI_WEBSITE_ID}
             data-host-url={UMAMI_HOST}
             data-domains="bdesign.bignose.xyz"
+            data-performance="true"
             fetchPriority="low"
             referrerPolicy="no-referrer"
           />
