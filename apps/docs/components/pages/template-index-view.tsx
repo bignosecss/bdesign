@@ -6,6 +6,7 @@ import { TemplateShell } from "@/components/templates/template-shell";
 import { getTemplates } from "@/lib/content/pages";
 import { getRoutes } from "@/lib/content/routes";
 import { localePath, type Locale } from "@/lib/i18n";
+import { templateShotPath } from "@/lib/template-media";
 import { buildJsonLdGraph, routeMetaFor } from "@/lib/seo";
 
 const stateTransition =
@@ -62,7 +63,7 @@ export function TemplateIndexView({ locale }: { locale: Locale }) {
               <div className="aspect-[16/10] overflow-hidden bg-surface-default">
                 <img
                   className="template-shot template-shot-light h-full w-full object-cover object-left-top"
-                  src={`/templates/ai-chat/${locale}/light.png`}
+                  src={templateShotPath(locale, "light")}
                   alt=""
                   width={1440}
                   height={900}
@@ -71,7 +72,7 @@ export function TemplateIndexView({ locale }: { locale: Locale }) {
                 />
                 <img
                   className="template-shot template-shot-dark h-full w-full object-cover object-left-top"
-                  src={`/templates/ai-chat/${locale}/dark.png`}
+                  src={templateShotPath(locale, "dark")}
                   alt=""
                   width={1440}
                   height={900}

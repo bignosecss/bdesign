@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export type ShowcaseSlot =
-  "action" | "form" | "overlay" | "feedback" | "token" | "prompt-composer" | "workspace";
+  "action" | "form" | "overlay" | "feedback" | "token" | "change-review" | "workspace";
 
 export const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";

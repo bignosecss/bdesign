@@ -5,10 +5,14 @@
     "titleAccent": "同一种",
     "titleAfter": "语气",
     "primaryAction": "快速开始",
-    "secondaryAction": "浏览组件"
+    "secondaryAction": "浏览组件",
+    "installCommand": "pnpm add bdesign-react",
+    "copyInstallAria": "复制安装命令"
   },
-  "showcase": {
-    "title": "正在运行的组件"
+  "templatePreview": {
+    "linkLabel": "打开在线模板",
+    "alt": "bdesign 的 AI Chat 模板：左侧是最近对话列表，右侧是一篇带表格、代码块和来源的每周调研摘要回答、追问回复，以及底部输入框。",
+    "iframeTitle": "bdesign AI Chat 模板实时演示"
   },
   "principles": {
     "title": "原则",

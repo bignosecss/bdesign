@@ -293,51 +293,30 @@ export type ShowcaseContent = {
       role: string;
     }[];
   };
-  promptComposer: {
+  changeReview: {
     label: string;
-    badge: string;
     linkLabel: string;
-    input: {
-      label: string;
-      placeholder: string;
-      submitLabel: string;
-      stopLabel: string;
-      keyboardHint: string;
-      addAttachmentLabel: string;
+    title: string;
+    meta: string;
+    filesLabel: string;
+    diffLabel: string;
+    testsLabel: string;
+    testsHeading: string;
+    rerun: string;
+    running: string;
+    failure: string;
+    fileStatus: { added: string; modified: string; removed: string };
+    diffLabels: { added: string; removed: string };
+    testStatus: {
+      passed: string;
+      failed: string;
+      skipped: string;
+      running: string;
+      queued: string;
     };
-    context: {
-      label: string;
-      title: string;
-      usageLabel: string;
-      breakdownLabel: string;
-      used: number;
-      limit: number;
-      items: { id: string; label: string; tokens: number }[];
-    };
-    selector: {
-      label: string;
-      modelLabel: string;
-      effortLabel: string;
-      models: { id: string; label: string }[];
-      efforts: { id: string; label: string }[];
-    };
-    attachments: { id: string; label: string }[];
-    turns: {
-      id: string;
-      user: string;
-      files?: string[];
-      assistant: string;
-      work?: { title: string; meta: string; step: string };
-    }[];
-    suggestions: { id: string; label: string; prompt: string; reply: string }[];
-    replies: { withFiles: string; fallback: string };
-    conversationLabel: string;
-    assistantLabel: string;
-    copyActionLabel: string;
-    jumpLabel: string;
-    railLabel: string;
-    suggestionsLabel: string;
-    attachmentOnly: string;
+    checkState: { failing: string; checking: string; passed: string };
+    summary: { failed: string; running: string; passed: string };
+    testNames: { retry: string; banner: string; empty: string; queue: string };
   };
 };
 
@@ -349,8 +328,14 @@ export type HomeContent = {
     titleAfter: string;
     primaryAction: string;
     secondaryAction: string;
+    installCommand: string;
+    copyInstallAria: string;
   };
-  showcase: { title: string };
+  templatePreview: {
+    linkLabel: string;
+    alt: string;
+    iframeTitle: string;
+  };
   principles: {
     title: string;
     scrollHint: string;

@@ -115,169 +115,49 @@
       }
     ]
   },
-  "promptComposer": {
-    "label": "Prompt composer",
-    "badge": "AI pattern",
-    "linkLabel": "Prompt docs →",
-    "input": {
-      "label": "Message",
-      "placeholder": "Ask a follow-up…",
-      "submitLabel": "Send",
-      "stopLabel": "Stop generating",
-      "keyboardHint": "Press Enter to send, Shift+Enter for a new line.",
-      "addAttachmentLabel": "Add attachment"
+  "changeReview": {
+    "label": "Change review",
+    "linkLabel": "Diff docs →",
+    "title": "Retry sync requests",
+    "meta": "4 files · +28 −36",
+    "filesLabel": "Changed files",
+    "diffLabel": "Change in {path}",
+    "testsLabel": "Sync tests",
+    "testsHeading": "Tests",
+    "rerun": "Rerun",
+    "running": "Running…",
+    "failure": "Expected “Saved”\nReceived “Sync failed”",
+    "fileStatus": {
+      "added": "Added",
+      "modified": "Modified",
+      "removed": "Removed"
     },
-    "context": {
-      "label": "Context usage",
-      "title": "Context",
-      "usageLabel": "Context usage",
-      "breakdownLabel": "Token breakdown",
-      "used": 97000,
-      "limit": 128000,
-      "items": [
-        {
-          "id": "system",
-          "label": "System prompt",
-          "tokens": 4200
-        },
-        {
-          "id": "tools",
-          "label": "Tools",
-          "tokens": 6800
-        },
-        {
-          "id": "messages",
-          "label": "Messages",
-          "tokens": 74200
-        },
-        {
-          "id": "attachments",
-          "label": "Attachments",
-          "tokens": 11800
-        }
-      ]
+    "diffLabels": {
+      "added": "Added",
+      "removed": "Removed"
     },
-    "selector": {
-      "label": "Model and effort",
-      "modelLabel": "Model",
-      "effortLabel": "Effort",
-      "models": [
-        {
-          "id": "wrenfield-2",
-          "label": "Wrenfield 2"
-        },
-        {
-          "id": "wrenfield-1",
-          "label": "Wrenfield 1"
-        }
-      ],
-      "efforts": [
-        {
-          "id": "low",
-          "label": "Low"
-        },
-        {
-          "id": "medium",
-          "label": "Medium"
-        },
-        {
-          "id": "high",
-          "label": "High"
-        }
-      ]
+    "testStatus": {
+      "passed": "Passed",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "running": "Running",
+      "queued": "Queued"
     },
-    "attachments": [
-      {
-        "id": "brief",
-        "label": "brief.pdf"
-      },
-      {
-        "id": "notes",
-        "label": "notes.md"
-      },
-      {
-        "id": "data",
-        "label": "data.csv"
-      }
-    ],
-    "turns": [
-      {
-        "id": "angle",
-        "user": "Which angle should the launch email lead with?",
-        "assistant": "Lead with **battery life in cold weather** — it drives about 40% of buyer questions."
-      },
-      {
-        "id": "outline",
-        "user": "Turn that into a three-section outline.",
-        "assistant": "1. Cold-weather range\n2. Real charge length\n3. Habits that drain a battery"
-      },
-      {
-        "id": "draft",
-        "user": "Use the attached brief for the intro.",
-        "files": ["brief.pdf"],
-        "assistant": "Intro drafted from brief.pdf. Ready for your review."
-      },
-      {
-        "id": "subject",
-        "user": "Tighten the subject line.",
-        "assistant": "**A warmer ride starts here** — 20% off launch week."
-      },
-      {
-        "id": "comparison",
-        "user": "Add the charging-time comparison.",
-        "assistant": "Charging comparison:\n\n1. Standard charge — 4.5 h\n2. Fast charge — 90 min\n3. Cold-weather fast charge — 110 min"
-      },
-      {
-        "id": "fast-charge",
-        "user": "Mention the 90-minute fast charge in the intro.",
-        "assistant": "Added: **a 90-minute fast charge** sits beside the cold-weather range claim in the opening paragraph."
-      },
-      {
-        "id": "tone",
-        "user": "Make the tone calmer.",
-        "assistant": "Revised to a calmer, more factual tone: **steady range, quick charging, less planning.**"
-      },
-      {
-        "id": "subject-lines",
-        "user": "Suggest three subject lines.",
-        "assistant": "1. **A warmer ride starts here**\n2. **20% off launch week**\n3. **Cold-weather range, measured**",
-        "work": {
-          "title": "Worked for 2s",
-          "meta": "1 step",
-          "step": "Checked the launch brief"
-        }
-      }
-    ],
-    "suggestions": [
-      {
-        "id": "subject",
-        "label": "Shorter subject line",
-        "prompt": "Shorten the subject line to five words.",
-        "reply": "**Warmer rides, 20% off** — five words that lead with the benefit."
-      },
-      {
-        "id": "charging",
-        "label": "Compare charging times",
-        "prompt": "Compare charging times across the top three cells.",
-        "reply": "Charging comparison:\n\n1. Standard charge — 4.5 h\n2. Fast charge — 90 min\n3. Cold-weather fast charge — 110 min"
-      },
-      {
-        "id": "discount",
-        "label": "Lead with the launch discount",
-        "prompt": "Work the 20% launch discount into the first line.",
-        "reply": "Open with the offer: **20% off launch week** in the first line."
-      }
-    ],
-    "replies": {
-      "withFiles": "Read {files} with **{model} · {effort}**. Ready to draft.",
-      "fallback": "Drafted with **{model} · {effort}**. Tell me which angle to expand."
+    "checkState": {
+      "failing": "1 failing",
+      "checking": "Checking",
+      "passed": "Checks passed"
     },
-    "conversationLabel": "Composer conversation",
-    "assistantLabel": "Assistant answer",
-    "railLabel": "Conversation message minimap",
-    "suggestionsLabel": "Suggested follow-ups",
-    "attachmentOnly": "Attachment only",
-    "copyActionLabel": "Copy answer",
-    "jumpLabel": "Jump to latest"
+    "summary": {
+      "failed": "2 passed · 1 failed · 1 skipped",
+      "running": "Running 4 checks…",
+      "passed": "3 passed · 1 skipped"
+    },
+    "testNames": {
+      "retry": "retries a failed request",
+      "banner": "renders a sync banner",
+      "empty": "hides the banner when idle",
+      "queue": "queues a follow-up message"
+    }
   }
 }

@@ -33,8 +33,8 @@ import {
  * nested-rounded sweep covers the docs-owned frames that hold one structural
  * surface — showcase tiles, catalog cards, the DESIGN.md reader, and demo
  * preview frames. Live demo specimens inside those frames (catalog previews,
- * the prompt composer transcript and shell contents, token swatches) are
- * skipped: their surfaces follow each component's own contract, not the docs
+ * the change review diff surface, token swatches) are skipped: their surfaces
+ * follow each component's own contract, not the docs
  * chrome. A whole-DOM sweep is not used because nested primitives (inputs on a
  * card, chat bubbles, token swatches) legitimately share a surface with a
  * bordered or specimen parent; explicit pattern checks below cover the known
@@ -58,9 +58,8 @@ const SURFACE_ROOTS = "[data-showcase], [data-catalog-card], [data-md-reader]";
 const DEMO_SPECIMENS = [
   // Token swatches deliberately display a surface token's own color.
   '[data-showcase="token"] [aria-hidden="true"]',
-  // The compact chat showcase renders component-owned bubbles and composer contents.
-  '[data-showcase="prompt-composer"] [data-transcript-column]',
-  '[data-showcase="prompt-composer"] [data-part="shell"] *',
+  // The diff surface is a component-owned specimen inside the change review card.
+  '[data-showcase="change-review"] [data-diff]',
   // Catalog previews host the demo component itself inside the preview well.
   "[data-catalog-preview]",
 ].join(", ");

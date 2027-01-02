@@ -5,10 +5,14 @@
     "titleAccent": "one",
     "titleAfter": " voice",
     "primaryAction": "Get started",
-    "secondaryAction": "Browse components"
+    "secondaryAction": "Browse components",
+    "installCommand": "pnpm add bdesign-react",
+    "copyInstallAria": "Copy install command"
   },
-  "showcase": {
-    "title": "Live components"
+  "templatePreview": {
+    "linkLabel": "Open live template",
+    "alt": "The bdesign AI Chat template: a conversation sidebar with recent chats, a weekly research digest answer with a data table, code block and sources, a follow-up reply, and a message composer.",
+    "iframeTitle": "bdesign AI Chat template live demo"
   },
   "principles": {
     "title": "Principles",

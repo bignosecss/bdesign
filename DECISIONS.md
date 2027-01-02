@@ -1054,3 +1054,58 @@ loop, or a third consumer package needs shared pipelines.
 - **Cost:** no npm scope groups the two packages in registry listings; anyone who already
   installed the old names gets no automatic redirect; docs, tests, example snippets and
   registry output had to move together, and a future rename would face the same sweep.
+
+## D55 — Landing adds an install command and a live AI Chat template window (2027-01-01)
+
+- **Choice:** the home hero keeps its centered Source Serif 4 title, pill and action pair, and
+  adds one quiet mono command chip (`pnpm add bdesign-react`) with the shared `CopyButton` and
+  a `copy-install` analytics event. Directly below the hero, a full-width, borderless Live
+  template window owns the single surface. It first shows the theme-aware AI Chat screenshot
+  as a link to `/templates/ai-chat/`; when an IntersectionObserver sees the window approach
+  (`rootMargin: 0px 0px -30% 0px`, `threshold: 0.35`, viewport ≥ 768px — smaller screens keep
+  the poster link because the app is cramped in a 16:10 window), the same-origin
+  `components/templates/template-preview.tsx` iframe mounts with the locale query, syncs the
+  docs theme through the existing postMessage protocol and fades in over the poster. At
+  ≥ 900px with no reduced-motion preference, `.home-template-reveal` settles from 0.92 to 1
+  with a view-timeline on scroll entry; otherwise it is static full size. The template gallery
+  shots stay in `lib/template-media.ts` and are recaptured with the current zero-chroma
+  surface tokens; the `Live components` showcase heading and the template caption row are
+  gone.
+- **Alternative:** a static screenshot only (the Quiet prototype); flow-scroll `Widen` or
+  pinned `Hold` scroll variants; keep the bordered/padded frame or caption row; embed the
+  iframe eagerly or use a separate video asset.
+- **Reason:** Live keeps width consistent with the rest of the page and shows the real
+  workspace — streaming replies, WorkLog, tool rows and composer — instead of a frozen image,
+  while lazy loading and the poster keep the initial landing light. Letting the screenshot own
+  the surface (with zero-chroma captures) removes the old tint seam and border noise, and the
+  shared `TemplatePreview` reuses the theme/locale sync and trusted-message checks already
+  tested on the template page.
+- **Cost:** the template app bundle and iframe load on approach; template app changes must keep
+  the `bdesign-template-*` protocol; the poster and iframe both render template UI, so visual
+  baselines depend on the live app; screenshots still need recapturing when tokens or the
+  template change; removing the showcase heading drops a Markdown heading from the home
+  endpoint.
+
+## D56 — Landing showcase swaps the prompt composer for a change review workbench (2027-01-01)
+
+- **Choice:** the `Live components` showcase keeps its two-column bento, `ShowcaseTile`
+  chrome and six existing cards, and replaces the `Prompt composer` card with a
+  `ChangeReviewCard` (slot `change-review`) built from `FileTree`, `Diff`, `TestResults`,
+  `Badge` and `Button`. Selecting a changed file swaps the unified diff; `Rerun` moves the
+  four checks from one failure through `Checking` to `Checks passed`. The card keeps the
+  original 30rem content height on desktop, stacks file tree, diff and checks on narrow
+  screens, and localizes every label, status and test string through `showcase.json`
+  (en and zh-CN). The prompt composer showcase card and its content block are removed.
+- **Alternative:** keep the prompt composer card; replace the whole showcase with a Role
+  Console concept; tabbed (`Focus`) or inline-accordion (`Stack`) change review layouts; a
+  layout-only polish of the original seven cards.
+- **Reason:** the live AI Chat template directly above already demonstrates the chat
+  transcript, suggestions, model selector and composer, so the old card repeated the
+  largest idea on the page. A file tree, unified diff and test results show a different
+  slice of bdesign's conversation and agent components with one compact, playable scene,
+  and the six remaining cards keep the original showcase rhythm intact.
+- **Cost:** the prompt composer is no longer demonstrated on the landing page (the template
+  and docs still cover it); the file tree, diff and test list add localized content that
+  must stay in sync across en and zh-CN; the stacked mobile card is taller than the fixed
+  desktop slot, and the diff pane scrolls horizontally on narrow screens; visual baselines
+  and landing e2e assertions move to the new card.

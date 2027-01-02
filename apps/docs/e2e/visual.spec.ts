@@ -21,6 +21,13 @@ async function settlePage(page: Page) {
       .filter((img) => getComputedStyle(img).display !== "none")
       .every((img) => img.complete && img.naturalWidth > 0),
   );
+  await page.waitForFunction(() => {
+    const preview = document.querySelector("[data-template-preview]");
+    if (!preview) return true;
+    if (preview.hasAttribute("data-ready")) return true;
+    // Small viewports intentionally keep the poster link instead of loading the live iframe.
+    return !window.matchMedia("(min-width: 768px)").matches;
+  });
   await page.evaluate(() => document.fonts.ready);
 }
 
