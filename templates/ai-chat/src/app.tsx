@@ -10,7 +10,6 @@ import {
   useToast,
   type PromptInputAttachment,
   type PromptInputQueuedItem,
-  ProgressiveBlur,
 } from "bdesign-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -564,7 +563,6 @@ function AppContent() {
         }
       >
         <div className="template-chat relative flex min-h-0 min-w-0 flex-1 flex-col bg-surface-page">
-          <ProgressiveBlur />
           <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex h-14 items-center gap-3 px-2 sm:px-4">
             <IconButton
               label={copy.mobileNav}

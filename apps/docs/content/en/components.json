@@ -2023,7 +2023,7 @@
   "progressive-blur": {
     "description": "Progressive edge blur: five stacked backdrop-filter bands growing from 0.5px to 8px plus a page-colored scrim let scrolling content soften toward a header or footer edge instead of clipping at a hard line.",
     "registryDescription": "Five-band edge blur plus a page scrim.",
-    "whenToUse": "When a translucent or floating header / footer overlays scrollable content and you want content to fade softly from the edge.",
+    "whenToUse": "When a translucent or floating header / footer overlays scrollable content and you want content to fade softly from the edge; inside a scroll container use placement=\"sticky\" so the layer stops before the scrollbar gutter.",
     "whenNotToUse": [
       {
         "case": "Content must be fully hidden below the area",
@@ -2038,18 +2038,21 @@
     "states": {
       "top": "Default: fades downward from the top edge, 5.5rem high, for content scrolling under a header.",
       "bottom": "Fades upward from the bottom edge for a fixed footer or bottom action area.",
+      "overlay": "Default placement: absolutely positioned inside the nearest positioned ancestor (inset-inline: 0) for a standalone layer floating over a scroll container; when as wide as the container it also covers the native scrollbar on its right edge.",
+      "sticky": "placement=\"sticky\": stays in the flow of the scroll container as a content child (first child for a top edge, last child for a bottom edge), pins to the scrollport edge and cancels its own height with a negative block margin; its containing block is the scroller's content box, so it halts before the scrollbar gutter and never covers or blurs the native scrollbar.",
       "reduced-motion": "Static visual layer with no animation; unchanged under reduced motion."
     },
     "limits": {
-      "parent": "Must live inside a positioned (relative) container; the component is absolute with inset-inline: 0 and defaults to top 0 (or bottom 0).",
+      "parent": "overlay needs a position: relative (or other positioned) container; the component is absolute with inset-inline: 0 and defaults to top 0 (or bottom 0). sticky needs to sit inside the scroll container (overflow-y: auto/scroll) in block flow; do not put it in a flex/grid parent with a gap, because the negative margin cannot cancel the gap. sticky pins relative to the scroller's content box, so when the scroll container itself has padding, offset it with a negative className to reach the scrollport edge (the template pairs p-2 with -top-2).",
       "layers": "Five fixed layers with 0.5 / 1 / 2 / 4 / 8px blur and fade ends at 100 / 88 / 68 / 48 / 30%; each layer masks a linear gradient to transparent.",
       "scrim": "The scrim uses surface.page: opaque at 0%, 72% opaque at 38%, transparent at 100%.",
       "pointer": "aria-hidden with pointer-events: none; it never blocks clicks or hover on content below.",
       "decorative": "Purely decorative; text contrast is carried by the header surface and text above it.",
+      "scrollbar": "sticky's containing block is the scroller's content box, so the native scrollbar (classic and overlay) stays fully visible; do not mask the scroll container instead (that fades the scrollbar with it) or trim a sibling overlay by a guessed scrollbar width.",
       "overlay": "The transcript top inset for an overlay header is scrollport top padding plus column top padding (8 + 64 = 72px in the template); the 5.5rem (88px) top blur softens passing content but never replaces spacing or lets rail targets land under the header."
     },
-    "example": "<div className=\"relative overflow-hidden\"><div className=\"overflow-y-auto\">…</div><ProgressiveBlur /></div>",
-    "counterExample": "<ProgressiveBlur /> (placed directly at the page root without a positioned parent, it covers the whole viewport top)"
+    "example": "<div className=\"h-64 overflow-y-auto\"><ProgressiveBlur placement=\"sticky\" /><div className=\"p-4 pt-16\">…</div></div>",
+    "counterExample": "<div className=\"relative\"><div className=\"overflow-y-auto\">…</div><ProgressiveBlur /></div> (a sibling overlay spans the full scroll container and covers and blurs the native scrollbar on the right; move it inside the scroller with placement=\"sticky\")"
   },
   "sidebar": {
     "description": "Overlay sidebar layout and navigation primitives: controlled open/width, collapsible icon rail crossfade, pointer and keyboard resizing, scroll edge fade, and conversation rows with fading titles, hover marquee, action slot and inline rename.",

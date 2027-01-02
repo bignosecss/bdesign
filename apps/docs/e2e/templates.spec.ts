@@ -829,7 +829,15 @@ test.describe("templates", () => {
         fadeZ: Number(getComputedStyle(fade).zIndex),
         fadeHeight: parseFloat(getComputedStyle(fade).height),
         fadePointerEvents: getComputedStyle(fade).pointerEvents,
+        fadeInsideRegion: region.contains(fade),
+        fadePosition: getComputedStyle(fade).position,
+        fadePlacement: fade.getAttribute("data-placement"),
+        fadeTop: fade.getBoundingClientRect().top,
+        fadeRight: fade.getBoundingClientRect().right,
         regionTop: region.getBoundingClientRect().top,
+        regionRight: region.getBoundingClientRect().right,
+        regionPaddingRight: Number.parseFloat(getComputedStyle(region).paddingRight),
+        regionScrollbarWidth: region.offsetWidth - region.clientWidth,
         headerBottom: header.getBoundingClientRect().bottom,
         scrolled: region.scrollTop,
         blurs: layers.map((layer) => getComputedStyle(layer).backdropFilter),
@@ -842,6 +850,14 @@ test.describe("templates", () => {
     expect(layout.headerZ).toBeGreaterThan(layout.fadeZ);
     expect(layout.fadeHeight).toBe(88);
     expect(layout.fadePointerEvents).toBe("none");
+    expect(layout.fadeInsideRegion).toBe(true);
+    expect(layout.fadePosition).toBe("sticky");
+    expect(layout.fadePlacement).toBe("sticky");
+    expect(Math.abs(layout.fadeTop - layout.regionTop)).toBeLessThanOrEqual(1);
+    // The blur halts at the scroll region's content box, before the scrollbar gutter.
+    expect(layout.fadeRight).toBeLessThanOrEqual(
+      layout.regionRight - layout.regionPaddingRight - layout.regionScrollbarWidth + 1,
+    );
     expect(layout.regionTop).toBe(0);
     expect(layout.headerBottom).toBe(56);
     expect(layout.scrolled).toBeGreaterThan(0);
