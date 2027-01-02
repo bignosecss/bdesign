@@ -1,15 +1,18 @@
 /*
  * Progressive edge blur: five masked backdrop-filter bands plus a page-colored
- * scrim. Place inside a positioned container; the layer is decorative and never
+ * scrim. Overlay placement sits inside a positioned container; sticky placement
+ * lives inside the scroll container (in flow, pinned to the scrollport edge) so
+ * it never crosses the native scrollbar. The layer is decorative and never
  * captures pointer events.
  */
 @layer components {
   .bds-progressive-blur {
+    --bds-progressive-blur-height: 5.5rem;
     position: absolute;
     inset-inline: 0;
     top: 0;
     z-index: 10;
-    height: 5.5rem;
+    height: var(--bds-progressive-blur-height);
     overflow: hidden;
     pointer-events: none;
   }
@@ -17,6 +20,24 @@
   .bds-progressive-blur[data-edge="bottom"] {
     top: auto;
     bottom: 0;
+  }
+
+  /*
+   * Sticky placement lives inside the scroll container: its containing block is
+   * the scroller's content box, so it stops before the native scrollbar gutter
+   * instead of covering or blurring the scrollbar. Negative block margins cancel
+   * its height in flow (place it first for top, last for bottom; use block flow
+   * so flex/grid gaps do not add space).
+   */
+  .bds-progressive-blur[data-placement="sticky"] {
+    position: sticky;
+    inset-inline: auto;
+    margin-block-end: calc(-1 * var(--bds-progressive-blur-height));
+  }
+
+  .bds-progressive-blur[data-placement="sticky"][data-edge="bottom"] {
+    margin-block-end: 0;
+    margin-block-start: calc(-1 * var(--bds-progressive-blur-height));
   }
 
   .bds-progressive-blur-layer {

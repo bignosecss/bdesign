@@ -29,13 +29,16 @@ export const ScrollingEdge = () => {
           Bottom blur
         </Button>
       </div>
-      <div className="relative h-52 overflow-hidden rounded-lg border border-border-default bg-surface-default">
-        <div className="flex h-full flex-col gap-3 overflow-y-auto p-4 pt-16 pb-16 text-body-md text-content-primary">
-          {LINES.map((line) => (
-            <p key={line}>{line}</p>
-          ))}
+      <div className="h-52 overflow-hidden rounded-lg border border-border-default bg-surface-default">
+        <div className="h-full overflow-y-auto text-body-md text-content-primary">
+          {edge === "top" ? <ProgressiveBlur edge="top" placement="sticky" /> : null}
+          <div className="flex flex-col gap-3 px-4 pt-16 pb-16">
+            {LINES.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
+          {edge === "bottom" ? <ProgressiveBlur edge="bottom" placement="sticky" /> : null}
         </div>
-        <ProgressiveBlur edge={edge} />
       </div>
     </div>
   );

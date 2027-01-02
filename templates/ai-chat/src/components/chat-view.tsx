@@ -6,6 +6,7 @@ import {
   Message,
   MessageRail,
   MessageScroller,
+  ProgressiveBlur,
   Reasoning,
   Sources,
   Suggestion,
@@ -404,6 +405,7 @@ export function ChatView({
         className="h-full min-h-0"
       >
         <div className="pointer-fine:ps-12 pointer-fine:sm:pe-12">
+          <ProgressiveBlur edge="top" placement="sticky" className="-top-2" />
           <div
             data-transcript-column=""
             className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-1 pt-16"

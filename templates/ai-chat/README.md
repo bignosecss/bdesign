@@ -102,7 +102,9 @@ would land after `utilities` and override component padding and spacing utilitie
 
 - The transcript scrolls inside a named, focusable region that spans the chat pane to the viewport edge;
   horizontal gutters live on the scrolled content instead of the scroll container, so the native scrollbar
-  sits at the window edge like a page scrollbar.
+  sits at the window edge like a page scrollbar. The top `ProgressiveBlur` is a sticky child of that scroll
+  region, so it pins to the scrollport edge and stops at the scroller's content box instead of covering the
+  native scrollbar.
   The theme is the `dark` class on `<html>`; `index.html` applies it before first paint from the
   query string, `localStorage`, or `prefers-color-scheme`. Reply content colors, KaTeX fonts and
   Mermaid theme variables all resolve from bdesign semantic tokens. The sidebar fade is a

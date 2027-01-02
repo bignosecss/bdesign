@@ -21,7 +21,16 @@ describe("ProgressiveBlur", () => {
 
     const blur = screen.getByTestId("blur");
     expect(blur).toHaveAttribute("data-edge", "top");
+    expect(blur).toHaveAttribute("data-placement", "overlay");
     expect(blur).toHaveClass("bds-progressive-blur", "h-20");
+  });
+
+  it("exposes sticky placement for use inside a scroll container", () => {
+    render(<ProgressiveBlur edge="bottom" placement="sticky" data-testid="blur" />);
+
+    const blur = screen.getByTestId("blur");
+    expect(blur).toHaveAttribute("data-edge", "bottom");
+    expect(blur).toHaveAttribute("data-placement", "sticky");
   });
 
   it("has no serious accessibility violations", async () => {

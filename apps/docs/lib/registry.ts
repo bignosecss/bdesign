@@ -6990,7 +6990,7 @@ export const registry: RegistryEntry[] = [
       "status": "stable",
       "since": "0.9.0",
       "description": "贴边的渐进模糊层：五层按 0.5px→8px 递增的 backdrop-filter 带与一层页面色 scrim 叠加，让滚动内容在头部或底部边缘逐渐柔化而不是被硬线裁断。",
-      "whenToUse": "把半透明或浮动的 header / footer 叠在可滚动内容上，希望内容从边缘柔和淡出时。",
+      "whenToUse": "把半透明或浮动的 header / footer 叠在可滚动内容上，希望内容从边缘柔和淡出时；滚动容器内使用 placement=\"sticky\"，浮层停在滚动条槽之前。",
       "whenNotToUse": [
         {
           "case": "需要真正遮住内容、阻止内容出现在区域下方",
@@ -7005,14 +7005,17 @@ export const registry: RegistryEntry[] = [
       "states": {
         "top": "默认：从顶部边缘向下淡出，高度 5.5rem，适合滚动到 header 下方。",
         "bottom": "从底部边缘向上淡出，适合固定 footer 或底部操作区。",
+        "overlay": "默认 placement：绝对定位在最近的定位祖先内（inset-inline: 0），适合浮在滚动容器之上的独立浮层；与滚动容器同宽时会连同右缘的原生滚动条一起盖住。",
+        "sticky": "placement=\"sticky\"：作为滚动容器的内容子元素留在正常流（top 边为首个子元素、bottom 边为末个子元素），吸在 scrollport 边缘并用负 block margin 抵消自身高度；包含块是滚动容器的内容盒，横向停在滚动条槽之前，不会遮住或模糊原生滚动条。",
         "reduced-motion": "静态视觉层，不包含动画；reduced motion 下保持不变。"
       },
       "limits": {
-        "parent": "需要放在 position: relative（或其他定位上下文）的容器内；组件自身 position: absolute、inset-inline: 0，并默认固定在 top 0（或 bottom 0）。",
+        "parent": "overlay 需要放在 position: relative（或其他定位上下文）的容器内，组件自身 position: absolute、inset-inline: 0，并默认固定在 top 0（或 bottom 0）。sticky 需要放在滚动容器（overflow-y: auto/scroll）内并处于块级流；父级不要使用 flex/grid gap，否则负 margin 无法抵消间距。sticky 的吸附边相对滚动容器的内容盒，滚动容器自身有 padding 时用 className 负偏移贴到滚动口（模板 p-2 配 -top-2）。",
         "layers": "固定五层 0.5 / 1 / 2 / 4 / 8px 模糊与 100 / 88 / 68 / 48 / 30% 的渐隐终点；每层用 mask-image 线性渐隐到 transparent。",
         "scrim": "scrim 使用 surface.page：0% 不透明、38% 混合 72% 不透明、100% 透明；不跟随主题以外的背景色。",
         "pointer": "aria-hidden 且 pointer-events: none，不会拦截下方内容的点击或悬停。",
         "decorative": "纯装饰；需要文字对比时由上方 header 自身的表面或文字承担。",
+        "scrollbar": "sticky 的包含块是滚动容器的内容盒，原生滚动条（classic 与 overlay）保持完整可见；不要改为给滚动容器加 mask-image（会连带渐隐滚动条），也不要用兄弟浮层按滚动条宽度裁剪。",
         "overlay": "覆盖式 header 的正文顶部安全距离由滚动区顶部 padding 与内容列顶部 padding 组成（模板中 8 + 64 = 72px）；顶部 5.5rem（88px）模糊层只负责柔化穿过的内容，不代替间距，也不得让跳转目标落入 header 下。"
       },
       "aliases": [
@@ -7024,11 +7027,11 @@ export const registry: RegistryEntry[] = [
       "replaces": [
         "手写多层 backdrop-filter + mask 的顶部模糊"
       ],
-      "example": "<div className=\"relative overflow-hidden\"><div className=\"overflow-y-auto\">…</div><ProgressiveBlur /></div>",
+      "example": "<div className=\"h-64 overflow-y-auto\"><ProgressiveBlur placement=\"sticky\" /><div className=\"p-4 pt-16\">…</div></div>",
       "tokens": [
         "--surface-page"
       ],
-      "counterExample": "<ProgressiveBlur />（直接放在页面根节点且没有定位上下文时，会铺满整个视口顶部）"
+      "counterExample": "<div className=\"relative\"><div className=\"overflow-y-auto\">…</div><ProgressiveBlur /></div>（兄弟浮层横跨滚动容器全宽，会盖住并模糊右侧原生滚动条；把浮层放进滚动容器并改用 placement=\"sticky\"）"
     },
     "props": [
       {
@@ -7036,13 +7039,20 @@ export const registry: RegistryEntry[] = [
         "type": "undefined | \"top\" | \"bottom\"",
         "required": false,
         "defaultValue": "top",
-        "description": "Which edge of the positioned parent receives the blur. Defaults to \"top\"."
+        "description": "Which edge of the container receives the blur. Defaults to \"top\"."
+      },
+      {
+        "name": "placement",
+        "type": "undefined | \"overlay\" | \"sticky\"",
+        "required": false,
+        "defaultValue": "overlay",
+        "description": "`\"overlay\"` (default) positions the layer absolutely inside a positioned\ncontainer. `\"sticky\"` keeps it in a scroll container's flow as a sticky\nchild (first child for a top edge, last child for a bottom edge): it pins\nto the scrollport edge, cancels its own height with a negative block margin\nand stops at the scroller's content box, so the native scrollbar stays\nuncovered."
       }
     ],
     "demos": [
       {
         "name": "ScrollingEdge",
-        "code": "export const ScrollingEdge = () => {\n  const [edge, setEdge] = useState<\"top\" | \"bottom\">(\"top\");\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-3\">\n      <div className=\"flex gap-2\">\n        <Button\n          variant={edge === \"top\" ? \"tonal\" : \"ghost\"}\n          size=\"sm\"\n          aria-pressed={edge === \"top\"}\n          onClick={() => setEdge(\"top\")}\n        >\n          顶部模糊\n        </Button>\n        <Button\n          variant={edge === \"bottom\" ? \"tonal\" : \"ghost\"}\n          size=\"sm\"\n          aria-pressed={edge === \"bottom\"}\n          onClick={() => setEdge(\"bottom\")}\n        >\n          底部模糊\n        </Button>\n      </div>\n      <div className=\"relative h-52 overflow-hidden rounded-lg border border-border-default bg-surface-default\">\n        <div className=\"flex h-full flex-col gap-3 overflow-y-auto p-4 pt-16 pb-16 text-body-md text-content-primary\">\n          {LINES.map((line) => (\n            <p key={line}>{line}</p>\n          ))}\n        </div>\n        <ProgressiveBlur edge={edge} />\n      </div>\n    </div>\n  );\n};"
+        "code": "export const ScrollingEdge = () => {\n  const [edge, setEdge] = useState<\"top\" | \"bottom\">(\"top\");\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-3\">\n      <div className=\"flex gap-2\">\n        <Button\n          variant={edge === \"top\" ? \"tonal\" : \"ghost\"}\n          size=\"sm\"\n          aria-pressed={edge === \"top\"}\n          onClick={() => setEdge(\"top\")}\n        >\n          顶部模糊\n        </Button>\n        <Button\n          variant={edge === \"bottom\" ? \"tonal\" : \"ghost\"}\n          size=\"sm\"\n          aria-pressed={edge === \"bottom\"}\n          onClick={() => setEdge(\"bottom\")}\n        >\n          底部模糊\n        </Button>\n      </div>\n      <div className=\"h-52 overflow-hidden rounded-lg border border-border-default bg-surface-default\">\n        <div className=\"h-full overflow-y-auto text-body-md text-content-primary\">\n          {edge === \"top\" ? <ProgressiveBlur edge=\"top\" placement=\"sticky\" /> : null}\n          <div className=\"flex flex-col gap-3 px-4 pt-16 pb-16\">\n            {LINES.map((line) => (\n              <p key={line}>{line}</p>\n            ))}\n          </div>\n          {edge === \"bottom\" ? <ProgressiveBlur edge=\"bottom\" placement=\"sticky\" /> : null}\n        </div>\n      </div>\n    </div>\n  );\n};"
       }
     ]
   },
